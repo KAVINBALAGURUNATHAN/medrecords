@@ -159,14 +159,18 @@ class _Merge {
     if (date.value != null && followUpDate.value != null && _sameDay(date.value!, followUpDate.value!)) {
       date = ExtractedField.uncertain(date.value!, reason: 'This may be the follow-up date. Check the document date.');
     }
+    final type = _type();
     var hospital = _text('hospital', r.hospital, l.hospital);
-    if (hospital.value case final h? when _notAHospital.hasMatch(h)) {
+    // A lab or scan centre is the right facility for a lab or imaging
+    // report; elsewhere it may be a pharmacy/lab printed on the page.
+    final labOrScan = type.isFound && const {DocumentType.labReport, DocumentType.scan}.contains(type.value);
+    if (hospital.value case final h? when !labOrScan && _notAHospital.hasMatch(h)) {
       hospital = ExtractedField.uncertain(h, reason: 'This may be a pharmacy or lab, not the hospital. Please check.');
     }
     final labs = _labs();
     final meds = _medicines(labs);
     final record = ExtractedRecord(
-      type: _type(),
+      type: type,
       title: _text('title', r.title, l.title),
       date: date,
       doctor: _text('doctor', r.doctor, l.doctor),

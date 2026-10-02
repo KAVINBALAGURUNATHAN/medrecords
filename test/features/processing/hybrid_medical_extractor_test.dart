@@ -691,6 +691,16 @@ Tab Metformin 500 mg 1-0-1''';
         );
         expect(out.record.hospital.isFound, isFalse);
       });
+
+      test('on a lab report the lab company is the facility, not a confusion', () async {
+        const text =
+            'Testville Diagnostics Ltd\nLABORATORY REPORT\nPatient Name: Test Person\nDate: 12 Oct 2026\n'
+            'Test Name Result Unit Reference Range\nHaemoglobin 13.5 g/dL 12.0 - 15.0\nTSH 2.1 uIU/mL 0.4 - 4.0';
+        final out = await _run(text, _reply(type: 'lab_report', hospital: _f('Testville Diagnostics Ltd')));
+        expect(out.record.type.value, DocumentType.labReport);
+        expect(out.record.hospital.value, 'Testville Diagnostics Ltd');
+        expect(out.record.hospital.reason ?? '', isNot(contains('pharmacy')));
+      });
     });
 
     group('23 follow-up date vs document date', () {
