@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:medrecords/features/documents/domain/document_type.dart';
+import 'package:medrecords/features/documents/domain/medical_details.dart';
 import 'package:medrecords/features/processing/domain/document_classifier.dart';
 import 'package:medrecords/features/processing/domain/extracted_record.dart';
 import 'package:medrecords/features/processing/domain/medical_info_extractor.dart';
@@ -532,6 +533,106 @@ Thyroid function within normal limits.''';
     test('OCR letters inside a number are not read as a result', () {
       final r = run('Test Name Result Units Bio. Ref. Interval\nTotal WBC Count 72OO cells/cumm 4000 - 11000');
       expect(r.labResults, isEmpty);
+    });
+  });
+
+  group('multi-page lab chain report (rows first, header repeated per page)', () {
+    final r = run(fixture('2026-03-14_lab_report_multipage_chain'));
+    String rows(ExtractedRecord r) => r.labResults
+        .map((i) => '${i.value.testName}=${i.value.value} ${i.value.unit} [${i.value.referenceRange}]')
+        .join('; ');
+    LabResult row(String name) => r.labResults.map((i) => i.value).firstWhere((l) => l.testName == name);
+
+    test('type and patient', () {
+      expect(r.type.value, DocumentType.labReport);
+      expect(r.patientName.value, 'Ms.TEST PERSON');
+    });
+
+    test('1 date is the sample collection date written dd/Mon/yyyy', () {
+      expect(r.date.value, DateTime(2026, 3, 14));
+      expect(r.date.status, ExtractionStatus.found);
+      expect(RuleBasedMedicalExtractor.parseFirstDate('Collected : 14/Mar/2026 07:10AM')?.$1, DateTime(2026, 3, 14));
+      expect(RuleBasedMedicalExtractor.parseFirstDate('05-JUN-2026')?.$1, DateTime(2026, 6, 5));
+      expect(RuleBasedMedicalExtractor.parseFirstDate('5-jun-2026')?.$2, isFalse);
+      final labelled = run('Patient Name : Test Person\nCollected : 05-Jun-2026 09:00AM\n'
+          'Reported : 07-Jun-2026 10:00AM\nHaemoglobin 13.1 g/dL 12.0 - 15.0');
+      expect(labelled.date.value, DateTime(2026, 6, 5));
+    });
+
+    test('2 hospital is the organisation the test was performed at', () {
+      expect(r.hospital.value, 'Testville Health & Lifestyle Ltd');
+      expect(r.hospital.status, ExtractionStatus.found);
+      final processed = run('Haemoglobin 13.1 g/dL 12.0 - 15.0\n'
+          'Sample processed at Example Diagnostics Pvt Ltd, Main Lab, Sometown');
+      expect(processed.hospital.value, 'Example Diagnostics Pvt Ltd');
+      expect(run('Haemoglobin 13.1 g/dL 12.0 - 15.0\nThis test was performed at Room temperature').hospital.isMissing,
+          isTrue);
+    });
+
+    test('3 department from a "Department of X" heading', () {
+      expect(r.department.value, 'BIOCHEMISTRY');
+      expect(run('Dept. of Pathology\nHaemoglobin 13.1 g/dL 12.0 - 15.0').department.value, 'Pathology');
+    });
+
+    test('4 the Method column is not part of the range or unit', () {
+      expect(row('UREA. , SERUM').referenceRange, '17-49');
+      expect(row('POTASSIUM').referenceRange, '3.5-5.1');
+      final ratio = row('BUN / CREATININE RATIO');
+      expect((ratio.value, ratio.unit, ratio.referenceRange), ('13.89', null, null));
+      final ag = row('A/G RATIO');
+      expect((ag.value, ag.unit, ag.referenceRange), ('1.40', null, '0.9-2.0'));
+    });
+
+    test('5 a test name wrapped over two lines is joined with its result', () {
+      final egfr = row('eGFR - ESTIMATED GLOMERULAR FILTRATION RATE');
+      expect((egfr.value, egfr.unit, egfr.referenceRange), ('88.10', 'mL/min/1.73m²', '>60'));
+      // Never across a table header.
+      final split = run('Test Name Result Unit Bio. Ref. Interval Method\nESTIMATED GLOMERULAR\n'
+          'Test Name Result Unit Bio. Ref. Interval Method\n88.10 mL/min/1.73m² >60 Formula');
+      expect(split.labResults, isEmpty);
+    });
+
+    test('6 every row is kept in document order, repeats included', () {
+      expect(rows(r), 'UREA. , SERUM=21.40 mg/dL [17-49]; '
+          'BLOOD UREA NITROGEN , SERUM=10.0 mg/dL [8.0 - 23.0]; '
+          'BLOOD UREA NITROGEN=10.0 mg/dL [8.0 - 23.0]; '
+          'CREATININE=0.72 mg/dL [0.5-1]; '
+          'eGFR - ESTIMATED GLOMERULAR FILTRATION RATE=88.10 mL/min/1.73m² [>60]; '
+          'BUN / CREATININE RATIO=13.89 null [null]; '
+          'CREATININE , SERUM=0.72 mg/dL [0.5-1]; '
+          'eGFR - ESTIMATED GLOMERULAR FILTRATION RATE , SERUM=88.10 mL/min/1.73m² [>60]; '
+          'SODIUM=139 mmol/L [136-145]; POTASSIUM=4.2 mmol/L [3.5-5.1]; CHLORIDE=103 mmol/L [98-107]; '
+          'CREATININE=0.72 mg/dL [0.5-1]; '
+          'eGFR - ESTIMATED GLOMERULAR FILTRATION RATE=88.10 mL/min/1.73m² [>60]; '
+          'PROTEIN, TOTAL=7.02 g/dL [6.2-8.1]; ALBUMIN=4.10 g/dL [3.97-4.94]; '
+          'GLOBULIN=2.92 g/dL [2.0-3.5]; A/G RATIO=1.40 null [0.9-2.0]');
+      final creatinine = r.labResults.where((i) => i.value.testName.startsWith('CREATININE'));
+      expect(creatinine.map((i) => '${i.value.value} ${i.value.unit}'), ['0.72 mg/dL', '0.72 mg/dL', '0.72 mg/dL']);
+      final repeated = run('Test Name Result Unit Bio. Ref. Interval\nCREATININE , SERUM 0.72 mg/dL 0.5-1\n'
+          'CREATININE 0.91 mg/dL 0.5-1\nCREATININE , SERUM 0.72 mg/dL 0.5-1');
+      expect(repeated.labResults.map((i) => '${i.value.testName}=${i.value.value}'),
+          ['CREATININE , SERUM=0.72', 'CREATININE=0.91', 'CREATININE , SERUM=0.72']);
+    });
+
+    test('7 panel headings without a value are not rows', () {
+      final names = r.labResults.map((i) => i.value.testName.toUpperCase()).toList();
+      expect(names.where((n) => n.contains('ELECTROLYTES') || n.contains('(EGFR)') || n.contains('(PROTEIN')),
+          isEmpty);
+      expect(names.where((n) => n.startsWith('BUN/CREATININE RATIO , SERUM')), isEmpty);
+    });
+
+    test('8 the CKD category table under "Comment:" is not results', () {
+      expect(r.labResults.where((i) => RegExp(r'^G\d').hasMatch(i.value.testName)), isEmpty);
+      final notes = run('Test Name Result Unit Bio. Ref. Interval Method\n'
+          'CREATININE 0.72 mg/dL 0.5-1 Jaffe\nComment:\nG1 Normal or high 90 mL/min/1.73m² >90\n'
+          'Test Name Result Unit Bio. Ref. Interval Method\nSODIUM 139 mmol/L 136-145 ISE');
+      expect(notes.labResults.map((i) => i.value.testName), ['CREATININE', 'SODIUM']);
+    });
+
+    test('9 the referring doctor is kept exactly as written, not certain', () {
+      expect(r.doctor.value, 'Dr.SELF');
+      expect(r.doctor.isUncertain, isTrue);
+      expect(run('Referred by: Dr. Asha Testdoc\nHaemoglobin 13.1 g/dL 12.0 - 15.0').doctor.value, 'Dr. Asha Testdoc');
     });
   });
 
