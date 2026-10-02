@@ -74,6 +74,8 @@ class ExtractedRecord {
     this.patientIdNumber = const ExtractedField.missing(),
     this.visitId = const ExtractedField.missing(),
     this.doctor = const ExtractedField.missing(),
+    this.doctorRole,
+    this.doctorSourceLabel,
     this.hospital = const ExtractedField.missing(),
     this.patientName = const ExtractedField.missing(),
     this.patientAge = const ExtractedField.missing(),
@@ -115,6 +117,14 @@ class ExtractedRecord {
   /// Visit / encounter ID as written.
   final ExtractedField<String> visitId;
   final ExtractedField<String> doctor;
+
+  /// The doctor's role exactly as the document states it ("Referring
+  /// doctor" from "Ref Doctor"); null when no role is written. Never
+  /// inferred.
+  final String? doctorRole;
+
+  /// The label written before the doctor's name, as in the document.
+  final String? doctorSourceLabel;
   final ExtractedField<String> hospital;
   final ExtractedField<String> patientName;
 

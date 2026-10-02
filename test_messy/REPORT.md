@@ -84,7 +84,7 @@ Scenarios: 1, 2, 3, 4, 8 | Source: text | OCR-quality score: 0.76
 | Field | Expected | Extracted value | Status | Outcome | Reason |
 |---|---|---|---|---|---|
 | Document type | Prescription | Prescription | FOUND | OK found | Keyword scores: prescription=9.0 |
-| Doctor | Dr. S. Kumar | Dr. S. Kumar | UNCERTAIN | OK (flagged uncertain) | Not labelled as the treating doctor; it may be the person who signed. |
+| Doctor | Dr. S. Kumar | Dr. S. Kumar | FOUND | OK found | Extracted as written |
 | Hospital/clinic | MISSING | null | MISSING | OK missing | Correctly not invented |
 | Patient | Kavin | Kavin | FOUND | OK found | Extracted as written |
 | Date | 2026-09-15 | 2026-09-15 | FOUND | OK found | Extracted as written |
@@ -126,7 +126,7 @@ Scenarios: 2, 3 | Source: text | OCR-quality score: 0.84
 | Field | Expected | Extracted value | Status | Outcome | Reason |
 |---|---|---|---|---|---|
 | Document type | Prescription | Prescription | FOUND | OK found | Keyword scores: prescription=15.0 |
-| Doctor | Dr. R. Priya | Dr. R. Priya | UNCERTAIN | OK (flagged uncertain) | Not labelled as the treating doctor; it may be the person who signed. |
+| Doctor | Dr. R. Priya | Dr. R. Priya | FOUND | OK found | Extracted as written |
 | Hospital/clinic | Sri Lakshmi Clinic | SRI LAKSHMI CLINIC | FOUND | OK found | Extracted as written |
 | Patient | Test Patient | Test Patient | FOUND | OK found | Extracted as written |
 | Date | 2026-09-15 | 2026-09-15 | FOUND | OK found | Extracted as written |
@@ -182,7 +182,7 @@ Scenarios: 2, 3, 8 | Source: text | OCR-quality score: 0.82
 | Field | Expected | Extracted value | Status | Outcome | Reason |
 |---|---|---|---|---|---|
 | Document type | Doctor Visit | Doctor Visit | FOUND | OK found | Keyword scores: prescription=3.0, doctorVisit=12.0 |
-| Doctor | Dr. P. Anand | Dr. P. Anand | UNCERTAIN | OK (flagged uncertain) | Not labelled as the treating doctor; it may be the person who signed. |
+| Doctor | Dr. P. Anand | Dr. P. Anand | FOUND | OK found | Extracted as written |
 | Hospital/clinic | Kaveri Family Clinic | Kaveri Family Clinic | FOUND | OK found | Extracted as written |
 | Patient | Kavin | Kavin | FOUND | OK found | Extracted as written |
 | Date | 2026-09-15 | 2026-09-15 | UNCERTAIN | OK (flagged uncertain) | This date is not labelled. Check it is the document date. |
@@ -267,7 +267,7 @@ Scenarios: 2, 3, 8 | Source: text | OCR-quality score: 0.88
 | Field | Expected | Extracted value | Status | Outcome | Reason |
 |---|---|---|---|---|---|
 | Document type | Prescription | Prescription | FOUND | OK found | Keyword scores: prescription=6.0 |
-| Doctor | Dr. M. Fathima | Dr. M. Fathima | UNCERTAIN | OK (flagged uncertain) | Not labelled as the treating doctor; it may be the person who signed. |
+| Doctor | Dr. M. Fathima | Dr. M. Fathima | FOUND | OK found | Extracted as written |
 | Hospital/clinic | Sunrise Health Centre | SUNRISE HEALTH CENTRE | FOUND | OK found | Extracted as written |
 | Patient | Test Patient | Test Patient | FOUND | OK found | Extracted as written |
 | Date | UNCERTAIN (2026-06-05) | 2026-06-05 | UNCERTAIN | OK uncertain | Day and month could be swapped. Check the date. |
@@ -355,7 +355,7 @@ Scenarios: 1, 3, 5 | Source: text | OCR-quality score: 0.52
 | Field | Expected | Extracted value | Status | Outcome | Reason |
 |---|---|---|---|---|---|
 | Document type | Prescription | Prescription | FOUND | OK found | Keyword scores: prescription=6.0 |
-| Doctor | Dr. K. Senthil | Dr. K. Senthil | UNCERTAIN | OK (flagged uncertain) | Not labelled as the treating doctor; it may be the person who signed. |
+| Doctor | Dr. K. Senthil | Dr. K. Senthil | FOUND | OK found | Extracted as written |
 | Hospital/clinic | Amma Clinic | AMMA CLINIC | FOUND | OK found | Extracted as written |
 | Patient | Kavin | Kavin | FOUND | OK found | Extracted as written |
 | Date | 2026-08-20 | 2026-08-20 | UNCERTAIN | OK (flagged uncertain) | This date is not labelled. Check it is the document date. |
@@ -428,7 +428,7 @@ Scenarios: 1, 3, 6, 10 | Source: simulated OCR | OCR-quality score: 0.47
 | Field | Expected | Extracted value | Status | Outcome | Reason |
 |---|---|---|---|---|---|
 | Document type | Prescription | Prescription | FOUND | OK found | Keyword scores: prescription=9.0 |
-| Doctor | UNCERTAIN (Dr. Kurnar) | Dr. Kurnar | UNCERTAIN | OK uncertain | Not labelled as the treating doctor; it may be the person who signed. |
+| Doctor | UNCERTAIN (Dr. Kurnar) | Dr. Kurnar | UNCERTAIN | OK uncertain | The scan is hard to read. Check this against the original. |
 | Hospital/clinic | UNCERTAIN (SRl LAKSHMl CL1NIC) | SRl LAKSHMl CL1NIC | UNCERTAIN | OK uncertain | Some characters were unclear. Check this against the original. |
 | Patient | UNCERTAIN (Kav1n) | Kav1n | UNCERTAIN | OK uncertain | Some characters were unclear. Check this against the original. |
 | Date | UNCERTAIN (2026-09-15) | null | MISSING | **MISSED** | Unclear value not surfaced for review |
@@ -663,7 +663,7 @@ Scenarios: 2, 8 | Source: text | OCR-quality score: 0.86
 | Field | Expected | Extracted value | Status | Outcome | Reason |
 |---|---|---|---|---|---|
 | Document type | Scan / Imaging | Scan / Imaging | FOUND | OK found | Keyword scores: scan=13.0 |
-| Doctor | Dr. L. Iyer | Dr. L. Iyer | UNCERTAIN | OK (flagged uncertain) | Not labelled as the treating doctor; it may be the person who signed. |
+| Doctor | Dr. L. Iyer | Dr. L. Iyer | FOUND | OK found | Extracted as written |
 | Hospital/clinic | Sri Lakshmi Scans | SRI LAKSHMI SCANS | FOUND | OK found | Extracted as written |
 | Patient | Kavin | Kavin | FOUND | OK found | Extracted as written |
 | Date | 2026-09-16 | 2026-09-16 | FOUND | OK found | Extracted as written |
@@ -764,7 +764,7 @@ Scenarios: 2, 3, 4, 8 | Source: text | OCR-quality score: 0.75
 | Field | Expected | Extracted value | Status | Outcome | Reason |
 |---|---|---|---|---|---|
 | Document type | Doctor Visit | Doctor Visit | FOUND | OK found | Keyword scores: prescription=6.0, doctorVisit=15.0 |
-| Doctor | Dr. M. Fathima | Dr. M. Fathima | UNCERTAIN | OK (flagged uncertain) | Not labelled as the treating doctor; it may be the person who signed. |
+| Doctor | Dr. M. Fathima | Dr. M. Fathima | FOUND | OK found | Extracted as written |
 | Hospital/clinic | Kaveri Family Clinic | Kaveri Family Clinic | FOUND | OK found | Extracted as written |
 | Patient | Test Patient | Test Patient | FOUND | OK found | Extracted as written |
 | Date | 2026-09-19 | 2026-09-19 | FOUND | OK found | Extracted as written |
@@ -834,7 +834,7 @@ Scenarios: 1, 3, 6, 10 | Source: simulated OCR | OCR-quality score: 0.64
 | Field | Expected | Extracted value | Status | Outcome | Reason |
 |---|---|---|---|---|---|
 | Document type | Prescription | Prescription | FOUND | OK found | Keyword scores: prescription=9.0 |
-| Doctor | Dr. A. Mehta | Dr . A . Mehta | UNCERTAIN | OK (flagged uncertain) | Not labelled as the treating doctor; it may be the person who signed. |
+| Doctor | Dr. A. Mehta | Dr . A . Mehta | FOUND | OK found | Extracted as written |
 | Hospital/clinic | Sunrise Health Centre | Sunrise Health Centre | FOUND | OK found | Extracted as written |
 | Patient | Kavin | null | MISSING | **MISSED** | Clearly written but not extracted |
 | Date | UNCERTAIN (2026-08-27) | 2026-08-27 | UNCERTAIN | OK uncertain | This date is not labelled. Check it is the document date. |
@@ -917,7 +917,7 @@ Scenarios: 2, 3 | Source: text | OCR-quality score: 0.90
 | Field | Expected | Extracted value | Status | Outcome | Reason |
 |---|---|---|---|---|---|
 | Document type | Doctor Visit | Doctor Visit | FOUND | OK found | Keyword scores: labReport=3.0, prescription=3.0, doctorVisit=9.0 |
-| Doctor | Dr. K. Senthil | Dr. K. Senthil | UNCERTAIN | OK (flagged uncertain) | Not labelled as the treating doctor; it may be the person who signed. |
+| Doctor | Dr. K. Senthil | Dr. K. Senthil | FOUND | OK found | Extracted as written |
 | Hospital/clinic | Sunrise Health Centre | Sunrise Health Centre | FOUND | OK found | Extracted as written |
 | Patient | Kavin | Kavin | FOUND | OK found | Extracted as written |
 | Date | 2026-10-01 | 2026-10-01 | FOUND | OK found | Extracted as written |
@@ -954,7 +954,7 @@ Scenarios: 1, 2, 3 | Source: text | OCR-quality score: 0.80
 | Field | Expected | Extracted value | Status | Outcome | Reason |
 |---|---|---|---|---|---|
 | Document type | Prescription | Prescription | FOUND | OK found | Keyword scores: prescription=9.0 |
-| Doctor | Dr. T. Selvi | Dr. T. Selvi | UNCERTAIN | OK (flagged uncertain) | Not labelled as the treating doctor; it may be the person who signed. |
+| Doctor | Dr. T. Selvi | Dr. T. Selvi | FOUND | OK found | Extracted as written |
 | Hospital/clinic | Child Care Clinic | CHILD CARE CLINIC | FOUND | OK found | Extracted as written |
 | Patient | Arjun | Arjun | FOUND | OK found | Extracted as written |
 | Date | 2026-09-18 | 2026-09-18 | UNCERTAIN | OK (flagged uncertain) | This date is not labelled. Check it is the document date. |
@@ -1000,7 +1000,7 @@ Scenarios: 1, 3, 8, 9 | Source: text | OCR-quality score: 0.91
 | Field | Expected | Extracted value | Status | Outcome | Reason |
 |---|---|---|---|---|---|
 | Document type | Prescription | Prescription | FOUND | OK found | Keyword scores: labReport=6.0, prescription=9.0 |
-| Doctor | Dr. S. Kumar | Dr. S. Kumar | UNCERTAIN | OK (flagged uncertain) | Not labelled as the treating doctor; it may be the person who signed. |
+| Doctor | Dr. S. Kumar | Dr. S. Kumar | FOUND | OK found | Extracted as written |
 | Hospital/clinic | Sri Lakshmi Clinic | Sri Lakshmi Clinic | FOUND | OK found | Extracted as written |
 | Patient | Kavin | Kavin | FOUND | OK found | Extracted as written |
 | Date | 2026-09-30 | 2026-09-30 | FOUND | OK found | Extracted as written |
@@ -1081,7 +1081,7 @@ Scenarios: 4, 8 | Source: text | OCR-quality score: 0.93
 | Field | Expected | Extracted value | Status | Outcome | Reason |
 |---|---|---|---|---|---|
 | Document type | Scan / Imaging | Scan / Imaging | FOUND | OK found | Keyword scores: scan=9.0 |
-| Doctor | Dr. L. Iyer | Dr. L. Iyer | UNCERTAIN | OK (flagged uncertain) | Not labelled as the treating doctor; it may be the person who signed. |
+| Doctor | Dr. L. Iyer | Dr. L. Iyer | FOUND | OK found | Extracted as written |
 | Hospital/clinic | MISSING | null | MISSING | OK missing | Correctly not invented |
 | Patient | Test Patient | Test Patient | FOUND | OK found | Extracted as written |
 | Date | MISSING | null | MISSING | OK missing | Correctly not invented |
@@ -1111,7 +1111,7 @@ Scenarios: 1, 2, 3 | Source: text | OCR-quality score: 0.73
 | Field | Expected | Extracted value | Status | Outcome | Reason |
 |---|---|---|---|---|---|
 | Document type | Prescription | Prescription | FOUND | OK found | Keyword scores: prescription=16.0 |
-| Doctor | Dr. Arjun Venkatesh | Dr. Arjun Venkatesh | UNCERTAIN | OK (flagged uncertain) | Not labelled as the treating doctor; it may be the person who signed. |
+| Doctor | Dr. Arjun Venkatesh | Dr. Arjun Venkatesh | FOUND | OK found | Extracted as written |
 | Hospital/clinic | Sri Murugan Clinic | Sri Murugan Clinic | FOUND | OK found | Extracted as written |
 | Patient | Lakshmi Narayanan | Lakshmi Narayanan | FOUND | OK found | Extracted as written |
 | Date | 2026-08-14 | 2026-08-14 | FOUND | OK found | Extracted as written |
@@ -1174,7 +1174,7 @@ Scenarios: 2, 7, 9 | Source: text | OCR-quality score: 0.74
 | Field | Expected | Extracted value | Status | Outcome | Reason |
 |---|---|---|---|---|---|
 | Document type | Lab Report | Lab Report | FOUND | OK found | Keyword scores: labReport=40.0, invoice=4.0 |
-| Doctor | Dr. Kavitha Rao | Dr. Kavitha Rao | UNCERTAIN | OK (flagged uncertain) | Not labelled as the treating doctor; it may be the person who signed. |
+| Doctor | Dr. Kavitha Rao | Dr. Kavitha Rao | FOUND | OK found | Extracted as written |
 | Hospital/clinic | Lifeline Diagnostics | Lifeline Diagnostics | FOUND | OK found | Extracted as written |
 | Patient | Ramesh Kumar | Ramesh Kumar | FOUND | OK found | Extracted as written |
 | Date | 2026-09-21 | 2026-09-21 | FOUND | OK found | Extracted as written |
@@ -1339,7 +1339,7 @@ Scenarios: 2, 3 | Source: text | OCR-quality score: 0.81
 | Field | Expected | Extracted value | Status | Outcome | Reason |
 |---|---|---|---|---|---|
 | Document type | Doctor Visit | Doctor Visit | FOUND | OK found | Keyword scores: prescription=6.0, doctorVisit=15.0 |
-| Doctor | Dr. Farhan Siddiqui | Dr. Farhan Siddiqui | UNCERTAIN | OK (flagged uncertain) | Not labelled as the treating doctor; it may be the person who signed. |
+| Doctor | Dr. Farhan Siddiqui | Dr. Farhan Siddiqui | FOUND | OK found | Extracted as written |
 | Hospital/clinic | Anand Family Clinic | Anand Family Clinic | FOUND | OK found | Extracted as written |
 | Patient | Mohammed Irfan | Mohammed Irfan | FOUND | OK found | Extracted as written |
 | Date | UNCERTAIN (2026-06-05) | 2026-06-05 | UNCERTAIN | OK uncertain | Day and month could be swapped. Check the date. |
@@ -1383,7 +1383,7 @@ Scenarios: 8 | Source: text | OCR-quality score: 0.86
 | Field | Expected | Extracted value | Status | Outcome | Reason |
 |---|---|---|---|---|---|
 | Document type | Scan / Imaging | Scan / Imaging | FOUND | OK found | Keyword scores: scan=16.0 |
-| Doctor | Dr. Rajesh Iyer | Dr. Rajesh Iyer | UNCERTAIN | OK (flagged uncertain) | Not labelled as the treating doctor; it may be the person who signed. |
+| Doctor | Dr. Rajesh Iyer | Dr. Rajesh Iyer | FOUND | OK found | Extracted as written |
 | Hospital/clinic | Sunrise Scans & Imaging | Sunrise Scans & Imaging | FOUND | OK found | Extracted as written |
 | Patient | Deepa Krishnan | Deepa Krishnan | FOUND | OK found | Extracted as written |
 | Date | 2026-09-15 | 2026-09-15 | FOUND | OK found | Extracted as written |
@@ -1422,7 +1422,7 @@ Scenarios: 1, 3, 5 | Source: text | OCR-quality score: 0.62
 | Field | Expected | Extracted value | Status | Outcome | Reason |
 |---|---|---|---|---|---|
 | Document type | Prescription | Prescription | FOUND | OK found | Keyword scores: prescription=6.0 |
-| Doctor | Dr. Ganesh Pandian | Dr. Ganesh Pandian | UNCERTAIN | OK (flagged uncertain) | Not labelled as the treating doctor; it may be the person who signed. |
+| Doctor | Dr. Ganesh Pandian | Dr. Ganesh Pandian | FOUND | OK found | Extracted as written |
 | Hospital/clinic | Sri Lakshmi Childrens Hospital | Sri Lakshmi Childrens Hospital | FOUND | OK found | Extracted as written |
 | Patient | Anitha S | Anitha S | FOUND | OK found | Extracted as written |
 | Date | 2026-09-19 | 2026-09-19 | FOUND | OK found | Extracted as written |

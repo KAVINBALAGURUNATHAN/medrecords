@@ -106,7 +106,10 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
               ),
               if (doc.reportDate case final d?)
                 MetadataRow(label: 'Report date', value: formatLongDate(d)),
-              MetadataRow(label: 'Doctor', value: doc.doctor),
+              MetadataRow(
+                label: doc.doctorRole == null || doc.doctorRole == 'Doctor' ? 'Doctor' : 'Doctor (${doc.doctorRole})',
+                value: doc.doctor,
+              ),
               MetadataRow(label: 'Hospital', value: doc.hospital),
               if (_hasText(doc.facilityLocation))
                 MetadataRow(label: 'Hospital / Lab location', value: doc.facilityLocation),

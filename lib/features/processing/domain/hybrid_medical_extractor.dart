@@ -181,6 +181,9 @@ class _Merge {
       title: _text('title', r.title, l.title),
       date: date,
       doctor: _text('doctor', r.doctor, l.doctor),
+      // The role comes only from a label written in the document.
+      doctorRole: r.doctorRole ?? l.doctorRole,
+      doctorSourceLabel: r.doctorRole != null ? r.doctorSourceLabel : l.doctorSourceLabel,
       hospital: hospital,
       patientName: _text('patient', r.patientName, l.patientName),
       patientAge: _text('patientAge', r.patientAge, l.patientAge),

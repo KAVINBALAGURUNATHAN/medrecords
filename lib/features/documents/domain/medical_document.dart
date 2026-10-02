@@ -36,6 +36,8 @@ class MedicalDocument {
     this.documentDate,
     this.reportDate,
     this.doctor,
+    this.doctorRole,
+    this.doctorSourceLabel,
     this.hospital,
     this.facilityLocation,
     this.patientName,
@@ -69,6 +71,12 @@ class MedicalDocument {
   /// Date the report was issued, when written separately.
   final DateTime? reportDate;
   final String? doctor;
+
+  /// Role as stated by the document ("Referring doctor"); null if none.
+  final String? doctorRole;
+
+  /// Label written before the doctor's name ("Ref Doctor").
+  final String? doctorSourceLabel;
   final String? hospital;
 
   /// Branch / centre location or address of the facility, as written.
@@ -125,6 +133,8 @@ class NewDocumentMetadata {
     this.documentDate,
     this.reportDate,
     this.doctor,
+    this.doctorRole,
+    this.doctorSourceLabel,
     this.hospital,
     this.facilityLocation,
     this.patientName,
@@ -155,6 +165,12 @@ class NewDocumentMetadata {
   /// Date the report was issued, when written separately.
   final DateTime? reportDate;
   final String? doctor;
+
+  /// Role as stated by the document ("Referring doctor"); null if none.
+  final String? doctorRole;
+
+  /// Label written before the doctor's name ("Ref Doctor").
+  final String? doctorSourceLabel;
   final String? hospital;
 
   /// Branch / centre location or address of the facility, as written.

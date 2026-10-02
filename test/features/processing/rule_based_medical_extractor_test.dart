@@ -347,10 +347,12 @@ Thyroid function within normal limits.''';
       expect(r.date.value, DateTime(2026, 10, 22));
     });
 
-    test('letterhead doctor: initials kept, degrees dropped, UNCERTAIN (unlabelled)', () {
+    test('letterhead doctor: initials kept, degrees dropped, FOUND with no role', () {
       final r = run('Dr. S. Testdoc MBBS MD\nReg No. FIC-00000\nPt: Test Person');
       expect(r.doctor.value, 'Dr. S. Testdoc');
-      expect(r.doctor.status, ExtractionStatus.uncertain);
+      expect(r.doctor.status, ExtractionStatus.found, reason: 'no speculation about why the name appears');
+      expect(r.doctorRole, isNull, reason: 'no role is written, so none is inferred');
+      expect(r.doctorSourceLabel, isNull);
       expect(run('Dr . A . Testdoc    M.B.B.S\nRx').doctor.value, 'Dr . A . Testdoc');
       expect(run('Consultant: Dr. N. Testdoc MD (General Medicine)').doctor.value, 'Dr. N. Testdoc');
     });
@@ -629,9 +631,11 @@ Thyroid function within normal limits.''';
       expect(notes.labResults.map((i) => i.value.testName), ['CREATININE', 'SODIUM']);
     });
 
-    test('9 the referring doctor is kept exactly as written, not certain', () {
+    test('9 the referring doctor is kept exactly as written, with its stated role', () {
       expect(r.doctor.value, 'Dr.SELF');
-      expect(r.doctor.isUncertain, isTrue);
+      expect(r.doctor.isFound, isTrue);
+      expect(r.doctorRole, 'Referring doctor');
+      expect(r.doctorSourceLabel, 'Ref Doctor');
       expect(run('Referred by: Dr. Asha Testdoc\nHaemoglobin 13.1 g/dL 12.0 - 15.0').doctor.value, 'Dr. Asha Testdoc');
     });
 
@@ -654,6 +658,35 @@ Thyroid function within normal limits.''';
       expect(row('SODIUM').referenceRange, '136-145');
       expect(row('BUN / CREATININE RATIO').method, 'Calculated');
       expect(row('BUN / CREATININE RATIO').unit, isNull);
+    });
+  });
+
+  group('doctor role is only what the document states', () {
+    test('labels map to roles; the label is kept as written', () {
+      for (final (text, role, label) in [
+        ('Ref Doctor : Dr. A. Testdoc\nHaemoglobin 13.1 g/dL 12.0 - 15.0', 'Referring doctor', 'Ref Doctor'),
+        ('Treating doctor: Dr. A. Testdoc\nRx', 'Treating doctor', 'Treating doctor'),
+        ('Attending Doctor: Dr. A. Testdoc\nRx', 'Attending doctor', 'Attending Doctor'),
+        ('Consultant: Dr. A. Testdoc\nRx', 'Consultant', 'Consultant'),
+      ]) {
+        final r = run(text);
+        expect(r.doctor.isFound, isTrue, reason: text);
+        expect(r.doctorRole, role, reason: text);
+        expect(r.doctorSourceLabel, label, reason: text);
+      }
+    });
+
+    test('several unlabelled doctors: UNCERTAIN, it is unclear which one', () {
+      final r = run('Dr. A. Testdoc MBBS\nDr. B. Mockname MD\nRx\nTab Testamol 500 mg 1-0-1');
+      expect(r.doctor.isUncertain, isTrue);
+      expect(r.doctorRole, isNull);
+    });
+
+    test('a labelled doctor wins over other names without a warning', () {
+      final r = run('Dr. B. Mockname MD\nDoctor: Dr. A. Testdoc\nRx');
+      expect(r.doctor.value, 'Dr. A. Testdoc');
+      expect(r.doctor.isFound, isTrue);
+      expect(r.doctorRole, 'Doctor');
     });
   });
 

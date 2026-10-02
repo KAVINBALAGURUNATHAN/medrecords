@@ -9,11 +9,7 @@ import 'medical_info_extractor.dart';
 
 /// Result of an LLM extraction after grounding.
 class LlmExtraction {
-  const LlmExtraction({
-    required this.record,
-    required this.rejectedValues,
-    required this.truncated,
-  });
+  const LlmExtraction({required this.record, required this.rejectedValues, required this.truncated});
 
   /// Grounded record: FOUND / MISSING / UNCERTAIN, never verified.
   final ExtractedRecord record;
@@ -97,11 +93,7 @@ JSON shape (F means {"value": string or null, "evidence": string or null, "uncle
     bool truncated = false,
   }) {
     final grounder = _Grounder(source, context);
-    return LlmExtraction(
-      record: grounder.build(json),
-      rejectedValues: grounder.rejected,
-      truncated: truncated,
-    );
+    return LlmExtraction(record: grounder.build(json), rejectedValues: grounder.rejected, truncated: truncated);
   }
 
   /// Extracts the first JSON object from a model reply (models sometimes
@@ -123,8 +115,8 @@ JSON shape (F means {"value": string or null, "evidence": string or null, "uncle
 /// Checks every model value against the document text.
 class _Grounder {
   _Grounder(this.source, this.ctx)
-      : _check = GroundingValidator(source, fromOcr: ctx.fromOcr),
-        _lines = source.split(RegExp(r'\r?\n'));
+    : _check = GroundingValidator(source, fromOcr: ctx.fromOcr),
+      _lines = source.split(RegExp(r'\r?\n'));
 
   final String source;
   final ExtractionContext ctx;
@@ -140,8 +132,9 @@ class _Grounder {
   static final _garbled = RegExp(r'[?¿|\\{}\[\]~^_@#$¥§¶�]');
   static final _digitInName = RegExp(r'[A-Za-z]\d|\d[A-Za-z]');
   static final _diagnosisLabel = RegExp(
-      r'diagnos|\bdx\b|\bimp\b|impression|provisional|assessment|conclusion',
-      caseSensitive: false);
+    r'diagnos|\bdx\b|\bimp\b|impression|provisional|assessment|conclusion',
+    caseSensitive: false,
+  );
 
   static String _norm(String s) => GroundingValidator.norm(s);
 
@@ -156,8 +149,8 @@ class _Grounder {
 
   bool get _poor => ctx.fromOcr && ctx.ocrQuality < 0.6;
 
-  bool _lowConfidence(String text) => ctx.lowConfidenceLines
-      .any((l) => l.isNotEmpty && (l.contains(text) || text.contains(l)));
+  bool _lowConfidence(String text) =>
+      ctx.lowConfidenceLines.any((l) => l.isNotEmpty && (l.contains(text) || text.contains(l)));
 
   String? _reason(String value, {required bool aiUnclear, bool isName = false}) {
     if (aiUnclear) return _aiUnsure;
@@ -173,11 +166,14 @@ class _Grounder {
     return (s.isEmpty || s.toLowerCase() == 'null') ? null : s;
   }
 
-  static Map<String, Object?> _obj(Object? v) =>
-      v is Map ? v.map((k, val) => MapEntry('$k', val)) : const {};
+  static Map<String, Object?> _obj(Object? v) => v is Map ? v.map((k, val) => MapEntry('$k', val)) : const {};
 
-  static List<Map<String, Object?>> _list(Object? v) =>
-      v is List ? [for (final e in v) if (e is Map) _obj(e)] : const [];
+  static List<Map<String, Object?>> _list(Object? v) => v is List
+      ? [
+          for (final e in v)
+            if (e is Map) _obj(e),
+        ]
+      : const [];
 
   /// Free-text field {value, evidence, unclear}.
   static final _sexLabel = RegExp(r'sex|gender|\d\s*(?:y|yrs?|years?)?\s*/\s*[mf]\b', caseSensitive: false);
@@ -251,8 +247,10 @@ class _Grounder {
     if (written == null) {
       // A date the deterministic parser cannot read: offer, never trust.
       if (value == null) return const ExtractedField.missing();
-      return ExtractedField.uncertain(DateTime(value.year, value.month, value.day),
-          reason: 'Check this date against the original.');
+      return ExtractedField.uncertain(
+        DateTime(value.year, value.month, value.day),
+        reason: 'Check this date against the original.',
+      );
     }
     final (parsed, ambiguous) = written;
     if (value != null && !_sameDay(parsed, value)) {
@@ -292,25 +290,28 @@ class _Grounder {
         rejected++; // medicine not written in the document
         continue;
       }
-      out.add(ExtractedItem(
-        Medicine(
-          name: name,
-          dosage: _sub(m['dosage']),
-          frequency: _sub(m['frequency']),
-          duration: _sub(m['duration']),
-          instructions: _sub(m['instructions']),
+      out.add(
+        ExtractedItem(
+          Medicine(
+            name: name,
+            dosage: _sub(m['dosage']),
+            frequency: _sub(m['frequency']),
+            duration: _sub(m['duration']),
+            instructions: _sub(m['instructions']),
+          ),
+          uncertainReason: ocrReason ?? _reason('$name ${_str(m['evidence']) ?? ''}', aiUnclear: m['unclear'] == true),
         ),
-        uncertainReason:
-            ocrReason ?? _reason('$name ${_str(m['evidence']) ?? ''}', aiUnclear: m['unclear'] == true),
-      ));
+      );
     }
     return out;
   }
 
   /// [normalized] words as they appear in the original text (case kept).
   String _asWritten(String normalized) {
-    final m = RegExp(normalized.split(' ').map(RegExp.escape).join(r'[^A-Za-z0-9]+'), caseSensitive: false)
-        .firstMatch(source);
+    final m = RegExp(
+      normalized.split(' ').map(RegExp.escape).join(r'[^A-Za-z0-9]+'),
+      caseSensitive: false,
+    ).firstMatch(source);
     return m?.group(0) ?? normalized;
   }
 
@@ -323,17 +324,22 @@ class _Grounder {
         rejected++;
         continue;
       }
-      out.add(ExtractedItem(
-        LabResult(
-          testName: name,
-          value: value,
-          unit: _sub(t['unit']),
-          referenceRange: _sub(t['reference_range']),
-          flag: _sub(t['flag']),
-          method: _sub(t['method']),
+      out.add(
+        ExtractedItem(
+          LabResult(
+            testName: name,
+            value: value,
+            unit: _sub(t['unit']),
+            referenceRange: _sub(t['reference_range']),
+            flag: _sub(t['flag']),
+            method: _sub(t['method']),
+          ),
+          uncertainReason: _reason(
+            '$name ${value ?? ''} ${_str(t['evidence']) ?? ''}',
+            aiUnclear: t['unclear'] == true,
+          ),
         ),
-        uncertainReason: _reason('$name ${value ?? ''} ${_str(t['evidence']) ?? ''}', aiUnclear: t['unclear'] == true),
-      ));
+      );
     }
     return out;
   }
@@ -385,34 +391,49 @@ class _Grounder {
   ExtractedField<DocumentType> type(Map<String, Object?> json) {
     final t = _types[_str(json['document_type'])?.toLowerCase()];
     if (t == null || json['type_unclear'] == true) {
-      return const ExtractedField.uncertain(DocumentType.other,
-          reason: 'The document type is unclear. Please choose it.');
+      return const ExtractedField.uncertain(
+        DocumentType.other,
+        reason: 'The document type is unclear. Please choose it.',
+      );
     }
     return ExtractedField.found(t);
   }
 
-  ExtractedRecord build(Map<String, Object?> j) => ExtractedRecord(
-        type: type(j),
-        title: text(j['title']),
-        date: date(j['date']),
-        doctor: text(j['doctor'], isName: true),
-        hospital: text(j['hospital'], isName: true),
-        patientName: text(j['patient_name'], isName: true),
-        patientAge: age(j['patient_age']),
-        patientSex: sex(j['patient_sex']),
-        facilityLocation: text(j['facility_location']),
-        patientIdNumber: text(j['patient_id_number']),
-        visitId: text(j['visit_id']),
-        reportDate: date(j['report_date']),
-        department: text(j['department']),
-        diagnosis: text(j['diagnosis'], diagnosis: true),
-        notes: text(j['notes']),
-        followUpDate: date(j['follow_up_date']),
-        followUpInstructions: text(j['follow_up_instructions']),
-        testsOrdered: text(j['tests_ordered']),
-        medicines: medicines(j['medicines']),
-        labResults: labResults(j['lab_results']),
-        imaging: imaging(j['imaging']),
-        bill: bill(j['bill']),
-      );
+  /// Doctor label as written, only when it is in the text and states a
+  /// role; the role is derived from the label, never from the model.
+  ({String? label, String? role}) doctorLabel(Object? raw) {
+    final label = text(raw).value;
+    final role = label == null ? null : RuleBasedMedicalExtractor.doctorRoleForLabel(label);
+    return role == null ? (label: null, role: null) : (label: label, role: role);
+  }
+
+  ExtractedRecord build(Map<String, Object?> j) {
+    final dl = doctorLabel(j['doctor_label']);
+    return ExtractedRecord(
+      type: type(j),
+      title: text(j['title']),
+      date: date(j['date']),
+      doctor: text(j['doctor'], isName: true),
+      doctorRole: dl.role,
+      doctorSourceLabel: dl.label,
+      hospital: text(j['hospital'], isName: true),
+      patientName: text(j['patient_name'], isName: true),
+      patientAge: age(j['patient_age']),
+      patientSex: sex(j['patient_sex']),
+      facilityLocation: text(j['facility_location']),
+      patientIdNumber: text(j['patient_id_number']),
+      visitId: text(j['visit_id']),
+      reportDate: date(j['report_date']),
+      department: text(j['department']),
+      diagnosis: text(j['diagnosis'], diagnosis: true),
+      notes: text(j['notes']),
+      followUpDate: date(j['follow_up_date']),
+      followUpInstructions: text(j['follow_up_instructions']),
+      testsOrdered: text(j['tests_ordered']),
+      medicines: medicines(j['medicines']),
+      labResults: labResults(j['lab_results']),
+      imaging: imaging(j['imaging']),
+      bill: bill(j['bill']),
+    );
+  }
 }

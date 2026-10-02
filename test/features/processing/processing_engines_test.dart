@@ -68,10 +68,9 @@ void main() {
     expect(o.record.doctor.value, 'Dr. S. Kumar');
     expect(o.record.hospital.isMissing, isTrue, reason: '"Apollo Hospital" is not in the text');
     expect(o.rejectedAiValues, greaterThanOrEqualTo(1));
-    // Both read the doctor; the rules' doubt (unlabelled letterhead name)
-    // is kept: agreement never upgrades UNCERTAIN to FOUND.
     expect(o.decisions['doctor']?.source, DecisionSource.both);
-    expect(o.record.doctor.isUncertain, isTrue);
+    expect(o.record.doctor.isFound, isTrue);
+    expect(o.record.doctorRole, isNull, reason: 'unlabelled name: no role inferred');
   });
 
   test('model not installed -> rules, with an explanation', () async {

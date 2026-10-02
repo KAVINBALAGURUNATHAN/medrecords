@@ -1027,10 +1027,225 @@ i1.GeneratedColumn<String> _column_46(String aliasedName) =>
       type: i1.DriftSqlType.string,
       $customConstraints: 'NULL',
     );
+
+final class Schema5 extends i0.VersionedSchema {
+  Schema5({required super.database}) : super(version: 5);
+  @override
+  late final List<i1.DatabaseSchemaEntity> entities = [
+    documents,
+    labResults,
+    medicines,
+    imagingReports,
+    medicalBills,
+    billItems,
+    documentsDocumentDateIdx,
+    documentsContentHashIdx,
+  ];
+  late final Shape9 documents = Shape9(
+    source: i0.VersionedTable(
+      entityName: 'documents',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_5,
+        _column_6,
+        _column_7,
+        _column_8,
+        _column_9,
+        _column_10,
+        _column_11,
+        _column_12,
+        _column_13,
+        _column_14,
+        _column_15,
+        _column_16,
+        _column_17,
+        _column_18,
+        _column_39,
+        _column_40,
+        _column_41,
+        _column_42,
+        _column_43,
+        _column_44,
+        _column_45,
+        _column_47,
+        _column_48,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape8 labResults = Shape8(
+    source: i0.VersionedTable(
+      entityName: 'lab_results',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_19,
+        _column_20,
+        _column_21,
+        _column_22,
+        _column_23,
+        _column_24,
+        _column_25,
+        _column_46,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape2 medicines = Shape2(
+    source: i0.VersionedTable(
+      entityName: 'medicines',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_19,
+        _column_20,
+        _column_26,
+        _column_27,
+        _column_28,
+        _column_29,
+        _column_30,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape3 imagingReports = Shape3(
+    source: i0.VersionedTable(
+      entityName: 'imaging_reports',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(document_id)'],
+      columns: [_column_19, _column_31, _column_32, _column_33, _column_34],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape4 medicalBills = Shape4(
+    source: i0.VersionedTable(
+      entityName: 'medical_bills',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(document_id)'],
+      columns: [_column_19, _column_35, _column_36],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape5 billItems = Shape5(
+    source: i0.VersionedTable(
+      entityName: 'bill_items',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [_column_0, _column_19, _column_20, _column_37, _column_38],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Index documentsDocumentDateIdx = i1.Index(
+    'documents_document_date_idx',
+    'CREATE INDEX documents_document_date_idx ON documents (document_date)',
+  );
+  final i1.Index documentsContentHashIdx = i1.Index(
+    'documents_content_hash_idx',
+    'CREATE INDEX documents_content_hash_idx ON documents (content_hash)',
+  );
+}
+
+class Shape9 extends i0.VersionedTable {
+  Shape9({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<int> get id =>
+      columnsByName['id']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get documentType =>
+      columnsByName['document_type']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get title =>
+      columnsByName['title']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get documentDate =>
+      columnsByName['document_date']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get doctor =>
+      columnsByName['doctor']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get hospital =>
+      columnsByName['hospital']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get filePath =>
+      columnsByName['file_path']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get fileKind =>
+      columnsByName['file_kind']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get createdAt =>
+      columnsByName['created_at']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get patientName =>
+      columnsByName['patient_name']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get department =>
+      columnsByName['department']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get diagnosis =>
+      columnsByName['diagnosis']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get notes =>
+      columnsByName['notes']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get followUpDate =>
+      columnsByName['follow_up_date']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get followUpInstructions =>
+      columnsByName['follow_up_instructions']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get testsOrdered =>
+      columnsByName['tests_ordered']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get extractedText =>
+      columnsByName['extracted_text']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get extractionSource =>
+      columnsByName['extraction_source']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get contentHash =>
+      columnsByName['content_hash']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get extractionEngine =>
+      columnsByName['extraction_engine']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get patientAge =>
+      columnsByName['patient_age']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get patientSex =>
+      columnsByName['patient_sex']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get facilityLocation =>
+      columnsByName['facility_location']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get reportDate =>
+      columnsByName['report_date']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get patientIdNumber =>
+      columnsByName['patient_id_number']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get visitId =>
+      columnsByName['visit_id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get doctorRole =>
+      columnsByName['doctor_role']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get doctorSourceLabel =>
+      columnsByName['doctor_source_label']! as i1.GeneratedColumn<String>;
+}
+
+i1.GeneratedColumn<String> _column_47(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'doctor_role',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<String> _column_48(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'doctor_source_label',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NULL',
+    );
 i0.MigrationStepWithVersion migrationSteps({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
   required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
   required Future<void> Function(i1.Migrator m, Schema4 schema) from3To4,
+  required Future<void> Function(i1.Migrator m, Schema5 schema) from4To5,
 }) {
   return (currentVersion, database) async {
     switch (currentVersion) {
@@ -1049,6 +1264,11 @@ i0.MigrationStepWithVersion migrationSteps({
         final migrator = i1.Migrator(database, schema);
         await from3To4(migrator, schema);
         return 4;
+      case 4:
+        final schema = Schema5(database: database);
+        final migrator = i1.Migrator(database, schema);
+        await from4To5(migrator, schema);
+        return 5;
       default:
         throw ArgumentError.value('Unknown migration from $currentVersion');
     }
@@ -1059,10 +1279,12 @@ i1.OnUpgrade stepByStep({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
   required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
   required Future<void> Function(i1.Migrator m, Schema4 schema) from3To4,
+  required Future<void> Function(i1.Migrator m, Schema5 schema) from4To5,
 }) => i0.VersionedSchema.stepByStepHelper(
   step: migrationSteps(
     from1To2: from1To2,
     from2To3: from2To3,
     from3To4: from3To4,
+    from4To5: from4To5,
   ),
 );

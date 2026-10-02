@@ -72,10 +72,12 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
                   : check.date(date.value, date.sourceLine),
       doctor: doctor == null
           ? const ExtractedField.missing()
-          : !doctor.labelled
+          : doctor.ambiguous
               ? ExtractedField.uncertain(doctor.name,
-                  reason: 'Not labelled as the treating doctor; it may be the person who signed.')
+                  reason: 'Several doctors are named in this document. Check which one this is.')
               : check.name(doctor.name),
+      doctorRole: doctor?.role,
+      doctorSourceLabel: doctor?.sourceLabel,
       hospital: check.name(hospital),
       patientName: check.name(_patient(fields)),
       patientAge: check.text(_ageSex(fields).age),
@@ -222,7 +224,8 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
     'Name', 'பெயர்', 'Age / Gender', 'Age/Gender', 'Age / Sex', 'Age/Sex', 'Age',
     'Sex', 'Gender', 'Blood group', 'Referred by', 'Ref. by', 'Ref by', 'Sample ID',
     'Sample collected', 'Collected on', 'Collected', 'Reported on', 'Reported',
-    'Report date', 'Treating doctor', 'Doctor', 'Consultant', 'Physician',
+    'Report date', 'Treating doctor', 'Attending doctor', 'Referring doctor', 'Ref Doctor', 'Ref. Doctor', 'Doctor',
+    'Consultant', 'Physician',
     'Visit date', 'Study date', 'Bill date', 'Invoice date', 'Date of admission',
     'Date of discharge', 'Appointment date', 'Date', 'Bill number', 'Bill No',
     'Invoice number', 'Invoice No', 'Receipt No', 'IP number', 'IP No', 'UHID/MR No', 'UHID / MR No', 'UHID',
@@ -245,7 +248,8 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
     'Bill date', 'Invoice date', 'Discharged', 'Department', 'Payer', 'Modality',
     'Study date', 'Booked on', 'Ward / Bed', 'Age / Gender', 'Age/Gender', 'Age / Sex', 'Time', 'Age/Sex', 'Age',
     'Sex', 'Gender', 'Visit date', 'Visit ID', 'IP No', 'UHID/MR No', 'UHID', 'MR No', 'MRN', 'Collected on', 'Collected', 'Ref. by',
-    'Ref. By', 'Ref by', 'Ref By', 'Referred by', 'Lab No', 'Ward', 'Date of admission',
+    'Ref. By', 'Ref by', 'Ref By', 'Referred by', 'Ref Doctor', 'Ref. Doctor', 'Referring Doctor', 'Referring doctor',
+    'Lab No', 'Ward', 'Date of admission',
     'Date of discharge',
   ];
 
@@ -369,7 +373,7 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
   /// Where a patient-name value stops: a token starting with a digit (age,
   /// date, ID), a sex marker ("F / 52", "M/34"), or another field label.
   static final _afterPatientName = RegExp(
-    r'\s+(?:\d|(?:M|F)\s*/|(?:Male|Female)|(?:Age|Sex|Gender|IP|OP|UHID|MRN|Reg|Date|DOB|'
+    r'\s+(?:\d|(?:M|F)\s*/|(?:Male|Female)\b|(?:Age|Sex|Gender|IP|OP|UHID|MRN|Reg|Date|DOB|'
     r'Visit|Ward|Bed|Wt|Weight|Ref|Mobile|Ph|Phone)\b\.?\s*(?:[:\-/]|No\b|\d|$)).*$',
   );
 
@@ -408,26 +412,70 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
     return '${text.substring(m.start, m.end)}${tokens.join(' ')}';
   }
 
-  static ({String name, bool labelled})? _doctor(Map<String, String> fields, List<String> lines) {
-    const labels = ['Doctor', 'Treating doctor', 'Consultant', 'Physician', 'Referred by', 'Ref. by', 'Ref by'];
-    for (final label in labels) {
+  /// Doctor labels and the role each one states. The role is never
+  /// inferred: an unlabelled name has no role.
+  static const _doctorLabels = {
+    'Treating doctor': 'Treating doctor',
+    'Attending doctor': 'Attending doctor',
+    'Consultant': 'Consultant',
+    'Physician': 'Physician',
+    'Doctor': 'Doctor',
+    'Ref Doctor': 'Referring doctor',
+    'Ref. Doctor': 'Referring doctor',
+    'Referring doctor': 'Referring doctor',
+    'Referred by': 'Referring doctor',
+    'Ref. by': 'Referring doctor',
+    'Ref by': 'Referring doctor',
+  };
+
+  static ({String name, String? role, String? sourceLabel, bool ambiguous})? _doctor(
+      Map<String, String> fields, List<String> lines) {
+    for (final MapEntry(key: label, value: role) in _doctorLabels.entries) {
       final labelled = fields[label.toLowerCase()];
       if (labelled == null) continue;
-      final dr =RegExp(r'^Dr\b').hasMatch(labelled) ? _doctorName(labelled) : null;
-      if (dr != null) return (name: dr, labelled: true);
-      final name = labelled.split(RegExp(r',|\(|\s-\s')).first.trim();
-      // "Consultant Pathologist" is a role line, not a name.
-      final looksLikeName = RegExp(r'^Dr\.?\s').hasMatch(name) ||
-          RegExp(r"^[A-Z][A-Za-z.'\-?]+(\s+[A-Z][A-Za-z.'\-?]+)+$").hasMatch(name);
-      if (looksLikeName) return (name: name, labelled: true);
+      String? name = RegExp(r'^Dr\b').hasMatch(labelled) ? _doctorName(labelled) : null;
+      if (name == null) {
+        final candidate = labelled.split(RegExp(r',|\(|\s-\s')).first.trim();
+        // "Consultant Pathologist" is a role line, not a name.
+        final looksLikeName = RegExp(r'^Dr\.?\s').hasMatch(candidate) ||
+            RegExp(r"^[A-Z][A-Za-z.'\-?]+(\s+[A-Z][A-Za-z.'\-?]+)+$").hasMatch(candidate);
+        if (looksLikeName) name = candidate;
+      }
+      if (name != null) return (name: name, role: role, sourceLabel: _asWrittenLabel(label, lines), ambiguous: false);
     }
-    // Unlabelled "Dr. X" (often the letterhead or signature): offered as
-    // uncertain only.
+    // A name with no label: role not specified. Only when several different
+    // doctors are named is it unclear which one this is.
+    final names = <String, String>{};
     for (final line in lines) {
       final name = _doctorName(line);
-      if (name != null) return (name: name, labelled: false);
+      if (name != null) names.putIfAbsent(name.toLowerCase().replaceAll(RegExp(r'[^a-z]'), ''), () => name);
     }
+    if (names.isEmpty) return null;
+    return (name: names.values.first, role: null, sourceLabel: null, ambiguous: names.length > 1);
+  }
+
+  /// The role a doctor label states ("Ref Doctor" -> "Referring doctor");
+  /// null for a label that states no known role. Shared with the LLM
+  /// extractors so every engine names roles the same way.
+  static String? doctorRoleForLabel(String label) {
+    final l = label.toLowerCase();
+    if (RegExp(r'\bref').hasMatch(l)) return 'Referring doctor';
+    if (l.contains('treating')) return 'Treating doctor';
+    if (l.contains('attending')) return 'Attending doctor';
+    if (l.contains('consultant')) return 'Consultant';
+    if (l.contains('physician')) return 'Physician';
+    if (RegExp(r'\b(?:doctor|dr)\b').hasMatch(l)) return 'Doctor';
     return null;
+  }
+
+  /// [label] exactly as it appears in the document ("REF DOCTOR", "Ref. by").
+  static String _asWrittenLabel(String label, List<String> lines) {
+    final re = RegExp(RegExp.escape(label).replaceAll(' ', r'\s+'), caseSensitive: false);
+    for (final line in lines) {
+      final m = re.firstMatch(line);
+      if (m != null) return m[0]!;
+    }
+    return label;
   }
 
   /// "DEPARTMENT OF BIOCHEMISTRY", "Dept. of Pathology (Unit 2)": the

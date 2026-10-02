@@ -67,6 +67,11 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
   late _DateState _date;
   late _DateState _followUpDate;
   late _DateState _reportDate;
+
+  /// Doctor's role and label exactly as the document states them; null
+  /// when the document gives no role (never inferred).
+  String? _doctorRole;
+  String? _doctorSourceLabel;
   late Map<_F, _TextState> _text;
   bool _seeded = false;
   final _labs = <_LabRowState>[];
@@ -214,6 +219,8 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     _date = _DateState(r.date);
     _followUpDate = _DateState(r.followUpDate);
     _reportDate = _DateState(r.reportDate);
+    _doctorRole = r.doctorRole;
+    _doctorSourceLabel = r.doctorSourceLabel;
 
     if (_seeded) {
       for (final s in _text.values) {
@@ -384,6 +391,8 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       title: _title.text,
       documentDate: _date.value,
       doctor: t(_F.doctor),
+      doctorRole: t(_F.doctor) == null ? null : _doctorRole,
+      doctorSourceLabel: t(_F.doctor) == null ? null : _doctorSourceLabel,
       hospital: t(_F.hospital),
       facilityLocation: t(_F.location),
       patientName: t(_F.patient),
@@ -615,7 +624,17 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
           Expanded(child: _textField(_F.sex, 'Gender')),
         ]),
         _gap,
-        _textField(_F.doctor, _showsLabs ? 'Doctor / Referring doctor' : 'Doctor', addLabel: 'Add doctor'),
+        _textField(
+          _F.doctor,
+          _doctorRole == null || _doctorRole == 'Doctor' ? 'Doctor' : 'Doctor / $_doctorRole',
+          addLabel: 'Add doctor',
+        ),
+        if (!_text[_F.doctor]!.isEmpty)
+          _InfoLine(
+            _doctorSourceLabel != null
+                ? 'Source label: $_doctorSourceLabel'
+                : 'Role not specified in the document',
+          ),
         _gap,
         _dateField(_showsLabs ? 'Date / Collection date' : 'Date', _date, help: 'Document date'),
         if (_showsIds) ...[
@@ -1202,6 +1221,25 @@ class _AddButton extends StatelessWidget {
   Widget build(BuildContext context) => Align(
         alignment: Alignment.centerLeft,
         child: TextButton.icon(onPressed: onPressed, icon: const Icon(Icons.add), label: Text(label)),
+      );
+}
+
+/// A small factual note under a field ("Source label: Ref Doctor").
+class _InfoLine extends StatelessWidget {
+  const _InfoLine(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: 6, left: 4),
+        child: Row(children: [
+          const Icon(Icons.info_outline, size: 16, color: AppColors.textSecondary),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(text, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary)),
+          ),
+        ]),
       );
 }
 

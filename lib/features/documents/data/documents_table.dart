@@ -1,7 +1,6 @@
 import 'package:drift/drift.dart';
 
-/// Schema v4 (v3 + patient age/sex/IDs, facility location, report date,
-/// lab method). Any change here needs a
+/// Schema v5 (v4 + doctor role and source label). Any change here needs a
 /// schemaVersion bump and a migration step in AppDatabase — see README
 /// "Changing the database schema".
 @DataClassName('DocumentRow')
@@ -78,6 +77,15 @@ class Documents extends Table {
 
   /// Visit / encounter identifier as written.
   TextColumn get visitId => text().nullable()();
+
+  // ---- v5 ----
+
+  /// The doctor's role as the document states it ("Referring doctor");
+  /// null when the document gives no role. Never inferred.
+  TextColumn get doctorRole => text().nullable()();
+
+  /// Label written before the doctor's name, as in the document.
+  TextColumn get doctorSourceLabel => text().nullable()();
 }
 
 @DataClassName('LabResultRow')
