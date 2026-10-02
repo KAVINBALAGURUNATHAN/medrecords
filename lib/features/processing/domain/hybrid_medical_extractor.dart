@@ -114,7 +114,20 @@ class HybridMedicalExtractor implements MedicalInfoExtractor {
     'medicines' => r.medicines.isNotEmpty,
     'labResults' => r.labResults.isNotEmpty,
     'type' => r.type.isFound,
-    _ => true,
+    'date' => !r.date.isMissing,
+    'doctor' => !r.doctor.isMissing,
+    'hospital' => !r.hospital.isMissing,
+    'patient' => !r.patientName.isMissing,
+    'department' => !r.department.isMissing,
+    'diagnosis' => !r.diagnosis.isMissing,
+    'notes' => !r.notes.isMissing,
+    'followUpDate' => !r.followUpDate.isMissing,
+    'followUpInstructions' => !r.followUpInstructions.isMissing,
+    'testsOrdered' => !r.testsOrdered.isMissing,
+    'title' => !r.title.isMissing,
+    'imaging' => !r.imaging.isMissing,
+    'bill' => !r.bill.isMissing,
+    _ => false,
   };
 
   static FieldDecision _soloDecision(bool present, DecisionSource s) => present
@@ -433,7 +446,10 @@ class _Merge {
       final t = b.value;
       // A lab row needs a result; a medicine line is not a lab row.
       final noResult = t.value == null || !RegExp(r'\d').hasMatch(t.value!);
-      if (noResult || (_looksLikeMedicine(t.testName) && !_looksLikeLabRow(t))) {
+      // A unit does not make a medicine line a lab row: a name either
+      // extractor listed as a medicine, on a medicine line, is rejected.
+      final listedAsMedicine = [...r.medicines, ...l.medicines].any((m) => _sameItem(m.value.name, t.testName));
+      if (noResult || (_looksLikeMedicine(t.testName) && (listedAsMedicine || !_looksLikeLabRow(t)))) {
         rejected++;
         continue;
       }

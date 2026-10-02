@@ -55,9 +55,9 @@ class GroundingValidator {
   GroundingMatch check(String? value) {
     if (value == null || value.trim().isEmpty) return GroundingMatch.none;
     final n = norm(value);
-    if (n.isNotEmpty && _srcNorm.contains(n)) return GroundingMatch.exact;
+    if (n.isNotEmpty && _containsWholeNumbers(_srcNorm, n)) return GroundingMatch.exact;
     final t = tight(value);
-    if (t.length >= 2 && _srcTight.contains(t)) return GroundingMatch.exact;
+    if (t.length >= 2 && _containsWholeNumbers(_srcTight, t)) return GroundingMatch.exact;
     if (fromOcr && ocrReading(value) != null) return GroundingMatch.ocrVariant;
     return GroundingMatch.none;
   }
@@ -84,6 +84,24 @@ class GroundingValidator {
     }
     return null;
   }
+
+  /// [haystack] contains [needle] without cutting a number in the
+  /// haystack: "50 mg" is not in "150 mg" or "500 mg", "5" is not in "1.5".
+  static bool _containsWholeNumbers(String haystack, String needle) {
+    final cutsStart = _isDigit(needle, 0), cutsEnd = _isDigit(needle, needle.length - 1);
+    for (var i = haystack.indexOf(needle); i >= 0; i = haystack.indexOf(needle, i + 1)) {
+      final end = i + needle.length;
+      final before =
+          cutsStart && (_isDigit(haystack, i - 1) || (i > 0 && haystack[i - 1] == '.' && _isDigit(haystack, i - 2)));
+      final after =
+          cutsEnd &&
+          (_isDigit(haystack, end) || (end < haystack.length && haystack[end] == '.' && _isDigit(haystack, end + 1)));
+      if (!before && !after) return true;
+    }
+    return false;
+  }
+
+  static bool _isDigit(String s, int i) => i >= 0 && i < s.length && s.codeUnitAt(i) >= 0x30 && s.codeUnitAt(i) <= 0x39;
 
   static String _digits(String s) => s.replaceAll(RegExp(r'[^0-9]'), '');
 
