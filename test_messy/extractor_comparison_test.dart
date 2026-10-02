@@ -29,6 +29,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:medrecords/features/processing/data/on_device_llm_client.dart';
 import 'package:medrecords/features/processing/data/on_device_model_manager.dart';
 import 'package:medrecords/features/processing/domain/extracted_record.dart';
+import 'package:medrecords/features/processing/domain/hybrid_medical_extractor.dart';
 import 'package:medrecords/features/processing/domain/llm_client.dart';
 import 'package:medrecords/features/processing/domain/medical_info_extractor.dart';
 import 'package:medrecords/features/processing/domain/structured_llm_medical_extractor.dart';
@@ -57,10 +58,16 @@ class Run {
   int rejected = 0;
   bool truncated = false;
   String? reply;
+  Map<String, FieldDecision> decisions = const {};
+  String? fallback;
 }
 
 class Engine {
-  Engine(this.extractor, this.detail, {this.dispose});
+  Engine(this.extractor, this.detail, {this.dispose, this.cache});
+
+  /// LLM reply cache; a cached reply's ORIGINAL generation time is added to
+  /// the document's latency so replays do not look faster than they are.
+  final CachingLlmClient? cache;
 
   final MedicalInfoExtractor extractor;
   String detail;
@@ -81,7 +88,9 @@ Future<Run> runOne(MessyDoc doc, MedicalInfoExtractor x) async {
       ..latency = watch.elapsed
       ..rejected = out.rejectedValues
       ..truncated = out.truncated
-      ..reply = out.rawReply;
+      ..reply = out.rawReply
+      ..decisions = out.decisions
+      ..fallback = out.fallbackReason;
   } catch (e) {
     final error = e is LlmException ? e.message : e.runtimeType.toString();
     // Parsing/model failure: nothing extracted, same denominators.
@@ -214,6 +223,7 @@ String buildComparison(List<Engine> engines, {required bool selfTest}) {
     (m, _) => '${m.crashes + m.emptyRuns} (failed ${m.crashes}, empty ${m.emptyRuns})',
   );
   row('Values discarded by grounding guard', (_, e) => '${e.runs.fold<int>(0, (a, r) => a + r.rejected)}');
+  row('Fell back to rules (LLM failed / empty)', (_, e) => '${e.runs.where((r) => r.fallback != null).length}');
   row('Mean latency per document', (_, e) {
     if (e.runs.isEmpty) return 'n/a';
     return ms(Duration(milliseconds: e.runs.fold<int>(0, (a, r) => a + r.latency.inMilliseconds) ~/ e.runs.length));
@@ -365,6 +375,37 @@ String buildComparison(List<Engine> engines, {required bool selfTest}) {
     }
   }
 
+  // Hybrid merge decisions (provenance; no values).
+  for (final e in engines.where((e) => e.runs.any((r) => r.decisions.isNotEmpty))) {
+    final counts = <String, int>{};
+    final resolved = <String>[];
+    for (final r in e.runs) {
+      r.decisions.forEach((field, d) {
+        counts.update('${d.source.name} / ${d.validation.name}', (v) => v + 1, ifAbsent: () => 1);
+        if (d.source != DecisionSource.none && d.note.isNotEmpty && d.note != 'agree' && !d.note.startsWith('rules ')) {
+          final row = r.result.rows.where((x) => x.field.toLowerCase().startsWith(_scoredName(field))).firstOrNull;
+          resolved.add('`${r.doc.id}` $field: $d${row?.outcome == null ? '' : ' -> scored ${row!.outcome!.label}'}');
+        }
+      });
+    }
+    s
+      ..writeln()
+      ..writeln('## 8. ${e.name}: merge decisions')
+      ..writeln()
+      ..writeln('| Source / validation | Fields |')
+      ..writeln('|---|---|')
+      ..writeAll(
+        (counts.entries.toList()..sort((a, b) => b.value.compareTo(a.value))).map((c) => '| ${c.key} | ${c.value} |'),
+        _nl,
+      )
+      ..writeln()
+      ..writeln()
+      ..writeln('Disagreements and corrections (${resolved.length}):')
+      ..writeln()
+      ..writeAll(resolved.map((l) => '- ${harness.esc(l)}'), _nl)
+      ..writeln();
+  }
+
   // Per-document comparison.
   s
     ..writeln()
@@ -446,6 +487,18 @@ String buildComparison(List<Engine> engines, {required bool selfTest}) {
   return s.toString();
 }
 
+/// Line separator for writeAll.
+final _nl = String.fromCharCode(10);
+
+/// Harness row name for a decision field key.
+String _scoredName(String field) => switch (field) {
+  'type' => 'document type',
+  'hospital' => 'hospital',
+  'patient' => 'patient',
+  'followUpDate' || 'followUpInstructions' => 'follow-up',
+  _ => field.toLowerCase(),
+};
+
 // -------------------------------------------------------------- engines
 
 /// HARNESS SELF-TEST: canned replies in the structured schema. Not a model.
@@ -518,32 +571,56 @@ Future<Engine> makeEngine(String id, Map<String, String> env) async {
         'Gemini API `${client.model}`, temperature 0, JSON response schema',
         dispose: () async => client.close(),
       );
-    case 'local':
-      final path = env['LLM_MODEL_PATH'];
-      if (path == null || !File(path).existsSync()) fail('LLM_MODEL_PATH must point to the .litertlm file');
-      final tmp = Directory.systemTemp.createTempSync('llm_cmp_');
-      PathProviderPlatform.instance = bench.TempPathProvider(tmp.path);
-      // ignore: invalid_use_of_visible_for_testing_member
-      SharedPreferences.setMockInitialValues({});
-      await FlutterGemma.initialize(inferenceEngines: const [LiteRtLmEngine()]);
-      const spec = OnDeviceModels.qwen25_1_5b;
-      final client = OnDeviceLlmClient(
-        manager: OnDeviceModelManager(
-          backend: bench.InstalledModelBackend(File(path).lengthSync()),
-          // ignore: invalid_use_of_visible_for_testing_member
-          isPlatformSupported: () => true,
-        ),
-        inference: bench.FileGemmaInference(path),
-        timeout: Duration(seconds: int.tryParse(env['LLM_TIMEOUT_S'] ?? '') ?? 300),
-      );
+    case 'local' || 'hybrid':
+      final local = await _localClient(env);
+      final ex = id == 'local'
+          ? LocalLLMMedicalExtractor(local.cache)
+          : HybridMedicalExtractor(
+              rules: const RuleBasedMedicalExtractor(),
+              llm: LocalLLMMedicalExtractor(local.cache),
+            );
       return Engine(
-        LocalLLMMedicalExtractor(client),
-        '${spec.displayName} (${spec.fileName}), flutter_gemma + LiteRT-LM, CPU, ${Platform.numberOfProcessors} logical CPUs',
-        dispose: client.dispose,
+        ex,
+        id == 'local'
+            ? local.detail
+            : 'production HybridMedicalExtractor: RuleBasedMedicalExtractor + LocalLLMMedicalExtractor (${local.detail}). '
+                  'Uses the same cached model replies as the Local LLM column when both run; latency includes the '
+                  'original model time',
+        cache: local.cache,
       );
     default:
-      fail('Unknown extractor "$id" (rules | gemini | local | fake)');
+      fail('Unknown extractor "$id" (rules | gemini | local | hybrid | fake)');
   }
+}
+
+({CachingLlmClient cache, String detail})? _local;
+
+/// One on-device model for the whole run, shared by "local" and "hybrid".
+Future<({CachingLlmClient cache, String detail})> _localClient(Map<String, String> env) async {
+  if (_local case final l?) return l;
+  final path = env['LLM_MODEL_PATH'];
+  if (path == null || !File(path).existsSync()) fail('LLM_MODEL_PATH must point to the .litertlm file');
+  final tmp = Directory.systemTemp.createTempSync('llm_cmp_');
+  PathProviderPlatform.instance = bench.TempPathProvider(tmp.path);
+  // ignore: invalid_use_of_visible_for_testing_member
+  SharedPreferences.setMockInitialValues({});
+  await FlutterGemma.initialize(inferenceEngines: const [LiteRtLmEngine()]);
+  const spec = OnDeviceModels.qwen25_1_5b;
+  final client = OnDeviceLlmClient(
+    manager: OnDeviceModelManager(
+      backend: bench.InstalledModelBackend(File(path).lengthSync()),
+      // ignore: invalid_use_of_visible_for_testing_member
+      isPlatformSupported: () => true,
+    ),
+    inference: bench.FileGemmaInference(path),
+    timeout: Duration(seconds: int.tryParse(env['LLM_TIMEOUT_S'] ?? '') ?? 300),
+  );
+  return _local = (
+    cache: CachingLlmClient(client, 'local-${spec.fileName}'),
+    detail:
+        '${spec.displayName} (${spec.fileName}), flutter_gemma + LiteRT-LM, CPU, '
+        '${Platform.numberOfProcessors} logical CPUs',
+  );
 }
 
 /// Stores each model reply on disk (test_messy/.llm_cache/, git-ignored,
@@ -558,6 +635,9 @@ class CachingLlmClient implements LlmClient {
   static final dir = Directory('test_messy/.llm_cache');
   int hits = 0;
 
+  /// Original generation time of replies served from the cache.
+  Duration replayed = Duration.zero;
+
   @override
   String get displayName => inner.displayName;
   @override
@@ -571,13 +651,17 @@ class CachingLlmClient implements LlmClient {
   Future<String> complete({required String system, required String prompt, int maxOutputTokens = 2048}) async {
     final key = sha256.convert(utf8.encode('$tag\n$system\n$prompt')).toString();
     final file = File('${dir.path}/$key.txt');
+    final ms = File('${dir.path}/$key.ms');
     if (file.existsSync()) {
       hits++;
+      replayed += Duration(milliseconds: int.tryParse(ms.existsSync() ? ms.readAsStringSync() : '') ?? 0);
       return file.readAsStringSync();
     }
+    final watch = Stopwatch()..start();
     final reply = await inner.complete(system: system, prompt: prompt, maxOutputTokens: maxOutputTokens);
     dir.createSync(recursive: true);
     file.writeAsStringSync(reply);
+    ms.writeAsStringSync('${watch.elapsedMilliseconds}');
     return reply;
   }
 }
@@ -605,7 +689,9 @@ void main() {
     for (final id in ids) {
       final e = await makeEngine(id, env);
       for (final (i, d) in docs.indexed) {
+        final before = e.cache?.replayed ?? Duration.zero;
         final r = await runOne(d, e.extractor);
+        r.latency += (e.cache?.replayed ?? Duration.zero) - before;
         e.runs.add(r);
         // Progress only: no document text, values or replies.
         // ignore: avoid_print
@@ -614,9 +700,9 @@ void main() {
           '${r.error == null ? '' : ' FAILED (${r.error})'} rejected=${r.rejected}',
         );
       }
-      await e.dispose?.call();
       engines.add(e);
     }
+    if (_local case final l?) await (l.cache.inner as OnDeviceLlmClient).dispose();
     for (final e in engines) {
       if (e.extractor case StructuredLlmMedicalExtractor(client: CachingLlmClient(inner: final GeminiLlmClient c))) {
         final cache = (e.extractor as StructuredLlmMedicalExtractor).client as CachingLlmClient;

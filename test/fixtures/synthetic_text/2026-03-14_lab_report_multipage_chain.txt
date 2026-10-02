@@ -1,0 +1,134 @@
+Test Name Result Unit Bio. Ref. Interval Method
+UREA. , SERUM 21.40 mg/dL 17-49 Calculated
+BLOOD UREA NITROGEN , SERUM 10.0 mg/dL 8.0 - 23.0 Calculated
+Test Name Result Unit Bio. Ref. Interval Method
+BUN/CREATININE RATIO , SERUM
+BLOOD UREA NITROGEN 10.0 mg/dL 8.0 - 23.0 Calculated
+CREATININE 0.72 mg/dL 0.5-1 Jaffe
+.eGFR - ESTIMATED GLOMERULAR
+FILTRATION RATE
+88.10 mL/min/1.73m² >60 CKD-EPI Formula 2021
+BUN / CREATININE RATIO 13.89 Calculated
+Test Name Result Unit Bio. Ref. Interval Method
+CREATININE , SERUM 0.72 mg/dL 0.5-1 Jaffe
+.eGFR - ESTIMATED GLOMERULAR
+FILTRATION RATE , SERUM
+88.10 mL/min/1.73m² >60 CKD-EPI Formula 2021
+Patient Name : Ms.TEST PERSON
+Age/Gender : 61 Y 4 M 2 D /F
+UHID/MR No : TST1.0000000001
+Visit ID : TSTOPV00001
+Ref Doctor : Dr.SELF
+IP/OP NO :
+Collected : 14/Mar/2026 07:10AM
+Received : 14/Mar/2026 03:55PM
+Reported : 14/Mar/2026 05:02PM
+Status : Final Report
+Client Name : TEST CLIENT_CREDIT
+Center location : Sampletown,Testville
+DEPARTMENT OF BIOCHEMISTRY
+KIDNEY FUNCTION SCREEN SIN No:TS00000001
+This test has been performed at Testville Health & Lifestyle Ltd, Central Reference Laboratory, Testville
+Page 1 of 4
+
+
+Test Name Result Unit Bio. Ref. Interval Method
+ELECTROLYTES - SERUM , SERUM
+SODIUM 139 mmol/L 136-145 ISE (Indirect)
+POTASSIUM 4.2 mmol/L 3.5-5.1 ISE (Indirect)
+CHLORIDE 103 mmol/L 98-107 ISE (Indirect)
+Patient Name : Ms.TEST PERSON
+Age/Gender : 61 Y 4 M 2 D /F
+UHID/MR No : TST1.0000000001
+Visit ID : TSTOPV00001
+Ref Doctor : Dr.SELF
+IP/OP NO :
+Collected : 14/Mar/2026 07:10AM
+Received : 14/Mar/2026 03:55PM
+Reported : 14/Mar/2026 05:02PM
+Status : Final Report
+Client Name : TEST CLIENT_CREDIT
+Center location : Sampletown,Testville
+DEPARTMENT OF BIOCHEMISTRY
+KIDNEY FUNCTION SCREEN SIN No:TS00000001
+This test has been performed at Testville Health & Lifestyle Ltd, Central Reference Laboratory, Testville
+Page 2 of 4
+
+
+Test Name Result Unit Bio. Ref. Interval Method
+ESTIMATED GLOMERULAR FILTRATION RATE (EGFR) WITH CREATININE , SERUM
+CREATININE 0.72 mg/dL 0.5-1 Jaffe
+eGFR - ESTIMATED GLOMERULAR
+FILTRATION RATE
+88.10 mL/min/1.73m² >60 CKD-EPI Formula
+Comment:
+This table shows prognosis of chronic kidney disease (CKD) by eGFR:
+GFR Category Description GFR Range (mL/min/1.73 m²)
+G1 & G2 Normal ≥ 60
+G3a Mildly to moderately decreased 45–59
+G3b Moderately to severely decreased 30-44
+G4 Severely decreased 15-29
+G5 Kidney failure < 15
+Reference:
+Example Guideline Group. (2022). Example clinical practice guideline. Example Journal, 1(1), 1-10.
+Patient Name : Ms.TEST PERSON
+Age/Gender : 61 Y 4 M 2 D /F
+UHID/MR No : TST1.0000000001
+Visit ID : TSTOPV00001
+Ref Doctor : Dr.SELF
+IP/OP NO :
+Collected : 14/Mar/2026 07:10AM
+Received : 14/Mar/2026 03:55PM
+Reported : 14/Mar/2026 05:02PM
+Status : Final Report
+Client Name : TEST CLIENT_CREDIT
+Center location : Sampletown,Testville
+DEPARTMENT OF BIOCHEMISTRY
+KIDNEY FUNCTION SCREEN SIN No:TS00000001
+This test has been performed at Testville Health & Lifestyle Ltd, Central Reference Laboratory, Testville
+Page 3 of 4
+
+
+Test Name Result Unit Bio. Ref. Interval Method
+PROTEIN TOTAL (PROTEIN, ALBUMIN, GLOBULIN, A/G) , SERUM
+PROTEIN, TOTAL 7.02 g/dL 6.2-8.1 Biuret
+ALBUMIN 4.10 g/dL 3.97-4.94 Bromo Cresol Green
+GLOBULIN 2.92 g/dL 2.0-3.5 Calculated
+A/G RATIO 1.40 0.9-2.0 Calculated
+*** End Of Report ***
+Patient Name : Ms.TEST PERSON
+Age/Gender : 61 Y 4 M 2 D /F
+UHID/MR No : TST1.0000000001
+Visit ID : TSTOPV00001
+Ref Doctor : Dr.SELF
+IP/OP NO :
+Collected : 14/Mar/2026 07:10AM
+Received : 14/Mar/2026 03:55PM
+Reported : 14/Mar/2026 05:02PM
+Status : Final Report
+Client Name : TEST CLIENT_CREDIT
+Center location : Sampletown,Testville
+DEPARTMENT OF BIOCHEMISTRY
+KIDNEY FUNCTION SCREEN SIN No:TS00000001
+This test has been performed at Testville Health & Lifestyle Ltd, Central Reference Laboratory, Testville
+Page 4 of 4
+
+
+TERMS AND CONDITIONS GOVERNING THIS REPORT
+1. Reported results are for information and interpretation of the referring doctor.
+2. This is computer generated medical diagnostics report.
+Patient Name : Ms.TEST PERSON
+Age/Gender : 61 Y 4 M 2 D /F
+UHID/MR No : TST1.0000000001
+Visit ID : TSTOPV00001
+Ref Doctor : Dr.SELF
+IP/OP NO :
+Collected : 14/Mar/2026 07:10AM
+Received : 14/Mar/2026 03:55PM
+Reported : 14/Mar/2026 05:02PM
+Status : Final Report
+Client Name : TEST CLIENT_CREDIT
+Center location : Sampletown,Testville
+DEPARTMENT OF BIOCHEMISTRY
+KIDNEY FUNCTION SCREEN SIN No:TS00000001
+This test has been performed at Testville Health & Lifestyle Ltd, Central Reference Laboratory, Testville
