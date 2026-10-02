@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
-/// Schema v3 (v2 + extraction engine). Any change here needs a
+/// Schema v4 (v3 + patient age/sex/IDs, facility location, report date,
+/// lab method). Any change here needs a
 /// schemaVersion bump and a migration step in AppDatabase — see README
 /// "Changing the database schema".
 @DataClassName('DocumentRow')
@@ -55,6 +56,28 @@ class Documents extends Table {
   /// ExtractionEngine.name: what suggested the details the user verified
   /// (rules / onDeviceAi / cloudAi / hybrid). Null for manual entry and older records.
   TextColumn get extractionEngine => text().nullable()();
+
+  // ---- v4 ----
+
+  /// Patient age AS WRITTEN on this document ("68 Y 10 M", "34"). The age
+  /// on the document's date: never recalculated or guessed.
+  TextColumn get patientAge => text().nullable()();
+
+  /// Patient sex as written ("F", "Male"). Null unless the document says.
+  TextColumn get patientSex => text().nullable()();
+
+  /// Branch/centre location or address of the facility, as written.
+  TextColumn get facilityLocation => text().nullable()();
+
+  /// Date the report was issued ("Reported"), when written separately from
+  /// the document/collection date in [documentDate].
+  DateTimeColumn get reportDate => dateTime().nullable()();
+
+  /// Hospital patient identifier as written (UHID / MR No).
+  TextColumn get patientIdNumber => text().nullable()();
+
+  /// Visit / encounter identifier as written.
+  TextColumn get visitId => text().nullable()();
 }
 
 @DataClassName('LabResultRow')
@@ -70,6 +93,9 @@ class LabResults extends Table {
   TextColumn get unit => text().nullable()();
   TextColumn get referenceRange => text().nullable()();
   TextColumn get flag => text().nullable()();
+
+  /// Test method as written ("Jaffe", "ISE (Indirect)"). (v4)
+  TextColumn get method => text().nullable()();
 }
 
 @DataClassName('MedicineRow')

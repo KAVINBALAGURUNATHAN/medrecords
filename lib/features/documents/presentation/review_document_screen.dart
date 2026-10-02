@@ -66,6 +66,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
   final _title = TextEditingController();
   late _DateState _date;
   late _DateState _followUpDate;
+  late _DateState _reportDate;
   late Map<_F, _TextState> _text;
   bool _seeded = false;
   final _labs = <_LabRowState>[];
@@ -212,6 +213,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     _titleEdited = r.title.value != null;
     _date = _DateState(r.date);
     _followUpDate = _DateState(r.followUpDate);
+    _reportDate = _DateState(r.reportDate);
 
     if (_seeded) {
       for (final s in _text.values) {
@@ -231,7 +233,12 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     _text = {
       _F.doctor: _TextState(r.doctor),
       _F.hospital: _TextState(r.hospital),
+      _F.location: _TextState(r.facilityLocation),
       _F.patient: _TextState(r.patientName),
+      _F.age: _TextState(r.patientAge),
+      _F.sex: _TextState(r.patientSex),
+      _F.patientId: _TextState(r.patientIdNumber),
+      _F.visitId: _TextState(r.visitId),
       _F.department: _TextState(r.department),
       _F.diagnosis: _TextState(r.diagnosis),
       _F.notes: _TextState(r.notes),
@@ -267,6 +274,16 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       }.contains(_type);
   bool get _showsImaging => _type == DocumentType.scan;
   bool get _showsBill => _type == DocumentType.invoice;
+
+  /// Report date and hospital identifiers: shown for reports, or whenever
+  /// the document has them.
+  bool get _showsIds =>
+      _showsLabs ||
+      _showsImaging ||
+      _type == DocumentType.dischargeSummary ||
+      _reportDate.value != null ||
+      !_text[_F.patientId]!.isEmpty ||
+      !_text[_F.visitId]!.isEmpty;
   bool get _showsTestsOrdered =>
       _type == DocumentType.doctorVisit || !_text[_F.testsOrdered]!.isEmpty;
 
@@ -368,7 +385,13 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       documentDate: _date.value,
       doctor: t(_F.doctor),
       hospital: t(_F.hospital),
+      facilityLocation: t(_F.location),
       patientName: t(_F.patient),
+      patientAge: t(_F.age),
+      patientSex: t(_F.sex),
+      patientIdNumber: t(_F.patientId),
+      visitId: t(_F.visitId),
+      reportDate: _reportDate.value,
       department: t(_F.department),
       diagnosis: t(_F.diagnosis),
       notes: t(_F.notes),
@@ -578,15 +601,31 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
           validator: (v) => (v == null || v.trim().isEmpty) ? 'Enter a title' : null,
         ),
         _gap,
-        _dateField('Date', _date, help: 'Document date'),
-        _gap,
-        _textField(_F.doctor, 'Doctor', addLabel: 'Add doctor'),
-        _gap,
         _textField(_F.hospital, 'Hospital / Clinic', addLabel: 'Add hospital'),
+        _gap,
+        _textField(_F.location, 'Hospital / Lab location'),
+        _gap,
+        _textField(_F.department, 'Department'),
         _gap,
         _textField(_F.patient, 'Patient name'),
         _gap,
-        _textField(_F.department, 'Department'),
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(child: _textField(_F.age, 'Age')),
+          const SizedBox(width: 12),
+          Expanded(child: _textField(_F.sex, 'Gender')),
+        ]),
+        _gap,
+        _textField(_F.doctor, _showsLabs ? 'Doctor / Referring doctor' : 'Doctor', addLabel: 'Add doctor'),
+        _gap,
+        _dateField(_showsLabs ? 'Date / Collection date' : 'Date', _date, help: 'Document date'),
+        if (_showsIds) ...[
+          _gap,
+          _dateField('Report date', _reportDate, help: 'Report date'),
+          _gap,
+          _textField(_F.patientId, 'UHID / MR number'),
+          _gap,
+          _textField(_F.visitId, 'Visit ID'),
+        ],
         if (_showsLabs) ..._labSection(),
         if (_showsMeds) ..._medSection(),
         if (_showsImaging) ..._imagingSection(),
@@ -666,13 +705,36 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     );
   }
 
+  /// Index of an earlier row with the same test (ignoring a ", SERUM"-type
+  /// suffix and punctuation), result and unit. Reports often repeat a test
+  /// in several panels; both rows are kept, and the repeat is labelled.
+  int? _repeatOf(int i) {
+    String key(_LabRowState r) => [
+          r.name.text
+              .toLowerCase()
+              .replaceAll(RegExp(r',?\s*(serum|plasma|blood|urine)\s*$'), '')
+              .replaceAll(RegExp(r'[^a-z0-9]+'), ''),
+          r.value.text.trim(),
+          r.unit.text.trim().toLowerCase(),
+        ].join('|');
+    final k = key(_labs[i]);
+    if (_labs[i].value.text.trim().isEmpty) return null;
+    for (var j = 0; j < i; j++) {
+      if (key(_labs[j]) == k) return j;
+    }
+    return null;
+  }
+
   List<Widget> _labSection() => [
         const SizedBox(height: 24),
         const SectionHeader('Test results'),
         if (_labs.isEmpty) const _EmptyListHint('No test results were found. Add them if needed.'),
         for (final (i, row) in _labs.indexed)
           _RowCard(
-            title: 'Test ${i + 1}',
+            title: switch (_repeatOf(i)) {
+              final j? => 'Test ${i + 1} · repeated (same as Test ${j + 1})',
+              null => 'Test ${i + 1}',
+            },
             uncertainReason: row.uncertainReason,
             confirmed: row.confirmed,
             onConfirm: () => setState(() => row.confirmed = true),
@@ -685,6 +747,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
                 Expanded(child: _rowField(row.unit, 'Unit', onEdit: () => row.confirmed = true)),
               ]),
               _rowField(row.range, 'Reference range', onEdit: () => row.confirmed = true),
+              _rowField(row.method, 'Method', onEdit: () => row.confirmed = true),
             ],
           ),
         _AddButton(label: 'Add test result', onPressed: () => setState(() => _labs.add(_LabRowState.blank()))),
@@ -775,7 +838,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
 // ---------------------------------------------------------------- state
 
 enum _F {
-  doctor, hospital, patient, department, diagnosis, notes, followUp, testsOrdered,
+  doctor, hospital, location, patient, age, sex, patientId, visitId, department, diagnosis, notes, followUp, testsOrdered,
   scanType, bodyPart, findings, impression, billNumber, billTotal,
 }
 
@@ -823,14 +886,15 @@ class _LabRowState {
       : name = TextEditingController(text: r.testName),
         value = TextEditingController(text: r.value ?? ''),
         unit = TextEditingController(text: r.unit ?? ''),
-        range = TextEditingController(text: r.referenceRange ?? '');
+        range = TextEditingController(text: r.referenceRange ?? ''),
+        method = TextEditingController(text: r.method ?? '');
 
   factory _LabRowState.fromExtracted(ExtractedItem<LabResult> i) =>
       _LabRowState(i.value, i.uncertainReason, flag: i.value.flag);
 
   factory _LabRowState.blank() => _LabRowState(const LabResult(testName: ''), null)..confirmed = true;
 
-  final TextEditingController name, value, unit, range;
+  final TextEditingController name, value, unit, range, method;
   final String? flag;
   final String? uncertainReason;
   bool confirmed = false;
@@ -844,10 +908,11 @@ class _LabRowState {
         unit: _orNull(unit),
         referenceRange: _orNull(range),
         flag: flag,
+        method: _orNull(method),
       );
 
   void dispose() {
-    for (final c in [name, value, unit, range]) {
+    for (final c in [name, value, unit, range, method]) {
       c.dispose();
     }
   }

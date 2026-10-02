@@ -634,6 +634,48 @@ Thyroid function within normal limits.''';
       expect(r.doctor.isUncertain, isTrue);
       expect(run('Referred by: Dr. Asha Testdoc\nHaemoglobin 13.1 g/dL 12.0 - 15.0').doctor.value, 'Dr. Asha Testdoc');
     });
+
+    test('age and gender are separate, as written', () {
+      expect(r.patientAge.value, '61 Y 4 M 2 D');
+      expect(r.patientSex.value, 'F');
+    });
+
+    test('identifiers, location and report date', () {
+      expect(r.patientIdNumber.value, 'TST1.0000000001');
+      expect(r.visitId.value, 'TSTOPV00001');
+      expect(r.facilityLocation.value, 'Sampletown,Testville');
+      expect(r.date.value, DateTime(2026, 3, 14), reason: 'collection date is the document date');
+      expect(r.reportDate.value, DateTime(2026, 3, 14));
+    });
+
+    test('method column is kept separately', () {
+      expect(row('CREATININE').method, 'Jaffe');
+      expect(row('SODIUM').method, 'ISE (Indirect)');
+      expect(row('SODIUM').referenceRange, '136-145');
+      expect(row('BUN / CREATININE RATIO').method, 'Calculated');
+      expect(row('BUN / CREATININE RATIO').unit, isNull);
+    });
+  });
+
+  group('age / sex', () {
+    test('combined formats are split', () {
+      final a = run('Patient: Test Person Age/Sex: 34/M\nRx\nTab Testamol 500 mg 1-0-1');
+      expect(a.patientAge.value, '34');
+      expect(a.patientSex.value, 'M');
+      final b = run('Patient Name: Test Person\nAge / Sex: F / 52\nRx\nTab Testamol 500 mg 1-0-1');
+      expect(b.patientAge.value, '52');
+      expect(b.patientSex.value, 'F');
+    });
+
+    test('sex is never taken from a title or name', () {
+      final r = run('Patient Name: Ms. Test Person\nAge: 40 Yrs\nRx\nTab Testamol 500 mg 1-0-1');
+      expect(r.patientAge.value, '40 Yrs');
+      expect(r.patientSex.isMissing, isTrue);
+    });
+
+    test('a non-sex value is not a gender', () {
+      expect(run('Patient: Test Person\nGender: see notes\nRx').patientSex.isMissing, isTrue);
+    });
   });
 
   group('classification of Indian clinic documents', () {

@@ -34,9 +34,15 @@ class MedicalDocument {
     required this.fileKind,
     required this.createdAt,
     this.documentDate,
+    this.reportDate,
     this.doctor,
     this.hospital,
+    this.facilityLocation,
     this.patientName,
+    this.patientAge,
+    this.patientSex,
+    this.patientIdNumber,
+    this.visitId,
     this.department,
     this.diagnosis,
     this.notes,
@@ -59,9 +65,27 @@ class MedicalDocument {
   /// Date written on the document; null when it has none. Never the
   /// import date (that is [createdAt]).
   final DateTime? documentDate;
+
+  /// Date the report was issued, when written separately.
+  final DateTime? reportDate;
   final String? doctor;
   final String? hospital;
+
+  /// Branch / centre location or address of the facility, as written.
+  final String? facilityLocation;
   final String? patientName;
+
+  /// Age as written on this document (its age on the document's date).
+  final String? patientAge;
+
+  /// Sex as written; null unless the document states it.
+  final String? patientSex;
+
+  /// UHID / MR number as written.
+  final String? patientIdNumber;
+
+  /// Visit / encounter ID as written.
+  final String? visitId;
   final String? department;
   final String? diagnosis;
   final String? notes;
@@ -99,9 +123,15 @@ class NewDocumentMetadata {
     required this.type,
     required this.title,
     this.documentDate,
+    this.reportDate,
     this.doctor,
     this.hospital,
+    this.facilityLocation,
     this.patientName,
+    this.patientAge,
+    this.patientSex,
+    this.patientIdNumber,
+    this.visitId,
     this.department,
     this.diagnosis,
     this.notes,
@@ -121,9 +151,27 @@ class NewDocumentMetadata {
   final DocumentType type;
   final String title;
   final DateTime? documentDate;
+
+  /// Date the report was issued, when written separately.
+  final DateTime? reportDate;
   final String? doctor;
   final String? hospital;
+
+  /// Branch / centre location or address of the facility, as written.
+  final String? facilityLocation;
   final String? patientName;
+
+  /// Age as written on this document (its age on the document's date).
+  final String? patientAge;
+
+  /// Sex as written; null unless the document states it.
+  final String? patientSex;
+
+  /// UHID / MR number as written.
+  final String? patientIdNumber;
+
+  /// Visit / encounter ID as written.
+  final String? visitId;
   final String? department;
   final String? diagnosis;
   final String? notes;

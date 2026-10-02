@@ -101,7 +101,8 @@ class GeminiLlmClient implements LlmClient {
         },
       }),
       for (final f in [
-        'doctor', 'patient', 'hospital', 'document_date', 'follow_up_date', //
+        'doctor', 'patient', 'patient_age', 'patient_sex', 'patient_id_number', 'visit_id', 'hospital', //
+        'facility_location', 'department', 'document_date', 'report_date', 'follow_up_date',
         'follow_up_interval', 'diagnosis', 'advice',
       ])
         f: field,
@@ -125,6 +126,7 @@ class GeminiLlmClient implements LlmClient {
           'value': str,
           'unit': str,
           'reference_range': str,
+          'method': str,
           'evidence': {'type': 'STRING'},
           'status': itemStatus,
         }),

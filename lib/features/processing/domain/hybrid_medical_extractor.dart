@@ -106,7 +106,8 @@ class HybridMedicalExtractor implements MedicalInfoExtractor {
   }
 
   static const _fieldNames = [
-    'type', 'date', 'doctor', 'hospital', 'patient', 'department', 'diagnosis', 'notes', //
+    'type', 'date', 'reportDate', 'doctor', 'hospital', 'facilityLocation', 'patient', 'patientAge', 'patientSex', //
+    'patientIdNumber', 'visitId', 'department', 'diagnosis', 'notes', //
     'followUpDate', 'followUpInstructions', 'testsOrdered', 'title', 'medicines', 'labResults', 'imaging', 'bill',
   ];
 
@@ -118,6 +119,12 @@ class HybridMedicalExtractor implements MedicalInfoExtractor {
     'doctor' => !r.doctor.isMissing,
     'hospital' => !r.hospital.isMissing,
     'patient' => !r.patientName.isMissing,
+    'patientAge' => !r.patientAge.isMissing,
+    'patientSex' => !r.patientSex.isMissing,
+    'patientIdNumber' => !r.patientIdNumber.isMissing,
+    'visitId' => !r.visitId.isMissing,
+    'facilityLocation' => !r.facilityLocation.isMissing,
+    'reportDate' => !r.reportDate.isMissing,
     'department' => !r.department.isMissing,
     'diagnosis' => !r.diagnosis.isMissing,
     'notes' => !r.notes.isMissing,
@@ -176,6 +183,12 @@ class _Merge {
       doctor: _text('doctor', r.doctor, l.doctor),
       hospital: hospital,
       patientName: _text('patient', r.patientName, l.patientName),
+      patientAge: _text('patientAge', r.patientAge, l.patientAge),
+      patientSex: _text('patientSex', r.patientSex, l.patientSex),
+      patientIdNumber: _text('patientIdNumber', r.patientIdNumber, l.patientIdNumber),
+      visitId: _text('visitId', r.visitId, l.visitId),
+      facilityLocation: _text('facilityLocation', r.facilityLocation, l.facilityLocation),
+      reportDate: _date('reportDate', r.reportDate, l.reportDate, null),
       department: _text('department', r.department, l.department),
       diagnosis: _text('diagnosis', r.diagnosis, l.diagnosis),
       notes: _text('notes', r.notes, l.notes),
@@ -440,6 +453,7 @@ class _Merge {
             unit: unit,
             referenceRange: range,
             flag: a.value.flag ?? b.value.flag,
+            method: a.value.method ?? b.value.method,
           ),
           uncertainReason: a.uncertainReason ?? b.uncertainReason ?? (conflict ? _conflict : null),
         ),

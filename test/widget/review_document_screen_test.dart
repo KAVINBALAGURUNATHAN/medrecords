@@ -261,13 +261,13 @@ void main() {
     expect(find.textContaining('need your confirmation'), findsNothing);
     expect(find.textContaining('needs your confirmation'), findsNothing);
 
-    expect(find.descendant(of: _frameOf('Doctor'), matching: find.text('Found in document')),
+    expect(find.descendant(of: _frameOf('Doctor / Referring doctor'), matching: find.text('Found in document')),
         findsOneWidget);
     expect(
         find.descendant(
             of: _frameOf('Hospital / Clinic'), matching: find.text('Not found in document')),
         findsOneWidget);
-    expect(find.descendant(of: _frameOf('Doctor'), matching: find.text('Dr. Test Name')),
+    expect(find.descendant(of: _frameOf('Doctor / Referring doctor'), matching: find.text('Dr. Test Name')),
         findsOneWidget);
     // Lab row shown because the type was recognised as a lab report.
     expect(find.text('TEST RESULTS'), findsOneWidget);
@@ -301,7 +301,7 @@ void main() {
       extractor: _FakeExtractor(text: _ocrUnclearDoctorText, method: ExtractionMethod.ocr),
     );
 
-    final doctorFrame = _frameOf('Doctor');
+    final doctorFrame = _frameOf('Doctor / Referring doctor');
     expect(find.descendant(of: doctorFrame, matching: find.textContaining('Needs verification. ')),
         findsOneWidget);
     expect(find.text('1 item needs your confirmation.'), findsOneWidget);
@@ -314,7 +314,7 @@ void main() {
 
     await tester.tap(find.descendant(of: doctorFrame, matching: find.widgetWithText(TextButton, 'Confirm')));
     await tester.pumpAndSettle();
-    expect(find.descendant(of: _frameOf('Doctor'), matching: find.text('Confirmed by you')),
+    expect(find.descendant(of: _frameOf('Doctor / Referring doctor'), matching: find.text('Confirmed by you')),
         findsOneWidget);
     expect(find.textContaining('needs your confirmation'), findsNothing);
 

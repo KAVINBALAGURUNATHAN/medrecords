@@ -180,6 +180,33 @@ class _Grounder {
       v is List ? [for (final e in v) if (e is Map) _obj(e)] : const [];
 
   /// Free-text field {value, evidence, unclear}.
+  static final _sexLabel = RegExp(r'sex|gender|\d\s*(?:y|yrs?|years?)?\s*/\s*[mf]\b', caseSensitive: false);
+  static final _sexValue = RegExp(r'^(?:m|f|male|female|other|transgender|tg)$', caseSensitive: false);
+
+  /// Age: must contain a number and be written in the document.
+  ExtractedField<String> age(Object? raw) {
+    final f = text(raw);
+    if (f.value case final v? when !RegExp(r'\d').hasMatch(v)) {
+      rejected++;
+      return const ExtractedField.missing();
+    }
+    return f;
+  }
+
+  /// Sex: only a sex value, and only when the document has a sex/gender
+  /// field ("Age/Sex", "34/M"). A one-letter value would otherwise be
+  /// "found" in almost any text; titles like Mr/Ms are never used.
+  ExtractedField<String> sex(Object? raw) {
+    final value = _str(_obj(raw)['value']);
+    if (value == null) return const ExtractedField.missing();
+    if (!_sexValue.hasMatch(value.trim()) || !_sexLabel.hasMatch(source)) {
+      rejected++;
+      return const ExtractedField.missing();
+    }
+    final reason = _reason(value, aiUnclear: _obj(raw)['unclear'] == true);
+    return reason == null ? ExtractedField.found(value) : ExtractedField.uncertain(value, reason: reason);
+  }
+
   ExtractedField<String> text(Object? raw, {bool isName = false, bool diagnosis = false}) {
     final f = _obj(raw);
     final value = _str(f['value']);
@@ -303,6 +330,7 @@ class _Grounder {
           unit: _sub(t['unit']),
           referenceRange: _sub(t['reference_range']),
           flag: _sub(t['flag']),
+          method: _sub(t['method']),
         ),
         uncertainReason: _reason('$name ${value ?? ''} ${_str(t['evidence']) ?? ''}', aiUnclear: t['unclear'] == true),
       ));
@@ -370,6 +398,12 @@ class _Grounder {
         doctor: text(j['doctor'], isName: true),
         hospital: text(j['hospital'], isName: true),
         patientName: text(j['patient_name'], isName: true),
+        patientAge: age(j['patient_age']),
+        patientSex: sex(j['patient_sex']),
+        facilityLocation: text(j['facility_location']),
+        patientIdNumber: text(j['patient_id_number']),
+        visitId: text(j['visit_id']),
+        reportDate: date(j['report_date']),
         department: text(j['department']),
         diagnosis: text(j['diagnosis'], diagnosis: true),
         notes: text(j['notes']),

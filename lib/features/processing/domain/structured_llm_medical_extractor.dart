@@ -44,17 +44,18 @@ Rules:
 8. Medicine rows are never lab results; lab rows are never medicines.
 9. Medicines: one entry per medicine. "strength" as written (e.g. "500", "10mg", "5 ml"); "dosage" is the amount per dose if written separately (e.g. "1 tab"); "frequency" as written (e.g. "OD", "BD", "TDS", "HS", "SOS", "1-0-1"); "duration" as written (e.g. "x 5d", "for 2 weeks"); "instructions" as written (e.g. "after food"). Each sub-value must be copied from the document; null when not written.
 10. Know common abbreviations: Tab, Cap, Syp, Inj, Rx, Pt, OD, BD, TDS, HS, SOS, C/O, O/E, Adv, Imp. Do not expand them in values.
-11. document_type: decide from the content even without a heading ("Rx" with medicines = prescription; test rows with units and ranges = lab_report). If the evidence is weak, status UNCERTAIN with value "other".
+11. patient_age: as written (e.g. "68 Y 10 M 26 D", "34"). patient_sex: only when written as sex/gender (e.g. "F", "M", "Male"); never infer it from a name or a title such as Mr/Ms. facility_location: the branch, centre location or address of the hospital/lab as written. patient_id_number: UHID / MR number as written. visit_id: visit / encounter ID as written. document_date: for lab reports the sample collection date. report_date: the "Reported" date when written separately.
+12. document_type: decide from the content even without a heading ("Rx" with medicines = prescription; test rows with units and ranges = lab_report). If the evidence is weak, status UNCERTAIN with value "other".
 Reply with ONLY one JSON object and nothing else.''';
 
   static const schemaDescription = '''
 JSON shape (F means {"status": "FOUND"|"MISSING"|"UNCERTAIN", "value": string or null, "evidence": string or null}):
 {
  "document_type": {"status": "FOUND"|"UNCERTAIN", "value": "prescription"|"lab_report"|"doctor_visit"|"imaging"|"discharge_summary"|"appointment"|"bill"|"vaccination"|"referral"|"other"},
- "doctor": F, "patient": F, "hospital": F, "document_date": F,
+ "doctor": F, "patient": F, "patient_age": F, "patient_sex": F, "patient_id_number": F, "visit_id": F, "hospital": F, "facility_location": F, "department": F, "document_date": F, "report_date": F,
  "follow_up_date": F, "follow_up_interval": F, "diagnosis": F, "advice": F,
  "medicines": [{"name": string, "strength": string|null, "dosage": string|null, "frequency": string|null, "duration": string|null, "instructions": string|null, "evidence": string, "status": "FOUND"|"UNCERTAIN"}],
- "lab_results": [{"test_name": string, "value": string|null, "unit": string|null, "reference_range": string|null, "evidence": string, "status": "FOUND"|"UNCERTAIN"}],
+ "lab_results": [{"test_name": string, "value": string|null, "unit": string|null, "reference_range": string|null, "method": string|null, "evidence": string, "status": "FOUND"|"UNCERTAIN"}],
  "imaging": null | {"scan_type": string|null, "body_part": string|null, "findings": string|null, "impression": string|null, "status": "FOUND"|"UNCERTAIN"}
 }''';
 
@@ -92,6 +93,13 @@ JSON shape (F means {"status": "FOUND"|"MISSING"|"UNCERTAIN", "value": string or
       'doctor': _field(j['doctor']),
       'hospital': _field(j['hospital']),
       'patient_name': _field(j['patient']),
+      'patient_age': _field(j['patient_age']),
+      'patient_sex': _field(j['patient_sex']),
+      'facility_location': _field(j['facility_location']),
+      'patient_id_number': _field(j['patient_id_number']),
+      'visit_id': _field(j['visit_id']),
+      'department': _field(j['department']),
+      'report_date': _field(j['report_date']),
       'diagnosis': _field(j['diagnosis']),
       'notes': _field(j['advice']),
       'follow_up_date': _field(j['follow_up_date']),
@@ -117,6 +125,7 @@ JSON shape (F means {"status": "FOUND"|"MISSING"|"UNCERTAIN", "value": string or
             'value': t['value'],
             'unit': t['unit'],
             'reference_range': t['reference_range'],
+            'method': t['method'],
             'evidence': t['evidence'],
             'unclear': _status(t['status']) == 'UNCERTAIN',
           },

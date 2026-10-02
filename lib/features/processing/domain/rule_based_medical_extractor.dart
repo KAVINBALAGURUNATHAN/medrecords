@@ -78,6 +78,12 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
               : check.name(doctor.name),
       hospital: check.name(hospital),
       patientName: check.name(_patient(fields)),
+      patientAge: check.text(_ageSex(fields).age),
+      patientSex: check.text(_ageSex(fields).sex),
+      patientIdNumber: check.text(_firstField(fields, ['UHID/MR No', 'UHID / MR No', 'UHID', 'MR No', 'MR Number', 'MRN'])),
+      visitId: check.text(_firstField(fields, ['Visit ID', 'Visit No'])),
+      facilityLocation: check.text(_firstField(fields, ['Center location', 'Centre location', 'Branch', 'Location'])),
+      reportDate: _reportDate(fields, check),
       department: check.text(_department(fields, lines)),
       diagnosis: _diagnosisField(lines, sections, fields, check),
       notes: check.text(_joinSections(sections, _noteHeadings)),
@@ -213,13 +219,14 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
   /// Labels that may start a line ("Doctor: Dr. X" or "Doctor Dr. X").
   static const _lineStartLabels = [
     'Patient Name', 'Patient ID', 'Patient', 'Pt. Name', 'Pt Name', 'Pt', 'Child Name', 'Child',
-    'Name', 'பெயர்', 'Age / Sex', 'Age/Sex', 'Age',
+    'Name', 'பெயர்', 'Age / Gender', 'Age/Gender', 'Age / Sex', 'Age/Sex', 'Age',
     'Sex', 'Gender', 'Blood group', 'Referred by', 'Ref. by', 'Ref by', 'Sample ID',
     'Sample collected', 'Collected on', 'Collected', 'Reported on', 'Reported',
     'Report date', 'Treating doctor', 'Doctor', 'Consultant', 'Physician',
     'Visit date', 'Study date', 'Bill date', 'Invoice date', 'Date of admission',
     'Date of discharge', 'Appointment date', 'Date', 'Bill number', 'Bill No',
-    'Invoice number', 'Invoice No', 'Receipt No', 'IP number', 'IP No', 'UHID', 'MRN',
+    'Invoice number', 'Invoice No', 'Receipt No', 'IP number', 'IP No', 'UHID/MR No', 'UHID / MR No', 'UHID',
+    'MR No', 'MR Number', 'MRN', 'Visit ID', 'Visit No', 'Center location', 'Centre location', 'Branch',
     'Ward / Bed', 'Admitted', 'Discharged', 'Department', 'Dept', 'Hospital', 'Clinic',
     'Payer', 'Accession', 'Modality', 'Booking ref', 'Booked on', 'Time', 'Purpose',
     'Location', 'Next visit', 'Follow-up date', 'Follow up date', 'Follow-up on',
@@ -236,8 +243,8 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
   static const _midLineLabels = [
     'Patient ID', 'Sample ID', 'Blood group', 'Reported', 'Report date', 'Date',
     'Bill date', 'Invoice date', 'Discharged', 'Department', 'Payer', 'Modality',
-    'Study date', 'Booked on', 'Ward / Bed', 'Age / Sex', 'Time', 'Age/Sex', 'Age', 'Sex',
-    'Gender', 'Visit date', 'IP No', 'UHID', 'MRN', 'Collected on', 'Collected', 'Ref. by',
+    'Study date', 'Booked on', 'Ward / Bed', 'Age / Gender', 'Age/Gender', 'Age / Sex', 'Time', 'Age/Sex', 'Age',
+    'Sex', 'Gender', 'Visit date', 'Visit ID', 'IP No', 'UHID/MR No', 'UHID', 'MR No', 'MRN', 'Collected on', 'Collected', 'Ref. by',
     'Ref. By', 'Ref by', 'Ref By', 'Referred by', 'Lab No', 'Ward', 'Date of admission',
     'Date of discharge',
   ];
@@ -302,6 +309,45 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
   }
 
   // ------------------------------------------------------------------ people
+
+  /// "68 Y 10 M 26 D /F", "34/M", "F / 52", "34 Yrs / Male": age and sex
+  /// as written, split. Sex only when written as a sex (never from a name
+  /// or a title such as Mr/Ms). Age must contain a number.
+  static ({String? age, String? sex}) _ageSex(Map<String, String> fields) {
+    String? age = _firstField(fields, ['Age']);
+    String? sex = _firstField(fields, ['Sex', 'Gender']);
+    final both = _firstField(fields, ['Age/Gender', 'Age / Gender', 'Age/Sex', 'Age / Sex']);
+    if (both != null) {
+      final ageFirst = RegExp(r'^(.*?\d.*?)\s*/\s*(Male|Female|Other|M|F)\b', caseSensitive: false).firstMatch(both);
+      final sexFirst = RegExp(r'^(Male|Female|Other|M|F)\s*/\s*(\d.*)$', caseSensitive: false).firstMatch(both);
+      if (ageFirst != null) {
+        age ??= ageFirst.group(1);
+        sex ??= ageFirst.group(2);
+      } else if (sexFirst != null) {
+        sex ??= sexFirst.group(1);
+        age ??= sexFirst.group(2);
+      } else if (RegExp(r'\d').hasMatch(both)) {
+        age ??= both;
+      }
+    }
+    age = age?.trim();
+    if (age != null && !RegExp(r'\d').hasMatch(age)) age = null;
+    sex = sex?.trim();
+    if (sex != null && !RegExp(r'^(?:male|female|other|transgender|m|f)$', caseSensitive: false).hasMatch(sex)) {
+      sex = null;
+    }
+    return (age: age, sex: sex);
+  }
+
+  /// "Reported : 14/Mar/2026 05:02PM": when the report was issued. Kept
+  /// apart from the document (collection) date.
+  static ExtractedField<DateTime> _reportDate(Map<String, String> fields, _Checker check) {
+    final v = _firstField(fields, ['Reported', 'Reported on', 'Report date']);
+    final d = v == null ? null : parseFirstDate(v);
+    if (d == null) return const ExtractedField.missing();
+    if (d.$2) return ExtractedField.uncertain(d.$1, reason: 'Day and month could be swapped. Check the date.');
+    return check.date(d.$1, v!);
+  }
 
   static String? _patient(Map<String, String> fields) {
     final v = _firstField(
@@ -829,13 +875,14 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
       final name = m.namedGroup('name')!.trim();
       var unit = m.namedGroup('unit');
       final range = m.namedGroup('range')?.trim();
-      var method = m.groupNames.contains('method') && m.namedGroup('method') != null;
+      var methodText = m.groupNames.contains('method') ? m.namedGroup('method')?.trim() : null;
       // "BUN / CREATININE RATIO 13.89 Calculated": with no range, a plain
       // word after the value is the method, not a unit.
       if (methodColumn && range == null && unit != null && !RegExp(r'[^A-Za-z]').hasMatch(unit)) {
+        methodText = [unit, ?methodText].join(' ');
         unit = null;
-        method = true;
       }
+      final method = methodText != null && methodText.isNotEmpty;
       if (unit == null && range == null && !method) continue;
       if (_notATest.hasMatch(name)) continue;
       // A range inside the name means the columns were not understood; a
@@ -855,6 +902,7 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
           unit: unit,
           referenceRange: range?.replaceAll(RegExp(r'^[(\[]\s*|\s*[)\]]$'), ''),
           flag: m.groupNames.contains('flag') ? m.namedGroup('flag') : null,
+          method: method ? methodText : null,
         ),
         source,
         gap ? _gapInNumberReason : null,

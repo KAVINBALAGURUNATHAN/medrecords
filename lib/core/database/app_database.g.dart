@@ -231,6 +231,72 @@ class $DocumentsTable extends Documents
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _patientAgeMeta = const VerificationMeta(
+    'patientAge',
+  );
+  @override
+  late final GeneratedColumn<String> patientAge = GeneratedColumn<String>(
+    'patient_age',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _patientSexMeta = const VerificationMeta(
+    'patientSex',
+  );
+  @override
+  late final GeneratedColumn<String> patientSex = GeneratedColumn<String>(
+    'patient_sex',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _facilityLocationMeta = const VerificationMeta(
+    'facilityLocation',
+  );
+  @override
+  late final GeneratedColumn<String> facilityLocation = GeneratedColumn<String>(
+    'facility_location',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _reportDateMeta = const VerificationMeta(
+    'reportDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> reportDate = GeneratedColumn<DateTime>(
+    'report_date',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _patientIdNumberMeta = const VerificationMeta(
+    'patientIdNumber',
+  );
+  @override
+  late final GeneratedColumn<String> patientIdNumber = GeneratedColumn<String>(
+    'patient_id_number',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _visitIdMeta = const VerificationMeta(
+    'visitId',
+  );
+  @override
+  late final GeneratedColumn<String> visitId = GeneratedColumn<String>(
+    'visit_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -253,6 +319,12 @@ class $DocumentsTable extends Documents
     extractionSource,
     contentHash,
     extractionEngine,
+    patientAge,
+    patientSex,
+    facilityLocation,
+    reportDate,
+    patientIdNumber,
+    visitId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -421,6 +493,48 @@ class $DocumentsTable extends Documents
         ),
       );
     }
+    if (data.containsKey('patient_age')) {
+      context.handle(
+        _patientAgeMeta,
+        patientAge.isAcceptableOrUnknown(data['patient_age']!, _patientAgeMeta),
+      );
+    }
+    if (data.containsKey('patient_sex')) {
+      context.handle(
+        _patientSexMeta,
+        patientSex.isAcceptableOrUnknown(data['patient_sex']!, _patientSexMeta),
+      );
+    }
+    if (data.containsKey('facility_location')) {
+      context.handle(
+        _facilityLocationMeta,
+        facilityLocation.isAcceptableOrUnknown(
+          data['facility_location']!,
+          _facilityLocationMeta,
+        ),
+      );
+    }
+    if (data.containsKey('report_date')) {
+      context.handle(
+        _reportDateMeta,
+        reportDate.isAcceptableOrUnknown(data['report_date']!, _reportDateMeta),
+      );
+    }
+    if (data.containsKey('patient_id_number')) {
+      context.handle(
+        _patientIdNumberMeta,
+        patientIdNumber.isAcceptableOrUnknown(
+          data['patient_id_number']!,
+          _patientIdNumberMeta,
+        ),
+      );
+    }
+    if (data.containsKey('visit_id')) {
+      context.handle(
+        _visitIdMeta,
+        visitId.isAcceptableOrUnknown(data['visit_id']!, _visitIdMeta),
+      );
+    }
     return context;
   }
 
@@ -510,6 +624,30 @@ class $DocumentsTable extends Documents
         DriftSqlType.string,
         data['${effectivePrefix}extraction_engine'],
       ),
+      patientAge: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}patient_age'],
+      ),
+      patientSex: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}patient_sex'],
+      ),
+      facilityLocation: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}facility_location'],
+      ),
+      reportDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}report_date'],
+      ),
+      patientIdNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}patient_id_number'],
+      ),
+      visitId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}visit_id'],
+      ),
     );
   }
 
@@ -562,8 +700,28 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
   final String? contentHash;
 
   /// ExtractionEngine.name: what suggested the details the user verified
-  /// (rules / onDeviceAi / cloudAi). Null for manual entry and older records.
+  /// (rules / onDeviceAi / cloudAi / hybrid). Null for manual entry and older records.
   final String? extractionEngine;
+
+  /// Patient age AS WRITTEN on this document ("68 Y 10 M", "34"). The age
+  /// on the document's date: never recalculated or guessed.
+  final String? patientAge;
+
+  /// Patient sex as written ("F", "Male"). Null unless the document says.
+  final String? patientSex;
+
+  /// Branch/centre location or address of the facility, as written.
+  final String? facilityLocation;
+
+  /// Date the report was issued ("Reported"), when written separately from
+  /// the document/collection date in [documentDate].
+  final DateTime? reportDate;
+
+  /// Hospital patient identifier as written (UHID / MR No).
+  final String? patientIdNumber;
+
+  /// Visit / encounter identifier as written.
+  final String? visitId;
   const DocumentRow({
     required this.id,
     required this.documentType,
@@ -585,6 +743,12 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
     this.extractionSource,
     this.contentHash,
     this.extractionEngine,
+    this.patientAge,
+    this.patientSex,
+    this.facilityLocation,
+    this.reportDate,
+    this.patientIdNumber,
+    this.visitId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -636,6 +800,24 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
     }
     if (!nullToAbsent || extractionEngine != null) {
       map['extraction_engine'] = Variable<String>(extractionEngine);
+    }
+    if (!nullToAbsent || patientAge != null) {
+      map['patient_age'] = Variable<String>(patientAge);
+    }
+    if (!nullToAbsent || patientSex != null) {
+      map['patient_sex'] = Variable<String>(patientSex);
+    }
+    if (!nullToAbsent || facilityLocation != null) {
+      map['facility_location'] = Variable<String>(facilityLocation);
+    }
+    if (!nullToAbsent || reportDate != null) {
+      map['report_date'] = Variable<DateTime>(reportDate);
+    }
+    if (!nullToAbsent || patientIdNumber != null) {
+      map['patient_id_number'] = Variable<String>(patientIdNumber);
+    }
+    if (!nullToAbsent || visitId != null) {
+      map['visit_id'] = Variable<String>(visitId);
     }
     return map;
   }
@@ -690,6 +872,24 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
       extractionEngine: extractionEngine == null && nullToAbsent
           ? const Value.absent()
           : Value(extractionEngine),
+      patientAge: patientAge == null && nullToAbsent
+          ? const Value.absent()
+          : Value(patientAge),
+      patientSex: patientSex == null && nullToAbsent
+          ? const Value.absent()
+          : Value(patientSex),
+      facilityLocation: facilityLocation == null && nullToAbsent
+          ? const Value.absent()
+          : Value(facilityLocation),
+      reportDate: reportDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reportDate),
+      patientIdNumber: patientIdNumber == null && nullToAbsent
+          ? const Value.absent()
+          : Value(patientIdNumber),
+      visitId: visitId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(visitId),
     );
   }
 
@@ -721,6 +921,12 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
       extractionSource: serializer.fromJson<String?>(json['extractionSource']),
       contentHash: serializer.fromJson<String?>(json['contentHash']),
       extractionEngine: serializer.fromJson<String?>(json['extractionEngine']),
+      patientAge: serializer.fromJson<String?>(json['patientAge']),
+      patientSex: serializer.fromJson<String?>(json['patientSex']),
+      facilityLocation: serializer.fromJson<String?>(json['facilityLocation']),
+      reportDate: serializer.fromJson<DateTime?>(json['reportDate']),
+      patientIdNumber: serializer.fromJson<String?>(json['patientIdNumber']),
+      visitId: serializer.fromJson<String?>(json['visitId']),
     );
   }
   @override
@@ -747,6 +953,12 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
       'extractionSource': serializer.toJson<String?>(extractionSource),
       'contentHash': serializer.toJson<String?>(contentHash),
       'extractionEngine': serializer.toJson<String?>(extractionEngine),
+      'patientAge': serializer.toJson<String?>(patientAge),
+      'patientSex': serializer.toJson<String?>(patientSex),
+      'facilityLocation': serializer.toJson<String?>(facilityLocation),
+      'reportDate': serializer.toJson<DateTime?>(reportDate),
+      'patientIdNumber': serializer.toJson<String?>(patientIdNumber),
+      'visitId': serializer.toJson<String?>(visitId),
     };
   }
 
@@ -771,6 +983,12 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
     Value<String?> extractionSource = const Value.absent(),
     Value<String?> contentHash = const Value.absent(),
     Value<String?> extractionEngine = const Value.absent(),
+    Value<String?> patientAge = const Value.absent(),
+    Value<String?> patientSex = const Value.absent(),
+    Value<String?> facilityLocation = const Value.absent(),
+    Value<DateTime?> reportDate = const Value.absent(),
+    Value<String?> patientIdNumber = const Value.absent(),
+    Value<String?> visitId = const Value.absent(),
   }) => DocumentRow(
     id: id ?? this.id,
     documentType: documentType ?? this.documentType,
@@ -800,6 +1018,16 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
     extractionEngine: extractionEngine.present
         ? extractionEngine.value
         : this.extractionEngine,
+    patientAge: patientAge.present ? patientAge.value : this.patientAge,
+    patientSex: patientSex.present ? patientSex.value : this.patientSex,
+    facilityLocation: facilityLocation.present
+        ? facilityLocation.value
+        : this.facilityLocation,
+    reportDate: reportDate.present ? reportDate.value : this.reportDate,
+    patientIdNumber: patientIdNumber.present
+        ? patientIdNumber.value
+        : this.patientIdNumber,
+    visitId: visitId.present ? visitId.value : this.visitId,
   );
   DocumentRow copyWithCompanion(DocumentsCompanion data) {
     return DocumentRow(
@@ -845,6 +1073,22 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
       extractionEngine: data.extractionEngine.present
           ? data.extractionEngine.value
           : this.extractionEngine,
+      patientAge: data.patientAge.present
+          ? data.patientAge.value
+          : this.patientAge,
+      patientSex: data.patientSex.present
+          ? data.patientSex.value
+          : this.patientSex,
+      facilityLocation: data.facilityLocation.present
+          ? data.facilityLocation.value
+          : this.facilityLocation,
+      reportDate: data.reportDate.present
+          ? data.reportDate.value
+          : this.reportDate,
+      patientIdNumber: data.patientIdNumber.present
+          ? data.patientIdNumber.value
+          : this.patientIdNumber,
+      visitId: data.visitId.present ? data.visitId.value : this.visitId,
     );
   }
 
@@ -870,13 +1114,19 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
           ..write('extractedText: $extractedText, ')
           ..write('extractionSource: $extractionSource, ')
           ..write('contentHash: $contentHash, ')
-          ..write('extractionEngine: $extractionEngine')
+          ..write('extractionEngine: $extractionEngine, ')
+          ..write('patientAge: $patientAge, ')
+          ..write('patientSex: $patientSex, ')
+          ..write('facilityLocation: $facilityLocation, ')
+          ..write('reportDate: $reportDate, ')
+          ..write('patientIdNumber: $patientIdNumber, ')
+          ..write('visitId: $visitId')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     documentType,
     title,
@@ -897,7 +1147,13 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
     extractionSource,
     contentHash,
     extractionEngine,
-  );
+    patientAge,
+    patientSex,
+    facilityLocation,
+    reportDate,
+    patientIdNumber,
+    visitId,
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -921,7 +1177,13 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
           other.extractedText == this.extractedText &&
           other.extractionSource == this.extractionSource &&
           other.contentHash == this.contentHash &&
-          other.extractionEngine == this.extractionEngine);
+          other.extractionEngine == this.extractionEngine &&
+          other.patientAge == this.patientAge &&
+          other.patientSex == this.patientSex &&
+          other.facilityLocation == this.facilityLocation &&
+          other.reportDate == this.reportDate &&
+          other.patientIdNumber == this.patientIdNumber &&
+          other.visitId == this.visitId);
 }
 
 class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
@@ -945,6 +1207,12 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
   final Value<String?> extractionSource;
   final Value<String?> contentHash;
   final Value<String?> extractionEngine;
+  final Value<String?> patientAge;
+  final Value<String?> patientSex;
+  final Value<String?> facilityLocation;
+  final Value<DateTime?> reportDate;
+  final Value<String?> patientIdNumber;
+  final Value<String?> visitId;
   const DocumentsCompanion({
     this.id = const Value.absent(),
     this.documentType = const Value.absent(),
@@ -966,6 +1234,12 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
     this.extractionSource = const Value.absent(),
     this.contentHash = const Value.absent(),
     this.extractionEngine = const Value.absent(),
+    this.patientAge = const Value.absent(),
+    this.patientSex = const Value.absent(),
+    this.facilityLocation = const Value.absent(),
+    this.reportDate = const Value.absent(),
+    this.patientIdNumber = const Value.absent(),
+    this.visitId = const Value.absent(),
   });
   DocumentsCompanion.insert({
     this.id = const Value.absent(),
@@ -988,6 +1262,12 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
     this.extractionSource = const Value.absent(),
     this.contentHash = const Value.absent(),
     this.extractionEngine = const Value.absent(),
+    this.patientAge = const Value.absent(),
+    this.patientSex = const Value.absent(),
+    this.facilityLocation = const Value.absent(),
+    this.reportDate = const Value.absent(),
+    this.patientIdNumber = const Value.absent(),
+    this.visitId = const Value.absent(),
   }) : documentType = Value(documentType),
        title = Value(title),
        filePath = Value(filePath),
@@ -1013,6 +1293,12 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
     Expression<String>? extractionSource,
     Expression<String>? contentHash,
     Expression<String>? extractionEngine,
+    Expression<String>? patientAge,
+    Expression<String>? patientSex,
+    Expression<String>? facilityLocation,
+    Expression<DateTime>? reportDate,
+    Expression<String>? patientIdNumber,
+    Expression<String>? visitId,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1036,6 +1322,12 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
       if (extractionSource != null) 'extraction_source': extractionSource,
       if (contentHash != null) 'content_hash': contentHash,
       if (extractionEngine != null) 'extraction_engine': extractionEngine,
+      if (patientAge != null) 'patient_age': patientAge,
+      if (patientSex != null) 'patient_sex': patientSex,
+      if (facilityLocation != null) 'facility_location': facilityLocation,
+      if (reportDate != null) 'report_date': reportDate,
+      if (patientIdNumber != null) 'patient_id_number': patientIdNumber,
+      if (visitId != null) 'visit_id': visitId,
     });
   }
 
@@ -1060,6 +1352,12 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
     Value<String?>? extractionSource,
     Value<String?>? contentHash,
     Value<String?>? extractionEngine,
+    Value<String?>? patientAge,
+    Value<String?>? patientSex,
+    Value<String?>? facilityLocation,
+    Value<DateTime?>? reportDate,
+    Value<String?>? patientIdNumber,
+    Value<String?>? visitId,
   }) {
     return DocumentsCompanion(
       id: id ?? this.id,
@@ -1082,6 +1380,12 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
       extractionSource: extractionSource ?? this.extractionSource,
       contentHash: contentHash ?? this.contentHash,
       extractionEngine: extractionEngine ?? this.extractionEngine,
+      patientAge: patientAge ?? this.patientAge,
+      patientSex: patientSex ?? this.patientSex,
+      facilityLocation: facilityLocation ?? this.facilityLocation,
+      reportDate: reportDate ?? this.reportDate,
+      patientIdNumber: patientIdNumber ?? this.patientIdNumber,
+      visitId: visitId ?? this.visitId,
     );
   }
 
@@ -1150,6 +1454,24 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
     if (extractionEngine.present) {
       map['extraction_engine'] = Variable<String>(extractionEngine.value);
     }
+    if (patientAge.present) {
+      map['patient_age'] = Variable<String>(patientAge.value);
+    }
+    if (patientSex.present) {
+      map['patient_sex'] = Variable<String>(patientSex.value);
+    }
+    if (facilityLocation.present) {
+      map['facility_location'] = Variable<String>(facilityLocation.value);
+    }
+    if (reportDate.present) {
+      map['report_date'] = Variable<DateTime>(reportDate.value);
+    }
+    if (patientIdNumber.present) {
+      map['patient_id_number'] = Variable<String>(patientIdNumber.value);
+    }
+    if (visitId.present) {
+      map['visit_id'] = Variable<String>(visitId.value);
+    }
     return map;
   }
 
@@ -1175,7 +1497,13 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
           ..write('extractedText: $extractedText, ')
           ..write('extractionSource: $extractionSource, ')
           ..write('contentHash: $contentHash, ')
-          ..write('extractionEngine: $extractionEngine')
+          ..write('extractionEngine: $extractionEngine, ')
+          ..write('patientAge: $patientAge, ')
+          ..write('patientSex: $patientSex, ')
+          ..write('facilityLocation: $facilityLocation, ')
+          ..write('reportDate: $reportDate, ')
+          ..write('patientIdNumber: $patientIdNumber, ')
+          ..write('visitId: $visitId')
           ..write(')'))
         .toString();
   }
@@ -1274,6 +1602,15 @@ class $LabResultsTable extends LabResults
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _methodMeta = const VerificationMeta('method');
+  @override
+  late final GeneratedColumn<String> method = GeneratedColumn<String>(
+    'method',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1284,6 +1621,7 @@ class $LabResultsTable extends LabResults
     unit,
     referenceRange,
     flag,
+    method,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1351,6 +1689,12 @@ class $LabResultsTable extends LabResults
         flag.isAcceptableOrUnknown(data['flag']!, _flagMeta),
       );
     }
+    if (data.containsKey('method')) {
+      context.handle(
+        _methodMeta,
+        method.isAcceptableOrUnknown(data['method']!, _methodMeta),
+      );
+    }
     return context;
   }
 
@@ -1392,6 +1736,10 @@ class $LabResultsTable extends LabResults
         DriftSqlType.string,
         data['${effectivePrefix}flag'],
       ),
+      method: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}method'],
+      ),
     );
   }
 
@@ -1412,6 +1760,9 @@ class LabResultRow extends DataClass implements Insertable<LabResultRow> {
   final String? unit;
   final String? referenceRange;
   final String? flag;
+
+  /// Test method as written ("Jaffe", "ISE (Indirect)"). (v4)
+  final String? method;
   const LabResultRow({
     required this.id,
     required this.documentId,
@@ -1421,6 +1772,7 @@ class LabResultRow extends DataClass implements Insertable<LabResultRow> {
     this.unit,
     this.referenceRange,
     this.flag,
+    this.method,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1441,6 +1793,9 @@ class LabResultRow extends DataClass implements Insertable<LabResultRow> {
     if (!nullToAbsent || flag != null) {
       map['flag'] = Variable<String>(flag);
     }
+    if (!nullToAbsent || method != null) {
+      map['method'] = Variable<String>(method);
+    }
     return map;
   }
 
@@ -1458,6 +1813,9 @@ class LabResultRow extends DataClass implements Insertable<LabResultRow> {
           ? const Value.absent()
           : Value(referenceRange),
       flag: flag == null && nullToAbsent ? const Value.absent() : Value(flag),
+      method: method == null && nullToAbsent
+          ? const Value.absent()
+          : Value(method),
     );
   }
 
@@ -1475,6 +1833,7 @@ class LabResultRow extends DataClass implements Insertable<LabResultRow> {
       unit: serializer.fromJson<String?>(json['unit']),
       referenceRange: serializer.fromJson<String?>(json['referenceRange']),
       flag: serializer.fromJson<String?>(json['flag']),
+      method: serializer.fromJson<String?>(json['method']),
     );
   }
   @override
@@ -1489,6 +1848,7 @@ class LabResultRow extends DataClass implements Insertable<LabResultRow> {
       'unit': serializer.toJson<String?>(unit),
       'referenceRange': serializer.toJson<String?>(referenceRange),
       'flag': serializer.toJson<String?>(flag),
+      'method': serializer.toJson<String?>(method),
     };
   }
 
@@ -1501,6 +1861,7 @@ class LabResultRow extends DataClass implements Insertable<LabResultRow> {
     Value<String?> unit = const Value.absent(),
     Value<String?> referenceRange = const Value.absent(),
     Value<String?> flag = const Value.absent(),
+    Value<String?> method = const Value.absent(),
   }) => LabResultRow(
     id: id ?? this.id,
     documentId: documentId ?? this.documentId,
@@ -1512,6 +1873,7 @@ class LabResultRow extends DataClass implements Insertable<LabResultRow> {
         ? referenceRange.value
         : this.referenceRange,
     flag: flag.present ? flag.value : this.flag,
+    method: method.present ? method.value : this.method,
   );
   LabResultRow copyWithCompanion(LabResultsCompanion data) {
     return LabResultRow(
@@ -1527,6 +1889,7 @@ class LabResultRow extends DataClass implements Insertable<LabResultRow> {
           ? data.referenceRange.value
           : this.referenceRange,
       flag: data.flag.present ? data.flag.value : this.flag,
+      method: data.method.present ? data.method.value : this.method,
     );
   }
 
@@ -1540,7 +1903,8 @@ class LabResultRow extends DataClass implements Insertable<LabResultRow> {
           ..write('value: $value, ')
           ..write('unit: $unit, ')
           ..write('referenceRange: $referenceRange, ')
-          ..write('flag: $flag')
+          ..write('flag: $flag, ')
+          ..write('method: $method')
           ..write(')'))
         .toString();
   }
@@ -1555,6 +1919,7 @@ class LabResultRow extends DataClass implements Insertable<LabResultRow> {
     unit,
     referenceRange,
     flag,
+    method,
   );
   @override
   bool operator ==(Object other) =>
@@ -1567,7 +1932,8 @@ class LabResultRow extends DataClass implements Insertable<LabResultRow> {
           other.value == this.value &&
           other.unit == this.unit &&
           other.referenceRange == this.referenceRange &&
-          other.flag == this.flag);
+          other.flag == this.flag &&
+          other.method == this.method);
 }
 
 class LabResultsCompanion extends UpdateCompanion<LabResultRow> {
@@ -1579,6 +1945,7 @@ class LabResultsCompanion extends UpdateCompanion<LabResultRow> {
   final Value<String?> unit;
   final Value<String?> referenceRange;
   final Value<String?> flag;
+  final Value<String?> method;
   const LabResultsCompanion({
     this.id = const Value.absent(),
     this.documentId = const Value.absent(),
@@ -1588,6 +1955,7 @@ class LabResultsCompanion extends UpdateCompanion<LabResultRow> {
     this.unit = const Value.absent(),
     this.referenceRange = const Value.absent(),
     this.flag = const Value.absent(),
+    this.method = const Value.absent(),
   });
   LabResultsCompanion.insert({
     this.id = const Value.absent(),
@@ -1598,6 +1966,7 @@ class LabResultsCompanion extends UpdateCompanion<LabResultRow> {
     this.unit = const Value.absent(),
     this.referenceRange = const Value.absent(),
     this.flag = const Value.absent(),
+    this.method = const Value.absent(),
   }) : documentId = Value(documentId),
        position = Value(position),
        testName = Value(testName);
@@ -1610,6 +1979,7 @@ class LabResultsCompanion extends UpdateCompanion<LabResultRow> {
     Expression<String>? unit,
     Expression<String>? referenceRange,
     Expression<String>? flag,
+    Expression<String>? method,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1620,6 +1990,7 @@ class LabResultsCompanion extends UpdateCompanion<LabResultRow> {
       if (unit != null) 'unit': unit,
       if (referenceRange != null) 'reference_range': referenceRange,
       if (flag != null) 'flag': flag,
+      if (method != null) 'method': method,
     });
   }
 
@@ -1632,6 +2003,7 @@ class LabResultsCompanion extends UpdateCompanion<LabResultRow> {
     Value<String?>? unit,
     Value<String?>? referenceRange,
     Value<String?>? flag,
+    Value<String?>? method,
   }) {
     return LabResultsCompanion(
       id: id ?? this.id,
@@ -1642,6 +2014,7 @@ class LabResultsCompanion extends UpdateCompanion<LabResultRow> {
       unit: unit ?? this.unit,
       referenceRange: referenceRange ?? this.referenceRange,
       flag: flag ?? this.flag,
+      method: method ?? this.method,
     );
   }
 
@@ -1672,6 +2045,9 @@ class LabResultsCompanion extends UpdateCompanion<LabResultRow> {
     if (flag.present) {
       map['flag'] = Variable<String>(flag.value);
     }
+    if (method.present) {
+      map['method'] = Variable<String>(method.value);
+    }
     return map;
   }
 
@@ -1685,7 +2061,8 @@ class LabResultsCompanion extends UpdateCompanion<LabResultRow> {
           ..write('value: $value, ')
           ..write('unit: $unit, ')
           ..write('referenceRange: $referenceRange, ')
-          ..write('flag: $flag')
+          ..write('flag: $flag, ')
+          ..write('method: $method')
           ..write(')'))
         .toString();
   }
@@ -3296,6 +3673,12 @@ typedef $$DocumentsTableCreateCompanionBuilder = DocumentsCompanion Function({
   Value<String?> extractionSource,
   Value<String?> contentHash,
   Value<String?> extractionEngine,
+  Value<String?> patientAge,
+  Value<String?> patientSex,
+  Value<String?> facilityLocation,
+  Value<DateTime?> reportDate,
+  Value<String?> patientIdNumber,
+  Value<String?> visitId,
 });
 typedef $$DocumentsTableUpdateCompanionBuilder = DocumentsCompanion Function({
   Value<int> id,
@@ -3318,6 +3701,12 @@ typedef $$DocumentsTableUpdateCompanionBuilder = DocumentsCompanion Function({
   Value<String?> extractionSource,
   Value<String?> contentHash,
   Value<String?> extractionEngine,
+  Value<String?> patientAge,
+  Value<String?> patientSex,
+  Value<String?> facilityLocation,
+  Value<DateTime?> reportDate,
+  Value<String?> patientIdNumber,
+  Value<String?> visitId,
 });
 
 final class $$DocumentsTableReferences
@@ -3521,6 +3910,36 @@ class $$DocumentsTableFilterComposer
 
   ColumnFilters<String> get extractionEngine => $composableBuilder(
     column: $table.extractionEngine,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get patientAge => $composableBuilder(
+    column: $table.patientAge,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get patientSex => $composableBuilder(
+    column: $table.patientSex,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get facilityLocation => $composableBuilder(
+    column: $table.facilityLocation,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get reportDate => $composableBuilder(
+    column: $table.reportDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get patientIdNumber => $composableBuilder(
+    column: $table.patientIdNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get visitId => $composableBuilder(
+    column: $table.visitId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3758,6 +4177,36 @@ class $$DocumentsTableOrderingComposer
     column: $table.extractionEngine,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get patientAge => $composableBuilder(
+    column: $table.patientAge,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get patientSex => $composableBuilder(
+    column: $table.patientSex,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get facilityLocation => $composableBuilder(
+    column: $table.facilityLocation,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get reportDate => $composableBuilder(
+    column: $table.reportDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get patientIdNumber => $composableBuilder(
+    column: $table.patientIdNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get visitId => $composableBuilder(
+    column: $table.visitId,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$DocumentsTableAnnotationComposer
@@ -3850,6 +4299,34 @@ class $$DocumentsTableAnnotationComposer
     column: $table.extractionEngine,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get patientAge => $composableBuilder(
+    column: $table.patientAge,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get patientSex => $composableBuilder(
+    column: $table.patientSex,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get facilityLocation => $composableBuilder(
+    column: $table.facilityLocation,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get reportDate => $composableBuilder(
+    column: $table.reportDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get patientIdNumber => $composableBuilder(
+    column: $table.patientIdNumber,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get visitId =>
+      $composableBuilder(column: $table.visitId, builder: (column) => column);
 
   Expression<T> labResultsRefs<T extends Object>(
     Expression<T> Function($$LabResultsTableAnnotationComposer a) f,
@@ -4031,6 +4508,12 @@ class $$DocumentsTableTableManager
                 Value<String?> extractionSource = const Value.absent(),
                 Value<String?> contentHash = const Value.absent(),
                 Value<String?> extractionEngine = const Value.absent(),
+                Value<String?> patientAge = const Value.absent(),
+                Value<String?> patientSex = const Value.absent(),
+                Value<String?> facilityLocation = const Value.absent(),
+                Value<DateTime?> reportDate = const Value.absent(),
+                Value<String?> patientIdNumber = const Value.absent(),
+                Value<String?> visitId = const Value.absent(),
               }) => DocumentsCompanion(
                 id: id,
                 documentType: documentType,
@@ -4052,6 +4535,12 @@ class $$DocumentsTableTableManager
                 extractionSource: extractionSource,
                 contentHash: contentHash,
                 extractionEngine: extractionEngine,
+                patientAge: patientAge,
+                patientSex: patientSex,
+                facilityLocation: facilityLocation,
+                reportDate: reportDate,
+                patientIdNumber: patientIdNumber,
+                visitId: visitId,
               ),
           createCompanionCallback:
               ({
@@ -4075,6 +4564,12 @@ class $$DocumentsTableTableManager
                 Value<String?> extractionSource = const Value.absent(),
                 Value<String?> contentHash = const Value.absent(),
                 Value<String?> extractionEngine = const Value.absent(),
+                Value<String?> patientAge = const Value.absent(),
+                Value<String?> patientSex = const Value.absent(),
+                Value<String?> facilityLocation = const Value.absent(),
+                Value<DateTime?> reportDate = const Value.absent(),
+                Value<String?> patientIdNumber = const Value.absent(),
+                Value<String?> visitId = const Value.absent(),
               }) => DocumentsCompanion.insert(
                 id: id,
                 documentType: documentType,
@@ -4096,6 +4591,12 @@ class $$DocumentsTableTableManager
                 extractionSource: extractionSource,
                 contentHash: contentHash,
                 extractionEngine: extractionEngine,
+                patientAge: patientAge,
+                patientSex: patientSex,
+                facilityLocation: facilityLocation,
+                reportDate: reportDate,
+                patientIdNumber: patientIdNumber,
+                visitId: visitId,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -4267,6 +4768,7 @@ typedef $$LabResultsTableCreateCompanionBuilder = LabResultsCompanion Function({
   Value<String?> unit,
   Value<String?> referenceRange,
   Value<String?> flag,
+  Value<String?> method,
 });
 typedef $$LabResultsTableUpdateCompanionBuilder = LabResultsCompanion Function({
   Value<int> id,
@@ -4277,6 +4779,7 @@ typedef $$LabResultsTableUpdateCompanionBuilder = LabResultsCompanion Function({
   Value<String?> unit,
   Value<String?> referenceRange,
   Value<String?> flag,
+  Value<String?> method,
 });
 
 final class $$LabResultsTableReferences
@@ -4342,6 +4845,11 @@ class $$LabResultsTableFilterComposer
 
   ColumnFilters<String> get flag => $composableBuilder(
     column: $table.flag,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get method => $composableBuilder(
+    column: $table.method,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4413,6 +4921,11 @@ class $$LabResultsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get method => $composableBuilder(
+    column: $table.method,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$DocumentsTableOrderingComposer get documentId {
     final $$DocumentsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -4468,6 +4981,9 @@ class $$LabResultsTableAnnotationComposer
 
   GeneratedColumn<String> get flag =>
       $composableBuilder(column: $table.flag, builder: (column) => column);
+
+  GeneratedColumn<String> get method =>
+      $composableBuilder(column: $table.method, builder: (column) => column);
 
   $$DocumentsTableAnnotationComposer get documentId {
     final $$DocumentsTableAnnotationComposer composer = $composerBuilder(
@@ -4529,6 +5045,7 @@ class $$LabResultsTableTableManager
                 Value<String?> unit = const Value.absent(),
                 Value<String?> referenceRange = const Value.absent(),
                 Value<String?> flag = const Value.absent(),
+                Value<String?> method = const Value.absent(),
               }) => LabResultsCompanion(
                 id: id,
                 documentId: documentId,
@@ -4538,6 +5055,7 @@ class $$LabResultsTableTableManager
                 unit: unit,
                 referenceRange: referenceRange,
                 flag: flag,
+                method: method,
               ),
           createCompanionCallback:
               ({
@@ -4549,6 +5067,7 @@ class $$LabResultsTableTableManager
                 Value<String?> unit = const Value.absent(),
                 Value<String?> referenceRange = const Value.absent(),
                 Value<String?> flag = const Value.absent(),
+                Value<String?> method = const Value.absent(),
               }) => LabResultsCompanion.insert(
                 id: id,
                 documentId: documentId,
@@ -4558,6 +5077,7 @@ class $$LabResultsTableTableManager
                 unit: unit,
                 referenceRange: referenceRange,
                 flag: flag,
+                method: method,
               ),
           withReferenceMapper: (p0) => p0
               .map(

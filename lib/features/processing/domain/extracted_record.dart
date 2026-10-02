@@ -70,9 +70,15 @@ class ExtractedRecord {
     required this.type,
     this.title = const ExtractedField.missing(),
     this.date = const ExtractedField.missing(),
+    this.reportDate = const ExtractedField.missing(),
+    this.patientIdNumber = const ExtractedField.missing(),
+    this.visitId = const ExtractedField.missing(),
     this.doctor = const ExtractedField.missing(),
     this.hospital = const ExtractedField.missing(),
     this.patientName = const ExtractedField.missing(),
+    this.patientAge = const ExtractedField.missing(),
+    this.patientSex = const ExtractedField.missing(),
+    this.facilityLocation = const ExtractedField.missing(),
     this.department = const ExtractedField.missing(),
     this.diagnosis = const ExtractedField.missing(),
     this.notes = const ExtractedField.missing(),
@@ -99,9 +105,27 @@ class ExtractedRecord {
   /// Heading of the document, e.g. "Laboratory Report - Diabetes Panel".
   final ExtractedField<String> title;
   final ExtractedField<DateTime> date;
+
+  /// "Reported" date, when written separately from the document date.
+  final ExtractedField<DateTime> reportDate;
+
+  /// UHID / MR number as written.
+  final ExtractedField<String> patientIdNumber;
+
+  /// Visit / encounter ID as written.
+  final ExtractedField<String> visitId;
   final ExtractedField<String> doctor;
   final ExtractedField<String> hospital;
   final ExtractedField<String> patientName;
+
+  /// Age as written ("68 Y 10 M 26 D", "34"); never calculated.
+  final ExtractedField<String> patientAge;
+
+  /// Sex as written ("F", "Male"); never inferred from a name or title.
+  final ExtractedField<String> patientSex;
+
+  /// Branch / centre location or address of the facility.
+  final ExtractedField<String> facilityLocation;
   final ExtractedField<String> department;
 
   /// Only when the document explicitly states a diagnosis.
@@ -116,7 +140,7 @@ class ExtractedRecord {
   final ExtractedField<MedicalBill> bill;
 
   List<ExtractedField<Object>> get _scalarFields => [
-        title, date, doctor, hospital, patientName, department, diagnosis,
+        title, date, reportDate, patientIdNumber, visitId, doctor, hospital, patientName, patientAge, patientSex, facilityLocation, department, diagnosis,
         notes, followUpDate, followUpInstructions, testsOrdered, imaging, bill,
       ];
 

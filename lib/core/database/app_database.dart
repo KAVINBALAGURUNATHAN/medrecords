@@ -32,7 +32,7 @@ class AppDatabase extends _$AppDatabase {
   /// Bump this and add a step in [migration] for every schema change.
   /// Then run: dart run drift_dev make-migrations
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -68,6 +68,15 @@ class AppDatabase extends _$AppDatabase {
           },
           from2To3: (m, schema) async {
             await m.addColumn(schema.documents, schema.documents.extractionEngine);
+          },
+          from3To4: (m, schema) async {
+            await m.addColumn(schema.documents, schema.documents.patientAge);
+            await m.addColumn(schema.documents, schema.documents.patientSex);
+            await m.addColumn(schema.documents, schema.documents.facilityLocation);
+            await m.addColumn(schema.documents, schema.documents.reportDate);
+            await m.addColumn(schema.documents, schema.documents.patientIdNumber);
+            await m.addColumn(schema.documents, schema.documents.visitId);
+            await m.addColumn(schema.labResults, schema.labResults.method);
           },
         ),
         beforeOpen: (details) async {

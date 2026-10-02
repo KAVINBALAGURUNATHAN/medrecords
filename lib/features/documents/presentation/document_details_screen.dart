@@ -104,12 +104,24 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
                 label: 'Date',
                 value: documentDate == null ? null : formatLongDate(documentDate),
               ),
+              if (doc.reportDate case final d?)
+                MetadataRow(label: 'Report date', value: formatLongDate(d)),
               MetadataRow(label: 'Doctor', value: doc.doctor),
               MetadataRow(label: 'Hospital', value: doc.hospital),
-              if (_hasText(doc.patientName))
-                MetadataRow(label: 'Patient', value: doc.patientName),
+              if (_hasText(doc.facilityLocation))
+                MetadataRow(label: 'Hospital / Lab location', value: doc.facilityLocation),
               if (_hasText(doc.department))
                 MetadataRow(label: 'Department', value: doc.department),
+              if (_hasText(doc.patientName))
+                MetadataRow(label: 'Patient', value: doc.patientName),
+              if (_hasText(doc.patientAge))
+                MetadataRow(label: 'Age', value: doc.patientAge),
+              if (_hasText(doc.patientSex))
+                MetadataRow(label: 'Gender', value: doc.patientSex),
+              if (_hasText(doc.patientIdNumber))
+                MetadataRow(label: 'UHID / MR number', value: doc.patientIdNumber),
+              if (_hasText(doc.visitId))
+                MetadataRow(label: 'Visit ID', value: doc.visitId),
               MetadataRow(label: 'File', value: doc.fileKind.label),
               MetadataRow(
                 label: 'Added to app (import date)',
@@ -423,6 +435,12 @@ class _LabResultRow extends StatelessWidget {
             if (_hasText(result.referenceRange))
               Text(
                 'Ref: ${result.referenceRange}',
+                style: theme.textTheme.bodyMedium
+                    ?.copyWith(color: AppColors.textSecondary),
+              ),
+            if (_hasText(result.method))
+              Text(
+                'Method: ${result.method}',
                 style: theme.textTheme.bodyMedium
                     ?.copyWith(color: AppColors.textSecondary),
               ),

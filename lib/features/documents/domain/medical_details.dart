@@ -9,6 +9,7 @@ class LabResult {
     this.unit,
     this.referenceRange,
     this.flag,
+    this.method,
   });
 
   final String testName;
@@ -18,6 +19,9 @@ class LabResult {
 
   /// H / L etc., only when printed on the report.
   final String? flag;
+
+  /// Test method as written ("Jaffe", "ISE (Indirect)").
+  final String? method;
 
   /// e.g. "13.1 g/dL"
   String get valueWithUnit => [?value, ?unit].join(' ');

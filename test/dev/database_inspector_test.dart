@@ -62,11 +62,12 @@ void main() {
       'hospital', 'file_path', 'file_kind', 'created_at', 'patient_name',
       'department', 'diagnosis', 'notes', 'follow_up_date', 'follow_up_instructions',
       'tests_ordered', 'extracted_text', 'extraction_source', 'content_hash', 'extraction_engine',
+      'patient_age', 'patient_sex', 'facility_location', 'report_date', 'patient_id_number', 'visit_id',
     ]);
     expect(docs.columns.firstWhere((c) => c.name == 'id').primaryKey, isTrue);
     expect(
       docs.columns.where((c) => c.isDateTime).map((c) => c.name),
-      ['document_date', 'created_at', 'follow_up_date'],
+      ['document_date', 'created_at', 'follow_up_date', 'report_date'],
     );
   });
 
