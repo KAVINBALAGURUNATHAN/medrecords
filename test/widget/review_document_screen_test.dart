@@ -1,0 +1,418 @@
+import 'dart:async';
+import 'dart:typed_data';
+
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:medrecords/app_scope.dart';
+import 'package:medrecords/core/theme/app_theme.dart';
+import 'package:medrecords/features/documents/data/document_picker.dart';
+import 'package:medrecords/features/documents/data/local_document_search.dart';
+import 'package:medrecords/features/documents/domain/document_repository.dart';
+import 'package:medrecords/features/documents/domain/document_type.dart';
+import 'package:medrecords/features/documents/domain/medical_details.dart';
+import 'package:medrecords/features/documents/domain/medical_document.dart';
+import 'package:medrecords/features/documents/presentation/review_document_screen.dart';
+import 'package:medrecords/features/processing/application/document_processing_service.dart';
+import 'package:medrecords/features/processing/domain/text_extraction.dart';
+
+// Synthetic test data only. Never put real patient information in tests.
+
+const _hash = 'synthetic-hash-0001';
+
+/// Labelled date/doctor + one lab row; no hospital line anywhere.
+const _labText = '''
+SYNTHETIC TEST DATA - NOT A REAL MEDICAL RECORD
+Laboratory Report
+Patient: Test Patient
+Doctor: Dr. Test Name
+Date: 15 Sep 2026
+Haemoglobin 13.1 g/dL 12.0 - 15.0
+''';
+
+/// Same layout, but OCR could not read the last letter of the doctor.
+const _ocrUnclearDoctorText = '''
+SYNTHETIC TEST DATA - NOT A REAL MEDICAL RECORD
+Laboratory Report
+Patient: Test Patient
+Doctor: Dr. Aru?
+Date: 15 Sep 2026
+Haemoglobin 13.1 g/dL 12.0 - 15.0
+''';
+
+// ------------------------------------------------------------------ fakes
+
+/// PickedDocument has only a private constructor, so tests obtain one the
+/// way the app does: through DocumentPicker.pick with a fake file_picker
+/// platform. (See report: a @visibleForTesting constructor would be simpler.)
+final class _FakePlatformFile extends PlatformFile {
+  _FakePlatformFile(this._path);
+
+  final String _path;
+
+  @override
+  String get name => _path.split('/').last;
+
+  @override
+  Uri get uri => Uri.file(_path, windows: false);
+
+  @override
+  String? get path => _path;
+
+  @override
+  get xFile => throw UnimplementedError();
+
+  @override
+  int? lengthSync() => 0;
+
+  @override
+  Future<int?> length() async => 0;
+
+  @override
+  Future<Uint8List> readAsBytes() async => Uint8List(0);
+
+  @override
+  Stream<Uint8List> readAsByteStream() => const Stream.empty();
+}
+
+class _FakeFilePickerPlatform extends FilePickerPlatform {
+  String nextPath = '/synthetic/test_scan.jpg';
+
+  @override
+  Future<List<PlatformFile>> pickFiles({
+    String? dialogTitle,
+    String? initialDirectory,
+    FileType type = FileType.any,
+    List<String>? allowedExtensions,
+    Function(FilePickerStatus)? onFileLoading,
+    int compressionQuality = 0,
+    AndroidOptions androidOptions = const AndroidOptions(),
+    DarwinOptions darwinOptions = const DarwinOptions(),
+    WindowsOptions windowsOptions = const WindowsOptions(),
+    LinuxOptions linuxOptions = const LinuxOptions(),
+    WebOptions webOptions = const WebOptions(),
+  }) async =>
+      [_FakePlatformFile(nextPath)];
+
+  @override
+  Future<void> clearTemporaryFiles() async {}
+}
+
+/// Never touches the file system or plugins on dispose.
+class _NoDiscardPicker extends DocumentPicker {
+  const _NoDiscardPicker();
+
+  @override
+  Future<void> discard(PickedDocument? document) async {}
+}
+
+class _FakeExtractor implements DocumentTextExtractor {
+  _FakeExtractor({this.text = '', this.method = ExtractionMethod.pdfText, this.error});
+
+  final String text;
+  final ExtractionMethod method;
+  final Object? error;
+  int calls = 0;
+
+  @override
+  Future<TextExtractionResult> extract(
+    String path,
+    DocumentFileKind kind, {
+    void Function(String status)? onProgress,
+  }) async {
+    calls++;
+    if (error != null) throw error!;
+    return TextExtractionResult(text: text, method: method, pageCount: 1);
+  }
+}
+
+class _CapturingRepository implements DocumentRepository {
+  _CapturingRepository({this.duplicate});
+
+  final MedicalDocument? duplicate;
+  final imports = <NewDocumentMetadata>[];
+  final hashLookups = <String>[];
+
+  @override
+  Stream<List<MedicalDocument>> watchAll() => Stream.value(const []);
+
+  @override
+  Future<MedicalDocument?> findById(int id) async => null;
+
+  @override
+  Future<MedicalDocument?> findByContentHash(String contentHash) async {
+    hashLookups.add(contentHash);
+    return duplicate;
+  }
+
+  @override
+  Future<MedicalDocument> importDocument({
+    required String sourcePath,
+    required NewDocumentMetadata metadata,
+  }) async {
+    imports.add(metadata);
+    return MedicalDocument(
+      id: imports.length,
+      type: metadata.type,
+      title: metadata.title,
+      fileRef: 'ref-${imports.length}.jpg',
+      fileKind: DocumentFileKind.image,
+      createdAt: DateTime(2026, 10, 2),
+    );
+  }
+
+  @override
+  Future<Uint8List> readOriginal(MedicalDocument document) async => Uint8List(0);
+
+  @override
+  Future<void> delete(MedicalDocument document) async {}
+}
+
+// ---------------------------------------------------------------- harness
+
+class _Harness {
+  _Harness(this.repo, this.extractor);
+  final _CapturingRepository repo;
+  final _FakeExtractor extractor;
+  Object? popResult = #notPopped;
+}
+
+Future<_Harness> _pumpReview(
+  WidgetTester tester, {
+  required _FakeExtractor extractor,
+  MedicalDocument? duplicate,
+}) async {
+  tester.view.physicalSize = const Size(900, 4000);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+
+  final picked = await const _NoDiscardPicker().pick(DocumentSource.image);
+  expect(picked, isNotNull);
+  expect(picked!.kind, DocumentFileKind.image);
+
+  final repo = _CapturingRepository(duplicate: duplicate);
+  final harness = _Harness(repo, extractor);
+  final processing = DocumentProcessingService(
+    textExtractor: extractor,
+    documents: repo,
+    fingerprinter: (_) async => _hash,
+  );
+
+  await tester.pumpWidget(AppScope(
+    documents: repo,
+    search: LocalDocumentSearch(repo),
+    processing: processing,
+    picker: const _NoDiscardPicker(),
+    child: MaterialApp(
+      theme: AppTheme.light(),
+      home: Builder(
+        builder: (context) => Scaffold(
+          body: Center(
+            child: TextButton(
+              onPressed: () async {
+                harness.popResult = await Navigator.of(context).push<bool>(
+                  MaterialPageRoute(builder: (_) => ReviewDocumentScreen(document: picked)),
+                );
+              },
+              child: const Text('Open review'),
+            ),
+          ),
+        ),
+      ),
+    ),
+  ));
+  await tester.tap(find.text('Open review'));
+  // Push transition, then the post-frame processing callback. While the
+  // duplicate dialog is open the progress spinner keeps animating, so
+  // pumpAndSettle would never settle: pump fixed durations instead.
+  await tester.pump();
+  await tester.pump(const Duration(seconds: 1));
+  if (duplicate == null) await tester.pumpAndSettle();
+  return harness;
+}
+
+/// The column/frame wrapping the field labelled [label] (with its status note).
+Finder _frameOf(String label) => find
+    .ancestor(of: find.widgetWithText(TextFormField, label), matching: find.byType(Column))
+    .first;
+
+Future<void> _tapSave(WidgetTester tester) async {
+  await tester.tap(find.text('Save Record'));
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  late FilePickerPlatform originalPlatform;
+
+  setUpAll(() {
+    originalPlatform = FilePickerPlatform.instance;
+    FilePickerPlatform.instance = _FakeFilePickerPlatform();
+  });
+
+  tearDownAll(() => FilePickerPlatform.instance = originalPlatform);
+
+  testWidgets('found and missing values: missing hospital is saved as NULL', (tester) async {
+    final h = await _pumpReview(tester, extractor: _FakeExtractor(text: _labText));
+
+    expect(find.text('Review Medical Record'), findsOneWidget);
+    expect(find.text('Please verify the extracted information before saving.'), findsOneWidget);
+    expect(find.textContaining('Read from the PDF text.'), findsOneWidget);
+    expect(find.textContaining('Details suggested by built-in rules.'), findsOneWidget);
+    expect(find.textContaining('need your confirmation'), findsNothing);
+    expect(find.textContaining('needs your confirmation'), findsNothing);
+
+    expect(find.descendant(of: _frameOf('Doctor'), matching: find.text('Found in document')),
+        findsOneWidget);
+    expect(
+        find.descendant(
+            of: _frameOf('Hospital / Clinic'), matching: find.text('Not found in document')),
+        findsOneWidget);
+    expect(find.descendant(of: _frameOf('Doctor'), matching: find.text('Dr. Test Name')),
+        findsOneWidget);
+    // Lab row shown because the type was recognised as a lab report.
+    expect(find.text('TEST RESULTS'), findsOneWidget);
+    expect(find.text('Haemoglobin'), findsOneWidget);
+
+    await _tapSave(tester);
+
+    expect(h.repo.imports, hasLength(1));
+    final m = h.repo.imports.single;
+    expect(m.type, DocumentType.labReport);
+    expect(m.doctor, 'Dr. Test Name');
+    expect(m.hospital, isNull, reason: 'missing value must be NULL, not placeholder text');
+    expect(m.documentDate, DateTime(2026, 9, 15));
+    expect(m.patientName, 'Test Patient');
+    expect(m.extractionSource, ExtractionSource.pdfText);
+    expect(m.contentHash, _hash);
+    expect(m.extractedText, _labText);
+    expect(m.labResults.map((t) => (t.testName, t.value, t.unit, t.referenceRange)),
+        [('Haemoglobin', '13.1', 'g/dL', '12.0 - 15.0')]);
+    // No "Not specified" placeholder leaks into any saved text field.
+    for (final v in [m.doctor, m.hospital, m.patientName, m.department, m.diagnosis, m.notes]) {
+      expect(v, isNot('Not specified'));
+    }
+    expect(h.popResult, isTrue);
+  });
+
+  testWidgets('uncertain OCR value blocks Save until confirmed, then saved exactly as read',
+      (tester) async {
+    final h = await _pumpReview(
+      tester,
+      extractor: _FakeExtractor(text: _ocrUnclearDoctorText, method: ExtractionMethod.ocr),
+    );
+
+    final doctorFrame = _frameOf('Doctor');
+    expect(find.descendant(of: doctorFrame, matching: find.textContaining('Needs verification. ')),
+        findsOneWidget);
+    expect(find.text('1 item needs your confirmation.'), findsOneWidget);
+    expect(find.textContaining('Read with on-device text recognition (OCR).'), findsOneWidget);
+
+    await _tapSave(tester);
+    expect(find.text('Please confirm or correct the highlighted item before saving.'),
+        findsOneWidget);
+    expect(h.repo.imports, isEmpty);
+
+    await tester.tap(find.descendant(of: doctorFrame, matching: find.widgetWithText(TextButton, 'Confirm')));
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: _frameOf('Doctor'), matching: find.text('Confirmed by you')),
+        findsOneWidget);
+    expect(find.textContaining('needs your confirmation'), findsNothing);
+
+    await _tapSave(tester);
+    expect(h.repo.imports, hasLength(1));
+    expect(h.repo.imports.single.doctor, 'Dr. Aru?', reason: 'never auto-corrected');
+    expect(h.repo.imports.single.extractionSource, ExtractionSource.ocr);
+    expect(h.popResult, isTrue);
+  });
+
+  testWidgets('extraction failure falls back to manual entry', (tester) async {
+    final h = await _pumpReview(
+      tester,
+      extractor: _FakeExtractor(error: Exception('synthetic OCR failure')),
+    );
+
+    expect(find.textContaining('Could not automatically extract information.'), findsOneWidget);
+    // Nothing was extracted, so no field claims a status.
+    expect(find.text('Found in document'), findsNothing);
+
+    // With nothing extracted the type is "Other / Needs review" and must be
+    // confirmed (or changed) by the user like any other uncertain value.
+    expect(find.text('1 item needs your confirmation.'), findsOneWidget);
+
+    await tester.enterText(find.widgetWithText(TextFormField, 'Title'), 'Test Clinic Visit');
+    await tester.pumpAndSettle();
+    await _tapSave(tester);
+    expect(find.text('Please confirm or correct the highlighted item before saving.'),
+        findsOneWidget);
+    expect(h.repo.imports, isEmpty);
+
+    await tester.tap(find.widgetWithText(TextButton, 'Keep as Other'));
+    await tester.pumpAndSettle();
+    await _tapSave(tester);
+
+    expect(h.repo.imports, hasLength(1));
+    final m = h.repo.imports.single;
+    expect(m.title, 'Test Clinic Visit');
+    expect(m.extractionSource, ExtractionSource.manual);
+    expect(m.extractedText, isNull);
+    expect(m.doctor, isNull);
+    expect(m.hospital, isNull);
+    expect(m.documentDate, isNull);
+    expect(m.contentHash, _hash);
+    expect(h.popResult, isTrue);
+  });
+
+  testWidgets(
+    'extraction failure does not claim values are "Not found in document"',
+    (tester) async {
+      await _pumpReview(tester, extractor: _FakeExtractor(error: Exception('synthetic OCR failure')));
+      // Nothing was read, so the app cannot know the doctor/hospital/date are
+      // absent from the document. Currently every field says they are.
+      expect(find.text('Not found in document'), findsNothing);
+    },
+  );
+
+  group('duplicate detection', () {
+    final existing = MedicalDocument(
+      id: 7,
+      type: DocumentType.labReport,
+      title: 'Synthetic Earlier Report',
+      documentDate: DateTime(2026, 9, 1),
+      fileRef: 'existing.jpg',
+      fileKind: DocumentFileKind.image,
+      createdAt: DateTime(2026, 9, 1),
+    );
+
+    testWidgets('Cancel closes the review without importing', (tester) async {
+      final extractor = _FakeExtractor(text: _labText);
+      final h = await _pumpReview(tester, extractor: extractor, duplicate: existing);
+
+      expect(h.repo.hashLookups, [_hash]);
+      expect(find.text('Possible duplicate document found.'), findsOneWidget);
+      expect(find.textContaining('Synthetic Earlier Report'), findsOneWidget);
+      expect(find.text('View Existing'), findsOneWidget);
+      expect(find.text('Import Anyway'), findsOneWidget);
+
+      await tester.tap(find.text('Cancel').last);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Possible duplicate document found.'), findsNothing);
+      expect(find.text('Review Medical Record'), findsNothing);
+      expect(h.popResult, isFalse);
+      expect(h.repo.imports, isEmpty);
+      expect(extractor.calls, 0, reason: 'no processing after cancelling');
+    });
+
+    testWidgets('Import Anyway continues to review and saves', (tester) async {
+      final h = await _pumpReview(tester, extractor: _FakeExtractor(text: _labText), duplicate: existing);
+
+      await tester.tap(find.text('Import Anyway'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Please verify the extracted information before saving.'), findsOneWidget);
+      await _tapSave(tester);
+      expect(h.repo.imports, hasLength(1));
+      expect(h.repo.imports.single.contentHash, _hash);
+    });
+  });
+}

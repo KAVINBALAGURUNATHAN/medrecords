@@ -1,0 +1,307 @@
+import 'package:drift/drift.dart';
+
+import '../../../core/database/app_database.dart';
+import '../../../core/security/app_logger.dart';
+import '../../../core/storage/document_file_store.dart';
+import '../domain/document_repository.dart';
+import '../domain/document_type.dart';
+import '../domain/medical_details.dart';
+import '../domain/medical_document.dart';
+
+class DriftDocumentRepository implements DocumentRepository {
+  DriftDocumentRepository(this._db, this._files);
+
+  final AppDatabase _db;
+  final DocumentFileStore _files;
+
+  @override
+  Stream<List<MedicalDocument>> watchAll() {
+    final query = _db.select(_db.documents)
+      ..orderBy([
+        // SQLite sorts NULL last in DESC order: undated documents go last.
+        (d) => OrderingTerm.desc(d.documentDate),
+        (d) => OrderingTerm.desc(d.createdAt),
+      ]);
+    // Details are written in the same transaction as their document, so a
+    // change to `documents` is enough to know when to reload.
+    return query.watch().asyncMap(_withDetails);
+  }
+
+  @override
+  Future<MedicalDocument?> findById(int id) async {
+    final row = await (_db.select(_db.documents)..where((d) => d.id.equals(id)))
+        .getSingleOrNull();
+    return row == null ? null : (await _withDetails([row])).single;
+  }
+
+  @override
+  Future<MedicalDocument?> findByContentHash(String contentHash) async {
+    final row = await (_db.select(_db.documents)
+          ..where((d) => d.contentHash.equals(contentHash))
+          ..limit(1))
+        .getSingleOrNull();
+    return row == null ? null : (await _withDetails([row])).single;
+  }
+
+  @override
+  Future<MedicalDocument> importDocument({
+    required String sourcePath,
+    required NewDocumentMetadata metadata,
+  }) async {
+    final extension = _extensionOf(sourcePath);
+    final kind = DocumentFileKind.fromExtension(extension);
+    if (kind == null) throw UnsupportedDocumentFormatException(extension);
+
+    // File first, then the rows: the DB never references a missing file.
+    final ref = await _files.importCopy(sourcePath, extension: extension);
+    try {
+      final id = await _db.transaction(() async {
+        final id = await _db.into(_db.documents).insert(
+              DocumentsCompanion.insert(
+                documentType: metadata.type.name,
+                title: metadata.title.trim(),
+                documentDate: Value(_dateOnlyOrNull(metadata.documentDate)),
+                doctor: Value(_blankToNull(metadata.doctor)),
+                hospital: Value(_blankToNull(metadata.hospital)),
+                filePath: ref,
+                fileKind: kind.name,
+                patientName: Value(_blankToNull(metadata.patientName)),
+                department: Value(_blankToNull(metadata.department)),
+                diagnosis: Value(_blankToNull(metadata.diagnosis)),
+                notes: Value(_blankToNull(metadata.notes)),
+                followUpDate: Value(_dateOnlyOrNull(metadata.followUpDate)),
+                followUpInstructions: Value(_blankToNull(metadata.followUpInstructions)),
+                testsOrdered: Value(_blankToNull(metadata.testsOrdered)),
+                extractedText: Value(_blankToNull(metadata.extractedText)),
+                extractionSource: Value(metadata.extractionSource?.name),
+                extractionEngine: Value(metadata.extractionEngine?.name),
+                contentHash: Value(metadata.contentHash),
+              ),
+            );
+        await _insertDetails(id, metadata);
+        return id;
+      });
+      AppLogger.event('document_imported');
+      return (await findById(id))!;
+    } catch (e) {
+      // Roll back the copied file so no orphan remains.
+      await _files.delete(ref);
+      AppLogger.error('document_import', e);
+      rethrow;
+    }
+  }
+
+  Future<void> _insertDetails(int id, NewDocumentMetadata m) async {
+    for (final (i, t) in m.labResults.indexed) {
+      final name = _blankToNull(t.testName);
+      if (name == null) continue;
+      await _db.into(_db.labResults).insert(LabResultsCompanion.insert(
+            documentId: id,
+            position: i,
+            testName: name,
+            value: Value(_blankToNull(t.value)),
+            unit: Value(_blankToNull(t.unit)),
+            referenceRange: Value(_blankToNull(t.referenceRange)),
+            flag: Value(_blankToNull(t.flag)),
+          ));
+    }
+    for (final (i, med) in m.medicines.indexed) {
+      final name = _blankToNull(med.name);
+      if (name == null) continue;
+      await _db.into(_db.medicines).insert(MedicinesCompanion.insert(
+            documentId: id,
+            position: i,
+            name: name,
+            dosage: Value(_blankToNull(med.dosage)),
+            frequency: Value(_blankToNull(med.frequency)),
+            duration: Value(_blankToNull(med.duration)),
+            instructions: Value(_blankToNull(med.instructions)),
+          ));
+    }
+    final imaging = m.imaging;
+    if (imaging != null && !imaging.isEmpty) {
+      await _db.into(_db.imagingReports).insert(ImagingReportsCompanion.insert(
+            documentId: Value(id),
+            scanType: Value(_blankToNull(imaging.scanType)),
+            bodyPart: Value(_blankToNull(imaging.bodyPart)),
+            findings: Value(_blankToNull(imaging.findings)),
+            impression: Value(_blankToNull(imaging.impression)),
+          ));
+    }
+    final bill = m.bill;
+    if (bill != null && !bill.isEmpty) {
+      await _db.into(_db.medicalBills).insert(MedicalBillsCompanion.insert(
+            documentId: Value(id),
+            billNumber: Value(_blankToNull(bill.billNumber)),
+            totalAmount: Value(_blankToNull(bill.totalAmount)),
+          ));
+      for (final (i, item) in bill.items.indexed) {
+        final description = _blankToNull(item.description);
+        if (description == null) continue;
+        await _db.into(_db.billItems).insert(BillItemsCompanion.insert(
+              documentId: id,
+              position: i,
+              description: description,
+              amount: Value(_blankToNull(item.amount)),
+            ));
+      }
+    }
+  }
+
+  @override
+  Future<Uint8List> readOriginal(MedicalDocument document) =>
+      _files.read(document.fileRef);
+
+  @override
+  Future<void> delete(MedicalDocument document) async {
+    // Row first, so the timeline never shows an entry without a file.
+    // Details go with it (ON DELETE CASCADE).
+    await _db.transaction(
+      () => (_db.delete(_db.documents)..where((d) => d.id.equals(document.id)))
+          .go(),
+    );
+    try {
+      await _files.delete(document.fileRef);
+    } catch (e) {
+      AppLogger.error('document_file_delete', e);
+    }
+    AppLogger.event('document_deleted');
+  }
+
+  /// Loads structured details for [rows] with one query per detail table.
+  Future<List<MedicalDocument>> _withDetails(List<DocumentRow> rows) async {
+    if (rows.isEmpty) return const [];
+    final ids = rows.map((r) => r.id).toList();
+
+    final labs = await (_db.select(_db.labResults)
+          ..where((t) => t.documentId.isIn(ids))
+          ..orderBy([(t) => OrderingTerm.asc(t.position)]))
+        .get();
+    final meds = await (_db.select(_db.medicines)
+          ..where((t) => t.documentId.isIn(ids))
+          ..orderBy([(t) => OrderingTerm.asc(t.position)]))
+        .get();
+    final imaging = await (_db.select(_db.imagingReports)
+          ..where((t) => t.documentId.isIn(ids)))
+        .get();
+    final bills = await (_db.select(_db.medicalBills)
+          ..where((t) => t.documentId.isIn(ids)))
+        .get();
+    final items = await (_db.select(_db.billItems)
+          ..where((t) => t.documentId.isIn(ids))
+          ..orderBy([(t) => OrderingTerm.asc(t.position)]))
+        .get();
+
+    Map<int, List<T>> byDoc<T>(List<T> list, int Function(T) id) {
+      final map = <int, List<T>>{};
+      for (final x in list) {
+        map.putIfAbsent(id(x), () => []).add(x);
+      }
+      return map;
+    }
+
+    final labsByDoc = byDoc(labs, (r) => r.documentId);
+    final medsByDoc = byDoc(meds, (r) => r.documentId);
+    final itemsByDoc = byDoc(items, (r) => r.documentId);
+    final imagingByDoc = {for (final r in imaging) r.documentId: r};
+    final billByDoc = {for (final r in bills) r.documentId: r};
+
+    return [
+      for (final row in rows)
+        _toDomain(
+          row,
+          labs: labsByDoc[row.id] ?? const [],
+          meds: medsByDoc[row.id] ?? const [],
+          imaging: imagingByDoc[row.id],
+          bill: billByDoc[row.id],
+          billItems: itemsByDoc[row.id] ?? const [],
+        ),
+    ];
+  }
+
+  static MedicalDocument _toDomain(
+    DocumentRow row, {
+    required List<LabResultRow> labs,
+    required List<MedicineRow> meds,
+    required ImagingReportRow? imaging,
+    required MedicalBillRow? bill,
+    required List<BillItemRow> billItems,
+  }) =>
+      MedicalDocument(
+        id: row.id,
+        type: DocumentType.fromName(row.documentType),
+        title: row.title,
+        documentDate: row.documentDate,
+        doctor: row.doctor,
+        hospital: row.hospital,
+        patientName: row.patientName,
+        department: row.department,
+        diagnosis: row.diagnosis,
+        notes: row.notes,
+        followUpDate: row.followUpDate,
+        followUpInstructions: row.followUpInstructions,
+        testsOrdered: row.testsOrdered,
+        extractedText: row.extractedText,
+        extractionSource: ExtractionSource.values
+            .where((s) => s.name == row.extractionSource)
+            .firstOrNull,
+        extractionEngine: ExtractionEngine.values
+            .where((e) => e.name == row.extractionEngine)
+            .firstOrNull,
+        fileRef: row.filePath,
+        fileKind: DocumentFileKind.values.byName(row.fileKind),
+        createdAt: row.createdAt,
+        labResults: [
+          for (final t in labs)
+            LabResult(
+              testName: t.testName,
+              value: t.value,
+              unit: t.unit,
+              referenceRange: t.referenceRange,
+              flag: t.flag,
+            ),
+        ],
+        medicines: [
+          for (final m in meds)
+            Medicine(
+              name: m.name,
+              dosage: m.dosage,
+              frequency: m.frequency,
+              duration: m.duration,
+              instructions: m.instructions,
+            ),
+        ],
+        imaging: imaging == null
+            ? null
+            : ImagingReport(
+                scanType: imaging.scanType,
+                bodyPart: imaging.bodyPart,
+                findings: imaging.findings,
+                impression: imaging.impression,
+              ),
+        bill: bill == null && billItems.isEmpty
+            ? null
+            : MedicalBill(
+                billNumber: bill?.billNumber,
+                totalAmount: bill?.totalAmount,
+                items: [
+                  for (final i in billItems)
+                    BillItem(description: i.description, amount: i.amount),
+                ],
+              ),
+      );
+
+  static String _extensionOf(String path) {
+    final name = path.split(RegExp(r'[/\\]')).last;
+    final dot = name.lastIndexOf('.');
+    return dot <= 0 ? '' : name.substring(dot + 1).toLowerCase();
+  }
+
+  static DateTime? _dateOnlyOrNull(DateTime? d) =>
+      d == null ? null : DateTime(d.year, d.month, d.day);
+
+  static String? _blankToNull(String? s) {
+    final trimmed = s?.trim();
+    return (trimmed == null || trimmed.isEmpty) ? null : trimmed;
+  }
+}

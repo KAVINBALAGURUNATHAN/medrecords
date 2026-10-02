@@ -1,0 +1,20 @@
+SYNTHETIC TEST DATA - NOT A REAL MEDICAL RECORD - FOR APP TESTING ONLY
+Page 1
+Riverside Imaging Centre
+Radiology & Diagnostic Imaging (fictional)
+88 River View, Fictional City 600003 | +91 00000 00003
+Radiology Report - Chest X-Ray (PA view)
+Patient Test Patient (Synthetic) Patient ID SYN-000123
+Age / Sex 45 Y / Male Blood group B+
+Referred by Dr. Arjun Menon Study date 02 Aug 2026
+Accession RIC-XR-2608-0217 Modality Digital radiography
+Clinical history
+Persistent dry cough for 2 weeks. No fever.
+Findings
+Both lung fields are clear. No focal consolidation, mass or pleural effusion. Cardiothoracic ratio is within normal
+limits. Both costophrenic angles are sharp. Trachea is central. Visualised bony thorax is unremarkable.
+Impression
+No active cardiopulmonary disease.
+Dr. Kavya Iyer, MD (Radiology)
+Consultant Radiologist
+Reg. No. FIC-RAD-3308 (fictional)

@@ -1,0 +1,124 @@
+import 'package:drift/drift.dart';
+
+/// Schema v3 (v2 + extraction engine). Any change here needs a
+/// schemaVersion bump and a migration step in AppDatabase — see README
+/// "Changing the database schema".
+@DataClassName('DocumentRow')
+@TableIndex(name: 'documents_document_date_idx', columns: {#documentDate})
+@TableIndex(name: 'documents_content_hash_idx', columns: {#contentHash})
+class Documents extends Table {
+  IntColumn get id => integer().autoIncrement()();
+
+  /// DocumentType.name
+  TextColumn get documentType => text()();
+  TextColumn get title => text().withLength(min: 1, max: 200)();
+  /// Date written on the document. Null when the document has none: the
+  /// import date ([createdAt]) is never used as a medical date. (v2)
+  DateTimeColumn get documentDate => dateTime().nullable()();
+  TextColumn get doctor => text().nullable()();
+  TextColumn get hospital => text().nullable()();
+
+  /// Opaque DocumentFileStore reference (not an absolute path).
+  TextColumn get filePath => text().unique()();
+
+  /// DocumentFileKind.name
+  TextColumn get fileKind => text()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+
+  // ---- v2: user-verified information extracted from the document ----
+
+  TextColumn get patientName => text().nullable()();
+  TextColumn get department => text().nullable()();
+
+  /// Only when explicitly written in the document.
+  TextColumn get diagnosis => text().nullable()();
+  TextColumn get notes => text().nullable()();
+  DateTimeColumn get followUpDate => dateTime().nullable()();
+  TextColumn get followUpInstructions => text().nullable()();
+
+  /// Doctor visits: tests the doctor ordered, as written.
+  TextColumn get testsOrdered => text().nullable()();
+
+  /// Full text read from the document (PDF text or OCR). Kept for search
+  /// and re-checking; never shown as verified information.
+  TextColumn get extractedText => text().nullable()();
+
+  /// ExtractionSource.name, or null for records imported before v2.
+  TextColumn get extractionSource => text().nullable()();
+
+  /// SHA-256 of the original file, for duplicate detection. Null for
+  /// records imported before v2.
+  TextColumn get contentHash => text().nullable()();
+
+  // ---- v3 ----
+
+  /// ExtractionEngine.name: what suggested the details the user verified
+  /// (rules / onDeviceAi / cloudAi). Null for manual entry and older records.
+  TextColumn get extractionEngine => text().nullable()();
+}
+
+@DataClassName('LabResultRow')
+class LabResults extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get documentId =>
+      integer().references(Documents, #id, onDelete: KeyAction.cascade)();
+
+  /// Order as printed on the report.
+  IntColumn get position => integer()();
+  TextColumn get testName => text()();
+  TextColumn get value => text().nullable()();
+  TextColumn get unit => text().nullable()();
+  TextColumn get referenceRange => text().nullable()();
+  TextColumn get flag => text().nullable()();
+}
+
+@DataClassName('MedicineRow')
+class Medicines extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get documentId =>
+      integer().references(Documents, #id, onDelete: KeyAction.cascade)();
+  IntColumn get position => integer()();
+  TextColumn get name => text()();
+  TextColumn get dosage => text().nullable()();
+  TextColumn get frequency => text().nullable()();
+  TextColumn get duration => text().nullable()();
+  TextColumn get instructions => text().nullable()();
+}
+
+/// One per imaging document.
+@DataClassName('ImagingReportRow')
+class ImagingReports extends Table {
+  IntColumn get documentId =>
+      integer().references(Documents, #id, onDelete: KeyAction.cascade)();
+  TextColumn get scanType => text().nullable()();
+  TextColumn get bodyPart => text().nullable()();
+  TextColumn get findings => text().nullable()();
+  TextColumn get impression => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {documentId};
+}
+
+/// One per bill document; line items in [BillItems].
+@DataClassName('MedicalBillRow')
+class MedicalBills extends Table {
+  IntColumn get documentId =>
+      integer().references(Documents, #id, onDelete: KeyAction.cascade)();
+  TextColumn get billNumber => text().nullable()();
+
+  /// As printed, e.g. "18,475.00".
+  TextColumn get totalAmount => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {documentId};
+}
+
+@DataClassName('BillItemRow')
+class BillItems extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get documentId =>
+      integer().references(Documents, #id, onDelete: KeyAction.cascade)();
+  IntColumn get position => integer()();
+  TextColumn get description => text()();
+  TextColumn get amount => text().nullable()();
+}

@@ -1,0 +1,25 @@
+Kaveri Multispeciality Hospital
+Trichy Road, Coimbatore - 641018
+DISCHARGE SUMMARY
+Patient: Mr. Senthil Kumar IP No: 26/0915
+Age/Sex: 58/M Ward: CCU
+Date of admission: 02.09.2026 Date of discharge: 06.09.2026
+Consultant: Dr. Meena Sundaram, MD, DM (Cardiology)
+Diagnosis: Acute inferior wall myocardial infarction
+Presenting complaints: Patient came with retrosternal chest pain radiating to
+left arm for 2 hours, associated with sweating.
+Course in hospital: ECG showed ST elevation in II, III, aVF. Patient was
+thrombolysed and later underwent coronary angiography which showed single
+vessel disease. PTCA to RCA was done on 03.09.2026. Post procedure period
+was uneventful. Patient is haemodynamically stable at discharge.
+SYNTHETIC TEST DATA
+
+Medicines on discharge
+Drug Dose Frequency Duration Remarks
+Tab Aspirin 75 mg 0-1-0 To continue after food
+Tab Clopidogrel 75 mg 0-1-0 3 months after food
+Tab Atorvastatin 40 mg 0-0-1 1 month
+Tab Metoprolol 25 mg 1-0-1 1 month
+Advice: Low salt, low fat diet. Avoid exertion.
+Review in Cardiology OPD on 20.09.2026
+SYNTHETIC TEST DATA

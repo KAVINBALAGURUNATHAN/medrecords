@@ -1,0 +1,135 @@
+import '../../documents/domain/document_type.dart';
+import '../../documents/domain/medical_details.dart';
+
+/// Outcome of looking for one piece of information in a document.
+enum ExtractionStatus {
+  /// Clearly present and read without doubt.
+  found,
+
+  /// Not present in the document. Value is null; saved as NULL unless the
+  /// user enters something.
+  missing,
+
+  /// Something was read, but it may be wrong (unclear OCR, ambiguous date,
+  /// unlabelled value). The user must confirm or correct it before saving.
+  uncertain,
+}
+
+/// One extracted value plus how sure the extractor is about it.
+/// This is the RAW extraction, never the verified record.
+class ExtractedField<T> {
+  const ExtractedField.found(T this.value, {this.confidence})
+      : status = ExtractionStatus.found,
+        reason = null;
+
+  const ExtractedField.uncertain(T this.value, {required String this.reason, this.confidence})
+      : status = ExtractionStatus.uncertain;
+
+  const ExtractedField.missing()
+      : value = null,
+        status = ExtractionStatus.missing,
+        confidence = null,
+        reason = null;
+
+  /// Missing when [value] is null, otherwise found.
+  const ExtractedField.of(this.value)
+      : status = value == null ? ExtractionStatus.missing : ExtractionStatus.found,
+        confidence = null,
+        reason = null;
+
+  final T? value;
+  final ExtractionStatus status;
+
+  /// OCR engine confidence (0-1) when the engine reports one.
+  final double? confidence;
+
+  /// Why the value is uncertain, shown to the user ("Day and month could be
+  /// swapped").
+  final String? reason;
+
+  bool get isFound => status == ExtractionStatus.found;
+  bool get isMissing => status == ExtractionStatus.missing;
+  bool get isUncertain => status == ExtractionStatus.uncertain;
+}
+
+/// A list entry (lab test, medicine) and whether it needs checking.
+class ExtractedItem<T> {
+  const ExtractedItem(this.value, {this.uncertainReason});
+
+  final T value;
+
+  /// Non-null when this row was read unclearly.
+  final String? uncertainReason;
+
+  bool get isUncertain => uncertainReason != null;
+}
+
+/// Everything found in a document's text, BEFORE the user has verified it.
+class ExtractedRecord {
+  const ExtractedRecord({
+    required this.type,
+    this.title = const ExtractedField.missing(),
+    this.date = const ExtractedField.missing(),
+    this.doctor = const ExtractedField.missing(),
+    this.hospital = const ExtractedField.missing(),
+    this.patientName = const ExtractedField.missing(),
+    this.department = const ExtractedField.missing(),
+    this.diagnosis = const ExtractedField.missing(),
+    this.notes = const ExtractedField.missing(),
+    this.followUpDate = const ExtractedField.missing(),
+    this.followUpInstructions = const ExtractedField.missing(),
+    this.testsOrdered = const ExtractedField.missing(),
+    this.labResults = const [],
+    this.medicines = const [],
+    this.imaging = const ExtractedField.missing(),
+    this.bill = const ExtractedField.missing(),
+  });
+
+  /// Nothing extracted; the user fills in everything.
+  const ExtractedRecord.empty()
+      : this(
+          type: const ExtractedField.uncertain(DocumentType.other,
+              reason: 'Could not determine the document type'),
+        );
+
+  /// Uncertain (with value Other) when classification was not confident:
+  /// shown as "Other / Needs review".
+  final ExtractedField<DocumentType> type;
+
+  /// Heading of the document, e.g. "Laboratory Report - Diabetes Panel".
+  final ExtractedField<String> title;
+  final ExtractedField<DateTime> date;
+  final ExtractedField<String> doctor;
+  final ExtractedField<String> hospital;
+  final ExtractedField<String> patientName;
+  final ExtractedField<String> department;
+
+  /// Only when the document explicitly states a diagnosis.
+  final ExtractedField<String> diagnosis;
+  final ExtractedField<String> notes;
+  final ExtractedField<DateTime> followUpDate;
+  final ExtractedField<String> followUpInstructions;
+  final ExtractedField<String> testsOrdered;
+  final List<ExtractedItem<LabResult>> labResults;
+  final List<ExtractedItem<Medicine>> medicines;
+  final ExtractedField<ImagingReport> imaging;
+  final ExtractedField<MedicalBill> bill;
+
+  List<ExtractedField<Object>> get _scalarFields => [
+        title, date, doctor, hospital, patientName, department, diagnosis,
+        notes, followUpDate, followUpInstructions, testsOrdered, imaging, bill,
+      ];
+
+  /// Count of values actually found (found or uncertain).
+  int get fieldCount =>
+      _scalarFields.where((f) => !f.isMissing).length +
+      labResults.length +
+      medicines.length;
+
+  /// Fields and rows the user has to confirm before saving.
+  int get uncertainCount =>
+      (type.isUncertain ? 1 : 0) +
+      _scalarFields.where((f) => f.isUncertain).length +
+      labResults.where((i) => i.isUncertain).length +
+      medicines.where((i) => i.isUncertain).length;
+}

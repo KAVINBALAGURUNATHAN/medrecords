@@ -1,0 +1,77 @@
+import 'package:drift/drift.dart';
+import 'package:drift_flutter/drift_flutter.dart';
+import 'package:path_provider/path_provider.dart';
+
+import '../../features/documents/data/documents_table.dart';
+import 'app_database.steps.dart';
+
+part 'app_database.g.dart';
+
+@DriftDatabase(
+  tables: [Documents, LabResults, Medicines, ImagingReports, MedicalBills, BillItems],
+)
+class AppDatabase extends _$AppDatabase {
+  AppDatabase(super.executor);
+
+  /// Opens the on-device database in app-private storage.
+  ///
+  /// This is the single place a database connection is created. Adding
+  /// encryption later (e.g. SQLCipher, with the key fetched from Android
+  /// Keystore / iOS Keychain) only changes this factory.
+  factory AppDatabase.open() => AppDatabase(
+        driftDatabase(
+          name: 'medrecords',
+          native: const DriftNativeOptions(
+            // Application Support, not Documents: on iOS the Documents
+            // directory can be exposed through the Files app.
+            databaseDirectory: getApplicationSupportDirectory,
+          ),
+        ),
+      );
+
+  /// Bump this and add a step in [migration] for every schema change.
+  /// Then run: dart run drift_dev make-migrations
+  @override
+  int get schemaVersion => 3;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onCreate: (m) => m.createAll(),
+        // One step per version (1 -> 2, 2 -> 3, ...) so existing records are
+        // preserved. Never drop tables holding user data.
+        onUpgrade: stepByStep(
+          from1To2: (m, schema) async {
+            // documents: new nullable extraction columns, and document_date
+            // becomes nullable. alterTable rebuilds the table and copies
+            // every existing row; new columns start as NULL.
+            await m.alterTable(TableMigration(
+              schema.documents,
+              newColumns: [
+                schema.documents.patientName,
+                schema.documents.department,
+                schema.documents.diagnosis,
+                schema.documents.notes,
+                schema.documents.followUpDate,
+                schema.documents.followUpInstructions,
+                schema.documents.testsOrdered,
+                schema.documents.extractedText,
+                schema.documents.extractionSource,
+                schema.documents.contentHash,
+              ],
+            ));
+            await m.createIndex(schema.documentsContentHashIdx);
+            await m.createTable(schema.labResults);
+            await m.createTable(schema.medicines);
+            await m.createTable(schema.imagingReports);
+            await m.createTable(schema.medicalBills);
+            await m.createTable(schema.billItems);
+          },
+          from2To3: (m, schema) async {
+            await m.addColumn(schema.documents, schema.documents.extractionEngine);
+          },
+        ),
+        beforeOpen: (details) async {
+          await customStatement('PRAGMA foreign_keys = ON');
+        },
+      );
+}

@@ -1,0 +1,143 @@
+import 'document_type.dart';
+import 'medical_details.dart';
+
+/// File formats the app can import and display.
+enum DocumentFileKind {
+  pdf,
+  image;
+
+  static DocumentFileKind? fromExtension(String extension) {
+    switch (extension.toLowerCase().replaceFirst('.', '')) {
+      case 'pdf':
+        return DocumentFileKind.pdf;
+      case 'jpg':
+      case 'jpeg':
+      case 'png':
+      case 'webp':
+        return DocumentFileKind.image;
+      default:
+        return null;
+    }
+  }
+}
+
+/// A medical document as seen by the rest of the app. Independent of Drift,
+/// so the UI never depends on the database layer.
+///
+/// Every value here was confirmed by the user. Null means "not specified".
+class MedicalDocument {
+  const MedicalDocument({
+    required this.id,
+    required this.type,
+    required this.title,
+    required this.fileRef,
+    required this.fileKind,
+    required this.createdAt,
+    this.documentDate,
+    this.doctor,
+    this.hospital,
+    this.patientName,
+    this.department,
+    this.diagnosis,
+    this.notes,
+    this.followUpDate,
+    this.followUpInstructions,
+    this.testsOrdered,
+    this.extractedText,
+    this.extractionSource,
+    this.extractionEngine,
+    this.labResults = const [],
+    this.medicines = const [],
+    this.imaging,
+    this.bill,
+  });
+
+  final int id;
+  final DocumentType type;
+  final String title;
+
+  /// Date written on the document; null when it has none. Never the
+  /// import date (that is [createdAt]).
+  final DateTime? documentDate;
+  final String? doctor;
+  final String? hospital;
+  final String? patientName;
+  final String? department;
+  final String? diagnosis;
+  final String? notes;
+  final DateTime? followUpDate;
+  final String? followUpInstructions;
+  final String? testsOrdered;
+
+  /// Raw text read from the file, kept for reference and search.
+  final String? extractedText;
+
+  /// Null for records imported before text extraction existed.
+  final ExtractionSource? extractionSource;
+
+  /// What suggested the details (rules / on-device AI / cloud AI).
+  final ExtractionEngine? extractionEngine;
+  final List<LabResult> labResults;
+  final List<Medicine> medicines;
+  final ImagingReport? imaging;
+  final MedicalBill? bill;
+
+  /// Opaque reference understood only by the DocumentFileStore.
+  /// Not an absolute path (iOS changes the app container path between
+  /// installs/updates, and a future encrypted store may not use paths at all).
+  final String fileRef;
+  final DocumentFileKind fileKind;
+
+  /// When the file was imported into the app.
+  final DateTime createdAt;
+}
+
+/// User-verified information for a document being imported.
+/// Null fields are stored as NULL, never as placeholder text.
+class NewDocumentMetadata {
+  const NewDocumentMetadata({
+    required this.type,
+    required this.title,
+    this.documentDate,
+    this.doctor,
+    this.hospital,
+    this.patientName,
+    this.department,
+    this.diagnosis,
+    this.notes,
+    this.followUpDate,
+    this.followUpInstructions,
+    this.testsOrdered,
+    this.extractedText,
+    this.extractionSource,
+    this.extractionEngine,
+    this.contentHash,
+    this.labResults = const [],
+    this.medicines = const [],
+    this.imaging,
+    this.bill,
+  });
+
+  final DocumentType type;
+  final String title;
+  final DateTime? documentDate;
+  final String? doctor;
+  final String? hospital;
+  final String? patientName;
+  final String? department;
+  final String? diagnosis;
+  final String? notes;
+  final DateTime? followUpDate;
+  final String? followUpInstructions;
+  final String? testsOrdered;
+  final String? extractedText;
+  final ExtractionSource? extractionSource;
+  final ExtractionEngine? extractionEngine;
+
+  /// SHA-256 of the original file, for duplicate detection.
+  final String? contentHash;
+  final List<LabResult> labResults;
+  final List<Medicine> medicines;
+  final ImagingReport? imaging;
+  final MedicalBill? bill;
+}

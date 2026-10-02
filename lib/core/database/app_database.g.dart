@@ -1,0 +1,5911 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'app_database.dart';
+
+// ignore_for_file: type=lint
+class $DocumentsTable extends Documents
+    with TableInfo<$DocumentsTable, DocumentRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DocumentsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _documentTypeMeta = const VerificationMeta(
+    'documentType',
+  );
+  @override
+  late final GeneratedColumn<String> documentType = GeneratedColumn<String>(
+    'document_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 200,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _documentDateMeta = const VerificationMeta(
+    'documentDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> documentDate = GeneratedColumn<DateTime>(
+    'document_date',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _doctorMeta = const VerificationMeta('doctor');
+  @override
+  late final GeneratedColumn<String> doctor = GeneratedColumn<String>(
+    'doctor',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _hospitalMeta = const VerificationMeta(
+    'hospital',
+  );
+  @override
+  late final GeneratedColumn<String> hospital = GeneratedColumn<String>(
+    'hospital',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _filePathMeta = const VerificationMeta(
+    'filePath',
+  );
+  @override
+  late final GeneratedColumn<String> filePath = GeneratedColumn<String>(
+    'file_path',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _fileKindMeta = const VerificationMeta(
+    'fileKind',
+  );
+  @override
+  late final GeneratedColumn<String> fileKind = GeneratedColumn<String>(
+    'file_kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _patientNameMeta = const VerificationMeta(
+    'patientName',
+  );
+  @override
+  late final GeneratedColumn<String> patientName = GeneratedColumn<String>(
+    'patient_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _departmentMeta = const VerificationMeta(
+    'department',
+  );
+  @override
+  late final GeneratedColumn<String> department = GeneratedColumn<String>(
+    'department',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _diagnosisMeta = const VerificationMeta(
+    'diagnosis',
+  );
+  @override
+  late final GeneratedColumn<String> diagnosis = GeneratedColumn<String>(
+    'diagnosis',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _followUpDateMeta = const VerificationMeta(
+    'followUpDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> followUpDate = GeneratedColumn<DateTime>(
+    'follow_up_date',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _followUpInstructionsMeta =
+      const VerificationMeta('followUpInstructions');
+  @override
+  late final GeneratedColumn<String> followUpInstructions =
+      GeneratedColumn<String>(
+        'follow_up_instructions',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _testsOrderedMeta = const VerificationMeta(
+    'testsOrdered',
+  );
+  @override
+  late final GeneratedColumn<String> testsOrdered = GeneratedColumn<String>(
+    'tests_ordered',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _extractedTextMeta = const VerificationMeta(
+    'extractedText',
+  );
+  @override
+  late final GeneratedColumn<String> extractedText = GeneratedColumn<String>(
+    'extracted_text',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _extractionSourceMeta = const VerificationMeta(
+    'extractionSource',
+  );
+  @override
+  late final GeneratedColumn<String> extractionSource = GeneratedColumn<String>(
+    'extraction_source',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _contentHashMeta = const VerificationMeta(
+    'contentHash',
+  );
+  @override
+  late final GeneratedColumn<String> contentHash = GeneratedColumn<String>(
+    'content_hash',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _extractionEngineMeta = const VerificationMeta(
+    'extractionEngine',
+  );
+  @override
+  late final GeneratedColumn<String> extractionEngine = GeneratedColumn<String>(
+    'extraction_engine',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    documentType,
+    title,
+    documentDate,
+    doctor,
+    hospital,
+    filePath,
+    fileKind,
+    createdAt,
+    patientName,
+    department,
+    diagnosis,
+    notes,
+    followUpDate,
+    followUpInstructions,
+    testsOrdered,
+    extractedText,
+    extractionSource,
+    contentHash,
+    extractionEngine,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'documents';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DocumentRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('document_type')) {
+      context.handle(
+        _documentTypeMeta,
+        documentType.isAcceptableOrUnknown(
+          data['document_type']!,
+          _documentTypeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_documentTypeMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('document_date')) {
+      context.handle(
+        _documentDateMeta,
+        documentDate.isAcceptableOrUnknown(
+          data['document_date']!,
+          _documentDateMeta,
+        ),
+      );
+    }
+    if (data.containsKey('doctor')) {
+      context.handle(
+        _doctorMeta,
+        doctor.isAcceptableOrUnknown(data['doctor']!, _doctorMeta),
+      );
+    }
+    if (data.containsKey('hospital')) {
+      context.handle(
+        _hospitalMeta,
+        hospital.isAcceptableOrUnknown(data['hospital']!, _hospitalMeta),
+      );
+    }
+    if (data.containsKey('file_path')) {
+      context.handle(
+        _filePathMeta,
+        filePath.isAcceptableOrUnknown(data['file_path']!, _filePathMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_filePathMeta);
+    }
+    if (data.containsKey('file_kind')) {
+      context.handle(
+        _fileKindMeta,
+        fileKind.isAcceptableOrUnknown(data['file_kind']!, _fileKindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fileKindMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('patient_name')) {
+      context.handle(
+        _patientNameMeta,
+        patientName.isAcceptableOrUnknown(
+          data['patient_name']!,
+          _patientNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('department')) {
+      context.handle(
+        _departmentMeta,
+        department.isAcceptableOrUnknown(data['department']!, _departmentMeta),
+      );
+    }
+    if (data.containsKey('diagnosis')) {
+      context.handle(
+        _diagnosisMeta,
+        diagnosis.isAcceptableOrUnknown(data['diagnosis']!, _diagnosisMeta),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('follow_up_date')) {
+      context.handle(
+        _followUpDateMeta,
+        followUpDate.isAcceptableOrUnknown(
+          data['follow_up_date']!,
+          _followUpDateMeta,
+        ),
+      );
+    }
+    if (data.containsKey('follow_up_instructions')) {
+      context.handle(
+        _followUpInstructionsMeta,
+        followUpInstructions.isAcceptableOrUnknown(
+          data['follow_up_instructions']!,
+          _followUpInstructionsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('tests_ordered')) {
+      context.handle(
+        _testsOrderedMeta,
+        testsOrdered.isAcceptableOrUnknown(
+          data['tests_ordered']!,
+          _testsOrderedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('extracted_text')) {
+      context.handle(
+        _extractedTextMeta,
+        extractedText.isAcceptableOrUnknown(
+          data['extracted_text']!,
+          _extractedTextMeta,
+        ),
+      );
+    }
+    if (data.containsKey('extraction_source')) {
+      context.handle(
+        _extractionSourceMeta,
+        extractionSource.isAcceptableOrUnknown(
+          data['extraction_source']!,
+          _extractionSourceMeta,
+        ),
+      );
+    }
+    if (data.containsKey('content_hash')) {
+      context.handle(
+        _contentHashMeta,
+        contentHash.isAcceptableOrUnknown(
+          data['content_hash']!,
+          _contentHashMeta,
+        ),
+      );
+    }
+    if (data.containsKey('extraction_engine')) {
+      context.handle(
+        _extractionEngineMeta,
+        extractionEngine.isAcceptableOrUnknown(
+          data['extraction_engine']!,
+          _extractionEngineMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  DocumentRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DocumentRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      documentType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}document_type'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      documentDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}document_date'],
+      ),
+      doctor: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}doctor'],
+      ),
+      hospital: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hospital'],
+      ),
+      filePath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}file_path'],
+      )!,
+      fileKind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}file_kind'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      patientName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}patient_name'],
+      ),
+      department: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}department'],
+      ),
+      diagnosis: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}diagnosis'],
+      ),
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      followUpDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}follow_up_date'],
+      ),
+      followUpInstructions: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}follow_up_instructions'],
+      ),
+      testsOrdered: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tests_ordered'],
+      ),
+      extractedText: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}extracted_text'],
+      ),
+      extractionSource: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}extraction_source'],
+      ),
+      contentHash: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}content_hash'],
+      ),
+      extractionEngine: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}extraction_engine'],
+      ),
+    );
+  }
+
+  @override
+  $DocumentsTable createAlias(String alias) {
+    return $DocumentsTable(attachedDatabase, alias);
+  }
+}
+
+class DocumentRow extends DataClass implements Insertable<DocumentRow> {
+  final int id;
+
+  /// DocumentType.name
+  final String documentType;
+  final String title;
+
+  /// Date written on the document. Null when the document has none: the
+  /// import date ([createdAt]) is never used as a medical date. (v2)
+  final DateTime? documentDate;
+  final String? doctor;
+  final String? hospital;
+
+  /// Opaque DocumentFileStore reference (not an absolute path).
+  final String filePath;
+
+  /// DocumentFileKind.name
+  final String fileKind;
+  final DateTime createdAt;
+  final String? patientName;
+  final String? department;
+
+  /// Only when explicitly written in the document.
+  final String? diagnosis;
+  final String? notes;
+  final DateTime? followUpDate;
+  final String? followUpInstructions;
+
+  /// Doctor visits: tests the doctor ordered, as written.
+  final String? testsOrdered;
+
+  /// Full text read from the document (PDF text or OCR). Kept for search
+  /// and re-checking; never shown as verified information.
+  final String? extractedText;
+
+  /// ExtractionSource.name, or null for records imported before v2.
+  final String? extractionSource;
+
+  /// SHA-256 of the original file, for duplicate detection. Null for
+  /// records imported before v2.
+  final String? contentHash;
+
+  /// ExtractionEngine.name: what suggested the details the user verified
+  /// (rules / onDeviceAi / cloudAi). Null for manual entry and older records.
+  final String? extractionEngine;
+  const DocumentRow({
+    required this.id,
+    required this.documentType,
+    required this.title,
+    this.documentDate,
+    this.doctor,
+    this.hospital,
+    required this.filePath,
+    required this.fileKind,
+    required this.createdAt,
+    this.patientName,
+    this.department,
+    this.diagnosis,
+    this.notes,
+    this.followUpDate,
+    this.followUpInstructions,
+    this.testsOrdered,
+    this.extractedText,
+    this.extractionSource,
+    this.contentHash,
+    this.extractionEngine,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['document_type'] = Variable<String>(documentType);
+    map['title'] = Variable<String>(title);
+    if (!nullToAbsent || documentDate != null) {
+      map['document_date'] = Variable<DateTime>(documentDate);
+    }
+    if (!nullToAbsent || doctor != null) {
+      map['doctor'] = Variable<String>(doctor);
+    }
+    if (!nullToAbsent || hospital != null) {
+      map['hospital'] = Variable<String>(hospital);
+    }
+    map['file_path'] = Variable<String>(filePath);
+    map['file_kind'] = Variable<String>(fileKind);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || patientName != null) {
+      map['patient_name'] = Variable<String>(patientName);
+    }
+    if (!nullToAbsent || department != null) {
+      map['department'] = Variable<String>(department);
+    }
+    if (!nullToAbsent || diagnosis != null) {
+      map['diagnosis'] = Variable<String>(diagnosis);
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    if (!nullToAbsent || followUpDate != null) {
+      map['follow_up_date'] = Variable<DateTime>(followUpDate);
+    }
+    if (!nullToAbsent || followUpInstructions != null) {
+      map['follow_up_instructions'] = Variable<String>(followUpInstructions);
+    }
+    if (!nullToAbsent || testsOrdered != null) {
+      map['tests_ordered'] = Variable<String>(testsOrdered);
+    }
+    if (!nullToAbsent || extractedText != null) {
+      map['extracted_text'] = Variable<String>(extractedText);
+    }
+    if (!nullToAbsent || extractionSource != null) {
+      map['extraction_source'] = Variable<String>(extractionSource);
+    }
+    if (!nullToAbsent || contentHash != null) {
+      map['content_hash'] = Variable<String>(contentHash);
+    }
+    if (!nullToAbsent || extractionEngine != null) {
+      map['extraction_engine'] = Variable<String>(extractionEngine);
+    }
+    return map;
+  }
+
+  DocumentsCompanion toCompanion(bool nullToAbsent) {
+    return DocumentsCompanion(
+      id: Value(id),
+      documentType: Value(documentType),
+      title: Value(title),
+      documentDate: documentDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(documentDate),
+      doctor: doctor == null && nullToAbsent
+          ? const Value.absent()
+          : Value(doctor),
+      hospital: hospital == null && nullToAbsent
+          ? const Value.absent()
+          : Value(hospital),
+      filePath: Value(filePath),
+      fileKind: Value(fileKind),
+      createdAt: Value(createdAt),
+      patientName: patientName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(patientName),
+      department: department == null && nullToAbsent
+          ? const Value.absent()
+          : Value(department),
+      diagnosis: diagnosis == null && nullToAbsent
+          ? const Value.absent()
+          : Value(diagnosis),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      followUpDate: followUpDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(followUpDate),
+      followUpInstructions: followUpInstructions == null && nullToAbsent
+          ? const Value.absent()
+          : Value(followUpInstructions),
+      testsOrdered: testsOrdered == null && nullToAbsent
+          ? const Value.absent()
+          : Value(testsOrdered),
+      extractedText: extractedText == null && nullToAbsent
+          ? const Value.absent()
+          : Value(extractedText),
+      extractionSource: extractionSource == null && nullToAbsent
+          ? const Value.absent()
+          : Value(extractionSource),
+      contentHash: contentHash == null && nullToAbsent
+          ? const Value.absent()
+          : Value(contentHash),
+      extractionEngine: extractionEngine == null && nullToAbsent
+          ? const Value.absent()
+          : Value(extractionEngine),
+    );
+  }
+
+  factory DocumentRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DocumentRow(
+      id: serializer.fromJson<int>(json['id']),
+      documentType: serializer.fromJson<String>(json['documentType']),
+      title: serializer.fromJson<String>(json['title']),
+      documentDate: serializer.fromJson<DateTime?>(json['documentDate']),
+      doctor: serializer.fromJson<String?>(json['doctor']),
+      hospital: serializer.fromJson<String?>(json['hospital']),
+      filePath: serializer.fromJson<String>(json['filePath']),
+      fileKind: serializer.fromJson<String>(json['fileKind']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      patientName: serializer.fromJson<String?>(json['patientName']),
+      department: serializer.fromJson<String?>(json['department']),
+      diagnosis: serializer.fromJson<String?>(json['diagnosis']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      followUpDate: serializer.fromJson<DateTime?>(json['followUpDate']),
+      followUpInstructions: serializer.fromJson<String?>(
+        json['followUpInstructions'],
+      ),
+      testsOrdered: serializer.fromJson<String?>(json['testsOrdered']),
+      extractedText: serializer.fromJson<String?>(json['extractedText']),
+      extractionSource: serializer.fromJson<String?>(json['extractionSource']),
+      contentHash: serializer.fromJson<String?>(json['contentHash']),
+      extractionEngine: serializer.fromJson<String?>(json['extractionEngine']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'documentType': serializer.toJson<String>(documentType),
+      'title': serializer.toJson<String>(title),
+      'documentDate': serializer.toJson<DateTime?>(documentDate),
+      'doctor': serializer.toJson<String?>(doctor),
+      'hospital': serializer.toJson<String?>(hospital),
+      'filePath': serializer.toJson<String>(filePath),
+      'fileKind': serializer.toJson<String>(fileKind),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'patientName': serializer.toJson<String?>(patientName),
+      'department': serializer.toJson<String?>(department),
+      'diagnosis': serializer.toJson<String?>(diagnosis),
+      'notes': serializer.toJson<String?>(notes),
+      'followUpDate': serializer.toJson<DateTime?>(followUpDate),
+      'followUpInstructions': serializer.toJson<String?>(followUpInstructions),
+      'testsOrdered': serializer.toJson<String?>(testsOrdered),
+      'extractedText': serializer.toJson<String?>(extractedText),
+      'extractionSource': serializer.toJson<String?>(extractionSource),
+      'contentHash': serializer.toJson<String?>(contentHash),
+      'extractionEngine': serializer.toJson<String?>(extractionEngine),
+    };
+  }
+
+  DocumentRow copyWith({
+    int? id,
+    String? documentType,
+    String? title,
+    Value<DateTime?> documentDate = const Value.absent(),
+    Value<String?> doctor = const Value.absent(),
+    Value<String?> hospital = const Value.absent(),
+    String? filePath,
+    String? fileKind,
+    DateTime? createdAt,
+    Value<String?> patientName = const Value.absent(),
+    Value<String?> department = const Value.absent(),
+    Value<String?> diagnosis = const Value.absent(),
+    Value<String?> notes = const Value.absent(),
+    Value<DateTime?> followUpDate = const Value.absent(),
+    Value<String?> followUpInstructions = const Value.absent(),
+    Value<String?> testsOrdered = const Value.absent(),
+    Value<String?> extractedText = const Value.absent(),
+    Value<String?> extractionSource = const Value.absent(),
+    Value<String?> contentHash = const Value.absent(),
+    Value<String?> extractionEngine = const Value.absent(),
+  }) => DocumentRow(
+    id: id ?? this.id,
+    documentType: documentType ?? this.documentType,
+    title: title ?? this.title,
+    documentDate: documentDate.present ? documentDate.value : this.documentDate,
+    doctor: doctor.present ? doctor.value : this.doctor,
+    hospital: hospital.present ? hospital.value : this.hospital,
+    filePath: filePath ?? this.filePath,
+    fileKind: fileKind ?? this.fileKind,
+    createdAt: createdAt ?? this.createdAt,
+    patientName: patientName.present ? patientName.value : this.patientName,
+    department: department.present ? department.value : this.department,
+    diagnosis: diagnosis.present ? diagnosis.value : this.diagnosis,
+    notes: notes.present ? notes.value : this.notes,
+    followUpDate: followUpDate.present ? followUpDate.value : this.followUpDate,
+    followUpInstructions: followUpInstructions.present
+        ? followUpInstructions.value
+        : this.followUpInstructions,
+    testsOrdered: testsOrdered.present ? testsOrdered.value : this.testsOrdered,
+    extractedText: extractedText.present
+        ? extractedText.value
+        : this.extractedText,
+    extractionSource: extractionSource.present
+        ? extractionSource.value
+        : this.extractionSource,
+    contentHash: contentHash.present ? contentHash.value : this.contentHash,
+    extractionEngine: extractionEngine.present
+        ? extractionEngine.value
+        : this.extractionEngine,
+  );
+  DocumentRow copyWithCompanion(DocumentsCompanion data) {
+    return DocumentRow(
+      id: data.id.present ? data.id.value : this.id,
+      documentType: data.documentType.present
+          ? data.documentType.value
+          : this.documentType,
+      title: data.title.present ? data.title.value : this.title,
+      documentDate: data.documentDate.present
+          ? data.documentDate.value
+          : this.documentDate,
+      doctor: data.doctor.present ? data.doctor.value : this.doctor,
+      hospital: data.hospital.present ? data.hospital.value : this.hospital,
+      filePath: data.filePath.present ? data.filePath.value : this.filePath,
+      fileKind: data.fileKind.present ? data.fileKind.value : this.fileKind,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      patientName: data.patientName.present
+          ? data.patientName.value
+          : this.patientName,
+      department: data.department.present
+          ? data.department.value
+          : this.department,
+      diagnosis: data.diagnosis.present ? data.diagnosis.value : this.diagnosis,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      followUpDate: data.followUpDate.present
+          ? data.followUpDate.value
+          : this.followUpDate,
+      followUpInstructions: data.followUpInstructions.present
+          ? data.followUpInstructions.value
+          : this.followUpInstructions,
+      testsOrdered: data.testsOrdered.present
+          ? data.testsOrdered.value
+          : this.testsOrdered,
+      extractedText: data.extractedText.present
+          ? data.extractedText.value
+          : this.extractedText,
+      extractionSource: data.extractionSource.present
+          ? data.extractionSource.value
+          : this.extractionSource,
+      contentHash: data.contentHash.present
+          ? data.contentHash.value
+          : this.contentHash,
+      extractionEngine: data.extractionEngine.present
+          ? data.extractionEngine.value
+          : this.extractionEngine,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DocumentRow(')
+          ..write('id: $id, ')
+          ..write('documentType: $documentType, ')
+          ..write('title: $title, ')
+          ..write('documentDate: $documentDate, ')
+          ..write('doctor: $doctor, ')
+          ..write('hospital: $hospital, ')
+          ..write('filePath: $filePath, ')
+          ..write('fileKind: $fileKind, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('patientName: $patientName, ')
+          ..write('department: $department, ')
+          ..write('diagnosis: $diagnosis, ')
+          ..write('notes: $notes, ')
+          ..write('followUpDate: $followUpDate, ')
+          ..write('followUpInstructions: $followUpInstructions, ')
+          ..write('testsOrdered: $testsOrdered, ')
+          ..write('extractedText: $extractedText, ')
+          ..write('extractionSource: $extractionSource, ')
+          ..write('contentHash: $contentHash, ')
+          ..write('extractionEngine: $extractionEngine')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    documentType,
+    title,
+    documentDate,
+    doctor,
+    hospital,
+    filePath,
+    fileKind,
+    createdAt,
+    patientName,
+    department,
+    diagnosis,
+    notes,
+    followUpDate,
+    followUpInstructions,
+    testsOrdered,
+    extractedText,
+    extractionSource,
+    contentHash,
+    extractionEngine,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DocumentRow &&
+          other.id == this.id &&
+          other.documentType == this.documentType &&
+          other.title == this.title &&
+          other.documentDate == this.documentDate &&
+          other.doctor == this.doctor &&
+          other.hospital == this.hospital &&
+          other.filePath == this.filePath &&
+          other.fileKind == this.fileKind &&
+          other.createdAt == this.createdAt &&
+          other.patientName == this.patientName &&
+          other.department == this.department &&
+          other.diagnosis == this.diagnosis &&
+          other.notes == this.notes &&
+          other.followUpDate == this.followUpDate &&
+          other.followUpInstructions == this.followUpInstructions &&
+          other.testsOrdered == this.testsOrdered &&
+          other.extractedText == this.extractedText &&
+          other.extractionSource == this.extractionSource &&
+          other.contentHash == this.contentHash &&
+          other.extractionEngine == this.extractionEngine);
+}
+
+class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
+  final Value<int> id;
+  final Value<String> documentType;
+  final Value<String> title;
+  final Value<DateTime?> documentDate;
+  final Value<String?> doctor;
+  final Value<String?> hospital;
+  final Value<String> filePath;
+  final Value<String> fileKind;
+  final Value<DateTime> createdAt;
+  final Value<String?> patientName;
+  final Value<String?> department;
+  final Value<String?> diagnosis;
+  final Value<String?> notes;
+  final Value<DateTime?> followUpDate;
+  final Value<String?> followUpInstructions;
+  final Value<String?> testsOrdered;
+  final Value<String?> extractedText;
+  final Value<String?> extractionSource;
+  final Value<String?> contentHash;
+  final Value<String?> extractionEngine;
+  const DocumentsCompanion({
+    this.id = const Value.absent(),
+    this.documentType = const Value.absent(),
+    this.title = const Value.absent(),
+    this.documentDate = const Value.absent(),
+    this.doctor = const Value.absent(),
+    this.hospital = const Value.absent(),
+    this.filePath = const Value.absent(),
+    this.fileKind = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.patientName = const Value.absent(),
+    this.department = const Value.absent(),
+    this.diagnosis = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.followUpDate = const Value.absent(),
+    this.followUpInstructions = const Value.absent(),
+    this.testsOrdered = const Value.absent(),
+    this.extractedText = const Value.absent(),
+    this.extractionSource = const Value.absent(),
+    this.contentHash = const Value.absent(),
+    this.extractionEngine = const Value.absent(),
+  });
+  DocumentsCompanion.insert({
+    this.id = const Value.absent(),
+    required String documentType,
+    required String title,
+    this.documentDate = const Value.absent(),
+    this.doctor = const Value.absent(),
+    this.hospital = const Value.absent(),
+    required String filePath,
+    required String fileKind,
+    this.createdAt = const Value.absent(),
+    this.patientName = const Value.absent(),
+    this.department = const Value.absent(),
+    this.diagnosis = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.followUpDate = const Value.absent(),
+    this.followUpInstructions = const Value.absent(),
+    this.testsOrdered = const Value.absent(),
+    this.extractedText = const Value.absent(),
+    this.extractionSource = const Value.absent(),
+    this.contentHash = const Value.absent(),
+    this.extractionEngine = const Value.absent(),
+  }) : documentType = Value(documentType),
+       title = Value(title),
+       filePath = Value(filePath),
+       fileKind = Value(fileKind);
+  static Insertable<DocumentRow> custom({
+    Expression<int>? id,
+    Expression<String>? documentType,
+    Expression<String>? title,
+    Expression<DateTime>? documentDate,
+    Expression<String>? doctor,
+    Expression<String>? hospital,
+    Expression<String>? filePath,
+    Expression<String>? fileKind,
+    Expression<DateTime>? createdAt,
+    Expression<String>? patientName,
+    Expression<String>? department,
+    Expression<String>? diagnosis,
+    Expression<String>? notes,
+    Expression<DateTime>? followUpDate,
+    Expression<String>? followUpInstructions,
+    Expression<String>? testsOrdered,
+    Expression<String>? extractedText,
+    Expression<String>? extractionSource,
+    Expression<String>? contentHash,
+    Expression<String>? extractionEngine,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (documentType != null) 'document_type': documentType,
+      if (title != null) 'title': title,
+      if (documentDate != null) 'document_date': documentDate,
+      if (doctor != null) 'doctor': doctor,
+      if (hospital != null) 'hospital': hospital,
+      if (filePath != null) 'file_path': filePath,
+      if (fileKind != null) 'file_kind': fileKind,
+      if (createdAt != null) 'created_at': createdAt,
+      if (patientName != null) 'patient_name': patientName,
+      if (department != null) 'department': department,
+      if (diagnosis != null) 'diagnosis': diagnosis,
+      if (notes != null) 'notes': notes,
+      if (followUpDate != null) 'follow_up_date': followUpDate,
+      if (followUpInstructions != null)
+        'follow_up_instructions': followUpInstructions,
+      if (testsOrdered != null) 'tests_ordered': testsOrdered,
+      if (extractedText != null) 'extracted_text': extractedText,
+      if (extractionSource != null) 'extraction_source': extractionSource,
+      if (contentHash != null) 'content_hash': contentHash,
+      if (extractionEngine != null) 'extraction_engine': extractionEngine,
+    });
+  }
+
+  DocumentsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? documentType,
+    Value<String>? title,
+    Value<DateTime?>? documentDate,
+    Value<String?>? doctor,
+    Value<String?>? hospital,
+    Value<String>? filePath,
+    Value<String>? fileKind,
+    Value<DateTime>? createdAt,
+    Value<String?>? patientName,
+    Value<String?>? department,
+    Value<String?>? diagnosis,
+    Value<String?>? notes,
+    Value<DateTime?>? followUpDate,
+    Value<String?>? followUpInstructions,
+    Value<String?>? testsOrdered,
+    Value<String?>? extractedText,
+    Value<String?>? extractionSource,
+    Value<String?>? contentHash,
+    Value<String?>? extractionEngine,
+  }) {
+    return DocumentsCompanion(
+      id: id ?? this.id,
+      documentType: documentType ?? this.documentType,
+      title: title ?? this.title,
+      documentDate: documentDate ?? this.documentDate,
+      doctor: doctor ?? this.doctor,
+      hospital: hospital ?? this.hospital,
+      filePath: filePath ?? this.filePath,
+      fileKind: fileKind ?? this.fileKind,
+      createdAt: createdAt ?? this.createdAt,
+      patientName: patientName ?? this.patientName,
+      department: department ?? this.department,
+      diagnosis: diagnosis ?? this.diagnosis,
+      notes: notes ?? this.notes,
+      followUpDate: followUpDate ?? this.followUpDate,
+      followUpInstructions: followUpInstructions ?? this.followUpInstructions,
+      testsOrdered: testsOrdered ?? this.testsOrdered,
+      extractedText: extractedText ?? this.extractedText,
+      extractionSource: extractionSource ?? this.extractionSource,
+      contentHash: contentHash ?? this.contentHash,
+      extractionEngine: extractionEngine ?? this.extractionEngine,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (documentType.present) {
+      map['document_type'] = Variable<String>(documentType.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (documentDate.present) {
+      map['document_date'] = Variable<DateTime>(documentDate.value);
+    }
+    if (doctor.present) {
+      map['doctor'] = Variable<String>(doctor.value);
+    }
+    if (hospital.present) {
+      map['hospital'] = Variable<String>(hospital.value);
+    }
+    if (filePath.present) {
+      map['file_path'] = Variable<String>(filePath.value);
+    }
+    if (fileKind.present) {
+      map['file_kind'] = Variable<String>(fileKind.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (patientName.present) {
+      map['patient_name'] = Variable<String>(patientName.value);
+    }
+    if (department.present) {
+      map['department'] = Variable<String>(department.value);
+    }
+    if (diagnosis.present) {
+      map['diagnosis'] = Variable<String>(diagnosis.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (followUpDate.present) {
+      map['follow_up_date'] = Variable<DateTime>(followUpDate.value);
+    }
+    if (followUpInstructions.present) {
+      map['follow_up_instructions'] = Variable<String>(
+        followUpInstructions.value,
+      );
+    }
+    if (testsOrdered.present) {
+      map['tests_ordered'] = Variable<String>(testsOrdered.value);
+    }
+    if (extractedText.present) {
+      map['extracted_text'] = Variable<String>(extractedText.value);
+    }
+    if (extractionSource.present) {
+      map['extraction_source'] = Variable<String>(extractionSource.value);
+    }
+    if (contentHash.present) {
+      map['content_hash'] = Variable<String>(contentHash.value);
+    }
+    if (extractionEngine.present) {
+      map['extraction_engine'] = Variable<String>(extractionEngine.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DocumentsCompanion(')
+          ..write('id: $id, ')
+          ..write('documentType: $documentType, ')
+          ..write('title: $title, ')
+          ..write('documentDate: $documentDate, ')
+          ..write('doctor: $doctor, ')
+          ..write('hospital: $hospital, ')
+          ..write('filePath: $filePath, ')
+          ..write('fileKind: $fileKind, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('patientName: $patientName, ')
+          ..write('department: $department, ')
+          ..write('diagnosis: $diagnosis, ')
+          ..write('notes: $notes, ')
+          ..write('followUpDate: $followUpDate, ')
+          ..write('followUpInstructions: $followUpInstructions, ')
+          ..write('testsOrdered: $testsOrdered, ')
+          ..write('extractedText: $extractedText, ')
+          ..write('extractionSource: $extractionSource, ')
+          ..write('contentHash: $contentHash, ')
+          ..write('extractionEngine: $extractionEngine')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $LabResultsTable extends LabResults
+    with TableInfo<$LabResultsTable, LabResultRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LabResultsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _documentIdMeta = const VerificationMeta(
+    'documentId',
+  );
+  @override
+  late final GeneratedColumn<int> documentId = GeneratedColumn<int>(
+    'document_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES documents (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _positionMeta = const VerificationMeta(
+    'position',
+  );
+  @override
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _testNameMeta = const VerificationMeta(
+    'testName',
+  );
+  @override
+  late final GeneratedColumn<String> testName = GeneratedColumn<String>(
+    'test_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _valueMeta = const VerificationMeta('value');
+  @override
+  late final GeneratedColumn<String> value = GeneratedColumn<String>(
+    'value',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _unitMeta = const VerificationMeta('unit');
+  @override
+  late final GeneratedColumn<String> unit = GeneratedColumn<String>(
+    'unit',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _referenceRangeMeta = const VerificationMeta(
+    'referenceRange',
+  );
+  @override
+  late final GeneratedColumn<String> referenceRange = GeneratedColumn<String>(
+    'reference_range',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _flagMeta = const VerificationMeta('flag');
+  @override
+  late final GeneratedColumn<String> flag = GeneratedColumn<String>(
+    'flag',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    documentId,
+    position,
+    testName,
+    value,
+    unit,
+    referenceRange,
+    flag,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'lab_results';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LabResultRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('document_id')) {
+      context.handle(
+        _documentIdMeta,
+        documentId.isAcceptableOrUnknown(data['document_id']!, _documentIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_documentIdMeta);
+    }
+    if (data.containsKey('position')) {
+      context.handle(
+        _positionMeta,
+        position.isAcceptableOrUnknown(data['position']!, _positionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_positionMeta);
+    }
+    if (data.containsKey('test_name')) {
+      context.handle(
+        _testNameMeta,
+        testName.isAcceptableOrUnknown(data['test_name']!, _testNameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_testNameMeta);
+    }
+    if (data.containsKey('value')) {
+      context.handle(
+        _valueMeta,
+        value.isAcceptableOrUnknown(data['value']!, _valueMeta),
+      );
+    }
+    if (data.containsKey('unit')) {
+      context.handle(
+        _unitMeta,
+        unit.isAcceptableOrUnknown(data['unit']!, _unitMeta),
+      );
+    }
+    if (data.containsKey('reference_range')) {
+      context.handle(
+        _referenceRangeMeta,
+        referenceRange.isAcceptableOrUnknown(
+          data['reference_range']!,
+          _referenceRangeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('flag')) {
+      context.handle(
+        _flagMeta,
+        flag.isAcceptableOrUnknown(data['flag']!, _flagMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LabResultRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LabResultRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      documentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}document_id'],
+      )!,
+      position: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position'],
+      )!,
+      testName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}test_name'],
+      )!,
+      value: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}value'],
+      ),
+      unit: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}unit'],
+      ),
+      referenceRange: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reference_range'],
+      ),
+      flag: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}flag'],
+      ),
+    );
+  }
+
+  @override
+  $LabResultsTable createAlias(String alias) {
+    return $LabResultsTable(attachedDatabase, alias);
+  }
+}
+
+class LabResultRow extends DataClass implements Insertable<LabResultRow> {
+  final int id;
+  final int documentId;
+
+  /// Order as printed on the report.
+  final int position;
+  final String testName;
+  final String? value;
+  final String? unit;
+  final String? referenceRange;
+  final String? flag;
+  const LabResultRow({
+    required this.id,
+    required this.documentId,
+    required this.position,
+    required this.testName,
+    this.value,
+    this.unit,
+    this.referenceRange,
+    this.flag,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['document_id'] = Variable<int>(documentId);
+    map['position'] = Variable<int>(position);
+    map['test_name'] = Variable<String>(testName);
+    if (!nullToAbsent || value != null) {
+      map['value'] = Variable<String>(value);
+    }
+    if (!nullToAbsent || unit != null) {
+      map['unit'] = Variable<String>(unit);
+    }
+    if (!nullToAbsent || referenceRange != null) {
+      map['reference_range'] = Variable<String>(referenceRange);
+    }
+    if (!nullToAbsent || flag != null) {
+      map['flag'] = Variable<String>(flag);
+    }
+    return map;
+  }
+
+  LabResultsCompanion toCompanion(bool nullToAbsent) {
+    return LabResultsCompanion(
+      id: Value(id),
+      documentId: Value(documentId),
+      position: Value(position),
+      testName: Value(testName),
+      value: value == null && nullToAbsent
+          ? const Value.absent()
+          : Value(value),
+      unit: unit == null && nullToAbsent ? const Value.absent() : Value(unit),
+      referenceRange: referenceRange == null && nullToAbsent
+          ? const Value.absent()
+          : Value(referenceRange),
+      flag: flag == null && nullToAbsent ? const Value.absent() : Value(flag),
+    );
+  }
+
+  factory LabResultRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LabResultRow(
+      id: serializer.fromJson<int>(json['id']),
+      documentId: serializer.fromJson<int>(json['documentId']),
+      position: serializer.fromJson<int>(json['position']),
+      testName: serializer.fromJson<String>(json['testName']),
+      value: serializer.fromJson<String?>(json['value']),
+      unit: serializer.fromJson<String?>(json['unit']),
+      referenceRange: serializer.fromJson<String?>(json['referenceRange']),
+      flag: serializer.fromJson<String?>(json['flag']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'documentId': serializer.toJson<int>(documentId),
+      'position': serializer.toJson<int>(position),
+      'testName': serializer.toJson<String>(testName),
+      'value': serializer.toJson<String?>(value),
+      'unit': serializer.toJson<String?>(unit),
+      'referenceRange': serializer.toJson<String?>(referenceRange),
+      'flag': serializer.toJson<String?>(flag),
+    };
+  }
+
+  LabResultRow copyWith({
+    int? id,
+    int? documentId,
+    int? position,
+    String? testName,
+    Value<String?> value = const Value.absent(),
+    Value<String?> unit = const Value.absent(),
+    Value<String?> referenceRange = const Value.absent(),
+    Value<String?> flag = const Value.absent(),
+  }) => LabResultRow(
+    id: id ?? this.id,
+    documentId: documentId ?? this.documentId,
+    position: position ?? this.position,
+    testName: testName ?? this.testName,
+    value: value.present ? value.value : this.value,
+    unit: unit.present ? unit.value : this.unit,
+    referenceRange: referenceRange.present
+        ? referenceRange.value
+        : this.referenceRange,
+    flag: flag.present ? flag.value : this.flag,
+  );
+  LabResultRow copyWithCompanion(LabResultsCompanion data) {
+    return LabResultRow(
+      id: data.id.present ? data.id.value : this.id,
+      documentId: data.documentId.present
+          ? data.documentId.value
+          : this.documentId,
+      position: data.position.present ? data.position.value : this.position,
+      testName: data.testName.present ? data.testName.value : this.testName,
+      value: data.value.present ? data.value.value : this.value,
+      unit: data.unit.present ? data.unit.value : this.unit,
+      referenceRange: data.referenceRange.present
+          ? data.referenceRange.value
+          : this.referenceRange,
+      flag: data.flag.present ? data.flag.value : this.flag,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LabResultRow(')
+          ..write('id: $id, ')
+          ..write('documentId: $documentId, ')
+          ..write('position: $position, ')
+          ..write('testName: $testName, ')
+          ..write('value: $value, ')
+          ..write('unit: $unit, ')
+          ..write('referenceRange: $referenceRange, ')
+          ..write('flag: $flag')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    documentId,
+    position,
+    testName,
+    value,
+    unit,
+    referenceRange,
+    flag,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LabResultRow &&
+          other.id == this.id &&
+          other.documentId == this.documentId &&
+          other.position == this.position &&
+          other.testName == this.testName &&
+          other.value == this.value &&
+          other.unit == this.unit &&
+          other.referenceRange == this.referenceRange &&
+          other.flag == this.flag);
+}
+
+class LabResultsCompanion extends UpdateCompanion<LabResultRow> {
+  final Value<int> id;
+  final Value<int> documentId;
+  final Value<int> position;
+  final Value<String> testName;
+  final Value<String?> value;
+  final Value<String?> unit;
+  final Value<String?> referenceRange;
+  final Value<String?> flag;
+  const LabResultsCompanion({
+    this.id = const Value.absent(),
+    this.documentId = const Value.absent(),
+    this.position = const Value.absent(),
+    this.testName = const Value.absent(),
+    this.value = const Value.absent(),
+    this.unit = const Value.absent(),
+    this.referenceRange = const Value.absent(),
+    this.flag = const Value.absent(),
+  });
+  LabResultsCompanion.insert({
+    this.id = const Value.absent(),
+    required int documentId,
+    required int position,
+    required String testName,
+    this.value = const Value.absent(),
+    this.unit = const Value.absent(),
+    this.referenceRange = const Value.absent(),
+    this.flag = const Value.absent(),
+  }) : documentId = Value(documentId),
+       position = Value(position),
+       testName = Value(testName);
+  static Insertable<LabResultRow> custom({
+    Expression<int>? id,
+    Expression<int>? documentId,
+    Expression<int>? position,
+    Expression<String>? testName,
+    Expression<String>? value,
+    Expression<String>? unit,
+    Expression<String>? referenceRange,
+    Expression<String>? flag,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (documentId != null) 'document_id': documentId,
+      if (position != null) 'position': position,
+      if (testName != null) 'test_name': testName,
+      if (value != null) 'value': value,
+      if (unit != null) 'unit': unit,
+      if (referenceRange != null) 'reference_range': referenceRange,
+      if (flag != null) 'flag': flag,
+    });
+  }
+
+  LabResultsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? documentId,
+    Value<int>? position,
+    Value<String>? testName,
+    Value<String?>? value,
+    Value<String?>? unit,
+    Value<String?>? referenceRange,
+    Value<String?>? flag,
+  }) {
+    return LabResultsCompanion(
+      id: id ?? this.id,
+      documentId: documentId ?? this.documentId,
+      position: position ?? this.position,
+      testName: testName ?? this.testName,
+      value: value ?? this.value,
+      unit: unit ?? this.unit,
+      referenceRange: referenceRange ?? this.referenceRange,
+      flag: flag ?? this.flag,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (documentId.present) {
+      map['document_id'] = Variable<int>(documentId.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (testName.present) {
+      map['test_name'] = Variable<String>(testName.value);
+    }
+    if (value.present) {
+      map['value'] = Variable<String>(value.value);
+    }
+    if (unit.present) {
+      map['unit'] = Variable<String>(unit.value);
+    }
+    if (referenceRange.present) {
+      map['reference_range'] = Variable<String>(referenceRange.value);
+    }
+    if (flag.present) {
+      map['flag'] = Variable<String>(flag.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LabResultsCompanion(')
+          ..write('id: $id, ')
+          ..write('documentId: $documentId, ')
+          ..write('position: $position, ')
+          ..write('testName: $testName, ')
+          ..write('value: $value, ')
+          ..write('unit: $unit, ')
+          ..write('referenceRange: $referenceRange, ')
+          ..write('flag: $flag')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $MedicinesTable extends Medicines
+    with TableInfo<$MedicinesTable, MedicineRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MedicinesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _documentIdMeta = const VerificationMeta(
+    'documentId',
+  );
+  @override
+  late final GeneratedColumn<int> documentId = GeneratedColumn<int>(
+    'document_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES documents (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _positionMeta = const VerificationMeta(
+    'position',
+  );
+  @override
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dosageMeta = const VerificationMeta('dosage');
+  @override
+  late final GeneratedColumn<String> dosage = GeneratedColumn<String>(
+    'dosage',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _frequencyMeta = const VerificationMeta(
+    'frequency',
+  );
+  @override
+  late final GeneratedColumn<String> frequency = GeneratedColumn<String>(
+    'frequency',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _durationMeta = const VerificationMeta(
+    'duration',
+  );
+  @override
+  late final GeneratedColumn<String> duration = GeneratedColumn<String>(
+    'duration',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _instructionsMeta = const VerificationMeta(
+    'instructions',
+  );
+  @override
+  late final GeneratedColumn<String> instructions = GeneratedColumn<String>(
+    'instructions',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    documentId,
+    position,
+    name,
+    dosage,
+    frequency,
+    duration,
+    instructions,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'medicines';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<MedicineRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('document_id')) {
+      context.handle(
+        _documentIdMeta,
+        documentId.isAcceptableOrUnknown(data['document_id']!, _documentIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_documentIdMeta);
+    }
+    if (data.containsKey('position')) {
+      context.handle(
+        _positionMeta,
+        position.isAcceptableOrUnknown(data['position']!, _positionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_positionMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('dosage')) {
+      context.handle(
+        _dosageMeta,
+        dosage.isAcceptableOrUnknown(data['dosage']!, _dosageMeta),
+      );
+    }
+    if (data.containsKey('frequency')) {
+      context.handle(
+        _frequencyMeta,
+        frequency.isAcceptableOrUnknown(data['frequency']!, _frequencyMeta),
+      );
+    }
+    if (data.containsKey('duration')) {
+      context.handle(
+        _durationMeta,
+        duration.isAcceptableOrUnknown(data['duration']!, _durationMeta),
+      );
+    }
+    if (data.containsKey('instructions')) {
+      context.handle(
+        _instructionsMeta,
+        instructions.isAcceptableOrUnknown(
+          data['instructions']!,
+          _instructionsMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  MedicineRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return MedicineRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      documentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}document_id'],
+      )!,
+      position: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      dosage: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}dosage'],
+      ),
+      frequency: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}frequency'],
+      ),
+      duration: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}duration'],
+      ),
+      instructions: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}instructions'],
+      ),
+    );
+  }
+
+  @override
+  $MedicinesTable createAlias(String alias) {
+    return $MedicinesTable(attachedDatabase, alias);
+  }
+}
+
+class MedicineRow extends DataClass implements Insertable<MedicineRow> {
+  final int id;
+  final int documentId;
+  final int position;
+  final String name;
+  final String? dosage;
+  final String? frequency;
+  final String? duration;
+  final String? instructions;
+  const MedicineRow({
+    required this.id,
+    required this.documentId,
+    required this.position,
+    required this.name,
+    this.dosage,
+    this.frequency,
+    this.duration,
+    this.instructions,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['document_id'] = Variable<int>(documentId);
+    map['position'] = Variable<int>(position);
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || dosage != null) {
+      map['dosage'] = Variable<String>(dosage);
+    }
+    if (!nullToAbsent || frequency != null) {
+      map['frequency'] = Variable<String>(frequency);
+    }
+    if (!nullToAbsent || duration != null) {
+      map['duration'] = Variable<String>(duration);
+    }
+    if (!nullToAbsent || instructions != null) {
+      map['instructions'] = Variable<String>(instructions);
+    }
+    return map;
+  }
+
+  MedicinesCompanion toCompanion(bool nullToAbsent) {
+    return MedicinesCompanion(
+      id: Value(id),
+      documentId: Value(documentId),
+      position: Value(position),
+      name: Value(name),
+      dosage: dosage == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dosage),
+      frequency: frequency == null && nullToAbsent
+          ? const Value.absent()
+          : Value(frequency),
+      duration: duration == null && nullToAbsent
+          ? const Value.absent()
+          : Value(duration),
+      instructions: instructions == null && nullToAbsent
+          ? const Value.absent()
+          : Value(instructions),
+    );
+  }
+
+  factory MedicineRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return MedicineRow(
+      id: serializer.fromJson<int>(json['id']),
+      documentId: serializer.fromJson<int>(json['documentId']),
+      position: serializer.fromJson<int>(json['position']),
+      name: serializer.fromJson<String>(json['name']),
+      dosage: serializer.fromJson<String?>(json['dosage']),
+      frequency: serializer.fromJson<String?>(json['frequency']),
+      duration: serializer.fromJson<String?>(json['duration']),
+      instructions: serializer.fromJson<String?>(json['instructions']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'documentId': serializer.toJson<int>(documentId),
+      'position': serializer.toJson<int>(position),
+      'name': serializer.toJson<String>(name),
+      'dosage': serializer.toJson<String?>(dosage),
+      'frequency': serializer.toJson<String?>(frequency),
+      'duration': serializer.toJson<String?>(duration),
+      'instructions': serializer.toJson<String?>(instructions),
+    };
+  }
+
+  MedicineRow copyWith({
+    int? id,
+    int? documentId,
+    int? position,
+    String? name,
+    Value<String?> dosage = const Value.absent(),
+    Value<String?> frequency = const Value.absent(),
+    Value<String?> duration = const Value.absent(),
+    Value<String?> instructions = const Value.absent(),
+  }) => MedicineRow(
+    id: id ?? this.id,
+    documentId: documentId ?? this.documentId,
+    position: position ?? this.position,
+    name: name ?? this.name,
+    dosage: dosage.present ? dosage.value : this.dosage,
+    frequency: frequency.present ? frequency.value : this.frequency,
+    duration: duration.present ? duration.value : this.duration,
+    instructions: instructions.present ? instructions.value : this.instructions,
+  );
+  MedicineRow copyWithCompanion(MedicinesCompanion data) {
+    return MedicineRow(
+      id: data.id.present ? data.id.value : this.id,
+      documentId: data.documentId.present
+          ? data.documentId.value
+          : this.documentId,
+      position: data.position.present ? data.position.value : this.position,
+      name: data.name.present ? data.name.value : this.name,
+      dosage: data.dosage.present ? data.dosage.value : this.dosage,
+      frequency: data.frequency.present ? data.frequency.value : this.frequency,
+      duration: data.duration.present ? data.duration.value : this.duration,
+      instructions: data.instructions.present
+          ? data.instructions.value
+          : this.instructions,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MedicineRow(')
+          ..write('id: $id, ')
+          ..write('documentId: $documentId, ')
+          ..write('position: $position, ')
+          ..write('name: $name, ')
+          ..write('dosage: $dosage, ')
+          ..write('frequency: $frequency, ')
+          ..write('duration: $duration, ')
+          ..write('instructions: $instructions')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    documentId,
+    position,
+    name,
+    dosage,
+    frequency,
+    duration,
+    instructions,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MedicineRow &&
+          other.id == this.id &&
+          other.documentId == this.documentId &&
+          other.position == this.position &&
+          other.name == this.name &&
+          other.dosage == this.dosage &&
+          other.frequency == this.frequency &&
+          other.duration == this.duration &&
+          other.instructions == this.instructions);
+}
+
+class MedicinesCompanion extends UpdateCompanion<MedicineRow> {
+  final Value<int> id;
+  final Value<int> documentId;
+  final Value<int> position;
+  final Value<String> name;
+  final Value<String?> dosage;
+  final Value<String?> frequency;
+  final Value<String?> duration;
+  final Value<String?> instructions;
+  const MedicinesCompanion({
+    this.id = const Value.absent(),
+    this.documentId = const Value.absent(),
+    this.position = const Value.absent(),
+    this.name = const Value.absent(),
+    this.dosage = const Value.absent(),
+    this.frequency = const Value.absent(),
+    this.duration = const Value.absent(),
+    this.instructions = const Value.absent(),
+  });
+  MedicinesCompanion.insert({
+    this.id = const Value.absent(),
+    required int documentId,
+    required int position,
+    required String name,
+    this.dosage = const Value.absent(),
+    this.frequency = const Value.absent(),
+    this.duration = const Value.absent(),
+    this.instructions = const Value.absent(),
+  }) : documentId = Value(documentId),
+       position = Value(position),
+       name = Value(name);
+  static Insertable<MedicineRow> custom({
+    Expression<int>? id,
+    Expression<int>? documentId,
+    Expression<int>? position,
+    Expression<String>? name,
+    Expression<String>? dosage,
+    Expression<String>? frequency,
+    Expression<String>? duration,
+    Expression<String>? instructions,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (documentId != null) 'document_id': documentId,
+      if (position != null) 'position': position,
+      if (name != null) 'name': name,
+      if (dosage != null) 'dosage': dosage,
+      if (frequency != null) 'frequency': frequency,
+      if (duration != null) 'duration': duration,
+      if (instructions != null) 'instructions': instructions,
+    });
+  }
+
+  MedicinesCompanion copyWith({
+    Value<int>? id,
+    Value<int>? documentId,
+    Value<int>? position,
+    Value<String>? name,
+    Value<String?>? dosage,
+    Value<String?>? frequency,
+    Value<String?>? duration,
+    Value<String?>? instructions,
+  }) {
+    return MedicinesCompanion(
+      id: id ?? this.id,
+      documentId: documentId ?? this.documentId,
+      position: position ?? this.position,
+      name: name ?? this.name,
+      dosage: dosage ?? this.dosage,
+      frequency: frequency ?? this.frequency,
+      duration: duration ?? this.duration,
+      instructions: instructions ?? this.instructions,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (documentId.present) {
+      map['document_id'] = Variable<int>(documentId.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (dosage.present) {
+      map['dosage'] = Variable<String>(dosage.value);
+    }
+    if (frequency.present) {
+      map['frequency'] = Variable<String>(frequency.value);
+    }
+    if (duration.present) {
+      map['duration'] = Variable<String>(duration.value);
+    }
+    if (instructions.present) {
+      map['instructions'] = Variable<String>(instructions.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MedicinesCompanion(')
+          ..write('id: $id, ')
+          ..write('documentId: $documentId, ')
+          ..write('position: $position, ')
+          ..write('name: $name, ')
+          ..write('dosage: $dosage, ')
+          ..write('frequency: $frequency, ')
+          ..write('duration: $duration, ')
+          ..write('instructions: $instructions')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ImagingReportsTable extends ImagingReports
+    with TableInfo<$ImagingReportsTable, ImagingReportRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ImagingReportsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _documentIdMeta = const VerificationMeta(
+    'documentId',
+  );
+  @override
+  late final GeneratedColumn<int> documentId = GeneratedColumn<int>(
+    'document_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES documents (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _scanTypeMeta = const VerificationMeta(
+    'scanType',
+  );
+  @override
+  late final GeneratedColumn<String> scanType = GeneratedColumn<String>(
+    'scan_type',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _bodyPartMeta = const VerificationMeta(
+    'bodyPart',
+  );
+  @override
+  late final GeneratedColumn<String> bodyPart = GeneratedColumn<String>(
+    'body_part',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _findingsMeta = const VerificationMeta(
+    'findings',
+  );
+  @override
+  late final GeneratedColumn<String> findings = GeneratedColumn<String>(
+    'findings',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _impressionMeta = const VerificationMeta(
+    'impression',
+  );
+  @override
+  late final GeneratedColumn<String> impression = GeneratedColumn<String>(
+    'impression',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    documentId,
+    scanType,
+    bodyPart,
+    findings,
+    impression,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'imaging_reports';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ImagingReportRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('document_id')) {
+      context.handle(
+        _documentIdMeta,
+        documentId.isAcceptableOrUnknown(data['document_id']!, _documentIdMeta),
+      );
+    }
+    if (data.containsKey('scan_type')) {
+      context.handle(
+        _scanTypeMeta,
+        scanType.isAcceptableOrUnknown(data['scan_type']!, _scanTypeMeta),
+      );
+    }
+    if (data.containsKey('body_part')) {
+      context.handle(
+        _bodyPartMeta,
+        bodyPart.isAcceptableOrUnknown(data['body_part']!, _bodyPartMeta),
+      );
+    }
+    if (data.containsKey('findings')) {
+      context.handle(
+        _findingsMeta,
+        findings.isAcceptableOrUnknown(data['findings']!, _findingsMeta),
+      );
+    }
+    if (data.containsKey('impression')) {
+      context.handle(
+        _impressionMeta,
+        impression.isAcceptableOrUnknown(data['impression']!, _impressionMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {documentId};
+  @override
+  ImagingReportRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ImagingReportRow(
+      documentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}document_id'],
+      )!,
+      scanType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}scan_type'],
+      ),
+      bodyPart: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}body_part'],
+      ),
+      findings: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}findings'],
+      ),
+      impression: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}impression'],
+      ),
+    );
+  }
+
+  @override
+  $ImagingReportsTable createAlias(String alias) {
+    return $ImagingReportsTable(attachedDatabase, alias);
+  }
+}
+
+class ImagingReportRow extends DataClass
+    implements Insertable<ImagingReportRow> {
+  final int documentId;
+  final String? scanType;
+  final String? bodyPart;
+  final String? findings;
+  final String? impression;
+  const ImagingReportRow({
+    required this.documentId,
+    this.scanType,
+    this.bodyPart,
+    this.findings,
+    this.impression,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['document_id'] = Variable<int>(documentId);
+    if (!nullToAbsent || scanType != null) {
+      map['scan_type'] = Variable<String>(scanType);
+    }
+    if (!nullToAbsent || bodyPart != null) {
+      map['body_part'] = Variable<String>(bodyPart);
+    }
+    if (!nullToAbsent || findings != null) {
+      map['findings'] = Variable<String>(findings);
+    }
+    if (!nullToAbsent || impression != null) {
+      map['impression'] = Variable<String>(impression);
+    }
+    return map;
+  }
+
+  ImagingReportsCompanion toCompanion(bool nullToAbsent) {
+    return ImagingReportsCompanion(
+      documentId: Value(documentId),
+      scanType: scanType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(scanType),
+      bodyPart: bodyPart == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bodyPart),
+      findings: findings == null && nullToAbsent
+          ? const Value.absent()
+          : Value(findings),
+      impression: impression == null && nullToAbsent
+          ? const Value.absent()
+          : Value(impression),
+    );
+  }
+
+  factory ImagingReportRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ImagingReportRow(
+      documentId: serializer.fromJson<int>(json['documentId']),
+      scanType: serializer.fromJson<String?>(json['scanType']),
+      bodyPart: serializer.fromJson<String?>(json['bodyPart']),
+      findings: serializer.fromJson<String?>(json['findings']),
+      impression: serializer.fromJson<String?>(json['impression']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'documentId': serializer.toJson<int>(documentId),
+      'scanType': serializer.toJson<String?>(scanType),
+      'bodyPart': serializer.toJson<String?>(bodyPart),
+      'findings': serializer.toJson<String?>(findings),
+      'impression': serializer.toJson<String?>(impression),
+    };
+  }
+
+  ImagingReportRow copyWith({
+    int? documentId,
+    Value<String?> scanType = const Value.absent(),
+    Value<String?> bodyPart = const Value.absent(),
+    Value<String?> findings = const Value.absent(),
+    Value<String?> impression = const Value.absent(),
+  }) => ImagingReportRow(
+    documentId: documentId ?? this.documentId,
+    scanType: scanType.present ? scanType.value : this.scanType,
+    bodyPart: bodyPart.present ? bodyPart.value : this.bodyPart,
+    findings: findings.present ? findings.value : this.findings,
+    impression: impression.present ? impression.value : this.impression,
+  );
+  ImagingReportRow copyWithCompanion(ImagingReportsCompanion data) {
+    return ImagingReportRow(
+      documentId: data.documentId.present
+          ? data.documentId.value
+          : this.documentId,
+      scanType: data.scanType.present ? data.scanType.value : this.scanType,
+      bodyPart: data.bodyPart.present ? data.bodyPart.value : this.bodyPart,
+      findings: data.findings.present ? data.findings.value : this.findings,
+      impression: data.impression.present
+          ? data.impression.value
+          : this.impression,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ImagingReportRow(')
+          ..write('documentId: $documentId, ')
+          ..write('scanType: $scanType, ')
+          ..write('bodyPart: $bodyPart, ')
+          ..write('findings: $findings, ')
+          ..write('impression: $impression')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(documentId, scanType, bodyPart, findings, impression);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ImagingReportRow &&
+          other.documentId == this.documentId &&
+          other.scanType == this.scanType &&
+          other.bodyPart == this.bodyPart &&
+          other.findings == this.findings &&
+          other.impression == this.impression);
+}
+
+class ImagingReportsCompanion extends UpdateCompanion<ImagingReportRow> {
+  final Value<int> documentId;
+  final Value<String?> scanType;
+  final Value<String?> bodyPart;
+  final Value<String?> findings;
+  final Value<String?> impression;
+  const ImagingReportsCompanion({
+    this.documentId = const Value.absent(),
+    this.scanType = const Value.absent(),
+    this.bodyPart = const Value.absent(),
+    this.findings = const Value.absent(),
+    this.impression = const Value.absent(),
+  });
+  ImagingReportsCompanion.insert({
+    this.documentId = const Value.absent(),
+    this.scanType = const Value.absent(),
+    this.bodyPart = const Value.absent(),
+    this.findings = const Value.absent(),
+    this.impression = const Value.absent(),
+  });
+  static Insertable<ImagingReportRow> custom({
+    Expression<int>? documentId,
+    Expression<String>? scanType,
+    Expression<String>? bodyPart,
+    Expression<String>? findings,
+    Expression<String>? impression,
+  }) {
+    return RawValuesInsertable({
+      if (documentId != null) 'document_id': documentId,
+      if (scanType != null) 'scan_type': scanType,
+      if (bodyPart != null) 'body_part': bodyPart,
+      if (findings != null) 'findings': findings,
+      if (impression != null) 'impression': impression,
+    });
+  }
+
+  ImagingReportsCompanion copyWith({
+    Value<int>? documentId,
+    Value<String?>? scanType,
+    Value<String?>? bodyPart,
+    Value<String?>? findings,
+    Value<String?>? impression,
+  }) {
+    return ImagingReportsCompanion(
+      documentId: documentId ?? this.documentId,
+      scanType: scanType ?? this.scanType,
+      bodyPart: bodyPart ?? this.bodyPart,
+      findings: findings ?? this.findings,
+      impression: impression ?? this.impression,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (documentId.present) {
+      map['document_id'] = Variable<int>(documentId.value);
+    }
+    if (scanType.present) {
+      map['scan_type'] = Variable<String>(scanType.value);
+    }
+    if (bodyPart.present) {
+      map['body_part'] = Variable<String>(bodyPart.value);
+    }
+    if (findings.present) {
+      map['findings'] = Variable<String>(findings.value);
+    }
+    if (impression.present) {
+      map['impression'] = Variable<String>(impression.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ImagingReportsCompanion(')
+          ..write('documentId: $documentId, ')
+          ..write('scanType: $scanType, ')
+          ..write('bodyPart: $bodyPart, ')
+          ..write('findings: $findings, ')
+          ..write('impression: $impression')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $MedicalBillsTable extends MedicalBills
+    with TableInfo<$MedicalBillsTable, MedicalBillRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MedicalBillsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _documentIdMeta = const VerificationMeta(
+    'documentId',
+  );
+  @override
+  late final GeneratedColumn<int> documentId = GeneratedColumn<int>(
+    'document_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES documents (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _billNumberMeta = const VerificationMeta(
+    'billNumber',
+  );
+  @override
+  late final GeneratedColumn<String> billNumber = GeneratedColumn<String>(
+    'bill_number',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _totalAmountMeta = const VerificationMeta(
+    'totalAmount',
+  );
+  @override
+  late final GeneratedColumn<String> totalAmount = GeneratedColumn<String>(
+    'total_amount',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [documentId, billNumber, totalAmount];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'medical_bills';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<MedicalBillRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('document_id')) {
+      context.handle(
+        _documentIdMeta,
+        documentId.isAcceptableOrUnknown(data['document_id']!, _documentIdMeta),
+      );
+    }
+    if (data.containsKey('bill_number')) {
+      context.handle(
+        _billNumberMeta,
+        billNumber.isAcceptableOrUnknown(data['bill_number']!, _billNumberMeta),
+      );
+    }
+    if (data.containsKey('total_amount')) {
+      context.handle(
+        _totalAmountMeta,
+        totalAmount.isAcceptableOrUnknown(
+          data['total_amount']!,
+          _totalAmountMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {documentId};
+  @override
+  MedicalBillRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return MedicalBillRow(
+      documentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}document_id'],
+      )!,
+      billNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}bill_number'],
+      ),
+      totalAmount: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}total_amount'],
+      ),
+    );
+  }
+
+  @override
+  $MedicalBillsTable createAlias(String alias) {
+    return $MedicalBillsTable(attachedDatabase, alias);
+  }
+}
+
+class MedicalBillRow extends DataClass implements Insertable<MedicalBillRow> {
+  final int documentId;
+  final String? billNumber;
+
+  /// As printed, e.g. "18,475.00".
+  final String? totalAmount;
+  const MedicalBillRow({
+    required this.documentId,
+    this.billNumber,
+    this.totalAmount,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['document_id'] = Variable<int>(documentId);
+    if (!nullToAbsent || billNumber != null) {
+      map['bill_number'] = Variable<String>(billNumber);
+    }
+    if (!nullToAbsent || totalAmount != null) {
+      map['total_amount'] = Variable<String>(totalAmount);
+    }
+    return map;
+  }
+
+  MedicalBillsCompanion toCompanion(bool nullToAbsent) {
+    return MedicalBillsCompanion(
+      documentId: Value(documentId),
+      billNumber: billNumber == null && nullToAbsent
+          ? const Value.absent()
+          : Value(billNumber),
+      totalAmount: totalAmount == null && nullToAbsent
+          ? const Value.absent()
+          : Value(totalAmount),
+    );
+  }
+
+  factory MedicalBillRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return MedicalBillRow(
+      documentId: serializer.fromJson<int>(json['documentId']),
+      billNumber: serializer.fromJson<String?>(json['billNumber']),
+      totalAmount: serializer.fromJson<String?>(json['totalAmount']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'documentId': serializer.toJson<int>(documentId),
+      'billNumber': serializer.toJson<String?>(billNumber),
+      'totalAmount': serializer.toJson<String?>(totalAmount),
+    };
+  }
+
+  MedicalBillRow copyWith({
+    int? documentId,
+    Value<String?> billNumber = const Value.absent(),
+    Value<String?> totalAmount = const Value.absent(),
+  }) => MedicalBillRow(
+    documentId: documentId ?? this.documentId,
+    billNumber: billNumber.present ? billNumber.value : this.billNumber,
+    totalAmount: totalAmount.present ? totalAmount.value : this.totalAmount,
+  );
+  MedicalBillRow copyWithCompanion(MedicalBillsCompanion data) {
+    return MedicalBillRow(
+      documentId: data.documentId.present
+          ? data.documentId.value
+          : this.documentId,
+      billNumber: data.billNumber.present
+          ? data.billNumber.value
+          : this.billNumber,
+      totalAmount: data.totalAmount.present
+          ? data.totalAmount.value
+          : this.totalAmount,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MedicalBillRow(')
+          ..write('documentId: $documentId, ')
+          ..write('billNumber: $billNumber, ')
+          ..write('totalAmount: $totalAmount')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(documentId, billNumber, totalAmount);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MedicalBillRow &&
+          other.documentId == this.documentId &&
+          other.billNumber == this.billNumber &&
+          other.totalAmount == this.totalAmount);
+}
+
+class MedicalBillsCompanion extends UpdateCompanion<MedicalBillRow> {
+  final Value<int> documentId;
+  final Value<String?> billNumber;
+  final Value<String?> totalAmount;
+  const MedicalBillsCompanion({
+    this.documentId = const Value.absent(),
+    this.billNumber = const Value.absent(),
+    this.totalAmount = const Value.absent(),
+  });
+  MedicalBillsCompanion.insert({
+    this.documentId = const Value.absent(),
+    this.billNumber = const Value.absent(),
+    this.totalAmount = const Value.absent(),
+  });
+  static Insertable<MedicalBillRow> custom({
+    Expression<int>? documentId,
+    Expression<String>? billNumber,
+    Expression<String>? totalAmount,
+  }) {
+    return RawValuesInsertable({
+      if (documentId != null) 'document_id': documentId,
+      if (billNumber != null) 'bill_number': billNumber,
+      if (totalAmount != null) 'total_amount': totalAmount,
+    });
+  }
+
+  MedicalBillsCompanion copyWith({
+    Value<int>? documentId,
+    Value<String?>? billNumber,
+    Value<String?>? totalAmount,
+  }) {
+    return MedicalBillsCompanion(
+      documentId: documentId ?? this.documentId,
+      billNumber: billNumber ?? this.billNumber,
+      totalAmount: totalAmount ?? this.totalAmount,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (documentId.present) {
+      map['document_id'] = Variable<int>(documentId.value);
+    }
+    if (billNumber.present) {
+      map['bill_number'] = Variable<String>(billNumber.value);
+    }
+    if (totalAmount.present) {
+      map['total_amount'] = Variable<String>(totalAmount.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MedicalBillsCompanion(')
+          ..write('documentId: $documentId, ')
+          ..write('billNumber: $billNumber, ')
+          ..write('totalAmount: $totalAmount')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $BillItemsTable extends BillItems
+    with TableInfo<$BillItemsTable, BillItemRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $BillItemsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _documentIdMeta = const VerificationMeta(
+    'documentId',
+  );
+  @override
+  late final GeneratedColumn<int> documentId = GeneratedColumn<int>(
+    'document_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES documents (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _positionMeta = const VerificationMeta(
+    'position',
+  );
+  @override
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+    'description',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _amountMeta = const VerificationMeta('amount');
+  @override
+  late final GeneratedColumn<String> amount = GeneratedColumn<String>(
+    'amount',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    documentId,
+    position,
+    description,
+    amount,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'bill_items';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<BillItemRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('document_id')) {
+      context.handle(
+        _documentIdMeta,
+        documentId.isAcceptableOrUnknown(data['document_id']!, _documentIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_documentIdMeta);
+    }
+    if (data.containsKey('position')) {
+      context.handle(
+        _positionMeta,
+        position.isAcceptableOrUnknown(data['position']!, _positionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_positionMeta);
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(
+          data['description']!,
+          _descriptionMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_descriptionMeta);
+    }
+    if (data.containsKey('amount')) {
+      context.handle(
+        _amountMeta,
+        amount.isAcceptableOrUnknown(data['amount']!, _amountMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  BillItemRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return BillItemRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      documentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}document_id'],
+      )!,
+      position: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position'],
+      )!,
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      )!,
+      amount: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}amount'],
+      ),
+    );
+  }
+
+  @override
+  $BillItemsTable createAlias(String alias) {
+    return $BillItemsTable(attachedDatabase, alias);
+  }
+}
+
+class BillItemRow extends DataClass implements Insertable<BillItemRow> {
+  final int id;
+  final int documentId;
+  final int position;
+  final String description;
+  final String? amount;
+  const BillItemRow({
+    required this.id,
+    required this.documentId,
+    required this.position,
+    required this.description,
+    this.amount,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['document_id'] = Variable<int>(documentId);
+    map['position'] = Variable<int>(position);
+    map['description'] = Variable<String>(description);
+    if (!nullToAbsent || amount != null) {
+      map['amount'] = Variable<String>(amount);
+    }
+    return map;
+  }
+
+  BillItemsCompanion toCompanion(bool nullToAbsent) {
+    return BillItemsCompanion(
+      id: Value(id),
+      documentId: Value(documentId),
+      position: Value(position),
+      description: Value(description),
+      amount: amount == null && nullToAbsent
+          ? const Value.absent()
+          : Value(amount),
+    );
+  }
+
+  factory BillItemRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return BillItemRow(
+      id: serializer.fromJson<int>(json['id']),
+      documentId: serializer.fromJson<int>(json['documentId']),
+      position: serializer.fromJson<int>(json['position']),
+      description: serializer.fromJson<String>(json['description']),
+      amount: serializer.fromJson<String?>(json['amount']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'documentId': serializer.toJson<int>(documentId),
+      'position': serializer.toJson<int>(position),
+      'description': serializer.toJson<String>(description),
+      'amount': serializer.toJson<String?>(amount),
+    };
+  }
+
+  BillItemRow copyWith({
+    int? id,
+    int? documentId,
+    int? position,
+    String? description,
+    Value<String?> amount = const Value.absent(),
+  }) => BillItemRow(
+    id: id ?? this.id,
+    documentId: documentId ?? this.documentId,
+    position: position ?? this.position,
+    description: description ?? this.description,
+    amount: amount.present ? amount.value : this.amount,
+  );
+  BillItemRow copyWithCompanion(BillItemsCompanion data) {
+    return BillItemRow(
+      id: data.id.present ? data.id.value : this.id,
+      documentId: data.documentId.present
+          ? data.documentId.value
+          : this.documentId,
+      position: data.position.present ? data.position.value : this.position,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
+      amount: data.amount.present ? data.amount.value : this.amount,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BillItemRow(')
+          ..write('id: $id, ')
+          ..write('documentId: $documentId, ')
+          ..write('position: $position, ')
+          ..write('description: $description, ')
+          ..write('amount: $amount')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, documentId, position, description, amount);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is BillItemRow &&
+          other.id == this.id &&
+          other.documentId == this.documentId &&
+          other.position == this.position &&
+          other.description == this.description &&
+          other.amount == this.amount);
+}
+
+class BillItemsCompanion extends UpdateCompanion<BillItemRow> {
+  final Value<int> id;
+  final Value<int> documentId;
+  final Value<int> position;
+  final Value<String> description;
+  final Value<String?> amount;
+  const BillItemsCompanion({
+    this.id = const Value.absent(),
+    this.documentId = const Value.absent(),
+    this.position = const Value.absent(),
+    this.description = const Value.absent(),
+    this.amount = const Value.absent(),
+  });
+  BillItemsCompanion.insert({
+    this.id = const Value.absent(),
+    required int documentId,
+    required int position,
+    required String description,
+    this.amount = const Value.absent(),
+  }) : documentId = Value(documentId),
+       position = Value(position),
+       description = Value(description);
+  static Insertable<BillItemRow> custom({
+    Expression<int>? id,
+    Expression<int>? documentId,
+    Expression<int>? position,
+    Expression<String>? description,
+    Expression<String>? amount,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (documentId != null) 'document_id': documentId,
+      if (position != null) 'position': position,
+      if (description != null) 'description': description,
+      if (amount != null) 'amount': amount,
+    });
+  }
+
+  BillItemsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? documentId,
+    Value<int>? position,
+    Value<String>? description,
+    Value<String?>? amount,
+  }) {
+    return BillItemsCompanion(
+      id: id ?? this.id,
+      documentId: documentId ?? this.documentId,
+      position: position ?? this.position,
+      description: description ?? this.description,
+      amount: amount ?? this.amount,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (documentId.present) {
+      map['document_id'] = Variable<int>(documentId.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
+    if (amount.present) {
+      map['amount'] = Variable<String>(amount.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BillItemsCompanion(')
+          ..write('id: $id, ')
+          ..write('documentId: $documentId, ')
+          ..write('position: $position, ')
+          ..write('description: $description, ')
+          ..write('amount: $amount')
+          ..write(')'))
+        .toString();
+  }
+}
+
+abstract class _$AppDatabase extends GeneratedDatabase {
+  _$AppDatabase(QueryExecutor e) : super(e);
+  $AppDatabaseManager get managers => $AppDatabaseManager(this);
+  late final $DocumentsTable documents = $DocumentsTable(this);
+  late final $LabResultsTable labResults = $LabResultsTable(this);
+  late final $MedicinesTable medicines = $MedicinesTable(this);
+  late final $ImagingReportsTable imagingReports = $ImagingReportsTable(this);
+  late final $MedicalBillsTable medicalBills = $MedicalBillsTable(this);
+  late final $BillItemsTable billItems = $BillItemsTable(this);
+  late final Index documentsDocumentDateIdx = Index(
+    'documents_document_date_idx',
+    'CREATE INDEX documents_document_date_idx ON documents (document_date)',
+  );
+  late final Index documentsContentHashIdx = Index(
+    'documents_content_hash_idx',
+    'CREATE INDEX documents_content_hash_idx ON documents (content_hash)',
+  );
+  @override
+  Iterable<TableInfo<Table, Object?>> get allTables =>
+      allSchemaEntities.whereType<TableInfo<Table, Object?>>();
+  @override
+  List<DatabaseSchemaEntity> get allSchemaEntities => [
+    documents,
+    labResults,
+    medicines,
+    imagingReports,
+    medicalBills,
+    billItems,
+    documentsDocumentDateIdx,
+    documentsContentHashIdx,
+  ];
+  @override
+  StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'documents',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('lab_results', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'documents',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('medicines', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'documents',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('imaging_reports', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'documents',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('medical_bills', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'documents',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('bill_items', kind: UpdateKind.delete)],
+    ),
+  ]);
+}
+
+typedef $$DocumentsTableCreateCompanionBuilder = DocumentsCompanion Function({
+  Value<int> id,
+  required String documentType,
+  required String title,
+  Value<DateTime?> documentDate,
+  Value<String?> doctor,
+  Value<String?> hospital,
+  required String filePath,
+  required String fileKind,
+  Value<DateTime> createdAt,
+  Value<String?> patientName,
+  Value<String?> department,
+  Value<String?> diagnosis,
+  Value<String?> notes,
+  Value<DateTime?> followUpDate,
+  Value<String?> followUpInstructions,
+  Value<String?> testsOrdered,
+  Value<String?> extractedText,
+  Value<String?> extractionSource,
+  Value<String?> contentHash,
+  Value<String?> extractionEngine,
+});
+typedef $$DocumentsTableUpdateCompanionBuilder = DocumentsCompanion Function({
+  Value<int> id,
+  Value<String> documentType,
+  Value<String> title,
+  Value<DateTime?> documentDate,
+  Value<String?> doctor,
+  Value<String?> hospital,
+  Value<String> filePath,
+  Value<String> fileKind,
+  Value<DateTime> createdAt,
+  Value<String?> patientName,
+  Value<String?> department,
+  Value<String?> diagnosis,
+  Value<String?> notes,
+  Value<DateTime?> followUpDate,
+  Value<String?> followUpInstructions,
+  Value<String?> testsOrdered,
+  Value<String?> extractedText,
+  Value<String?> extractionSource,
+  Value<String?> contentHash,
+  Value<String?> extractionEngine,
+});
+
+final class $$DocumentsTableReferences
+    extends BaseReferences<_$AppDatabase, $DocumentsTable, DocumentRow> {
+  $$DocumentsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$LabResultsTable, List<LabResultRow>>
+  _labResultsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.labResults,
+    aliasName: 'documents__id__lab_results__document_id',
+  );
+
+  $$LabResultsTableProcessedTableManager get labResultsRefs {
+    final manager = $$LabResultsTableTableManager(
+      $_db,
+      $_db.labResults,
+    ).filter((f) => f.documentId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_labResultsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$MedicinesTable, List<MedicineRow>>
+  _medicinesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.medicines,
+    aliasName: 'documents__id__medicines__document_id',
+  );
+
+  $$MedicinesTableProcessedTableManager get medicinesRefs {
+    final manager = $$MedicinesTableTableManager(
+      $_db,
+      $_db.medicines,
+    ).filter((f) => f.documentId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_medicinesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$ImagingReportsTable, List<ImagingReportRow>>
+  _imagingReportsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.imagingReports,
+    aliasName: 'documents__id__imaging_reports__document_id',
+  );
+
+  $$ImagingReportsTableProcessedTableManager get imagingReportsRefs {
+    final manager = $$ImagingReportsTableTableManager(
+      $_db,
+      $_db.imagingReports,
+    ).filter((f) => f.documentId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_imagingReportsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$MedicalBillsTable, List<MedicalBillRow>>
+  _medicalBillsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.medicalBills,
+    aliasName: 'documents__id__medical_bills__document_id',
+  );
+
+  $$MedicalBillsTableProcessedTableManager get medicalBillsRefs {
+    final manager = $$MedicalBillsTableTableManager(
+      $_db,
+      $_db.medicalBills,
+    ).filter((f) => f.documentId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_medicalBillsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$BillItemsTable, List<BillItemRow>>
+  _billItemsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.billItems,
+    aliasName: 'documents__id__bill_items__document_id',
+  );
+
+  $$BillItemsTableProcessedTableManager get billItemsRefs {
+    final manager = $$BillItemsTableTableManager(
+      $_db,
+      $_db.billItems,
+    ).filter((f) => f.documentId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_billItemsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$DocumentsTableFilterComposer
+    extends Composer<_$AppDatabase, $DocumentsTable> {
+  $$DocumentsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get documentType => $composableBuilder(
+    column: $table.documentType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get documentDate => $composableBuilder(
+    column: $table.documentDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get doctor => $composableBuilder(
+    column: $table.doctor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get hospital => $composableBuilder(
+    column: $table.hospital,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get filePath => $composableBuilder(
+    column: $table.filePath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fileKind => $composableBuilder(
+    column: $table.fileKind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get patientName => $composableBuilder(
+    column: $table.patientName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get department => $composableBuilder(
+    column: $table.department,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get diagnosis => $composableBuilder(
+    column: $table.diagnosis,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get followUpDate => $composableBuilder(
+    column: $table.followUpDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get followUpInstructions => $composableBuilder(
+    column: $table.followUpInstructions,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get testsOrdered => $composableBuilder(
+    column: $table.testsOrdered,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get extractedText => $composableBuilder(
+    column: $table.extractedText,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get extractionSource => $composableBuilder(
+    column: $table.extractionSource,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get contentHash => $composableBuilder(
+    column: $table.contentHash,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get extractionEngine => $composableBuilder(
+    column: $table.extractionEngine,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> labResultsRefs(
+    Expression<bool> Function($$LabResultsTableFilterComposer f) f,
+  ) {
+    final $$LabResultsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.labResults,
+      getReferencedColumn: (t) => t.documentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LabResultsTableFilterComposer(
+            $db: $db,
+            $table: $db.labResults,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> medicinesRefs(
+    Expression<bool> Function($$MedicinesTableFilterComposer f) f,
+  ) {
+    final $$MedicinesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.medicines,
+      getReferencedColumn: (t) => t.documentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MedicinesTableFilterComposer(
+            $db: $db,
+            $table: $db.medicines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> imagingReportsRefs(
+    Expression<bool> Function($$ImagingReportsTableFilterComposer f) f,
+  ) {
+    final $$ImagingReportsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.imagingReports,
+      getReferencedColumn: (t) => t.documentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ImagingReportsTableFilterComposer(
+            $db: $db,
+            $table: $db.imagingReports,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> medicalBillsRefs(
+    Expression<bool> Function($$MedicalBillsTableFilterComposer f) f,
+  ) {
+    final $$MedicalBillsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.medicalBills,
+      getReferencedColumn: (t) => t.documentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MedicalBillsTableFilterComposer(
+            $db: $db,
+            $table: $db.medicalBills,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> billItemsRefs(
+    Expression<bool> Function($$BillItemsTableFilterComposer f) f,
+  ) {
+    final $$BillItemsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.billItems,
+      getReferencedColumn: (t) => t.documentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BillItemsTableFilterComposer(
+            $db: $db,
+            $table: $db.billItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$DocumentsTableOrderingComposer
+    extends Composer<_$AppDatabase, $DocumentsTable> {
+  $$DocumentsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get documentType => $composableBuilder(
+    column: $table.documentType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get documentDate => $composableBuilder(
+    column: $table.documentDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get doctor => $composableBuilder(
+    column: $table.doctor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get hospital => $composableBuilder(
+    column: $table.hospital,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get filePath => $composableBuilder(
+    column: $table.filePath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fileKind => $composableBuilder(
+    column: $table.fileKind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get patientName => $composableBuilder(
+    column: $table.patientName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get department => $composableBuilder(
+    column: $table.department,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get diagnosis => $composableBuilder(
+    column: $table.diagnosis,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get followUpDate => $composableBuilder(
+    column: $table.followUpDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get followUpInstructions => $composableBuilder(
+    column: $table.followUpInstructions,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get testsOrdered => $composableBuilder(
+    column: $table.testsOrdered,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get extractedText => $composableBuilder(
+    column: $table.extractedText,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get extractionSource => $composableBuilder(
+    column: $table.extractionSource,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get contentHash => $composableBuilder(
+    column: $table.contentHash,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get extractionEngine => $composableBuilder(
+    column: $table.extractionEngine,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$DocumentsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $DocumentsTable> {
+  $$DocumentsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get documentType => $composableBuilder(
+    column: $table.documentType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get documentDate => $composableBuilder(
+    column: $table.documentDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get doctor =>
+      $composableBuilder(column: $table.doctor, builder: (column) => column);
+
+  GeneratedColumn<String> get hospital =>
+      $composableBuilder(column: $table.hospital, builder: (column) => column);
+
+  GeneratedColumn<String> get filePath =>
+      $composableBuilder(column: $table.filePath, builder: (column) => column);
+
+  GeneratedColumn<String> get fileKind =>
+      $composableBuilder(column: $table.fileKind, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get patientName => $composableBuilder(
+    column: $table.patientName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get department => $composableBuilder(
+    column: $table.department,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get diagnosis =>
+      $composableBuilder(column: $table.diagnosis, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get followUpDate => $composableBuilder(
+    column: $table.followUpDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get followUpInstructions => $composableBuilder(
+    column: $table.followUpInstructions,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get testsOrdered => $composableBuilder(
+    column: $table.testsOrdered,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get extractedText => $composableBuilder(
+    column: $table.extractedText,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get extractionSource => $composableBuilder(
+    column: $table.extractionSource,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get contentHash => $composableBuilder(
+    column: $table.contentHash,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get extractionEngine => $composableBuilder(
+    column: $table.extractionEngine,
+    builder: (column) => column,
+  );
+
+  Expression<T> labResultsRefs<T extends Object>(
+    Expression<T> Function($$LabResultsTableAnnotationComposer a) f,
+  ) {
+    final $$LabResultsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.labResults,
+      getReferencedColumn: (t) => t.documentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LabResultsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.labResults,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> medicinesRefs<T extends Object>(
+    Expression<T> Function($$MedicinesTableAnnotationComposer a) f,
+  ) {
+    final $$MedicinesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.medicines,
+      getReferencedColumn: (t) => t.documentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MedicinesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.medicines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> imagingReportsRefs<T extends Object>(
+    Expression<T> Function($$ImagingReportsTableAnnotationComposer a) f,
+  ) {
+    final $$ImagingReportsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.imagingReports,
+      getReferencedColumn: (t) => t.documentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ImagingReportsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.imagingReports,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> medicalBillsRefs<T extends Object>(
+    Expression<T> Function($$MedicalBillsTableAnnotationComposer a) f,
+  ) {
+    final $$MedicalBillsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.medicalBills,
+      getReferencedColumn: (t) => t.documentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MedicalBillsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.medicalBills,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> billItemsRefs<T extends Object>(
+    Expression<T> Function($$BillItemsTableAnnotationComposer a) f,
+  ) {
+    final $$BillItemsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.billItems,
+      getReferencedColumn: (t) => t.documentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BillItemsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.billItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$DocumentsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $DocumentsTable,
+          DocumentRow,
+          $$DocumentsTableFilterComposer,
+          $$DocumentsTableOrderingComposer,
+          $$DocumentsTableAnnotationComposer,
+          $$DocumentsTableCreateCompanionBuilder,
+          $$DocumentsTableUpdateCompanionBuilder,
+          (DocumentRow, $$DocumentsTableReferences),
+          DocumentRow,
+          PrefetchHooks Function({
+            bool labResultsRefs,
+            bool medicinesRefs,
+            bool imagingReportsRefs,
+            bool medicalBillsRefs,
+            bool billItemsRefs,
+          })
+        > {
+  $$DocumentsTableTableManager(_$AppDatabase db, $DocumentsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DocumentsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DocumentsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DocumentsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> documentType = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<DateTime?> documentDate = const Value.absent(),
+                Value<String?> doctor = const Value.absent(),
+                Value<String?> hospital = const Value.absent(),
+                Value<String> filePath = const Value.absent(),
+                Value<String> fileKind = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<String?> patientName = const Value.absent(),
+                Value<String?> department = const Value.absent(),
+                Value<String?> diagnosis = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<DateTime?> followUpDate = const Value.absent(),
+                Value<String?> followUpInstructions = const Value.absent(),
+                Value<String?> testsOrdered = const Value.absent(),
+                Value<String?> extractedText = const Value.absent(),
+                Value<String?> extractionSource = const Value.absent(),
+                Value<String?> contentHash = const Value.absent(),
+                Value<String?> extractionEngine = const Value.absent(),
+              }) => DocumentsCompanion(
+                id: id,
+                documentType: documentType,
+                title: title,
+                documentDate: documentDate,
+                doctor: doctor,
+                hospital: hospital,
+                filePath: filePath,
+                fileKind: fileKind,
+                createdAt: createdAt,
+                patientName: patientName,
+                department: department,
+                diagnosis: diagnosis,
+                notes: notes,
+                followUpDate: followUpDate,
+                followUpInstructions: followUpInstructions,
+                testsOrdered: testsOrdered,
+                extractedText: extractedText,
+                extractionSource: extractionSource,
+                contentHash: contentHash,
+                extractionEngine: extractionEngine,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String documentType,
+                required String title,
+                Value<DateTime?> documentDate = const Value.absent(),
+                Value<String?> doctor = const Value.absent(),
+                Value<String?> hospital = const Value.absent(),
+                required String filePath,
+                required String fileKind,
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<String?> patientName = const Value.absent(),
+                Value<String?> department = const Value.absent(),
+                Value<String?> diagnosis = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<DateTime?> followUpDate = const Value.absent(),
+                Value<String?> followUpInstructions = const Value.absent(),
+                Value<String?> testsOrdered = const Value.absent(),
+                Value<String?> extractedText = const Value.absent(),
+                Value<String?> extractionSource = const Value.absent(),
+                Value<String?> contentHash = const Value.absent(),
+                Value<String?> extractionEngine = const Value.absent(),
+              }) => DocumentsCompanion.insert(
+                id: id,
+                documentType: documentType,
+                title: title,
+                documentDate: documentDate,
+                doctor: doctor,
+                hospital: hospital,
+                filePath: filePath,
+                fileKind: fileKind,
+                createdAt: createdAt,
+                patientName: patientName,
+                department: department,
+                diagnosis: diagnosis,
+                notes: notes,
+                followUpDate: followUpDate,
+                followUpInstructions: followUpInstructions,
+                testsOrdered: testsOrdered,
+                extractedText: extractedText,
+                extractionSource: extractionSource,
+                contentHash: contentHash,
+                extractionEngine: extractionEngine,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$DocumentsTable, DocumentRow>(table),
+                  $$DocumentsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                labResultsRefs = false,
+                medicinesRefs = false,
+                imagingReportsRefs = false,
+                medicalBillsRefs = false,
+                billItemsRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (labResultsRefs) db.labResults,
+                    if (medicinesRefs) db.medicines,
+                    if (imagingReportsRefs) db.imagingReports,
+                    if (medicalBillsRefs) db.medicalBills,
+                    if (billItemsRefs) db.billItems,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (labResultsRefs)
+                        await $_getPrefetchedData<
+                          DocumentRow,
+                          $DocumentsTable,
+                          LabResultRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$DocumentsTableReferences
+                              ._labResultsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$DocumentsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).labResultsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.documentId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (medicinesRefs)
+                        await $_getPrefetchedData<
+                          DocumentRow,
+                          $DocumentsTable,
+                          MedicineRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$DocumentsTableReferences
+                              ._medicinesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$DocumentsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).medicinesRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.documentId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (imagingReportsRefs)
+                        await $_getPrefetchedData<
+                          DocumentRow,
+                          $DocumentsTable,
+                          ImagingReportRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$DocumentsTableReferences
+                              ._imagingReportsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$DocumentsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).imagingReportsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.documentId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (medicalBillsRefs)
+                        await $_getPrefetchedData<
+                          DocumentRow,
+                          $DocumentsTable,
+                          MedicalBillRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$DocumentsTableReferences
+                              ._medicalBillsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$DocumentsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).medicalBillsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.documentId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (billItemsRefs)
+                        await $_getPrefetchedData<
+                          DocumentRow,
+                          $DocumentsTable,
+                          BillItemRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$DocumentsTableReferences
+                              ._billItemsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$DocumentsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).billItemsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.documentId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$DocumentsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $DocumentsTable,
+      DocumentRow,
+      $$DocumentsTableFilterComposer,
+      $$DocumentsTableOrderingComposer,
+      $$DocumentsTableAnnotationComposer,
+      $$DocumentsTableCreateCompanionBuilder,
+      $$DocumentsTableUpdateCompanionBuilder,
+      (DocumentRow, $$DocumentsTableReferences),
+      DocumentRow,
+      PrefetchHooks Function({
+        bool labResultsRefs,
+        bool medicinesRefs,
+        bool imagingReportsRefs,
+        bool medicalBillsRefs,
+        bool billItemsRefs,
+      })
+    >;
+typedef $$LabResultsTableCreateCompanionBuilder = LabResultsCompanion Function({
+  Value<int> id,
+  required int documentId,
+  required int position,
+  required String testName,
+  Value<String?> value,
+  Value<String?> unit,
+  Value<String?> referenceRange,
+  Value<String?> flag,
+});
+typedef $$LabResultsTableUpdateCompanionBuilder = LabResultsCompanion Function({
+  Value<int> id,
+  Value<int> documentId,
+  Value<int> position,
+  Value<String> testName,
+  Value<String?> value,
+  Value<String?> unit,
+  Value<String?> referenceRange,
+  Value<String?> flag,
+});
+
+final class $$LabResultsTableReferences
+    extends BaseReferences<_$AppDatabase, $LabResultsTable, LabResultRow> {
+  $$LabResultsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $DocumentsTable _documentIdTable(_$AppDatabase db) =>
+      db.documents.createAlias('lab_results__document_id__documents__id');
+
+  $$DocumentsTableProcessedTableManager get documentId {
+    final $_column = $_itemColumn<int>('document_id')!;
+
+    final manager = $$DocumentsTableTableManager(
+      $_db,
+      $_db.documents,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_documentIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$LabResultsTableFilterComposer
+    extends Composer<_$AppDatabase, $LabResultsTable> {
+  $$LabResultsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get testName => $composableBuilder(
+    column: $table.testName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get unit => $composableBuilder(
+    column: $table.unit,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get referenceRange => $composableBuilder(
+    column: $table.referenceRange,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get flag => $composableBuilder(
+    column: $table.flag,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$DocumentsTableFilterComposer get documentId {
+    final $$DocumentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableFilterComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$LabResultsTableOrderingComposer
+    extends Composer<_$AppDatabase, $LabResultsTable> {
+  $$LabResultsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get testName => $composableBuilder(
+    column: $table.testName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get unit => $composableBuilder(
+    column: $table.unit,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get referenceRange => $composableBuilder(
+    column: $table.referenceRange,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get flag => $composableBuilder(
+    column: $table.flag,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$DocumentsTableOrderingComposer get documentId {
+    final $$DocumentsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableOrderingComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$LabResultsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LabResultsTable> {
+  $$LabResultsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => column);
+
+  GeneratedColumn<String> get testName =>
+      $composableBuilder(column: $table.testName, builder: (column) => column);
+
+  GeneratedColumn<String> get value =>
+      $composableBuilder(column: $table.value, builder: (column) => column);
+
+  GeneratedColumn<String> get unit =>
+      $composableBuilder(column: $table.unit, builder: (column) => column);
+
+  GeneratedColumn<String> get referenceRange => $composableBuilder(
+    column: $table.referenceRange,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get flag =>
+      $composableBuilder(column: $table.flag, builder: (column) => column);
+
+  $$DocumentsTableAnnotationComposer get documentId {
+    final $$DocumentsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$LabResultsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LabResultsTable,
+          LabResultRow,
+          $$LabResultsTableFilterComposer,
+          $$LabResultsTableOrderingComposer,
+          $$LabResultsTableAnnotationComposer,
+          $$LabResultsTableCreateCompanionBuilder,
+          $$LabResultsTableUpdateCompanionBuilder,
+          (LabResultRow, $$LabResultsTableReferences),
+          LabResultRow,
+          PrefetchHooks Function({bool documentId})
+        > {
+  $$LabResultsTableTableManager(_$AppDatabase db, $LabResultsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LabResultsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LabResultsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LabResultsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> documentId = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                Value<String> testName = const Value.absent(),
+                Value<String?> value = const Value.absent(),
+                Value<String?> unit = const Value.absent(),
+                Value<String?> referenceRange = const Value.absent(),
+                Value<String?> flag = const Value.absent(),
+              }) => LabResultsCompanion(
+                id: id,
+                documentId: documentId,
+                position: position,
+                testName: testName,
+                value: value,
+                unit: unit,
+                referenceRange: referenceRange,
+                flag: flag,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int documentId,
+                required int position,
+                required String testName,
+                Value<String?> value = const Value.absent(),
+                Value<String?> unit = const Value.absent(),
+                Value<String?> referenceRange = const Value.absent(),
+                Value<String?> flag = const Value.absent(),
+              }) => LabResultsCompanion.insert(
+                id: id,
+                documentId: documentId,
+                position: position,
+                testName: testName,
+                value: value,
+                unit: unit,
+                referenceRange: referenceRange,
+                flag: flag,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LabResultsTable, LabResultRow>(table),
+                  $$LabResultsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({documentId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (documentId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.documentId,
+                        referencedTable: $$LabResultsTableReferences
+                            ._documentIdTable(db),
+                        referencedColumn: $$LabResultsTableReferences
+                            ._documentIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$LabResultsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LabResultsTable,
+      LabResultRow,
+      $$LabResultsTableFilterComposer,
+      $$LabResultsTableOrderingComposer,
+      $$LabResultsTableAnnotationComposer,
+      $$LabResultsTableCreateCompanionBuilder,
+      $$LabResultsTableUpdateCompanionBuilder,
+      (LabResultRow, $$LabResultsTableReferences),
+      LabResultRow,
+      PrefetchHooks Function({bool documentId})
+    >;
+typedef $$MedicinesTableCreateCompanionBuilder = MedicinesCompanion Function({
+  Value<int> id,
+  required int documentId,
+  required int position,
+  required String name,
+  Value<String?> dosage,
+  Value<String?> frequency,
+  Value<String?> duration,
+  Value<String?> instructions,
+});
+typedef $$MedicinesTableUpdateCompanionBuilder = MedicinesCompanion Function({
+  Value<int> id,
+  Value<int> documentId,
+  Value<int> position,
+  Value<String> name,
+  Value<String?> dosage,
+  Value<String?> frequency,
+  Value<String?> duration,
+  Value<String?> instructions,
+});
+
+final class $$MedicinesTableReferences
+    extends BaseReferences<_$AppDatabase, $MedicinesTable, MedicineRow> {
+  $$MedicinesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $DocumentsTable _documentIdTable(_$AppDatabase db) =>
+      db.documents.createAlias('medicines__document_id__documents__id');
+
+  $$DocumentsTableProcessedTableManager get documentId {
+    final $_column = $_itemColumn<int>('document_id')!;
+
+    final manager = $$DocumentsTableTableManager(
+      $_db,
+      $_db.documents,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_documentIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$MedicinesTableFilterComposer
+    extends Composer<_$AppDatabase, $MedicinesTable> {
+  $$MedicinesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get dosage => $composableBuilder(
+    column: $table.dosage,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get frequency => $composableBuilder(
+    column: $table.frequency,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get duration => $composableBuilder(
+    column: $table.duration,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get instructions => $composableBuilder(
+    column: $table.instructions,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$DocumentsTableFilterComposer get documentId {
+    final $$DocumentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableFilterComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$MedicinesTableOrderingComposer
+    extends Composer<_$AppDatabase, $MedicinesTable> {
+  $$MedicinesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get dosage => $composableBuilder(
+    column: $table.dosage,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get frequency => $composableBuilder(
+    column: $table.frequency,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get duration => $composableBuilder(
+    column: $table.duration,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get instructions => $composableBuilder(
+    column: $table.instructions,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$DocumentsTableOrderingComposer get documentId {
+    final $$DocumentsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableOrderingComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$MedicinesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $MedicinesTable> {
+  $$MedicinesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get dosage =>
+      $composableBuilder(column: $table.dosage, builder: (column) => column);
+
+  GeneratedColumn<String> get frequency =>
+      $composableBuilder(column: $table.frequency, builder: (column) => column);
+
+  GeneratedColumn<String> get duration =>
+      $composableBuilder(column: $table.duration, builder: (column) => column);
+
+  GeneratedColumn<String> get instructions => $composableBuilder(
+    column: $table.instructions,
+    builder: (column) => column,
+  );
+
+  $$DocumentsTableAnnotationComposer get documentId {
+    final $$DocumentsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$MedicinesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $MedicinesTable,
+          MedicineRow,
+          $$MedicinesTableFilterComposer,
+          $$MedicinesTableOrderingComposer,
+          $$MedicinesTableAnnotationComposer,
+          $$MedicinesTableCreateCompanionBuilder,
+          $$MedicinesTableUpdateCompanionBuilder,
+          (MedicineRow, $$MedicinesTableReferences),
+          MedicineRow,
+          PrefetchHooks Function({bool documentId})
+        > {
+  $$MedicinesTableTableManager(_$AppDatabase db, $MedicinesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MedicinesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MedicinesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MedicinesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> documentId = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String?> dosage = const Value.absent(),
+                Value<String?> frequency = const Value.absent(),
+                Value<String?> duration = const Value.absent(),
+                Value<String?> instructions = const Value.absent(),
+              }) => MedicinesCompanion(
+                id: id,
+                documentId: documentId,
+                position: position,
+                name: name,
+                dosage: dosage,
+                frequency: frequency,
+                duration: duration,
+                instructions: instructions,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int documentId,
+                required int position,
+                required String name,
+                Value<String?> dosage = const Value.absent(),
+                Value<String?> frequency = const Value.absent(),
+                Value<String?> duration = const Value.absent(),
+                Value<String?> instructions = const Value.absent(),
+              }) => MedicinesCompanion.insert(
+                id: id,
+                documentId: documentId,
+                position: position,
+                name: name,
+                dosage: dosage,
+                frequency: frequency,
+                duration: duration,
+                instructions: instructions,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$MedicinesTable, MedicineRow>(table),
+                  $$MedicinesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({documentId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (documentId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.documentId,
+                        referencedTable: $$MedicinesTableReferences
+                            ._documentIdTable(db),
+                        referencedColumn: $$MedicinesTableReferences
+                            ._documentIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$MedicinesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $MedicinesTable,
+      MedicineRow,
+      $$MedicinesTableFilterComposer,
+      $$MedicinesTableOrderingComposer,
+      $$MedicinesTableAnnotationComposer,
+      $$MedicinesTableCreateCompanionBuilder,
+      $$MedicinesTableUpdateCompanionBuilder,
+      (MedicineRow, $$MedicinesTableReferences),
+      MedicineRow,
+      PrefetchHooks Function({bool documentId})
+    >;
+typedef $$ImagingReportsTableCreateCompanionBuilder =
+    ImagingReportsCompanion Function({
+      Value<int> documentId,
+      Value<String?> scanType,
+      Value<String?> bodyPart,
+      Value<String?> findings,
+      Value<String?> impression,
+    });
+typedef $$ImagingReportsTableUpdateCompanionBuilder =
+    ImagingReportsCompanion Function({
+      Value<int> documentId,
+      Value<String?> scanType,
+      Value<String?> bodyPart,
+      Value<String?> findings,
+      Value<String?> impression,
+    });
+
+final class $$ImagingReportsTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $ImagingReportsTable, ImagingReportRow> {
+  $$ImagingReportsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $DocumentsTable _documentIdTable(_$AppDatabase db) =>
+      db.documents.createAlias('imaging_reports__document_id__documents__id');
+
+  $$DocumentsTableProcessedTableManager get documentId {
+    final $_column = $_itemColumn<int>('document_id')!;
+
+    final manager = $$DocumentsTableTableManager(
+      $_db,
+      $_db.documents,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_documentIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ImagingReportsTableFilterComposer
+    extends Composer<_$AppDatabase, $ImagingReportsTable> {
+  $$ImagingReportsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get scanType => $composableBuilder(
+    column: $table.scanType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get bodyPart => $composableBuilder(
+    column: $table.bodyPart,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get findings => $composableBuilder(
+    column: $table.findings,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get impression => $composableBuilder(
+    column: $table.impression,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$DocumentsTableFilterComposer get documentId {
+    final $$DocumentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableFilterComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ImagingReportsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ImagingReportsTable> {
+  $$ImagingReportsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get scanType => $composableBuilder(
+    column: $table.scanType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get bodyPart => $composableBuilder(
+    column: $table.bodyPart,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get findings => $composableBuilder(
+    column: $table.findings,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get impression => $composableBuilder(
+    column: $table.impression,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$DocumentsTableOrderingComposer get documentId {
+    final $$DocumentsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableOrderingComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ImagingReportsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ImagingReportsTable> {
+  $$ImagingReportsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get scanType =>
+      $composableBuilder(column: $table.scanType, builder: (column) => column);
+
+  GeneratedColumn<String> get bodyPart =>
+      $composableBuilder(column: $table.bodyPart, builder: (column) => column);
+
+  GeneratedColumn<String> get findings =>
+      $composableBuilder(column: $table.findings, builder: (column) => column);
+
+  GeneratedColumn<String> get impression => $composableBuilder(
+    column: $table.impression,
+    builder: (column) => column,
+  );
+
+  $$DocumentsTableAnnotationComposer get documentId {
+    final $$DocumentsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ImagingReportsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ImagingReportsTable,
+          ImagingReportRow,
+          $$ImagingReportsTableFilterComposer,
+          $$ImagingReportsTableOrderingComposer,
+          $$ImagingReportsTableAnnotationComposer,
+          $$ImagingReportsTableCreateCompanionBuilder,
+          $$ImagingReportsTableUpdateCompanionBuilder,
+          (ImagingReportRow, $$ImagingReportsTableReferences),
+          ImagingReportRow,
+          PrefetchHooks Function({bool documentId})
+        > {
+  $$ImagingReportsTableTableManager(
+    _$AppDatabase db,
+    $ImagingReportsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ImagingReportsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ImagingReportsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ImagingReportsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> documentId = const Value.absent(),
+                Value<String?> scanType = const Value.absent(),
+                Value<String?> bodyPart = const Value.absent(),
+                Value<String?> findings = const Value.absent(),
+                Value<String?> impression = const Value.absent(),
+              }) => ImagingReportsCompanion(
+                documentId: documentId,
+                scanType: scanType,
+                bodyPart: bodyPart,
+                findings: findings,
+                impression: impression,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> documentId = const Value.absent(),
+                Value<String?> scanType = const Value.absent(),
+                Value<String?> bodyPart = const Value.absent(),
+                Value<String?> findings = const Value.absent(),
+                Value<String?> impression = const Value.absent(),
+              }) => ImagingReportsCompanion.insert(
+                documentId: documentId,
+                scanType: scanType,
+                bodyPart: bodyPart,
+                findings: findings,
+                impression: impression,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ImagingReportsTable, ImagingReportRow>(table),
+                  $$ImagingReportsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({documentId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (documentId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.documentId,
+                        referencedTable: $$ImagingReportsTableReferences
+                            ._documentIdTable(db),
+                        referencedColumn: $$ImagingReportsTableReferences
+                            ._documentIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ImagingReportsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ImagingReportsTable,
+      ImagingReportRow,
+      $$ImagingReportsTableFilterComposer,
+      $$ImagingReportsTableOrderingComposer,
+      $$ImagingReportsTableAnnotationComposer,
+      $$ImagingReportsTableCreateCompanionBuilder,
+      $$ImagingReportsTableUpdateCompanionBuilder,
+      (ImagingReportRow, $$ImagingReportsTableReferences),
+      ImagingReportRow,
+      PrefetchHooks Function({bool documentId})
+    >;
+typedef $$MedicalBillsTableCreateCompanionBuilder =
+    MedicalBillsCompanion Function({
+      Value<int> documentId,
+      Value<String?> billNumber,
+      Value<String?> totalAmount,
+    });
+typedef $$MedicalBillsTableUpdateCompanionBuilder =
+    MedicalBillsCompanion Function({
+      Value<int> documentId,
+      Value<String?> billNumber,
+      Value<String?> totalAmount,
+    });
+
+final class $$MedicalBillsTableReferences
+    extends BaseReferences<_$AppDatabase, $MedicalBillsTable, MedicalBillRow> {
+  $$MedicalBillsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $DocumentsTable _documentIdTable(_$AppDatabase db) =>
+      db.documents.createAlias('medical_bills__document_id__documents__id');
+
+  $$DocumentsTableProcessedTableManager get documentId {
+    final $_column = $_itemColumn<int>('document_id')!;
+
+    final manager = $$DocumentsTableTableManager(
+      $_db,
+      $_db.documents,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_documentIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$MedicalBillsTableFilterComposer
+    extends Composer<_$AppDatabase, $MedicalBillsTable> {
+  $$MedicalBillsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get billNumber => $composableBuilder(
+    column: $table.billNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get totalAmount => $composableBuilder(
+    column: $table.totalAmount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$DocumentsTableFilterComposer get documentId {
+    final $$DocumentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableFilterComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$MedicalBillsTableOrderingComposer
+    extends Composer<_$AppDatabase, $MedicalBillsTable> {
+  $$MedicalBillsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get billNumber => $composableBuilder(
+    column: $table.billNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get totalAmount => $composableBuilder(
+    column: $table.totalAmount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$DocumentsTableOrderingComposer get documentId {
+    final $$DocumentsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableOrderingComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$MedicalBillsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $MedicalBillsTable> {
+  $$MedicalBillsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get billNumber => $composableBuilder(
+    column: $table.billNumber,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get totalAmount => $composableBuilder(
+    column: $table.totalAmount,
+    builder: (column) => column,
+  );
+
+  $$DocumentsTableAnnotationComposer get documentId {
+    final $$DocumentsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$MedicalBillsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $MedicalBillsTable,
+          MedicalBillRow,
+          $$MedicalBillsTableFilterComposer,
+          $$MedicalBillsTableOrderingComposer,
+          $$MedicalBillsTableAnnotationComposer,
+          $$MedicalBillsTableCreateCompanionBuilder,
+          $$MedicalBillsTableUpdateCompanionBuilder,
+          (MedicalBillRow, $$MedicalBillsTableReferences),
+          MedicalBillRow,
+          PrefetchHooks Function({bool documentId})
+        > {
+  $$MedicalBillsTableTableManager(_$AppDatabase db, $MedicalBillsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MedicalBillsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MedicalBillsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MedicalBillsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> documentId = const Value.absent(),
+                Value<String?> billNumber = const Value.absent(),
+                Value<String?> totalAmount = const Value.absent(),
+              }) => MedicalBillsCompanion(
+                documentId: documentId,
+                billNumber: billNumber,
+                totalAmount: totalAmount,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> documentId = const Value.absent(),
+                Value<String?> billNumber = const Value.absent(),
+                Value<String?> totalAmount = const Value.absent(),
+              }) => MedicalBillsCompanion.insert(
+                documentId: documentId,
+                billNumber: billNumber,
+                totalAmount: totalAmount,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$MedicalBillsTable, MedicalBillRow>(table),
+                  $$MedicalBillsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({documentId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (documentId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.documentId,
+                        referencedTable: $$MedicalBillsTableReferences
+                            ._documentIdTable(db),
+                        referencedColumn: $$MedicalBillsTableReferences
+                            ._documentIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$MedicalBillsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $MedicalBillsTable,
+      MedicalBillRow,
+      $$MedicalBillsTableFilterComposer,
+      $$MedicalBillsTableOrderingComposer,
+      $$MedicalBillsTableAnnotationComposer,
+      $$MedicalBillsTableCreateCompanionBuilder,
+      $$MedicalBillsTableUpdateCompanionBuilder,
+      (MedicalBillRow, $$MedicalBillsTableReferences),
+      MedicalBillRow,
+      PrefetchHooks Function({bool documentId})
+    >;
+typedef $$BillItemsTableCreateCompanionBuilder = BillItemsCompanion Function({
+  Value<int> id,
+  required int documentId,
+  required int position,
+  required String description,
+  Value<String?> amount,
+});
+typedef $$BillItemsTableUpdateCompanionBuilder = BillItemsCompanion Function({
+  Value<int> id,
+  Value<int> documentId,
+  Value<int> position,
+  Value<String> description,
+  Value<String?> amount,
+});
+
+final class $$BillItemsTableReferences
+    extends BaseReferences<_$AppDatabase, $BillItemsTable, BillItemRow> {
+  $$BillItemsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $DocumentsTable _documentIdTable(_$AppDatabase db) =>
+      db.documents.createAlias('bill_items__document_id__documents__id');
+
+  $$DocumentsTableProcessedTableManager get documentId {
+    final $_column = $_itemColumn<int>('document_id')!;
+
+    final manager = $$DocumentsTableTableManager(
+      $_db,
+      $_db.documents,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_documentIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$BillItemsTableFilterComposer
+    extends Composer<_$AppDatabase, $BillItemsTable> {
+  $$BillItemsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$DocumentsTableFilterComposer get documentId {
+    final $$DocumentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableFilterComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$BillItemsTableOrderingComposer
+    extends Composer<_$AppDatabase, $BillItemsTable> {
+  $$BillItemsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$DocumentsTableOrderingComposer get documentId {
+    final $$DocumentsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableOrderingComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$BillItemsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $BillItemsTable> {
+  $$BillItemsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => column);
+
+  GeneratedColumn<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get amount =>
+      $composableBuilder(column: $table.amount, builder: (column) => column);
+
+  $$DocumentsTableAnnotationComposer get documentId {
+    final $$DocumentsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$BillItemsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $BillItemsTable,
+          BillItemRow,
+          $$BillItemsTableFilterComposer,
+          $$BillItemsTableOrderingComposer,
+          $$BillItemsTableAnnotationComposer,
+          $$BillItemsTableCreateCompanionBuilder,
+          $$BillItemsTableUpdateCompanionBuilder,
+          (BillItemRow, $$BillItemsTableReferences),
+          BillItemRow,
+          PrefetchHooks Function({bool documentId})
+        > {
+  $$BillItemsTableTableManager(_$AppDatabase db, $BillItemsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$BillItemsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$BillItemsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$BillItemsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> documentId = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                Value<String> description = const Value.absent(),
+                Value<String?> amount = const Value.absent(),
+              }) => BillItemsCompanion(
+                id: id,
+                documentId: documentId,
+                position: position,
+                description: description,
+                amount: amount,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int documentId,
+                required int position,
+                required String description,
+                Value<String?> amount = const Value.absent(),
+              }) => BillItemsCompanion.insert(
+                id: id,
+                documentId: documentId,
+                position: position,
+                description: description,
+                amount: amount,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$BillItemsTable, BillItemRow>(table),
+                  $$BillItemsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({documentId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (documentId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.documentId,
+                        referencedTable: $$BillItemsTableReferences
+                            ._documentIdTable(db),
+                        referencedColumn: $$BillItemsTableReferences
+                            ._documentIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$BillItemsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $BillItemsTable,
+      BillItemRow,
+      $$BillItemsTableFilterComposer,
+      $$BillItemsTableOrderingComposer,
+      $$BillItemsTableAnnotationComposer,
+      $$BillItemsTableCreateCompanionBuilder,
+      $$BillItemsTableUpdateCompanionBuilder,
+      (BillItemRow, $$BillItemsTableReferences),
+      BillItemRow,
+      PrefetchHooks Function({bool documentId})
+    >;
+
+class $AppDatabaseManager {
+  final _$AppDatabase _db;
+  $AppDatabaseManager(this._db);
+  $$DocumentsTableTableManager get documents =>
+      $$DocumentsTableTableManager(_db, _db.documents);
+  $$LabResultsTableTableManager get labResults =>
+      $$LabResultsTableTableManager(_db, _db.labResults);
+  $$MedicinesTableTableManager get medicines =>
+      $$MedicinesTableTableManager(_db, _db.medicines);
+  $$ImagingReportsTableTableManager get imagingReports =>
+      $$ImagingReportsTableTableManager(_db, _db.imagingReports);
+  $$MedicalBillsTableTableManager get medicalBills =>
+      $$MedicalBillsTableTableManager(_db, _db.medicalBills);
+  $$BillItemsTableTableManager get billItems =>
+      $$BillItemsTableTableManager(_db, _db.billItems);
+}

@@ -1,0 +1,31 @@
+SYNTHETIC TEST DATA - NOT A REAL MEDICAL RECORD - FOR APP TESTING ONLY
+Page 1
+Greenfield Diagnostics Laboratory
+NABL-style accredited pathology lab (fictional)
+12 Lake Road, Fictional City 600001 | +91 00000 00001
+Laboratory Report
+Patient Test Patient (Synthetic) Patient ID SYN-000123
+Age / Sex 45 Y / Male Blood group B+
+Referred by Dr. Arjun Menon Sample ID GD-26-091504
+Collected 15 Sep 2026, 08:10 Reported 15 Sep 2026, 14:35
+Complete Blood Count (CBC)
+Test Result Flag Unit Reference range
+Haemoglobin 13.1 L g/dL 13.5 - 17.5
+Total WBC count 7,800 cells/µL 4,000 - 11,000
+Neutrophils 62 % 40 - 75
+Lymphocytes 30 % 20 - 45
+Platelet count 2.4 lakh/µL 1.5 - 4.5
+RBC count 4.6 million/µL 4.5 - 5.9
+MCV 84 fL 80 - 100
+Lipid Profile (fasting)
+Test Result Flag Unit Reference range
+Total cholesterol 226 H mg/dL < 200
+Triglycerides 178 H mg/dL < 150
+HDL cholesterol 41 mg/dL > 40
+LDL cholesterol (calc.) 149 H mg/dL < 100
+VLDL 36 mg/dL < 40
+Interpretation: Mildly low haemoglobin. Elevated total cholesterol, triglycerides and LDL. Clinical correlation
+advised.
+Dr. Meera Raghavan, MD (Pathology)
+Consultant Pathologist
+Reg. No. FIC-PATH-4471 (fictional)

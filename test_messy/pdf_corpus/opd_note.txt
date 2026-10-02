@@ -1,0 +1,12 @@
+Anand Family Clinic Dr. Farhan Siddiqui
+MBBS, DNB (Family Med.)
+Pt: Mohammed Irfan 32/M 05/06/2026
+C/O: Fever x 3 days, body ache, sore throat
+O/E: Temp 101 F, throat congested, chest clear, PR 96/min
+Dx: Acute pharyngitis
+Adv:
+ Tab Paracetamol 650mg 1-1-1 x 3d after food
+ Tab Azithromycin 500mg 1-0-0 x 3d
+ Warm saline gargles, plenty of oral fluids
+Review after 3 days if fever persists
+SYNTHETIC TEST DATA

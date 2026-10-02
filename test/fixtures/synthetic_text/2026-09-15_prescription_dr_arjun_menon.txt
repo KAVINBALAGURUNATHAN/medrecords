@@ -1,0 +1,23 @@
+SYNTHETIC TEST DATA - NOT A REAL MEDICAL RECORD - FOR APP TESTING ONLY
+Page 1
+Lakeview Family Clinic
+General & Diabetes Care (fictional)
+4 Hill Street, Fictional City 600002 | +91 00000 00002
+Prescription
+Patient Test Patient (Synthetic) Patient ID SYN-000123
+Age / Sex 45 Y / Male Blood group B+
+Doctor Dr. Arjun Menon, MBBS, MD Date 15 Sep 2026
+Diagnosis
+Dyslipidaemia; Type 2 diabetes mellitus (on follow-up); mild anaemia.
+Medicines
+# Medicine Dose Frequency Duration
+1 Atorvastatin 10 mg tablet 1 tablet Once daily, at night 90 days
+2 Metformin 500 mg tablet 1 tablet Twice daily, after meals 90 days
+3 Ferrous ascorbate + folic acid 1 tablet Once daily, after lunch 30 days
+4 Vitamin D3 60,000 IU capsule 1 capsule Once weekly 8 weeks
+Advice
+Low-fat, low-sugar diet. 30 minutes brisk walking 5 days a week. Repeat lipid profile and HbA1c after 3 months.
+Next visit: 10 October 2026
+Dr. Arjun Menon
+General Physician
+Reg. No. FIC-GP-1092 (fictional)

@@ -1,0 +1,534 @@
+import 'package:flutter/material.dart';
+
+import '../../../app_scope.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/security/app_logger.dart';
+import '../../../core/utils/date_format.dart';
+import '../../../core/widgets/buttons.dart';
+import '../../../core/widgets/confirmation_dialog.dart';
+import '../../../core/widgets/metadata_row.dart';
+import '../../../core/widgets/section_header.dart';
+import '../domain/medical_details.dart';
+import '../domain/medical_document.dart';
+import 'document_viewer_screen.dart';
+import 'widgets/document_card.dart';
+
+/// Shows the user-verified medical information stored for one document.
+/// Empty sections are hidden; nothing is ever filled with placeholder values.
+class DocumentDetailsScreen extends StatefulWidget {
+  const DocumentDetailsScreen({super.key, required this.document});
+
+  final MedicalDocument document;
+
+  @override
+  State<DocumentDetailsScreen> createState() => _DocumentDetailsScreenState();
+}
+
+class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
+  bool _deleting = false;
+
+  MedicalDocument get _doc => widget.document;
+
+  Future<void> _confirmDelete() async {
+    final confirmed = await showConfirmationDialog(
+      context,
+      title: 'Delete this record?',
+      message: 'This will remove the record from your medical-record timeline '
+          'and permanently delete the copy of the document stored in this '
+          'app. This cannot be undone.\n\n'
+          'Any file you originally imported from elsewhere on your device '
+          'is not affected.',
+      confirmLabel: 'Delete',
+      destructive: true,
+    );
+    if (!confirmed || !mounted) return;
+
+    setState(() => _deleting = true);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await AppScope.of(context).documents.delete(_doc);
+      if (mounted) Navigator.of(context).pop();
+      messenger.showSnackBar(const SnackBar(content: Text('Record deleted')));
+    } catch (e) {
+      AppLogger.error('document_delete', e);
+      if (!mounted) return;
+      setState(() => _deleting = false);
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Unable to delete this record. Please try again.')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final doc = _doc;
+    final imaging = doc.imaging;
+    final bill = doc.bill;
+    final documentDate = doc.documentDate;
+    final followUpDate = doc.followUpDate;
+
+    return Scaffold(
+      backgroundColor: AppColors.card,
+      appBar: AppBar(
+        backgroundColor: AppColors.card,
+        title: Text(doc.type.label),
+        actions: [
+          if (_deleting)
+            const Padding(
+              padding: EdgeInsets.all(14),
+              child: SizedBox.square(
+                dimension: 20,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            )
+          else
+            IconButton(
+              tooltip: 'Delete record',
+              color: AppColors.error,
+              icon: const Icon(Icons.delete_outline),
+              onPressed: _confirmDelete,
+            ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        children: [
+          _Header(doc: doc),
+          const SizedBox(height: 32),
+          const SectionHeader('Document information'),
+          _SectionCard(
+            children: _divided([
+              MetadataRow(label: 'Type', value: doc.type.label),
+              MetadataRow(
+                label: 'Date',
+                value: documentDate == null ? null : formatLongDate(documentDate),
+              ),
+              MetadataRow(label: 'Doctor', value: doc.doctor),
+              MetadataRow(label: 'Hospital', value: doc.hospital),
+              if (_hasText(doc.patientName))
+                MetadataRow(label: 'Patient', value: doc.patientName),
+              if (_hasText(doc.department))
+                MetadataRow(label: 'Department', value: doc.department),
+              MetadataRow(label: 'File', value: doc.fileKind.label),
+              MetadataRow(
+                label: 'Added to app (import date)',
+                value: formatLongDate(doc.createdAt),
+              ),
+            ]),
+          ),
+          if (_hasText(doc.diagnosis))
+            _Section(
+              title: 'Diagnosis',
+              children: [_Paragraph(doc.diagnosis!)],
+            ),
+          if (doc.labResults.isNotEmpty)
+            _Section(
+              title: 'Test results',
+              children: _divided([
+                for (final r in doc.labResults) _LabResultRow(result: r),
+              ]),
+            ),
+          if (doc.medicines.isNotEmpty)
+            _Section(
+              title: 'Medicines',
+              children: _divided([
+                for (final m in doc.medicines) _MedicineRow(medicine: m),
+              ]),
+            ),
+          if (imaging != null && !imaging.isEmpty)
+            _Section(
+              title: 'Imaging',
+              children: _divided([
+                if (_hasText(imaging.scanType))
+                  MetadataRow(label: 'Scan type', value: imaging.scanType),
+                if (_hasText(imaging.bodyPart))
+                  MetadataRow(label: 'Body part', value: imaging.bodyPart),
+                if (_hasText(imaging.findings))
+                  _LabelledParagraph(label: 'Findings', text: imaging.findings!),
+                if (_hasText(imaging.impression))
+                  _LabelledParagraph(
+                      label: 'Impression', text: imaging.impression!),
+              ]),
+            ),
+          if (bill != null && !bill.isEmpty)
+            _Section(title: 'Bill', children: _billRows(bill)),
+          if (followUpDate != null || _hasText(doc.followUpInstructions))
+            _Section(
+              title: 'Follow-up',
+              children: _divided([
+                if (followUpDate != null)
+                  MetadataRow(
+                    label: 'Follow-up date',
+                    value: formatLongDate(followUpDate),
+                  ),
+                if (_hasText(doc.followUpInstructions))
+                  _LabelledParagraph(
+                    label: 'Instructions',
+                    text: doc.followUpInstructions!,
+                  ),
+              ]),
+            ),
+          if (_hasText(doc.testsOrdered))
+            _Section(
+              title: 'Tests ordered',
+              children: [_Paragraph(doc.testsOrdered!)],
+            ),
+          if (_hasText(doc.notes))
+            _Section(title: 'Notes', children: [_Paragraph(doc.notes!)]),
+          if (_hasText(doc.extractedText)) ...[
+            const SizedBox(height: 24),
+            _ExtractedText(text: doc.extractedText!),
+          ],
+          if (doc.extractionSource != null) ...[
+            const SizedBox(height: 24),
+            Text(
+              _sourceText(doc.extractionSource!, doc.extractionEngine),
+              style: theme.textTheme.bodySmall
+                  ?.copyWith(color: AppColors.textSecondary),
+            ),
+          ],
+        ],
+      ),
+      // Pinned so the main action stays visible on short screens and
+      // with large text.
+      bottomNavigationBar: SafeArea(
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          decoration: BoxDecoration(
+            color: AppColors.card,
+            border: Border(top: BorderSide(color: AppColors.border)),
+          ),
+          child: PrimaryButton(
+            label: 'Open Original',
+            icon: Icons.open_in_new,
+            onPressed: _deleting
+                ? null
+                : () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => DocumentViewerScreen(document: doc),
+                      ),
+                    ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+bool _hasText(String? s) => s != null && s.trim().isNotEmpty;
+
+String _sourceText(ExtractionSource source, ExtractionEngine? engine) {
+  final read = switch (source) {
+    ExtractionSource.pdfText => 'read from the PDF text',
+    ExtractionSource.ocr => 'read with on-device OCR',
+    ExtractionSource.manual => null,
+  };
+  if (read == null) return 'Details entered manually.';
+  final by = switch (engine) {
+    ExtractionEngine.onDeviceAi => ', suggested by on-device AI',
+    ExtractionEngine.cloudAi => ', suggested by cloud AI',
+    ExtractionEngine.rules => ', suggested by built-in rules',
+    null => '',
+  };
+  return 'Details $read$by, and verified by you.';
+}
+
+List<Widget> _divided(List<Widget> rows) => [
+      for (final (i, row) in rows.indexed) ...[
+        if (i > 0) const Divider(),
+        row,
+      ],
+    ];
+
+List<Widget> _billRows(MedicalBill bill) => _divided([
+      if (_hasText(bill.billNumber))
+        MetadataRow(label: 'Bill number', value: bill.billNumber),
+      for (final item in bill.items)
+        _AmountRow(label: item.description, amount: item.amount),
+      if (_hasText(bill.totalAmount))
+        _AmountRow(label: 'Total', amount: bill.totalAmount, bold: true),
+    ]);
+
+class _Header extends StatelessWidget {
+  const _Header({required this.doc});
+
+  final MedicalDocument doc;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted =
+        theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary);
+    final date = doc.documentDate;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ExcludeSemantics(
+          child: Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: theme.colorScheme.primaryContainer,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(doc.type.icon, color: theme.colorScheme.primary),
+          ),
+        ),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(
+                  doc.title,
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.navy,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                date == null ? 'Date not specified' : formatLongDate(date),
+                style: date == null
+                    ? muted?.copyWith(fontStyle: FontStyle.italic)
+                    : muted,
+              ),
+              if (_hasText(doc.hospital)) Text(doc.hospital!, style: muted),
+              if (_hasText(doc.doctor)) Text(doc.doctor!, style: muted),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// A titled section card; only built when it has content.
+class _Section extends StatelessWidget {
+  const _Section({required this.title, required this.children});
+
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SectionHeader(title),
+          _SectionCard(children: children),
+        ],
+      ),
+    );
+  }
+}
+
+class _SectionCard extends StatelessWidget {
+  const _SectionCard({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      elevation: 0,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: children,
+        ),
+      ),
+    );
+  }
+}
+
+class _Paragraph extends StatelessWidget {
+  const _Paragraph(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Text(text, style: Theme.of(context).textTheme.bodyLarge),
+      );
+}
+
+class _LabelledParagraph extends StatelessWidget {
+  const _LabelledParagraph({required this.label, required this.text});
+
+  final String label;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return MergeSemantics(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              style: theme.textTheme.labelLarge
+                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
+            const SizedBox(height: 4),
+            Text(text, style: theme.textTheme.bodyLarge),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One lab test exactly as printed. Results are not colour-coded or
+/// interpreted; a flag is shown as text only when the report has one.
+class _LabResultRow extends StatelessWidget {
+  const _LabResultRow({required this.result});
+
+  final LabResult result;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final value = result.valueWithUnit;
+    final flag = result.flag?.trim();
+    final valueLine = [
+      if (value.isNotEmpty) value,
+      if (flag != null && flag.isNotEmpty) '($flag)',
+    ].join(' ');
+    return MergeSemantics(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              result.testName,
+              style: theme.textTheme.bodyLarge
+                  ?.copyWith(fontWeight: FontWeight.w600),
+            ),
+            if (valueLine.isNotEmpty)
+              Text(valueLine, style: theme.textTheme.bodyLarge),
+            if (_hasText(result.referenceRange))
+              Text(
+                'Ref: ${result.referenceRange}',
+                style: theme.textTheme.bodyMedium
+                    ?.copyWith(color: AppColors.textSecondary),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _MedicineRow extends StatelessWidget {
+  const _MedicineRow({required this.medicine});
+
+  final Medicine medicine;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final schedule = [
+      ?medicine.dosage,
+      ?medicine.frequency,
+      ?medicine.duration,
+    ].where(_hasText).join(' · ');
+    return MergeSemantics(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              medicine.name,
+              style: theme.textTheme.bodyLarge
+                  ?.copyWith(fontWeight: FontWeight.w600),
+            ),
+            if (schedule.isNotEmpty)
+              Text(schedule, style: theme.textTheme.bodyLarge),
+            if (_hasText(medicine.instructions))
+              Text(
+                medicine.instructions!,
+                style: theme.textTheme.bodyMedium
+                    ?.copyWith(color: AppColors.textSecondary),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _AmountRow extends StatelessWidget {
+  const _AmountRow({required this.label, this.amount, this.bold = false});
+
+  final String label;
+  final String? amount;
+  final bool bold;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.bodyLarge?.copyWith(
+          fontWeight: bold ? FontWeight.w600 : null,
+        );
+    return MergeSemantics(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: Text(label, style: style)),
+            if (_hasText(amount)) ...[
+              const SizedBox(width: 16),
+              Text(amount!, style: style, textAlign: TextAlign.end),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ExtractedText extends StatelessWidget {
+  const _ExtractedText({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      elevation: 0,
+      clipBehavior: Clip.antiAlias,
+      child: ExpansionTile(
+        shape: const Border(),
+        collapsedShape: const Border(),
+        title: const Text('Extracted text'),
+        subtitle: const Text('Raw text from the document, for reference'),
+        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        expandedCrossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SelectableText(
+            text,
+            style: theme.textTheme.bodySmall?.copyWith(
+              fontFamily: 'monospace',
+              color: AppColors.text,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

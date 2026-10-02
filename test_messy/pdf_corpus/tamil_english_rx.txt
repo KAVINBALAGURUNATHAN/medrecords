@@ -1,0 +1,15 @@
+ஸ்ரீ லட்சுமி குழந்தைகள் மருத்துவமனை
+Sri Lakshmi Childrens Hospital
+Dr. Ganesh Pandian
+MBBS, DCH
+பெயர் / Name: Anitha S Age: 6 yrs Date: 19/09/2026
+1. Syp Paracetamol 250mg/5ml 5ml 1-1-1 x 3 days
+உணவுக்குப் பின் (after food)
+2. Syp Amoxicillin 125mg/5ml 5ml BD x 5 days
+உணவுக்குப் பின் (after food)
+3. Syp Cetirizine 5ml 0-0-1 HS x 5 days
+இரவு மட்டும் (night only)
+காய்ச்சல் அதிகமானால் உடனே வரவும்.
+ஒரு வாரம் கழித்து வரவும்
+(Review after 1 week)
+SYNTHETIC TEST DATA

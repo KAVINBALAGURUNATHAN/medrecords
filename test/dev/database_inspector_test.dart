@@ -1,0 +1,111 @@
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:medrecords/core/database/app_database.dart';
+import 'package:medrecords/core/storage/local_document_file_store.dart';
+import 'package:medrecords/dev/database_viewer/database_inspector.dart';
+import 'package:medrecords/features/documents/data/drift_document_repository.dart';
+import 'package:medrecords/features/documents/domain/document_type.dart';
+import 'package:medrecords/features/documents/domain/medical_document.dart';
+
+/// Synthetic test bytes only. Never put real medical documents in tests.
+final _fakePdf = Uint8List.fromList('%PDF-1.4 fake test document'.codeUnits);
+
+void main() {
+  late Directory tmp;
+  late Directory storeDir;
+  late AppDatabase db;
+  late DriftDocumentRepository repo;
+  late DatabaseInspector inspector;
+
+  setUp(() async {
+    tmp = await Directory.systemTemp.createTemp('medrecords_inspector');
+    storeDir = Directory('${tmp.path}/store');
+    db = AppDatabase(NativeDatabase.memory());
+    repo = DriftDocumentRepository(db, LocalDocumentFileStore(storeDir));
+    inspector = DatabaseInspector(db, repo);
+  });
+
+  tearDown(() async {
+    await db.close();
+    await tmp.delete(recursive: true);
+  });
+
+  Future<MedicalDocument> addDoc(String title) async {
+    final f = File('${tmp.path}/$title.pdf')..writeAsBytesSync(_fakePdf);
+    return repo.importDocument(
+      sourcePath: f.path,
+      metadata: NewDocumentMetadata(
+        type: DocumentType.labReport,
+        title: title,
+        documentDate: DateTime(2026, 10, 1),
+        hospital: 'Test Hospital',
+      ),
+    );
+  }
+
+  test('lists only real tables with real columns and row counts', () async {
+    await addDoc('A');
+    await addDoc('B');
+
+    final tables = await inspector.tables();
+    expect(tables.map((t) => t.name), [
+      'bill_items', 'documents', 'imaging_reports', 'lab_results', 'medical_bills', 'medicines',
+    ]);
+
+    final docs = tables.firstWhere((t) => t.name == 'documents');
+    expect(docs.rowCount, 2);
+    expect(docs.columns.map((c) => c.name), [
+      'id', 'document_type', 'title', 'document_date', 'doctor', //
+      'hospital', 'file_path', 'file_kind', 'created_at', 'patient_name',
+      'department', 'diagnosis', 'notes', 'follow_up_date', 'follow_up_instructions',
+      'tests_ordered', 'extracted_text', 'extraction_source', 'content_hash', 'extraction_engine',
+    ]);
+    expect(docs.columns.firstWhere((c) => c.name == 'id').primaryKey, isTrue);
+    expect(
+      docs.columns.where((c) => c.isDateTime).map((c) => c.name),
+      ['document_date', 'created_at', 'follow_up_date'],
+    );
+  });
+
+  test('rows hold the raw stored values, newest first', () async {
+    await addDoc('Older');
+    await addDoc('Newer');
+    final table = (await inspector.tables()).firstWhere((t) => t.name == 'documents');
+
+    final rows = await inspector.rows(table);
+    expect(rows.map((r) => r.values['title']), ['Newer', 'Older']);
+    final row = rows.first;
+    expect(row.values['doctor'], isNull);
+    expect(row.values['hospital'], 'Test Hospital');
+    expect(row.values['document_type'], 'labReport');
+    // Drift stores DateTime as Unix seconds in this project.
+    expect(row.values['document_date'],
+        DateTime(2026, 10, 1).millisecondsSinceEpoch ~/ 1000);
+  });
+
+  test('documentFor resolves the row to the domain document', () async {
+    final doc = await addDoc('A');
+    final table = (await inspector.tables()).firstWhere((t) => t.name == 'documents');
+    final row = (await inspector.rows(table)).single;
+
+    final resolved = await inspector.documentFor(table, row);
+    expect(resolved?.id, doc.id);
+    expect(resolved?.fileRef, doc.fileRef);
+  });
+
+  test('deleting a documents row also removes its stored file', () async {
+    await addDoc('A');
+    await addDoc('B');
+    expect(storeDir.listSync(), hasLength(2));
+    final table = (await inspector.tables()).firstWhere((t) => t.name == 'documents');
+    final row = (await inspector.rows(table)).first;
+
+    await inspector.deleteRow(table, row);
+
+    expect((await inspector.tables()).firstWhere((t) => t.name == 'documents').rowCount, 1);
+    expect(storeDir.listSync(), hasLength(1));
+  });
+}

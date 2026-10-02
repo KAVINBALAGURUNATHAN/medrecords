@@ -1,0 +1,14 @@
+Green Valley Hospital
+GSTIN: 33ABCDE1234F1Z5 | Salem
+OP BILL / RECEIPT
+Bill No: GVH/2026/4471 Date: 28-Sep-2026
+Patient: Priya Raman UHID: GV-118230
+Consultant: Dr. Harish Menon
+S.No Particulars Amount
+1 Consultation Charges Rs. 500.00
+2 CBC Rs. 350.00
+3 X-Ray Chest PA Rs. 600.00
+4 Pharmacy Rs. 1,245.50
+Net Amount Rs. 2,695.50
+Rupees Two Thousand Six Hundred Ninety Five and Fifty Paise Only. Paid by UPI.
+SYNTHETIC TEST DATA

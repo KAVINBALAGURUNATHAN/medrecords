@@ -1,0 +1,19 @@
+SYNTHETIC TEST DATA - NOT A REAL MEDICAL RECORD - FOR APP TESTING ONLY
+Page 1
+Greenfield Diagnostics Laboratory
+NABL-style accredited pathology lab (fictional)
+12 Lake Road, Fictional City 600001 | +91 00000 00001
+Laboratory Report - Diabetes Panel
+Patient Test Patient (Synthetic) Patient ID SYN-000123
+Age / Sex 45 Y / Male Blood group B+
+Referred by Dr. Arjun Menon Sample ID GD-25-111207
+Collected 12 Nov 2025, 07:55 Reported 12 Nov 2025, 16:20
+Test Result Flag Unit Reference range
+HbA1c 7.4 H % < 5.7 normal; 5.7 - 6.4 prediabetes
+Fasting plasma glucose 138 H mg/dL 70 - 100
+Post-prandial glucose 201 H mg/dL < 140
+Serum creatinine 0.9 mg/dL 0.7 - 1.3
+Urine microalbumin 18 mg/L < 30
+Dr. Meera Raghavan, MD (Pathology)
+Consultant Pathologist
+Reg. No. FIC-PATH-4471 (fictional)

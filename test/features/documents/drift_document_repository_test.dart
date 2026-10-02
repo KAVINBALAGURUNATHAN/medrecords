@@ -1,0 +1,395 @@
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:medrecords/core/database/app_database.dart';
+import 'package:medrecords/core/storage/local_document_file_store.dart';
+import 'package:medrecords/features/documents/data/drift_document_repository.dart';
+import 'package:medrecords/features/documents/domain/document_repository.dart';
+import 'package:medrecords/features/documents/domain/document_type.dart';
+import 'package:medrecords/features/documents/domain/medical_details.dart';
+import 'package:medrecords/features/documents/domain/medical_document.dart';
+
+/// Synthetic test bytes only. Never put real medical documents in tests.
+final _fakePdf = Uint8List.fromList('%PDF-1.4 fake test document'.codeUnits);
+
+void main() {
+  late Directory tmp;
+  late Directory storeDir;
+  late AppDatabase db;
+  late DriftDocumentRepository repo;
+
+  setUp(() async {
+    tmp = await Directory.systemTemp.createTemp('medrecords_test');
+    storeDir = Directory('${tmp.path}/store');
+    db = AppDatabase(NativeDatabase.memory());
+    repo = DriftDocumentRepository(db, LocalDocumentFileStore(storeDir));
+  });
+
+  tearDown(() async {
+    await db.close();
+    await tmp.delete(recursive: true);
+  });
+
+  Future<File> sourceFile(String name, [Uint8List? bytes]) async {
+    final f = File('${tmp.path}/$name');
+    await f.writeAsBytes(bytes ?? _fakePdf);
+    return f;
+  }
+
+  NewDocumentMetadata meta(String title, DateTime date) => NewDocumentMetadata(
+        type: DocumentType.prescription,
+        title: title,
+        documentDate: date,
+        doctor: '  Dr. Test ',
+        hospital: '',
+      );
+
+  test('import copies file privately, leaves source unchanged, saves row',
+      () async {
+    final source = await sourceFile('Patient_Name_report.pdf');
+
+    final doc = await repo.importDocument(
+      sourcePath: source.path,
+      metadata: meta('Report', DateTime(2026, 9, 28, 15, 30)),
+    );
+
+    expect(doc.fileKind, DocumentFileKind.pdf);
+    expect(doc.documentDate, DateTime(2026, 9, 28));
+    expect(doc.doctor, 'Dr. Test');
+    expect(doc.hospital, isNull);
+    // Stored name is random: original file name never reaches the store.
+    expect(doc.fileRef, isNot(contains('Patient')));
+    expect(await source.readAsBytes(), _fakePdf);
+    expect(await repo.readOriginal(doc), _fakePdf);
+    expect(storeDir.listSync(), hasLength(1));
+  });
+
+  test('timeline is ordered newest document date first', () async {
+    final a = await sourceFile('a.pdf');
+    final b = await sourceFile('b.jpg');
+    await repo.importDocument(
+        sourcePath: a.path, metadata: meta('Older', DateTime(2026, 9, 26)));
+    await repo.importDocument(
+        sourcePath: b.path, metadata: meta('Newer', DateTime(2026, 9, 28)));
+
+    final docs = await repo.watchAll().first;
+    expect(docs.map((d) => d.title), ['Newer', 'Older']);
+    expect(docs.first.fileKind, DocumentFileKind.image);
+  });
+
+  test('unsupported extension is rejected without storing anything',
+      () async {
+    final source = await sourceFile('notes.docx');
+    await expectLater(
+      repo.importDocument(
+          sourcePath: source.path, metadata: meta('x', DateTime(2026))),
+      throwsA(isA<UnsupportedDocumentFormatException>()),
+    );
+    expect(storeDir.existsSync(), isFalse);
+  });
+
+  test('failed DB insert removes the copied file (no orphans)', () async {
+    final source = await sourceFile('a.pdf');
+    // Empty title violates the column length constraint.
+    await expectLater(
+      repo.importDocument(
+          sourcePath: source.path, metadata: meta('   ', DateTime(2026))),
+      throwsA(anything),
+    );
+    expect(storeDir.listSync(), isEmpty);
+    expect(await repo.watchAll().first, isEmpty);
+  });
+
+  test('delete removes row and stored file', () async {
+    final source = await sourceFile('a.pdf');
+    final doc = await repo.importDocument(
+        sourcePath: source.path, metadata: meta('x', DateTime(2026)));
+
+    await repo.delete(doc);
+
+    expect(await repo.findById(doc.id), isNull);
+    expect(storeDir.listSync(), isEmpty);
+    expect(source.existsSync(), isTrue);
+  });
+
+  test('file store rejects refs that could escape its directory', () async {
+    final store = LocalDocumentFileStore(storeDir);
+    expect(() => store.read('../../secrets.db'), throwsArgumentError);
+    expect(() => store.delete('/etc/passwd'), throwsArgumentError);
+  });
+
+  group('schema v2 details', () {
+    NewDocumentMetadata fullMeta({DateTime? documentDate, DateTime? followUpDate}) =>
+        NewDocumentMetadata(
+          type: DocumentType.labReport,
+          title: 'Synthetic Lab Report',
+          documentDate: documentDate,
+          doctor: 'Dr. Test Name',
+          hospital: 'Test Clinic',
+          patientName: 'Test Patient',
+          notes: 'Synthetic note',
+          followUpDate: followUpDate,
+          extractedText: 'SYNTHETIC TEST DATA',
+          extractionSource: ExtractionSource.ocr,
+          contentHash: 'hash-abc-123',
+          labResults: const [
+            LabResult(
+                testName: 'Haemoglobin',
+                value: '13.1',
+                unit: 'g/dL',
+                referenceRange: '12.0 - 15.0',
+                flag: 'L'),
+            LabResult(testName: 'Platelets', value: '250', unit: '10^3/uL'),
+          ],
+          medicines: const [
+            Medicine(
+                name: 'Testamol 10 mg tablet',
+                dosage: '1 tablet',
+                frequency: 'Once daily',
+                duration: '5 days',
+                instructions: 'After food'),
+          ],
+          imaging: const ImagingReport(
+              scanType: 'X-ray',
+              bodyPart: 'Chest',
+              findings: 'Synthetic findings',
+              impression: 'Synthetic impression'),
+          bill: const MedicalBill(
+            billNumber: 'TB-001',
+            totalAmount: '1,500.00',
+            items: [
+              BillItem(description: 'Consultation', amount: '500.00'),
+              BillItem(description: 'Lab tests', amount: '1,000.00'),
+            ],
+          ),
+        );
+
+    test('import with full metadata round-trips through findById', () async {
+      final source = await sourceFile('full.pdf');
+      final imported = await repo.importDocument(
+        sourcePath: source.path,
+        metadata: fullMeta(
+            documentDate: DateTime(2026, 9, 15, 10, 45),
+            followUpDate: DateTime(2026, 10, 10)),
+      );
+
+      final doc = (await repo.findById(imported.id))!;
+      expect(doc.type, DocumentType.labReport);
+      expect(doc.title, 'Synthetic Lab Report');
+      expect(doc.documentDate, DateTime(2026, 9, 15));
+      expect(doc.followUpDate, DateTime(2026, 10, 10));
+      expect(doc.doctor, 'Dr. Test Name');
+      expect(doc.hospital, 'Test Clinic');
+      expect(doc.patientName, 'Test Patient');
+      expect(doc.notes, 'Synthetic note');
+      expect(doc.extractedText, 'SYNTHETIC TEST DATA');
+      expect(doc.extractionSource, ExtractionSource.ocr);
+
+      expect(doc.labResults.map((t) => t.testName), ['Haemoglobin', 'Platelets']);
+      final hb = doc.labResults.first;
+      expect(hb.value, '13.1');
+      expect(hb.unit, 'g/dL');
+      expect(hb.referenceRange, '12.0 - 15.0');
+      expect(hb.flag, 'L');
+      expect(doc.labResults[1].referenceRange, isNull);
+      expect(doc.labResults[1].flag, isNull);
+
+      final med = doc.medicines.single;
+      expect(med.name, 'Testamol 10 mg tablet');
+      expect(med.dosage, '1 tablet');
+      expect(med.frequency, 'Once daily');
+      expect(med.duration, '5 days');
+      expect(med.instructions, 'After food');
+
+      expect(doc.imaging!.scanType, 'X-ray');
+      expect(doc.imaging!.bodyPart, 'Chest');
+      expect(doc.imaging!.findings, 'Synthetic findings');
+      expect(doc.imaging!.impression, 'Synthetic impression');
+
+      expect(doc.bill!.billNumber, 'TB-001');
+      expect(doc.bill!.totalAmount, '1,500.00');
+      expect(doc.bill!.items.map((i) => (i.description, i.amount)),
+          [('Consultation', '500.00'), ('Lab tests', '1,000.00')]);
+
+      // contentHash is not exposed on MedicalDocument; verify via lookup.
+      expect((await repo.findByContentHash('hash-abc-123'))?.id, imported.id);
+    });
+
+    test('missing values are stored as NULL, never placeholder text', () async {
+      final source = await sourceFile('sparse.pdf');
+      final imported = await repo.importDocument(
+        sourcePath: source.path,
+        metadata: const NewDocumentMetadata(
+          type: DocumentType.other,
+          title: 'Undated note',
+          documentDate: null,
+          doctor: null,
+          hospital: '  ',
+          notes: '  ',
+          patientName: '',
+        ),
+      );
+
+      final doc = (await repo.findById(imported.id))!;
+      expect(doc.documentDate, isNull);
+      expect(doc.doctor, isNull);
+      expect(doc.hospital, isNull);
+      expect(doc.notes, isNull);
+      expect(doc.patientName, isNull);
+      expect(doc.followUpDate, isNull);
+      expect(doc.extractionSource, isNull);
+      expect(doc.labResults, isEmpty);
+      expect(doc.medicines, isEmpty);
+      expect(doc.imaging, isNull);
+      expect(doc.bill, isNull);
+
+      final rows = await db
+          .customSelect('SELECT document_date, doctor, hospital, notes, '
+              'patient_name, follow_up_date, content_hash FROM documents')
+          .get();
+      final data = rows.single.data;
+      for (final column in [
+        'document_date',
+        'doctor',
+        'hospital',
+        'notes',
+        'patient_name',
+        'follow_up_date',
+        'content_hash',
+      ]) {
+        expect(data[column], isNull, reason: '$column must be SQL NULL');
+      }
+      // Empty details produce no detail rows.
+      expect(await db.select(db.imagingReports).get(), isEmpty);
+      expect(await db.select(db.medicalBills).get(), isEmpty);
+    });
+
+    test('blank list rows are skipped, remaining order preserved', () async {
+      final source = await sourceFile('blank_rows.pdf');
+      final imported = await repo.importDocument(
+        sourcePath: source.path,
+        metadata: const NewDocumentMetadata(
+          type: DocumentType.labReport,
+          title: 'Rows',
+          labResults: [
+            LabResult(testName: 'Glucose', value: '95'),
+            LabResult(testName: '', value: '7'),
+            LabResult(testName: '   ', value: '8'),
+            LabResult(testName: 'Creatinine', value: '0.9'),
+          ],
+          medicines: [Medicine(name: ' '), Medicine(name: 'Testamol')],
+          bill: MedicalBill(items: [
+            BillItem(description: '', amount: '10'),
+            BillItem(description: 'Room', amount: '20'),
+          ]),
+        ),
+      );
+
+      final doc = (await repo.findById(imported.id))!;
+      expect(doc.labResults.map((t) => t.testName), ['Glucose', 'Creatinine']);
+      expect(doc.medicines.map((m) => m.name), ['Testamol']);
+      expect(doc.bill!.items.map((i) => i.description), ['Room']);
+      expect(await db.select(db.labResults).get(), hasLength(2));
+      expect(await db.select(db.medicines).get(), hasLength(1));
+      expect(await db.select(db.billItems).get(), hasLength(1));
+    });
+
+    test('findByContentHash finds by hash and returns null when unknown',
+        () async {
+      final a = await sourceFile('a.pdf');
+      final b = await sourceFile('b.pdf');
+      final first = await repo.importDocument(
+        sourcePath: a.path,
+        metadata: const NewDocumentMetadata(
+            type: DocumentType.other, title: 'First', contentHash: 'hash-1'),
+      );
+      await repo.importDocument(
+        sourcePath: b.path,
+        metadata: const NewDocumentMetadata(
+            type: DocumentType.other, title: 'Second', contentHash: 'hash-2'),
+      );
+
+      final found = await repo.findByContentHash('hash-1');
+      expect(found?.id, first.id);
+      expect(found?.title, 'First');
+      expect(await repo.findByContentHash('hash-unknown'), isNull);
+    });
+
+    test('deleting a document cascades to all detail tables', () async {
+      final keep = await sourceFile('keep.pdf');
+      final remove = await sourceFile('remove.pdf');
+      final kept = await repo.importDocument(
+          sourcePath: keep.path,
+          metadata: fullMeta(documentDate: DateTime(2026, 1, 1)));
+      final doomed = await repo.importDocument(
+          sourcePath: remove.path,
+          metadata: fullMeta(documentDate: DateTime(2026, 2, 1)));
+
+      Future<Map<String, int>> countsFor(int id) async => {
+            'lab_results': (await (db.select(db.labResults)
+                      ..where((t) => t.documentId.equals(id)))
+                    .get())
+                .length,
+            'medicines': (await (db.select(db.medicines)
+                      ..where((t) => t.documentId.equals(id)))
+                    .get())
+                .length,
+            'imaging_reports': (await (db.select(db.imagingReports)
+                      ..where((t) => t.documentId.equals(id)))
+                    .get())
+                .length,
+            'medical_bills': (await (db.select(db.medicalBills)
+                      ..where((t) => t.documentId.equals(id)))
+                    .get())
+                .length,
+            'bill_items': (await (db.select(db.billItems)
+                      ..where((t) => t.documentId.equals(id)))
+                    .get())
+                .length,
+          };
+
+      const fullCounts = {
+        'lab_results': 2,
+        'medicines': 1,
+        'imaging_reports': 1,
+        'medical_bills': 1,
+        'bill_items': 2,
+      };
+      expect(await countsFor(doomed.id), fullCounts);
+
+      await repo.delete(doomed);
+
+      expect(await countsFor(doomed.id), {
+        'lab_results': 0,
+        'medicines': 0,
+        'imaging_reports': 0,
+        'medical_bills': 0,
+        'bill_items': 0,
+      });
+      // The other document's details are untouched.
+      expect(await countsFor(kept.id), fullCounts);
+    });
+
+    test('watchAll orders dated documents newest first, undated last',
+        () async {
+      Future<void> add(String title, DateTime? date) async {
+        final f = await sourceFile('$title.pdf');
+        await repo.importDocument(
+          sourcePath: f.path,
+          metadata: NewDocumentMetadata(
+              type: DocumentType.other, title: title, documentDate: date),
+        );
+      }
+
+      await add('Undated', null);
+      await add('Oldest', DateTime(2025, 1, 5));
+      await add('Newest', DateTime(2026, 9, 30));
+      await add('Middle', DateTime(2026, 3, 12));
+
+      final docs = await repo.watchAll().first;
+      expect(docs.map((d) => d.title), ['Newest', 'Middle', 'Oldest', 'Undated']);
+    });
+  });
+}

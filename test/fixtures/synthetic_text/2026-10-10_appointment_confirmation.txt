@@ -1,0 +1,17 @@
+SYNTHETIC TEST DATA - NOT A REAL MEDICAL RECORD - FOR APP TESTING ONLY
+Page 1
+Lakeview Family Clinic
+Appointment Desk (fictional)
+4 Hill Street, Fictional City 600002 | +91 00000 00002
+Appointment Confirmation
+Patient Test Patient (Synthetic) Patient ID SYN-000123
+Age / Sex 45 Y / Male Blood group B+
+Booking ref LFC-APT-55120 Booked on 15 Sep 2026
+Detail
+Doctor Dr. Arjun Menon (General Physician)
+Date Saturday, 10 October 2026
+Time 10:30 AM
+Purpose Follow-up: lipid profile & diabetes review
+Location Room 3, Ground floor
+Please bring
+Previous prescription, latest lab reports, and fasting blood sugar readings from home. Arrive 15 minutes early.

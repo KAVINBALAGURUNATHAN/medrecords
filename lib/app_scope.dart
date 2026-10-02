@@ -1,0 +1,43 @@
+import 'package:flutter/widgets.dart';
+
+import 'features/documents/data/document_picker.dart';
+import 'features/documents/domain/document_repository.dart';
+import 'features/documents/domain/document_search.dart';
+import 'features/processing/application/document_processing_service.dart';
+import 'features/processing/data/on_device_model_manager.dart';
+
+/// Hands app-wide dependencies to widgets. Screens only see the
+/// repository interface, never Drift or the file system.
+class AppScope extends InheritedWidget {
+  const AppScope({
+    super.key,
+    required this.documents,
+    required this.search,
+    this.processing,
+    this.onDeviceModels,
+    this.picker = const DocumentPicker(),
+    required super.child,
+  });
+
+  final DocumentRepository documents;
+  final DocumentSearch search;
+  final DocumentPicker picker;
+
+  /// Text extraction + analysis for new imports. Null disables automatic
+  /// extraction (the review screen then works as manual entry).
+  final DocumentProcessingService? processing;
+
+  /// Download/delete of the on-device AI model (Settings). Null in tests.
+  final OnDeviceModelManager? onDeviceModels;
+
+  static AppScope of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<AppScope>()!;
+
+  @override
+  bool updateShouldNotify(AppScope oldWidget) =>
+      documents != oldWidget.documents ||
+      search != oldWidget.search ||
+      processing != oldWidget.processing ||
+      onDeviceModels != oldWidget.onDeviceModels ||
+      picker != oldWidget.picker;
+}

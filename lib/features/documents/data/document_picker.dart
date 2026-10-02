@@ -1,0 +1,89 @@
+import 'dart:io';
+
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/painting.dart';
+import 'package:image_picker/image_picker.dart';
+
+import '../../../core/security/app_logger.dart';
+import '../domain/document_repository.dart';
+import '../domain/medical_document.dart';
+
+enum DocumentSource { camera, pdf, image }
+
+/// A file the user selected but has not saved yet. [path] points at a
+/// temporary copy owned by the picker; pass it to
+/// DocumentRepository.importDocument, then call [DocumentPicker.discard].
+class PickedDocument {
+  const PickedDocument._(this.path, this.kind, this._fromCamera);
+
+  final String path;
+  final DocumentFileKind kind;
+  final bool _fromCamera;
+}
+
+/// Wraps the system file picker and camera so screens never handle
+/// dart:io or plugin details directly.
+class DocumentPicker {
+  const DocumentPicker();
+
+  static const _imageExtensions = ['jpg', 'jpeg', 'png', 'webp'];
+
+  /// The camera is only offered where image_picker supports it.
+  bool get canScan => Platform.isAndroid || Platform.isIOS;
+
+  /// Returns null if the user cancelled.
+  /// Throws [UnsupportedDocumentFormatException] for other file types.
+  Future<PickedDocument?> pick(DocumentSource source) async {
+    if (source == DocumentSource.camera) {
+      final photo = await ImagePicker().pickImage(
+        source: ImageSource.camera,
+        imageQuality: 90,
+      );
+      if (photo == null) return null;
+      return _toPicked(photo.path, fromCamera: true);
+    }
+
+    final files = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions:
+          source == DocumentSource.pdf ? const ['pdf'] : _imageExtensions,
+    );
+    final path = files.firstOrNull?.path;
+    if (path == null) return null;
+    return _toPicked(path, fromCamera: false);
+  }
+
+  PickedDocument _toPicked(String path, {required bool fromCamera}) {
+    final name = path.split(RegExp(r'[/\\]')).last;
+    final dot = name.lastIndexOf('.');
+    final extension = dot <= 0 ? '' : name.substring(dot + 1).toLowerCase();
+    final kind = DocumentFileKind.fromExtension(extension);
+    if (kind == null) {
+      final picked = PickedDocument._(path, DocumentFileKind.image, fromCamera);
+      discard(picked);
+      throw UnsupportedDocumentFormatException(extension);
+    }
+    return PickedDocument._(path, kind, fromCamera);
+  }
+
+  /// Preview of a picked image, downscaled to keep memory use low.
+  ImageProvider imagePreview(PickedDocument document) =>
+      ResizeImage(FileImage(File(document.path)), width: 1200, allowUpscaling: false);
+
+  /// Removes the picker's temporary copy (camera photo or picker cache),
+  /// whether the document was saved or not. Never touches the user's own
+  /// files: on desktop the picker returns the original path, and only the
+  /// picker cache is cleared.
+  Future<void> discard(PickedDocument? document) async {
+    try {
+      if (document != null && document._fromCamera) {
+        final file = File(document.path);
+        if (await file.exists()) await file.delete();
+      } else if (Platform.isAndroid || Platform.isIOS) {
+        await FilePicker.clearTemporaryFiles();
+      }
+    } catch (e) {
+      AppLogger.error('picker_cache_clear', e);
+    }
+  }
+}
