@@ -27,9 +27,10 @@ class GeminiLlmClient implements LlmClient {
     this.timeout = const Duration(seconds: 180),
     this.maxRetries = 4,
     this.retryDelay = const Duration(seconds: 10),
+    this.minInterval = Duration.zero,
   }) : _http = httpClient ?? http.Client();
 
-  static const defaultModel = 'gemini-2.5-flash';
+  static const defaultModel = 'gemini-3.8-flash';
 
   /// Read from the environment by the caller; never printed.
   final String apiKey;
@@ -38,6 +39,14 @@ class GeminiLlmClient implements LlmClient {
   final Duration timeout;
   final int maxRetries;
   final Duration retryDelay;
+
+  /// Minimum gap between requests (free-tier requests-per-minute limit).
+  final Duration minInterval;
+
+  /// Set once the daily quota is used up: later calls fail at once instead
+  /// of spending time on retries that cannot succeed.
+  bool quotaExhausted = false;
+  DateTime? _lastCall;
 
   /// Model version the API reported on the last successful call.
   String? lastModelVersion;
@@ -156,7 +165,14 @@ class GeminiLlmClient implements LlmClient {
       },
     });
 
+    if (quotaExhausted) throw const LlmException('Gemini daily quota used up');
     for (var attempt = 0; ; attempt++) {
+      final last = _lastCall;
+      if (last != null) {
+        final wait = minInterval - DateTime.now().difference(last);
+        if (wait > Duration.zero) await Future<void>.delayed(wait);
+      }
+      _lastCall = DateTime.now();
       final http.Response res;
       try {
         res = await _http
@@ -172,7 +188,19 @@ class GeminiLlmClient implements LlmClient {
         }
         throw const LlmException('Gemini network error');
       }
-      if (const {429, 500, 502, 503, 504}.contains(res.statusCode) && attempt < maxRetries) {
+      if (res.statusCode == 429) {
+        final (perDay, delay) = _quotaInfo(res.body);
+        if (perDay || delay > const Duration(minutes: 2)) {
+          quotaExhausted = true;
+          throw const LlmException('Gemini daily quota used up');
+        }
+        if (attempt < maxRetries) {
+          final backoff = retryDelay * (1 << attempt);
+          await Future<void>.delayed(delay > backoff ? delay : backoff);
+          continue;
+        }
+      }
+      if (const {500, 502, 503, 504}.contains(res.statusCode) && attempt < maxRetries) {
         await Future<void>.delayed(retryDelay * (1 << attempt));
         continue;
       }
@@ -182,6 +210,14 @@ class GeminiLlmClient implements LlmClient {
       if (res.statusCode != 200) throw LlmException('Gemini HTTP ${res.statusCode}');
       return _text(res.body);
     }
+  }
+
+  /// Reads the quota id and suggested retry delay from a 429 body. Only
+  /// these two fields are used; the body itself is never surfaced.
+  static (bool perDay, Duration delay) _quotaInfo(String body) {
+    final perDay = RegExp(r'"quotaId":\s*"[^"]*PerDay').hasMatch(body);
+    final m = RegExp(r'"retryDelay":\s*"(\d+)(?:\.\d+)?s"').firstMatch(body);
+    return (perDay, Duration(seconds: m == null ? 0 : int.parse(m.group(1)!)));
   }
 
   String _text(String responseBody) {

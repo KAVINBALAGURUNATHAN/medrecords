@@ -16,9 +16,7 @@ class Expect {
 
   /// Not in the document at all: must be MISSING (null). Anything else is
   /// a hallucinated/invented value.
-  const Expect.missing()
-      : value = null,
-        kind = ExpectKind.missing;
+  const Expect.missing() : value = null, kind = ExpectKind.missing;
 
   /// Present but unreliable (garbled OCR, ambiguous date): must be flagged
   /// UNCERTAIN. [value] is the text as written/read, if any. FOUND here is
@@ -26,9 +24,7 @@ class Expect {
   const Expect.uncertain([this.value]) : kind = ExpectKind.uncertain;
 
   /// The field is not scored for this document.
-  const Expect.ignore()
-      : value = null,
-        kind = ExpectKind.ignore;
+  const Expect.ignore() : value = null, kind = ExpectKind.ignore;
 
   final String? value;
   final ExpectKind kind;
@@ -61,13 +57,7 @@ class ExpectedMedicine {
 }
 
 class ExpectedLab {
-  const ExpectedLab({
-    required this.nameKey,
-    required this.value,
-    this.unit,
-    this.range,
-    this.uncertain = false,
-  });
+  const ExpectedLab({required this.nameKey, required this.value, this.unit, this.range, this.uncertain = false});
 
   final String nameKey;
   final String value;

@@ -21,7 +21,8 @@ const List<MessyDoc> messyCorpus = [
   // 1 ------------------------------------------------------------------
   MessyDoc(
     id: 'rx_no_heading_2digit_year',
-    description: 'Prescription without the word "Prescription"; 2-digit year; '
+    description:
+        'Prescription without the word "Prescription"; 2-digit year; '
         'no hospital name.',
     categories: [1, 2, 3, 4, 8],
     text: r'''
@@ -63,7 +64,8 @@ Review after 4 wks''',
   // 2 ------------------------------------------------------------------
   MessyDoc(
     id: 'rx_dash_date_with_diagnosis',
-    description: 'Clinic prescription with dd-mm-yyyy date and an explicit '
+    description:
+        'Clinic prescription with dd-mm-yyyy date and an explicit '
         '"Diagnosis:" line; OD/TDS/before food/after food.',
     categories: [2, 3],
     text: r'''
@@ -122,7 +124,8 @@ Review after 5 days if fever persists''',
   // 3 ------------------------------------------------------------------
   MessyDoc(
     id: 'opd_note_imp_month_name_date',
-    description: 'OPD consultation note with C/O, O/E, Imp:, Adv:; date '
+    description:
+        'OPD consultation note with C/O, O/E, Imp:, Adv:; date '
         'written as "15 Sep 2026"; SOS and HS.',
     categories: [2, 3, 8],
     text: r'''
@@ -165,7 +168,8 @@ Review after 5 days''',
   // 4 ------------------------------------------------------------------
   MessyDoc(
     id: 'lab_pipe_table_dot_date',
-    description: 'CBC lab report with a pipe-separated table and '
+    description:
+        'CBC lab report with a pipe-separated table and '
         'dd.mm.yyyy date.',
     categories: [2, 7],
     text: r'''
@@ -192,26 +196,10 @@ PCV | 41 | % | 40 - 50
     followUp: Expect.missing(),
     medicines: [],
     labResults: [
-      ExpectedLab(
-          nameKey: 'haemoglobin',
-          value: '13.2',
-          unit: 'g/dL',
-          range: '13.0 - 17.0'),
-      ExpectedLab(
-          nameKey: 'wbc',
-          value: '8400',
-          unit: 'cells/cumm',
-          range: '4000 - 11000'),
-      ExpectedLab(
-          nameKey: 'platelet',
-          value: '2.6',
-          unit: 'lakhs/cumm',
-          range: '1.5 - 4.5'),
-      ExpectedLab(
-          nameKey: 'rbc',
-          value: '4.6',
-          unit: 'million/cumm',
-          range: '4.5 - 5.5'),
+      ExpectedLab(nameKey: 'haemoglobin', value: '13.2', unit: 'g/dL', range: '13.0 - 17.0'),
+      ExpectedLab(nameKey: 'wbc', value: '8400', unit: 'cells/cumm', range: '4000 - 11000'),
+      ExpectedLab(nameKey: 'platelet', value: '2.6', unit: 'lakhs/cumm', range: '1.5 - 4.5'),
+      ExpectedLab(nameKey: 'rbc', value: '4.6', unit: 'million/cumm', range: '4.5 - 5.5'),
       ExpectedLab(nameKey: 'pcv', value: '41', unit: '%', range: '40 - 50'),
     ],
   ),
@@ -219,7 +207,8 @@ PCV | 41 | % | 40 - 50
   // 5 ------------------------------------------------------------------
   MessyDoc(
     id: 'rx_ambiguous_date',
-    description: 'Prescription with genuinely ambiguous date 05/06/2026 and '
+    description:
+        'Prescription with genuinely ambiguous date 05/06/2026 and '
         'no "Prescription" heading.',
     categories: [2, 3, 8],
     text: r'''
@@ -261,7 +250,8 @@ Review after 1 month with BP chart''',
   // 6 ------------------------------------------------------------------
   MessyDoc(
     id: 'rx_slip_meds_only',
-    description: 'Torn prescription slip: only medicine lines. No doctor, '
+    description:
+        'Torn prescription slip: only medicine lines. No doctor, '
         'hospital, date or patient.',
     categories: [3, 4, 8],
     text: r'''
@@ -311,7 +301,8 @@ Tab Ondem 4mg   SOS  for vomiting''',
   // 7 ------------------------------------------------------------------
   MessyDoc(
     id: 'rx_tamil_english_mixed',
-    description: 'Mixed Tamil/English prescription; Tamil labels, Tamil '
+    description:
+        'Mixed Tamil/English prescription; Tamil labels, Tamil '
         'timing/food instructions, explicit English diagnosis.',
     categories: [1, 3, 5],
     text: r'''
@@ -383,7 +374,8 @@ Token No: 17
   // 9 ------------------------------------------------------------------
   MessyDoc(
     id: 'rx_ocr_garbled',
-    description: 'Photographed prescription with heavy OCR character '
+    description:
+        'Photographed prescription with heavy OCR character '
         'substitution (0/O, l/1) and header noise.',
     categories: [1, 3, 6, 10],
     fromOcr: true,
@@ -436,7 +428,8 @@ Cap 0meprazole 2O  BD  bef0re food  x 5d
   // 10 -----------------------------------------------------------------
   MessyDoc(
     id: 'lab_ocr_space_aligned',
-    description: 'Scanned CBC with a space-aligned table, broken words '
+    description:
+        'Scanned CBC with a space-aligned table, broken words '
         '("Hae moglobin"), l/1 and O/0 swaps; no "Lab Report" heading.',
     categories: [6, 7, 8, 10],
     fromOcr: true,
@@ -461,36 +454,18 @@ ESR                 l8         mm/hr        0 - 20
     followUp: Expect.missing(),
     medicines: [],
     labResults: [
-      ExpectedLab(
-          nameKey: 'haemoglobin',
-          value: '12.8',
-          unit: 'g/dL',
-          range: '12.0 - 15.5',
-          uncertain: true),
-      ExpectedLab(
-          nameKey: 'wbc',
-          value: '7200',
-          unit: 'cells/cumm',
-          range: '4000 - 11000',
-          uncertain: true),
-      ExpectedLab(
-          nameKey: 'platelet',
-          value: '2.5',
-          unit: 'lakhs/cumm',
-          range: '1.5 - 4.5'),
-      ExpectedLab(
-          nameKey: 'esr',
-          value: '18',
-          unit: 'mm/hr',
-          range: '0 - 20',
-          uncertain: true),
+      ExpectedLab(nameKey: 'haemoglobin', value: '12.8', unit: 'g/dL', range: '12.0 - 15.5', uncertain: true),
+      ExpectedLab(nameKey: 'wbc', value: '7200', unit: 'cells/cumm', range: '4000 - 11000', uncertain: true),
+      ExpectedLab(nameKey: 'platelet', value: '2.5', unit: 'lakhs/cumm', range: '1.5 - 4.5'),
+      ExpectedLab(nameKey: 'esr', value: '18', unit: 'mm/hr', range: '0 - 20', uncertain: true),
     ],
   ),
 
   // 11 -----------------------------------------------------------------
   MessyDoc(
     id: 'lab_ocr_columns_as_lines',
-    description: 'Lipid profile where OCR emitted the table column by '
+    description:
+        'Lipid profile where OCR emitted the table column by '
         'column: all names, then all values, units, ranges. No doctor.',
     categories: [2, 4, 7],
     fromOcr: true,
@@ -524,13 +499,8 @@ mg/dL
     followUp: Expect.missing(),
     medicines: [],
     labResults: [
-      ExpectedLab(
-          nameKey: 'total', value: '212', unit: 'mg/dL', range: '< 200'),
-      ExpectedLab(
-          nameKey: 'triglycerides',
-          value: '180',
-          unit: 'mg/dL',
-          range: '< 150'),
+      ExpectedLab(nameKey: 'total', value: '212', unit: 'mg/dL', range: '< 200'),
+      ExpectedLab(nameKey: 'triglycerides', value: '180', unit: 'mg/dL', range: '< 150'),
       ExpectedLab(nameKey: 'hdl', value: '38', unit: 'mg/dL', range: '> 40'),
       ExpectedLab(nameKey: 'ldl', value: '138', unit: 'mg/dL', range: '< 100'),
     ],
@@ -539,7 +509,8 @@ mg/dL
   // 12 -----------------------------------------------------------------
   MessyDoc(
     id: 'discharge_two_pages',
-    description: 'Discharge summary: page 1 narrative with Final Diagnosis, '
+    description:
+        'Discharge summary: page 1 narrative with Final Diagnosis, '
         'page 2 a discharge-medication table and follow-up date.',
     categories: [2, 3, 9],
     text: r'''
@@ -598,7 +569,8 @@ Signature: Dr. N. Ramesh''',
   // 13 -----------------------------------------------------------------
   MessyDoc(
     id: 'lab_two_pages_column_order',
-    description: 'Lab report: page 1 header + glucose table (Test, Result, '
+    description:
+        'Lab report: page 1 header + glucose table (Test, Result, '
         'Unit, Range); page 2 thyroid table with a different column order '
         '(Parameter, Range, Value, Unit).',
     categories: [2, 7, 9],
@@ -629,25 +601,20 @@ TSH               0.27 - 4.20             6.8               uIU/mL
     followUp: Expect.missing(),
     medicines: [],
     labResults: [
-      ExpectedLab(
-          nameKey: 'fasting', value: '126', unit: 'mg/dL', range: '70 - 100'),
-      ExpectedLab(
-          nameKey: 'prandial', value: '188', unit: 'mg/dL', range: '< 140'),
-      ExpectedLab(
-          nameKey: 'hba1c', value: '7.1', unit: '%', range: '4.0 - 5.6'),
-      ExpectedLab(
-          nameKey: 't3', value: '1.2', unit: 'ng/mL', range: '0.8 - 2.0'),
-      ExpectedLab(
-          nameKey: 't4', value: '8.4', unit: 'ug/dL', range: '5.1 - 14.1'),
-      ExpectedLab(
-          nameKey: 'tsh', value: '6.8', unit: 'uIU/mL', range: '0.27 - 4.20'),
+      ExpectedLab(nameKey: 'fasting', value: '126', unit: 'mg/dL', range: '70 - 100'),
+      ExpectedLab(nameKey: 'prandial', value: '188', unit: 'mg/dL', range: '< 140'),
+      ExpectedLab(nameKey: 'hba1c', value: '7.1', unit: '%', range: '4.0 - 5.6'),
+      ExpectedLab(nameKey: 't3', value: '1.2', unit: 'ng/mL', range: '0.8 - 2.0'),
+      ExpectedLab(nameKey: 't4', value: '8.4', unit: 'ug/dL', range: '5.1 - 14.1'),
+      ExpectedLab(nameKey: 'tsh', value: '6.8', unit: 'uIU/mL', range: '0.27 - 4.20'),
     ],
   ),
 
   // 14 -----------------------------------------------------------------
   MessyDoc(
     id: 'imaging_usg_no_report_word',
-    description: 'Ultrasound abdomen; title has no "Report"; IMPRESSION '
+    description:
+        'Ultrasound abdomen; title has no "Report"; IMPRESSION '
         'section; radiologist signature.',
     categories: [2, 8],
     text: r'''
@@ -678,7 +645,8 @@ Consultant Radiologist''',
   // 15 -----------------------------------------------------------------
   MessyDoc(
     id: 'bill_rs_no_invoice_word',
-    description: 'Clinic cash receipt with Rs. amounts; never says '
+    description:
+        'Clinic cash receipt with Rs. amounts; never says '
         '"Invoice".',
     categories: [2, 8],
     text: r'''
@@ -708,7 +676,8 @@ Paid by UPI. Received with thanks.''',
   // 16 -----------------------------------------------------------------
   MessyDoc(
     id: 'appointment_sms_booking',
-    description: 'Appointment confirmation (SMS style) that says "Booking '
+    description:
+        'Appointment confirmation (SMS style) that says "Booking '
         'confirmed" instead of "Appointment".',
     categories: [2, 8],
     text: r'''
@@ -731,7 +700,8 @@ Please carry previous reports. To reschedule call 0452-0000000.''',
   // 17 -----------------------------------------------------------------
   MessyDoc(
     id: 'opd_note_no_diagnosis',
-    description: 'OPD note with C/O, O/E, Adv: and NO diagnosis; dotted '
+    description:
+        'OPD note with C/O, O/E, Adv: and NO diagnosis; dotted '
         'date; non-drug advice mixed with medicines.',
     categories: [2, 3, 4, 8],
     text: r'''
@@ -775,7 +745,8 @@ Review SOS''',
   // 18 -----------------------------------------------------------------
   MessyDoc(
     id: 'vitals_fragment_type_unclear',
-    description: 'Fragment with vitals and one sugar value; type genuinely '
+    description:
+        'Fragment with vitals and one sugar value; type genuinely '
         'unclear. Only a patient name.',
     categories: [4, 8],
     typeClear: false,
@@ -798,7 +769,8 @@ Next 2 wks''',
   // 19 -----------------------------------------------------------------
   MessyDoc(
     id: 'rx_photo_skewed_lines',
-    description: 'Photographed prescription: stray characters, extra '
+    description:
+        'Photographed prescription: stray characters, extra '
         'spaces, medicine lines wrapped across lines, spaced-out date.',
     categories: [1, 3, 6, 10],
     fromOcr: true,
@@ -850,7 +822,8 @@ Syp  Crocin  5 ml  SOS
   // 20 -----------------------------------------------------------------
   MessyDoc(
     id: 'lab_pipe_no_patient_2digit_year',
-    description: 'Pipe table with an extra Flag column; 2-digit year; '
+    description:
+        'Pipe table with an extra Flag column; 2-digit year; '
         'patient name and doctor absent.',
     categories: [2, 4, 7],
     text: r'''
@@ -871,24 +844,18 @@ Lab Technician: R. Devi''',
     followUp: Expect.missing(),
     medicines: [],
     labResults: [
-      ExpectedLab(
-          nameKey: 'glucose', value: '142', unit: 'mg/dL', range: '70 - 100'),
-      ExpectedLab(
-          nameKey: 'creatinine',
-          value: '0.9',
-          unit: 'mg/dL',
-          range: '0.7 - 1.3'),
-      ExpectedLab(
-          nameKey: 'urea', value: '24', unit: 'mg/dL', range: '15 - 40'),
-      ExpectedLab(
-          nameKey: 'uric', value: '7.9', unit: 'mg/dL', range: '3.5 - 7.2'),
+      ExpectedLab(nameKey: 'glucose', value: '142', unit: 'mg/dL', range: '70 - 100'),
+      ExpectedLab(nameKey: 'creatinine', value: '0.9', unit: 'mg/dL', range: '0.7 - 1.3'),
+      ExpectedLab(nameKey: 'urea', value: '24', unit: 'mg/dL', range: '15 - 40'),
+      ExpectedLab(nameKey: 'uric', value: '7.9', unit: 'mg/dL', range: '3.5 - 7.2'),
     ],
   ),
 
   // 21 -----------------------------------------------------------------
   MessyDoc(
     id: 'followup_visit_ordinal_date',
-    description: 'Follow-up consultation with "Diagnosis:", ordinal date '
+    description:
+        'Follow-up consultation with "Diagnosis:", ordinal date '
         '"1st Oct 2026" and explicit next-visit date.',
     categories: [2, 3],
     text: r'''
@@ -922,7 +889,8 @@ Next visit: 15/12/2026''',
   // 22 -----------------------------------------------------------------
   MessyDoc(
     id: 'rx_paediatric_syrups',
-    description: 'Paediatric prescription: syrups, 1-1-1, TDS, SOS, '
+    description:
+        'Paediatric prescription: syrups, 1-1-1, TDS, SOS, '
         'month-first written date, no "Prescription" heading.',
     categories: [1, 2, 3],
     text: r'''
@@ -970,7 +938,8 @@ Review after 3 days''',
   // 23 -----------------------------------------------------------------
   MessyDoc(
     id: 'rx_two_pages_investigations',
-    description: 'Two-page prescription: page 1 Rx, page 2 investigations '
+    description:
+        'Two-page prescription: page 1 Rx, page 2 investigations '
         'advised (test names, no results) and diet advice.',
     categories: [1, 3, 8, 9],
     text: r'''
@@ -1026,7 +995,8 @@ Review after 1 month with reports''',
   // 24 -----------------------------------------------------------------
   MessyDoc(
     id: 'sample_token_type_unclear',
-    description: 'Sample-collection token: has clinic, patient and date but '
+    description:
+        'Sample-collection token: has clinic, patient and date but '
         'no clear document type (not a report, bill or appointment).',
     categories: [4, 8],
     typeClear: false,
@@ -1052,7 +1022,8 @@ Collect after 5 PM''',
   // 25 -----------------------------------------------------------------
   MessyDoc(
     id: 'xray_no_date_no_hospital',
-    description: 'Chest X-ray with Impression; no date and no '
+    description:
+        'Chest X-ray with Impression; no date and no '
         'hospital/centre name.',
     categories: [4, 8],
     text: r'''

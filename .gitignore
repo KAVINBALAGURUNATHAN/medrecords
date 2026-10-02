@@ -84,3 +84,6 @@ key.properties
 *.sqlite
 *.sqlite3
 *.sqlite-journal
+
+# Benchmark LLM reply cache (synthetic data, re-creatable)
+test_messy/.llm_cache/

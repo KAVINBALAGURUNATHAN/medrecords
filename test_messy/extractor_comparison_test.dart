@@ -21,6 +21,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
+
 import 'package:flutter_gemma/flutter_gemma.dart';
 import 'package:flutter_gemma_litertlm/flutter_gemma_litertlm.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -509,9 +511,10 @@ Future<Engine> makeEngine(String id, Map<String, String> env) async {
       final client = GeminiLlmClient(
         apiKey: env['GEMINI_API_KEY'] ?? '',
         model: env['GEMINI_MODEL'] ?? GeminiLlmClient.defaultModel,
+        minInterval: Duration(seconds: int.tryParse(env['GEMINI_MIN_INTERVAL_S'] ?? '') ?? 7),
       );
       return Engine(
-        GeminiMedicalExtractor(client),
+        StructuredLlmMedicalExtractor(CachingLlmClient(client, 'gemini-${client.model}'), name: 'Gemini'),
         'Gemini API `${client.model}`, temperature 0, JSON response schema',
         dispose: () async => client.close(),
       );
@@ -540,6 +543,42 @@ Future<Engine> makeEngine(String id, Map<String, String> env) async {
       );
     default:
       fail('Unknown extractor "$id" (rules | gemini | local | fake)');
+  }
+}
+
+/// Stores each model reply on disk (test_messy/.llm_cache/, git-ignored,
+/// synthetic data only) so a run limited by a free-tier daily quota can be
+/// finished on a later day without spending requests again. The cache key
+/// covers model, prompt and document text: any change asks the model anew.
+class CachingLlmClient implements LlmClient {
+  CachingLlmClient(this.inner, this.tag);
+
+  final LlmClient inner;
+  final String tag;
+  static final dir = Directory('test_messy/.llm_cache');
+  int hits = 0;
+
+  @override
+  String get displayName => inner.displayName;
+  @override
+  bool get isCloud => inner.isCloud;
+  @override
+  int get maxInputChars => inner.maxInputChars;
+  @override
+  Future<bool> isAvailable() => inner.isAvailable();
+
+  @override
+  Future<String> complete({required String system, required String prompt, int maxOutputTokens = 2048}) async {
+    final key = sha256.convert(utf8.encode('$tag\n$system\n$prompt')).toString();
+    final file = File('${dir.path}/$key.txt');
+    if (file.existsSync()) {
+      hits++;
+      return file.readAsStringSync();
+    }
+    final reply = await inner.complete(system: system, prompt: prompt, maxOutputTokens: maxOutputTokens);
+    dir.createSync(recursive: true);
+    file.writeAsStringSync(reply);
+    return reply;
   }
 }
 
@@ -579,9 +618,23 @@ void main() {
       engines.add(e);
     }
     for (final e in engines) {
-      if (e.extractor case StructuredLlmMedicalExtractor(client: final GeminiLlmClient c)) {
-        e.detail = '${e.detail}; model version reported by the API: ${c.lastModelVersion ?? 'n/a'}';
+      if (e.extractor case StructuredLlmMedicalExtractor(client: CachingLlmClient(inner: final GeminiLlmClient c))) {
+        final cache = (e.extractor as StructuredLlmMedicalExtractor).client as CachingLlmClient;
+        e.detail =
+            '${e.detail}; model version reported by the API: ${c.lastModelVersion ?? 'n/a (all replies cached)'}'
+            '; ${cache.hits}/${e.runs.length} replies from the local cache of earlier runs';
       }
+    }
+    final quotaHit = engines.expand((e) => e.runs).where((r) => r.error == 'Gemini daily quota used up').length;
+    if (quotaHit > 0) {
+      // A partial run would score unanswered documents as failures. Keep the
+      // cached replies and finish after the quota resets instead.
+      // ignore: avoid_print
+      print(
+        'Gemini daily quota used up: $quotaHit document(s) not answered yet. Replies so far are cached; '
+        'run again after the quota resets. No report written.',
+      );
+      return;
     }
 
     final report = buildComparison(engines, selfTest: selfTest);
