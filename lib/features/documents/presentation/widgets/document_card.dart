@@ -14,6 +14,8 @@ extension DocumentTypeIcon on DocumentType {
         DocumentType.dischargeSummary => Icons.local_hospital_outlined,
         DocumentType.appointment => Icons.event_outlined,
         DocumentType.invoice => Icons.receipt_long_outlined,
+        DocumentType.vaccination => Icons.vaccines_outlined,
+        DocumentType.referral => Icons.forward_to_inbox_outlined,
         DocumentType.other => Icons.description_outlined,
       };
 }

@@ -1,0 +1,558 @@
+import 'dart:async';
+
+import '../../../core/security/app_logger.dart';
+import '../../documents/domain/document_type.dart';
+import '../../documents/domain/medical_details.dart';
+import 'document_classifier.dart';
+import 'extracted_record.dart';
+import 'grounding_validator.dart';
+import 'medical_info_extractor.dart';
+
+/// Rules + LLM + deterministic validation.
+///
+/// Runs both extractors on the same text and merges field by field:
+/// - A. both agree: kept (FOUND only if neither had doubts).
+/// - B. only the rules found it: kept if written in the document.
+/// - C. only the LLM found it: kept if written in the document (the LLM
+///   extractor already grounds its values; checked again here).
+/// - D. they disagree: the value the document supports wins; if both are
+///   supported, UNCERTAIN for the user to decide. Never picked silently.
+/// - E. neither found it: MISSING.
+/// Then type checks (medicine vs lab row, pharmacy vs hospital, document vs
+/// follow-up date). A model failure (timeout, bad JSON, empty reply) falls
+/// back to the rules; a rules failure still returns a valid empty record.
+///
+/// The result is a suggestion: it must be verified by the user before it is
+/// saved. Nothing is logged except counts.
+class HybridMedicalExtractor implements MedicalInfoExtractor {
+  HybridMedicalExtractor({
+    required this.rules,
+    required this.llm,
+    this.classifier = const DocumentClassifier(),
+    this.llmTimeout,
+  });
+
+  final MedicalInfoExtractor rules;
+
+  /// Any LLM-backed extractor (local model in production).
+  final MedicalInfoExtractor llm;
+  final DocumentClassifier classifier;
+
+  /// Upper bound for the LLM; the rules result is used when it runs out.
+  final Duration? llmTimeout;
+
+  @override
+  String get name => 'Hybrid';
+
+  @override
+  bool get sendsDataOffDevice => rules.sendsDataOffDevice || llm.sendsDataOffDevice;
+
+  @override
+  Future<ExtractorOutput> extract(String text, {ExtractionContext context = const ExtractionContext()}) async {
+    ExtractorOutput? r;
+    try {
+      r = await rules.extract(text, context: context);
+    } catch (e) {
+      AppLogger.error('hybrid_rules', e);
+    }
+
+    ExtractorOutput? l;
+    String? llmFailure;
+    try {
+      var pending = llm.extract(text, context: context);
+      if (llmTimeout case final t?) pending = pending.timeout(t);
+      l = await pending;
+      if (l.record.fieldCount == 0) {
+        l = null;
+        llmFailure = 'The AI returned nothing usable, so built-in rules were used.';
+      }
+    } on TimeoutException {
+      llmFailure = 'The AI took too long, so built-in rules were used.';
+    } catch (e) {
+      AppLogger.error('hybrid_llm', e);
+      llmFailure = 'The AI could not read this document, so built-in rules were used.';
+    }
+
+    if (l == null) {
+      final record = r?.record ?? const ExtractedRecord.empty();
+      return ExtractorOutput(
+        record: record,
+        rejectedValues: r?.rejectedValues ?? 0,
+        fallbackReason: r == null ? 'Automatic extraction failed. Please enter the details.' : llmFailure,
+        decisions: {for (final f in _fieldNames) f: _soloDecision(_present(record, f), DecisionSource.rules)},
+      );
+    }
+    final merged = _Merge(
+      text,
+      context,
+      classifier.classify(text),
+      r?.record ?? const ExtractedRecord(type: ExtractedField.missing()),
+      l.record,
+    ).run();
+    AppLogger.event(
+      'hybrid_merged fields=${merged.record.fieldCount} uncertain=${merged.record.uncertainCount} '
+      'rejected=${merged.rejected + l.rejectedValues}',
+    );
+    return ExtractorOutput(
+      record: merged.record,
+      rejectedValues: merged.rejected + l.rejectedValues + (r?.rejectedValues ?? 0),
+      truncated: l.truncated,
+      rawReply: l.rawReply,
+      decisions: merged.decisions,
+      fallbackReason: r == null
+          ? 'Built-in rules failed; only AI values checked against the document are shown.'
+          : null,
+    );
+  }
+
+  static const _fieldNames = [
+    'type', 'date', 'doctor', 'hospital', 'patient', 'department', 'diagnosis', 'notes', //
+    'followUpDate', 'followUpInstructions', 'testsOrdered', 'title', 'medicines', 'labResults', 'imaging', 'bill',
+  ];
+
+  static bool _present(ExtractedRecord r, String f) => switch (f) {
+    'medicines' => r.medicines.isNotEmpty,
+    'labResults' => r.labResults.isNotEmpty,
+    'type' => r.type.isFound,
+    _ => true,
+  };
+
+  static FieldDecision _soloDecision(bool present, DecisionSource s) => present
+      ? FieldDecision(s, DecisionValidation.grounded, 'AI unavailable')
+      : const FieldDecision(DecisionSource.none, DecisionValidation.missing);
+}
+
+/// One merge of a rules record and an LLM record over the same text.
+class _Merge {
+  _Merge(this.text, this.ctx, this.cls, this.r, this.l) : v = GroundingValidator(text, fromOcr: ctx.fromOcr);
+
+  final String text;
+  final ExtractionContext ctx;
+  final Classification cls;
+  final ExtractedRecord r;
+  final ExtractedRecord l;
+  final GroundingValidator v;
+  final decisions = <String, FieldDecision>{};
+  int rejected = 0;
+
+  static const _conflict = 'The built-in rules and the AI read this differently. Check it against the original.';
+  static const _notInText = 'Not found word for word in the document. Check it against the original.';
+
+  ({ExtractedRecord record, Map<String, FieldDecision> decisions, int rejected}) run() {
+    var date = _date('date', r.date, l.date, r.followUpDate);
+    final followUpDate = _date('followUpDate', r.followUpDate, l.followUpDate, null);
+    // A document date equal to the follow-up date is often the follow-up
+    // read twice. Never let it pass as the document date unchecked.
+    if (date.value != null && followUpDate.value != null && _sameDay(date.value!, followUpDate.value!)) {
+      date = ExtractedField.uncertain(date.value!, reason: 'This may be the follow-up date. Check the document date.');
+    }
+    var hospital = _text('hospital', r.hospital, l.hospital);
+    if (hospital.value case final h? when _notAHospital.hasMatch(h)) {
+      hospital = ExtractedField.uncertain(h, reason: 'This may be a pharmacy or lab, not the hospital. Please check.');
+    }
+    final labs = _labs();
+    final meds = _medicines(labs);
+    final record = ExtractedRecord(
+      type: _type(),
+      title: _text('title', r.title, l.title),
+      date: date,
+      doctor: _text('doctor', r.doctor, l.doctor),
+      hospital: hospital,
+      patientName: _text('patient', r.patientName, l.patientName),
+      department: _text('department', r.department, l.department),
+      diagnosis: _text('diagnosis', r.diagnosis, l.diagnosis),
+      notes: _text('notes', r.notes, l.notes),
+      followUpDate: followUpDate,
+      followUpInstructions: _text('followUpInstructions', r.followUpInstructions, l.followUpInstructions),
+      testsOrdered: _text('testsOrdered', r.testsOrdered, l.testsOrdered),
+      medicines: meds,
+      labResults: labs,
+      imaging: _imaging(),
+      bill: _bill(),
+    );
+    return (record: record, decisions: decisions, rejected: rejected);
+  }
+
+  // ------------------------------------------------------------ text fields
+
+  ExtractedField<String> _text(String field, ExtractedField<String> a, ExtractedField<String> b) {
+    final x = a.value, y = b.value;
+    if (x == null && y == null) {
+      decisions[field] = const FieldDecision(DecisionSource.none, DecisionValidation.missing);
+      return const ExtractedField.missing();
+    }
+    if (y == null) return _single(field, a, DecisionSource.rules);
+    if (x == null) return _single(field, b, DecisionSource.llm);
+
+    // A. Same value.
+    if (GroundingValidator.sameValue(x, y)) {
+      final doubt = a.isUncertain ? a : (b.isUncertain ? b : null);
+      decisions[field] = FieldDecision(
+        DecisionSource.both,
+        doubt == null ? DecisionValidation.grounded : DecisionValidation.uncertain,
+        'agree',
+      );
+      return doubt == null ? ExtractedField.found(x) : ExtractedField.uncertain(x, reason: doubt.reason!);
+    }
+
+    // Same value with different boundaries ("Dr. A. Rao" / "Dr. A. Rao MBBS").
+    final tx = GroundingValidator.tight(x), ty = GroundingValidator.tight(y);
+    if (tx.contains(ty) || ty.contains(tx)) {
+      final shorterIsX = tx.length <= ty.length;
+      final shorter = shorterIsX ? a : b, longer = shorterIsX ? b : a;
+      if (_qualifierTail(longer.value!, shorter.value!)) {
+        decisions[field] = FieldDecision(
+          shorterIsX ? DecisionSource.rules : DecisionSource.llm,
+          shorter.isUncertain ? DecisionValidation.uncertain : DecisionValidation.grounded,
+          'qualifiers trimmed',
+        );
+        return shorter;
+      }
+      decisions[field] = const FieldDecision(DecisionSource.both, DecisionValidation.uncertain, 'one is longer');
+      return ExtractedField.uncertain(longer.value!, reason: _conflict);
+    }
+
+    // D. Disagreement: let the document decide.
+    final gx = v.inSource(x), gy = v.inSource(y);
+    if (gx != gy) {
+      final keep = gx ? a : b;
+      decisions[field] = FieldDecision(
+        gx ? DecisionSource.rules : DecisionSource.llm,
+        keep.isUncertain ? DecisionValidation.uncertain : DecisionValidation.grounded,
+        'conflict, only one in the text',
+      );
+      rejected++;
+      return keep;
+    }
+    decisions[field] = const FieldDecision(DecisionSource.both, DecisionValidation.uncertain, 'conflict');
+    return ExtractedField.uncertain(y, reason: _conflict);
+  }
+
+  /// B / C: one extractor only. Kept when supported by the text.
+  ExtractedField<String> _single(String field, ExtractedField<String> f, DecisionSource s) {
+    final value = f.value!;
+    if (v.inSource(value)) {
+      decisions[field] = FieldDecision(s, f.isUncertain ? DecisionValidation.uncertain : DecisionValidation.grounded);
+      return f;
+    }
+    if (s == DecisionSource.rules) {
+      // Rules values are read from the text, sometimes joined across lines.
+      decisions[field] = FieldDecision(s, DecisionValidation.uncertain, 'not verbatim');
+      return ExtractedField.uncertain(value, reason: f.reason ?? _notInText);
+    }
+    decisions[field] = FieldDecision(s, DecisionValidation.rejected, 'not in the text');
+    rejected++;
+    return const ExtractedField.missing();
+  }
+
+  static final _degree = RegExp(
+    r'^(?:mbbs|md|ms|dnb|dgo|dm|dch|mch|frcs|mrcp|bds|mds|do|da|dvd|dpm|ortho|paed|phd|consultant|gen\.?|med\.?)$',
+    caseSensitive: false,
+  );
+
+  /// True when what [longer] adds to [shorter] is only qualifications, a
+  /// parenthesis or a ", place" / "- unit" suffix.
+  static bool _qualifierTail(String longer, String shorter) {
+    final i = longer.toLowerCase().indexOf(shorter.toLowerCase());
+    if (i != 0) return false;
+    final tail = longer.substring(shorter.length).trim();
+    if (tail.isEmpty) return true;
+    if (RegExp(r'^[,(\-–/]').hasMatch(tail)) return true;
+    return tail.split(RegExp(r'[\s,.]+')).where((w) => w.isNotEmpty).every(_degree.hasMatch);
+  }
+
+  // ----------------------------------------------------------------- dates
+
+  ExtractedField<DateTime> _date(
+    String field,
+    ExtractedField<DateTime> a,
+    ExtractedField<DateTime> b,
+    ExtractedField<DateTime>? rulesFollowUp,
+  ) {
+    final x = a.value, y = b.value;
+    if (x == null && y == null) {
+      decisions[field] = const FieldDecision(DecisionSource.none, DecisionValidation.missing);
+      return const ExtractedField.missing();
+    }
+    // Both extractors only return dates written in the document.
+    if (y == null) {
+      decisions[field] = FieldDecision(
+        DecisionSource.rules,
+        a.isUncertain ? DecisionValidation.uncertain : DecisionValidation.grounded,
+      );
+      return a;
+    }
+    if (x == null) {
+      // The AI's document date is the rules' follow-up date: confusion.
+      if (rulesFollowUp?.value case final fu? when _sameDay(fu, y)) {
+        decisions[field] = const FieldDecision(
+          DecisionSource.llm,
+          DecisionValidation.rejected,
+          'is the follow-up date',
+        );
+        rejected++;
+        return const ExtractedField.missing();
+      }
+      decisions[field] = FieldDecision(
+        DecisionSource.llm,
+        b.isUncertain ? DecisionValidation.uncertain : DecisionValidation.grounded,
+      );
+      return b;
+    }
+    if (_sameDay(x, y)) {
+      final doubt = a.isUncertain ? a : (b.isUncertain ? b : null);
+      decisions[field] = FieldDecision(
+        DecisionSource.both,
+        doubt == null ? DecisionValidation.grounded : DecisionValidation.uncertain,
+        'agree',
+      );
+      return doubt == null ? ExtractedField.found(x) : ExtractedField.uncertain(x, reason: doubt.reason!);
+    }
+    if (rulesFollowUp?.value case final fu? when _sameDay(fu, y)) {
+      decisions[field] = FieldDecision(
+        DecisionSource.rules,
+        a.isUncertain ? DecisionValidation.uncertain : DecisionValidation.grounded,
+        'AI used the follow-up date',
+      );
+      rejected++;
+      return a;
+    }
+    decisions[field] = const FieldDecision(DecisionSource.both, DecisionValidation.uncertain, 'conflict');
+    return ExtractedField.uncertain(x, reason: 'The built-in rules and the AI found different dates. Check the date.');
+  }
+
+  static bool _sameDay(DateTime a, DateTime b) => a.year == b.year && a.month == b.month && a.day == b.day;
+
+  // ------------------------------------------------------------------ type
+
+  ExtractedField<DocumentType> _type() {
+    final rt = r.type, lt = l.type;
+    final rv = rt.isFound ? rt.value : null;
+    final lv = lt.isFound && lt.value != DocumentType.other ? lt.value : null;
+    double support(DocumentType t) => cls.scores[t] ?? 0;
+    if (rv != null && lv != null) {
+      if (rv == lv) {
+        decisions['type'] = const FieldDecision(DecisionSource.both, DecisionValidation.grounded, 'agree');
+        return ExtractedField.found(rv);
+      }
+      decisions['type'] = const FieldDecision(DecisionSource.both, DecisionValidation.uncertain, 'conflict');
+      return ExtractedField.uncertain(
+        support(lv) > support(rv) ? lv : rv,
+        reason: 'The built-in rules and the AI suggest different types. Please choose.',
+      );
+    }
+    if (rv != null) {
+      decisions['type'] = const FieldDecision(DecisionSource.rules, DecisionValidation.grounded);
+      return rt;
+    }
+    if (lv != null) {
+      // The AI may infer a type with no heading; the rules' keyword evidence
+      // for that type is what makes it trustworthy.
+      if (support(lv) > 0) {
+        decisions['type'] = const FieldDecision(DecisionSource.llm, DecisionValidation.grounded, 'keyword support');
+        return ExtractedField.found(lv);
+      }
+      decisions['type'] = const FieldDecision(DecisionSource.llm, DecisionValidation.uncertain, 'no keyword support');
+      return ExtractedField.uncertain(lv, reason: 'Suggested from the content. Please confirm the type.');
+    }
+    decisions['type'] = const FieldDecision(DecisionSource.none, DecisionValidation.uncertain);
+    return const ExtractedField.uncertain(
+      DocumentType.other,
+      reason: 'The document type is unclear. Please choose it.',
+    );
+  }
+
+  // ------------------------------------------------------- medicines / labs
+
+  static final _medicineLine = RegExp(
+    r'\b(?:tab|tabs|tablet|cap|caps|capsule|syp|syr|syrup|inj|injection|drops?|oint|ointment|cream|gel|susp|'
+    r'inhaler|sachet|lotion)\b|\b\d+(?:\.\d+)?\s*(?:mg|mcg|ml|g|iu|units?)\b|\b\d\s*-\s*\d\s*-\s*\d\b|'
+    r'\b(?:od|bd|bid|tds|tid|qid|hs|sos|stat|prn)\b',
+    caseSensitive: false,
+  );
+
+  static final _notAHospital = RegExp(
+    r'\b(?:pharmacy|pharma|chemists?|druggists?|drug\s+house|medicals?|medical\s+stores?|diagnostics?|labs?|'
+    r'laboratory|laboratories|scan\s+centre|imaging\s+centre)\b',
+    caseSensitive: false,
+  );
+
+  /// Lines of the source that mention [name].
+  Iterable<String> _linesWith(String name) {
+    final key = GroundingValidator.tight(name);
+    return text.split(RegExp(r'\r?\n')).where((line) => key.isNotEmpty && GroundingValidator.tight(line).contains(key));
+  }
+
+  bool _looksLikeMedicine(String name) => _linesWith(name).any(_medicineLine.hasMatch);
+
+  static String _key(String name) {
+    final words = GroundingValidator.norm(name).split(' ').where((w) => w.length >= 3 && !_form.hasMatch(w));
+    return words.isEmpty ? GroundingValidator.tight(name) : words.first;
+  }
+
+  static final _form = RegExp(r'^(?:tab|tabs|tablet|cap|caps|syp|syr|syrup|inj|serum|blood|total)$');
+
+  static bool _sameItem(String a, String b) {
+    final ka = _key(a), kb = _key(b);
+    return ka.length >= 3 && kb.length >= 3 && (ka.contains(kb) || kb.contains(ka));
+  }
+
+  List<ExtractedItem<LabResult>> _labs() {
+    final out = <ExtractedItem<LabResult>>[];
+    final used = <int>{};
+    for (final a in r.labResults) {
+      final i = l.labResults.indexed
+          .where((p) => !used.contains(p.$1) && _sameItem(a.value.testName, p.$2.value.testName))
+          .map((p) => p.$1)
+          .firstOrNull;
+      if (i == null) {
+        out.add(a);
+        continue;
+      }
+      used.add(i);
+      final b = l.labResults[i];
+      final (value, vConflict) = _pick(a.value.value, b.value.value, preferFirst: true);
+      final (unit, uConflict) = _pick(a.value.unit, b.value.unit, preferFirst: true);
+      final (range, rgConflict) = _pick(a.value.referenceRange, b.value.referenceRange, preferFirst: true);
+      final conflict = vConflict || uConflict || rgConflict;
+      out.add(
+        ExtractedItem(
+          LabResult(
+            testName: _shorter(a.value.testName, b.value.testName),
+            value: value,
+            unit: unit,
+            referenceRange: range,
+            flag: a.value.flag ?? b.value.flag,
+          ),
+          uncertainReason: a.uncertainReason ?? b.uncertainReason ?? (conflict ? _conflict : null),
+        ),
+      );
+    }
+    for (final (i, b) in l.labResults.indexed) {
+      if (used.contains(i)) continue;
+      final t = b.value;
+      // A lab row needs a result; a medicine line is not a lab row.
+      final noResult = t.value == null || !RegExp(r'\d').hasMatch(t.value!);
+      if (noResult || (_looksLikeMedicine(t.testName) && !_looksLikeLabRow(t))) {
+        rejected++;
+        continue;
+      }
+      out.add(b);
+    }
+    decisions['labResults'] = _listDecision(r.labResults.length, l.labResults.length, out.length);
+    return out;
+  }
+
+  bool _looksLikeLabRow(LabResult t) => t.unit != null || t.referenceRange != null;
+
+  List<ExtractedItem<Medicine>> _medicines(List<ExtractedItem<LabResult>> labs) {
+    final out = <ExtractedItem<Medicine>>[];
+    final used = <int>{};
+    for (final a in r.medicines) {
+      final i = l.medicines.indexed
+          .where((p) => !used.contains(p.$1) && _sameItem(a.value.name, p.$2.value.name))
+          .map((p) => p.$1)
+          .firstOrNull;
+      if (i == null) {
+        out.add(a);
+        continue;
+      }
+      used.add(i);
+      final b = l.medicines[i];
+      // Sub-values: the AI separates them better; the rules keep line text.
+      final (dosage, c1) = _pick(a.value.dosage, b.value.dosage, preferFirst: false);
+      final (frequency, c2) = _pick(a.value.frequency, b.value.frequency, preferFirst: false);
+      final (duration, c3) = _pick(a.value.duration, b.value.duration, preferFirst: false);
+      final (instructions, c4) = _pick(a.value.instructions, b.value.instructions, preferFirst: false);
+      final conflict = c1 || c2 || c3 || c4;
+      out.add(
+        ExtractedItem(
+          Medicine(
+            name: _shorter(a.value.name, b.value.name),
+            dosage: dosage,
+            frequency: frequency,
+            duration: duration,
+            instructions: instructions,
+          ),
+          uncertainReason: a.uncertainReason ?? b.uncertainReason ?? (conflict ? _conflict : null),
+        ),
+      );
+    }
+    for (final (i, b) in l.medicines.indexed) {
+      if (used.contains(i)) continue;
+      final name = b.value.name;
+      // Not a medicine line, or already a lab test: wrong kind of value.
+      if (!_looksLikeMedicine(name) || labs.any((t) => _sameItem(t.value.testName, name))) {
+        rejected++;
+        continue;
+      }
+      out.add(b);
+    }
+    decisions['medicines'] = _listDecision(r.medicines.length, l.medicines.length, out.length);
+    return out;
+  }
+
+  static FieldDecision _listDecision(int rules, int llm, int merged) {
+    if (merged == 0) return const FieldDecision(DecisionSource.none, DecisionValidation.missing);
+    final source = rules > 0 && llm > 0 ? DecisionSource.both : (rules > 0 ? DecisionSource.rules : DecisionSource.llm);
+    return FieldDecision(source, DecisionValidation.grounded, 'rules $rules, AI $llm, kept $merged');
+  }
+
+  /// Merges two sub-values. Returns the chosen value and whether they
+  /// genuinely disagreed (then the item must be checked by the user).
+  (String?, bool) _pick(String? a, String? b, {required bool preferFirst}) {
+    if (a == null) return (b, false);
+    if (b == null) return (a, false);
+    if (GroundingValidator.sameValue(a, b)) return (preferFirst ? a : b, false);
+    final ta = GroundingValidator.tight(a), tb = GroundingValidator.tight(b);
+    if (ta.contains(tb) || tb.contains(ta)) return (_shorter(a, b), false);
+    final ga = v.inSource(a), gb = v.inSource(b);
+    if (ga != gb) return (ga ? a : b, false);
+    return (preferFirst ? a : b, true);
+  }
+
+  static String _shorter(String a, String b) =>
+      GroundingValidator.tight(a).length <= GroundingValidator.tight(b).length ? a : b;
+
+  // --------------------------------------------------------- imaging / bill
+
+  ExtractedField<ImagingReport> _imaging() {
+    final a = r.imaging, b = l.imaging;
+    if (a.value == null || b.value == null) {
+      final keep = a.value != null ? a : b;
+      decisions['imaging'] = keep.value == null
+          ? const FieldDecision(DecisionSource.none, DecisionValidation.missing)
+          : FieldDecision(
+              a.value != null ? DecisionSource.rules : DecisionSource.llm,
+              keep.isUncertain ? DecisionValidation.uncertain : DecisionValidation.grounded,
+            );
+      return keep;
+    }
+    final x = a.value!, y = b.value!;
+    final report = ImagingReport(
+      scanType: x.scanType ?? y.scanType,
+      bodyPart: x.bodyPart ?? y.bodyPart,
+      findings: x.findings ?? y.findings,
+      impression: x.impression ?? y.impression,
+    );
+    final doubt = a.isUncertain ? a : (b.isUncertain ? b : null);
+    decisions['imaging'] = FieldDecision(
+      DecisionSource.both,
+      doubt == null ? DecisionValidation.grounded : DecisionValidation.uncertain,
+    );
+    return doubt == null ? ExtractedField.found(report) : ExtractedField.uncertain(report, reason: doubt.reason!);
+  }
+
+  ExtractedField<MedicalBill> _bill() {
+    final a = r.bill, b = l.bill;
+    // Amounts are deterministic table reads: the rules' bill wins.
+    final keep = a.value != null ? a : b;
+    decisions['bill'] = keep.value == null
+        ? const FieldDecision(DecisionSource.none, DecisionValidation.missing)
+        : FieldDecision(
+            a.value != null ? DecisionSource.rules : DecisionSource.llm,
+            keep.isUncertain ? DecisionValidation.uncertain : DecisionValidation.grounded,
+          );
+    return keep;
+  }
+}

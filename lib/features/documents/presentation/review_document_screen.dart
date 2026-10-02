@@ -1184,6 +1184,8 @@ class _VerifyBanner extends StatelessWidget {
         ExtractionEngine.onDeviceAi => 'Details suggested by on-device AI; nothing left this phone.',
         ExtractionEngine.cloudAi => 'Details suggested by cloud AI (the text you chose to send).',
         ExtractionEngine.rules => 'Details suggested by built-in rules.',
+        ExtractionEngine.hybrid => 'Details suggested by built-in rules and on-device AI, '
+            'checked against the document; nothing left this phone.',
         null => '',
       },
       ?o.aiFallbackReason,

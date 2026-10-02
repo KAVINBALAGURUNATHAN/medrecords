@@ -96,7 +96,7 @@ class GeminiLlmClient implements LlmClient {
           'type': 'STRING',
           'enum': [
             'prescription', 'lab_report', 'doctor_visit', 'imaging', //
-            'discharge_summary', 'appointment', 'bill', 'other',
+            'discharge_summary', 'appointment', 'bill', 'vaccination', 'referral', 'other',
           ],
         },
       }),

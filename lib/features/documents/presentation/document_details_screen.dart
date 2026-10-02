@@ -229,6 +229,7 @@ String _sourceText(ExtractionSource source, ExtractionEngine? engine) {
     ExtractionEngine.onDeviceAi => ', suggested by on-device AI',
     ExtractionEngine.cloudAi => ', suggested by cloud AI',
     ExtractionEngine.rules => ', suggested by built-in rules',
+    ExtractionEngine.hybrid => ', suggested by built-in rules and on-device AI',
     null => '',
   };
   return 'Details $read$by, and verified by you.';

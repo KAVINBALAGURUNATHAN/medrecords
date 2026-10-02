@@ -3,6 +3,7 @@ import 'dart:convert';
 import '../../documents/domain/document_type.dart';
 import '../../documents/domain/medical_details.dart';
 import 'extracted_record.dart';
+import 'grounding_validator.dart';
 import 'llm_client.dart';
 import 'medical_info_extractor.dart';
 
@@ -122,14 +123,12 @@ JSON shape (F means {"value": string or null, "evidence": string or null, "uncle
 /// Checks every model value against the document text.
 class _Grounder {
   _Grounder(this.source, this.ctx)
-      : _srcNorm = _norm(source),
-        _srcTight = _tight(source),
+      : _check = GroundingValidator(source, fromOcr: ctx.fromOcr),
         _lines = source.split(RegExp(r'\r?\n'));
 
   final String source;
   final ExtractionContext ctx;
-  final String _srcNorm;
-  final String _srcTight;
+  final GroundingValidator _check;
   final List<String> _lines;
   int rejected = 0;
 
@@ -144,23 +143,16 @@ class _Grounder {
       r'diagnos|\bdx\b|\bimp\b|impression|provisional|assessment|conclusion',
       caseSensitive: false);
 
-  static String _norm(String s) => s
-      .toLowerCase()
-      .replaceAll(RegExp(r'[^a-z0-9஀-௿%/\-.:]+'), ' ')
-      .replaceAll(RegExp(r'\s+'), ' ')
-      .trim();
+  static String _norm(String s) => GroundingValidator.norm(s);
 
-  /// Without spaces or punctuation: tolerant of OCR spacing ("Dr . A . Mehta").
-  static String _tight(String s) =>
-      s.toLowerCase().replaceAll(RegExp(r'[^a-z0-9஀-௿%]+'), '');
+  bool inSource(String? s) => _check.inSource(s);
 
-  bool inSource(String? s) {
-    if (s == null || s.trim().isEmpty) return false;
-    final n = _norm(s);
-    if (n.isNotEmpty && _srcNorm.contains(n)) return true;
-    final t = _tight(s);
-    return t.length >= 2 && _srcTight.contains(t);
-  }
+  /// The OCR text's own spelling when the model returned a corrected one.
+  String? _ocrReading(String value) =>
+      _check.check(value) == GroundingMatch.ocrVariant ? _check.ocrReading(value) : null;
+
+  static String _ocrReason(String suggested) =>
+      'The scan is unclear here (the AI read it as "$suggested"). Check it against the original.';
 
   bool get _poor => ctx.fromOcr && ctx.ocrQuality < 0.6;
 
@@ -193,6 +185,8 @@ class _Grounder {
     final value = _str(f['value']);
     if (value == null) return const ExtractedField.missing();
     if (!inSource(value)) {
+      final reading = diagnosis ? null : _ocrReading(value);
+      if (reading != null) return ExtractedField.uncertain(_asWritten(reading), reason: _ocrReason(value));
       rejected++; // not written in the document: possible hallucination
       return const ExtractedField.missing();
     }
@@ -258,8 +252,16 @@ class _Grounder {
   List<ExtractedItem<Medicine>> medicines(Object? raw) {
     final out = <ExtractedItem<Medicine>>[];
     for (final m in _list(raw)) {
-      final name = _str(m['name']);
-      if (name == null || !inSource(name)) {
+      var name = _str(m['name']);
+      String? ocrReason;
+      if (name != null && !inSource(name)) {
+        final reading = _ocrReading(name);
+        if (reading != null) {
+          ocrReason = _ocrReason(name);
+          name = _asWritten(reading);
+        }
+      }
+      if (name == null || (ocrReason == null && !inSource(name))) {
         rejected++; // medicine not written in the document
         continue;
       }
@@ -271,10 +273,18 @@ class _Grounder {
           duration: _sub(m['duration']),
           instructions: _sub(m['instructions']),
         ),
-        uncertainReason: _reason('$name ${_str(m['evidence']) ?? ''}', aiUnclear: m['unclear'] == true),
+        uncertainReason:
+            ocrReason ?? _reason('$name ${_str(m['evidence']) ?? ''}', aiUnclear: m['unclear'] == true),
       ));
     }
     return out;
+  }
+
+  /// [normalized] words as they appear in the original text (case kept).
+  String _asWritten(String normalized) {
+    final m = RegExp(normalized.split(' ').map(RegExp.escape).join(r'[^A-Za-z0-9]+'), caseSensitive: false)
+        .firstMatch(source);
+    return m?.group(0) ?? normalized;
   }
 
   List<ExtractedItem<LabResult>> labResults(Object? raw) {
@@ -335,9 +345,13 @@ class _Grounder {
     'prescription': DocumentType.prescription,
     'doctor_visit': DocumentType.doctorVisit,
     'imaging': DocumentType.scan,
+    'imaging_report': DocumentType.scan,
     'discharge_summary': DocumentType.dischargeSummary,
     'appointment': DocumentType.appointment,
     'bill': DocumentType.invoice,
+    'medical_bill': DocumentType.invoice,
+    'vaccination': DocumentType.vaccination,
+    'referral': DocumentType.referral,
   };
 
   ExtractedField<DocumentType> type(Map<String, Object?> json) {

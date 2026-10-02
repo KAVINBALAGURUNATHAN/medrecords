@@ -35,10 +35,10 @@ Future<void> main() async {
   final supportDir = await getApplicationSupportDirectory();
   final fileStore = LocalDocumentFileStore(Directory('${supportDir.path}${Platform.pathSeparator}documents'));
 
-  // AI extraction is off unless the build enables it (AppFeatures). Off:
-  // no model runtime, no AI settings, no cloud option, rules only.
+  // On-device AI (hybrid extraction) unless the build disables it
+  // (AppFeatures). Without it: no model runtime, rules only.
   OnDeviceModelManager? onDeviceModels;
-  if (AppFeatures.aiExtraction) {
+  if (AppFeatures.onDeviceAi) {
     // LiteRT-LM runs the model on ARM phones; MediaPipe runs the same model
     // on x86 (emulators). A failure here only disables on-device AI.
     try {
@@ -70,7 +70,7 @@ Future<void> main() async {
       // Used automatically once the user downloads the model in Settings.
       onDeviceLlm: onDeviceModels == null ? null : OnDeviceLlmClient(manager: onDeviceModels),
       // Optional; only used per document after explicit user consent.
-      cloudLlm: AppFeatures.aiExtraction ? CloudLlmClient(CloudAiSettings()) : null,
+      cloudLlm: AppFeatures.cloudAi ? CloudLlmClient(CloudAiSettings()) : null,
     ),
     onDeviceModels: onDeviceModels,
     child: const MedRecordsApp(),

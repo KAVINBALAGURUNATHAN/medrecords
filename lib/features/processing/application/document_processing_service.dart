@@ -4,9 +4,11 @@ import '../../documents/domain/medical_details.dart';
 import '../../documents/domain/medical_document.dart';
 import '../domain/document_classifier.dart';
 import '../domain/extracted_record.dart';
+import '../domain/hybrid_medical_extractor.dart';
 import '../domain/llm_client.dart';
 import '../domain/llm_medical_extractor.dart';
 import '../domain/medical_info_extractor.dart';
+import '../domain/structured_llm_medical_extractor.dart';
 import '../domain/text_extraction.dart';
 
 enum ProcessingStage {
@@ -48,6 +50,7 @@ class ProcessingOutcome {
     this.aiFallbackReason,
     this.rejectedAiValues = 0,
     this.truncated = false,
+    this.decisions = const {},
   });
 
   /// Raw, unverified extraction. Empty when [problem] is set.
@@ -68,27 +71,29 @@ class ProcessingOutcome {
   /// The document was longer than the AI model's input limit.
   final bool truncated;
 
+  /// Hybrid only: where each value came from and how it was checked. For
+  /// debugging; holds no medical values and is not shown to users.
+  final Map<String, FieldDecision> decisions;
+
   ProcessingOutcome withAi(LlmExtraction x, ExtractionEngine engine) => ProcessingOutcome(
-        record: x.record,
-        extraction: extraction,
-        engine: engine,
-        rejectedAiValues: x.rejectedValues,
-        truncated: x.truncated,
-      );
+    record: x.record,
+    extraction: extraction,
+    engine: engine,
+    rejectedAiValues: x.rejectedValues,
+    truncated: x.truncated,
+  );
 
   /// How the information will be labelled once verified and saved.
   ExtractionSource get source => switch (extraction?.method) {
-        _ when problem != null || record.fieldCount == 0 => ExtractionSource.manual,
-        ExtractionMethod.pdfText => ExtractionSource.pdfText,
-        ExtractionMethod.ocr => ExtractionSource.ocr,
-        null => ExtractionSource.manual,
-      };
+    _ when problem != null || record.fieldCount == 0 => ExtractionSource.manual,
+    ExtractionMethod.pdfText => ExtractionSource.pdfText,
+    ExtractionMethod.ocr => ExtractionSource.ocr,
+    null => ExtractionSource.manual,
+  };
 
   /// OCR text that looks unreliable overall.
   bool get poorQuality =>
-      extraction?.method == ExtractionMethod.ocr &&
-      !extraction!.isEmpty &&
-      extraction!.quality < 0.6;
+      extraction?.method == ExtractionMethod.ocr && !extraction!.isEmpty && extraction!.quality < 0.6;
 }
 
 /// Orchestrates: fingerprint -> duplicate check -> text/OCR -> classify ->
@@ -126,8 +131,7 @@ class DocumentProcessingService {
   Future<String> fingerprint(String path) => fingerprinter(path);
 
   /// An already-saved document with byte-identical content, if any.
-  Future<MedicalDocument?> findDuplicate(String contentHash) =>
-      documents.findByContentHash(contentHash);
+  Future<MedicalDocument?> findDuplicate(String contentHash) => documents.findByContentHash(contentHash);
 
   Future<ProcessingOutcome> analyze(
     String path,
@@ -159,23 +163,40 @@ class DocumentProcessingService {
       );
     }
 
-    // 1. On-device AI, when installed. Any failure falls back to rules.
+    // 1. Hybrid (rules + on-device AI, merged and checked against the
+    //    text), when the model is installed. The hybrid itself falls back
+    //    to the rules if the model fails; any other failure does too.
     String? fallbackReason;
     final llm = onDeviceLlm;
     if (llm != null) {
       try {
         if (await llm.isAvailable()) {
-          onProgress?.call(ProcessingStage.analyzing, 'Reading with on-device AI…');
-          final x = await llmExtractor.extract(extraction.text, llm, context: _context(extraction));
+          onProgress?.call(ProcessingStage.analyzing, 'Reading with built-in rules and on-device AI…');
+          final hybrid = HybridMedicalExtractor(
+            rules: infoExtractor,
+            llm: LocalLLMMedicalExtractor(llm),
+            classifier: classifier,
+          );
+          final x = await hybrid.extract(extraction.text, context: _context(extraction));
           onProgress?.call(ProcessingStage.ready, null);
-          AppLogger.event('document_analyzed engine=onDeviceAi fields=${x.record.fieldCount} '
-              'uncertain=${x.record.uncertainCount} rejected=${x.rejectedValues}');
-          return ProcessingOutcome(record: const ExtractedRecord.empty(), extraction: extraction)
-              .withAi(x, ExtractionEngine.onDeviceAi);
+          final usedAi = x.fallbackReason == null;
+          AppLogger.event(
+            'document_analyzed engine=${usedAi ? 'hybrid' : 'rules'} fields=${x.record.fieldCount} '
+            'uncertain=${x.record.uncertainCount} rejected=${x.rejectedValues}',
+          );
+          return ProcessingOutcome(
+            record: x.record,
+            extraction: extraction,
+            engine: usedAi ? ExtractionEngine.hybrid : ExtractionEngine.rules,
+            aiFallbackReason: x.fallbackReason,
+            rejectedAiValues: x.rejectedValues,
+            truncated: x.truncated,
+            decisions: x.decisions,
+          );
         }
         fallbackReason = 'On-device AI is not installed, so built-in rules were used.';
       } catch (e) {
-        AppLogger.error('on_device_llm', e);
+        AppLogger.error('hybrid_extraction', e);
         fallbackReason = 'On-device AI could not read this document, so built-in rules were used.';
       }
     }
@@ -220,16 +241,18 @@ class DocumentProcessingService {
       throw const LlmException('No text to send');
     }
     final x = await llmExtractor.extract(extraction.text, client, context: _context(extraction));
-    AppLogger.event('document_analyzed engine=cloudAi fields=${x.record.fieldCount} '
-        'uncertain=${x.record.uncertainCount} rejected=${x.rejectedValues}');
+    AppLogger.event(
+      'document_analyzed engine=cloudAi fields=${x.record.fieldCount} '
+      'uncertain=${x.record.uncertainCount} rejected=${x.rejectedValues}',
+    );
     return previous.withAi(x, ExtractionEngine.cloudAi);
   }
 
   static ExtractionContext _context(TextExtractionResult e) => ExtractionContext(
-        fromOcr: e.method == ExtractionMethod.ocr,
-        ocrQuality: e.quality,
-        lowConfidenceLines: e.lowConfidenceLines,
-      );
+    fromOcr: e.method == ExtractionMethod.ocr,
+    ocrQuality: e.quality,
+    lowConfidenceLines: e.lowConfidenceLines,
+  );
 
   static ProcessingOutcome _failed(ProcessingProblem problem) =>
       ProcessingOutcome(record: const ExtractedRecord.empty(), problem: problem);

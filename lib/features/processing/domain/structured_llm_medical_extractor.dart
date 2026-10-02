@@ -50,7 +50,7 @@ Reply with ONLY one JSON object and nothing else.''';
   static const schemaDescription = '''
 JSON shape (F means {"status": "FOUND"|"MISSING"|"UNCERTAIN", "value": string or null, "evidence": string or null}):
 {
- "document_type": {"status": "FOUND"|"UNCERTAIN", "value": "prescription"|"lab_report"|"doctor_visit"|"imaging"|"discharge_summary"|"appointment"|"bill"|"other"},
+ "document_type": {"status": "FOUND"|"UNCERTAIN", "value": "prescription"|"lab_report"|"doctor_visit"|"imaging"|"discharge_summary"|"appointment"|"bill"|"vaccination"|"referral"|"other"},
  "doctor": F, "patient": F, "hospital": F, "document_date": F,
  "follow_up_date": F, "follow_up_interval": F, "diagnosis": F, "advice": F,
  "medicines": [{"name": string, "strength": string|null, "dosage": string|null, "frequency": string|null, "duration": string|null, "instructions": string|null, "evidence": string, "status": "FOUND"|"UNCERTAIN"}],

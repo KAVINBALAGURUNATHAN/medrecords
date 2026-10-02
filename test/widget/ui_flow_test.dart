@@ -372,13 +372,14 @@ void main() {
     expect(find.text('Extracted text'), findsNothing);
   });
 
-  testWidgets('default build: no AI settings, privacy says nothing is uploaded', (tester) async {
+  testWidgets('default build: no cloud AI, privacy says nothing is uploaded', (tester) async {
     await pumpApp(tester, []);
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
-    expect(AppFeatures.aiExtraction, isFalse);
-    expect(find.text('AI extraction'), findsNothing);
+    expect(AppFeatures.cloudAi, isFalse);
+    expect(AppFeatures.onDeviceAi, isTrue);
     expect(find.textContaining('Try cloud AI'), findsNothing);
+    expect(find.textContaining('your documents are never sent'), findsOneWidget);
     expect(find.textContaining('Nothing is uploaded: reading and organising'), findsOneWidget);
   });
 }

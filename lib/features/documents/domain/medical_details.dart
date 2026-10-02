@@ -93,4 +93,8 @@ enum ExtractionEngine {
 
   /// A cloud language model, used only with the user's per-document consent.
   cloudAi,
+
+  /// Built-in rules and the on-device model together, every value checked
+  /// against the document text.
+  hybrid,
 }

@@ -6,6 +6,7 @@ import 'package:medrecords/features/documents/domain/medical_details.dart';
 import 'package:medrecords/features/documents/domain/medical_document.dart';
 import 'package:medrecords/features/processing/application/document_processing_service.dart';
 import 'package:medrecords/features/processing/domain/llm_client.dart';
+import 'package:medrecords/features/processing/domain/medical_info_extractor.dart';
 import 'package:medrecords/features/processing/domain/text_extraction.dart';
 
 // Synthetic data only.
@@ -59,13 +60,18 @@ DocumentProcessingService service({LlmClient? device, LlmClient? cloud}) => Docu
     );
 
 void main() {
-  test('on-device AI is used when installed; ungrounded values are discarded', () async {
+  test('installed model -> hybrid (rules + on-device AI); ungrounded values are discarded', () async {
     final device = _Llm(isCloud: false);
     final o = await service(device: device).analyze('x.pdf', DocumentFileKind.pdf);
-    expect(o.engine, ExtractionEngine.onDeviceAi);
+    expect(device.calls, 1);
+    expect(o.engine, ExtractionEngine.hybrid);
     expect(o.record.doctor.value, 'Dr. S. Kumar');
     expect(o.record.hospital.isMissing, isTrue, reason: '"Apollo Hospital" is not in the text');
-    expect(o.rejectedAiValues, 1);
+    expect(o.rejectedAiValues, greaterThanOrEqualTo(1));
+    // Both read the doctor; the rules' doubt (unlabelled letterhead name)
+    // is kept: agreement never upgrades UNCERTAIN to FOUND.
+    expect(o.decisions['doctor']?.source, DecisionSource.both);
+    expect(o.record.doctor.isUncertain, isTrue);
   });
 
   test('model not installed -> rules, with an explanation', () async {

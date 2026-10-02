@@ -1,12 +1,13 @@
-/// Build-time feature switches.
+/// Build-time feature switches. Compile-time constants, so a disabled
+/// feature's code paths are dropped from the build.
 abstract final class AppFeatures {
-  /// On-device AI and the optional "Try cloud AI" extraction.
-  ///
-  /// OFF by default: the app extracts with the built-in rules only and
-  /// makes no network requests, until the extraction benchmark
-  /// (test_messy/extractor_comparison_test.dart) shows an AI engine is worth
-  /// shipping. Turn on for a build with:
-  ///   flutter run --dart-define=AI_EXTRACTION=true
-  /// A compile-time constant, so builds without it drop the AI code paths.
-  static const aiExtraction = bool.fromEnvironment('AI_EXTRACTION');
+  /// Hybrid extraction with the local model (rules + on-device AI, every
+  /// value checked against the document). ON by default; the model is an
+  /// optional download in Settings and documents never leave the phone.
+  /// Disable with --dart-define=ON_DEVICE_AI=false.
+  static const onDeviceAi = bool.fromEnvironment('ON_DEVICE_AI', defaultValue: true);
+
+  /// Optional per-document "Try cloud AI". OFF by default: production
+  /// extraction stays local. Enable with --dart-define=CLOUD_AI=true.
+  static const cloudAi = bool.fromEnvironment('CLOUD_AI');
 }

@@ -53,7 +53,7 @@ class Documents extends Table {
   // ---- v3 ----
 
   /// ExtractionEngine.name: what suggested the details the user verified
-  /// (rules / onDeviceAi / cloudAi). Null for manual entry and older records.
+  /// (rules / onDeviceAi / cloudAi / hybrid). Null for manual entry and older records.
   TextColumn get extractionEngine => text().nullable()();
 }
 

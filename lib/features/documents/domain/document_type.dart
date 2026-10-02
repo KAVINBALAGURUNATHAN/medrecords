@@ -8,6 +8,8 @@ enum DocumentType {
   dischargeSummary('Discharge Summary'),
   appointment('Appointment'),
   invoice('Bill / Invoice'),
+  vaccination('Vaccination'),
+  referral('Referral'),
   other('Other');
 
   const DocumentType(this.label);
