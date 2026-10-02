@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/config/app_features.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../dev/database_viewer/database_viewer_scope.dart';
@@ -14,7 +15,8 @@ import 'on_device_ai_section.dart';
 /// in app-private storage, backups are disabled (Android: allowBackup=false
 /// + data_extraction_rules; iOS: Application Support excluded in
 /// AppDelegate), and the only upload path is the optional, per-document,
-/// consented cloud AI extraction (text only).
+/// consented cloud AI extraction (text only), which exists only in builds
+/// with AppFeatures.aiExtraction.
 /// No encryption is claimed because none is implemented yet.
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -34,8 +36,7 @@ class SettingsScreen extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.phone_android_outlined,
-                      color: theme.colorScheme.primary),
+                  Icon(Icons.phone_android_outlined, color: theme.colorScheme.primary),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(
@@ -43,20 +44,18 @@ class SettingsScreen extends StatelessWidget {
                       children: [
                         Text(
                           'Your records are stored locally on this device.',
-                          style: theme.textTheme.titleMedium
-                              ?.copyWith(fontWeight: FontWeight.w600),
+                          style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
                         ),
                         const SizedBox(height: 6),
                         Text(
                           'Documents and their details are kept in this '
                           'app’s private storage and are excluded from '
                           'device and cloud backups. The app has no account. '
-                          'Nothing is uploaded unless you choose “Try cloud AI” '
-                          'for a document; then only that document’s extracted '
-                          'text is sent to Anthropic’s Claude API.',
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
+                          '${AppFeatures.aiExtraction ? 'Nothing is uploaded unless you choose “Try cloud AI” '
+                                    'for a document; then only that document’s extracted '
+                                    'text is sent to Anthropic’s Claude API.' : 'Nothing is uploaded: reading and organising '
+                                    'documents happens entirely on this device.'}',
+                          style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                         ),
                       ],
                     ),
@@ -65,28 +64,27 @@ class SettingsScreen extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 32),
-          const SectionHeader('AI extraction'),
-          if (AppScope.of(context).onDeviceModels case final models?) ...[
-            OnDeviceAiSection(manager: models),
-            const SizedBox(height: 16),
+          if (AppFeatures.aiExtraction) ...[
+            const SizedBox(height: 32),
+            const SectionHeader('AI extraction'),
+            if (AppScope.of(context).onDeviceModels case final models?) ...[
+              OnDeviceAiSection(manager: models),
+              const SizedBox(height: 16),
+            ],
+            CloudAiSection(settings: CloudAiSettings()),
           ],
-          CloudAiSection(settings: CloudAiSettings()),
           // DEVELOPMENT-ONLY entry point. Never shown in release builds.
           if (kDebugMode && DatabaseViewerScope.maybeOf(context) != null) ...[
             const SizedBox(height: 32),
             const SectionHeader('Developer'),
             Card(
               child: ListTile(
-                leading: const Icon(Icons.storage_outlined,
-                    color: AppColors.primary),
+                leading: const Icon(Icons.storage_outlined, color: AppColors.primary),
                 title: const Text('Database Viewer'),
                 subtitle: const Text('Debug builds only'),
-                trailing: const Icon(Icons.chevron_right,
-                    color: AppColors.primary),
-                onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                  builder: (_) => const DatabaseViewerScreen(),
-                )),
+                trailing: const Icon(Icons.chevron_right, color: AppColors.primary),
+                onTap: () =>
+                    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const DatabaseViewerScreen())),
               ),
             ),
           ],

@@ -10,6 +10,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'app.dart';
 import 'app_scope.dart';
+import 'core/config/app_features.dart';
 import 'core/database/app_database.dart';
 import 'core/security/app_logger.dart';
 import 'core/storage/local_document_file_store.dart';
@@ -32,26 +33,28 @@ Future<void> main() async {
   // App-private storage (Android: /data/data/<app>/files,
   // iOS: Library/Application Support). Not visible to other apps.
   final supportDir = await getApplicationSupportDirectory();
-  final fileStore = LocalDocumentFileStore(
-    Directory('${supportDir.path}${Platform.pathSeparator}documents'),
-  );
+  final fileStore = LocalDocumentFileStore(Directory('${supportDir.path}${Platform.pathSeparator}documents'));
 
-  // On-device AI runtime. LiteRT-LM runs the model on ARM phones; MediaPipe
-  // runs the same model on x86 (emulators). A failure here only disables
-  // on-device AI: extraction falls back to the built-in rules.
-  try {
-    await FlutterGemma.initialize(
-      inferenceEngines: const [LiteRtLmEngine(), MediaPipeEngine()],
-      maxDownloadRetries: 3,
+  // AI extraction is off unless the build enables it (AppFeatures). Off:
+  // no model runtime, no AI settings, no cloud option, rules only.
+  OnDeviceModelManager? onDeviceModels;
+  if (AppFeatures.aiExtraction) {
+    // LiteRT-LM runs the model on ARM phones; MediaPipe runs the same model
+    // on x86 (emulators). A failure here only disables on-device AI.
+    try {
+      await FlutterGemma.initialize(
+        inferenceEngines: const [LiteRtLmEngine(), MediaPipeEngine()],
+        maxDownloadRetries: 3,
+      );
+    } catch (e) {
+      AppLogger.error('on_device_ai_init', e);
+    }
+    onDeviceModels = OnDeviceModelManager(
+      spec: Abi.current() == Abi.androidX64 || Abi.current() == Abi.androidIA32
+          ? OnDeviceModels.qwen25_1_5bTask
+          : OnDeviceModels.qwen25_1_5b,
     );
-  } catch (e) {
-    AppLogger.error('on_device_ai_init', e);
   }
-  final onDeviceModels = OnDeviceModelManager(
-    spec: Abi.current() == Abi.androidX64 || Abi.current() == Abi.androidIA32
-        ? OnDeviceModels.qwen25_1_5bTask
-        : OnDeviceModels.qwen25_1_5b,
-  );
 
   final database = AppDatabase.open();
   final repository = DriftDocumentRepository(database, fileStore);
@@ -65,9 +68,9 @@ Future<void> main() async {
       documents: repository,
       fingerprinter: sha256OfFile,
       // Used automatically once the user downloads the model in Settings.
-      onDeviceLlm: OnDeviceLlmClient(manager: onDeviceModels),
+      onDeviceLlm: onDeviceModels == null ? null : OnDeviceLlmClient(manager: onDeviceModels),
       // Optional; only used per document after explicit user consent.
-      cloudLlm: CloudLlmClient(CloudAiSettings()),
+      cloudLlm: AppFeatures.aiExtraction ? CloudLlmClient(CloudAiSettings()) : null,
     ),
     onDeviceModels: onDeviceModels,
     child: const MedRecordsApp(),
@@ -76,10 +79,7 @@ Future<void> main() async {
   // DEVELOPMENT-ONLY: the Database Viewer gets the same AppDatabase instance.
   // kDebugMode is a compile-time constant, so release builds drop this code.
   if (kDebugMode) {
-    app = DatabaseViewerScope(
-      inspector: DatabaseInspector(database, repository),
-      child: app,
-    );
+    app = DatabaseViewerScope(inspector: DatabaseInspector(database, repository), child: app);
   }
 
   runApp(app);

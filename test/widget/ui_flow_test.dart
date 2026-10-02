@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:medrecords/app_scope.dart';
+import 'package:medrecords/core/config/app_features.dart';
 import 'package:medrecords/core/theme/app_theme.dart';
 import 'package:medrecords/features/documents/data/document_picker.dart';
 import 'package:medrecords/features/documents/data/local_document_search.dart';
@@ -369,5 +370,15 @@ void main() {
     expect(find.text('IMAGING'), findsNothing);
     expect(find.text('BILL'), findsNothing);
     expect(find.text('Extracted text'), findsNothing);
+  });
+
+  testWidgets('default build: no AI settings, privacy says nothing is uploaded', (tester) async {
+    await pumpApp(tester, []);
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    expect(AppFeatures.aiExtraction, isFalse);
+    expect(find.text('AI extraction'), findsNothing);
+    expect(find.textContaining('Try cloud AI'), findsNothing);
+    expect(find.textContaining('Nothing is uploaded: reading and organising'), findsOneWidget);
   });
 }
