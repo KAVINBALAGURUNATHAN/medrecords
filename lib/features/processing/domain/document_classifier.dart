@@ -30,18 +30,23 @@ class DocumentClassifier {
   static final Map<DocumentType, List<String>> _keywords = {
     DocumentType.labReport: [
       'laboratory', 'lab report', 'pathology', 'reference range', 'ref. range',
-      'biological reference', 'specimen', 'sample id', 'sample collected', 'haemoglobin',
-      'hemoglobin', 'cbc', 'complete blood count', 'lipid profile', 'hba1c', 'glucose',
-      'thyroid', 'tsh', 'creatinine', 'urine routine', 'test result', 'diagnostics',
+      'biological reference', 'biological ref', 'bio. ref', 'ref. interval', 'reference interval',
+      'test name', 'specimen', 'sample id', 'sample collected', 'cbc', 'complete blood count',
+      'lipid profile', 'test result', 'diagnostics', 'mg/dl', 'g/dl', 'cells/cumm', 'lakhs/cumm',
+      'mm/hr',
     ],
     DocumentType.prescription: [
       'prescription', 'rx', 'tablet', 'capsule', 'syrup', 'once daily', 'twice daily',
       'after meals', 'before meals', 'after food', 'at night', 'dosage', 'medicines',
+      // Indian prescription shorthand: "Tab Metformin 500", "Syp Ascoril".
+      'tab', 'cap', 'syp', 'inj',
     ],
     DocumentType.doctorVisit: [
       'consultation', 'consultation note', 'visit note', 'opd', 'out-patient',
       'outpatient', 'chief complaint', 'chief complaints', 'history of present illness',
       'on examination', 'clinical notes', 'visit date', 'tests advised',
+      // OPD note shorthand: complaints, examination findings, diagnosis.
+      'c/o', 'o/e', 'dx', 'chest clear', 'spo2', 'temp',
     ],
     DocumentType.scan: [
       'radiology', 'x-ray', 'xray', 'ct scan', 'mri', 'ultrasound', 'usg', 'sonography',
@@ -63,23 +68,39 @@ class DocumentClassifier {
     ],
   };
 
+  /// Test names count as lab-report evidence only on a line that also has a
+  /// number (a result): "HbA1c 7.1 %" is a result, while "FBS, PPBS, HbA1c"
+  /// under "Investigations advised" in a prescription is an order.
+  static const _labTestNames = [
+    'haemoglobin', 'hemoglobin', 'hba1c', 'glucose', 'thyroid', 'tsh', 'creatinine',
+    'urine routine', 'blood sugar', 'esr', 'wbc', 'platelet', 'cholesterol', 'triglycerides',
+  ];
+
   Classification classify(String text) {
     final lines = text.toLowerCase().split('\n');
     final heading = lines.take(_headingLines).join('\n');
     final body = lines.skip(_headingLines).join('\n');
+    final hasNumber = RegExp(r'\d');
+    final resultHeading = lines.take(_headingLines).where(hasNumber.hasMatch).join('\n');
+    final resultBody = lines.skip(_headingLines).where(hasNumber.hasMatch).join('\n');
 
-    final scores = <DocumentType, double>{};
-    for (final entry in _keywords.entries) {
-      var score = 0.0;
-      for (final k in entry.value) {
+    // Body mentions count once per keyword, capped, so long reports with a
+    // repeated word cannot dominate.
+    double score(List<String> keywords, String heading, String body) {
+      var total = 0.0;
+      for (final k in keywords) {
         final re = RegExp('(?<![a-z])${RegExp.escape(k)}(?![a-z])');
-        if (re.hasMatch(heading)) score += _headingWeight;
-        // Body mentions count once per keyword, capped, so long reports
-        // with a repeated word cannot dominate.
-        if (re.hasMatch(body)) score += 1;
+        if (re.hasMatch(heading)) total += _headingWeight;
+        if (re.hasMatch(body)) total += 1;
       }
-      scores[entry.key] = score;
+      return total;
     }
+
+    final scores = <DocumentType, double>{
+      for (final entry in _keywords.entries) entry.key: score(entry.value, heading, body),
+    };
+    scores[DocumentType.labReport] =
+        scores[DocumentType.labReport]! + score(_labTestNames, resultHeading, resultBody);
 
     final ranked = scores.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
     final best = ranked[0];

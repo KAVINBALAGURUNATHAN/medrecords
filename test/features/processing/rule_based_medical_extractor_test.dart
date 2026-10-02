@@ -93,7 +93,8 @@ void main() {
       'Vitamin D3 60,000 IU capsule',
     ]);
     final atorva = r.medicines.first.value;
-    expect(atorva.dosage, '1 tablet');
+    // Strength as written in the name, then the amount per dose.
+    expect(atorva.dosage, '10 mg, 1 tablet');
     expect(atorva.frequency, 'Once daily, at night');
     expect(atorva.duration, '90 days');
     expect(r.medicines[1].value.instructions, 'after meals');
@@ -283,14 +284,20 @@ Thyroid function within normal limits.''';
       expect(r.date.value, DateTime(2026, 9, 28));
     });
 
-    test('5: medicine name without dosage -> medicine FOUND, dosage null', () {
+    test('5: medicine with only a strength -> FOUND, dosage is the strength, nothing invented', () {
       final r = run('Prescription\nDoctor: Dr. Test Name\nRx\n1. Amoxicillin 500 mg capsule');
       expect(r.medicines, hasLength(1));
       final med = r.medicines.single;
       expect(med.isUncertain, isFalse);
       expect(med.value.name, 'Amoxicillin 500 mg capsule');
-      expect(med.value.dosage, isNull);
+      expect(med.value.dosage, '500 mg');
       expect(med.value.frequency, isNull);
+      expect(med.value.duration, isNull);
+    });
+
+    test('5b: medicine without strength or dose -> dosage null', () {
+      final r = run('Prescription\nRx\n1. Amoxicillin capsule');
+      expect(r.medicines.single.value.dosage, isNull);
     });
 
     test('6: poor-quality OCR -> fields UNCERTAIN, not guessed', () {
@@ -305,6 +312,254 @@ Thyroid function within normal limits.''';
         expect(m.isUncertain, isTrue);
       }
       expect(r.uncertainCount, greaterThan(2));
+    });
+  });
+
+  // ------------------------------------------------------------------
+  // Indian clinic formats (synthetic text, fictional names only)
+  // ------------------------------------------------------------------
+  group('Indian clinic formats', () {
+    test('patient name stops at the next column (age/sex, date, ID)', () {
+      expect(run('Pt: Test Person 34/M Date: 15/09/2026').patientName.value, 'Test Person');
+      expect(run('Patient: Test Person     F / 52').patientName.value, 'Test Person');
+      expect(run('Name: Test Person S Age: 6 yrs Date: 19/09/2026').patientName.value, 'Test Person S');
+      final r = run('Patient Name: Test Person IP No: 26-00001 Age/Sex: 34/M\nDate: 15/09/2026');
+      expect(r.patientName.value, 'Test Person');
+      expect(r.patientName.status, ExtractionStatus.found);
+      expect(run('Patient: Test Person UHID: FIC-00001').patientName.value, 'Test Person');
+      expect(run('Name: Test Person வயது: 34').patientName.value, 'Test Person');
+      expect(run('Patient: Test Person M').patientName.value, 'Test Person M', reason: 'a trailing initial is kept');
+    });
+
+    test('OCR patient name with a digit stays UNCERTAIN, as read', () {
+      final r = run('Pt : Te5t Person', context: const ExtractionContext(fromOcr: true, ocrQuality: 0.9));
+      expect(r.patientName.value, 'Te5t Person');
+      expect(r.patientName.status, ExtractionStatus.uncertain);
+    });
+
+    test('bilingual labels are read from their English half', () {
+      final r = run('நோயாளி / Patient : Test Person\n'
+          'மருத்துவர் / Doctor : Dr. P. Testdoc (General Medicine)\nதேதி / Date : 22-10-2026');
+      expect(r.patientName.value, 'Test Person');
+      expect(r.doctor.value, 'Dr. P. Testdoc');
+      expect(r.doctor.status, ExtractionStatus.found);
+      expect(r.date.value, DateTime(2026, 10, 22));
+    });
+
+    test('letterhead doctor: initials kept, degrees dropped, UNCERTAIN (unlabelled)', () {
+      final r = run('Dr. S. Testdoc MBBS MD\nReg No. FIC-00000\nPt: Test Person');
+      expect(r.doctor.value, 'Dr. S. Testdoc');
+      expect(r.doctor.status, ExtractionStatus.uncertain);
+      expect(run('Dr . A . Testdoc    M.B.B.S\nRx').doctor.value, 'Dr . A . Testdoc');
+      expect(run('Consultant: Dr. N. Testdoc MD (General Medicine)').doctor.value, 'Dr. N. Testdoc');
+    });
+
+    test('letterhead clinic name without city, phone or doctor', () {
+      expect(run('Testville Family Clinic, Salem\nRx').hospital.value, 'Testville Family Clinic');
+      expect(run('Testville Health Centre - Ph 0000\nRx').hospital.value, 'Testville Health Centre');
+      expect(run('Testville Hospital: Booking confirmed.').hospital.value, 'Testville Hospital');
+      expect(run('Testville Family Clinic Dr. A. Testdoc\nMBBS').hospital.value, 'Testville Family Clinic');
+      expect(run('TESTVILLE SCANS\nUSG ABDOMEN').hospital.value, 'TESTVILLE SCANS');
+      expect(run('Lab No : FIC-26-001\nTest | Result').hospital.value, isNull,
+          reason: '"Lab No" is a field, not an organisation');
+    });
+
+    test('OCR-garbled clinic name is surfaced as read and UNCERTAIN', () {
+      final r = run('TESTV1LLE CL1NIC\nRx', context: const ExtractionContext(fromOcr: true, ocrQuality: 0.9));
+      expect(r.hospital.value, 'TESTV1LLE CL1NIC');
+      expect(r.hospital.status, ExtractionStatus.uncertain);
+    });
+
+    test('Rx shorthand: strength, dose line, syrup strength, SOS condition, review line', () {
+      final r = run('Rx\n'
+          'Tab Testformin 500   1-0-1 after food x 30d\n'
+          'Tab Fictorva 10mg\n'
+          '0-0-1 x 3 months\n'
+          'Syp Testcough (125mg/5ml)   5ml  TDS  x 5d\n'
+          'Tab Testdolo 650   1 tab SOS (if temp > 100 F)\n'
+          'Syp Testondem 2ml SOS for vomiting\n'
+          'Review after 4 wks');
+      final meds = r.medicines.map((i) => i.value).toList();
+      expect(meds.map((m) => m.name),
+          ['Tab Testformin 500', 'Tab Fictorva 10mg', 'Syp Testcough (125mg/5ml)', 'Tab Testdolo 650', 'Syp Testondem']);
+      expect(meds.map((m) => m.dosage), ['500', '10mg', '125mg/5ml, 5ml', '650, 1 tab', '2ml']);
+      expect(meds[0].frequency, '1-0-1');
+      expect(meds[0].duration, 'x 30d');
+      expect(meds[0].instructions, 'after food');
+      expect(meds[1].frequency, '0-0-1');
+      expect(meds[1].duration, 'x 3 months');
+      expect(meds[3].frequency, 'SOS');
+      expect(meds[3].instructions, 'if temp > 100 F');
+      expect(meds[4].instructions, 'for vomiting');
+      expect(r.followUpInstructions.value, '4 wks');
+      expect(r.followUpDate.isMissing, isTrue);
+    });
+
+    test('medicine slip without an Rx heading: lines starting with Tab/Cap/Syp', () {
+      final r = run('Tab Testpan 40   OD  before food  x 2 wks\nCap Testcosules   1 OD  x 1 month\nWalk daily');
+      final meds = r.medicines.map((i) => i.value).toList();
+      expect(meds.map((m) => m.name), ['Tab Testpan 40', 'Cap Testcosules 1']);
+      expect(meds[0].dosage, '40');
+      expect(meds[0].duration, 'x 2 wks');
+      expect(meds[0].instructions, 'before food');
+    });
+
+    test('"Adv:" / "Plan:" yield only dosage-form lines, read from the form', () {
+      final r = run('C/O cough x 1 wk\nAdv:\nSyp Testcoril LS  5ml  TDS x 5d\nSteam inhalation BD\n'
+          'Plan: Continue Tab Testthyro 50 mcg OD before food');
+      final meds = r.medicines.map((i) => i.value).toList();
+      expect(meds.map((m) => m.name), ['Syp Testcoril LS', 'Tab Testthyro 50 mcg']);
+      expect(meds[1].dosage, '50 mcg');
+      expect(meds[1].duration, isNull, reason: '"Continue" before the name is not a duration');
+    });
+
+    test('discharge medicine table with a Days column', () {
+      final r = run('Medications on discharge\nS.No Drug Dose Freq Days\n'
+          '1 Tab Testamol 500 mg TDS 5\n2 Tab Testprazole 40 mg OD 5 (before breakfast)');
+      final meds = r.medicines.map((i) => i.value).toList();
+      expect(meds.map((m) => m.name), ['Tab Testamol 500 mg', 'Tab Testprazole 40 mg']);
+      expect(meds.map((m) => m.duration), ['5', '5']);
+      expect(meds[1].instructions, 'before breakfast');
+    });
+
+    test('instruction in Tamil with an English gloss on the next line', () {
+      final r = run('1. Syp Testamol 250mg/5ml 5ml 1-1-1 x 3 days\nஉணவுக்குப் பின் (after food)\n'
+          '2. Syp Testcet 5ml 0-0-1 HS x 5 days\nஇரவு மட்டும் (night only)');
+      final meds = r.medicines.map((i) => i.value).toList();
+      expect(meds.map((m) => m.instructions), ['after food', 'night only']);
+      expect(meds[0].dosage, '250mg/5ml, 5ml');
+    });
+
+    test('OCR line breaks inside a medicine row are joined', () {
+      final r = run('Rx\nTab Testclav 625 1-0-1\nx 5 d after\nfood\nTab Testpan 40 OD');
+      final meds = r.medicines.map((i) => i.value).toList();
+      expect(meds.map((m) => m.name), ['Tab Testclav 625', 'Tab Testpan 40']);
+      expect(meds[0].duration, 'x 5 d');
+      expect(meds[0].instructions, 'after food');
+    });
+
+    test('a review line after a medicine is not joined into it', () {
+      final r = run('Tab Testpan 40 OD\nreview after 1 week');
+      expect(r.medicines.single.value.duration, isNull);
+      expect(r.followUpInstructions.value, '1 week');
+    });
+
+    test('follow-up: interval or a date on a "Review" line', () {
+      expect(run('Name: Test Person\nNext 2 wks').followUpInstructions.value, '2 wks');
+      expect(run('Rx\nTab Testpan 40 OD\n(Review after 1 week)').followUpInstructions.value, '1 week');
+      final r = run('Review in Medicine OPD on 28/09/2026 with CBC report');
+      expect(r.followUpDate.value, DateTime(2026, 9, 28));
+      expect(r.followUpDate.status, ExtractionStatus.found);
+      final ambiguous = run('Review in OPD on 05/06/2026');
+      expect(ambiguous.followUpDate.status, ExtractionStatus.uncertain);
+      expect(run('Repeat TSH after 6 weeks').followUpInstructions.isMissing, isTrue);
+    });
+
+    test('diagnosis: labelled line only; impression offered as UNCERTAIN', () {
+      final d = run('Diagnosis: Testitis\nTSH 6.8 (07-Sep-2026). Feels tired.\nPlan: review');
+      expect(d.diagnosis.value, 'Testitis');
+      expect(d.diagnosis.status, ExtractionStatus.found);
+      expect(run('C/O fever\nDx: Acute pharyngitis\nAdv:').diagnosis.value, 'Acute pharyngitis');
+
+      final imp = run('C/O fever x 3 days\nImp: Viral fever\nAdv:');
+      expect(imp.diagnosis.value, 'Viral fever');
+      expect(imp.diagnosis.status, ExtractionStatus.uncertain);
+
+      final usg = run('USG ABDOMEN\nIMPRESSION: Grade I fatty liver. No other significant abnormality.');
+      expect(usg.diagnosis.value, 'Grade I fatty liver.');
+      expect(usg.diagnosis.status, ExtractionStatus.uncertain);
+
+      expect(run('X-RAY CHEST\nImpression: No abnormality detected.').diagnosis.isMissing, isTrue);
+      expect(run('Impression\nThyroid function within normal limits.').diagnosis.isMissing, isTrue);
+    });
+
+    test('a single OCR-spaced date is offered only as UNCERTAIN', () {
+      final r = run('Name  Test Person   Date 2 7 / 0 8 / 2026\nRx');
+      expect(r.date.value, DateTime(2026, 8, 27));
+      expect(r.date.status, ExtractionStatus.uncertain);
+    });
+  });
+
+  group('lab table layouts', () {
+    String rows(ExtractedRecord r) => r.labResults
+        .map((i) => '${i.value.testName}=${i.value.value} ${i.value.unit} [${i.value.referenceRange}]')
+        .join('; ');
+
+    test('pipe table with an empty flag cell', () {
+      final r = run('Investigation | Result | Flag | Unit | Reference Range\n'
+          'Fasting Plasma Glucose | 142 | H | mg/dL | 70 - 100\n'
+          'Serum Creatinine | 0.9 | | mg/dL | 0.7 - 1.3');
+      expect(rows(r), 'Fasting Plasma Glucose=142 mg/dL [70 - 100]; Serum Creatinine=0.9 mg/dL [0.7 - 1.3]');
+      expect(r.labResults.first.value.flag, 'H');
+    });
+
+    test('reference range column before the result', () {
+      final r = run('Parameter Biological Ref Range Observed Value Unit\n'
+          'T3 0.8 - 2.0 1.2 ng/mL\nTSH 0.27 - 4.20 6.8 uIU/mL');
+      expect(rows(r), 'T3=1.2 ng/mL [0.8 - 2.0]; TSH=6.8 uIU/mL [0.27 - 4.20]');
+    });
+
+    test('result column first, and "Name : value (Ref: x - y)"', () {
+      final r = run('Result Test Biological Ref. Interval\n210 mg/dL Total Cholesterol < 200\n'
+          'Fasting Blood Sugar : 126 mg/dL (Ref: 70 - 110)');
+      expect(rows(r), 'Total Cholesterol=210 mg/dL [< 200]; Fasting Blood Sugar=126 mg/dL [70 - 110]');
+    });
+
+    test('written results only for specimen tests', () {
+      final r = run('Urine Sugar Nil\nAllergies: Nil\nHbA1c 7.8 % 4.0 - 5.6');
+      expect(r.labResults.map((i) => '${i.value.testName}=${i.value.value}'), ['Urine Sugar=Nil', 'HbA1c=7.8']);
+    });
+
+    test('medicine, review and time lines are not lab results', () {
+      final r = run('Tab Testaspirin 75 mg 0-1-0 after food\nReview after 1 week\nCollect after 5 PM\nBP: 130/84');
+      expect(r.labResults, isEmpty);
+    });
+
+    test('columns read one after another are rebuilt only as UNCERTAIN', () {
+      final r = run('LIPID PROFILE\nTotal Cholesterol\nTriglycerides\n212\n180\nmg/dL\nmg/dL\n< 200\n< 150');
+      expect(rows(r), 'Total Cholesterol=212 mg/dL [< 200]; Triglycerides=180 mg/dL [< 150]');
+      expect(r.labResults.every((i) => i.isUncertain), isTrue);
+    });
+
+    test('a gap inside an OCR number keeps it as read and UNCERTAIN', () {
+      final r = run('Test Name Result Units Bio. Ref. Interval\nHae moglobin 12 .8 g/dL 12.0 - 15.5\n'
+          'Platelet Count 2.5 lakhs/cumm 1.5 - 4.5');
+      expect(r.labResults.first.value.value, '12 .8');
+      expect(r.labResults.first.isUncertain, isTrue);
+      expect(r.labResults[1].isUncertain, isFalse);
+    });
+
+    test('OCR letters inside a number are not read as a result', () {
+      final r = run('Test Name Result Units Bio. Ref. Interval\nTotal WBC Count 72OO cells/cumm 4000 - 11000');
+      expect(r.labResults, isEmpty);
+    });
+  });
+
+  group('classification of Indian clinic documents', () {
+    DocumentType type(String text) => const DocumentClassifier().classify(text).type;
+
+    test('OPD note with C/O and O/E is a doctor visit, even with medicines', () {
+      expect(type('Testville Clinic\nC/O cough x 1 wk\nO/E: Temp 99.4 F, SpO2 98%, chest clear\nAdv:\n'
+          'Syp Testcoril 5ml TDS\nTab Testcet 5mg HS'), DocumentType.doctorVisit);
+    });
+
+    test('slip of Tab/Cap/Syp lines is a prescription', () {
+      expect(type('Tab Testpan 40 OD\nCap Testcosules 1 OD\nSyp Testlax 15ml HS'), DocumentType.prescription);
+    });
+
+    test('tests advised in a prescription do not make it a lab report', () {
+      expect(type('Rx\nTab Testformin 500mg BD after food\nTab Testrosu 10 HS\nTab Testcal 500 OD\n\n'
+          'Investigations advised:\nFBS, PPBS, HbA1c\nLipid profile\nUrine routine'), DocumentType.prescription);
+    });
+
+    test('lab slip with units and results is a lab report', () {
+      expect(type('Name: Test Person\nBlood Sugar (Random) 182 mg/dL 70 - 140\nHbA1c 7.8 % 4.0 - 5.6\n'
+          'Continue same medicines.'), DocumentType.labReport);
+    });
+
+    test('vitals fragment stays unclassified', () {
+      final c = const DocumentClassifier().classify('Name: Test Person\nBP 130/84 Pulse 78\nWt 72 kg\nNext 2 wks');
+      expect(c.confident, isFalse);
     });
   });
 }

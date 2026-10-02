@@ -79,14 +79,15 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
       hospital: check.name(hospital),
       patientName: check.name(_patient(fields)),
       department: check.text(_department(fields)),
-      diagnosis: check.text(_firstSection(sections, _diagnosisHeadings) ?? fields['diagnosis']),
+      diagnosis: _diagnosisField(lines, sections, fields, check),
       notes: check.text(_joinSections(sections, _noteHeadings)),
-      followUpDate: _followUp(fields, check),
-      followUpInstructions: check.text(_firstSection(sections, _followUpHeadings)),
+      followUpDate: _followUp(fields, lines, sections, check),
+      followUpInstructions:
+          check.text(_firstSection(sections, _followUpHeadings) ?? _followUpInterval(lines)),
       testsOrdered: check.text(_firstSection(sections, _testsOrderedHeadings)),
       labResults: [
-        for (final (result, line) in _labResults(lines))
-          ExtractedItem(result, uncertainReason: check.lineReason(line)),
+        for (final (result, line, reason) in _labResults(lines))
+          ExtractedItem(result, uncertainReason: reason ?? check.lineReason(line)),
       ],
       medicines: [
         for (final (med, line) in _medicines(lines, sections))
@@ -105,18 +106,90 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
     );
   }
 
-  static ExtractedField<DateTime> _followUp(Map<String, String> fields, _Checker check) {
-    for (final l in _followUpLabels) {
-      final v = fields[l.toLowerCase()];
-      final d = v == null ? null : parseFirstDate(v);
+  static ExtractedField<DateTime> _followUp(
+      Map<String, String> fields, List<String> lines, Map<String, List<String>> sections, _Checker check) {
+    // Labelled first ("Next visit: 15/12/2026"), then a date written in the
+    // follow-up section or a "Review ..." line ("Review in OPD on 28/09/2026").
+    final sources = [
+      for (final l in _followUpLabels) ?fields[l.toLowerCase()],
+      for (final h in _followUpHeadings) ...?sections[h],
+      ...lines.where(_followUpLine.hasMatch),
+    ];
+    for (final v in sources) {
+      final d = parseFirstDate(v);
       if (d == null) continue;
       if (d.$2) {
         return ExtractedField.uncertain(d.$1,
             reason: 'Day and month could be swapped. Check the date.');
       }
-      return check.date(d.$1, v!);
+      return check.date(d.$1, v);
     }
     return const ExtractedField.missing();
+  }
+
+  /// A line that says when to come back: "Review after 5 days", "Next 2
+  /// wks", "(Review after 1 week)", "Follow up in 1 month".
+  static final _followUpLine = RegExp(
+    r'^\(?\s*(?:review|follow[- ]?up|revisit|re-visit|next visit|next review|next|come back|come again)\b',
+    caseSensitive: false,
+  );
+  static final _interval = RegExp(
+    r'\b\d+\s*(?:days?|d|weeks?|wks?|months?|mths?|years?|yrs?)\b',
+    caseSensitive: false,
+  );
+
+  /// The interval on a follow-up line, as written ("4 wks").
+  static String? _followUpInterval(List<String> lines) {
+    for (final line in lines.where(_followUpLine.hasMatch)) {
+      final m = _interval.firstMatch(line);
+      if (m != null) return m[0];
+    }
+    return null;
+  }
+
+  // --------------------------------------------------------------- diagnosis
+
+  /// "Dx: Acute pharyngitis" / "Diagnosis: Hypothyroidism": the labelled
+  /// line itself, plus wrapped lines (lower-case start), not the notes below.
+  static final _diagnosisLine = RegExp(
+    r'^(?:final |provisional |clinical )?(?:diagnosis|diagnoses|dx)\s*[:\-–]\s*(.+)$',
+    caseSensitive: false,
+  );
+
+  /// Impression sentences that say something is normal or absent.
+  static final _negativeSentence = RegExp(
+    r'^(?:no|normal|nil|negative)\b|\b(?:within normal limits|no significant|no abnormality|'
+    r'unremarkable|normal study)\b',
+    caseSensitive: false,
+  );
+
+  static ExtractedField<String> _diagnosisField(
+      List<String> lines, Map<String, List<String>> sections, Map<String, String> fields, _Checker check) {
+    for (var i = 0; i < lines.length; i++) {
+      final m = _diagnosisLine.firstMatch(lines[i]);
+      if (m == null) continue;
+      var value = m[1]!.trim();
+      while (i + 1 < lines.length && RegExp('^[a-z]').hasMatch(lines[i + 1])) {
+        value = '$value ${lines[++i]}';
+      }
+      return check.text(value);
+    }
+    final labelled = _firstSection(sections, _diagnosisHeadings) ?? fields['diagnosis'];
+    if (labelled != null) return check.text(labelled);
+
+    // No labelled diagnosis: the clinical or radiological impression
+    // ("Imp: Viral fever"), without its normal/negative statements, offered
+    // for review only.
+    final impression = _firstSection(sections, ['imp', 'clinical impression', ..._impressionHeadings]);
+    if (impression == null) return const ExtractedField.missing();
+    final positive = impression
+        .split(RegExp(r'(?<=\.)\s+'))
+        .where((s) => s.trim().isNotEmpty && !_negativeSentence.hasMatch(s.trim()))
+        .join(' ')
+        .trim();
+    if (positive.isEmpty) return const ExtractedField.missing();
+    return ExtractedField.uncertain(positive,
+        reason: 'Taken from the impression, not a labelled diagnosis. Check it.');
   }
 
   // ------------------------------------------------------------- certainty
@@ -127,15 +200,20 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
 
   static List<String> _clean(String text) => text
       .split(RegExp(r'\r?\n'))
-      .map((l) => l.replaceAll(RegExp(r'[ \t ]+'), ' ').trim())
+      .map((l) => l.replaceAll(RegExp(r'[ \t ]+'), ' ').trim().replaceFirst(_bilingualPrefix, ''))
       .where((l) => l.isNotEmpty && !RegExp(r'^page \d+( of \d+)?$', caseSensitive: false).hasMatch(l))
       .toList();
+
+  /// "நோயாளி / Patient : X": a non-Latin label followed by its English
+  /// translation. The English half is kept so the label is recognised.
+  static final _bilingualPrefix = RegExp(r'^[^\x00-\x7F][^A-Za-z/]*/\s*(?=[A-Za-z])');
 
   // ---------------------------------------------------------- labelled fields
 
   /// Labels that may start a line ("Doctor: Dr. X" or "Doctor Dr. X").
   static const _lineStartLabels = [
-    'Patient Name', 'Patient ID', 'Patient', 'Name', 'Age / Sex', 'Age/Sex', 'Age',
+    'Patient Name', 'Patient ID', 'Patient', 'Pt. Name', 'Pt Name', 'Pt', 'Child Name', 'Child',
+    'Name', 'பெயர்', 'Age / Sex', 'Age/Sex', 'Age',
     'Sex', 'Gender', 'Blood group', 'Referred by', 'Ref. by', 'Ref by', 'Sample ID',
     'Sample collected', 'Collected on', 'Collected', 'Reported on', 'Reported',
     'Report date', 'Treating doctor', 'Doctor', 'Consultant', 'Physician',
@@ -150,21 +228,25 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
 
   /// Words that are also common headings ("Hospital course", "Diagnosis"):
   /// only treated as a label when followed by a colon.
-  static const _colonOnlyLabels = {'Hospital', 'Clinic', 'Name', 'Diagnosis'};
+  /// "Pt"/"Child" (short) and "பெயர்" (Tamil "name") are colon-only too.
+  static const _colonOnlyLabels = {'Hospital', 'Clinic', 'Name', 'Diagnosis', 'Pt', 'Child', 'பெயர்'};
 
-  /// Labels that also start a second column on the same line
+  /// Labels that also start another column on the same line
   /// ("Referred by Dr. X Sample ID 123"). Matched case-sensitively.
   static const _midLineLabels = [
     'Patient ID', 'Sample ID', 'Blood group', 'Reported', 'Report date', 'Date',
     'Bill date', 'Invoice date', 'Discharged', 'Department', 'Payer', 'Modality',
-    'Study date', 'Booked on', 'Ward / Bed', 'Age / Sex', 'Time',
+    'Study date', 'Booked on', 'Ward / Bed', 'Age / Sex', 'Time', 'Age/Sex', 'Age', 'Sex',
+    'Gender', 'Visit date', 'IP No', 'UHID', 'MRN', 'Collected on', 'Collected', 'Ref. by',
+    'Ref. By', 'Ref by', 'Ref By', 'Referred by', 'Lab No', 'Ward', 'Date of admission',
+    'Date of discharge',
   ];
 
   /// Lower-cased label -> value, first occurrence wins.
   static Map<String, String> _labelledFields(List<String> lines) {
     final fields = <String, String>{};
     void put(String label, String value) {
-      final v = value.replaceFirst(RegExp(r'^[:\-–]\s*'), '').trim();
+      final v = value.trim().replaceFirst(RegExp(r'^[:\-–]\s*'), '').trim();
       if (v.isNotEmpty) fields.putIfAbsent(label.toLowerCase(), () => v);
     }
 
@@ -182,20 +264,26 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
       if (start == null) continue;
       final rest = line.substring(start.length).replaceFirst(RegExp(r'^\s*[:\-–]?\s*'), '');
 
-      // Last mid-line label splits the line into two columns.
-      int split = -1;
-      String? second;
+      // Mid-line labels split the line into columns
+      // ("Patient: X IP No: Y Age/Sex: Z"). Longest label wins at a position.
+      final splits = <(int, String)>[];
       for (final label in _midLineLabels) {
         for (final m in RegExp('(?<=\\s)${RegExp.escape(label)}(?=\\s*:|\\s)').allMatches(rest)) {
-          if (m.start > split) {
-            split = m.start;
-            second = label;
-          }
+          splits.add((m.start, label));
         }
       }
-      if (second != null && split > 0) {
-        put(start, rest.substring(0, split));
-        put(second, rest.substring(split + second.length));
+      splits.sort((a, b) => a.$1 != b.$1 ? a.$1.compareTo(b.$1) : b.$2.length.compareTo(a.$2.length));
+      final columns = <(int, String)>[];
+      for (final s in splits) {
+        if (columns.isEmpty || s.$1 >= columns.last.$1 + columns.last.$2.length) columns.add(s);
+      }
+      if (columns.isNotEmpty) {
+        put(start, rest.substring(0, columns.first.$1));
+        for (var i = 0; i < columns.length; i++) {
+          final (at, label) = columns[i];
+          final end = i + 1 < columns.length ? columns[i + 1].$1 : rest.length;
+          put(label, rest.substring(at + label.length, end));
+        }
       } else {
         // "Department of Internal Medicine" is a heading, not a field value.
         if (start == 'Department' && rest.toLowerCase().startsWith('of ')) continue;
@@ -216,31 +304,81 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
   // ------------------------------------------------------------------ people
 
   static String? _patient(Map<String, String> fields) {
-    final v = _firstField(fields, ['Patient Name', 'Patient', 'Name']);
+    final v = _firstField(
+        fields, ['Patient Name', 'Pt. Name', 'Pt Name', 'Patient', 'Pt', 'Name', 'பெயர்', 'Child Name', 'Child']);
     if (v == null) return null;
-    // "Test Patient 45 Y / M" -> drop the age/sex suffix.
-    final cleaned = v.replaceFirst(
-        RegExp(r'\s+\d{1,3}\s*(Y|Yrs?|Years?)\b.*$', caseSensitive: false), '');
-    return cleaned.trim().isEmpty ? null : cleaned.trim();
+    // The name is what comes before the next column: "Test Person 34/M
+    // 15 Sep 2026", "Test Person F / 52", "Test Person UHID: X". A trailing
+    // initial ("Test Person M") is part of the name.
+    var cleaned = v.replaceFirst(_afterPatientName, '');
+    // A Latin-script name followed by a label in another script
+    // ("Test Person வயது: 34", வயது = age) ends there.
+    if (RegExp('^[A-Za-z]').hasMatch(cleaned)) {
+      cleaned = cleaned.replaceFirst(RegExp(r'\s+[^\x00-\x7F].*$'), '');
+    }
+    cleaned = cleaned.replaceAll(RegExp(r'[\s,;:\-/]+$'), '').trim();
+    return cleaned.isEmpty ? null : cleaned;
   }
 
-  static final _drName = RegExp(r"\bDr\.?\s+[A-Z][A-Za-z'\-]+(?:\s+[A-Z][A-Za-z'\-\.]*){0,3}");
+  /// Where a patient-name value stops: a token starting with a digit (age,
+  /// date, ID), a sex marker ("F / 52", "M/34"), or another field label.
+  static final _afterPatientName = RegExp(
+    r'\s+(?:\d|(?:M|F)\s*/|(?:Male|Female)|(?:Age|Sex|Gender|IP|OP|UHID|MRN|Reg|Date|DOB|'
+    r'Visit|Ward|Bed|Wt|Weight|Ref|Mobile|Ph|Phone)\b\.?\s*(?:[:\-/]|No\b|\d|$)).*$',
+  );
+
+  /// Degrees and roles that follow a doctor's name on letterheads
+  /// ("Dr. S. Testdoc MBBS MD"); compared without dots.
+  static const _qualifications = {
+    'MBBS', 'MD', 'MS', 'DNB', 'DGO', 'DCH', 'DM', 'MCH', 'FRCS', 'MRCP', 'MRCS', 'BDS', 'MDS',
+    'DO', 'DA', 'DPM', 'DMRD', 'DMRT', 'PHD', 'BAMS', 'BHMS', 'BUMS', 'DDVL', 'DLO', 'DOMS',
+    'DVD', 'FCPS', 'MRCOG', 'FICS', 'FACS', 'DIP', 'MPT', 'BPT', 'CONSULTANT',
+    'RADIOLOGIST', 'PATHOLOGIST', 'PHYSICIAN', 'SURGEON', 'REG', 'REGD',
+  };
+
+  /// "Dr. S. Testdoc MBBS MD" -> "Dr. S. Testdoc"; OCR "Dr . A . Testdoc
+  /// M.B.B.S" -> "Dr . A . Testdoc" (spacing kept as read). Null when no
+  /// name follows.
+  static String? _doctorName(String text) {
+    final m = RegExp(r'\bDr\s*\.?\s+(?=[A-Z])|\bDr\.(?=[A-Z])').firstMatch(text);
+    if (m == null) return null;
+    final rest = text.substring(m.end).split(RegExp(r'[,(;|]|\s[-–]\s')).first;
+    final tokens = <String>[];
+    var letters = 0;
+    for (final t in rest.trim().split(' ')) {
+      if (t == '.' && tokens.isNotEmpty) {
+        tokens.add(t); // OCR "A ." initial
+        continue;
+      }
+      if (!RegExp(r"^[A-Z][A-Za-z'\-]*\.?$").hasMatch(t)) break;
+      if (letters > 0 && _qualifications.contains(t.replaceAll('.', '').toUpperCase())) break;
+      if (letters > 0 && tokens.length >= 5) break;
+      tokens.add(t);
+      letters += t.replaceAll(RegExp(r'[^A-Za-z]'), '').length;
+    }
+    // A single initial ("Dr. S") is not a name.
+    if (tokens.isEmpty || !tokens.any((t) => RegExp(r'[A-Za-z]{2}').hasMatch(t))) return null;
+    return '${text.substring(m.start, m.end).trimRight()} ${tokens.join(' ')}';
+  }
 
   static ({String name, bool labelled})? _doctor(Map<String, String> fields, List<String> lines) {
     const labels = ['Doctor', 'Treating doctor', 'Consultant', 'Physician', 'Referred by', 'Ref. by', 'Ref by'];
     for (final label in labels) {
       final labelled = fields[label.toLowerCase()];
       if (labelled == null) continue;
+      final dr = RegExp(r'^Dr\b').hasMatch(labelled) ? _doctorName(labelled) : null;
+      if (dr != null) return (name: dr, labelled: true);
       final name = labelled.split(RegExp(r',|\(|\s-\s')).first.trim();
       // "Consultant Pathologist" is a role line, not a name.
       final looksLikeName = RegExp(r'^Dr\.?\s').hasMatch(name) ||
           RegExp(r"^[A-Z][A-Za-z.'\-?]+(\s+[A-Z][A-Za-z.'\-?]+)+$").hasMatch(name);
       if (looksLikeName) return (name: name, labelled: true);
     }
-    // Unlabelled "Dr. X" (often the signature): offered as uncertain only.
+    // Unlabelled "Dr. X" (often the letterhead or signature): offered as
+    // uncertain only.
     for (final line in lines) {
-      final m = _drName.firstMatch(line);
-      if (m != null) return (name: m.group(0)!.split(',').first.trim(), labelled: false);
+      final name = _doctorName(line);
+      if (name != null) return (name: name, labelled: false);
     }
     return null;
   }
@@ -250,8 +388,17 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
 
   static final _orgWord = RegExp(
       r'\b(Hospitals?|Clinic|Diagnostics?|Laborator(?:y|ies)|Labs?|Centre|Center|Medical|'
-      r'Imaging|Healthcare|Health Care|Nursing Home|Polyclinic|Medicare|Infirmary|Institute)\b',
+      r'Imaging|Healthcare|Health Care|Nursing Home|Polyclinic|Medicare|Infirmary|Institute|Scans)\b',
       caseSensitive: false);
+
+  /// Letterhead parts: "Testville Clinic, Salem", "X Centre - Ph 0000",
+  /// "X Hospital: Booking confirmed.", "X Clinic | Trichy".
+  static final _letterheadSeparator = RegExp(r'\s*(?:[,:|]|\s[-–/]\s)\s*');
+
+  /// OCR often reads O as 0 and I as 1 ("CL1NIC", "LAB0RAT0RY"); used only to
+  /// recognise the organisation word. The value is returned as read, and the
+  /// digits inside it make it UNCERTAIN.
+  static String _ocrLetters(String s) => s.replaceAll('0', 'o').replaceAll('1', 'i');
   static final _notOrgLine = RegExp(
       r'\b(Report|Summary|Bill|Invoice|Prescription|Department|Desk|accredited|'
       r'Confirmation|synthetic|Reg\.)\b',
@@ -261,11 +408,17 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
     final labelled = _firstField(fields, ['Hospital', 'Clinic']);
     if (labelled != null) return labelled;
     for (final line in lines.take(10)) {
-      if (line.length <= 60 &&
-          !RegExp(r'^\d').hasMatch(line) &&
-          _orgWord.hasMatch(line) &&
-          !_notOrgLine.hasMatch(line)) {
-        return line;
+      if (line.length > 70 || RegExp(r'^\d').hasMatch(line) || _notOrgLine.hasMatch(line)) continue;
+      // The letterhead part naming the organisation, without the city,
+      // phone or a doctor's name on the same line.
+      for (final part in line.split(_letterheadSeparator)) {
+        final name = part.split(RegExp(r'\s+Dr\b')).first.trim();
+        if (name.length <= 60 &&
+            _orgWord.hasMatch(_ocrLetters(name)) &&
+            // "Lab No", "Lab Technician" are fields, not the organisation.
+            !RegExp(r'\b(No|ID|Number|Technician|Incharge)\b', caseSensitive: false).hasMatch(name)) {
+          return name;
+        }
       }
     }
     return null;
@@ -386,8 +539,26 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
         }
       }
     }
+    if (found.isEmpty) {
+      // OCR that spaces out digits ("2 7 / 0 8 / 2026"): read only when it
+      // is the single date-like text, and never as certain.
+      final spaced = [
+        for (final line in lines)
+          for (final m in _spacedDate.allMatches(line)) (m, line),
+      ];
+      if (spaced.length == 1) {
+        final (m, line) = spaced.single;
+        final day = int.parse('${m[1]}${m[2] ?? ''}'), month = int.parse('${m[3]}${m[4] ?? ''}');
+        final d = _date(int.parse(m[5]!), month, day);
+        if (d != null) {
+          return (value: d.$1, ambiguous: day <= 12 && day != month, labelled: false, sourceLine: line);
+        }
+      }
+    }
     return found.length == 1 ? only : null;
   }
+
+  static final _spacedDate = RegExp(r'\b(\d)\s?(\d)?\s*/\s*(\d)\s?(\d)?\s*/\s*(\d{4})\b');
 
   static const _followUpLabels = [
     'Next visit', 'Follow-up date', 'Follow up date', 'Follow-up on', 'Review on',
@@ -396,7 +567,7 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
 
   // ---------------------------------------------------------------- sections
 
-  static const _diagnosisHeadings = ['final diagnosis', 'provisional diagnosis', 'diagnosis', 'diagnoses'];
+  static const _diagnosisHeadings = ['final diagnosis', 'provisional diagnosis', 'diagnosis', 'diagnoses', 'dx'];
   static const _noteHeadings = [
     'interpretation', 'advice', 'advise', 'notes', 'remarks', 'comments', 'instructions', 'please bring',
   ];
@@ -408,16 +579,18 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
   static const _impressionHeadings = ['impression', 'conclusion', 'opinion'];
   static const _medicineHeadings = [
     'medicines', 'medications', 'rx', 'medicines on discharge', 'discharge medications',
-    'treatment', 'medicines prescribed',
+    'medications on discharge', 'treatment', 'medicines prescribed',
   ];
+  static const _adviceMedicineHeadings = ['adv', 'plan'];
 
   static const _allHeadings = {
     ..._diagnosisHeadings, ..._noteHeadings, ..._followUpHeadings, ..._testsOrderedHeadings,
     ..._findingHeadings, ..._impressionHeadings, ..._medicineHeadings,
+    ..._adviceMedicineHeadings,
     'clinical history', 'history', 'presenting complaints', 'chief complaints',
     'chief complaint', 'complaints', 'hospital course', 'course in hospital',
     'examination on admission', 'examination', 'on examination', 'key investigations',
-    'investigations', 'results', 'test results',
+    'investigations', 'results', 'test results', 'imp', 'clinical impression', 'c/o', 'o/e',
   };
 
   /// heading -> lines under it (until the next heading or signature).
@@ -437,7 +610,7 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
         current = sections.putIfAbsent(inlineHeading, () => []);
         final rest = line.substring(inlineHeading.length + 1).trim();
         if (rest.isNotEmpty) current.add(rest);
-      } else if (RegExp(r'^(Dr\.?\s|Reg\.? No)', caseSensitive: false).hasMatch(line) &&
+      } else if (RegExp(r'^(Dr\.?\s|Reg\.? No|Sign(?:ature|ed)?\b)', caseSensitive: false).hasMatch(line) &&
           current != null &&
           current.isNotEmpty) {
         current = null; // signature block ends the section
@@ -468,45 +641,183 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
 
   // ------------------------------------------------------------- lab results
 
+  static const _labName = r"[A-Za-z][A-Za-z0-9 ()/.,%+\-']*?[A-Za-z0-9).]";
+
+  /// "13.2", "< 5", and OCR "12 .8" (a gap inside the number: flagged).
+  static const _labValue = r'[<>]?\s?\d[\d,]*(?:\s?\.\s?\d+)?';
+  static const _labFlag = r'(?:\s+(?<flag>H|L|HIGH|LOW|High|Low|\*))?';
+  static const _labUnit = r'(?![<>(\[≤≥])[^\s\d][^\s]*';
+  static const _labRange = r'[(\[]?\s*(?:[<>≤≥]=?\s*\d[\d,.]*|\d[\d,.]*\s*(?:-|–|to)\s*\d[\d,.]*)';
+
+  /// "Haemoglobin 13.2 L g/dL 13.0 - 17.0"; "Fasting Blood Sugar : 126 mg/dL (70 - 110)".
   static final _labRow = RegExp(
-    r"^(?<name>[A-Za-z][A-Za-z0-9 ()/.,%+\-']*?[A-Za-z0-9).])\s+"
-    r'(?<value>[<>]?\s?\d[\d,]*(?:\.\d+)?)'
-    r'(?:\s+(?<flag>H|L|HIGH|LOW|High|Low|\*))?'
-    r'(?:\s+(?<unit>(?![<>(\[≤≥])[^\s\d][^\s]*))?'
-    r'(?:\s+(?<range>[(\[]?\s*(?:[<>≤≥]=?\s*\d[\d,.]*|\d[\d,.]*\s*(?:-|–|to)\s*\d[\d,.]*).*))?$',
+    '^(?<name>$_labName)\\s*:?\\s+(?<value>$_labValue)$_labFlag'
+    '(?:\\s+(?<unit>$_labUnit))?(?:\\s+(?<range>$_labRange.*))?\$',
   );
 
-  static final _notATest = RegExp(
-    r'^(age|sex|page|patient|sample|collected|reported|reg|date|time|ward|bed|ip|uhid|'
-    r'phone|tel|mobile|pin|booking|bill|invoice|room|consultation|nursing|paid|'
-    r'balance|amount|qty|pulse|blood pressure|temperature|spo2|weight|height|bmi)\b',
+  /// "T3 0.8 - 2.0 1.2 ng/mL" under a "Parameter | Ref Range | Observed
+  /// Value | Unit" header.
+  static final _labRowRangeFirst = RegExp(
+    '^(?<name>$_labName)\\s+(?<range>$_labRange[)\\]]?)\\s+(?<value>$_labValue)$_labFlag'
+    '(?:\\s+(?<unit>$_labUnit))?\$',
+  );
+
+  /// "210 mg/dL Total Cholesterol < 200" under a "Result | Test | Ref" header.
+  static final _labRowValueFirst = RegExp(
+    '^(?<value>$_labValue)(?:\\s+(?<unit>$_labUnit))?\\s+(?<name>$_labName)\\s+(?<range>$_labRange.*)\$',
+  );
+
+  /// "Urine Sugar Nil": a written result, accepted only for specimen tests
+  /// so "Allergies: Nil" is not a lab result.
+  static final _labRowQualitative = RegExp(
+    r'^(?<name>[A-Za-z][A-Za-z ()/.\-]*?\b(?:urine|stool|sugar|albumin|ketones?|bile|protein|'
+    r'hbsag|hiv|vdrl|widal|ns1|malaria|crp|pregnancy|occult blood)\b[A-Za-z ()/.\-]*?)\s*:?\s+'
+    r'(?<value>Nil|Absent|Present|Negative|Positive|Trace|Reactive|Non[- ]reactive|Not detected|Detected)\.?$',
     caseSensitive: false,
   );
 
-  /// Each result with the line it was read from.
-  static List<(LabResult, String)> _labResults(List<String> lines) {
-    final results = <(LabResult, String)>[];
-    for (final line in lines) {
-      final m = _labRow.firstMatch(line);
-      if (m == null) continue;
+  static final _notATest = RegExp(
+    r'^(age|sex|page|patient|sample|collected|collect|reported|reg|date|time|ward|bed|ip|uhid|'
+    r'phone|tel|mobile|pin|booking|bill|invoice|room|consultation|nursing|paid|'
+    r'balance|amount|qty|pulse|blood pressure|temperature|spo2|weight|height|bmi|bp|pr|rr|'
+    r'temp|wt|ht|token|review|follow|next|visit|tab|tabs|tablet|cap|caps|capsule|syp|syr|'
+    r'syrup|inj|injection)\b',
+    caseSensitive: false,
+  );
+
+  /// Units that are times or durations ("after 5 PM", "Review after 1 week").
+  static final _notALabUnit = RegExp(
+    r'^(am|pm|days?|d|weeks?|wks?|months?|mths?|years?|yrs?|hours?|hrs?|mins?|minutes?|times?)\.?$',
+    caseSensitive: false,
+  );
+
+  static const _gapInNumberReason = 'The number has a gap in it. Check the value against the original.';
+  static const _columnsReason =
+      'Rebuilt from separate columns of names and values. Check each value belongs to its test.';
+
+  /// Column order of the current table, from its header row.
+  static _LabColumns? _labHeader(String line) {
+    if (RegExp(r'\d').hasMatch(line)) return null;
+    final l = line.toLowerCase();
+    final value = RegExp(r'\b(result|observed|value)\b').firstMatch(l)?.start;
+    final range = RegExp(r'\b(ref|reference|range|interval)\b').firstMatch(l)?.start;
+    final name = RegExp(r'\b(test|parameter|investigation)').firstMatch(l)?.start;
+    if (value == null || (range == null && name == null)) return null;
+    if (name != null && value < name) return _LabColumns.valueFirst;
+    if (range != null && range < value) return _LabColumns.rangeFirst;
+    return _LabColumns.standard;
+  }
+
+  /// Each result with the line it was read from and, when the layout makes
+  /// it less reliable, why it is uncertain.
+  static List<(LabResult, String, String?)> _labResults(List<String> lines) {
+    final results = <(LabResult, String, String?)>[];
+    var columns = _LabColumns.standard;
+    for (final raw in lines) {
+      // "Haemoglobin | 13.2 | | g/dL | 13.0 - 17.0": cells, empty ones dropped.
+      var line = '|'.allMatches(raw).length >= 2
+          ? raw.split('|').map((c) => c.trim()).where((c) => c.isNotEmpty).join(' ')
+          : raw;
+      line = line.replaceAll(RegExp(r'\(\s*Ref(?:erence)?\.?\s*(?:range)?\s*:\s*', caseSensitive: false), '(');
+      columns = _labHeader(line) ?? columns;
+
+      final m = switch (columns) {
+            _LabColumns.rangeFirst => _labRowRangeFirst.firstMatch(line),
+            _LabColumns.valueFirst => _labRowValueFirst.firstMatch(line),
+            _LabColumns.standard => null,
+          } ??
+          _labRow.firstMatch(line);
+      if (m == null) {
+        final q = _labRowQualitative.firstMatch(line);
+        if (q != null && !_notATest.hasMatch(q.namedGroup('name')!)) {
+          results.add((
+            LabResult(testName: q.namedGroup('name')!.trim(), value: q.namedGroup('value')),
+            raw,
+            null,
+          ));
+        }
+        continue;
+      }
       final name = m.namedGroup('name')!.trim();
       final unit = m.namedGroup('unit');
       final range = m.namedGroup('range')?.trim();
       if (unit == null && range == null) continue;
       if (_notATest.hasMatch(name)) continue;
-      if (unit != null && _months.containsKey(unit.toLowerCase().padRight(3).substring(0, 3))) continue;
+      // A range inside the name means the columns were not understood; a
+      // sentence break means prose ("Platelets recovered to 1,20,000 ...").
+      if (RegExp(r'\d\s*(?:-|–|to)\s*\d').hasMatch(name) || RegExp(r'[a-z]\.\s+[A-Z]').hasMatch(name)) continue;
+      if (unit != null &&
+          (_months.containsKey(unit.toLowerCase().padRight(3).substring(0, 3)) || _notALabUnit.hasMatch(unit))) {
+        continue;
+      }
+      final value = m.namedGroup('value')!;
+      final gap = RegExp(r'\d\s+\.|\.\s+\d').hasMatch(value);
       results.add((
         LabResult(
           testName: name,
-          value: m.namedGroup('value')!.replaceAll(' ', ''),
+          // As written; only the space after "<"/">" is dropped.
+          value: gap ? value : value.replaceAll(' ', ''),
           unit: unit,
           referenceRange: range?.replaceAll(RegExp(r'^[(\[]\s*|\s*[)\]]$'), ''),
-          flag: m.namedGroup('flag'),
+          flag: m.groupNames.contains('flag') ? m.namedGroup('flag') : null,
         ),
-        line,
+        raw,
+        gap ? _gapInNumberReason : null,
       ));
     }
+    if (results.isEmpty) results.addAll(_labColumnsAsLines(lines));
     return results;
+  }
+
+  /// OCR that reads a table column by column: N test names, then N values,
+  /// then N units and/or N ranges. Rebuilt only when every count matches,
+  /// and always flagged for review.
+  static List<(LabResult, String, String?)> _labColumnsAsLines(List<String> lines) {
+    final isValue = RegExp(r'^[<>]?\d[\d,]*(?:\.\d+)?$');
+    final isUnit = RegExp(r'^[A-Za-zµ%][A-Za-z/µ%.\d]*$');
+    final isRange = RegExp(r'^(?:[<>≤≥]=?\s*\d[\d,.]*|\d[\d,.]*\s*(?:-|–|to)\s*\d[\d,.]*)$');
+    final isName = RegExp(r"^[A-Za-z][A-Za-z ()/.\-']{1,40}$");
+
+    int run(int from, RegExp re) {
+      var n = 0;
+      while (from + n < lines.length && re.hasMatch(lines[from + n])) {
+        n++;
+      }
+      return n;
+    }
+
+    for (var i = 0; i < lines.length; i++) {
+      final n = run(i, isValue);
+      if (n < 2) continue;
+      if (i < n || run(i - n, isName) < n) {
+        i += n - 1;
+        continue;
+      }
+      final names = lines.sublist(i - n, i);
+      if (names.any((l) => _notATest.hasMatch(l) || l.contains(':'))) return const [];
+      var next = i + n;
+      List<String>? units, ranges;
+      if (run(next, isUnit) >= n && !isRange.hasMatch(lines[next])) {
+        units = lines.sublist(next, next + n);
+        next += n;
+      }
+      if (run(next, isRange) >= n) ranges = lines.sublist(next, next + n);
+      if (units == null && ranges == null) return const [];
+      return [
+        for (var k = 0; k < n; k++)
+          (
+            LabResult(
+              testName: names[k],
+              value: lines[i + k],
+              unit: units?[k],
+              referenceRange: ranges?[k],
+            ),
+            names[k],
+            _columnsReason,
+          ),
+      ];
+    }
+    return const [];
   }
 
   // --------------------------------------------------------------- medicines
@@ -516,6 +827,30 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
     r'drops|ointment|cream|sachet|inhaler|suspension|gel)s?\b',
     caseSensitive: false,
   );
+
+  /// Dosage-form prefix that starts a prescription line in Indian
+  /// prescriptions ("Tab Metformin 500", "Syp Ascoril LS 5ml").
+  static final _formPrefix = RegExp(
+    r'\b(?:Tab|Tabs|Tablet|Cap|Caps|Capsule|Syp|Syr|Syrup|Susp|Inj|Injection|Oint|Ointment|'
+    r'Crm|Cream|Gel|Lotion|Drops?|Sachet|Inhaler|Rotacap|Neb|Respules)\b\.?\s+(?=[A-Za-z])',
+    caseSensitive: false,
+  );
+
+  /// "1 Tab Paracetamol 500 mg" is a numbered medicine row, unlike the dose
+  /// line "1 tab SOS" or "1 tablet once daily".
+  static final _numberedMedicine = RegExp(
+    r'^\d+[.)]?\s+(?:[Tt]ab|TAB|[Tt]ablet|[Cc]ap|CAP|[Cc]apsule|[Ss]yp|SYP|[Ss]yrup|[Ii]nj|INJ)s?\b\.?\s+'
+    r'(?!(?:Once|Twice|Thrice|Daily|At|In|After|Before|With)\b)[A-Z][a-z]',
+  );
+
+  /// Lines inside an Rx block that are not medicines ("Review after 5
+  /// days", "Avoid extra salt", "Diet: ...").
+  static final _notMedicineLine = RegExp(
+    r'^(?:review|follow|next|revisit|re-visit|repeat|come|avoid|diet|investigations?|tests?|'
+    r'advice|adv|sign|signature)\b',
+    caseSensitive: false,
+  );
+
   static final _frequency = RegExp(
     r'\b(?:once|twice|thrice|three times|four times)\s+(?:daily|a day|a week|weekly|per day)\b|'
     r'\bevery\s+\d+\s*(?:hours?|hrs?|days?)\b|\b(?:at night|at bedtime|in the morning|morning and night)\b|'
@@ -524,60 +859,105 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
     caseSensitive: false,
   );
   static final _duration = RegExp(
-    r'(?:\b(?:x|for)\s*)?\b\d+\s*(?:days?|weeks?|months?)\b|\bcontinue\b|\bongoing\b|\blong[- ]term\b',
+    r'(?:\b(?:x|for)\s*)?\b\d+\s*(?:days?|d|weeks?|wks?|months?|mths?)\b|\bcontinue\b|\bongoing\b|'
+    r'\blong[- ]term\b',
     caseSensitive: false,
   );
+
+  /// Amount per dose. Not the "5ml" inside a strength such as "125mg/5ml".
   static final _dosage = RegExp(
-    r'\b\d+(?:\.\d+)?\s*(?:tablets?|tabs?|capsules?|caps?|sachets?|puffs?|drops?|ml|teaspoons?|tsp)\b',
+    r'(?<![/\d.])\b\d+(?:\.\d+)?\s*(?:tablets?|tabs?|capsules?|caps?|sachets?|puffs?|drops?|ml|'
+    r'teaspoons?|tsp)\b',
     caseSensitive: false,
   );
+
+  /// Strength as written in the name: "500 mg", "125mg/5ml", "60,000 IU".
+  static final _strength = RegExp(
+    r'\b\d+(?:[.,]\d+)?\s*(?:mg|mcg|µg|g|gm|ml|IU|%)(?:\s*/\s*\d*(?:\.\d+)?\s*(?:ml|g|gm)\b)?(?![A-Za-z])',
+    caseSensitive: false,
+  );
+
+  /// A bare number ending the name is its strength: "Tab Metformin 500".
+  static final _bareStrength = RegExp(r'(?<=[A-Za-z]{3,}\s+)\d[\dOo]*(?:\.\d+)?$');
+
   static final _instructions = RegExp(
     r'\b(?:after|before|with)\s+(?:meals?|food|lunch|dinner|breakfast)\b|\bempty stomach\b|'
-    r'\bin \d+\s*(?:L|litre|liter|ml) (?:of )?water\b',
+    r'\bin \d+\s*(?:L|litre|liter|ml) (?:of )?water\b|'
+    // "SOS for vomiting", "(if temp > 100 F)": the condition for an SOS dose.
+    r'\bfor\s+(?:fever|temp|temperature|pain|vomiting|nausea|cough|cold|headache|acidity|'
+    r'loose stools?|itching|sleep|wheez\w*|breathlessness)\b[^,;()]*|\bif\s+(?:temp|temperature)\b[^,;()]*',
     caseSensitive: false,
   );
+
+  /// "உணவுக்குப் பின் (after food)": an instruction in another script with
+  /// its English gloss in brackets, on the line below the medicine.
+  static final _glossLine = RegExp(r'^[^A-Za-z(]*[^\x00-\x7F][^A-Za-z(]*\(([A-Za-z][^)]*)\)\s*$');
 
   /// Each medicine with the line(s) it was read from.
   static List<(Medicine, String)> _medicines(List<String> lines, Map<String, List<String>> sections) {
     var candidates = <String>[
       for (final h in _medicineHeadings) ...?sections[h],
+      // "Adv:" / "Plan:" mix advice and medicines: only "Tab X ..." lines,
+      // read from the dosage form onwards ("Continue Tab Thyronorm 50 mcg").
+      for (final h in _adviceMedicineHeadings)
+        for (final l in sections[h] ?? const <String>[])
+          if (_formPrefix.firstMatch(l) case final m?) l.substring(m.start),
     ];
     if (candidates.isEmpty) {
-      candidates = lines
-          .where((l) => RegExp(r'^\d+[.)]?\s+[A-Za-z]').hasMatch(l) && _strengthOrForm.hasMatch(l))
-          .toList();
+      // No medicine heading: numbered lines with a strength or form, and
+      // lines starting with a dosage form, plus their continuation lines.
+      for (var i = 0; i < lines.length; i++) {
+        final l = lines[i];
+        final numbered = RegExp(r'^\d+[.)]?\s+[A-Za-z]').hasMatch(l) && _strengthOrForm.hasMatch(l);
+        final form = _formPrefix.matchAsPrefix(l) != null;
+        if (!numbered && !form) continue;
+        candidates.add(l);
+        while (i + 1 < lines.length && _isContinuation(lines[i + 1])) {
+          candidates.add(lines[++i]);
+        }
+      }
     }
 
     final meds = <(Medicine, String)>[];
+    var daysColumn = false;
     for (var i = 0; i < candidates.length; i++) {
       var line = candidates[i];
-      var source = line;
       final lower = line.toLowerCase();
       // Table header row.
       if (RegExp(r'\b(medicine|drug)\b').hasMatch(lower) &&
-          RegExp(r'\b(dose|dosage|frequency|duration|instructions)\b').hasMatch(lower)) {
+          RegExp(r'\b(dose|dosage|frequency|freq|duration|instructions)\b').hasMatch(lower)) {
+        daysColumn = RegExp(r'\bdays\b').hasMatch(lower);
         continue;
       }
-      if (_isDoseLine(line)) continue; // consumed by the medicine line above
+      if (_notMedicineLine.hasMatch(line)) continue;
+      if (_isContinuation(line)) continue; // consumed by the medicine line above
       line = line.replaceFirst(RegExp(r'^[#\d]+[.)]?\s+(?=[A-Za-z])'), '');
 
-      var med = _parseMedicine(line);
-      if (med == null) continue;
-      // "1. Azithromycin 500 mg" followed by "1 tablet once daily x 3 days".
-      if (med.dosage == null && med.frequency == null && med.duration == null &&
-          i + 1 < candidates.length && _isDoseLine(candidates[i + 1])) {
-        final nextMed = _parseMedicine('Medicine ${candidates[i + 1]}');
-        if (nextMed != null) {
-          med = Medicine(
-            name: med.name,
-            dosage: nextMed.dosage,
-            frequency: nextMed.frequency,
-            duration: nextMed.duration,
-            instructions: nextMed.instructions,
-          );
-          source = '$source\n${candidates[i + 1]}';
-          i++;
+      // Continuation lines: "1 tablet once daily x 3 days", "x 5 d after" /
+      // "food" (OCR line breaks), "உணவுக்குப் பின் (after food)".
+      var source = candidates[i];
+      final glosses = <String>[];
+      while (i + 1 < candidates.length && _isContinuation(candidates[i + 1])) {
+        final next = candidates[++i];
+        source = '$source\n$next';
+        final gloss = _glossLine.firstMatch(next);
+        if (gloss != null) {
+          glosses.add(gloss[1]!.trim());
+        } else {
+          line = '$line $next';
         }
+      }
+
+      var med = _parseMedicine(line, daysColumn: daysColumn);
+      if (med == null) continue;
+      if (glosses.isNotEmpty) {
+        med = Medicine(
+          name: med.name,
+          dosage: med.dosage,
+          frequency: med.frequency,
+          duration: med.duration,
+          instructions: [?med.instructions, ...glosses].join(', '),
+        );
       }
       if (med.dosage == null && med.frequency == null && med.duration == null &&
           !_strengthOrForm.hasMatch(med.name)) {
@@ -588,28 +968,49 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
     return meds;
   }
 
-  /// "1 tablet once daily x 3 days": dose details with no medicine name.
-  static bool _isDoseLine(String line) {
-    final m = _dosage.firstMatch(line) ?? _frequency.firstMatch(line);
-    return m != null && m.start == 0;
+  /// A line that continues the medicine above: dose details with no name
+  /// ("1 tablet once daily", "x 5d"), a lower-case OCR wrap ("food"), or a
+  /// bracketed English gloss of an instruction.
+  static bool _isContinuation(String line) {
+    if (_formPrefix.matchAsPrefix(line) != null ||
+        _numberedMedicine.hasMatch(line) ||
+        _notMedicineLine.hasMatch(line)) {
+      return false;
+    }
+    final m = _dosage.firstMatch(line) ?? _frequency.firstMatch(line) ?? _duration.firstMatch(line);
+    if (m != null && m.start == 0) return true;
+    // Short lower-case fragments only: a wrapped "food", not a prose line.
+    return (RegExp('^[a-z]').hasMatch(line) && line.split(' ').length <= 4) || _glossLine.hasMatch(line);
   }
 
-  static Medicine? _parseMedicine(String line) {
+  static Medicine? _parseMedicine(String line, {bool daysColumn = false}) {
     final dosage = _dosage.firstMatch(line);
     final freqs = _frequency.allMatches(line).toList();
     final durations = _duration.allMatches(line).toList();
-    final instr = _instructions.allMatches(line).map((m) => m[0]!).toList();
+    final instr = _instructions.allMatches(line).map((m) => m[0]!.trim()).toList();
 
     final starts = [?dosage?.start, if (freqs.isNotEmpty) freqs.first.start, if (durations.isNotEmpty) durations.last.start];
     final cut = starts.isEmpty ? line.length : starts.reduce((a, b) => a < b ? a : b);
     final name = line.substring(0, cut).replaceAll(RegExp(r'[\s,;:\-]+$'), '').trim();
     if (!RegExp(r'[A-Za-z]{3}').hasMatch(name)) return null;
 
+    // Prescriptions state the strength ("Tab Metformin 500", "Tab Dolo 650
+    // 1 tab"): the dosage is the strength, then the amount per dose if both
+    // are written.
+    final strength = (_strength.allMatches(name).lastOrNull ?? _bareStrength.firstMatch(name))?[0];
+    final dose = [?strength, ?dosage?[0]].join(', ');
+
+    // "Days" table column: a bare number after the frequency ("TDS 5").
+    var duration = durations.isEmpty ? null : durations.last[0]!.trim();
+    if (duration == null && daysColumn && freqs.isNotEmpty) {
+      duration = RegExp(r'^\s+(\d{1,3})\b(?!\s*[-/])').firstMatch(line.substring(freqs.last.end))?[1];
+    }
+
     return Medicine(
       name: name,
-      dosage: dosage?[0],
+      dosage: dose.isEmpty ? null : dose,
       frequency: freqs.isEmpty ? null : freqs.map((m) => m[0]!.trim()).join(', '),
-      duration: durations.isEmpty ? null : durations.last[0]!.trim(),
+      duration: duration,
       instructions: instr.isEmpty ? null : instr.join(', '),
     );
   }
@@ -700,6 +1101,9 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
     return bill.isEmpty ? null : bill;
   }
 }
+
+/// Lab table column order, from the table's header row.
+enum _LabColumns { standard, rangeFirst, valueFirst }
 
 /// Decides FOUND vs UNCERTAIN for values that were read from the text.
 class _Checker {
