@@ -1,0 +1,213 @@
+// TESTING/BENCHMARK ONLY. Never imported by lib/: the app has no Gemini
+// code and no Gemini key. A production cloud fallback would go through a
+// backend that holds the key, not the phone.
+//
+// Synthetic documents only. Prompts, replies and the key are never printed;
+// exception messages carry only HTTP status codes.
+
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:http/http.dart' as http;
+import 'package:medrecords/features/processing/domain/llm_client.dart';
+import 'package:medrecords/features/processing/domain/structured_llm_medical_extractor.dart';
+
+/// Gemini with the shared structured prompt (same as the local model).
+class GeminiMedicalExtractor extends StructuredLlmMedicalExtractor {
+  GeminiMedicalExtractor(GeminiLlmClient super.client) : super(name: 'Gemini');
+}
+
+/// Minimal Gemini `generateContent` client with JSON-only structured output.
+class GeminiLlmClient implements LlmClient {
+  GeminiLlmClient({
+    required this.apiKey,
+    this.model = defaultModel,
+    http.Client? httpClient,
+    this.timeout = const Duration(seconds: 180),
+    this.maxRetries = 4,
+    this.retryDelay = const Duration(seconds: 10),
+  }) : _http = httpClient ?? http.Client();
+
+  static const defaultModel = 'gemini-2.5-flash';
+
+  /// Read from the environment by the caller; never printed.
+  final String apiKey;
+  final String model;
+  final http.Client _http;
+  final Duration timeout;
+  final int maxRetries;
+  final Duration retryDelay;
+
+  /// Model version the API reported on the last successful call.
+  String? lastModelVersion;
+
+  @override
+  String get displayName => 'Gemini ($model)';
+
+  @override
+  bool get isCloud => true;
+
+  @override
+  int get maxInputChars => 60000;
+
+  @override
+  Future<bool> isAvailable() async => apiKey.isNotEmpty;
+
+  Uri get _endpoint => Uri.https('generativelanguage.googleapis.com', '/v1beta/models/$model:generateContent');
+
+  /// Gemini's OpenAPI-subset schema for [StructuredLlmMedicalExtractor]'s
+  /// reply. Enforced by the API, so the reply is always parseable JSON of
+  /// this shape (values are still grounded afterwards).
+  static Map<String, Object?> get responseSchema {
+    const str = {'type': 'STRING', 'nullable': true};
+    const status = {
+      'type': 'STRING',
+      'enum': ['FOUND', 'MISSING', 'UNCERTAIN'],
+    };
+    const itemStatus = {
+      'type': 'STRING',
+      'enum': ['FOUND', 'UNCERTAIN'],
+    };
+    const field = {
+      'type': 'OBJECT',
+      'properties': {'status': status, 'value': str, 'evidence': str},
+      'required': ['status', 'value', 'evidence'],
+    };
+    Map<String, Object?> obj(Map<String, Object?> props, {bool nullable = false}) => {
+      'type': 'OBJECT',
+      'properties': props,
+      'required': props.keys.toList(),
+      if (nullable) 'nullable': true,
+    };
+    return obj({
+      'document_type': obj({
+        'status': itemStatus,
+        'value': {
+          'type': 'STRING',
+          'enum': [
+            'prescription', 'lab_report', 'doctor_visit', 'imaging', //
+            'discharge_summary', 'appointment', 'bill', 'other',
+          ],
+        },
+      }),
+      for (final f in [
+        'doctor', 'patient', 'hospital', 'document_date', 'follow_up_date', //
+        'follow_up_interval', 'diagnosis', 'advice',
+      ])
+        f: field,
+      'medicines': {
+        'type': 'ARRAY',
+        'items': obj({
+          'name': {'type': 'STRING'},
+          'strength': str,
+          'dosage': str,
+          'frequency': str,
+          'duration': str,
+          'instructions': str,
+          'evidence': {'type': 'STRING'},
+          'status': itemStatus,
+        }),
+      },
+      'lab_results': {
+        'type': 'ARRAY',
+        'items': obj({
+          'test_name': {'type': 'STRING'},
+          'value': str,
+          'unit': str,
+          'reference_range': str,
+          'evidence': {'type': 'STRING'},
+          'status': itemStatus,
+        }),
+      },
+      'imaging': obj({
+        'scan_type': str,
+        'body_part': str,
+        'findings': str,
+        'impression': str,
+        'status': itemStatus,
+      }, nullable: true),
+    });
+  }
+
+  @override
+  Future<String> complete({required String system, required String prompt, int maxOutputTokens = 2048}) async {
+    if (apiKey.isEmpty) throw const LlmUnavailableException('GEMINI_API_KEY is not set.');
+    final body = jsonEncode({
+      'systemInstruction': {
+        'parts': [
+          {'text': system},
+        ],
+      },
+      'contents': [
+        {
+          'role': 'user',
+          'parts': [
+            {'text': prompt},
+          ],
+        },
+      ],
+      'generationConfig': {
+        'temperature': 0,
+        'responseMimeType': 'application/json',
+        'responseSchema': responseSchema,
+        // Thinking tokens count against this limit on thinking models.
+        'maxOutputTokens': maxOutputTokens + 14000,
+      },
+    });
+
+    for (var attempt = 0; ; attempt++) {
+      final http.Response res;
+      try {
+        res = await _http
+            .post(_endpoint, headers: {'content-type': 'application/json', 'x-goog-api-key': apiKey}, body: body)
+            .timeout(timeout);
+      } on TimeoutException {
+        if (attempt < maxRetries) continue;
+        throw const LlmException('Gemini request timed out');
+      } on SocketException {
+        if (attempt < maxRetries) {
+          await Future<void>.delayed(retryDelay);
+          continue;
+        }
+        throw const LlmException('Gemini network error');
+      }
+      if (const {429, 500, 502, 503, 504}.contains(res.statusCode) && attempt < maxRetries) {
+        await Future<void>.delayed(retryDelay * (1 << attempt));
+        continue;
+      }
+      if (res.statusCode == 401 || res.statusCode == 403) {
+        throw LlmUnavailableException('Gemini rejected the API key (HTTP ${res.statusCode})');
+      }
+      if (res.statusCode != 200) throw LlmException('Gemini HTTP ${res.statusCode}');
+      return _text(res.body);
+    }
+  }
+
+  String _text(String responseBody) {
+    final Object? decoded;
+    try {
+      decoded = jsonDecode(responseBody);
+    } on FormatException {
+      throw const LlmException('Gemini response was not JSON');
+    }
+    if (decoded is! Map) throw const LlmException('Gemini response had no candidates');
+    lastModelVersion = decoded['modelVersion'] as String? ?? lastModelVersion;
+    final candidates = decoded['candidates'];
+    if (candidates is! List || candidates.isEmpty) {
+      final blocked = (decoded['promptFeedback'] as Map?)?['blockReason'];
+      throw LlmException(blocked == null ? 'Gemini returned no candidates' : 'Gemini blocked the prompt ($blocked)');
+    }
+    final c = candidates.first as Map;
+    final finish = c['finishReason'];
+    if (finish != null && finish != 'STOP') throw LlmException('Gemini stopped early ($finish)');
+    final parts = (c['content'] as Map?)?['parts'];
+    final text = parts is List
+        ? parts.whereType<Map>().where((p) => p['thought'] != true).map((p) => p['text']).whereType<String>().join()
+        : '';
+    if (text.trim().isEmpty) throw const LlmException('Gemini returned an empty reply');
+    return text;
+  }
+
+  void close() => _http.close();
+}

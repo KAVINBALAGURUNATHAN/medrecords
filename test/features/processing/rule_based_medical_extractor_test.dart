@@ -14,7 +14,7 @@ String fixture(String name) =>
 
 ExtractedRecord run(String text, {ExtractionContext context = const ExtractionContext()}) {
   final c = const DocumentClassifier().classify(text);
-  return const MedicalInfoExtractor().extract(text, c, context: context);
+  return const RuleBasedMedicalExtractor().extractRecord(text, c, context: context);
 }
 
 void main() {
@@ -219,7 +219,7 @@ Thyroid function within normal limits.''';
     });
 
     test('invalid calendar date is rejected', () {
-      expect(MedicalInfoExtractor.parseFirstDate('31/02/2026'), isNull);
+      expect(RuleBasedMedicalExtractor.parseFirstDate('31/02/2026'), isNull);
     });
   });
 

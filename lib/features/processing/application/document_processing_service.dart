@@ -100,7 +100,7 @@ class DocumentProcessingService {
     required this.documents,
     required this.fingerprinter,
     this.classifier = const DocumentClassifier(),
-    this.infoExtractor = const MedicalInfoExtractor(),
+    this.infoExtractor = const RuleBasedMedicalExtractor(),
     this.onDeviceLlm,
     this.cloudLlm,
     this.llmExtractor = const LlmMedicalExtractor(),
@@ -110,7 +110,7 @@ class DocumentProcessingService {
   final DocumentRepository documents;
   final Future<String> Function(String path) fingerprinter;
   final DocumentClassifier classifier;
-  final MedicalInfoExtractor infoExtractor;
+  final RuleBasedMedicalExtractor infoExtractor;
 
   /// Used automatically when available (nothing leaves the phone).
   final LlmClient? onDeviceLlm;
@@ -186,7 +186,7 @@ class DocumentProcessingService {
       final classification = classifier.classify(extraction.text);
 
       onProgress?.call(ProcessingStage.preparing, null);
-      final record = infoExtractor.extract(extraction.text, classification, context: _context(extraction));
+      final record = infoExtractor.extractRecord(extraction.text, classification, context: _context(extraction));
       onProgress?.call(ProcessingStage.ready, null);
       // Only counts are logged; never the text or values.
       AppLogger.event('document_analyzed engine=rules fields=${record.fieldCount} uncertain=${record.uncertainCount}');

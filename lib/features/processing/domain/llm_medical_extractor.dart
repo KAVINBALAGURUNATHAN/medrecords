@@ -83,8 +83,19 @@ JSON shape (F means {"value": string or null, "evidence": string or null, "uncle
       prompt: '$_schema\n\nDocument text between the markers:\n<<<DOCUMENT\n$input\nDOCUMENT>>>',
       maxOutputTokens: 2048,
     );
-    final json = parseJsonObject(reply);
-    final grounder = _Grounder(input, context);
+    return ground(parseJsonObject(reply), input, context: context, truncated: truncated);
+  }
+
+  /// Checks every value of a model reply in the grounding shape documented
+  /// in [_schema] against [source]. Shared by every LLM-based extractor so
+  /// they are held to the same evidence rules.
+  static LlmExtraction ground(
+    Map<String, Object?> json,
+    String source, {
+    ExtractionContext context = const ExtractionContext(),
+    bool truncated = false,
+  }) {
+    final grounder = _Grounder(source, context);
     return LlmExtraction(
       record: grounder.build(json),
       rejectedValues: grounder.rejected,
@@ -215,7 +226,7 @@ class _Grounder {
       rejected++;
       return const ExtractedField.missing();
     }
-    final written = MedicalInfoExtractor.parseFirstDate(evidence);
+    final written = RuleBasedMedicalExtractor.parseFirstDate(evidence);
     if (written == null) {
       // A date the deterministic parser cannot read: offer, never trust.
       if (value == null) return const ExtractedField.missing();

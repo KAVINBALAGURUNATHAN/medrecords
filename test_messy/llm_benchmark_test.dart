@@ -30,6 +30,7 @@ import 'package:medrecords/features/processing/data/cloud_ai_settings.dart';
 import 'package:medrecords/features/processing/data/cloud_llm_client.dart';
 import 'package:medrecords/features/processing/data/on_device_llm_client.dart';
 import 'package:medrecords/features/processing/data/on_device_model_manager.dart';
+import 'package:medrecords/features/processing/domain/extracted_record.dart';
 import 'package:medrecords/features/processing/domain/llm_client.dart';
 import 'package:medrecords/features/processing/domain/llm_medical_extractor.dart';
 import 'package:medrecords/features/processing/domain/medical_info_extractor.dart';
@@ -57,12 +58,17 @@ class LlmRun {
   bool truncated = false;
   Duration latency = Duration.zero;
   String? reply; // raw model reply (synthetic data only)
+
+  /// Scalar fields the model returned as a bare value instead of the
+  /// requested {"value","evidence","unclear"} object. LlmMedicalExtractor
+  /// treats these as MISSING without counting them as rejected.
+  int bareFields = 0;
   bool get usedFallback => error != null;
 }
 
 /// Records the raw reply so it can go in the report (never the console).
-class _RecordingClient implements LlmClient {
-  _RecordingClient(this.inner);
+class RecordingClient implements LlmClient {
+  RecordingClient(this.inner);
 
   final LlmClient inner;
   String? lastReply;
@@ -87,7 +93,7 @@ class _RecordingClient implements LlmClient {
 
 ExtractionContext _ctx(MessyDoc d) => ExtractionContext(fromOcr: d.fromOcr, ocrQuality: textQuality(d.text));
 
-Future<LlmRun> runLlmDoc(MessyDoc doc, _RecordingClient client) async {
+Future<LlmRun> runLlmDoc(MessyDoc doc, RecordingClient client) async {
   final run = LlmRun(doc);
   final watch = Stopwatch()..start();
   try {
@@ -96,6 +102,7 @@ Future<LlmRun> runLlmDoc(MessyDoc doc, _RecordingClient client) async {
     run.rejected = x.rejectedValues;
     run.truncated = x.truncated;
     run.reply = client.lastReply;
+    run.bareFields = countBareFields(run.reply);
     run.llmOnly = harness.scoreRecord(doc, x.record, typeDetail: 'LLM');
     run.withFallback = run.llmOnly;
   } catch (e) {
@@ -103,12 +110,30 @@ Future<LlmRun> runLlmDoc(MessyDoc doc, _RecordingClient client) async {
     run.reply = client.lastReply;
     // Only safe messages: LlmException never carries document text.
     run.error = e is LlmException ? e.toString() : e.runtimeType.toString();
-    run.llmOnly = harness.DocResult(doc)..crash = 'LLM extraction failed: ${run.error}';
+    // LLM-only: nothing usable was extracted. Score an empty record so the
+    // document's fields count as missed (same denominators as the rules run).
+    run.llmOnly = harness.scoreRecord(doc, const ExtractedRecord.empty(), typeDetail: 'LLM failed')
+      ..crash = 'LLM extraction failed: ${run.error}';
     // Production (DocumentProcessingService.analyze): any on-device AI
     // failure falls back to the built-in rules.
     run.withFallback = harness.runDoc(doc);
   }
   return run;
+}
+
+const _fFields = [
+  'title', 'date', 'doctor', 'hospital', 'patient_name', 'department', 'diagnosis', 'notes', //
+  'follow_up_date', 'follow_up_instructions', 'tests_ordered',
+];
+
+int countBareFields(String? reply) {
+  if (reply == null) return 0;
+  try {
+    final j = LlmMedicalExtractor.parseJsonObject(reply);
+    return _fFields.where((k) => j[k] != null && j[k] is! Map).length;
+  } catch (_) {
+    return 0;
+  }
 }
 
 // ---------------------------------------------------------------- metrics
@@ -121,11 +146,13 @@ class Metrics {
     final fieldRows = all.where((r) => !isType(r)).toList();
     final present = fieldRows.where((r) => r.expected != 'MISSING' && r.expected != 'none').toList();
     presentOk = present
-        .where((r) => const {
-              harness.Outcome.correctFound,
-              harness.Outcome.overCautious,
-              harness.Outcome.correctUncertain
-            }.contains(r.outcome))
+        .where(
+          (r) => const {
+            harness.Outcome.correctFound,
+            harness.Outcome.overCautious,
+            harness.Outcome.correctUncertain,
+          }.contains(r.outcome),
+        )
         .length;
     presentN = present.length;
     final missing = fieldRows.where((r) => r.expected == 'MISSING').toList();
@@ -139,12 +166,14 @@ class Metrics {
       final s = d.scored.where((r) => !isType(r));
       return d.crash == null &&
           s.any((r) => r.outcome == harness.Outcome.correctFound || r.outcome == harness.Outcome.missed) &&
-          !s.any((r) => const {
-                harness.Outcome.correctFound,
-                harness.Outcome.overCautious,
-                harness.Outcome.correctUncertain,
-                harness.Outcome.wrongValue
-              }.contains(r.outcome));
+          !s.any(
+            (r) => const {
+              harness.Outcome.correctFound,
+              harness.Outcome.overCautious,
+              harness.Outcome.correctUncertain,
+              harness.Outcome.wrongValue,
+            }.contains(r.outcome),
+          );
     }).length;
     passed = results.where((d) => d.passed).length;
     typeOk = results.where((d) => d.typeCorrect).length;
@@ -184,22 +213,28 @@ String buildLlmReport({
   final s = StringBuffer();
   if (selfTest) {
     s
-      ..writeln('> **HARNESS SELF-TEST - NOT A MODEL RESULT.** Replies come from a deterministic fake LlmClient with '
-          'hand-written JSON for a few documents (one includes a deliberately invented value to exercise the '
-          'grounding guard, one is deliberately invalid JSON to exercise the failure + rules-fallback path). '
-          'The numbers below say nothing about any model\'s quality.')
+      ..writeln(
+        '> **HARNESS SELF-TEST - NOT A MODEL RESULT.** Replies come from a deterministic fake LlmClient with '
+        'hand-written JSON for a few documents (one includes a deliberately invented value to exercise the '
+        'grounding guard, one is deliberately invalid JSON to exercise the failure + rules-fallback path). '
+        'The numbers below say nothing about any model\'s quality.',
+      )
       ..writeln();
   }
   s
     ..writeln('Engine: **$engine** - $engineDetail  ')
-    ..writeln('Documents: ${runs.length}. Same corpus, ground truth and scoring as `REPORT.md` '
-        '(`test_messy/messy_documents_test.dart`). The rules column is recomputed live on the same documents.')
+    ..writeln(
+      'Documents: ${runs.length}. Same corpus, ground truth and scoring as `REPORT.md` '
+      '(`test_messy/messy_documents_test.dart`). The rules column is recomputed live on the same documents.',
+    )
     ..writeln()
     ..writeln('## LLM vs rules (side by side)')
     ..writeln()
-    ..writeln('*LLM-only*: an LLM failure (exception / invalid JSON / timeout) is scored as a crash with nothing '
-        'extracted. *LLM + rules fallback*: what the production pipeline (`DocumentProcessingService.analyze`) '
-        'shows the user - on any LLM failure the rule-based extractor is used instead.')
+    ..writeln(
+      '*LLM-only*: an LLM failure (exception / invalid JSON / timeout) is scored as a crash with nothing '
+      'extracted. *LLM + rules fallback*: what the production pipeline (`DocumentProcessingService.analyze`) '
+      'shows the user - on any LLM failure the rule-based extractor is used instead.',
+    )
     ..writeln()
     ..writeln('| Metric | Rules (baseline) | LLM-only | LLM + rules fallback |')
     ..writeln('|---|---|---|---|');
@@ -214,8 +249,10 @@ String buildLlmReport({
   row('Wrong values', (m) => '${m.count(harness.Outcome.wrongValue)}');
   row('Right value + extra text', (m) => '${m.count(harness.Outcome.extraText)}');
   row('Missed values', (m) => '${m.count(harness.Outcome.missed)}');
-  row('Parsing failures (crash/LLM failure + empty runs)',
-      (m) => '${m.crashes + m.emptyRuns} (failures: ${m.crashes}, empty: ${m.emptyRuns})');
+  row(
+    'Parsing failures (crash/LLM failure + empty runs)',
+    (m) => '${m.crashes + m.emptyRuns} (failures: ${m.crashes}, empty: ${m.emptyRuns})',
+  );
   s
     ..writeln()
     ..writeln('## LLM-specific metrics')
@@ -223,13 +260,24 @@ String buildLlmReport({
     ..writeln('| Metric | Result |')
     ..writeln('|---|---|')
     ..writeln('| LLM failures (fell back to rules in production) | ${failures.length}/${runs.length} |')
-    ..writeln('| Failure kinds | ${failureKinds.isEmpty ? 'none' : failureKinds.entries.map((e) => '${harness.esc(e.key)} x${e.value}').join('; ')} |')
-    ..writeln('| Values discarded by the grounding guard (not in document text / unlabelled diagnosis) | '
-        '${runs.fold<int>(0, (a, r) => a + r.rejected)} (in ${runs.where((r) => r.rejected > 0).length} docs) |')
+    ..writeln(
+      '| Failure kinds | ${failureKinds.isEmpty ? 'none' : failureKinds.entries.map((e) => '${harness.esc(e.key)} x${e.value}').join('; ')} |',
+    )
+    ..writeln(
+      '| Values discarded by the grounding guard (not in document text / unlabelled diagnosis) | '
+      '${runs.fold<int>(0, (a, r) => a + r.rejected)} (in ${runs.where((r) => r.rejected > 0).length} docs) |',
+    )
+    ..writeln(
+      '| Schema violations: scalar fields returned as a bare value instead of {value, evidence, unclear} '
+      '(silently treated as MISSING by LlmMedicalExtractor, NOT counted as rejected) | '
+      '${runs.fold<int>(0, (a, r) => a + r.bareFields)} (in ${runs.where((r) => r.bareFields > 0).length} docs) |',
+    )
     ..writeln('| Truncated documents (longer than maxInputChars) | ${runs.where((r) => r.truncated).length} |')
     ..writeln('| Latency per doc, successful runs: mean / median | ${mean(lat)} / ${median(lat)} |')
-    ..writeln('| Latency per doc, all runs: mean / median / max | ${mean(allLat)} / ${median(allLat)} / '
-        '${allLat.isEmpty ? 'n/a' : _ms(Duration(milliseconds: allLat.last))} |')
+    ..writeln(
+      '| Latency per doc, all runs: mean / median / max | ${mean(allLat)} / ${median(allLat)} / '
+      '${allLat.isEmpty ? 'n/a' : _ms(Duration(milliseconds: allLat.last))} |',
+    )
     ..writeln();
 
   // The standard report (summary, failures-by-field, per-doc tables) for
@@ -238,11 +286,12 @@ String buildLlmReport({
   body = body
       .replaceFirst('# Messy Document Test Report', '# Messy Document Test Report - LLM extraction ($engine)')
       .replaceFirst(
-          RegExp(r'Generated by `test_messy/messy_documents_test\.dart`[^\n]*\n'),
-          'Generated by `test_messy/llm_benchmark_test.dart`: production `LlmMedicalExtractor` (prompt, JSON '
-              'parsing, grounding guard) with the engine below, scored by the unmodified messy-document harness. '
-              'Synthetic data only. Failures are reported as-is; nothing was fixed.\n\n${s.toString()}'
-              '## Standard report (LLM-only run)\n')
+        RegExp(r'Generated by `test_messy/messy_documents_test\.dart`[^\n]*\n'),
+        'Generated by `test_messy/llm_benchmark_test.dart`: production `LlmMedicalExtractor` (prompt, JSON '
+        'parsing, grounding guard) with the engine below, scored by the unmodified messy-document harness. '
+        'Synthetic data only. Failures are reported as-is; nothing was fixed.\n\n${s.toString()}'
+        '## Standard report (LLM-only run)\n',
+      )
       .replaceFirst('## Summary', '### Summary (LLM-only)');
   for (final r in runs) {
     final head = RegExp('### (PASS|FAIL): `${RegExp.escape(r.doc.id)}`').firstMatch(body);
@@ -250,10 +299,13 @@ String buildLlmReport({
     final at = body.indexOf('<details><summary>Original text', head.end);
     if (at < 0) continue;
     final detail = StringBuffer()
-      ..writeln('LLM run: latency ${_ms(r.latency)} | rejected by grounding: ${r.rejected} | '
-          'truncated: ${r.truncated ? 'yes' : 'no'} | '
-          '${r.error == null ? 'LLM result used' : 'LLM FAILED (${harness.esc(r.error!)}) -> production falls back to '
-              'rules (rules result: ${r.withFallback.passed ? 'PASS' : 'FAIL'})'}')
+      ..writeln(
+        'LLM run: latency ${_ms(r.latency)} | rejected by grounding: ${r.rejected} | '
+        'bare (schema-violating) fields dropped: ${r.bareFields} | '
+        'truncated: ${r.truncated ? 'yes' : 'no'} | '
+        '${r.error == null ? 'LLM result used' : 'LLM FAILED (${harness.esc(r.error!)}) -> production falls back to '
+                  'rules (rules result: ${r.withFallback.passed ? 'PASS' : 'FAIL'})'}',
+      )
       ..writeln()
       ..writeln('<details><summary>Raw model reply</summary>')
       ..writeln()
@@ -288,7 +340,9 @@ class FakeLlmClient implements LlmClient {
     await Future<void>.delayed(const Duration(milliseconds: 5));
     if (prompt.contains('Reg No. TN-00000')) return _rx1;
     if (prompt.contains('SRI LAKSHMI CLINIC')) return '```json\n$_rx2\n```\nHere is the JSON.';
-    if (prompt.contains('Kaveri Family Clinic')) return '{"document_type": "doctor_visit", "doctor": {"value": '; // cut off
+    if (prompt.contains('Kaveri Family Clinic')) {
+      return '{"document_type": "doctor_visit", "doctor": {"value": '; // cut off
+    }
     throw const LlmException('No canned reply');
   }
 
@@ -296,7 +350,8 @@ class FakeLlmClient implements LlmClient {
 
   // Realistic reply; "City Hospital" is DELIBERATELY invented (not in the
   // text) so the grounding guard must reject it.
-  static const _rx1 = '''
+  static const _rx1 =
+      '''
 {"document_type": "prescription", "type_unclear": false,
  "title": $_n,
  "date": {"value": "2026-09-15", "evidence": "Date: 15/09/26", "unclear": false},
@@ -312,7 +367,8 @@ class FakeLlmClient implements LlmClient {
  ],
  "lab_results": [], "imaging": null, "bill": null}''';
 
-  static const _rx2 = '''
+  static const _rx2 =
+      '''
 {"document_type": "prescription", "type_unclear": false,
  "title": {"value": "PRESCRIPTION", "evidence": "PRESCRIPTION", "unclear": false},
  "date": {"value": "2026-09-15", "evidence": "Date: 15-09-2026", "unclear": false},
@@ -353,10 +409,18 @@ class FileGemmaInference implements OnDeviceInference {
     _model ??= await () async {
       await FlutterGemma.installModel(modelType: spec.modelType, fileType: spec.fileType).fromFile(modelPath).install();
       return FlutterGemma.getActiveModel(
-          maxTokens: spec.contextTokens, preferredBackend: PreferredBackend.cpu, maxConcurrentSessions: 1);
+        maxTokens: spec.contextTokens,
+        preferredBackend: PreferredBackend.cpu,
+        maxConcurrentSessions: 1,
+      );
     }();
     final session = await _model!.createSession(
-        temperature: 0.1, topK: 1, randomSeed: 1, systemInstruction: system, maxOutputTokens: maxOutputTokens);
+      temperature: 0.1,
+      topK: 1,
+      randomSeed: 1,
+      systemInstruction: system,
+      maxOutputTokens: maxOutputTokens,
+    );
     _session = session;
     try {
       await session.addQueryChunk(Message.text(text: prompt, isUser: true));
@@ -377,8 +441,8 @@ class FileGemmaInference implements OnDeviceInference {
   }
 }
 
-class _InstalledBackend implements OnDeviceModelBackend {
-  _InstalledBackend(this.size);
+class InstalledModelBackend implements OnDeviceModelBackend {
+  InstalledModelBackend(this.size);
   final int size;
   @override
   bool hasEngineFor(OnDeviceModelSpec spec) => true;
@@ -387,15 +451,18 @@ class _InstalledBackend implements OnDeviceModelBackend {
   @override
   Future<int?> fileSizeOnDisk(OnDeviceModelSpec spec) async => size;
   @override
-  Future<void> install(OnDeviceModelSpec spec,
-          {required void Function(int percent) onProgress, required CancelToken cancelToken, String? huggingFaceToken}) =>
-      throw UnsupportedError('benchmark never downloads');
+  Future<void> install(
+    OnDeviceModelSpec spec, {
+    required void Function(int percent) onProgress,
+    required CancelToken cancelToken,
+    String? huggingFaceToken,
+  }) => throw UnsupportedError('benchmark never downloads');
   @override
   Future<void> uninstall(OnDeviceModelSpec spec) => throw UnsupportedError('benchmark never deletes');
 }
 
-class _TempPathProvider extends PathProviderPlatform {
-  _TempPathProvider(this.dir);
+class TempPathProvider extends PathProviderPlatform {
+  TempPathProvider(this.dir);
   final String dir;
   @override
   Future<String?> getApplicationDocumentsPath() async => dir;
@@ -442,12 +509,16 @@ void main() {
           fail('LLM_MODEL_PATH must point to the downloaded .litertlm file');
         }
         final tmp = Directory.systemTemp.createTempSync('llm_bench_');
-        PathProviderPlatform.instance = _TempPathProvider(tmp.path);
+        PathProviderPlatform.instance = TempPathProvider(tmp.path);
+        // ignore: invalid_use_of_visible_for_testing_member
         SharedPreferences.setMockInitialValues({});
         await FlutterGemma.initialize(inferenceEngines: const [LiteRtLmEngine()]);
         const spec = OnDeviceModels.qwen25_1_5b;
         final manager = OnDeviceModelManager(
-            backend: _InstalledBackend(File(path).lengthSync()), isPlatformSupported: () => true);
+          backend: InstalledModelBackend(File(path).lengthSync()),
+          // ignore: invalid_use_of_visible_for_testing_member
+          isPlatformSupported: () => true,
+        );
         onDevice = OnDeviceLlmClient(
           manager: manager,
           inference: FileGemmaInference(path),
@@ -455,7 +526,8 @@ void main() {
         );
         client = onDevice;
         name = 'ondevice-qwen25-1.5b';
-        detail = '${spec.displayName} (${spec.fileName}), flutter_gemma + LiteRT-LM, CPU backend, '
+        detail =
+            '${spec.displayName} (${spec.fileName}), flutter_gemma + LiteRT-LM, CPU backend, '
             '${Platform.operatingSystem} host (${Platform.numberOfProcessors} logical CPUs), production '
             'OnDeviceLlmClient (maxInputChars ${onDevice.maxInputChars}, reply cap '
             '${OnDeviceLlmClient.maxReplyTokens} tokens)';
@@ -477,15 +549,17 @@ void main() {
     if (limit != null) docs = docs.take(limit).toList();
     expect(docs, isNotEmpty);
 
-    final rec = _RecordingClient(client);
+    final rec = RecordingClient(client);
     final runs = <LlmRun>[];
     for (final (i, d) in docs.indexed) {
       final r = await runLlmDoc(d, rec);
       runs.add(r);
       // Progress only: no document text or model output.
       // ignore: avoid_print
-      print('[${i + 1}/${docs.length}] ${d.id}: ${_ms(r.latency)}'
-          '${r.error == null ? '' : ' FAILED ${r.error}'} rejected=${r.rejected}');
+      print(
+        '[${i + 1}/${docs.length}] ${d.id}: ${_ms(r.latency)}'
+        '${r.error == null ? '' : ' FAILED ${r.error}'} rejected=${r.rejected} bare=${r.bareFields}',
+      );
     }
     await onDevice?.dispose();
 

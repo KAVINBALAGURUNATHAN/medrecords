@@ -1,0 +1,605 @@
+// TESTING/BENCHMARK ONLY: Rules vs Gemini vs Local LLM on the SAME
+// documents, the SAME input text and the SAME ground truth.
+//
+// Every extractor implements MedicalInfoExtractor and receives exactly the
+// text and ExtractionContext the rule-based extractor gets. Every LLM goes
+// through the same structured prompt and the same grounding guard. Nothing
+// is saved anywhere; production code is not changed by running this.
+//
+// Extractors (env EXTRACTORS, comma separated, default "rules,gemini"):
+//   rules   RuleBasedMedicalExtractor (production rules).
+//   gemini  GeminiMedicalExtractor. Needs GEMINI_API_KEY (read at runtime,
+//           never printed or written). Optional GEMINI_MODEL.
+//   local   LocalLLMMedicalExtractor on Qwen 2.5 1.5B via flutter_gemma.
+//           Needs LLM_MODEL_PATH (.litertlm) and the LiteRT-LM DLLs on PATH.
+//   fake    canned replies for 2 docs: HARNESS SELF-TEST, not a model.
+// Optional: LLM_DOCS=id1,id2, LLM_DOC_LIMIT=N, LLM_TIMEOUT_S (local).
+//
+// Synthetic data only: never point this at real patient documents.
+// Report: test_messy/REPORT_COMPARISON.md
+
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_gemma/flutter_gemma.dart';
+import 'package:flutter_gemma_litertlm/flutter_gemma_litertlm.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:medrecords/features/processing/data/on_device_llm_client.dart';
+import 'package:medrecords/features/processing/data/on_device_model_manager.dart';
+import 'package:medrecords/features/processing/domain/extracted_record.dart';
+import 'package:medrecords/features/processing/domain/llm_client.dart';
+import 'package:medrecords/features/processing/domain/medical_info_extractor.dart';
+import 'package:medrecords/features/processing/domain/structured_llm_medical_extractor.dart';
+import 'package:medrecords/features/processing/domain/text_extraction.dart';
+// ignore: depend_on_referenced_packages
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+// ignore: depend_on_referenced_packages
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'corpus.dart';
+import 'corpus_pdf.dart';
+import 'gemini_medical_extractor.dart';
+import 'llm_benchmark_test.dart' as bench;
+import 'messy_documents_test.dart' as harness;
+import 'schema.dart';
+
+// ------------------------------------------------------------- running
+
+class Run {
+  Run(this.doc, this.result);
+
+  final MessyDoc doc;
+  final harness.DocResult result;
+  Duration latency = Duration.zero;
+  String? error; // safe message only
+  int rejected = 0;
+  bool truncated = false;
+  String? reply;
+}
+
+class Engine {
+  Engine(this.extractor, this.detail, {this.dispose});
+
+  final MedicalInfoExtractor extractor;
+  String detail;
+  final Future<void> Function()? dispose;
+  final runs = <Run>[];
+
+  String get name => extractor.name;
+  List<harness.DocResult> get results => [for (final r in runs) r.result];
+}
+
+Future<Run> runOne(MessyDoc doc, MedicalInfoExtractor x) async {
+  // Exactly what the rule-based harness gives the rules.
+  final ctx = ExtractionContext(fromOcr: doc.fromOcr, ocrQuality: textQuality(doc.text));
+  final watch = Stopwatch()..start();
+  try {
+    final out = await x.extract(doc.text, context: ctx);
+    return Run(doc, harness.scoreRecord(doc, out.record, typeDetail: x.name))
+      ..latency = watch.elapsed
+      ..rejected = out.rejectedValues
+      ..truncated = out.truncated
+      ..reply = out.rawReply;
+  } catch (e) {
+    final error = e is LlmException ? e.message : e.runtimeType.toString();
+    // Parsing/model failure: nothing extracted, same denominators.
+    return Run(
+        doc,
+        harness.scoreRecord(doc, const ExtractedRecord.empty(), typeDetail: '${x.name} failed')
+          ..crash = 'Extraction failed: $error',
+      )
+      ..latency = watch.elapsed
+      ..error = error;
+  }
+}
+
+// -------------------------------------------------------------- report
+
+String ok(harness.Row r) => r.outcome == null ? '-' : (r.outcome!.isFailure ? 'fail' : 'ok');
+
+/// Short cell text for the per-document table.
+String cell(harness.Row? r) {
+  if (r == null) return '-';
+  final o = r.outcome;
+  final got = harness.esc(r.extracted.length > 40 ? '${r.extracted.substring(0, 40)}...' : r.extracted);
+  return switch (o) {
+    null => 'n/s',
+    harness.Outcome.correctFound => 'Correct',
+    harness.Outcome.correctMissing => 'Correct (missing)',
+    harness.Outcome.correctUncertain => 'Correct (uncertain: $got)',
+    harness.Outcome.overCautious => 'Correct, flagged uncertain',
+    harness.Outcome.missed => '**Missed**',
+    harness.Outcome.wrongValue => '**Wrong**: $got',
+    harness.Outcome.extraText => '**Extra text**: $got',
+    harness.Outcome.hallucinated => '**Unsupported**: $got',
+    harness.Outcome.falseCertainty => '**False certainty**: $got',
+  };
+}
+
+/// Stable row keys so rows line up across extractors: sub-rows are keyed
+/// under their medicine; extra rows are numbered.
+List<(String, harness.Row)> keyed(harness.DocResult d) {
+  final out = <(String, harness.Row)>[];
+  var parent = '';
+  final seen = <String, int>{};
+  for (final r in d.rows) {
+    if (r.outcome == null) continue;
+    final String key;
+    if (r.field.startsWith('  ')) {
+      key = '$parent / ${r.field.trim()}';
+    } else {
+      parent = r.field;
+      key = r.field;
+    }
+    final n = seen.update(key, (v) => v + 1, ifAbsent: () => 0);
+    out.add((n == 0 ? key : '$key #${n + 1}', r));
+  }
+  return out;
+}
+
+/// Field family for the per-field table.
+String family(harness.Row r, String key) {
+  if (key.contains(' / ')) {
+    final sub = key.split(' / ').last;
+    return key.startsWith('Medicine') ? 'Medicine $sub${sub == 'dosage' ? ' (strength)' : ''}' : sub;
+  }
+  if (r.field.startsWith('Medicine "')) return 'Medicine (name / presence)';
+  if (r.field.startsWith('Lab "')) return 'Lab result (row)';
+  return r.field;
+}
+
+String buildComparison(List<Engine> engines, {required bool selfTest}) {
+  final s = StringBuffer();
+  final pct = harness.pct;
+  final docs = engines.first.runs.map((r) => r.doc).toList();
+  String ms(Duration d) => '${(d.inMilliseconds / 1000).toStringAsFixed(1)} s';
+
+  s
+    ..writeln('# Extractor Comparison: ${engines.map((e) => e.name).join(' vs ')}')
+    ..writeln()
+    ..writeln(
+      'Generated by `test_messy/extractor_comparison_test.dart`. Same ${docs.length} synthetic documents, same input '
+      'text and OCR context, same ground truth and scoring as `REPORT.md`. Every LLM uses the same structured '
+      'prompt (`StructuredLlmMedicalExtractor`) and the same grounding guard (values must be written in the '
+      'document, dates must match a written date, diagnosis needs an explicit label). The LLM\'s own status is '
+      'never trusted to upgrade a value to FOUND. Failures are reported as-is; nothing was fixed.',
+    )
+    ..writeln();
+  if (selfTest) {
+    s
+      ..writeln('> **Includes the HARNESS SELF-TEST engine (`fake`). Its numbers are not a model result.**')
+      ..writeln();
+  }
+  s.writeln('| Extractor | Details |');
+  s.writeln('|---|---|');
+  for (final e in engines) {
+    s.writeln('| ${e.name} | ${harness.esc(e.detail)} |');
+  }
+
+  // 1. Overall metrics.
+  final metrics = {for (final e in engines) e.name: bench.Metrics.of(e.results)};
+  s
+    ..writeln()
+    ..writeln('## 1. Overall metrics')
+    ..writeln()
+    ..writeln('| Metric | ${engines.map((e) => e.name).join(' | ')} |')
+    ..writeln('|---|${engines.map((_) => '---').join('|')}|');
+  void row(String name, String Function(bench.Metrics m, Engine e) f) =>
+      s.writeln('| $name | ${engines.map((e) => f(metrics[e.name]!, e)).join(' | ')} |');
+  row('Documents passed (every scored field correct)', (m, _) => '${m.passed}/${m.n}');
+  row('1. Document classification accuracy', (m, _) => pct(m.typeOk, m.n));
+  row('2. Field extraction accuracy (present fields)', (m, _) => pct(m.presentOk, m.presentN));
+  row('3. Missing-field detection accuracy', (m, _) => pct(m.missingOk, m.missingN));
+  row('4. Uncertain-field detection accuracy', (m, _) => pct(m.uncertainOk, m.uncertainN));
+  row(
+    '5. Unsupported / incorrect extractions (total)',
+    (m, _) =>
+        '${m.count(harness.Outcome.hallucinated) + m.count(harness.Outcome.wrongValue) + m.count(harness.Outcome.falseCertainty) + m.count(harness.Outcome.extraText)}',
+  );
+  row(
+    '&nbsp;&nbsp;unsupported (value not in document / extra item)',
+    (m, _) => '${m.count(harness.Outcome.hallucinated)}',
+  );
+  row('&nbsp;&nbsp;wrong value', (m, _) => '${m.count(harness.Outcome.wrongValue)}');
+  row(
+    '&nbsp;&nbsp;false certainty (unreliable value marked FOUND)',
+    (m, _) => '${m.count(harness.Outcome.falseCertainty)}',
+  );
+  row('&nbsp;&nbsp;right value + extra text', (m, _) => '${m.count(harness.Outcome.extraText)}');
+  row('Missed values', (m, _) => '${m.count(harness.Outcome.missed)}');
+  row(
+    '6. Parsing failures (failed runs + empty runs)',
+    (m, _) => '${m.crashes + m.emptyRuns} (failed ${m.crashes}, empty ${m.emptyRuns})',
+  );
+  row('Values discarded by grounding guard', (_, e) => '${e.runs.fold<int>(0, (a, r) => a + r.rejected)}');
+  row('Mean latency per document', (_, e) {
+    if (e.runs.isEmpty) return 'n/a';
+    return ms(Duration(milliseconds: e.runs.fold<int>(0, (a, r) => a + r.latency.inMilliseconds) ~/ e.runs.length));
+  });
+
+  // Per-field comparison on a common answer key: for each document, every
+  // expected row any extractor produced. A medicine missed outright still
+  // counts its strength/frequency/... as failures, so an extractor is not
+  // rewarded with a smaller denominator. Extra (invented) items count
+  // against the extractor that produced them.
+  final fams = <String>[];
+  final famStats = <String, Map<String, (int, int)>>{};
+  void tally(String f, String engine, bool good) {
+    if (!fams.contains(f)) fams.add(f);
+    final m = famStats.putIfAbsent(f, () => {});
+    final (g, all) = m[engine] ?? (0, 0);
+    m[engine] = (g + (good ? 1 : 0), all + 1);
+  }
+
+  for (var i = 0; i < docs.length; i++) {
+    final perEngine = [
+      for (final e in engines) {for (final (k, row) in keyed(e.runs[i].result)) k: row},
+    ];
+    final answerKey = <String, harness.Row>{};
+    for (final m in perEngine) {
+      m.forEach((k, row) {
+        if (!row.field.contains('(extra)')) answerKey.putIfAbsent(k, () => row);
+      });
+    }
+    for (final (j, e) in engines.indexed) {
+      answerKey.forEach((k, ref) {
+        final row = perEngine[j][k];
+        // Absent sub-row: its medicine/test was not found. Correct only if
+        // the answer is "not in the document".
+        tally(family(ref, k), e.name, row == null ? ref.expected == 'MISSING' : !row.outcome!.isFailure);
+      });
+      perEngine[j].forEach((k, row) {
+        if (row.field.contains('(extra)')) tally(family(row, k), e.name, false);
+      });
+    }
+  }
+  final keyScore = {
+    for (final e in engines)
+      e.name: famStats.values.where((m) => m[e.name] != null).fold<(int, int)>((
+        0,
+        0,
+      ), (a, m) => (a.$1 + m[e.name]!.$1, a.$2 + m[e.name]!.$2)),
+  };
+  s
+    ..writeln()
+    ..writeln('## 2. Per-field comparison (correct / scored)')
+    ..writeln()
+    ..writeln(
+      'Same answer key for every extractor (a medicine that was not found counts all its sub-fields as failures). '
+      'Invented extra items count against the extractor that produced them.',
+    )
+    ..writeln()
+    ..writeln(
+      '**All scored fields, common answer key:** '
+      '${engines.map((e) => '${e.name} ${pct(keyScore[e.name]!.$1, keyScore[e.name]!.$2)}').join(' | ')}',
+    )
+    ..writeln()
+    ..writeln('| Field | ${engines.map((e) => e.name).join(' | ')} |')
+    ..writeln('|---|${engines.map((_) => '---').join('|')}|');
+  for (final f in fams) {
+    final m = famStats[f]!;
+    s.writeln(
+      '| ${harness.esc(f)} | ${engines.map((e) {
+        final v = m[e.name];
+        return v == null ? '-' : pct(v.$1, v.$2);
+      }).join(' | ')} |',
+    );
+  }
+
+  // Wins / losses vs rules.
+  final rules = engines.where((e) => e.name == 'Rules').firstOrNull;
+  if (rules != null) {
+    for (final e in engines.where((e) => e != rules)) {
+      final gained = <String>[], lost = <String>[];
+      for (final (i, r) in e.runs.indexed) {
+        final base = {for (final (k, row) in keyed(rules.runs[i].result)) k: row};
+        for (final (k, row) in keyed(r.result)) {
+          final b = base[k];
+          if (b == null) continue;
+          final line =
+              '`${r.doc.id}` - ${harness.esc(k)}: expected ${harness.esc(row.expected)}; '
+              '${rules.name}: ${cell(b)}; ${e.name}: ${cell(row)}';
+          if (!row.outcome!.isFailure && b.outcome!.isFailure) gained.add(line);
+          if (row.outcome!.isFailure && !b.outcome!.isFailure) lost.add(line);
+        }
+      }
+      s
+        ..writeln()
+        ..writeln('## 3. ${e.name} succeeded, rules failed (${gained.length})')
+        ..writeln()
+        ..writeAll(gained.map((l) => '- $l\n'))
+        ..writeln()
+        ..writeln('## 4. Rules succeeded, ${e.name} failed (${lost.length})')
+        ..writeln()
+        ..writeAll(lost.map((l) => '- $l\n'));
+    }
+  }
+
+  // Failures and unsupported/incorrect extractions, per extractor.
+  const incorrect = {
+    harness.Outcome.hallucinated,
+    harness.Outcome.wrongValue,
+    harness.Outcome.falseCertainty,
+    harness.Outcome.extraText,
+  };
+  for (final e in engines) {
+    final failed = [
+      for (final r in e.runs)
+        for (final (k, row) in keyed(r.result))
+          if (row.outcome!.isFailure) (r, k, row),
+    ];
+    final parse = e.runs.where((r) => r.error != null).toList();
+    s
+      ..writeln()
+      ..writeln(
+        '## 5. ${e.name}: unsupported / incorrect extractions (${failed.where((f) => incorrect.contains(f.$3.outcome)).length})',
+      )
+      ..writeln()
+      ..writeln('| Document | Field | Outcome | Expected | Extracted | Why |')
+      ..writeln('|---|---|---|---|---|---|');
+    for (final (r, k, row) in failed.where((f) => incorrect.contains(f.$3.outcome))) {
+      s.writeln(
+        '| `${r.doc.id}` | ${harness.esc(k)} | ${row.outcome!.label} | ${harness.esc(row.expected)} | '
+        '${harness.esc(row.extracted)} | ${harness.esc(row.reason)} |',
+      );
+    }
+    s
+      ..writeln()
+      ..writeln(
+        '## 6. ${e.name}: missed values (${failed.where((f) => f.$3.outcome == harness.Outcome.missed).length})',
+      )
+      ..writeln()
+      ..writeln(
+        failed
+            .where((f) => f.$3.outcome == harness.Outcome.missed)
+            .map((f) => '`${f.$1.doc.id}` ${harness.esc(f.$2)}')
+            .join('; '),
+      )
+      ..writeln();
+    if (parse.isNotEmpty) {
+      s
+        ..writeln('Parsing/model failures: ${parse.map((r) => '`${r.doc.id}` (${harness.esc(r.error!)})').join('; ')}')
+        ..writeln();
+    }
+  }
+
+  // Per-document comparison.
+  s
+    ..writeln()
+    ..writeln('## 7. Per-document comparison')
+    ..writeln()
+    ..writeln(
+      'Cells: Correct / Missed / Wrong / Extra text / Unsupported (value not in the document) / '
+      'False certainty. "-" = row not produced (e.g. the medicine itself was not found).',
+    );
+  for (final (i, d) in docs.indexed) {
+    final perEngine = [
+      for (final e in engines) {for (final (k, row) in keyed(e.runs[i].result)) k: row},
+    ];
+    final keys = <String>[];
+    for (final m in perEngine) {
+      for (final k in m.keys) {
+        if (!keys.contains(k)) keys.add(k);
+      }
+    }
+    final verdict = engines.map((e) => '${e.name} ${e.runs[i].result.passed ? 'PASS' : 'FAIL'}').join(', ');
+    s
+      ..writeln()
+      ..writeln('### `${d.id}` ($verdict)')
+      ..writeln()
+      ..writeln('${harness.esc(d.description)}  ')
+      ..writeln(
+        'Source: ${d.fromOcr ? 'simulated OCR' : 'text'} | OCR-quality score: ${textQuality(d.text).toStringAsFixed(2)}',
+      )
+      ..writeln()
+      ..writeln('| Field | Expected | ${engines.map((e) => e.name).join(' | ')} |')
+      ..writeln('|---|---|${engines.map((_) => '---').join('|')}|');
+    for (final k in keys) {
+      final expected = perEngine.map((m) => m[k]?.expected).whereType<String>().first;
+      s.writeln('| ${harness.esc(k)} | ${harness.esc(expected)} | ${perEngine.map((m) => cell(m[k])).join(' | ')} |');
+    }
+    // Why each extractor failed.
+    final why = <String>[];
+    for (final e in engines) {
+      final r = e.runs[i];
+      if (r.error != null) {
+        why.add('- **${e.name}**: run failed (${harness.esc(r.error!)}); scored as nothing extracted.');
+      }
+      for (final (k, row) in keyed(r.result)) {
+        if (row.outcome!.isFailure) {
+          why.add('- **${e.name}** ${harness.esc(k)}: ${row.outcome!.label} - ${harness.esc(row.reason)}');
+        }
+      }
+      if (r.rejected > 0) {
+        why.add('- **${e.name}**: grounding guard discarded ${r.rejected} value(s) not written in the document.');
+      }
+    }
+    if (why.isNotEmpty) {
+      s
+        ..writeln()
+        ..writeln('Why:')
+        ..writeAll(why.map((w) => '$w\n'));
+    }
+    for (final e in engines.where((e) => e.runs[i].reply != null)) {
+      s
+        ..writeln()
+        ..writeln('<details><summary>${e.name} raw reply (${ms(e.runs[i].latency)})</summary>')
+        ..writeln()
+        ..writeln('```json')
+        ..writeln(e.runs[i].reply)
+        ..writeln('```')
+        ..writeln()
+        ..writeln('</details>');
+    }
+    s
+      ..writeln()
+      ..writeln('<details><summary>Input text (unchanged)</summary>')
+      ..writeln()
+      ..writeln('```')
+      ..writeln(d.text)
+      ..writeln('```')
+      ..writeln()
+      ..writeln('</details>');
+  }
+  return s.toString();
+}
+
+// -------------------------------------------------------------- engines
+
+/// HARNESS SELF-TEST: canned replies in the structured schema. Not a model.
+class FakeStructuredClient implements LlmClient {
+  static const docIds = ['rx_no_heading_2digit_year', 'opd_note_imp_month_name_date'];
+
+  @override
+  String get displayName => 'Fake (self-test)';
+  @override
+  bool get isCloud => false;
+  @override
+  int get maxInputChars => 60000;
+  @override
+  Future<bool> isAvailable() async => true;
+
+  @override
+  Future<String> complete({required String system, required String prompt, int maxOutputTokens = 2048}) async {
+    Map<String, Object?> f(String? v, [String? ev, String status = 'FOUND']) => v == null
+        ? {'status': 'MISSING', 'value': null, 'evidence': null}
+        : {'status': status, 'value': v, 'evidence': ev ?? v};
+    if (prompt.contains('Tab Metformin 500')) {
+      return jsonEncode({
+        'document_type': {'status': 'FOUND', 'value': 'prescription'},
+        'doctor': f('Dr. S. Kumar'),
+        'patient': f('Kavin'),
+        // Deliberately invented: must be discarded by the grounding guard.
+        'hospital': f('City Hospital'),
+        'document_date': f('2026-09-15', 'Date: 15/09/26'),
+        'follow_up_date': f(null),
+        'follow_up_interval': f('4 wks', 'Review after 4 wks'),
+        'diagnosis': f(null),
+        'advice': f(null),
+        'medicines': [
+          {
+            'name': 'Metformin',
+            'strength': '500',
+            'dosage': null,
+            'frequency': '1-0-1',
+            'duration': '30d',
+            'instructions': 'after food',
+            'evidence': 'Tab Metformin 500',
+            'status': 'FOUND',
+          },
+        ],
+        'lab_results': <Object>[],
+        'imaging': null,
+      });
+    }
+    return 'not json'; // exercises the parsing-failure path
+  }
+}
+
+Future<Engine> makeEngine(String id, Map<String, String> env) async {
+  switch (id) {
+    case 'rules':
+      return Engine(const RuleBasedMedicalExtractor(), 'production RuleBasedMedicalExtractor (unchanged)');
+    case 'fake':
+      return Engine(
+        StructuredLlmMedicalExtractor(FakeStructuredClient(), name: 'Fake'),
+        'HARNESS SELF-TEST canned replies, not a model',
+      );
+    case 'gemini':
+      final client = GeminiLlmClient(
+        apiKey: env['GEMINI_API_KEY'] ?? '',
+        model: env['GEMINI_MODEL'] ?? GeminiLlmClient.defaultModel,
+      );
+      return Engine(
+        GeminiMedicalExtractor(client),
+        'Gemini API `${client.model}`, temperature 0, JSON response schema',
+        dispose: () async => client.close(),
+      );
+    case 'local':
+      final path = env['LLM_MODEL_PATH'];
+      if (path == null || !File(path).existsSync()) fail('LLM_MODEL_PATH must point to the .litertlm file');
+      final tmp = Directory.systemTemp.createTempSync('llm_cmp_');
+      PathProviderPlatform.instance = bench.TempPathProvider(tmp.path);
+      // ignore: invalid_use_of_visible_for_testing_member
+      SharedPreferences.setMockInitialValues({});
+      await FlutterGemma.initialize(inferenceEngines: const [LiteRtLmEngine()]);
+      const spec = OnDeviceModels.qwen25_1_5b;
+      final client = OnDeviceLlmClient(
+        manager: OnDeviceModelManager(
+          backend: bench.InstalledModelBackend(File(path).lengthSync()),
+          // ignore: invalid_use_of_visible_for_testing_member
+          isPlatformSupported: () => true,
+        ),
+        inference: bench.FileGemmaInference(path),
+        timeout: Duration(seconds: int.tryParse(env['LLM_TIMEOUT_S'] ?? '') ?? 300),
+      );
+      return Engine(
+        LocalLLMMedicalExtractor(client),
+        '${spec.displayName} (${spec.fileName}), flutter_gemma + LiteRT-LM, CPU, ${Platform.numberOfProcessors} logical CPUs',
+        dispose: client.dispose,
+      );
+    default:
+      fail('Unknown extractor "$id" (rules | gemini | local | fake)');
+  }
+}
+
+// ----------------------------------------------------------------- main
+
+void main() {
+  test('extractor comparison', () async {
+    final env = Platform.environment;
+    final ids = (env['EXTRACTORS'] ?? 'rules,gemini').split(',').map((s) => s.trim().toLowerCase()).toList();
+    if (ids.contains('gemini') && (env['GEMINI_API_KEY'] ?? '').isEmpty) {
+      markTestSkipped('GEMINI_API_KEY not set; Gemini comparison skipped');
+      return;
+    }
+    var docs = [...messyCorpus, ...loadPdfCorpus()];
+    final selfTest = ids.contains('fake');
+    if (selfTest) docs = docs.where((d) => FakeStructuredClient.docIds.contains(d.id)).toList();
+    final only = env['LLM_DOCS']?.split(',').map((s) => s.trim()).toSet();
+    if (only != null) docs = docs.where((d) => only.contains(d.id)).toList();
+    final limit = int.tryParse(env['LLM_DOC_LIMIT'] ?? '');
+    if (limit != null) docs = docs.take(limit).toList();
+    expect(docs, isNotEmpty);
+
+    final engines = <Engine>[];
+    for (final id in ids) {
+      final e = await makeEngine(id, env);
+      for (final (i, d) in docs.indexed) {
+        final r = await runOne(d, e.extractor);
+        e.runs.add(r);
+        // Progress only: no document text, values or replies.
+        // ignore: avoid_print
+        print(
+          '[${e.name} ${i + 1}/${docs.length}] ${d.id}: ${(r.latency.inMilliseconds / 1000).toStringAsFixed(1)} s'
+          '${r.error == null ? '' : ' FAILED (${r.error})'} rejected=${r.rejected}',
+        );
+      }
+      await e.dispose?.call();
+      engines.add(e);
+    }
+    for (final e in engines) {
+      if (e.extractor case StructuredLlmMedicalExtractor(client: final GeminiLlmClient c)) {
+        e.detail = '${e.detail}; model version reported by the API: ${c.lastModelVersion ?? 'n/a'}';
+      }
+    }
+
+    final report = buildComparison(engines, selfTest: selfTest);
+    final file = selfTest ? 'test_messy/REPORT_COMPARISON_selftest.md' : 'test_messy/REPORT_COMPARISON.md';
+    File(file).writeAsStringSync(report);
+    // ignore: avoid_print
+    print(report.substring(report.indexOf('## 1. Overall'), report.indexOf('## 2. Per-field')));
+
+    if (selfTest) {
+      final fake = engines.firstWhere((e) => e.name == 'Fake');
+      final rx = fake.runs.firstWhere((r) => r.doc.id == 'rx_no_heading_2digit_year');
+      expect(rx.error, isNull);
+      expect(rx.rejected, greaterThanOrEqualTo(1)); // "City Hospital" discarded
+      final hospital = rx.result.rows.firstWhere((r) => r.field == 'Hospital/clinic');
+      expect(hospital.outcome, harness.Outcome.correctMissing);
+      final opd = fake.runs.firstWhere((r) => r.doc.id == 'opd_note_imp_month_name_date');
+      expect(opd.error, isNotNull); // parsing failure recorded, not crashed
+      expect(opd.result.crash, isNotNull);
+    }
+  }, timeout: Timeout.none);
+}

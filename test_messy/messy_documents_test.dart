@@ -75,7 +75,10 @@ String norm(String s) => s
 bool same(String a, String b) {
   final x = norm(a), y = norm(b);
   if (x.isEmpty || y.isEmpty) return x == y;
-  return x == y || x.contains(y) || y.contains(x);
+  if (x == y || x.contains(y) || y.contains(x)) return true;
+  // "10mg" vs "10 mg": spacing between a number and its unit is not an error.
+  final tx = x.replaceAll(' ', ''), ty = y.replaceAll(' ', '');
+  return tx == ty || tx.contains(ty) || ty.contains(tx);
 }
 
 /// Spelling similarity (0-1) from edit distance, for OCR-garbled items.
@@ -159,7 +162,7 @@ DocResult runDoc(MessyDoc doc) {
   final Classification c;
   try {
     c = const DocumentClassifier().classify(doc.text);
-    r = const MedicalInfoExtractor().extract(
+    r = const RuleBasedMedicalExtractor().extractRecord(
       doc.text,
       c,
       context: ExtractionContext(fromOcr: doc.fromOcr, ocrQuality: textQuality(doc.text)),
