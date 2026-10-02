@@ -82,8 +82,8 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
       patientName: check.name(_patient(fields)),
       patientAge: check.text(_ageSex(fields).age),
       patientSex: check.text(_ageSex(fields).sex),
-      patientIdNumber: check.text(_firstField(fields, ['UHID/MR No', 'UHID / MR No', 'UHID', 'MR No', 'MR Number', 'MRN'])),
-      visitId: check.text(_firstField(fields, ['Visit ID', 'Visit No'])),
+      patientIdNumber: check.id(_firstField(fields, ['UHID/MR No', 'UHID / MR No', 'UHID', 'MR No', 'MR Number', 'MRN'])),
+      visitId: check.id(_firstField(fields, ['Visit ID', 'Visit No'])),
       facilityLocation: check.text(_firstField(fields, ['Center location', 'Centre location', 'Branch', 'Location'])),
       reportDate: _reportDate(fields, check),
       department: check.text(_department(fields, lines)),
@@ -98,8 +98,8 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
           ExtractedItem(result, uncertainReason: reason ?? check.lineReason(line)),
       ],
       medicines: [
-        for (final (med, line) in _medicines(lines, sections))
-          ExtractedItem(med, uncertainReason: check.lineReason(line)),
+        for (final (med, line, reason) in _medicines(lines, sections))
+          ExtractedItem(med, uncertainReason: check.lineReason(line) ?? reason),
       ],
       imaging: imaging == null
           ? const ExtractedField.missing()
@@ -124,7 +124,7 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
       ...lines.where(_followUpLine.hasMatch),
     ];
     for (final v in sources) {
-      final d = parseFirstDate(v);
+      final d = _parseDate(v);
       if (d == null) continue;
       if (d.$2) {
         return ExtractedField.uncertain(d.$1,
@@ -223,11 +223,14 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
     'Patient Name', 'Patient ID', 'Patient', 'Pt. Name', 'Pt Name', 'Pt', 'Child Name', 'Child',
     'Name', 'பெயர்', 'Age / Gender', 'Age/Gender', 'Age / Sex', 'Age/Sex', 'Age',
     'Sex', 'Gender', 'Blood group', 'Referred by', 'Ref. by', 'Ref by', 'Sample ID',
-    'Sample collected', 'Collected on', 'Collected', 'Reported on', 'Reported',
+    'Sample collected', 'Sample collection date', 'Collection date', 'Sample date', 'Collected on', 'Collected',
+    'Reported on', 'Reported',
     'Report date', 'Treating doctor', 'Attending doctor', 'Referring doctor', 'Ref Doctor', 'Ref. Doctor', 'Doctor',
     'Consultant', 'Physician',
     'Visit date', 'Study date', 'Bill date', 'Invoice date', 'Date of admission',
-    'Date of discharge', 'Appointment date', 'Date', 'Bill number', 'Bill No',
+    // Birth-date labels come before "Date" so "Date of Birth" is not read
+    // as the document date.
+    'Date of discharge', 'Appointment date', 'Date of Birth', 'D.O.B.', 'D.O.B', 'DOB', 'Date', 'Dt', 'Bill number', 'Bill No',
     'Invoice number', 'Invoice No', 'Receipt No', 'IP number', 'IP No', 'UHID/MR No', 'UHID / MR No', 'UHID',
     'MR No', 'MR Number', 'MRN', 'Visit ID', 'Visit No', 'Center location', 'Centre location', 'Branch',
     'Ward / Bed', 'Admitted', 'Discharged', 'Department', 'Dept', 'Hospital', 'Clinic',
@@ -239,7 +242,7 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
   /// Words that are also common headings ("Hospital course", "Diagnosis"):
   /// only treated as a label when followed by a colon.
   /// "Pt"/"Child" (short) and "பெயர்" (Tamil "name") are colon-only too.
-  static const _colonOnlyLabels = {'Hospital', 'Clinic', 'Name', 'Diagnosis', 'Pt', 'Child', 'பெயர்'};
+  static const _colonOnlyLabels = {'Hospital', 'Clinic', 'Name', 'Diagnosis', 'Pt', 'Dt', 'Child', 'பெயர்'};
 
   /// Labels that also start another column on the same line
   /// ("Referred by Dr. X Sample ID 123"). Matched case-sensitively.
@@ -250,7 +253,7 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
     'Sex', 'Gender', 'Visit date', 'Visit ID', 'IP No', 'UHID/MR No', 'UHID', 'MR No', 'MRN', 'Collected on', 'Collected', 'Ref. by',
     'Ref. By', 'Ref by', 'Ref By', 'Referred by', 'Ref Doctor', 'Ref. Doctor', 'Referring Doctor', 'Referring doctor',
     'Lab No', 'Ward', 'Date of admission',
-    'Date of discharge',
+    'Date of discharge', 'Date of Birth', 'DOB', 'D.O.B', 'Dt',
   ];
 
   /// Lower-cased label -> value, first occurrence wins.
@@ -347,7 +350,7 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
   /// apart from the document (collection) date.
   static ExtractedField<DateTime> _reportDate(Map<String, String> fields, _Checker check) {
     final v = _firstField(fields, ['Reported', 'Reported on', 'Report date']);
-    final d = v == null ? null : parseFirstDate(v);
+    final d = v == null ? null : _parseDate(v);
     if (d == null) return const ExtractedField.missing();
     if (d.$2) return ExtractedField.uncertain(d.$1, reason: 'Day and month could be swapped. Check the date.');
     return check.date(d.$1, v!);
@@ -373,7 +376,7 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
   /// Where a patient-name value stops: a token starting with a digit (age,
   /// date, ID), a sex marker ("F / 52", "M/34"), or another field label.
   static final _afterPatientName = RegExp(
-    r'\s+(?:\d|(?:M|F)\s*/|(?:Male|Female)\b|(?:Age|Sex|Gender|IP|OP|UHID|MRN|Reg|Date|DOB|'
+    r'\s+(?:\d|(?:M|F)\s*/|(?:Male|Female)\b|(?:Age|Sex|Gender|IP|OP|UHID|MRN|Reg|Date|Dt|DOB|'
     r'Visit|Ward|Bed|Wt|Weight|Ref|Mobile|Ph|Phone)\b\.?\s*(?:[:\-/]|No\b|\d|$)).*$',
   );
 
@@ -507,7 +510,11 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
   /// OCR often reads O as 0 and I as 1 ("CL1NIC", "LAB0RAT0RY"); used only to
   /// recognise the organisation word. The value is returned as read, and the
   /// digits inside it make it UNCERTAIN.
-  static String _ocrLetters(String s) => s.replaceAll('0', 'o').replaceAll('1', 'i');
+  /// A lower-case l inside a capitalised word is read as I too ("CLINlC").
+  static String _ocrLetters(String s) => s
+      .replaceAll('0', 'o')
+      .replaceAll('1', 'i')
+      .replaceAllMapped(RegExp(r'\b[A-Z][A-Zl]{2,}\b'), (m) => m[0]!.replaceAll('l', 'I'));
   static final _notOrgLine = RegExp(
       r'\b(Report|Summary|Bill|Invoice|Prescription|Department|Desk|accredited|'
       r'Confirmation|synthetic|Reg\.)\b',
@@ -580,20 +587,28 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
       r'(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?';
 
   static final _datePatterns = <(RegExp, (DateTime, bool)? Function(RegExpMatch))>[
-    // 15 Sep 2026, 15-September-2026, 14/Mar/2026, 14-MAR-2026
+    // 15 Sep 2026, 15-September-2026, 14/Mar/2026, 3rd Oct 2025, 03 October, 2025, 3rd of October 2025
     (
-      RegExp('\\b(\\d{1,2})(?:st|nd|rd|th)?[\\s\\-\\./]+$_monthRe[\\s,\\-\\./]+(\\d{4})\\b', caseSensitive: false),
+      RegExp('\\b(\\d{1,2})(?:st|nd|rd|th)?(?:\\s+of)?[\\s\\-\\./]+$_monthRe[\\s,\\-\\./]+(\\d{4})\\b',
+          caseSensitive: false),
       (m) => _date(int.parse(m[3]!), _month(m[2]!), int.parse(m[1]!)),
     ),
-    // September 15, 2026
+    // September 15, 2026; Oct 3rd, 2025; Sep 7 2026
     (
       RegExp('\\b$_monthRe\\s+(\\d{1,2})(?:st|nd|rd|th)?,?\\s+(\\d{4})\\b', caseSensitive: false),
       (m) => _date(int.parse(m[3]!), _month(m[1]!), int.parse(m[2]!)),
     ),
-    // 2026-09-15
+    // 14-Mar-26, 3 Oct 25: two-digit year after a month name; not a time
+    // ("3 Oct 10:30").
     (
-      RegExp(r'\b(\d{4})-(\d{1,2})-(\d{1,2})\b'),
-      (m) => _date(int.parse(m[1]!), int.parse(m[2]!), int.parse(m[3]!)),
+      RegExp('\\b(\\d{1,2})(?:st|nd|rd|th)?[\\s\\-\\./]+$_monthRe[\\s,\\-\\./]+(\\d{2})\\b(?![:.]\\d)',
+          caseSensitive: false),
+      (m) => _date(2000 + int.parse(m[3]!), _month(m[2]!), int.parse(m[1]!)),
+    ),
+    // 2026-09-15, 2026/08/27, 2026.08.27 (year first is always year-month-day)
+    (
+      RegExp(r'\b(\d{4})([-/.])(\d{1,2})\2(\d{1,2})\b'),
+      (m) => _date(int.parse(m[1]!), int.parse(m[3]!), int.parse(m[4]!)),
     ),
     // 15/09/2026, 15-09-26 (day first; flagged when it could be either way)
     (
@@ -631,22 +646,48 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
     return best?.$2;
   }
 
+  /// [parseFirstDate], also reading an OCR date with look-alike letters
+  /// ("l5/09/2O26"). The source line keeps the letters, so the checker
+  /// makes such a date UNCERTAIN; one that still does not parse gives null.
+  static (DateTime, bool)? _parseDate(String s) => parseFirstDate(s) ?? parseFirstDate(_Lookalike.digits(s));
+
+  /// "DOB: 12/03/1980", "Date of Birth 12 Mar 1980": a birth date is never
+  /// the document date, so it is blanked out before looking for dates.
+  static final _birthDateLabel =
+      RegExp(r'\b(?:D\.?\s?O\.?\s?B\b\.?|Date\s+of\s+Birth|Birth\s*Date)\s*[:\-–]?\s*', caseSensitive: false);
+
+  static String _withoutBirthDate(String line) {
+    final label = _birthDateLabel.firstMatch(line);
+    if (label == null) return line;
+    final after = line.substring(label.end);
+    for (final (re, _) in _datePatterns) {
+      final m = re.firstMatch(after);
+      if (m != null && m.start == 0) {
+        return line.replaceRange(label.start, label.end + m.end, ' ' * (label.end + m.end - label.start));
+      }
+    }
+    return line;
+  }
+
   static const _dateLabelsByType = {
-    DocumentType.labReport: ['Collected', 'Collected on', 'Sample collected', 'Reported', 'Reported on', 'Report date', 'Date'],
-    DocumentType.scan: ['Study date', 'Date', 'Reported', 'Report date'],
-    DocumentType.invoice: ['Bill date', 'Invoice date', 'Date'],
-    DocumentType.dischargeSummary: ['Discharged', 'Date of discharge', 'Date'],
-    DocumentType.appointment: ['Appointment date', 'Date'],
+    DocumentType.labReport: [
+      'Collected', 'Collected on', 'Sample collected', 'Sample collection date', 'Collection date', 'Sample date',
+      'Reported', 'Reported on', 'Report date', 'Date', 'Dt',
+    ],
+    DocumentType.scan: ['Study date', 'Date', 'Dt', 'Reported', 'Report date'],
+    DocumentType.invoice: ['Bill date', 'Invoice date', 'Date', 'Dt'],
+    DocumentType.dischargeSummary: ['Discharged', 'Date of discharge', 'Date', 'Dt'],
+    DocumentType.appointment: ['Appointment date', 'Date', 'Dt'],
   };
   static const _defaultDateLabels = [
-    'Date', 'Visit date', 'Report date', 'Reported', 'Collected', 'Study date', 'Bill date',
+    'Date', 'Dt', 'Visit date', 'Report date', 'Reported', 'Collected', 'Study date', 'Bill date',
   ];
 
   static ({DateTime value, bool ambiguous, bool labelled, String sourceLine})? _documentDate(
       Map<String, String> fields, List<String> lines, DocumentType type) {
     for (final label in _dateLabelsByType[type] ?? _defaultDateLabels) {
       final v = fields[label.toLowerCase()];
-      final d = v == null ? null : parseFirstDate(v);
+      final d = v == null ? null : _parseDate(v);
       if (d != null) return (value: d.$1, ambiguous: d.$2, labelled: true, sourceLine: v!);
     }
     // No labelled date: offer a date only if it is the only one in the
@@ -654,8 +695,9 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
     final found = <DateTime>{};
     ({DateTime value, bool ambiguous, bool labelled, String sourceLine})? only;
     for (final line in lines) {
+      final read = _Lookalike.digits(_withoutBirthDate(line));
       for (final (re, build) in _datePatterns) {
-        for (final m in re.allMatches(line)) {
+        for (final m in re.allMatches(read)) {
           final d = build(m);
           if (d != null && found.add(d.$1)) {
             only = (value: d.$1, ambiguous: d.$2, labelled: false, sourceLine: line);
@@ -668,7 +710,7 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
       // is the single date-like text, and never as certain.
       final spaced = [
         for (final line in lines)
-          for (final m in _spacedDate.allMatches(line)) (m, line),
+          for (final m in _spacedDate.allMatches(_withoutBirthDate(line))) (m, line),
       ];
       if (spaced.length == 1) {
         final (m, line) = spaced.single;
@@ -768,10 +810,20 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
   static const _labName = r"[A-Za-z][A-Za-z0-9 ()/.,%+\-']*?[A-Za-z0-9).]";
 
   /// "13.2", "< 5", and OCR "12 .8" (a gap inside the number: flagged).
+  /// A result with look-alike letters ("72OO", "l8") is not read: unlike a
+  /// strength on a prescription line, a lone misread result has no context
+  /// to check it against. Look-alikes elsewhere in a row (name, unit,
+  /// range) make the row UNCERTAIN.
   static const _labValue = r'[<>]?\s?\d[\d,]*(?:\s?\.\s?\d+)?';
   static const _labFlag = r'(?:\s+(?<flag>H|L|HIGH|LOW|High|Low|\*))?';
-  static const _labUnit = r'(?![<>(\[≤≥])[^\s\d][^\s]*';
-  static const _labRange = r'[(\[]?\s*(?:[<>≤≥]=?\s*\d[\d,.]*|\d[\d,.]*\s*(?:-|–|to)\s*\d[\d,.]*)';
+
+  /// Units as written, including counts per volume ("10^3/uL", "10³/µL").
+  static const _labUnit = r'(?![<>(\[≤≥])(?:[^\s\d][^\s]*|10\^?[\d³⁶⁹]+/\S+)';
+  /// OCR look-alikes after a range's first digit ("0.7 - l.3") are kept so
+  /// the row is read, as written, and flagged.
+  static const _labRange =
+      r'[(\[]?\s*(?:[<>≤≥]=?\s*\d[\d,.]*|[OolI]?\d[\d,.OolI]*\s*(?:-|–|to)\s*[OolI]?\d[\d,.OolI]*|'
+      r'\d[\d,.]*\s*(?:-|–|to)\s*[OolI][\d,.OolI]*\d[\d,.]*)';
 
   /// "Haemoglobin 13.2 L g/dL 13.0 - 17.0"; "Fasting Blood Sugar : 126 mg/dL (70 - 110)".
   static final _labRow = RegExp(
@@ -791,23 +843,77 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
     '^(?<value>$_labValue)(?:\\s+(?<unit>$_labUnit))?\\s+(?<name>$_labName)\\s+(?<range>$_labRange.*)\$',
   );
 
-  /// "Urine Sugar Nil": a written result, accepted only for specimen tests
-  /// so "Allergies: Nil" is not a lab result.
+  /// Written results of urine, stool and serology tests, longest first.
+  static const _qualitative = r'(?:Non[- ]?reactive|Reactive|Not detected|Detected|Not seen|Seen|Nil|Absent|'
+      r'Present|Negative|Positive|Trace|Occasional|Few|Plenty|Numerous|Slightly turbid|Turbid|Hazy|Clear|'
+      r'(?:Pale|Straw|Dark|Light) yellow|Yellow|Straw(?: colou?red)?|Amber|Colou?rless|Acidic|Alkaline|'
+      r'Semi[- ]?(?:solid|formed)|Formed|Watery|Loose|Brown(?:ish)?|\+{1,4}|[1-4]\+)';
+
+  /// "Urine Sugar Nil", "Colour Pale Yellow", "HBsAg Non Reactive",
+  /// "Albumin Nil Nil" (with the expected result): a written result,
+  /// accepted only for specimen, microscopy and serology tests so
+  /// "Allergies: Nil" or "Pallor: Absent" is not a lab result.
   static final _labRowQualitative = RegExp(
-    r'^(?<name>[A-Za-z][A-Za-z ()/.\-]*?\b(?:urine|stool|sugar|albumin|ketones?|bile|protein|'
-    r'hbsag|hiv|vdrl|widal|ns1|malaria|crp|pregnancy|occult blood)\b[A-Za-z ()/.\-]*?)\s*:?\s+'
-    r'(?<value>Nil|Absent|Present|Negative|Positive|Trace|Reactive|Non[- ]reactive|Not detected|Detected)\.?$',
+    r'^(?<name>(?:[A-Za-z][A-Za-z0-9 ()/.\-&]*?)?\b(?:urine|stool|sugar|glucose|albumin|ketones?|bile|protein|'
+    r'colou?r|appearance|clarity|transparency|reaction|deposits?|sediments?|casts?|crystals?|bacteria|'
+    r'yeast(?: cells)?|mucus|ova|cysts?|pus cells?|epithelial cells?|rbcs?|red (?:blood )?cells|wbcs?|'
+    r'consistency|reducing substances?|occult blood|nitrites?|leu[ck]ocyte esterase|urobilinogen|bilirubin|'
+    r'hbsag|hcv|hiv|vdrl|rpr|tpha|widal|typhi|typhidot|ns1|dengue|igm|igg|antigen|antibod(?:y|ies)|'
+    r'malaria(?:l)?(?: parasite)?|mp|crp|ra factor|aso|pregnancy|upt|h\.? ?pylori)\b[A-Za-z0-9 ()/.\-&]*?)'
+    '\\s*:?\\s+(?<value>$_qualitative)\\.?(?:\\s+(?<range>$_qualitative(?:\\s*(?:/|or)\\s*$_qualitative)?))?\\.?\$',
     caseSensitive: false,
   );
 
-  static final _notATest = RegExp(
-    r'^(age|sex|page|patient|sample|collected|collect|reported|reg|date|time|ward|bed|ip|uhid|'
-    r'phone|tel|mobile|pin|booking|bill|invoice|room|consultation|nursing|paid|'
-    r'balance|amount|qty|pulse|blood pressure|temperature|spo2|weight|height|bmi|bp|pr|rr|'
-    r'temp|wt|ht|token|review|follow|next|visit|tab|tabs|tablet|cap|caps|capsule|syp|syr|'
-    r'syrup|inj|injection)\b',
+  /// "Pus Cells 2-3 /hpf 0-5": a microscopy count written as a range.
+  static final _labRowCount = RegExp(
+    '^(?<name>$_labName)\\s*:?\\s+(?<value>\\d+\\s*(?:-|–|to)\\s*\\d+)\\s*'
+    '(?<unit>(?:cells\\s*)?/\\s*(?:hpf|lpf|h\\.p\\.f\\.?|l\\.p\\.f\\.?|cumm|field))'
+    '(?:\\s+(?<range>(?:$_labRange|$_qualitative).*))?\$',
     caseSensitive: false,
   );
+
+  /// "Haemoglobin 13.2 13.0 - 17.0 g/dL": the unit after the range.
+  static final _labRowUnitLast = RegExp(
+    '^(?<name>$_labName)\\s*:?\\s+(?<value>$_labValue)$_labFlag\\s+(?<range>$_labRange[)\\]]?)\\s+'
+    '(?!(?:males?|females?|adults?|children|years?|yrs?|desirable|normal)\\b)'
+    '(?<unit>(?=\\S*[A-Za-zµ%])(?![<>(\\[≤≥])[^\\s\\d]\\S*)\$',
+    caseSensitive: false,
+  );
+
+  /// "pH 6.0", "Specific Gravity 1.015", "A/G Ratio 1.4", "INR 1.1": tests
+  /// that have no unit, accepted without a unit or range.
+  /// "pH" is matched case-sensitively: "Ph" ends phone labels.
+  static final _unitlessTest =
+      RegExp(r'(?:\b[Rr]atio|\bRATIO|\bpH|[Ss]pecific [Gg]ravity|SPECIFIC GRAVITY|\b[Ss]p\.? ?[Gg]r\.?|\bINR)\s*$');
+
+  static final _notATest = RegExp(
+    r'^(age|sex|page|patient|sample|collected|collect|reported|reg|date|time|ward|bed|ip|uhid|'
+    r'phone|tel|mobile|mob|pin|booking|bill|invoice|room|consultation|nursing|paid|'
+    r'balance|amount|qty|pulse|blood pressure|temperature|spo2|sao2|o2 sat|weight|height|bmi|bp|pr|rr|'
+    r'heart rate|hr|respiratory rate|resp|pain score|grbs time|'
+    r'temp|wt|ht|token|review|follow|next|visit|tab|tabs|tablet|cap|caps|capsule|syp|syr|'
+    r'syrup|inj|injection|name|dob|doctor|dr|ref|referred|lab no|result|results|units?|method|specimen|'
+    r'reference|biological|normal range)\b',
+    caseSensitive: false,
+  );
+
+  /// Rows of an interpretation table ("Desirable < 200", "Prediabetes 5.7 -
+  /// 6.4 %", "Adults 0.5 - 1.2"): a category with its cut-off, not a result.
+  static final _interpretationRow = RegExp(
+    r'^(?:(?:normal|desirable|borderline|high|low|very|optimal|near|above|below|ideal|prediabet\w*|'
+    r'pre-diabet\w*|diabet\w*|non-diabetic|deficien\w*|insufficien\w*|sufficien\w*|toxic\w*|adults?|children|'
+    r'child|males?|females?|men|women|infants?|newborns?|elderly|good|fair|poor|control|risk|average|'
+    r'moderate|severe|mild|negative|positive|equivocal|target|and|or)[\s/\-,]*)+$',
+    caseSensitive: false,
+  );
+
+  /// After the result, signs that the row is a prescription line ("Tab X
+  /// 500 mg 1-0-1", "Metformin 500 mg BD").
+  static final _medicineSigns = RegExp(r'\b(?:OD|BD|BID|TDS|TID|QID|SOS|HS)\b|\b\d\s*-\s*\d\s*-\s*\d\b|'
+      r'\b(?:after|before)\s+(?:food|meals?)\b|\bx\s*\d+\s*(?:days?|d)\b');
+
+  /// Dose units: a row with one of these and no range is a medicine.
+  static final _doseUnit = RegExp(r'^(?:mg|mcg|µg|gm|ml|iu|tabs?|caps?)$', caseSensitive: false);
 
   /// Units that are times or durations ("after 5 PM", "Review after 1 week").
   static final _notALabUnit = RegExp(
@@ -845,7 +951,54 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
 
   /// Notes under a table ("Comment:", "Reference:"), e.g. a table of
   /// disease categories with their ranges: not results.
-  static final _labNotesHeading = RegExp(r'^(?:comments?|references?)\s*:', caseSensitive: false);
+  static final _labNotesHeading = RegExp(
+      r'^(?:comments?|references?|interpretation|clinical significance)\s*(?::|$)', caseSensitive: false);
+
+  /// Vertical layout: "Test Name : Haemoglobin" / "Result : 13.2 g/dL" /
+  /// "Reference Range : 13.0 - 17.0".
+  static final _testNameLine =
+      RegExp(r'^(?:test(?:\s*name)?|investigation|parameter|test done)\s*[:\-–]\s*(.+)$', caseSensitive: false);
+  static final _resultLine = RegExp(
+    '^results?\\s*[:\\-–]\\s*(?:(?<value>$_labValue)$_labFlag(?:\\s+(?<unit>$_labUnit))?|(?<word>$_qualitative))\\.?\$',
+    caseSensitive: false,
+  );
+  static final _unitLine = RegExp(r'^units?\s*[:\-–]\s*(\S+)$', caseSensitive: false);
+  static final _rangeLine = RegExp(
+    r'^(?:bio(?:logical)?\.?\s*)?(?:ref(?:erence)?\.?|normal)\s*(?:range|interval|values?)s?\s*[:\-–]\s*(.+)$',
+    caseSensitive: false,
+  );
+
+  /// A result written under its test name ("Result: value" layout), with a
+  /// unit and reference range on the lines that follow.
+  static (LabResult, String)? _verticalResult(List<String> lines, int i, String? name) {
+    final m = _resultLine.firstMatch(lines[i]);
+    if (m == null || name == null || _notATest.hasMatch(name)) return null;
+    var unit = m.namedGroup('unit');
+    String? range;
+    final source = [lines[i]];
+    for (var k = i + 1; k < lines.length && k <= i + 2; k++) {
+      final u = _unitLine.firstMatch(lines[k]);
+      final r = _rangeLine.firstMatch(lines[k]);
+      if (u != null && unit == null) {
+        unit = u[1];
+      } else if (r != null && range == null) {
+        range = r[1]!.trim();
+      } else {
+        break;
+      }
+      source.add(lines[k]);
+    }
+    return (
+      LabResult(
+        testName: name,
+        value: m.namedGroup('value')?.replaceAll(' ', '') ?? m.namedGroup('word'),
+        unit: unit,
+        referenceRange: range,
+        flag: m.namedGroup('flag'),
+      ),
+      source.join('\n'),
+    );
+  }
 
   /// A line that is the start of a test name wrapped over two lines
   /// (".eGFR - ESTIMATED GLOMERULAR" / "FILTRATION RATE").
@@ -866,7 +1019,18 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
     var inTable = false;
     var inNotes = false;
     final nameParts = <String>[];
-    for (final raw in lines) {
+    for (var i = 0; i < lines.length; i++) {
+      final raw = lines[i];
+      // "Result: 13.2 g/dL" under "Test Name: Haemoglobin" or a bare name line.
+      final named = i > 0 ? _testNameLine.firstMatch(lines[i - 1])?.group(1)?.trim() : null;
+      final vertical = inNotes ? null : _verticalResult(lines, i, named ?? nameParts.lastOrNull);
+      if (vertical != null) {
+        final (result, source) = vertical;
+        results.add((result, [if (named != null) lines[i - 1], source].join('\n'), null));
+        i += '\n'.allMatches(source).length;
+        nameParts.clear();
+        continue;
+      }
       // "Haemoglobin | 13.2 | | g/dL | 13.0 - 17.0": cells, empty ones dropped.
       var line = '|'.allMatches(raw).length >= 2
           ? raw.split('|').map((c) => c.trim()).where((c) => c.isNotEmpty).join(' ')
@@ -902,10 +1066,12 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
         nameParts.clear();
       }
 
-      final m = switch (columns) {
+      final m = _labRowCount.firstMatch(line) ??
+          switch (columns) {
             _LabColumns.rangeFirst => _labRowRangeFirst.firstMatch(line),
             _LabColumns.valueFirst => _labRowValueFirst.firstMatch(line),
-            _LabColumns.standard => methodColumn ? _labRowWithMethod.firstMatch(line) : null,
+            _LabColumns.standard =>
+              methodColumn ? _labRowWithMethod.firstMatch(line) : _labRowUnitLast.firstMatch(line),
           } ??
           _labRow.firstMatch(line);
       if (m == null) {
@@ -913,7 +1079,11 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
         if (q != null && !_notATest.hasMatch(q.namedGroup('name')!)) {
           nameParts.clear();
           results.add((
-            LabResult(testName: q.namedGroup('name')!.trim(), value: q.namedGroup('value')),
+            LabResult(
+              testName: q.namedGroup('name')!.trim(),
+              value: q.namedGroup('value'),
+              referenceRange: q.namedGroup('range'),
+            ),
             source,
             null,
           ));
@@ -923,6 +1093,11 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
       final name = m.namedGroup('name')!.trim();
       var unit = m.namedGroup('unit');
       final range = m.namedGroup('range')?.trim();
+      // Interpretation tables ("Desirable < 200") and prescription lines
+      // ("Metformin 500 mg BD") have the shape of a result but are not one.
+      if (_interpretationRow.hasMatch(name)) continue;
+      final afterName = line.substring(line.indexOf(name) + name.length);
+      if (_medicineSigns.hasMatch(afterName) || (range == null && unit != null && _doseUnit.hasMatch(unit))) continue;
       var methodText = m.groupNames.contains('method') ? m.namedGroup('method')?.trim() : null;
       // "BUN / CREATININE RATIO 13.89 Calculated": with no range, a plain
       // word after the value is the method, not a unit.
@@ -931,7 +1106,7 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
         unit = null;
       }
       final method = methodText != null && methodText.isNotEmpty;
-      if (unit == null && range == null && !method) continue;
+      if (unit == null && range == null && !method && !_unitlessTest.hasMatch(name)) continue;
       if (_notATest.hasMatch(name)) continue;
       // A range inside the name means the columns were not understood; a
       // sentence break means prose ("Platelets recovered to 1,20,000 ...").
@@ -945,8 +1120,9 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
       results.add((
         LabResult(
           testName: name,
-          // As written; only the space after "<"/">" is dropped.
-          value: gap ? value : value.replaceAll(' ', ''),
+          // As written; only the space after "<"/">" is dropped. A count
+          // ("8 - 10") keeps its spacing.
+          value: gap || RegExp(r'\d\s*(?:-|–|to)\s*\d').hasMatch(value) ? value : value.replaceAll(' ', ''),
           unit: unit,
           referenceRange: range?.replaceAll(RegExp(r'^[(\[]\s*|\s*[)\]]$'), ''),
           flag: m.groupNames.contains('flag') ? m.namedGroup('flag') : null,
@@ -1072,7 +1248,14 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
   static final _bareStrength = RegExp(r'(?<=[A-Za-z]{3,}\s+)\d[\dOo]*(?:\.\d+)?$');
 
   static final _instructions = RegExp(
-    r'\b(?:after|before|with)\s+(?:meals?|food|lunch|dinner|breakfast)\b|\bempty stomach\b|'
+    r'\b(?:\d+\s*(?:min(?:ute)?s?|hours?|hrs?)|half an hour)\s+(?:after|before)\s+'
+    r'(?:meals?|food|lunch|dinner|breakfast)\b|'
+    r'\b(?:after|before|with|along with)\s+(?:meals?|food|lunch|dinner|breakfast|milk|water|juice)\b|'
+    r'\bempty stomach\b|\bbefore (?:sleep|bed)\b|'
+    r'\b(?:for\s+)?local application\b|'
+    r'\bapply\b(?:\s+(?:locally|externally|thinly|gently|on\s+(?:the\s+)?(?:affected\s+(?:area|part|skin)s?|'
+    r'face|scalp|skin|wound|lesions?)))?|'
+    r'\bgargles?\b(?:\s+with\s+(?:warm\s+)?(?:salt\s+)?water)?|'
     r'\bin \d+\s*(?:L|litre|liter|ml) (?:of )?water\b|'
     // "SOS for vomiting", "(if temp > 100 F)": the condition for an SOS dose.
     r'\bfor\s+(?:fever|temp|temperature|pain|vomiting|nausea|cough|cold|headache|acidity|'
@@ -1084,8 +1267,9 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
   /// its English gloss in brackets, on the line below the medicine.
   static final _glossLine = RegExp(r'^[^A-Za-z(]*[^\x00-\x7F][^A-Za-z(]*\(([A-Za-z][^)]*)\)\s*$');
 
-  /// Each medicine with the line(s) it was read from.
-  static List<(Medicine, String)> _medicines(List<String> lines, Map<String, List<String>> sections) {
+  /// Each medicine with the line(s) it was read from and, when the reading
+  /// itself is doubtful, why it is uncertain.
+  static List<(Medicine, String, String?)> _medicines(List<String> lines, Map<String, List<String>> sections) {
     var candidates = <String>[
       for (final h in _medicineHeadings) ...?sections[h],
       // "Adv:" / "Plan:" mix advice and medicines: only "Tab X ..." lines,
@@ -1101,7 +1285,7 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
         final l = lines[i];
         final numbered = RegExp(r'^\d+[.)]?\s+[A-Za-z]').hasMatch(l) && _strengthOrForm.hasMatch(l);
         final form = _formPrefix.matchAsPrefix(l) != null;
-        if (!numbered && !form) continue;
+        if (!numbered && !form && !_medicineHeader(l)) continue;
         candidates.add(l);
         while (i + 1 < lines.length && _isContinuation(lines[i + 1])) {
           candidates.add(lines[++i]);
@@ -1109,19 +1293,43 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
       }
     }
 
-    final meds = <(Medicine, String)>[];
+    final meds = <(Medicine, String, String?)>[];
     var daysColumn = false;
+    // A pipe table with its own instructions column: the header's cell
+    // count and that column's position.
+    int? instructionColumn, columnCount;
     for (var i = 0; i < candidates.length; i++) {
       var line = candidates[i];
-      final lower = line.toLowerCase();
-      // Table header row.
-      if (RegExp(r'\b(medicine|drug)\b').hasMatch(lower) &&
-          RegExp(r'\b(dose|dosage|frequency|freq|duration|instructions)\b').hasMatch(lower)) {
-        daysColumn = RegExp(r'\bdays\b').hasMatch(lower);
+      if (_medicineHeader(line)) {
+        daysColumn = RegExp(r'\bdays\b').hasMatch(line.toLowerCase());
+        final cells = _pipeCells(line);
+        final at = cells?.indexWhere(_instructionHeader.hasMatch);
+        instructionColumn = at == null || at < 0 ? null : at;
+        columnCount = cells?.length;
         continue;
       }
       if (_notMedicineLine.hasMatch(line)) continue;
       if (_isContinuation(line)) continue; // consumed by the medicine line above
+
+      // "Tab X 500 | 1-0-1 | 5 days | A/F": cells; the instructions cell as written.
+      String? instructionCell;
+      final cells = _pipeCells(line);
+      if (cells != null) {
+        if (instructionColumn != null && cells.length == columnCount) {
+          final cell = cells[instructionColumn];
+          // A cell holding only a frequency, a duration or a placeholder
+          // ("-", "NA") is not an instruction.
+          final rest = cell.replaceAll(_frequency, '').replaceAll(_duration, '');
+          if (RegExp(r'[A-Za-z]{2}|[^\x00-\x7F]').hasMatch(rest) &&
+              !RegExp(r'^(?:na|n/a|nil|none)$', caseSensitive: false).hasMatch(cell)) {
+            instructionCell = cell;
+          }
+        }
+        line = [
+          for (var k = 0; k < cells.length; k++)
+            if (!(instructionCell != null && k == instructionColumn) && cells[k].isNotEmpty) cells[k],
+        ].join(' ');
+      }
       line = line.replaceFirst(RegExp(r'^[#\d]+[.)]?\s+(?=[A-Za-z])'), '');
 
       // Continuation lines: "1 tablet once daily x 3 days", "x 5 d after" /
@@ -1139,24 +1347,44 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
         }
       }
 
-      var med = _parseMedicine(line, daysColumn: daysColumn);
-      if (med == null) continue;
-      if (glosses.isNotEmpty) {
+      final parsed = _parseMedicine(line, daysColumn: daysColumn);
+      if (parsed == null) continue;
+      var (med, reason) = parsed;
+      if (glosses.isNotEmpty || instructionCell != null) {
         med = Medicine(
           name: med.name,
           dosage: med.dosage,
           frequency: med.frequency,
           duration: med.duration,
-          instructions: [?med.instructions, ...glosses].join(', '),
+          instructions: [?(instructionCell ?? med.instructions), ...glosses].join(', '),
         );
       }
       if (med.dosage == null && med.frequency == null && med.duration == null &&
           !_strengthOrForm.hasMatch(med.name)) {
         continue; // prose, not a medicine
       }
-      meds.add((med, source));
+      meds.add((med, source, reason));
     }
     return meds;
+  }
+
+  /// "Medicine | Dose | Frequency | Duration | Instructions".
+  static bool _medicineHeader(String line) {
+    final lower = line.toLowerCase();
+    return RegExp(r'\b(medicines?|drugs?|medications?)\b').hasMatch(lower) &&
+        RegExp(r'\b(dose|dosage|frequency|freq|duration|instructions?)\b').hasMatch(lower);
+  }
+
+  static final _instructionHeader =
+      RegExp(r'\b(?:instructions?|remarks?|when|timing|directions?|how to take)\b', caseSensitive: false);
+
+  /// Cells of a pipe-separated row (outer empty cells dropped), or null.
+  static List<String>? _pipeCells(String line) {
+    if ('|'.allMatches(line).length < 2) return null;
+    final cells = line.split('|').map((c) => c.trim()).toList();
+    if (cells.isNotEmpty && cells.first.isEmpty) cells.removeAt(0);
+    if (cells.isNotEmpty && cells.last.isEmpty) cells.removeLast();
+    return cells;
   }
 
   /// A line that continues the medicine above: dose details with no name
@@ -1174,36 +1402,141 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
     return (RegExp('^[a-z]').hasMatch(line) && line.split(' ').length <= 4) || _glossLine.hasMatch(line);
   }
 
-  static Medicine? _parseMedicine(String line, {bool daysColumn = false}) {
-    final dosage = _dosage.firstMatch(line);
-    final freqs = _frequency.allMatches(line).toList();
-    final durations = _duration.allMatches(line).toList();
-    final instr = _instructions.allMatches(line).map((m) => m[0]!.trim()).toList();
+  /// Timing written as an abbreviation: "A/F" (after food), "B/F", "AC",
+  /// "PC", "L/A" (local application). Case-sensitive, and only after a
+  /// number on the line, so a brand name ending in "AC" is not taken.
+  static final _instructionAbbreviation =
+      RegExp(r'(?<![A-Za-z/.])(?:[AB]/[Ff]|[ab]/f|AF|BF|AC|PC|a\.c\.|p\.c\.|L/A)(?![A-Za-z/])');
+
+  /// A bracketed gloss in another script right after an instruction:
+  /// "after food (உணவுக்குப் பின்)".
+  static final _trailingGloss = RegExp(r'^\s*\([^)]*[^\x00-\x7F][^)]*\)');
+
+  static const _misreadInstructionReason =
+      'The instruction looks misread in the scan. Check it against the original.';
+
+  static (Medicine, String?)? _parseMedicine(String line, {bool daysColumn = false}) {
+    // Structure is recognised on a copy with OCR look-alikes read as digits
+    // ("5OO 1-O-1 x 3Od"); every value is copied from [line] as written.
+    final read = _Lookalike.digits(line);
+    String at(Match m) => line.substring(m.start, m.end);
+
+    final dosage = _dosage.firstMatch(read);
+    final freqs = _frequency.allMatches(read).toList();
+    final durations = _duration.allMatches(read).toList();
+    final instr = <(int, int)>[for (final m in _instructions.allMatches(read)) (m.start, m.end)];
 
     final starts = [?dosage?.start, if (freqs.isNotEmpty) freqs.first.start, if (durations.isNotEmpty) durations.last.start];
-    final cut = starts.isEmpty ? line.length : starts.reduce((a, b) => a < b ? a : b);
+    var cut = starts.isEmpty ? line.length : starts.reduce((a, b) => a < b ? a : b);
+    // An instruction before the frequency ends the name too ("Tab X 500
+    // after food BD"). "Gargle" inside the name is the product's form
+    // ("Testdine gargle TDS"), not an instruction.
+    final gargle = RegExp('gargle', caseSensitive: false);
+    instr.removeWhere((r) => r.$1 < cut && gargle.hasMatch(line.substring(r.$1, r.$2)));
+    for (final (s, _) in instr) {
+      if (s < cut && RegExp(r'[A-Za-z]{3}').hasMatch(line.substring(0, s))) cut = s;
+    }
+    bool overlaps((int, int) r) => instr.any((x) => r.$1 < x.$2 && r.$2 > x.$1);
+    for (final m in _instructionAbbreviation.allMatches(line)) {
+      if (RegExp(r'\d').hasMatch(line.substring(0, m.start)) && !overlaps((m.start, m.end))) {
+        instr.add((m.start, m.end));
+      }
+    }
+    var misread = false;
+    for (final r in _misreadInstructions(line)) {
+      if (!overlaps(r)) {
+        instr.add(r);
+        misread = true;
+      }
+    }
+
     final name = line.substring(0, cut).replaceAll(RegExp(r'[\s,;:\-]+$'), '').trim();
     if (!RegExp(r'[A-Za-z]{3}').hasMatch(name)) return null;
 
     // Prescriptions state the strength ("Tab Metformin 500", "Tab Dolo 650
     // 1 tab"): the dosage is the strength, then the amount per dose if both
     // are written.
-    final strength = (_strength.allMatches(name).lastOrNull ?? _bareStrength.firstMatch(name))?[0];
-    final dose = [?strength, ?dosage?[0]].join(', ');
+    final nameRead = read.substring(0, name.length);
+    final strength = _strength.allMatches(nameRead).lastOrNull ?? _bareStrength.firstMatch(nameRead);
+    final dose = [if (strength != null) at(strength), if (dosage != null) at(dosage)].join(', ');
 
     // "Days" table column: a bare number after the frequency ("TDS 5").
-    var duration = durations.isEmpty ? null : durations.last[0]!.trim();
+    var duration = durations.isEmpty ? null : at(durations.last).trim();
     if (duration == null && daysColumn && freqs.isNotEmpty) {
-      duration = RegExp(r'^\s+(\d{1,3})\b(?!\s*[-/])').firstMatch(line.substring(freqs.last.end))?[1];
+      final m = RegExp(r'^\s+(\d{1,3})\b(?!\s*[-/])').firstMatch(read.substring(freqs.last.end));
+      if (m != null) duration = line.substring(freqs.last.end + m.start, freqs.last.end + m.end).trim();
     }
 
-    return Medicine(
-      name: name,
-      dosage: dose.isEmpty ? null : dose,
-      frequency: freqs.isEmpty ? null : freqs.map((m) => m[0]!.trim()).join(', '),
-      duration: duration,
-      instructions: instr.isEmpty ? null : instr.join(', '),
+    instr.sort((a, b) => a.$1.compareTo(b.$1));
+    final instructions = [
+      for (final (s, e) in instr)
+        line.substring(s, e + (_trailingGloss.firstMatch(line.substring(e))?.end ?? 0)).trim(),
+    ];
+
+    return (
+      Medicine(
+        name: name,
+        dosage: dose.isEmpty ? null : dose,
+        frequency: freqs.isEmpty ? null : freqs.map((m) => at(m).trim()).join(', '),
+        duration: duration,
+        instructions: instructions.isEmpty ? null : instructions.join(', '),
+      ),
+      misread ? _misreadInstructionReason : null,
     );
+  }
+
+  static const _instructionLeads = ['after', 'before', 'with'];
+  static const _instructionObjects = ['food', 'meal', 'meals', 'breakfast', 'lunch', 'dinner', 'milk', 'water'];
+
+  /// OCR-misread food instructions: "bef0re food", "bef ore food", "after
+  /// fod". Words are compared after reading digits as letters, a word split
+  /// in two is joined, and one wrong letter is allowed in words of four or
+  /// more letters. Spans in [line]; the medicine is then always UNCERTAIN.
+  static List<(int, int)> _misreadInstructions(String line) {
+    final words = RegExp('[A-Za-z0-9]+').allMatches(line).toList();
+    // The word at [i], and it joined with the next one across one space
+    // ("bef ore"); both halves must be word pieces, not a number.
+    bool piece(String w) => w.length >= 2 && RegExp('[A-Za-z]').hasMatch(w);
+    List<(String, int)> readings(int i) => [
+          if (i < words.length) (words[i][0]!, i),
+          if (i + 1 < words.length &&
+              words[i + 1].start == words[i].end + 1 &&
+              piece(words[i][0]!) &&
+              piece(words[i + 1][0]!))
+            ('${words[i][0]}${words[i + 1][0]}', i + 1),
+        ];
+    bool like(String written, String word) {
+      final w = _Lookalike.letters(written.toLowerCase());
+      if (w == word) return true;
+      return word.length >= 4 && (w.length - word.length).abs() <= 1 && _editDistance(w, word) <= 1;
+    }
+
+    final spans = <(int, int)>[];
+    for (var i = 0; i < words.length; i++) {
+      for (final (lead, leadEnd) in readings(i)) {
+        if (!_instructionLeads.any((l) => like(lead, l))) continue;
+        final object =
+            readings(leadEnd + 1).where((o) => _instructionObjects.any((w) => like(o.$1, w))).firstOrNull;
+        if (object == null) continue;
+        spans.add((words[i].start, words[object.$2].end));
+        i = object.$2;
+        break;
+      }
+    }
+    return spans;
+  }
+
+  static int _editDistance(String a, String b) {
+    var prev = List<int>.generate(b.length + 1, (j) => j);
+    for (var i = 1; i <= a.length; i++) {
+      final cur = List<int>.filled(b.length + 1, i);
+      for (var j = 1; j <= b.length; j++) {
+        final sub = prev[j - 1] + (a[i - 1] == b[j - 1] ? 0 : 1);
+        cur[j] = [prev[j] + 1, cur[j - 1] + 1, sub].reduce((x, y) => x < y ? x : y);
+      }
+      prev = cur;
+    }
+    return prev[b.length];
   }
 
   // ----------------------------------------------------------------- imaging
@@ -1311,10 +1644,15 @@ class _Checker {
   static const poorScanReason = 'The scan is hard to read. Check this against the original.';
   static const _unclearChars = 'Some characters were unclear. Check this against the original.';
   static const _lowConfidenceReason = 'The text recognition was not confident here.';
+  static const lookalikeReason =
+      'Letters and digits look mixed up (e.g. O for 0, l for 1). Check this against the original.';
 
   /// Characters that ordinary printed values do not contain; OCR produces
   /// them when it cannot read a character ("Dr. Aru?").
   static final _garbled = RegExp(r'[?¿|\{}\[\]~^_@#$¥§¶�]');
+
+  /// A power of ten in a unit ("10^3/uL") is printed text, not noise.
+  static bool _unclear(String s) => _garbled.hasMatch(s.replaceAll(RegExp(r'\d\^-?\d'), ''));
 
   /// Digits inside a person or organisation name ("Ar0n", "Apo11o").
   static final _digitInName = RegExp(r'[A-Za-z]\d|\d[A-Za-z]');
@@ -1322,10 +1660,15 @@ class _Checker {
   bool _lowConfidence(String text) => _ctx.lowConfidenceLines.any((l) =>
       l.isNotEmpty && (l.contains(text) || text.contains(l)));
 
+  /// Look-alikes inside numbers are suspicious in any source; inside words
+  /// only in OCR text, where "Haemog1obin" is a misread, not a spelling.
+  bool _lookalike(String value) => _Lookalike.inNumber(value) || (_ctx.fromOcr && _Lookalike.inWord(value));
+
   String? _reasonFor(String value, {required bool isName}) {
-    if (_garbled.hasMatch(value) || (isName && _digitInName.hasMatch(value))) {
+    if (_unclear(value) || (isName && (_digitInName.hasMatch(value) || _Lookalike.capsWithL(value)))) {
       return _unclearChars;
     }
+    if (_lookalike(value)) return lookalikeReason;
     if (_ctx.fromOcr && _lowConfidence(value)) return _lowConfidenceReason;
     if (poorScan) return poorScanReason;
     return null;
@@ -1335,6 +1678,20 @@ class _Checker {
 
   /// People and organisations: also suspicious when digits appear inside.
   ExtractedField<String> name(String? value) => _field(value, isName: true);
+
+  /// IDs and codes ("MR0012", "SB1023") legitimately mix letters and
+  /// digits: only unreadable characters, low confidence or a poor scan count.
+  ExtractedField<String> id(String? value) {
+    if (value == null || value.trim().isEmpty) return const ExtractedField.missing();
+    final reason = _unclear(value)
+        ? _unclearChars
+        : (_ctx.fromOcr && _lowConfidence(value))
+            ? _lowConfidenceReason
+            : poorScan
+                ? poorScanReason
+                : null;
+    return reason == null ? ExtractedField.found(value) : ExtractedField.uncertain(value, reason: reason);
+  }
 
   ExtractedField<String> _field(String? value, {required bool isName}) {
     if (value == null || value.trim().isEmpty) return const ExtractedField.missing();
@@ -1353,9 +1710,120 @@ class _Checker {
 
   /// For a table row (lab test, medicine): null when the row reads cleanly.
   String? lineReason(String line) {
-    if (_garbled.hasMatch(line)) return _unclearChars;
+    if (_unclear(line)) return _unclearChars;
+    if (_lookalike(line)) return lookalikeReason;
     if (_ctx.fromOcr && _lowConfidence(line)) return _lowConfidenceReason;
     if (poorScan) return poorScanReason;
     return null;
   }
+}
+
+/// OCR confuses letters and digits that look alike: O/o for 0, l/I/i for 1,
+/// S for 5, B for 8, Z for 2 ("5O0 mg", "l0.4", "2O26", "1-O-1", "3Od"),
+/// and digits inside words ("Haemog1obin", "LAB0RAT0RY"). Such text is
+/// never corrected: it is kept as read and only makes the value UNCERTAIN.
+/// [digits] gives a same-length copy with the numbers repaired, used only to
+/// recognise structure (a strength, a frequency, a date); values are always
+/// copied from the original at the same positions.
+abstract final class _Lookalike {
+  static const _asDigit = {'O': '0', 'o': '0', 'I': '1', 'l': '1', 'i': '1', 'S': '5', 'B': '8', 'Z': '2'};
+
+  /// Real medical tokens that mix letters and digits (compared upper-cased).
+  /// A single capital followed by digits ("B12", "T3", "S1", "O2") is
+  /// always taken as a code.
+  static const _allowed = {
+    'HBA1C', 'A1C', 'H1N1', 'H3N2', 'H5N1', 'G6PD', 'SPO2', 'SAO2', 'SO2', 'CO2', 'PCO2', 'PACO2', 'PO2',
+    'PAO2', 'FIO2', 'HCO3', 'FT3', 'FT4', 'TT3', 'TT4', 'OMEGA3', 'COQ10', 'Q10', 'IGG4', 'IL6', 'NS1',
+    'HIV1', 'HIV2', 'HSV1', 'HSV2', 'COVID19', 'CA125', 'CA199', 'CA153', 'B1B6B12', 'K2MK7', 'D3K2',
+    'T2DM', 'T1DM', 'HB1AC', 'MGSO4', 'H2O',
+  };
+
+  /// Obstetric scores ("G2P1L1", "G3P2A1") are codes, not misreads.
+  static final _obstetricScore = RegExp(r'^G\d+P\d+(?:L\d+)?(?:A\d+)?(?:D\d+)?$');
+
+  static final _token = RegExp(r'[A-Za-z0-9]+(?:[.,][A-Za-z0-9]+)*');
+
+  /// A unit glued to the number ("5OOmg", "3Od"). "d" only in lower case:
+  /// "1OD" is a dose glued to a frequency, not a day count.
+  static final _unitSuffix = RegExp(r'(?:mg|mcg|ml|gm|kg|iu|days?|wks?|hrs?|mm|cm)$', caseSensitive: false);
+  static final _daySuffix = RegExp(r'(?<=[0-9OoIliSBZ])d$');
+
+  static final _numberChars = RegExp(r'^[0-9OoIliSBZ.,]+$');
+  static final _code = RegExp(r'^[A-Z]\d+$');
+  static final _digit = RegExp(r'\d');
+
+  /// "1-O-1": a dose pattern with a letter in one of its places.
+  static final _dosePattern = RegExp(r'(?<![A-Za-z0-9])[0-9OoIl](?:\s*-\s*[0-9OoIl]){2}(?![A-Za-z0-9])');
+
+  /// A digit between letters ("Kav1n"), a word starting with 0 ("0meprazole").
+  static final _digitInWord = RegExp(r'[A-Za-z][0-9][A-Za-z]|^0[A-Za-z]{3,}');
+
+  /// S, B and Z count only between digits ("1S0"): "1B", "2S" are more
+  /// often bed or room codes than misread numbers.
+  static bool _garbledNumber(String s) =>
+      _numberChars.hasMatch(s) &&
+      _digit.hasMatch(s) &&
+      (RegExp('[OoIli]').hasMatch(s) || RegExp(r'\d[SBZ]+\d').hasMatch(s)) &&
+      !_code.hasMatch(s) &&
+      !_allowed.contains(s.toUpperCase());
+
+  /// Spans (start, end) of numbers containing look-alike letters.
+  static List<(int, int)> _numberSpans(String s) {
+    final spans = <(int, int)>[];
+    for (final m in _token.allMatches(s)) {
+      final t = m[0]!;
+      if (_allowed.contains(t.toUpperCase())) continue;
+      final core = t.replaceFirst(_unitSuffix, '').replaceFirst(_daySuffix, '');
+      if (_garbledNumber(core)) {
+        spans.add((m.start, m.start + core.length));
+        continue;
+      }
+      // "Rs.5OO", "No.1O": the parts between dots and commas.
+      var at = 0;
+      for (final part in core.split(RegExp('[.,]'))) {
+        if (_garbledNumber(part)) spans.add((m.start + at, m.start + at + part.length));
+        at += part.length + 1;
+      }
+    }
+    for (final m in _dosePattern.allMatches(s)) {
+      if (_digit.hasMatch(m[0]!) && RegExp('[OoIl]').hasMatch(m[0]!)) spans.add((m.start, m.end));
+    }
+    return spans;
+  }
+
+  /// A number in [s] has a look-alike letter in it.
+  static bool inNumber(String s) => _numberSpans(s).isNotEmpty;
+
+  /// A word in [s] has a digit in it ("Haemog1obin"), or an all-capitals
+  /// word has a lower-case l for I ("CLINlC").
+  static bool inWord(String s) {
+    for (final m in RegExp('[A-Za-z0-9]+').allMatches(s)) {
+      final t = m[0]!;
+      if (_allowed.contains(t.toUpperCase()) || _obstetricScore.hasMatch(t)) continue;
+      if (_digitInWord.hasMatch(t) || _capsWithLWord(t)) return true;
+    }
+    return false;
+  }
+
+  static bool _capsWithLWord(String t) =>
+      RegExp(r'^[A-Zl]{3,}$').hasMatch(t) && t.contains('l') && RegExp('[A-Z]').allMatches(t).length >= 2;
+
+  /// An all-capitals word in [s] with a lower-case l ("SRl", "CLINlC").
+  static bool capsWithL(String s) => RegExp('[A-Za-z]+').allMatches(s).any((m) => _capsWithLWord(m[0]!));
+
+  /// [s] with look-alike letters inside numbers read as digits; same length.
+  static String digits(String s) {
+    final spans = _numberSpans(s);
+    if (spans.isEmpty) return s;
+    final chars = s.split('');
+    for (final (start, end) in spans) {
+      for (var i = start; i < end; i++) {
+        chars[i] = _asDigit[chars[i]] ?? chars[i];
+      }
+    }
+    return chars.join();
+  }
+
+  /// "bef0re" -> "before", for comparing words only.
+  static String letters(String s) => s.replaceAll('0', 'o').replaceAll('1', 'l').replaceAll('5', 's');
 }
