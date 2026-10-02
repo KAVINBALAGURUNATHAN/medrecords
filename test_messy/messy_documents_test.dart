@@ -98,9 +98,14 @@ double similarity(String a, String b) {
 
 /// Lenient match used ONLY where ground truth marks the item as unreliable
 /// OCR: the extractor should surface the text as read, not correct it, so a
-/// close spelling counts as the same item.
+/// close spelling counts as the same item. For numbers, OCR look-alikes
+/// (O/o for 0, l/I for 1) count as the same characters: "72OO" is "7200"
+/// as read, which spelling similarity alone scores too low for short values.
+String _asDigits(String s) => norm(s).replaceAll(' ', '').replaceAll(RegExp('[o]'), '0').replaceAll(RegExp('[li]'), '1');
+
 bool fuzzySame(String expected, String actual) =>
     same(expected, actual) ||
+    (RegExp(r'\d').hasMatch(expected) && _asDigits(actual) == _asDigits(expected)) ||
     norm(actual).split(' ').any((w) => similarity(expected, w) >= 0.7) ||
     similarity(expected, actual) >= 0.7;
 
@@ -530,7 +535,7 @@ String buildReport(List<DocResult> results) {
       'a FOUND field flagged UNCERTAIN counts as correct (over-cautious). *Hallucinated* = a value produced '
       'for a field the document does not contain (including extra medicines/tests). *False certainty* = an '
       'unreliable value reported as FOUND. For items the ground truth itself marks as unreliable OCR, names '
-      'and values are matched by spelling similarity (>= 70%), because the extractor is required to surface '
+      'and values are matched by spelling similarity (>= 70%), and numbers also by treating OCR look-alikes O/o as 0 and l/I as 1, because the extractor is required to surface '
       'garbled text as read rather than correct it; clearly written items require an exact (normalised) match.',
     )
     ..writeln();

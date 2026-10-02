@@ -532,9 +532,22 @@ Thyroid function within normal limits.''';
       expect(r.labResults[1].isUncertain, isFalse);
     });
 
-    test('OCR letters inside a number are not read as a result', () {
-      final r = run('Test Name Result Units Bio. Ref. Interval\nTotal WBC Count 72OO cells/cumm 4000 - 11000');
-      expect(r.labResults, isEmpty);
+    test('OCR letters inside a number: row shown as read, UNCERTAIN, never corrected', () {
+      final r = run('Test Name Result Units Bio. Ref. Interval\nTotal WBC Count 72OO cells/cumm 4000 - 11000\n'
+          'ESR l8 mm/hr 0 - 20');
+      expect(r.labResults.map((i) => i.value.value), ['72OO', 'l8']);
+      expect(r.labResults.every((i) => i.isUncertain), isTrue);
+    });
+
+    test('pipe-table borders are not unreadable characters', () {
+      final r = run('Test | Result | Unit | Range\nHaemoglobin | 13.1 | g/dL | 12.0 - 15.0');
+      expect(r.labResults.single.value.value, '13.1');
+      expect(r.labResults.single.isUncertain, isFalse);
+    });
+
+    test('a patient name after a wide column gap, without a colon', () {
+      expect(run('Name      Test Person\nAge  34').patientName.value, 'Test Person');
+      expect(run('Name of the test: Haemoglobin').patientName.isMissing, isTrue);
     });
   });
 

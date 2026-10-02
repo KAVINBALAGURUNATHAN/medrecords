@@ -208,6 +208,9 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
 
   static List<String> _clean(String text) => text
       .split(RegExp(r'\r?\n'))
+      // "Name      Test Person": a wide column gap after a label works like a
+      // colon; it is kept before spaces are collapsed.
+      .map((l) => l.replaceFirstMapped(_gapLabel, (m) => '${m[1]}: '))
       .map((l) => l.replaceAll(RegExp(r'[ \t ]+'), ' ').trim().replaceFirst(_bilingualPrefix, ''))
       .where((l) => l.isNotEmpty && !RegExp(r'^page \d+( of \d+)?$', caseSensitive: false).hasMatch(l))
       .toList();
@@ -242,6 +245,9 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
   /// Words that are also common headings ("Hospital course", "Diagnosis"):
   /// only treated as a label when followed by a colon.
   /// "Pt"/"Child" (short) and "பெயர்" (Tamil "name") are colon-only too.
+  /// Colon-only labels that may instead be followed by a wide column gap.
+  static final _gapLabel = RegExp(r'^\s*(Name|Pt|Child)[ \t]{2,}(?=\S)', caseSensitive: false);
+
   static const _colonOnlyLabels = {'Hospital', 'Clinic', 'Name', 'Diagnosis', 'Pt', 'Dt', 'Child', 'பெயர்'};
 
   /// Labels that also start another column on the same line
@@ -814,7 +820,9 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
   /// strength on a prescription line, a lone misread result has no context
   /// to check it against. Look-alikes elsewhere in a row (name, unit,
   /// range) make the row UNCERTAIN.
-  static const _labValue = r'[<>]?\s?\d[\d,]*(?:\s?\.\s?\d+)?';
+  /// A result as written. OCR look-alikes inside a number ("72OO", "l8")
+  /// are accepted so the row is shown, kept as read and flagged by _Checker.
+  static const _labValue = r'[<>]?\s?(?=[0-9OolI,]*\d)[0-9OolI][0-9OolI,]*(?:\s?\.\s?[0-9OolI]+)?';
   static const _labFlag = r'(?:\s+(?<flag>H|L|HIGH|LOW|High|Low|\*))?';
 
   /// Units as written, including counts per volume ("10^3/uL", "10³/µL").
@@ -1710,7 +1718,9 @@ class _Checker {
 
   /// For a table row (lab test, medicine): null when the row reads cleanly.
   String? lineReason(String line) {
-    if (_unclear(line)) return _unclearChars;
+    // In a pipe table ("Hb | 13.1 | g/dL") the pipes are column borders.
+    final cells = '|'.allMatches(line).length >= 2 ? line.replaceAll('|', ' ') : line;
+    if (_unclear(cells)) return _unclearChars;
     if (_lookalike(line)) return lookalikeReason;
     if (_ctx.fromOcr && _lowConfidence(line)) return _lowConfidenceReason;
     if (poorScan) return poorScanReason;
