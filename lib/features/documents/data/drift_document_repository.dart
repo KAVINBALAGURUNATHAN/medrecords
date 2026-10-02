@@ -99,6 +99,46 @@ class DriftDocumentRepository implements DocumentRepository {
     }
   }
 
+  @override
+  Future<MedicalDocument> updateDocument(MedicalDocument document, NewDocumentMetadata metadata) async {
+    final id = document.id;
+    await _db.transaction(() async {
+      await (_db.update(_db.documents)..where((d) => d.id.equals(id))).write(
+            DocumentsCompanion(
+              documentType: Value(metadata.type.name),
+              title: Value(metadata.title.trim()),
+              documentDate: Value(_dateOnlyOrNull(metadata.documentDate)),
+              reportDate: Value(_dateOnlyOrNull(metadata.reportDate)),
+              doctor: Value(_blankToNull(metadata.doctor)),
+              doctorRole: Value(_blankToNull(metadata.doctorRole)),
+              doctorSourceLabel: Value(_blankToNull(metadata.doctorSourceLabel)),
+              hospital: Value(_blankToNull(metadata.hospital)),
+              facilityLocation: Value(_blankToNull(metadata.facilityLocation)),
+              patientName: Value(_blankToNull(metadata.patientName)),
+              patientAge: Value(_blankToNull(metadata.patientAge)),
+              patientSex: Value(_blankToNull(metadata.patientSex)),
+              patientIdNumber: Value(_blankToNull(metadata.patientIdNumber)),
+              visitId: Value(_blankToNull(metadata.visitId)),
+              department: Value(_blankToNull(metadata.department)),
+              diagnosis: Value(_blankToNull(metadata.diagnosis)),
+              notes: Value(_blankToNull(metadata.notes)),
+              followUpDate: Value(_dateOnlyOrNull(metadata.followUpDate)),
+              followUpInstructions: Value(_blankToNull(metadata.followUpInstructions)),
+              testsOrdered: Value(_blankToNull(metadata.testsOrdered)),
+            ),
+          );
+      // Details are replaced as a whole: the edited lists are the truth.
+      await (_db.delete(_db.labResults)..where((t) => t.documentId.equals(id))).go();
+      await (_db.delete(_db.medicines)..where((t) => t.documentId.equals(id))).go();
+      await (_db.delete(_db.billItems)..where((t) => t.documentId.equals(id))).go();
+      await (_db.delete(_db.imagingReports)..where((t) => t.documentId.equals(id))).go();
+      await (_db.delete(_db.medicalBills)..where((t) => t.documentId.equals(id))).go();
+      await _insertDetails(id, metadata);
+    });
+    AppLogger.event('document_updated');
+    return (await findById(id))!;
+  }
+
   Future<void> _insertDetails(int id, NewDocumentMetadata m) async {
     for (final (i, t) in m.labResults.indexed) {
       final name = _blankToNull(t.testName);

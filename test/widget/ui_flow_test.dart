@@ -58,6 +58,31 @@ class FakeRepository implements DocumentRepository {
     required NewDocumentMetadata metadata,
   }) =>
       throw UnimplementedError();
+
+  final updates = <NewDocumentMetadata>[];
+
+  @override
+  Future<MedicalDocument> updateDocument(MedicalDocument document, NewDocumentMetadata m) async {
+    updates.add(m);
+    final updated = MedicalDocument(
+      id: document.id,
+      type: m.type,
+      title: m.title,
+      fileRef: document.fileRef,
+      fileKind: document.fileKind,
+      createdAt: document.createdAt,
+      documentDate: m.documentDate,
+      doctor: m.doctor,
+      hospital: m.hospital,
+      patientName: m.patientName,
+      patientAge: m.patientAge,
+      labResults: m.labResults,
+      medicines: m.medicines,
+    );
+    docs[docs.indexWhere((d) => d.id == document.id)] = updated;
+    _changes.add(null);
+    return updated;
+  }
 }
 
 MedicalDocument doc(
@@ -337,6 +362,28 @@ void main() {
     ]);
     expect(find.text('3 medicines'), findsOneWidget);
     expect(find.text('Follow-up: 10 October 2026'), findsOneWidget);
+  });
+
+  testWidgets('a saved record can be edited; details show the change', (tester) async {
+    tester.view.physicalSize = const Size(1080, 4000);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    final repo = await pumpApp(tester, [doc(1, 'Blood test', DateTime(2026, 9, 10), hospital: 'City Lab')]);
+    await tester.tap(find.text('Blood test'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Edit record'));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit Medical Record'), findsOneWidget);
+    expect(find.text('Found in document'), findsNothing, reason: 'saved values are not re-labelled as extracted');
+
+    await tester.enterText(find.widgetWithText(TextFormField, 'Hospital / Clinic'), 'Testville Diagnostics');
+    await tester.tap(find.text('Save changes'));
+    await tester.pumpAndSettle();
+
+    expect(repo.updates.single.hospital, 'Testville Diagnostics');
+    expect(find.text('Changes saved.'), findsOneWidget);
+    expect(find.text('Testville Diagnostics'), findsWidgets);
   });
 
   testWidgets('details show test results and hide empty sections',

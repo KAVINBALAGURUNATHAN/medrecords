@@ -140,6 +140,10 @@ class _CapturingRepository implements DocumentRepository {
   Future<MedicalDocument?> findById(int id) async => null;
 
   @override
+  Future<MedicalDocument> updateDocument(MedicalDocument document, NewDocumentMetadata metadata) =>
+      throw UnimplementedError();
+
+  @override
   Future<MedicalDocument?> findByContentHash(String contentHash) async {
     hashLookups.add(contentHash);
     return duplicate;

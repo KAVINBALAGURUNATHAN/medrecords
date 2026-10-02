@@ -30,6 +30,12 @@ abstract interface class DocumentRepository {
     required NewDocumentMetadata metadata,
   });
 
+  /// Replaces the user-verified information of an existing record with
+  /// [metadata] (all fields and structured details, in one transaction).
+  /// The stored original file, import date, extracted text and duplicate
+  /// fingerprint are never changed.
+  Future<MedicalDocument> updateDocument(MedicalDocument document, NewDocumentMetadata metadata);
+
   /// The original file contents, byte-for-byte as imported.
   Future<Uint8List> readOriginal(MedicalDocument document);
 

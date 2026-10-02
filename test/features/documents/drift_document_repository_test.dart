@@ -391,5 +391,51 @@ void main() {
       final docs = await repo.watchAll().first;
       expect(docs.map((d) => d.title), ['Newest', 'Middle', 'Oldest', 'Undated']);
     });
+
+    test('updateDocument replaces fields and details; file, text and hash untouched', () async {
+      final source = await sourceFile('lab.pdf');
+      final doc = await repo.importDocument(
+        sourcePath: source.path,
+        metadata: const NewDocumentMetadata(
+          type: DocumentType.labReport,
+          title: 'Lab',
+          hospital: 'Testville Diagnostics',
+          patientAge: '61 Y',
+          extractedText: 'synthetic text',
+          contentHash: 'hash-1',
+          labResults: [
+            LabResult(testName: 'Creatinine', value: '0.7', unit: 'mg/dL', method: 'Jaffe'),
+            LabResult(testName: 'Urea', value: '21'),
+          ],
+        ),
+      );
+      final updated = await repo.updateDocument(
+        doc,
+        const NewDocumentMetadata(
+          type: DocumentType.labReport,
+          title: 'Kidney panel',
+          hospital: null,
+          patientAge: '61 Y 4 M',
+          patientSex: 'F',
+          doctor: 'Dr.SELF',
+          doctorRole: 'Referring doctor',
+          doctorSourceLabel: 'Ref Doctor',
+          labResults: [LabResult(testName: 'Creatinine', value: '0.72', unit: 'mg/dL', method: 'Jaffe')],
+        ),
+      );
+      expect(updated.id, doc.id);
+      expect(updated.title, 'Kidney panel');
+      expect(updated.hospital, isNull, reason: 'a cleared field is saved as NULL');
+      expect(updated.patientAge, '61 Y 4 M');
+      expect(updated.patientSex, 'F');
+      expect(updated.doctorRole, 'Referring doctor');
+      expect(updated.doctorSourceLabel, 'Ref Doctor');
+      expect(updated.labResults.map((l) => '${l.testName}=${l.value} ${l.method}'), ['Creatinine=0.72 Jaffe']);
+      // Never changed by an edit.
+      expect(updated.fileRef, doc.fileRef);
+      expect(updated.createdAt, doc.createdAt);
+      expect(updated.extractedText, 'synthetic text');
+      expect(await repo.findByContentHash('hash-1'), isNotNull);
+    });
   });
 }

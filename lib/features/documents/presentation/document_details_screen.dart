@@ -11,6 +11,7 @@ import '../../../core/widgets/section_header.dart';
 import '../domain/medical_details.dart';
 import '../domain/medical_document.dart';
 import 'document_viewer_screen.dart';
+import 'review_document_screen.dart';
 import 'widgets/document_card.dart';
 
 /// Shows the user-verified medical information stored for one document.
@@ -27,7 +28,21 @@ class DocumentDetailsScreen extends StatefulWidget {
 class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
   bool _deleting = false;
 
-  MedicalDocument get _doc => widget.document;
+  /// Replaced after an edit so the screen shows the saved changes.
+  late MedicalDocument _doc = widget.document;
+
+  Future<void> _edit() async {
+    final documents = AppScope.of(context).documents;
+    final saved = await Navigator.of(context).push<bool>(MaterialPageRoute(
+      builder: (_) => ReviewDocumentScreen.edit(existing: _doc),
+    ));
+    if (saved != true || !mounted) return;
+    final updated = await documents.findById(_doc.id);
+    if (updated != null && mounted) {
+      setState(() => _doc = updated);
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Changes saved.')));
+    }
+  }
 
   Future<void> _confirmDelete() async {
     final confirmed = await showConfirmationDialog(
@@ -82,13 +97,20 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
                 child: CircularProgressIndicator(strokeWidth: 2),
               ),
             )
-          else
+          else ...[
+            IconButton(
+              tooltip: 'Edit record',
+              color: AppColors.primary,
+              icon: const Icon(Icons.edit_outlined),
+              onPressed: _edit,
+            ),
             IconButton(
               tooltip: 'Delete record',
               color: AppColors.error,
               icon: const Icon(Icons.delete_outline),
               onPressed: _confirmDelete,
             ),
+          ],
         ],
       ),
       body: ListView(

@@ -18,6 +18,7 @@ import '../domain/document_type.dart';
 import '../domain/medical_details.dart';
 import '../domain/medical_document.dart';
 import 'document_details_screen.dart';
+import 'document_viewer_screen.dart';
 
 /// Verification step between extraction and the database.
 ///
@@ -27,9 +28,15 @@ import 'document_details_screen.dart';
 /// are saved as NULL, never as placeholder text.
 /// Pops with true once the record is saved.
 class ReviewDocumentScreen extends StatefulWidget {
-  const ReviewDocumentScreen({super.key, required this.document});
+  /// Import: extract information from a newly picked file, then review.
+  const ReviewDocumentScreen({super.key, required PickedDocument this.document}) : existing = null;
 
-  final PickedDocument document;
+  /// Edit a saved record. Nothing is re-extracted; the stored original file
+  /// is never changed.
+  const ReviewDocumentScreen.edit({super.key, required MedicalDocument this.existing}) : document = null;
+
+  final PickedDocument? document;
+  final MedicalDocument? existing;
 
   @override
   State<ReviewDocumentScreen> createState() => _ReviewDocumentScreenState();
@@ -83,8 +90,45 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
   @override
   void initState() {
     super.initState();
-    _seed(const ExtractedRecord.empty(), typeFromRecord: false);
+    if (widget.existing case final doc?) {
+      _seed(_recordFrom(doc), typeFromRecord: true);
+      _phase = _Phase.review;
+      _started = true; // nothing to process
+    } else {
+      _seed(const ExtractedRecord.empty(), typeFromRecord: false);
+    }
   }
+
+  bool get _editing => widget.existing != null;
+
+  /// A saved record as the starting point for editing: every saved value,
+  /// nothing flagged (the user verified it when saving).
+  static ExtractedRecord _recordFrom(MedicalDocument d) => ExtractedRecord(
+        type: ExtractedField.found(d.type),
+        title: ExtractedField.of(d.title),
+        date: ExtractedField.of(d.documentDate),
+        reportDate: ExtractedField.of(d.reportDate),
+        doctor: ExtractedField.of(d.doctor),
+        doctorRole: d.doctorRole,
+        doctorSourceLabel: d.doctorSourceLabel,
+        hospital: ExtractedField.of(d.hospital),
+        facilityLocation: ExtractedField.of(d.facilityLocation),
+        patientName: ExtractedField.of(d.patientName),
+        patientAge: ExtractedField.of(d.patientAge),
+        patientSex: ExtractedField.of(d.patientSex),
+        patientIdNumber: ExtractedField.of(d.patientIdNumber),
+        visitId: ExtractedField.of(d.visitId),
+        department: ExtractedField.of(d.department),
+        diagnosis: ExtractedField.of(d.diagnosis),
+        notes: ExtractedField.of(d.notes),
+        followUpDate: ExtractedField.of(d.followUpDate),
+        followUpInstructions: ExtractedField.of(d.followUpInstructions),
+        testsOrdered: ExtractedField.of(d.testsOrdered),
+        labResults: [for (final l in d.labResults) ExtractedItem(l)],
+        medicines: [for (final m in d.medicines) ExtractedItem(m)],
+        imaging: ExtractedField.of(d.imaging),
+        bill: ExtractedField.of(d.bill),
+      );
 
   @override
   void didChangeDependencies() {
@@ -114,7 +158,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       r.dispose();
     }
     // Saved or cancelled, the picker's temporary copy is no longer needed.
-    _picker.discard(widget.document);
+    if (widget.document case final d?) _picker.discard(d);
     super.dispose();
   }
 
@@ -138,7 +182,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
 
     _setStage(ProcessingStage.importing);
     try {
-      _contentHash = await processing.fingerprint(widget.document.path);
+      _contentHash = await processing.fingerprint(widget.document!.path);
       final existing = await processing.findDuplicate(_contentHash!);
       if (existing != null && mounted) {
         final proceed = await _askAboutDuplicate(existing);
@@ -154,8 +198,8 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     }).catchError((Object e) => AppLogger.error('cloud_check', e));
 
     final outcome = await processing.analyze(
-      widget.document.path,
-      widget.document.kind,
+      widget.document!.path,
+      widget.document!.kind,
       onProgress: _setStage,
     );
     if (!mounted) return;
@@ -356,10 +400,12 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     setState(() => _saving = true);
     final navigator = Navigator.of(context);
     try {
-      await AppScope.of(context).documents.importDocument(
-            sourcePath: widget.document.path,
-            metadata: _buildMetadata(),
-          );
+      final documents = AppScope.of(context).documents;
+      if (widget.existing case final doc?) {
+        await documents.updateDocument(doc, _buildMetadata());
+      } else {
+        await documents.importDocument(sourcePath: widget.document!.path, metadata: _buildMetadata());
+      }
       navigator.pop(true);
     } on UnsupportedDocumentFormatException {
       if (!mounted) return;
@@ -407,11 +453,15 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       followUpDate: _followUpDate.value,
       followUpInstructions: t(_F.followUp),
       testsOrdered: _showsTestsOrdered ? t(_F.testsOrdered) : null,
-      extractedText: outcome?.extraction?.text,
-      extractionSource: outcome?.source ?? ExtractionSource.manual,
-      extractionEngine: (outcome == null || outcome.problem != null || outcome.record.fieldCount == 0)
-          ? null
-          : outcome.engine,
+      extractedText: widget.existing?.extractedText ?? outcome?.extraction?.text,
+      extractionSource: widget.existing != null
+          ? widget.existing!.extractionSource
+          : outcome?.source ?? ExtractionSource.manual,
+      extractionEngine: widget.existing != null
+          ? widget.existing!.extractionEngine
+          : (outcome == null || outcome.problem != null || outcome.record.fieldCount == 0)
+              ? null
+              : outcome.engine,
       contentHash: _contentHash,
       labResults: _showsLabs ? [for (final r in _labs) if (!r.isBlank) r.toResult()] : const [],
       medicines: _showsMeds ? [for (final r in _meds) if (!r.isBlank) r.toMedicine()] : const [],
@@ -499,7 +549,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
         backgroundColor: AppColors.card,
         appBar: AppBar(
           backgroundColor: AppColors.card,
-          title: const Text('Review Medical Record'),
+          title: Text(_editing ? 'Edit Medical Record' : 'Review Medical Record'),
           leading: IconButton(
             tooltip: 'Cancel',
             icon: const Icon(Icons.close),
@@ -527,7 +577,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
                 const SizedBox(width: 16),
                 Expanded(
                   child: PrimaryButton(
-                    label: 'Save Record',
+                    label: _editing ? 'Save changes' : 'Save Record',
                     loadingLabel: 'Saving…',
                     loading: _saving,
                     onPressed: busy ? null : _save,
@@ -546,7 +596,10 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
       children: [
-        _VerifyBanner(outcome: _outcome, pending: pending),
+        if (_editing)
+          const _InfoLine('Editing a saved record. Changes are saved only when you tap Save changes.')
+        else
+          _VerifyBanner(outcome: _outcome, pending: pending),
         if (_canOfferCloud) ...[
           const SizedBox(height: 8),
           Align(
@@ -568,18 +621,30 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
           ),
         ],
         const SizedBox(height: 16),
-        _Preview(document: widget.document, picker: _picker),
-        const SizedBox(height: 8),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton.icon(
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-              builder: (_) => _PickedOriginalScreen(document: widget.document, picker: _picker),
-            )),
-            icon: const Icon(Icons.open_in_new),
-            label: Text(widget.document.kind == DocumentFileKind.pdf ? 'View PDF' : 'View image'),
+        if (widget.document case final picked?) ...[
+          _Preview(document: picked, picker: _picker),
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => _PickedOriginalScreen(document: picked, picker: _picker),
+              )),
+              icon: const Icon(Icons.open_in_new),
+              label: Text(picked.kind == DocumentFileKind.pdf ? 'View PDF' : 'View image'),
+            ),
           ),
-        ),
+        ] else if (widget.existing case final doc?)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => DocumentViewerScreen(document: doc),
+              )),
+              icon: const Icon(Icons.open_in_new),
+              label: const Text('View original'),
+            ),
+          ),
         const SizedBox(height: 16),
         const SectionHeader('Document'),
         _StatusFrame(
