@@ -78,7 +78,7 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
               : check.name(doctor.name),
       hospital: check.name(hospital),
       patientName: check.name(_patient(fields)),
-      department: check.text(_department(fields)),
+      department: check.text(_department(fields, lines)),
       diagnosis: _diagnosisField(lines, sections, fields, check),
       notes: check.text(_joinSections(sections, _noteHeadings)),
       followUpDate: _followUp(fields, lines, sections, check),
@@ -358,7 +358,8 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
     }
     // A single initial ("Dr. S") is not a name.
     if (tokens.isEmpty || !tokens.any((t) => RegExp(r'[A-Za-z]{2}').hasMatch(t))) return null;
-    return '${text.substring(m.start, m.end).trimRight()} ${tokens.join(' ')}';
+    // The prefix as written: "Dr. X" and "Dr.X" both stay as they are.
+    return '${text.substring(m.start, m.end)}${tokens.join(' ')}';
   }
 
   static ({String name, bool labelled})? _doctor(Map<String, String> fields, List<String> lines) {
@@ -366,7 +367,7 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
     for (final label in labels) {
       final labelled = fields[label.toLowerCase()];
       if (labelled == null) continue;
-      final dr = RegExp(r'^Dr\b').hasMatch(labelled) ? _doctorName(labelled) : null;
+      final dr =RegExp(r'^Dr\b').hasMatch(labelled) ? _doctorName(labelled) : null;
       if (dr != null) return (name: dr, labelled: true);
       final name = labelled.split(RegExp(r',|\(|\s-\s')).first.trim();
       // "Consultant Pathologist" is a role line, not a name.
@@ -383,8 +384,22 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
     return null;
   }
 
-  static String? _department(Map<String, String> fields) =>
-      _firstField(fields, ['Department', 'Dept']);
+  /// "DEPARTMENT OF BIOCHEMISTRY", "Dept. of Pathology (Unit 2)": the
+  /// department named by a heading line, as written.
+  static final _departmentHeading = RegExp(
+    r"^(?:department|dept\.?)\s+of\s+([A-Za-z][A-Za-z &/'\-]*[A-Za-z])\s*(?:[(,|].*)?$",
+    caseSensitive: false,
+  );
+
+  static String? _department(Map<String, String> fields, List<String> lines) {
+    final labelled = _firstField(fields, ['Department', 'Dept']);
+    if (labelled != null) return labelled;
+    for (final line in lines) {
+      final m = _departmentHeading.firstMatch(line);
+      if (m != null) return m[1];
+    }
+    return null;
+  }
 
   static final _orgWord = RegExp(
       r'\b(Hospitals?|Clinic|Diagnostics?|Laborator(?:y|ies)|Labs?|Centre|Center|Medical|'
@@ -408,7 +423,10 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
     final labelled = _firstField(fields, ['Hospital', 'Clinic']);
     if (labelled != null) return labelled;
     for (final line in lines.take(10)) {
-      if (line.length > 70 || RegExp(r'^\d').hasMatch(line) || _notOrgLine.hasMatch(line)) continue;
+      if (line.length > 70 || RegExp(r'^\d').hasMatch(line) || _notOrgLine.hasMatch(line) ||
+          _performedAt.hasMatch(line)) {
+        continue;
+      }
       // The letterhead part naming the organisation, without the city,
       // phone or a doctor's name on the same line.
       for (final part in line.split(_letterheadSeparator)) {
@@ -421,8 +439,20 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
         }
       }
     }
+    // "This test has been performed at X Ltd, Central Laboratory, City":
+    // the organisation named in the sentence, up to the first comma.
+    for (final line in lines) {
+      final m = _performedAt.firstMatch(line);
+      final name = m?[1]?.trim();
+      if (name != null && name.length <= 60 && (_orgWord.hasMatch(_ocrLetters(name)) || _companyWord.hasMatch(name))) {
+        return name;
+      }
+    }
     return null;
   }
+
+  static final _performedAt = RegExp(r'\b(?:[Pp]erformed|[Pp]rocessed|[Tt]ested)\s+at\s+([A-Z][^,;|]*?)\s*(?:[,;|]|$)');
+  static final _companyWord = RegExp(r'\b(?:Ltd|Limited|Pvt|Private|LLP|LLC|Inc)\b\.?', caseSensitive: false);
 
   // ------------------------------------------------------------------- title
 
@@ -456,9 +486,9 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
       r'(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?';
 
   static final _datePatterns = <(RegExp, (DateTime, bool)? Function(RegExpMatch))>[
-    // 15 Sep 2026, 15-September-2026
+    // 15 Sep 2026, 15-September-2026, 14/Mar/2026, 14-MAR-2026
     (
-      RegExp('\\b(\\d{1,2})(?:st|nd|rd|th)?[\\s\\-\\.]+$_monthRe[\\s,\\-\\.]+(\\d{4})\\b', caseSensitive: false),
+      RegExp('\\b(\\d{1,2})(?:st|nd|rd|th)?[\\s\\-\\./]+$_monthRe[\\s,\\-\\./]+(\\d{4})\\b', caseSensitive: false),
       (m) => _date(int.parse(m[3]!), _month(m[2]!), int.parse(m[1]!)),
     ),
     // September 15, 2026
@@ -708,40 +738,105 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
     return _LabColumns.standard;
   }
 
+  /// A "Method" column after the reference range ("Test Name Result Unit
+  /// Bio. Ref. Interval Method").
+  static final _methodHeader = RegExp(r'\bmethod(?:ology)?\b', caseSensitive: false);
+
+  /// "SODIUM 139 mmol/L 136-145 ISE (Indirect)": the method text after the
+  /// range is not part of the range or unit.
+  static final _labRowWithMethod = RegExp(
+    '^(?<name>$_labName)\\s*:?\\s+(?<value>$_labValue)$_labFlag'
+    '(?:\\s+(?<unit>$_labUnit))?(?:\\s+(?<range>$_labRange[)\\]]?))?(?:\\s+(?<method>[A-Za-z(].*))?\$',
+  );
+
+  /// Notes under a table ("Comment:", "Reference:"), e.g. a table of
+  /// disease categories with their ranges: not results.
+  static final _labNotesHeading = RegExp(r'^(?:comments?|references?)\s*:', caseSensitive: false);
+
+  /// A line that is the start of a test name wrapped over two lines
+  /// (".eGFR - ESTIMATED GLOMERULAR" / "FILTRATION RATE").
+  static final _labNamePart = RegExp(r"^\.?[A-Za-z][A-Za-z ()/.,%+\-'&]*$");
+
+  /// A line starting with the result, its name on the line(s) above.
+  static final _startsWithValue = RegExp(r'^[<>]?\s?\d[\d,]*(?:\.\d+)?\s');
+
+  /// "... , SERUM": a specimen ending a test or panel name.
+  static final _specimenSuffix = RegExp(r'\s*[,\-]\s*(?:serum|plasma|whole blood|blood|urine)\s*$', caseSensitive: false);
+
   /// Each result with the line it was read from and, when the layout makes
   /// it less reliable, why it is uncertain.
   static List<(LabResult, String, String?)> _labResults(List<String> lines) {
     final results = <(LabResult, String, String?)>[];
     var columns = _LabColumns.standard;
+    var methodColumn = false;
+    var inTable = false;
+    var inNotes = false;
+    final nameParts = <String>[];
     for (final raw in lines) {
       // "Haemoglobin | 13.2 | | g/dL | 13.0 - 17.0": cells, empty ones dropped.
       var line = '|'.allMatches(raw).length >= 2
           ? raw.split('|').map((c) => c.trim()).where((c) => c.isNotEmpty).join(' ')
           : raw;
       line = line.replaceAll(RegExp(r'\(\s*Ref(?:erence)?\.?\s*(?:range)?\s*:\s*', caseSensitive: false), '(');
-      columns = _labHeader(line) ?? columns;
+      final header = _labHeader(line);
+      if (header != null) {
+        columns = header;
+        methodColumn = _methodHeader.hasMatch(line);
+        inTable = true;
+        inNotes = false;
+        nameParts.clear();
+      }
+      // Notes under a table last until the next table header.
+      if (_labNotesHeading.hasMatch(line)) inNotes = true;
+      if (inNotes) continue;
+
+      // A name wrapped over the line(s) above a line that starts with the
+      // result: joined only when those lines have no numbers, at most two,
+      // and the earlier one does not end like a panel heading (", SERUM").
+      var source = raw;
+      if (inTable && columns == _LabColumns.standard && nameParts.isNotEmpty && _startsWithValue.hasMatch(line)) {
+        final n = nameParts.length;
+        final parts = n >= 2 && !_specimenSuffix.hasMatch(nameParts[n - 2])
+            ? nameParts.sublist(n - 2)
+            : [nameParts.last];
+        line = '${parts.join(' ').replaceFirst(RegExp(r'^[^A-Za-z0-9]+'), '')} $line';
+        source = [...parts, raw].join('\n');
+      }
+      if (header == null && !line.contains(':') && _labNamePart.hasMatch(line) && line.length <= 60) {
+        nameParts.add(line);
+      } else {
+        nameParts.clear();
+      }
 
       final m = switch (columns) {
             _LabColumns.rangeFirst => _labRowRangeFirst.firstMatch(line),
             _LabColumns.valueFirst => _labRowValueFirst.firstMatch(line),
-            _LabColumns.standard => null,
+            _LabColumns.standard => methodColumn ? _labRowWithMethod.firstMatch(line) : null,
           } ??
           _labRow.firstMatch(line);
       if (m == null) {
         final q = _labRowQualitative.firstMatch(line);
         if (q != null && !_notATest.hasMatch(q.namedGroup('name')!)) {
+          nameParts.clear();
           results.add((
             LabResult(testName: q.namedGroup('name')!.trim(), value: q.namedGroup('value')),
-            raw,
+            source,
             null,
           ));
         }
         continue;
       }
       final name = m.namedGroup('name')!.trim();
-      final unit = m.namedGroup('unit');
+      var unit = m.namedGroup('unit');
       final range = m.namedGroup('range')?.trim();
-      if (unit == null && range == null) continue;
+      var method = m.groupNames.contains('method') && m.namedGroup('method') != null;
+      // "BUN / CREATININE RATIO 13.89 Calculated": with no range, a plain
+      // word after the value is the method, not a unit.
+      if (methodColumn && range == null && unit != null && !RegExp(r'[^A-Za-z]').hasMatch(unit)) {
+        unit = null;
+        method = true;
+      }
+      if (unit == null && range == null && !method) continue;
       if (_notATest.hasMatch(name)) continue;
       // A range inside the name means the columns were not understood; a
       // sentence break means prose ("Platelets recovered to 1,20,000 ...").
@@ -761,7 +856,7 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
           referenceRange: range?.replaceAll(RegExp(r'^[(\[]\s*|\s*[)\]]$'), ''),
           flag: m.groupNames.contains('flag') ? m.namedGroup('flag') : null,
         ),
-        raw,
+        source,
         gap ? _gapInNumberReason : null,
       ));
     }
