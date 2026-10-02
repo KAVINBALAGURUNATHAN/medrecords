@@ -419,7 +419,12 @@ class _Merge {
   bool _looksLikeMedicine(String name) => _linesWith(name).any(_medicineLine.hasMatch);
 
   static String _key(String name) {
-    final words = GroundingValidator.norm(name).split(' ').where((w) => w.length >= 3 && !_form.hasMatch(w));
+    // Punctuation is stripped per word: "Tab. Telmisartan" and "Telmisartan"
+    // are the same medicine.
+    final words = GroundingValidator.norm(name)
+        .split(' ')
+        .map((w) => w.replaceAll(RegExp('[^a-z0-9]'), ''))
+        .where((w) => w.length >= 3 && !_form.hasMatch(w));
     return words.isEmpty ? GroundingValidator.tight(name) : words.first;
   }
 

@@ -631,6 +631,22 @@ void main() {
       });
     });
 
+    test('"Tab. X" (rules) and "X" (LLM) are one medicine, never duplicated', () async {
+      const text = 'Testville Health Clinic\nDoctor: Dr. Lena Mockwell\nPatient: Test Person\nRx\n'
+          '1) Tab. Telmisartan 40 mg   1-0-0   x 30 days\n2) Cap. Omeprazole 20 mg   1-0-0   x 30 days';
+      final out = await _run(
+        text,
+        _reply(
+          doctor: _f('Dr. Lena Mockwell'),
+          medicines: [
+            _med('Telmisartan', strength: '40 mg', frequency: '1-0-0'),
+            _med('Omeprazole', strength: '20 mg', frequency: '1-0-0'),
+          ],
+        ),
+      );
+      expect(out.record.medicines, hasLength(2));
+    });
+
     group('21 medicine / lab confusion', () {
       const text = '''
 Testville Health Clinic

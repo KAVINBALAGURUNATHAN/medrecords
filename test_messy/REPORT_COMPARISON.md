@@ -509,7 +509,7 @@ Why:
 
 </details>
 
-<details><summary>Hybrid raw reply (56.8 s)</summary>
+<details><summary>Hybrid raw reply (56.7 s)</summary>
 
 ```json
 {
@@ -1133,7 +1133,7 @@ Why:
 - **Hybrid** Medicine "telmisartan" / duration: HALLUCINATED - Value not in document was produced (Extracted as written)
 - **Hybrid**: grounding guard discarded 7 value(s) not written in the document.
 
-<details><summary>Local LLM raw reply (67.0 s)</summary>
+<details><summary>Local LLM raw reply (66.9 s)</summary>
 
 ```json
 {
@@ -4522,7 +4522,7 @@ Why:
 
 </details>
 
-<details><summary>Hybrid raw reply (91.3 s)</summary>
+<details><summary>Hybrid raw reply (91.2 s)</summary>
 
 ```json
 {

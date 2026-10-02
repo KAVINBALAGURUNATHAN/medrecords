@@ -13,6 +13,7 @@
 //   local   LocalLLMMedicalExtractor on Qwen 2.5 1.5B via flutter_gemma.
 //           Needs LLM_MODEL_PATH (.litertlm) and the LiteRT-LM DLLs on PATH.
 //   fake    canned replies for 2 docs: HARNESS SELF-TEST, not a model.
+// CORPUS=heldout: the held-out set (corpus_heldout.dart), never used for tuning.
 // Optional: LLM_DOCS=id1,id2, LLM_DOC_LIMIT=N, LLM_TIMEOUT_S (local).
 //
 // Synthetic data only: never point this at real patient documents.
@@ -40,6 +41,7 @@ import 'package:path_provider_platform_interface/path_provider_platform_interfac
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'corpus.dart';
+import 'corpus_heldout.dart';
 import 'corpus_pdf.dart';
 import 'gemini_medical_extractor.dart';
 import 'llm_benchmark_test.dart' as bench;
@@ -676,7 +678,9 @@ void main() {
       markTestSkipped('GEMINI_API_KEY not set; Gemini comparison skipped');
       return;
     }
-    var docs = [...messyCorpus, ...loadPdfCorpus()];
+    // CORPUS=heldout: documents never used to tune any extractor.
+    final heldOut = (env['CORPUS'] ?? '').toLowerCase() == 'heldout';
+    var docs = heldOut ? [...heldOutCorpus] : [...messyCorpus, ...loadPdfCorpus()];
     final selfTest = ids.contains('fake');
     if (selfTest) docs = docs.where((d) => FakeStructuredClient.docIds.contains(d.id)).toList();
     final only = env['LLM_DOCS']?.split(',').map((s) => s.trim()).toSet();
@@ -724,7 +728,11 @@ void main() {
     }
 
     final report = buildComparison(engines, selfTest: selfTest);
-    final file = selfTest ? 'test_messy/REPORT_COMPARISON_selftest.md' : 'test_messy/REPORT_COMPARISON.md';
+    final file = selfTest
+        ? 'test_messy/REPORT_COMPARISON_selftest.md'
+        : heldOut
+        ? 'test_messy/REPORT_COMPARISON_heldout.md'
+        : 'test_messy/REPORT_COMPARISON.md';
     File(file).writeAsStringSync(report);
     // ignore: avoid_print
     print(report.substring(report.indexOf('## 1. Overall'), report.indexOf('## 2. Per-field')));
