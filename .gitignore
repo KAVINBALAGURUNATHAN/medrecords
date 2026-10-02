@@ -87,3 +87,6 @@ key.properties
 
 # Benchmark LLM reply cache (synthetic data, re-creatable)
 test_messy/.llm_cache/
+
+# Claude Code local state (agent worktrees)
+.claude/
