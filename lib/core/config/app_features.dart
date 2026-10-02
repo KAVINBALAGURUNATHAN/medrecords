@@ -2,10 +2,11 @@
 /// feature's code paths are dropped from the build.
 abstract final class AppFeatures {
   /// Hybrid extraction with the local model (rules + on-device AI, every
-  /// value checked against the document). ON by default; the model is an
-  /// optional download in Settings and documents never leave the phone.
-  /// Disable with --dart-define=ON_DEVICE_AI=false.
-  static const onDeviceAi = bool.fromEnvironment('ON_DEVICE_AI', defaultValue: true);
+  /// value checked against the document). OFF by default: on the held-out
+  /// benchmark (test_messy/REPORT_COMPARISON_heldout.md) it added more wrong
+  /// values than the rules alone and took about a minute per document.
+  /// Enable with --dart-define=ON_DEVICE_AI=true.
+  static const onDeviceAi = bool.fromEnvironment('ON_DEVICE_AI');
 
   /// Optional per-document "Try cloud AI". OFF by default: production
   /// extraction stays local. Enable with --dart-define=CLOUD_AI=true.

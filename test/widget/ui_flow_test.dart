@@ -424,9 +424,10 @@ void main() {
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
     expect(AppFeatures.cloudAi, isFalse);
-    expect(AppFeatures.onDeviceAi, isTrue);
+    expect(AppFeatures.onDeviceAi, isFalse);
+    expect(find.text('AI extraction'), findsNothing);
     expect(find.textContaining('Try cloud AI'), findsNothing);
-    expect(find.textContaining('your documents are never sent'), findsOneWidget);
+    expect(find.textContaining('Nothing is uploaded: reading and organising'), findsOneWidget);
     expect(find.textContaining('Nothing is uploaded: reading and organising'), findsOneWidget);
   });
 }
