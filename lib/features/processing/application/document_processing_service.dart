@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../../../core/security/app_logger.dart';
 import '../../documents/domain/document_repository.dart';
 import '../../documents/domain/medical_details.dart';
@@ -133,10 +135,22 @@ class DocumentProcessingService {
   /// An already-saved document with byte-identical content, if any.
   Future<MedicalDocument?> findDuplicate(String contentHash) => documents.findByContentHash(contentHash);
 
+  /// Completed by [skipAi] while the on-device AI is reading.
+  Completer<void>? _skipAi;
+
+  /// Stop waiting for the on-device AI and use the built-in rules now.
+  void skipAi() {
+    final skip = _skipAi;
+    if (skip != null && !skip.isCompleted) skip.complete();
+  }
+
+  /// [onAiStarted] is called when the on-device AI starts reading (the
+  /// slow part), so the UI can show a timer and a "use rules now" option.
   Future<ProcessingOutcome> analyze(
     String path,
     DocumentFileKind kind, {
     void Function(ProcessingStage stage, String? detail)? onProgress,
+    void Function()? onAiStarted,
   }) async {
     onProgress?.call(ProcessingStage.extractingText, null);
     final TextExtractionResult extraction;
@@ -172,12 +186,20 @@ class DocumentProcessingService {
       try {
         if (await llm.isAvailable()) {
           onProgress?.call(ProcessingStage.analyzing, 'Reading with built-in rules and on-device AI…');
+          final skip = _skipAi = Completer<void>();
           final hybrid = HybridMedicalExtractor(
             rules: infoExtractor,
             llm: LocalLLMMedicalExtractor(llm),
             classifier: classifier,
+            skipLlm: skip.future,
           );
-          final x = await hybrid.extract(extraction.text, context: _context(extraction));
+          onAiStarted?.call();
+          final ExtractorOutput x;
+          try {
+            x = await hybrid.extract(extraction.text, context: _context(extraction));
+          } finally {
+            _skipAi = null;
+          }
           onProgress?.call(ProcessingStage.ready, null);
           final usedAi = x.fallbackReason == null;
           AppLogger.event(

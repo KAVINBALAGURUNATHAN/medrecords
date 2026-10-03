@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -119,6 +120,17 @@ class _Throwing implements MedicalInfoExtractor {
   @override
   Future<ExtractorOutput> extract(String text, {ExtractionContext context = const ExtractionContext()}) =>
       throw StateError('rules crashed');
+}
+
+/// An LLM that never answers (a hung model).
+class _Never implements MedicalInfoExtractor {
+  @override
+  String get name => 'never';
+  @override
+  bool get sendsDataOffDevice => false;
+  @override
+  Future<ExtractorOutput> extract(String text, {ExtractionContext context = const ExtractionContext()}) =>
+      Completer<ExtractorOutput>().future;
 }
 
 const _rules = RuleBasedMedicalExtractor();
@@ -521,6 +533,15 @@ void main() {
       expect(out.decisions['department']!.validation, DecisionValidation.missing);
       expect(out.record.imaging.isMissing, isTrue);
       expect(out.decisions['imaging']!.source, DecisionSource.none);
+    });
+
+    test('the user skips a slow AI: rules result straight away', () async {
+      final skip = Completer<void>();
+      final pending = HybridMedicalExtractor(rules: _rules, llm: _Never(), skipLlm: skip.future).extract(_cleanRx);
+      skip.complete();
+      final out = await pending.timeout(const Duration(seconds: 5));
+      expect(out.fallbackReason, contains('chose not to wait'));
+      expect(out.record.medicines, isNotEmpty);
     });
 
     group('fallback to the rules', () {

@@ -255,6 +255,22 @@ void main() {
 
   tearDownAll(() => FilePickerPlatform.instance = originalPlatform);
 
+  testWidgets('save file only: no unconfirmed details are stored', (tester) async {
+    final h = await _pumpReview(tester, extractor: _FakeExtractor(text: _labText));
+    await tester.ensureVisible(find.text('Save file only, add details later'));
+    await tester.tap(find.text('Save file only, add details later'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save file only'));
+    await tester.pumpAndSettle();
+
+    final m = h.repo.imports.single;
+    expect(m.doctor, isNull);
+    expect(m.patientName, isNull);
+    expect(m.documentDate, isNull);
+    expect(m.labResults, isEmpty);
+    expect(m.extractedText, isNotNull, reason: 'kept for search');
+  });
+
   testWidgets('source button shows the document line a value came from', (tester) async {
     await _pumpReview(tester, extractor: _FakeExtractor(text: _labText));
     await tester.tap(find.byTooltip('Show where "Patient name" is in the document'));

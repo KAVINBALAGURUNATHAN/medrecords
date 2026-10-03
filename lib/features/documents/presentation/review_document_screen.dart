@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:pdfrx/pdfrx.dart';
 
@@ -102,6 +104,10 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
 
   bool get _editing => widget.existing != null;
 
+  /// While the on-device AI reads: when it started (for the timer).
+  DateTime? _aiStartedAt;
+  Timer? _aiTicker;
+
   /// A saved record as the starting point for editing: every saved value,
   /// nothing flagged (the user verified it when saving).
   static ExtractedRecord _recordFrom(MedicalDocument d) => ExtractedRecord(
@@ -158,6 +164,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     for (final r in _billItems) {
       r.dispose();
     }
+    _aiTicker?.cancel();
     // Saved or cancelled, the picker's temporary copy is no longer needed.
     if (widget.document case final d?) _picker.discard(d);
     super.dispose();
@@ -198,11 +205,25 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       if (mounted) setState(() => _cloudReady = ready);
     }).catchError((Object e) => AppLogger.error('cloud_check', e));
 
-    final outcome = await processing.analyze(
-      widget.document!.path,
-      widget.document!.kind,
-      onProgress: _setStage,
-    );
+    final ProcessingOutcome outcome;
+    try {
+      outcome = await processing.analyze(
+        widget.document!.path,
+        widget.document!.kind,
+        onProgress: _setStage,
+        onAiStarted: () {
+          if (!mounted) return;
+          setState(() => _aiStartedAt = DateTime.now());
+          _aiTicker = Timer.periodic(const Duration(seconds: 1), (_) {
+            if (mounted) setState(() {});
+          });
+        },
+      );
+    } finally {
+      _aiTicker?.cancel();
+      _aiTicker = null;
+      _aiStartedAt = null;
+    }
     if (!mounted) return;
     _setStage(ProcessingStage.ready);
     setState(() {
@@ -430,6 +451,40 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     }
   }
 
+  /// Saves only the original file (plus its text, for search) without
+  /// reviewing details. Nothing unconfirmed is stored; details can be added
+  /// later with Edit.
+  Future<void> _saveFileOnly() async {
+    final ok = await showConfirmationDialog(
+      context,
+      title: 'Save without details?',
+      message: 'Only the file, its type and its title are saved. None of the suggested details are kept. '
+          'You can add details later with Edit.',
+      confirmLabel: 'Save file only',
+    );
+    if (!ok || !mounted) return;
+    setState(() => _saving = true);
+    final navigator = Navigator.of(context);
+    try {
+      await AppScope.of(context).documents.importDocument(
+            sourcePath: widget.document!.path,
+            metadata: NewDocumentMetadata(
+              type: _typeNeedsReview ? DocumentType.other : _type,
+              title: _title.text.trim().isEmpty ? _type.label : _title.text.trim(),
+              extractedText: _outcome?.extraction?.text,
+              extractionSource: ExtractionSource.manual,
+              contentHash: _contentHash,
+            ),
+          );
+      navigator.pop(true);
+    } catch (e) {
+      AppLogger.error('save_file_only', e);
+      if (!mounted) return;
+      setState(() => _saving = false);
+      _snack('The file could not be saved. Please try again.');
+    }
+  }
+
   NewDocumentMetadata _buildMetadata() {
     String? t(_F f) => _blankToNull(_text[f]!.controller.text);
     final outcome = _outcome;
@@ -558,7 +613,12 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
           ),
         ),
         body: _phase == _Phase.processing
-            ? _ProgressView(stage: _stage, detail: _stageDetail)
+            ? _ProgressView(
+                stage: _stage,
+                detail: _stageDetail,
+                aiElapsed: _aiStartedAt == null ? null : DateTime.now().difference(_aiStartedAt!),
+                onUseRules: _processing?.skipAi,
+              )
             : Form(key: _formKey, child: _buildForm()),
         bottomNavigationBar: SafeArea(
           child: Container(
@@ -633,6 +693,14 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
               )),
               icon: const Icon(Icons.open_in_new),
               label: Text(picked.kind == DocumentFileKind.pdf ? 'View PDF' : 'View image'),
+            ),
+          ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: _saving ? null : _saveFileOnly,
+              icon: const Icon(Icons.save_outlined),
+              label: const Text('Save file only, add details later'),
             ),
           ),
         ] else if (widget.existing case final doc?)
@@ -1522,7 +1590,13 @@ class _VerifyBanner extends StatelessWidget {
 }
 
 class _ProgressView extends StatelessWidget {
-  const _ProgressView({required this.stage, this.detail});
+  const _ProgressView({required this.stage, this.detail, this.aiElapsed, this.onUseRules});
+
+  /// How long the on-device AI has been reading; null when it is not.
+  final Duration? aiElapsed;
+
+  /// Stop waiting for the AI and use the built-in rules.
+  final VoidCallback? onUseRules;
 
   final ProcessingStage stage;
   final String? detail;
@@ -1578,6 +1652,15 @@ class _ProgressView extends StatelessWidget {
                       ],
                     ),
                   ),
+                if (aiElapsed case final t?) ...[
+                  const SizedBox(height: 16),
+                  Text(
+                    'On-device AI reading… ${t.inMinutes}:${(t.inSeconds % 60).toString().padLeft(2, '0')}',
+                    style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
+                  ),
+                  const SizedBox(height: 8),
+                  SecondaryButton(label: 'Use built-in rules now', onPressed: onUseRules),
+                ],
               ],
             ),
           ),

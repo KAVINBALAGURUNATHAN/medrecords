@@ -30,6 +30,7 @@ class HybridMedicalExtractor implements MedicalInfoExtractor {
     required this.llm,
     this.classifier = const DocumentClassifier(),
     this.llmTimeout,
+    this.skipLlm,
   });
 
   final MedicalInfoExtractor rules;
@@ -40,6 +41,10 @@ class HybridMedicalExtractor implements MedicalInfoExtractor {
 
   /// Upper bound for the LLM; the rules result is used when it runs out.
   final Duration? llmTimeout;
+
+  /// Completes when the user chooses not to wait for the LLM any longer;
+  /// the rules result is then used straight away.
+  final Future<void>? skipLlm;
 
   @override
   String get name => 'Hybrid';
@@ -61,6 +66,9 @@ class HybridMedicalExtractor implements MedicalInfoExtractor {
     try {
       var pending = llm.extract(text, context: context);
       if (llmTimeout case final t?) pending = pending.timeout(t);
+      if (skipLlm case final skip?) {
+        pending = Future.any([pending, skip.then<ExtractorOutput>((_) => throw const _Skipped())]);
+      }
       l = await pending;
       if (l.record.fieldCount == 0) {
         l = null;
@@ -68,6 +76,8 @@ class HybridMedicalExtractor implements MedicalInfoExtractor {
       }
     } on TimeoutException {
       llmFailure = 'The AI took too long, so built-in rules were used.';
+    } on _Skipped {
+      llmFailure = 'You chose not to wait for the AI, so built-in rules were used.';
     } catch (e) {
       AppLogger.error('hybrid_llm', e);
       llmFailure = 'The AI could not read this document, so built-in rules were used.';
@@ -140,6 +150,10 @@ class HybridMedicalExtractor implements MedicalInfoExtractor {
   static FieldDecision _soloDecision(bool present, DecisionSource s) => present
       ? FieldDecision(s, DecisionValidation.grounded, 'AI unavailable')
       : const FieldDecision(DecisionSource.none, DecisionValidation.missing);
+}
+
+class _Skipped implements Exception {
+  const _Skipped();
 }
 
 /// One merge of a rules record and an LLM record over the same text.
