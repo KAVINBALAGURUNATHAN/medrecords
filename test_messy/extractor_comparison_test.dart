@@ -10,6 +10,8 @@
 //   rules   RuleBasedMedicalExtractor (production rules).
 //   gemini  GeminiMedicalExtractor. Needs GEMINI_API_KEY (read at runtime,
 //           never printed or written). Optional GEMINI_MODEL.
+//   ollama  a model served by Ollama on this PC (OLLAMA_MODEL, default qwen2.5:7b);
+//           ollama-hybrid = HybridMedicalExtractor with it.
 //   local   LocalLLMMedicalExtractor on Qwen 2.5 1.5B via flutter_gemma.
 //           Needs LLM_MODEL_PATH (.litertlm) and the LiteRT-LM DLLs on PATH.
 //   fake    canned replies for 2 docs: HARNESS SELF-TEST, not a model.
@@ -44,6 +46,7 @@ import 'corpus.dart';
 import 'corpus_heldout.dart';
 import 'corpus_pdf.dart';
 import 'gemini_medical_extractor.dart';
+import 'ollama_llm_client.dart';
 import 'llm_benchmark_test.dart' as bench;
 import 'messy_documents_test.dart' as harness;
 import 'schema.dart';
@@ -65,7 +68,10 @@ class Run {
 }
 
 class Engine {
-  Engine(this.extractor, this.detail, {this.dispose, this.cache});
+  Engine(this.extractor, this.detail, {this.dispose, this.cache, this.label});
+
+  /// Column name when several engines share an extractor name ("Hybrid").
+  final String? label;
 
   /// LLM reply cache; a cached reply's ORIGINAL generation time is added to
   /// the document's latency so replays do not look faster than they are.
@@ -76,7 +82,7 @@ class Engine {
   final Future<void> Function()? dispose;
   final runs = <Run>[];
 
-  String get name => extractor.name;
+  String get name => label ?? extractor.name;
   List<harness.DocResult> get results => [for (final r in runs) r.result];
 }
 
@@ -573,6 +579,21 @@ Future<Engine> makeEngine(String id, Map<String, String> env) async {
         'Gemini API `${client.model}`, temperature 0, JSON response schema',
         dispose: () async => client.close(),
       );
+    case 'ollama' || 'ollama-hybrid':
+      // A model served by Ollama on this computer (nothing leaves it).
+      final client = OllamaLlmClient(model: env['OLLAMA_MODEL'] ?? OllamaLlmClient.defaultModel);
+      if (!await client.isAvailable()) fail('Ollama is not running (http://localhost:11434)');
+      final cached = CachingLlmClient(client, 'ollama-${client.model}');
+      return Engine(
+        id == 'ollama'
+            ? StructuredLlmMedicalExtractor(cached, name: 'Ollama ${client.model}')
+            : HybridMedicalExtractor(rules: const RuleBasedMedicalExtractor(), llm: LocalLLMMedicalExtractor(cached)),
+        'Ollama `${client.model}` on this PC (GPU if available), temperature 0, JSON mode'
+        '${id == 'ollama' ? '' : '; hybrid = production HybridMedicalExtractor with this model'}',
+        cache: cached,
+        label: id == 'ollama' ? 'Qwen 7B' : 'Hybrid 7B',
+        dispose: () async => client.close(),
+      );
     case 'local' || 'hybrid':
       final local = await _localClient(env);
       final ex = id == 'local'
@@ -589,9 +610,10 @@ Future<Engine> makeEngine(String id, Map<String, String> env) async {
                   'Uses the same cached model replies as the Local LLM column when both run; latency includes the '
                   'original model time',
         cache: local.cache,
+        label: id == 'local' ? 'Qwen 1.5B' : 'Hybrid 1.5B',
       );
     default:
-      fail('Unknown extractor "$id" (rules | gemini | local | hybrid | fake)');
+      fail('Unknown extractor "$id" (rules | gemini | ollama | ollama-hybrid | local | hybrid | fake)');
   }
 }
 
