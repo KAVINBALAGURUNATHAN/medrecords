@@ -255,6 +255,15 @@ void main() {
 
   tearDownAll(() => FilePickerPlatform.instance = originalPlatform);
 
+  testWidgets('source button shows the document line a value came from', (tester) async {
+    await _pumpReview(tester, extractor: _FakeExtractor(text: _labText));
+    await tester.tap(find.byTooltip('Show where "Patient name" is in the document'));
+    await tester.pumpAndSettle();
+    expect(find.text('Where "Patient name" comes from'), findsOneWidget);
+    expect(find.text('Line 3 of the document text'), findsOneWidget);
+    expect(find.textContaining('Patient: Test Patient', findRichText: true), findsOneWidget);
+  });
+
   testWidgets('doctor role comes from the document label; no speculative warning', (tester) async {
     final h = await _pumpReview(
       tester,

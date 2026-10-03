@@ -11,6 +11,7 @@ import '../../../core/widgets/section_header.dart';
 import '../../processing/application/document_processing_service.dart';
 import '../../processing/domain/extracted_record.dart';
 import '../../processing/domain/llm_client.dart';
+import '../../processing/domain/source_locator.dart';
 import '../../processing/presentation/cloud_consent_dialog.dart';
 import '../data/document_picker.dart';
 import '../domain/document_repository.dart';
@@ -747,9 +748,39 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
         minLines: 1,
         maxLines: multiline ? 5 : 1,
         textCapitalization: TextCapitalization.sentences,
-        decoration: InputDecoration(labelText: label, hintText: 'Not specified'),
+        decoration: InputDecoration(
+          labelText: label,
+          hintText: 'Not specified',
+          suffixIcon: _sourceButton(label, s.controller),
+        ),
         onChanged: (_) => setState(() => s.confirmed = true),
       ),
+    );
+  }
+
+  // ------------------------------------------------------------ evidence
+
+  /// The document text the values were read from (import or saved record).
+  String? get _sourceText => widget.existing?.extractedText ?? _outcome?.extraction?.text;
+
+  /// "Where is this in the document?" for a filled field.
+  Widget? _sourceButton(String label, TextEditingController c) {
+    final text = _sourceText;
+    if (text == null || text.trim().isEmpty || c.text.trim().isEmpty) return null;
+    return IconButton(
+      tooltip: 'Show where "$label" is in the document',
+      icon: const Icon(Icons.find_in_page_outlined, color: AppColors.primary),
+      onPressed: () => _showSource(label, c.text.trim(), text),
+    );
+  }
+
+  Future<void> _showSource(String label, String value, String text) {
+    final matches = SourceLocator(text).find(value);
+    return showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (context) => _SourceSheet(label: label, value: value, matches: matches),
     );
   }
 
@@ -824,7 +855,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
             onConfirm: () => setState(() => row.confirmed = true),
             onRemove: () => setState(() => _labs.removeAt(i).dispose()),
             children: [
-              _rowField(row.name, 'Test name', required: true, onEdit: () => row.confirmed = true),
+              _rowField(row.name, 'Test name', required: true, onEdit: () => row.confirmed = true, showSource: true),
               Row(children: [
                 Expanded(child: _rowField(row.value, 'Result', required: true, onEdit: () => row.confirmed = true)),
                 const SizedBox(width: 8),
@@ -905,13 +936,23 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
         ),
       ];
 
-  Widget _rowField(TextEditingController c, String label, {bool required = false, VoidCallback? onEdit}) {
+  Widget _rowField(
+    TextEditingController c,
+    String label, {
+    bool required = false,
+    VoidCallback? onEdit,
+    bool showSource = false,
+  }) {
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: TextFormField(
         controller: c,
         enabled: !_saving,
-        decoration: InputDecoration(labelText: required ? '$label *' : label, isDense: true),
+        decoration: InputDecoration(
+          labelText: required ? '$label *' : label,
+          isDense: true,
+          suffixIcon: showSource ? _sourceButton(label, c) : null,
+        ),
         onChanged: (_) => setState(() => onEdit?.call()),
         validator: required ? (v) => (v == null || v.trim().isEmpty) ? 'Required' : null : null,
       ),
@@ -1306,6 +1347,70 @@ class _InfoLine extends StatelessWidget {
           ),
         ]),
       );
+}
+
+/// The document lines a value was read from, with the value highlighted.
+class _SourceSheet extends StatelessWidget {
+  const _SourceSheet({required this.label, required this.value, required this.matches});
+
+  final String label;
+  final String value;
+  final List<SourceMatch> matches;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final mono = theme.textTheme.bodyLarge?.copyWith(fontFamily: 'monospace', height: 1.4);
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('Where "$label" comes from', style: theme.textTheme.titleMedium),
+            const SizedBox(height: 12),
+            if (matches.isEmpty)
+              Text(
+                'This exact text is not in the document text. It may have been typed in, read across '
+                'several lines, or read differently by the scan. Compare it with the original.',
+                style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
+              )
+            else
+              for (final m in matches)
+                Container(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.background,
+                    border: Border.all(color: AppColors.border),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('Line ${m.lineNumber} of the document text',
+                        style: theme.textTheme.labelMedium?.copyWith(color: AppColors.textSecondary)),
+                    const SizedBox(height: 4),
+                    Text.rich(
+                      TextSpan(style: mono, children: [
+                        TextSpan(text: m.line.substring(0, m.start)),
+                        TextSpan(
+                          text: m.line.substring(m.start, m.end),
+                          style: const TextStyle(
+                            backgroundColor: AppColors.lightBlue,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.navy,
+                          ),
+                        ),
+                        TextSpan(text: m.line.substring(m.end)),
+                      ]),
+                    ),
+                  ]),
+                ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _EmptyListHint extends StatelessWidget {
