@@ -202,8 +202,10 @@ class GeminiLlmClient implements LlmClient {
           continue;
         }
       }
-      if (const {500, 502, 503, 504}.contains(res.statusCode) && attempt < maxRetries) {
-        await Future<void>.delayed(retryDelay * (1 << attempt));
+      // Server overload: one retry after a pause. Every attempt counts
+      // against a free-tier daily quota, so do not keep hammering.
+      if (const {500, 502, 503, 504}.contains(res.statusCode) && attempt < 1) {
+        await Future<void>.delayed(retryDelay * 3);
         continue;
       }
       if (res.statusCode == 401 || res.statusCode == 403) {
