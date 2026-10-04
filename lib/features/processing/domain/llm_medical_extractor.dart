@@ -96,6 +96,21 @@ JSON shape (F means {"value": string or null, "evidence": string or null, "uncle
     return LlmExtraction(record: grounder.build(json), rejectedValues: grounder.rejected, truncated: truncated);
   }
 
+  /// Reason shown on every value from [groundUnverified].
+  static const unverifiedReason = 'Read from the photo by cloud AI. Check it against the original.';
+
+  /// DELIBERATE exception to the grounding rule, for a reply read from a
+  /// PHOTO by cloud AI: there is no document text to check the values
+  /// against. Values are kept, but EVERY field and every medicine / lab row
+  /// is UNCERTAIN with [unverifiedReason], so the user must confirm each one
+  /// against the original before saving; nothing is ever FOUND. Dates are
+  /// still parsed to a DateTime. A diagnosis is still kept only when the
+  /// reply's evidence carries an explicit diagnosis label.
+  static LlmExtraction groundUnverified(Map<String, Object?> json) {
+    final grounder = _Grounder('', const ExtractionContext(), unverified: true);
+    return LlmExtraction(record: grounder.build(json), rejectedValues: grounder.rejected, truncated: false);
+  }
+
   /// Extracts the first JSON object from a model reply (models sometimes
   /// wrap it in ``` fences or add a sentence). Throws [LlmException].
   static Map<String, Object?> parseJsonObject(String reply) {
@@ -112,14 +127,16 @@ JSON shape (F means {"value": string or null, "evidence": string or null, "uncle
   }
 }
 
-/// Checks every model value against the document text.
+/// Checks every model value against the document text. With [unverified]
+/// there is no text: values are kept but all marked UNCERTAIN.
 class _Grounder {
-  _Grounder(this.source, this.ctx)
+  _Grounder(this.source, this.ctx, {this.unverified = false})
     : _check = GroundingValidator(source, fromOcr: ctx.fromOcr),
       _lines = source.split(RegExp(r'\r?\n'));
 
   final String source;
   final ExtractionContext ctx;
+  final bool unverified;
   final GroundingValidator _check;
   final List<String> _lines;
   int rejected = 0;
@@ -138,11 +155,12 @@ class _Grounder {
 
   static String _norm(String s) => GroundingValidator.norm(s);
 
-  bool inSource(String? s) => _check.inSource(s);
+  bool inSource(String? s) => unverified ? s != null : _check.inSource(s);
 
   /// The OCR text's own spelling when the model returned a corrected one.
-  String? _ocrReading(String value) =>
-      _check.check(value) == GroundingMatch.ocrVariant ? _check.ocrReading(value) : null;
+  String? _ocrReading(String value) => unverified
+      ? null
+      : _check.check(value) == GroundingMatch.ocrVariant ? _check.ocrReading(value) : null;
 
   static String _ocrReason(String suggested) =>
       'The scan is unclear here (the AI read it as "$suggested"). Check it against the original.';
@@ -153,6 +171,7 @@ class _Grounder {
       ctx.lowConfidenceLines.any((l) => l.isNotEmpty && (l.contains(text) || text.contains(l)));
 
   String? _reason(String value, {required bool aiUnclear, bool isName = false}) {
+    if (unverified) return LlmMedicalExtractor.unverifiedReason;
     if (aiUnclear) return _aiUnsure;
     if (_garbled.hasMatch(value) || (isName && _digitInName.hasMatch(value))) return _garbledReason;
     if (ctx.fromOcr && _lowConfidence(value)) return _lowConfReason;
@@ -195,7 +214,7 @@ class _Grounder {
   ExtractedField<String> sex(Object? raw) {
     final value = _str(_obj(raw)['value']);
     if (value == null) return const ExtractedField.missing();
-    if (!_sexValue.hasMatch(value.trim()) || !_sexLabel.hasMatch(source)) {
+    if (!_sexValue.hasMatch(value.trim()) || (!unverified && !_sexLabel.hasMatch(source))) {
       rejected++;
       return const ExtractedField.missing();
     }
@@ -222,6 +241,7 @@ class _Grounder {
   }
 
   bool _hasDiagnosisLabel(String value, String? evidence) {
+    if (unverified) return evidence != null && _diagnosisLabel.hasMatch(evidence);
     if (evidence != null && inSource(evidence) && _diagnosisLabel.hasMatch(evidence)) return true;
     final needle = _norm(value).split(' ').take(3).join(' ');
     for (var i = 0; i < _lines.length; i++) {
@@ -239,6 +259,11 @@ class _Grounder {
     final value = DateTime.tryParse(_str(f['value']) ?? '');
     final evidence = _str(f['evidence']);
     if (value == null && evidence == null) return const ExtractedField.missing();
+    if (unverified) {
+      final d = value ?? (evidence == null ? null : RuleBasedMedicalExtractor.parseFirstDate(evidence)?.$1);
+      if (d == null) return const ExtractedField.missing();
+      return ExtractedField.uncertain(DateTime(d.year, d.month, d.day), reason: LlmMedicalExtractor.unverifiedReason);
+    }
     if (evidence == null || !inSource(evidence)) {
       rejected++;
       return const ExtractedField.missing();
@@ -354,7 +379,7 @@ class _Grounder {
       impression: _sub(f['impression']),
     );
     if (report.isEmpty) return const ExtractedField.missing();
-    final reason = f['unclear'] == true ? _aiUnsure : (_poor ? _poorScan : null);
+    final reason = _groupReason(f);
     return reason == null ? ExtractedField.found(report) : ExtractedField.uncertain(report, reason: reason);
   }
 
@@ -370,7 +395,7 @@ class _Grounder {
       ],
     );
     if (bill.isEmpty) return const ExtractedField.missing();
-    final reason = f['unclear'] == true ? _aiUnsure : (_poor ? _poorScan : null);
+    final reason = _groupReason(f);
     return reason == null ? ExtractedField.found(bill) : ExtractedField.uncertain(bill, reason: reason);
   }
 
@@ -396,7 +421,14 @@ class _Grounder {
         reason: 'The document type is unclear. Please choose it.',
       );
     }
+    if (unverified) return ExtractedField.uncertain(t, reason: LlmMedicalExtractor.unverifiedReason);
     return ExtractedField.found(t);
+  }
+
+  String? _groupReason(Map<String, Object?> f) {
+    if (unverified) return LlmMedicalExtractor.unverifiedReason;
+    if (f['unclear'] == true) return _aiUnsure;
+    return _poor ? _poorScan : null;
   }
 
   /// Doctor label as written, only when it is in the text and states a

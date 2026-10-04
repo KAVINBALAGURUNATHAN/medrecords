@@ -581,9 +581,15 @@ Future<Engine> makeEngine(String id, Map<String, String> env) async {
       );
     case 'ollama' || 'ollama-hybrid':
       // A model served by Ollama on this computer (nothing leaves it).
-      final client = OllamaLlmClient(model: env['OLLAMA_MODEL'] ?? OllamaLlmClient.defaultModel);
+      // OLLAMA_STRICT=1: reply locked to the extraction schema, longer reply budget.
+      final strict = env['OLLAMA_STRICT'] == '1';
+      final client = OllamaLlmClient(
+        model: env['OLLAMA_MODEL'] ?? OllamaLlmClient.defaultModel,
+        schema: strict ? OllamaLlmClient.fromGeminiSchema(GeminiLlmClient.responseSchema) : null,
+        minReplyTokens: strict ? 4096 : 0,
+      );
       if (!await client.isAvailable()) fail('Ollama is not running (http://localhost:11434)');
-      final cached = CachingLlmClient(client, 'ollama-${client.model}');
+      final cached = CachingLlmClient(client, 'ollama-${client.model}${strict ? '-strict' : ''}');
       return Engine(
         id == 'ollama'
             ? StructuredLlmMedicalExtractor(cached, name: 'Ollama ${client.model}')
@@ -591,7 +597,7 @@ Future<Engine> makeEngine(String id, Map<String, String> env) async {
         'Ollama `${client.model}` on this PC (GPU if available), temperature 0, JSON mode'
         '${id == 'ollama' ? '' : '; hybrid = production HybridMedicalExtractor with this model'}',
         cache: cached,
-        label: id == 'ollama' ? 'Qwen 7B' : 'Hybrid 7B',
+        label: '${id == 'ollama' ? 'Qwen 7B' : 'Hybrid 7B'}${strict ? ' (strict)' : ''}',
         dispose: () async => client.close(),
       );
     case 'local' || 'hybrid':

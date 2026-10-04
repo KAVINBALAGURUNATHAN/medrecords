@@ -14,8 +14,17 @@ class OllamaLlmClient implements LlmClient {
     this.baseUrl = 'http://localhost:11434',
     this.contextTokens = 8192,
     this.timeout = const Duration(minutes: 10),
+    this.schema,
+    this.minReplyTokens = 0,
     http.Client? httpClient,
   }) : _http = httpClient ?? http.Client();
+
+  /// JSON Schema the reply must follow (Ollama structured outputs). Null:
+  /// plain JSON mode, which lets a small model skip or rename fields.
+  final Map<String, Object?>? schema;
+
+  /// Reply budget floor: a long lab report needs more than the default.
+  final int minReplyTokens;
 
   static const defaultModel = 'qwen2.5:7b';
 
@@ -57,12 +66,17 @@ class OllamaLlmClient implements LlmClient {
             body: jsonEncode({
               'model': model,
               'stream': false,
-              'format': 'json',
+              'format': schema ?? 'json',
               'messages': [
                 {'role': 'system', 'content': system},
                 {'role': 'user', 'content': prompt},
               ],
-              'options': {'temperature': 0, 'seed': 1, 'num_ctx': contextTokens, 'num_predict': maxOutputTokens},
+              'options': {
+                'temperature': 0,
+                'seed': 1,
+                'num_ctx': contextTokens,
+                'num_predict': maxOutputTokens > minReplyTokens ? maxOutputTokens : minReplyTokens,
+              },
             }),
           )
           .timeout(timeout);
@@ -80,4 +94,19 @@ class OllamaLlmClient implements LlmClient {
   }
 
   void close() => _http.close();
+
+  /// Converts a Gemini (OpenAPI-subset) schema to standard JSON Schema.
+  static Map<String, Object?> fromGeminiSchema(Map<String, Object?> s) {
+    final type = (s['type'] as String).toLowerCase();
+    final out = <String, Object?>{
+      'type': s['nullable'] == true ? [type, 'null'] : type,
+      if (s['enum'] != null) 'enum': s['enum'],
+      if (s['required'] != null) 'required': s['required'],
+    };
+    if (s['properties'] case final Map<String, Object?> props) {
+      out['properties'] = {for (final e in props.entries) e.key: fromGeminiSchema(e.value! as Map<String, Object?>)};
+    }
+    if (s['items'] case final Map<String, Object?> items) out['items'] = fromGeminiSchema(items);
+    return out;
+  }
 }

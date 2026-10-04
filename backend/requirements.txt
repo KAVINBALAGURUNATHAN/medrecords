@@ -1,0 +1,6 @@
+# Runtime dependencies (pinned to the versions this service was built and tested with).
+fastapi==0.142.2
+uvicorn==0.54.0
+anthropic==1.11.0
+google-auth==2.59.1
+requests==2.34.2

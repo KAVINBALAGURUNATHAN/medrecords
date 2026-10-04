@@ -1,0 +1,226 @@
+"""Medical-records extraction backend.
+
+POST /v1/extract  -> one document (text or photo) in, structured fields out.
+GET  /healthz     -> {"ok": true, "provider": ..., "model": ...}
+
+Privacy: request bodies are held in memory only for the duration of the request,
+nothing is stored, and logs carry only method, path, status, latency, provider,
+model, input type and a size bucket. Never document text, model output,
+provider error bodies or keys.
+"""
+
+from __future__ import annotations
+
+import base64
+import binascii
+import hmac
+import json
+import logging
+import os
+import threading
+import time
+from typing import Any, Optional
+
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+from starlette.concurrency import run_in_threadpool
+
+from . import prompt
+from .providers import ImageInput, Provider, ProviderError, build_provider, configured
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+log = logging.getLogger("backend")
+
+SCHEMA_VERSION = 1
+MAX_TEXT_CHARS = 60_000
+MAX_IMAGE_BYTES = 8 * 1024 * 1024
+ALLOWED_MIME = {"image/jpeg", "image/png", "image/webp"}
+# Hard cap on the raw request body: 8 MB as base64 (~10.7 MB) plus JSON overhead.
+MAX_BODY_BYTES = 12 * 1024 * 1024
+
+app = FastAPI(title="medrecords-extract", docs_url=None, redoc_url=None, openapi_url=None)
+
+
+# --------------------------------------------------------------------------- provider
+
+_provider: Optional[Provider] = None
+_provider_lock = threading.Lock()
+
+
+def get_provider() -> Provider:
+    """Lazily build the env-configured provider (tests monkeypatch this)."""
+    global _provider
+    with _provider_lock:
+        if _provider is None:
+            _provider = build_provider()
+        return _provider
+
+
+# --------------------------------------------------------------------------- helpers
+
+
+class ApiError(Exception):
+    def __init__(self, status: int, code: str):
+        self.status = status
+        self.code = code
+
+
+def _err(status: int, code: str) -> JSONResponse:
+    return JSONResponse({"error": code}, status_code=status)
+
+
+def _authorized(request: Request) -> bool:
+    expected = os.environ.get("APP_TOKEN") or ""
+    if not expected:
+        return False  # fail closed when not configured
+    header = request.headers.get("authorization") or ""
+    scheme, _, token = header.partition(" ")
+    if scheme.lower() != "bearer" or not token:
+        return False
+    return hmac.compare_digest(token.strip().encode(), expected.encode())
+
+
+def _bucket(n: int, kind: str) -> str:
+    if kind == "text":
+        edges = [(1_000, "<1k"), (10_000, "1k-10k"), (MAX_TEXT_CHARS + 1, "10k-60k")]
+        over = ">60k"
+    else:
+        edges = [(512 * 1024, "<512KB"), (2 * 1024 * 1024, "512KB-2MB"), (MAX_IMAGE_BYTES + 1, "2-8MB")]
+        over = ">8MB"
+    for edge, label in edges:
+        if n < edge:
+            return label
+    return over
+
+
+async def _read_body(request: Request) -> bytes:
+    declared = request.headers.get("content-length")
+    if declared and declared.isdigit() and int(declared) > MAX_BODY_BYTES:
+        raise ApiError(413, "too_large")
+    chunks = []
+    size = 0
+    async for chunk in request.stream():
+        size += len(chunk)
+        if size > MAX_BODY_BYTES:
+            raise ApiError(413, "too_large")
+        chunks.append(chunk)
+    return b"".join(chunks)
+
+
+def _parse(raw: bytes, request: Request) -> tuple[str, str, Optional[ImageInput]]:
+    """Validate the body. Returns (system, user_text, image|None)."""
+    try:
+        body = json.loads(raw)
+    except ValueError:
+        raise ApiError(400, "bad_request") from None
+    if not isinstance(body, dict):
+        raise ApiError(400, "bad_request")
+    version = body.get("schema_version")
+    if type(version) is not int or version != SCHEMA_VERSION:
+        raise ApiError(400, "bad_request")
+    inp = body.get("input")
+    if not isinstance(inp, dict):
+        raise ApiError(400, "bad_request")
+    kind = inp.get("type")
+
+    if kind == "text":
+        text = inp.get("text")
+        if not isinstance(text, str) or not text.strip():
+            raise ApiError(400, "bad_request")
+        request.state.input_type = "text"
+        request.state.size_bucket = _bucket(len(text), "text")
+        if len(text) > MAX_TEXT_CHARS:
+            raise ApiError(413, "too_large")
+        return prompt.SYSTEM_PROMPT, prompt.text_user_message(text), None
+
+    if kind == "image":
+        mime = inp.get("mime_type")
+        data = inp.get("data")
+        if mime not in ALLOWED_MIME or not isinstance(data, str) or not data:
+            raise ApiError(400, "bad_request")
+        request.state.input_type = "image"
+        # Cheap pre-check before decoding: base64 is 4 chars per 3 bytes.
+        if (len(data) // 4) * 3 > MAX_IMAGE_BYTES + 3:
+            request.state.size_bucket = ">8MB"
+            raise ApiError(413, "too_large")
+        try:
+            decoded = base64.b64decode(data, validate=True)
+        except (binascii.Error, ValueError):
+            raise ApiError(400, "bad_request") from None
+        request.state.size_bucket = _bucket(len(decoded), "image")
+        if not decoded:
+            raise ApiError(400, "bad_request")
+        if len(decoded) > MAX_IMAGE_BYTES:
+            raise ApiError(413, "too_large")
+        image = ImageInput(mime_type=mime, data=decoded, b64=data)
+        return prompt.IMAGE_SYSTEM_PROMPT, prompt.image_user_message(), image
+
+    raise ApiError(400, "bad_request")
+
+
+# --------------------------------------------------------------------------- logging
+
+
+@app.middleware("http")
+async def access_log(request: Request, call_next):
+    start = time.perf_counter()
+    status = 500
+    try:
+        response = await call_next(request)
+        status = response.status_code
+        return response
+    finally:
+        st = request.state
+        log.info(
+            "request method=%s path=%s status=%d latency_ms=%d provider=%s model=%s input=%s size=%s",
+            request.method,
+            request.url.path,
+            status,
+            int((time.perf_counter() - start) * 1000),
+            getattr(st, "provider", "-"),
+            getattr(st, "model", "-"),
+            getattr(st, "input_type", "-"),
+            getattr(st, "size_bucket", "-"),
+        )
+
+
+# --------------------------------------------------------------------------- routes
+
+
+@app.get("/healthz")
+def healthz() -> JSONResponse:
+    cfg = configured()
+    ok = cfg.provider is not None and cfg.model is not None
+    return JSONResponse({"ok": ok, "provider": cfg.provider, "model": cfg.model}, status_code=200 if ok else 503)
+
+
+@app.post("/v1/extract")
+async def extract(request: Request) -> JSONResponse:
+    if not _authorized(request):
+        return _err(401, "unauthorized")
+    try:
+        raw = await _read_body(request)
+        system, user_text, image = _parse(raw, request)
+        del raw
+        try:
+            provider = get_provider()
+        except ProviderError as e:
+            log.error("provider init failed: %s", e.code)
+            raise ApiError(e.status, e.code) from None
+        request.state.provider = provider.name
+        request.state.model = provider.model
+        try:
+            reply: Any = await run_in_threadpool(provider.extract, system, user_text, image)
+        except ProviderError as e:
+            raise ApiError(e.status, e.code) from None
+        except Exception as e:  # noqa: BLE001 - unknown failure; log the class name only
+            log.error("provider failure: %s", type(e).__name__)
+            raise ApiError(502, "model_error") from None
+        if not isinstance(reply, dict):
+            raise ApiError(502, "model_error")
+        return JSONResponse({"provider": provider.name, "model": provider.model, "reply": reply})
+    except ApiError as e:
+        return _err(e.status, e.code)
+
+
+__all__ = ["app", "get_provider"]
