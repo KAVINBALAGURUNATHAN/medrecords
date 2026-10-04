@@ -84,6 +84,7 @@ class DriftDocumentRepository implements DocumentRepository {
                 extractionSource: Value(metadata.extractionSource?.name),
                 extractionEngine: Value(metadata.extractionEngine?.name),
                 contentHash: Value(metadata.contentHash),
+                personId: Value(metadata.personId),
               ),
             );
         await _insertDetails(id, metadata);
@@ -125,6 +126,7 @@ class DriftDocumentRepository implements DocumentRepository {
               followUpDate: Value(_dateOnlyOrNull(metadata.followUpDate)),
               followUpInstructions: Value(_blankToNull(metadata.followUpInstructions)),
               testsOrdered: Value(_blankToNull(metadata.testsOrdered)),
+              personId: Value(metadata.personId),
             ),
           );
       // Details are replaced as a whole: the edited lists are the truth.
@@ -195,6 +197,13 @@ class DriftDocumentRepository implements DocumentRepository {
             ));
       }
     }
+  }
+
+  @override
+  Future<void> assignPerson(int documentId, int? personId) async {
+    await (_db.update(_db.documents)..where((d) => d.id.equals(documentId)))
+        .write(DocumentsCompanion(personId: Value(personId)));
+    AppLogger.event('document_person_assigned');
   }
 
   @override
@@ -308,6 +317,7 @@ class DriftDocumentRepository implements DocumentRepository {
         fileRef: row.filePath,
         fileKind: DocumentFileKind.values.byName(row.fileKind),
         createdAt: row.createdAt,
+        personId: row.personId,
         labResults: [
           for (final t in labs)
             LabResult(

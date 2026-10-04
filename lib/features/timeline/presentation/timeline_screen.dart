@@ -2,17 +2,22 @@ import 'package:flutter/material.dart';
 
 import '../../../app_scope.dart';
 import '../../../core/security/app_logger.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/option_chip.dart';
 import '../../../core/widgets/states.dart';
 import '../../documents/domain/document_query.dart';
+import '../../documents/domain/document_type.dart';
 import '../../documents/domain/medical_document.dart';
 import '../../documents/presentation/add_record_flow.dart';
 import '../../documents/presentation/document_details_screen.dart';
 import '../../documents/presentation/widgets/document_card.dart';
+import '../../people/domain/person.dart';
+import '../../people/presentation/person_widgets.dart';
 import '../../search/presentation/search_screen.dart';
 import '../../settings/presentation/settings_screen.dart';
+import '../../trends/presentation/trends_screen.dart';
 import 'filter_sheet.dart';
 
 class TimelineScreen extends StatefulWidget {
@@ -24,12 +29,16 @@ class TimelineScreen extends StatefulWidget {
 
 class _TimelineScreenState extends State<TimelineScreen> {
   Stream<List<MedicalDocument>>? _documents;
+  Stream<List<Person>>? _people;
   DocumentQuery _filters = const DocumentQuery();
+  PersonFilter _person = PersonFilter.all;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _documents ??= AppScope.of(context).documents.watchAll();
+    final scope = AppScope.of(context);
+    _documents ??= scope.documents.watchAll();
+    _people ??= scope.people?.watchAll();
   }
 
   void _retry() =>
@@ -43,6 +52,20 @@ class _TimelineScreenState extends State<TimelineScreen> {
     }
   }
 
+  Future<void> _addPerson() async {
+    final repo = AppScope.of(context).people;
+    if (repo == null) return;
+    final person = await addPersonFlow(context, repo);
+    if (person != null && mounted) {
+      setState(() => _person = PersonFilter.person(person.id));
+    }
+  }
+
+  Future<void> _managePeople() async {
+    final repo = AppScope.of(context).people;
+    if (repo != null) await showManagePeopleSheet(context, repository: repo);
+  }
+
   Future<void> _openFilters() async {
     final result = await showFilterSheet(context, _filters);
     if (result != null) setState(() => _filters = result);
@@ -53,103 +76,297 @@ class _TimelineScreenState extends State<TimelineScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<List<MedicalDocument>>(
-      stream: _documents,
-      builder: (context, snapshot) {
-        final all = snapshot.data;
-        final hasRecords = all != null && all.isNotEmpty;
+    return StreamBuilder<List<Person>>(
+      stream: _people,
+      builder: (context, peopleSnap) {
+        final people = _people == null ? null : (peopleSnap.data ?? const <Person>[]);
+        // A removed person falls back to everyone.
+        if (people != null &&
+            _person.personId != null &&
+            peopleSnap.hasData &&
+            !people.any((p) => p.id == _person.personId)) {
+          _person = PersonFilter.all;
+        }
+        return StreamBuilder<List<MedicalDocument>>(
+          stream: _documents,
+          builder: (context, snapshot) => _buildScaffold(context, snapshot, people),
+        );
+      },
+    );
+  }
 
-        final Widget body;
-        if (snapshot.hasError) {
-          AppLogger.error('timeline_load', snapshot.error!);
-          body = ErrorState(
-            message: 'Unable to load your records.',
-            onRetry: _retry,
-          );
-        } else if (all == null) {
-          body = const LoadingState();
-        } else if (all.isEmpty) {
-          body = EmptyState(
-            icon: Icons.description_outlined,
-            title: 'No medical records yet',
-            message: 'Import your first medical document to get started.',
-            action: PrimaryButton(
-              label: 'Import Document',
-              icon: Icons.add,
-              onPressed: _addRecord,
+  Widget _buildScaffold(
+    BuildContext context,
+    AsyncSnapshot<List<MedicalDocument>> snapshot,
+    List<Person>? people,
+  ) {
+    final all = snapshot.data;
+    final hasRecords = all != null && all.isNotEmpty;
+
+    final Widget body;
+    if (snapshot.hasError) {
+      AppLogger.error('timeline_load', snapshot.error!);
+      body = ErrorState(message: 'Unable to load your records.', onRetry: _retry);
+    } else if (all == null) {
+      body = const LoadingState();
+    } else if (all.isEmpty) {
+      body = _FirstRunGuide(onAdd: _addRecord);
+    } else {
+      final forPerson = all.where(_person.matches).toList();
+      final visible = forPerson.where((d) => _filters.matches(d)).toList();
+      final types = {for (final d in forPerson) d.type};
+      body = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (people != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: PersonSwitcher(
+                people: people,
+                selected: _person,
+                onSelected: (p) => setState(() => _person = p),
+                onAdd: _addPerson,
+                onManage: _managePeople,
+              ),
             ),
-          );
-        } else {
-          final visible = all.where((d) => _filters.matches(d)).toList();
-          body = Column(
-            children: [
-              if (_filters.hasFilters)
-                _ActiveFilters(
-                  filters: _filters,
-                  resultCount: visible.length,
-                  onChanged: (q) => setState(() => _filters = q),
-                ),
-              Expanded(
-                child: visible.isEmpty
+          if (types.length > 1 || _filters.type != null)
+            _TypeChips(
+              types: DocumentType.values
+                  .where((t) => types.contains(t) || t == _filters.type)
+                  .toList(),
+              selected: _filters.type,
+              onSelected: (t) => setState(() => _filters = t == null
+                  ? _filters.withoutType()
+                  : DocumentQuery(
+                      text: _filters.text,
+                      type: t,
+                      dateFilter: _filters.dateFilter,
+                      customStart: _filters.customStart,
+                      customEnd: _filters.customEnd,
+                    )),
+            ),
+          if (_filters.hasFilters)
+            _ActiveFilters(
+              filters: _filters,
+              resultCount: visible.length,
+              onChanged: (q) => setState(() => _filters = q),
+            ),
+          Expanded(
+            child: visible.isNotEmpty
+                ? _TimelineList(
+                    documents: visible,
+                    people: people ?? const [],
+                    onOpen: (d) => _push(DocumentDetailsScreen(document: d)),
+                  )
+                : forPerson.isEmpty
                     ? EmptyState(
+                        icon: Icons.person_search_outlined,
+                        title: _person.isUnassigned
+                            ? 'No unassigned records'
+                            : 'No records for ${personFilterLabel(_person, people ?? const [])} yet',
+                        message: 'Open a record and choose “Family member” to assign '
+                            'it, or import a new document.',
+                        action: PrimaryButton(
+                          label: 'Import Document',
+                          icon: Icons.add,
+                          onPressed: _addRecord,
+                        ),
+                      )
+                    : EmptyState(
                         icon: Icons.filter_list_off,
                         title: 'No matching records',
                         message: 'No records match the selected filters.',
                         action: SecondaryButton(
                           label: 'Clear filters',
-                          onPressed: () => setState(
-                              () => _filters = const DocumentQuery()),
+                          onPressed: () => setState(() => _filters = const DocumentQuery()),
                         ),
-                      )
-                    : _TimelineList(
-                        documents: visible,
-                        onOpen: (d) =>
-                            _push(DocumentDetailsScreen(document: d)),
                       ),
-              ),
-            ],
-          );
-        }
+          ),
+        ],
+      );
+    }
 
-        return Scaffold(
-          appBar: AppBar(
-            title: const Text('Medical Records'),
-            actions: [
-              IconButton(
-                tooltip: 'Search',
-                icon: const Icon(Icons.search),
-                onPressed: () => _push(const SearchScreen()),
-              ),
-              IconButton(
-                tooltip: _filters.hasFilters
-                    ? 'Filter records (filters on)'
-                    : 'Filter records',
-                icon: Badge(
-                  isLabelVisible: _filters.hasFilters,
-                  smallSize: 8,
-                  child: const Icon(Icons.filter_list),
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Medical Records'),
+        actions: [
+          IconButton(
+            tooltip: 'Search',
+            icon: const Icon(Icons.search),
+            onPressed: () => _push(const SearchScreen()),
+          ),
+          if (hasRecords)
+            IconButton(
+              tooltip: 'Trends',
+              icon: const Icon(Icons.show_chart),
+              onPressed: () => _push(TrendsScreen(initialPerson: _person)),
+            ),
+          IconButton(
+            tooltip: _filters.hasFilters ? 'Filter records (filters on)' : 'Filter records',
+            icon: Badge(
+              isLabelVisible: _filters.hasFilters,
+              smallSize: 8,
+              child: const Icon(Icons.filter_list),
+            ),
+            onPressed: hasRecords ? _openFilters : null,
+          ),
+          IconButton(
+            tooltip: 'Settings',
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => _push(const SettingsScreen()),
+          ),
+          const SizedBox(width: 4),
+        ],
+      ),
+      floatingActionButton: hasRecords
+          ? FloatingActionButton.extended(
+              onPressed: _addRecord,
+              icon: const Icon(Icons.add),
+              label: const Text('Import'),
+              tooltip: 'Import document',
+            )
+          : null,
+      body: body,
+    );
+  }
+}
+
+/// First run: what the app does in three short steps, and one button.
+class _FirstRunGuide extends StatelessWidget {
+  const _FirstRunGuide({required this.onAdd});
+
+  final VoidCallback onAdd;
+
+  static const _steps = [
+    (Icons.upload_file_outlined, 'Import a PDF or a photo of a report.'),
+    (Icons.fact_check_outlined, 'Check the details found, then save.'),
+    (Icons.timeline_outlined, 'Find it here, sorted by date.'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ExcludeSemantics(
+                child: Center(
+                  child: Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: const BoxDecoration(
+                      color: AppColors.lightBlue,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(Icons.description_outlined, size: 44, color: AppColors.primary),
+                  ),
                 ),
-                onPressed: hasRecords ? _openFilters : null,
               ),
-              IconButton(
-                tooltip: 'Settings',
-                icon: const Icon(Icons.settings_outlined),
-                onPressed: () => _push(const SettingsScreen()),
+              const SizedBox(height: 20),
+              Semantics(
+                header: true,
+                child: Text(
+                  'Add your first report',
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
+                ),
               ),
-              const SizedBox(width: 4),
+              const SizedBox(height: 8),
+              Text(
+                'Your records stay on this phone.',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary),
+              ),
+              const SizedBox(height: 24),
+              Card(
+                elevation: 0,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  child: Column(
+                    children: [
+                      for (final (i, (icon, text)) in _steps.indexed)
+                        MergeSemantics(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                CircleAvatar(
+                                  radius: 14,
+                                  backgroundColor: AppColors.lightBlue,
+                                  child: Text(
+                                    '${i + 1}',
+                                    style: theme.textTheme.labelLarge?.copyWith(
+                                      color: AppColors.primary,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                ExcludeSemantics(child: Icon(icon, color: AppColors.primary)),
+                                const SizedBox(width: 12),
+                                Expanded(child: Text(text, style: theme.textTheme.bodyLarge)),
+                              ],
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 24),
+              PrimaryButton(label: 'Import Document', icon: Icons.add, onPressed: onAdd),
             ],
           ),
-          floatingActionButton: hasRecords
-              ? FloatingActionButton.extended(
-                  onPressed: _addRecord,
-                  icon: const Icon(Icons.add),
-                  label: const Text('Import'),
-                  tooltip: 'Import document',
-                )
-              : null,
-          body: body,
-        );
-      },
+        ),
+      ),
+    );
+  }
+}
+
+class _TypeChips extends StatelessWidget {
+  const _TypeChips({required this.types, required this.selected, required this.onSelected});
+
+  final List<DocumentType> types;
+  final DocumentType? selected;
+  final ValueChanged<DocumentType?> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      container: true,
+      label: 'Document type',
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+        child: Row(
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: OptionChip(
+                label: 'All types',
+                selected: selected == null,
+                onSelected: () => onSelected(null),
+              ),
+            ),
+            for (final t in types)
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: OptionChip(
+                  label: t.label,
+                  icon: t.icon,
+                  selected: selected == t,
+                  onSelected: () => onSelected(selected == t ? null : t),
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -170,36 +387,26 @@ class _ActiveFilters extends StatelessWidget {
     final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Wrap(
+        spacing: 8,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          Wrap(
-            spacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              if (filters.type != null)
-                ActiveFilterChip(
-                  label: filters.type!.label,
-                  onRemove: () => onChanged(filters.withoutType()),
-                ),
-              if (filters.dateFilter != DateFilter.all)
-                ActiveFilterChip(
-                  label: dateFilterLabel(filters),
-                  onRemove: () => onChanged(filters.withoutDate()),
-                ),
-              TextButton(
-                onPressed: () => onChanged(const DocumentQuery()),
-                child: const Text('Clear all'),
-              ),
-            ],
-          ),
+          // The type is shown by the selected chip above.
+          if (filters.dateFilter != DateFilter.all)
+            ActiveFilterChip(
+              label: dateFilterLabel(filters),
+              onRemove: () => onChanged(filters.withoutDate()),
+            ),
           Semantics(
             liveRegion: true,
             child: Text(
               resultCount == 1 ? '1 record' : '$resultCount records',
-              style: theme.textTheme.bodySmall
-                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
+          ),
+          TextButton(
+            onPressed: () => onChanged(const DocumentQuery()),
+            child: const Text('Clear all'),
           ),
         ],
       ),
@@ -217,15 +424,17 @@ class _UndatedHeader {
 /// are grouped under "Date not specified". The import date is never used
 /// as the medical date.
 class _TimelineList extends StatelessWidget {
-  const _TimelineList({required this.documents, required this.onOpen});
+  const _TimelineList({required this.documents, required this.people, required this.onOpen});
 
   final List<MedicalDocument> documents;
+  final List<Person> people;
   final ValueChanged<MedicalDocument> onOpen;
 
   @override
   Widget build(BuildContext context) {
     final dated = documents.where((d) => d.documentDate != null);
     final undated = documents.where((d) => d.documentDate == null).toList();
+    final names = {for (final p in people) p.id: p.name};
 
     final items = <Object>[];
     DateTime? month;
@@ -243,16 +452,18 @@ class _TimelineList extends StatelessWidget {
     }
 
     return ListView.builder(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 104),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 104),
       itemCount: items.length,
       itemBuilder: (context, i) => switch (items[i]) {
-        final DateTime month =>
-          _MonthHeader(label: formatMonthYear(month), first: i == 0),
-        _UndatedHeader() =>
-          _MonthHeader(label: 'Date not specified', first: i == 0),
+        final DateTime month => _MonthHeader(label: formatMonthYear(month), first: i == 0),
+        _UndatedHeader() => _MonthHeader(label: 'Date not specified', first: i == 0),
         final MedicalDocument doc => Padding(
-            padding: const EdgeInsets.only(bottom: 16),
-            child: DocumentCard(document: doc, onTap: () => onOpen(doc)),
+            padding: const EdgeInsets.only(bottom: 12),
+            child: DocumentCard(
+              document: doc,
+              personName: names[doc.personId],
+              onTap: () => onOpen(doc),
+            ),
           ),
         _ => const SizedBox.shrink(),
       },
@@ -270,14 +481,14 @@ class _MonthHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: EdgeInsets.fromLTRB(4, first ? 8 : 16, 4, 8),
+      padding: EdgeInsets.fromLTRB(4, first ? 8 : 20, 4, 8),
       child: Semantics(
         header: true,
         child: Text(
           label,
           style: theme.textTheme.titleSmall?.copyWith(
             color: theme.colorScheme.primary,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w700,
           ),
         ),
       ),

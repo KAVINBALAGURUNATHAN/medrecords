@@ -10,6 +10,8 @@ import '../../documents/domain/document_query.dart';
 import '../../documents/domain/medical_document.dart';
 import '../../documents/presentation/document_details_screen.dart';
 import '../../documents/presentation/widgets/document_card.dart';
+import '../../people/domain/person.dart';
+import '../../people/presentation/person_widgets.dart';
 
 /// Searches through [DocumentSearch], so a smarter engine can be swapped in
 /// later without changing this screen.
@@ -28,6 +30,14 @@ class _SearchScreenState extends State<SearchScreen> {
   bool _pending = false;
   String _text = '';
   Stream<List<MedicalDocument>>? _results;
+  Stream<List<Person>>? _people;
+  PersonFilter _person = PersonFilter.all;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _people ??= AppScope.of(context).people?.watchAll();
+  }
 
   @override
   void dispose() {
@@ -73,6 +83,22 @@ class _SearchScreenState extends State<SearchScreen> {
               autofocus: true,
             ),
           ),
+          if (_people != null)
+            StreamBuilder<List<Person>>(
+              stream: _people,
+              builder: (context, snapshot) {
+                final people = snapshot.data;
+                if (people == null || people.isEmpty) return const SizedBox.shrink();
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: PersonSwitcher(
+                    people: people,
+                    selected: _person,
+                    onSelected: (p) => setState(() => _person = p),
+                  ),
+                );
+              },
+            ),
           SizedBox(
             height: 3,
             child: _pending ? const LinearProgressIndicator() : null,
@@ -101,7 +127,7 @@ class _SearchScreenState extends State<SearchScreen> {
             onRetry: () => _run(_text),
           );
         }
-        final results = snapshot.data;
+        final results = snapshot.data?.where(_person.matches).toList();
         if (results == null) return const LoadingState(message: 'Searching…');
         if (results.isEmpty) {
           return EmptyState(

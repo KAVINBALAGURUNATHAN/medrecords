@@ -31,10 +31,15 @@ abstract interface class DocumentRepository {
   });
 
   /// Replaces the user-verified information of an existing record with
-  /// [metadata] (all fields and structured details, in one transaction).
+  /// [metadata] (all fields, including the person, and structured details,
+  /// in one transaction).
   /// The stored original file, import date, extracted text and duplicate
   /// fingerprint are never changed.
   Future<MedicalDocument> updateDocument(MedicalDocument document, NewDocumentMetadata metadata);
+
+  /// Sets (or with null, clears) the family member a record belongs to.
+  /// Nothing else about the record changes.
+  Future<void> assignPerson(int documentId, int? personId);
 
   /// The original file contents, byte-for-byte as imported.
   Future<Uint8List> readOriginal(MedicalDocument document);

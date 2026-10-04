@@ -10,9 +10,13 @@ import '../../../core/widgets/metadata_row.dart';
 import '../../../core/widgets/section_header.dart';
 import '../domain/medical_details.dart';
 import '../domain/medical_document.dart';
+import '../../people/domain/person.dart';
+import '../../people/presentation/person_widgets.dart';
+import '../../trends/presentation/trends_screen.dart';
 import 'document_viewer_screen.dart';
 import 'review_document_screen.dart';
 import 'widgets/document_card.dart';
+import 'widgets/lab_results_table.dart';
 
 /// Shows the user-verified medical information stored for one document.
 /// Empty sections are hidden; nothing is ever filled with placeholder values.
@@ -33,14 +37,44 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
 
   Future<void> _edit() async {
     final documents = AppScope.of(context).documents;
+    final personId = _doc.personId;
     final saved = await Navigator.of(context).push<bool>(MaterialPageRoute(
       builder: (_) => ReviewDocumentScreen.edit(existing: _doc),
     ));
     if (saved != true || !mounted) return;
-    final updated = await documents.findById(_doc.id);
-    if (updated != null && mounted) {
-      setState(() => _doc = updated);
+    var updated = await documents.findById(_doc.id);
+    // The edit form does not show the family member: keep the assignment.
+    if (updated != null && updated.personId != personId) {
+      await documents.assignPerson(updated.id, personId);
+      updated = await documents.findById(_doc.id);
+    }
+    final result = updated;
+    if (result != null && mounted) {
+      setState(() => _doc = result);
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Changes saved.')));
+    }
+  }
+
+  Future<void> _changePerson() async {
+    final scope = AppScope.of(context);
+    final people = scope.people;
+    if (people == null) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final choice = await showPersonPicker(
+      context,
+      repository: people,
+      current: PersonFilter.forDocument(_doc),
+    );
+    if (choice == null || !mounted) return;
+    try {
+      await scope.documents.assignPerson(_doc.id, choice.personId);
+      final updated = await scope.documents.findById(_doc.id);
+      if (updated != null && mounted) setState(() => _doc = updated);
+    } catch (e) {
+      AppLogger.error('document_assign_person', e);
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Unable to change the family member. Please try again.')),
+      );
     }
   }
 
@@ -98,6 +132,15 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
               ),
             )
           else ...[
+            if (doc.labResults.isNotEmpty)
+              IconButton(
+                tooltip: 'Trends',
+                color: AppColors.primary,
+                icon: const Icon(Icons.show_chart),
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => TrendsScreen(initialPerson: PersonFilter.forDocument(doc)),
+                )),
+              ),
             IconButton(
               tooltip: 'Edit record',
               color: AppColors.primary,
@@ -117,6 +160,10 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
           _Header(doc: doc),
+          if (AppScope.of(context).people case final people?) ...[
+            const SizedBox(height: 16),
+            _PersonTile(doc: doc, people: people.watchAll(), onChange: _changePerson),
+          ],
           const SizedBox(height: 32),
           const SectionHeader('Document information'),
           _SectionCard(
@@ -162,9 +209,7 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
           if (doc.labResults.isNotEmpty)
             _Section(
               title: 'Test results',
-              children: _divided([
-                for (final r in doc.labResults) _LabResultRow(result: r),
-              ]),
+              children: [LabResultsTable(results: doc.labResults)],
             ),
           if (doc.medicines.isNotEmpty)
             _Section(
@@ -428,54 +473,6 @@ class _LabelledParagraph extends StatelessWidget {
   }
 }
 
-/// One lab test exactly as printed. Results are not colour-coded or
-/// interpreted; a flag is shown as text only when the report has one.
-class _LabResultRow extends StatelessWidget {
-  const _LabResultRow({required this.result});
-
-  final LabResult result;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final value = result.valueWithUnit;
-    final flag = result.flag?.trim();
-    final valueLine = [
-      if (value.isNotEmpty) value,
-      if (flag != null && flag.isNotEmpty) '($flag)',
-    ].join(' ');
-    return MergeSemantics(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              result.testName,
-              style: theme.textTheme.bodyLarge
-                  ?.copyWith(fontWeight: FontWeight.w600),
-            ),
-            if (valueLine.isNotEmpty)
-              Text(valueLine, style: theme.textTheme.bodyLarge),
-            if (_hasText(result.referenceRange))
-              Text(
-                'Ref: ${result.referenceRange}',
-                style: theme.textTheme.bodyMedium
-                    ?.copyWith(color: AppColors.textSecondary),
-              ),
-            if (_hasText(result.method))
-              Text(
-                'Method: ${result.method}',
-                style: theme.textTheme.bodyMedium
-                    ?.copyWith(color: AppColors.textSecondary),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _MedicineRow extends StatelessWidget {
   const _MedicineRow({required this.medicine});
 
@@ -573,6 +570,75 @@ class _ExtractedText extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Who the record belongs to, with a button to change it.
+class _PersonTile extends StatefulWidget {
+  const _PersonTile({required this.doc, required this.people, required this.onChange});
+
+  final MedicalDocument doc;
+  final Stream<List<Person>> people;
+  final VoidCallback onChange;
+
+  @override
+  State<_PersonTile> createState() => _PersonTileState();
+}
+
+class _PersonTileState extends State<_PersonTile> {
+  late final Stream<List<Person>> _people = widget.people;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return StreamBuilder<List<Person>>(
+      stream: _people,
+      builder: (context, snapshot) {
+        final id = widget.doc.personId;
+        final person = snapshot.data?.where((p) => p.id == id).firstOrNull;
+        final name = id == null ? 'Unassigned' : (person?.displayName ?? '');
+        return Container(
+          padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
+          decoration: BoxDecoration(
+            color: AppColors.background,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: Row(
+            children: [
+              const ExcludeSemantics(child: Icon(Icons.person_outline, color: AppColors.primary)),
+              const SizedBox(width: 12),
+              Expanded(
+                child: MergeSemantics(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Family member',
+                          style: theme.textTheme.labelMedium?.copyWith(color: AppColors.textSecondary)),
+                      Text(
+                        name,
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          fontStyle: id == null ? FontStyle.italic : null,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              TextButton(
+                onPressed: widget.onChange,
+                child: Semantics(
+                  label: 'Change family member',
+                  excludeSemantics: true,
+                  child: const Text('Change'),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

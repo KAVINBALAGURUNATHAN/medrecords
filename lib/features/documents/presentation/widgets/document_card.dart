@@ -64,10 +64,18 @@ List<String> documentSummaryLines(MedicalDocument document) {
 /// One record in a list (timeline or search results). Shows only metadata
 /// that actually exists: no placeholder doctor or hospital.
 class DocumentCard extends StatelessWidget {
-  const DocumentCard({super.key, required this.document, required this.onTap});
+  const DocumentCard({
+    super.key,
+    required this.document,
+    required this.onTap,
+    this.personName,
+  });
 
   final MedicalDocument document;
   final VoidCallback onTap;
+
+  /// Name of the family member the record belongs to, when assigned.
+  final String? personName;
 
   @override
   Widget build(BuildContext context) {
@@ -86,6 +94,7 @@ class DocumentCard extends StatelessWidget {
       date,
       if (source.isNotEmpty) source,
       ...summary,
+      if (personName != null) 'Family member: $personName',
       document.fileKind.label,
     ].join(', ');
 
@@ -141,16 +150,30 @@ class DocumentCard extends StatelessWidget {
                           style: theme.textTheme.bodyMedium,
                         ),
                       if (summary.isNotEmpty) ...[
-                        const SizedBox(height: 4),
-                        for (final line in summary)
-                          Text(
-                            line,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: AppColors.text,
-                            ),
+                        const SizedBox(height: 8),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: AppColors.lightBlue,
+                            borderRadius: BorderRadius.circular(10),
                           ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              for (final line in summary)
+                                Text(
+                                  line,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    color: AppColors.navy,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
                       ],
                       const SizedBox(height: 8),
                       Wrap(
@@ -158,6 +181,7 @@ class DocumentCard extends StatelessWidget {
                         runSpacing: 8,
                         children: [
                           _Tag(document.type.label),
+                          if (personName != null) _Tag(personName!, icon: Icons.person_outline),
                           _Tag(document.fileKind.label),
                         ],
                       ),
@@ -178,9 +202,10 @@ class DocumentCard extends StatelessWidget {
 }
 
 class _Tag extends StatelessWidget {
-  const _Tag(this.text);
+  const _Tag(this.text, {this.icon});
 
   final String text;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -192,11 +217,23 @@ class _Tag extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: AppColors.border),
       ),
-      child: Text(
-        text,
-        style: theme.textTheme.labelSmall?.copyWith(
-          color: theme.colorScheme.onSurfaceVariant,
-        ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 14, color: theme.colorScheme.onSurfaceVariant),
+            const SizedBox(width: 4),
+          ],
+          Flexible(
+            child: Text(
+              text,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

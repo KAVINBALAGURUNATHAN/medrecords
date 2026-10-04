@@ -140,6 +140,9 @@ class _CapturingRepository implements DocumentRepository {
   Future<MedicalDocument?> findById(int id) async => null;
 
   @override
+  Future<void> assignPerson(int documentId, int? personId) => throw UnimplementedError();
+
+  @override
   Future<MedicalDocument> updateDocument(MedicalDocument document, NewDocumentMetadata metadata) =>
       throw UnimplementedError();
 

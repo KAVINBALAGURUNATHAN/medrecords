@@ -3,6 +3,306 @@
 part of 'app_database.dart';
 
 // ignore_for_file: type=lint
+class $PeopleTable extends People with TableInfo<$PeopleTable, PersonRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PeopleTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 100,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _relationMeta = const VerificationMeta(
+    'relation',
+  );
+  @override
+  late final GeneratedColumn<String> relation = GeneratedColumn<String>(
+    'relation',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, name, relation, createdAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'people';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PersonRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('relation')) {
+      context.handle(
+        _relationMeta,
+        relation.isAcceptableOrUnknown(data['relation']!, _relationMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PersonRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PersonRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      relation: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}relation'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $PeopleTable createAlias(String alias) {
+    return $PeopleTable(attachedDatabase, alias);
+  }
+}
+
+class PersonRow extends DataClass implements Insertable<PersonRow> {
+  final int id;
+  final String name;
+  final String? relation;
+  final DateTime createdAt;
+  const PersonRow({
+    required this.id,
+    required this.name,
+    this.relation,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || relation != null) {
+      map['relation'] = Variable<String>(relation);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  PeopleCompanion toCompanion(bool nullToAbsent) {
+    return PeopleCompanion(
+      id: Value(id),
+      name: Value(name),
+      relation: relation == null && nullToAbsent
+          ? const Value.absent()
+          : Value(relation),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory PersonRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PersonRow(
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      relation: serializer.fromJson<String?>(json['relation']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+      'relation': serializer.toJson<String?>(relation),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  PersonRow copyWith({
+    int? id,
+    String? name,
+    Value<String?> relation = const Value.absent(),
+    DateTime? createdAt,
+  }) => PersonRow(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    relation: relation.present ? relation.value : this.relation,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  PersonRow copyWithCompanion(PeopleCompanion data) {
+    return PersonRow(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      relation: data.relation.present ? data.relation.value : this.relation,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PersonRow(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('relation: $relation, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name, relation, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PersonRow &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.relation == this.relation &&
+          other.createdAt == this.createdAt);
+}
+
+class PeopleCompanion extends UpdateCompanion<PersonRow> {
+  final Value<int> id;
+  final Value<String> name;
+  final Value<String?> relation;
+  final Value<DateTime> createdAt;
+  const PeopleCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.relation = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  PeopleCompanion.insert({
+    this.id = const Value.absent(),
+    required String name,
+    this.relation = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  }) : name = Value(name);
+  static Insertable<PersonRow> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+    Expression<String>? relation,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (relation != null) 'relation': relation,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  PeopleCompanion copyWith({
+    Value<int>? id,
+    Value<String>? name,
+    Value<String?>? relation,
+    Value<DateTime>? createdAt,
+  }) {
+    return PeopleCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      relation: relation ?? this.relation,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (relation.present) {
+      map['relation'] = Variable<String>(relation.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PeopleCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('relation: $relation, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $DocumentsTable extends Documents
     with TableInfo<$DocumentsTable, DocumentRow> {
   @override
@@ -320,6 +620,20 @@ class $DocumentsTable extends Documents
         type: DriftSqlType.string,
         requiredDuringInsert: false,
       );
+  static const VerificationMeta _personIdMeta = const VerificationMeta(
+    'personId',
+  );
+  @override
+  late final GeneratedColumn<int> personId = GeneratedColumn<int>(
+    'person_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES people (id) ON DELETE SET NULL',
+    ),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -350,6 +664,7 @@ class $DocumentsTable extends Documents
     visitId,
     doctorRole,
     doctorSourceLabel,
+    personId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -575,6 +890,12 @@ class $DocumentsTable extends Documents
         ),
       );
     }
+    if (data.containsKey('person_id')) {
+      context.handle(
+        _personIdMeta,
+        personId.isAcceptableOrUnknown(data['person_id']!, _personIdMeta),
+      );
+    }
     return context;
   }
 
@@ -696,6 +1017,10 @@ class $DocumentsTable extends Documents
         DriftSqlType.string,
         data['${effectivePrefix}doctor_source_label'],
       ),
+      personId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}person_id'],
+      ),
     );
   }
 
@@ -777,6 +1102,10 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
 
   /// Label written before the doctor's name, as in the document.
   final String? doctorSourceLabel;
+
+  /// The family member this record belongs to; null = unassigned (all
+  /// records imported before v6). Deleting the person keeps the record.
+  final int? personId;
   const DocumentRow({
     required this.id,
     required this.documentType,
@@ -806,6 +1135,7 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
     this.visitId,
     this.doctorRole,
     this.doctorSourceLabel,
+    this.personId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -881,6 +1211,9 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
     }
     if (!nullToAbsent || doctorSourceLabel != null) {
       map['doctor_source_label'] = Variable<String>(doctorSourceLabel);
+    }
+    if (!nullToAbsent || personId != null) {
+      map['person_id'] = Variable<int>(personId);
     }
     return map;
   }
@@ -959,6 +1292,9 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
       doctorSourceLabel: doctorSourceLabel == null && nullToAbsent
           ? const Value.absent()
           : Value(doctorSourceLabel),
+      personId: personId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(personId),
     );
   }
 
@@ -1000,6 +1336,7 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
       doctorSourceLabel: serializer.fromJson<String?>(
         json['doctorSourceLabel'],
       ),
+      personId: serializer.fromJson<int?>(json['personId']),
     );
   }
   @override
@@ -1034,6 +1371,7 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
       'visitId': serializer.toJson<String?>(visitId),
       'doctorRole': serializer.toJson<String?>(doctorRole),
       'doctorSourceLabel': serializer.toJson<String?>(doctorSourceLabel),
+      'personId': serializer.toJson<int?>(personId),
     };
   }
 
@@ -1066,6 +1404,7 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
     Value<String?> visitId = const Value.absent(),
     Value<String?> doctorRole = const Value.absent(),
     Value<String?> doctorSourceLabel = const Value.absent(),
+    Value<int?> personId = const Value.absent(),
   }) => DocumentRow(
     id: id ?? this.id,
     documentType: documentType ?? this.documentType,
@@ -1109,6 +1448,7 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
     doctorSourceLabel: doctorSourceLabel.present
         ? doctorSourceLabel.value
         : this.doctorSourceLabel,
+    personId: personId.present ? personId.value : this.personId,
   );
   DocumentRow copyWithCompanion(DocumentsCompanion data) {
     return DocumentRow(
@@ -1176,6 +1516,7 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
       doctorSourceLabel: data.doctorSourceLabel.present
           ? data.doctorSourceLabel.value
           : this.doctorSourceLabel,
+      personId: data.personId.present ? data.personId.value : this.personId,
     );
   }
 
@@ -1209,7 +1550,8 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
           ..write('patientIdNumber: $patientIdNumber, ')
           ..write('visitId: $visitId, ')
           ..write('doctorRole: $doctorRole, ')
-          ..write('doctorSourceLabel: $doctorSourceLabel')
+          ..write('doctorSourceLabel: $doctorSourceLabel, ')
+          ..write('personId: $personId')
           ..write(')'))
         .toString();
   }
@@ -1244,6 +1586,7 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
     visitId,
     doctorRole,
     doctorSourceLabel,
+    personId,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -1276,7 +1619,8 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
           other.patientIdNumber == this.patientIdNumber &&
           other.visitId == this.visitId &&
           other.doctorRole == this.doctorRole &&
-          other.doctorSourceLabel == this.doctorSourceLabel);
+          other.doctorSourceLabel == this.doctorSourceLabel &&
+          other.personId == this.personId);
 }
 
 class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
@@ -1308,6 +1652,7 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
   final Value<String?> visitId;
   final Value<String?> doctorRole;
   final Value<String?> doctorSourceLabel;
+  final Value<int?> personId;
   const DocumentsCompanion({
     this.id = const Value.absent(),
     this.documentType = const Value.absent(),
@@ -1337,6 +1682,7 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
     this.visitId = const Value.absent(),
     this.doctorRole = const Value.absent(),
     this.doctorSourceLabel = const Value.absent(),
+    this.personId = const Value.absent(),
   });
   DocumentsCompanion.insert({
     this.id = const Value.absent(),
@@ -1367,6 +1713,7 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
     this.visitId = const Value.absent(),
     this.doctorRole = const Value.absent(),
     this.doctorSourceLabel = const Value.absent(),
+    this.personId = const Value.absent(),
   }) : documentType = Value(documentType),
        title = Value(title),
        filePath = Value(filePath),
@@ -1400,6 +1747,7 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
     Expression<String>? visitId,
     Expression<String>? doctorRole,
     Expression<String>? doctorSourceLabel,
+    Expression<int>? personId,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1431,6 +1779,7 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
       if (visitId != null) 'visit_id': visitId,
       if (doctorRole != null) 'doctor_role': doctorRole,
       if (doctorSourceLabel != null) 'doctor_source_label': doctorSourceLabel,
+      if (personId != null) 'person_id': personId,
     });
   }
 
@@ -1463,6 +1812,7 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
     Value<String?>? visitId,
     Value<String?>? doctorRole,
     Value<String?>? doctorSourceLabel,
+    Value<int?>? personId,
   }) {
     return DocumentsCompanion(
       id: id ?? this.id,
@@ -1493,6 +1843,7 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
       visitId: visitId ?? this.visitId,
       doctorRole: doctorRole ?? this.doctorRole,
       doctorSourceLabel: doctorSourceLabel ?? this.doctorSourceLabel,
+      personId: personId ?? this.personId,
     );
   }
 
@@ -1585,6 +1936,9 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
     if (doctorSourceLabel.present) {
       map['doctor_source_label'] = Variable<String>(doctorSourceLabel.value);
     }
+    if (personId.present) {
+      map['person_id'] = Variable<int>(personId.value);
+    }
     return map;
   }
 
@@ -1618,7 +1972,8 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
           ..write('patientIdNumber: $patientIdNumber, ')
           ..write('visitId: $visitId, ')
           ..write('doctorRole: $doctorRole, ')
-          ..write('doctorSourceLabel: $doctorSourceLabel')
+          ..write('doctorSourceLabel: $doctorSourceLabel, ')
+          ..write('personId: $personId')
           ..write(')'))
         .toString();
   }
@@ -3699,6 +4054,7 @@ class BillItemsCompanion extends UpdateCompanion<BillItemRow> {
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
+  late final $PeopleTable people = $PeopleTable(this);
   late final $DocumentsTable documents = $DocumentsTable(this);
   late final $LabResultsTable labResults = $LabResultsTable(this);
   late final $MedicinesTable medicines = $MedicinesTable(this);
@@ -3718,6 +4074,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
+    people,
     documents,
     labResults,
     medicines,
@@ -3729,6 +4086,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'people',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('documents', kind: UpdateKind.update)],
+    ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
         'documents',
@@ -3767,6 +4131,276 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   ]);
 }
 
+typedef $$PeopleTableCreateCompanionBuilder = PeopleCompanion Function({
+  Value<int> id,
+  required String name,
+  Value<String?> relation,
+  Value<DateTime> createdAt,
+});
+typedef $$PeopleTableUpdateCompanionBuilder = PeopleCompanion Function({
+  Value<int> id,
+  Value<String> name,
+  Value<String?> relation,
+  Value<DateTime> createdAt,
+});
+
+final class $$PeopleTableReferences
+    extends BaseReferences<_$AppDatabase, $PeopleTable, PersonRow> {
+  $$PeopleTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$DocumentsTable, List<DocumentRow>>
+  _documentsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.documents,
+    aliasName: 'people__id__documents__person_id',
+  );
+
+  $$DocumentsTableProcessedTableManager get documentsRefs {
+    final manager = $$DocumentsTableTableManager(
+      $_db,
+      $_db.documents,
+    ).filter((f) => f.personId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_documentsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$PeopleTableFilterComposer
+    extends Composer<_$AppDatabase, $PeopleTable> {
+  $$PeopleTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get relation => $composableBuilder(
+    column: $table.relation,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> documentsRefs(
+    Expression<bool> Function($$DocumentsTableFilterComposer f) f,
+  ) {
+    final $$DocumentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.personId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableFilterComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$PeopleTableOrderingComposer
+    extends Composer<_$AppDatabase, $PeopleTable> {
+  $$PeopleTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get relation => $composableBuilder(
+    column: $table.relation,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PeopleTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PeopleTable> {
+  $$PeopleTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get relation =>
+      $composableBuilder(column: $table.relation, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  Expression<T> documentsRefs<T extends Object>(
+    Expression<T> Function($$DocumentsTableAnnotationComposer a) f,
+  ) {
+    final $$DocumentsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.personId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$PeopleTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PeopleTable,
+          PersonRow,
+          $$PeopleTableFilterComposer,
+          $$PeopleTableOrderingComposer,
+          $$PeopleTableAnnotationComposer,
+          $$PeopleTableCreateCompanionBuilder,
+          $$PeopleTableUpdateCompanionBuilder,
+          (PersonRow, $$PeopleTableReferences),
+          PersonRow,
+          PrefetchHooks Function({bool documentsRefs})
+        > {
+  $$PeopleTableTableManager(_$AppDatabase db, $PeopleTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PeopleTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PeopleTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PeopleTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String?> relation = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => PeopleCompanion(
+                id: id,
+                name: name,
+                relation: relation,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String name,
+                Value<String?> relation = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => PeopleCompanion.insert(
+                id: id,
+                name: name,
+                relation: relation,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PeopleTable, PersonRow>(table),
+                  $$PeopleTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({documentsRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (documentsRefs) db.documents],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (documentsRefs)
+                    await $_getPrefetchedData<
+                      PersonRow,
+                      $PeopleTable,
+                      DocumentRow
+                    >(
+                      currentTable: table,
+                      referencedTable: $$PeopleTableReferences
+                          ._documentsRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$PeopleTableReferences(db, table, p0).documentsRefs,
+                      referencedItemsForCurrentItem: (item, referencedItems) =>
+                          referencedItems.where((e) => e.personId == item.id),
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$PeopleTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PeopleTable,
+      PersonRow,
+      $$PeopleTableFilterComposer,
+      $$PeopleTableOrderingComposer,
+      $$PeopleTableAnnotationComposer,
+      $$PeopleTableCreateCompanionBuilder,
+      $$PeopleTableUpdateCompanionBuilder,
+      (PersonRow, $$PeopleTableReferences),
+      PersonRow,
+      PrefetchHooks Function({bool documentsRefs})
+    >;
 typedef $$DocumentsTableCreateCompanionBuilder = DocumentsCompanion Function({
   Value<int> id,
   required String documentType,
@@ -3796,6 +4430,7 @@ typedef $$DocumentsTableCreateCompanionBuilder = DocumentsCompanion Function({
   Value<String?> visitId,
   Value<String?> doctorRole,
   Value<String?> doctorSourceLabel,
+  Value<int?> personId,
 });
 typedef $$DocumentsTableUpdateCompanionBuilder = DocumentsCompanion Function({
   Value<int> id,
@@ -3826,11 +4461,29 @@ typedef $$DocumentsTableUpdateCompanionBuilder = DocumentsCompanion Function({
   Value<String?> visitId,
   Value<String?> doctorRole,
   Value<String?> doctorSourceLabel,
+  Value<int?> personId,
 });
 
 final class $$DocumentsTableReferences
     extends BaseReferences<_$AppDatabase, $DocumentsTable, DocumentRow> {
   $$DocumentsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $PeopleTable _personIdTable(_$AppDatabase db) =>
+      db.people.createAlias('documents__person_id__people__id');
+
+  $$PeopleTableProcessedTableManager? get personId {
+    final $_column = $_itemColumn<int>('person_id');
+    if ($_column == null) return null;
+    final manager = $$PeopleTableTableManager(
+      $_db,
+      $_db.people,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_personIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
 
   static MultiTypedResultKey<$LabResultsTable, List<LabResultRow>>
   _labResultsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
@@ -4071,6 +4724,29 @@ class $$DocumentsTableFilterComposer
     column: $table.doctorSourceLabel,
     builder: (column) => ColumnFilters(column),
   );
+
+  $$PeopleTableFilterComposer get personId {
+    final $$PeopleTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.personId,
+      referencedTable: $db.people,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PeopleTableFilterComposer(
+            $db: $db,
+            $table: $db.people,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 
   Expression<bool> labResultsRefs(
     Expression<bool> Function($$LabResultsTableFilterComposer f) f,
@@ -4346,6 +5022,29 @@ class $$DocumentsTableOrderingComposer
     column: $table.doctorSourceLabel,
     builder: (column) => ColumnOrderings(column),
   );
+
+  $$PeopleTableOrderingComposer get personId {
+    final $$PeopleTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.personId,
+      referencedTable: $db.people,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PeopleTableOrderingComposer(
+            $db: $db,
+            $table: $db.people,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$DocumentsTableAnnotationComposer
@@ -4476,6 +5175,29 @@ class $$DocumentsTableAnnotationComposer
     column: $table.doctorSourceLabel,
     builder: (column) => column,
   );
+
+  $$PeopleTableAnnotationComposer get personId {
+    final $$PeopleTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.personId,
+      referencedTable: $db.people,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PeopleTableAnnotationComposer(
+            $db: $db,
+            $table: $db.people,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 
   Expression<T> labResultsRefs<T extends Object>(
     Expression<T> Function($$LabResultsTableAnnotationComposer a) f,
@@ -4617,6 +5339,7 @@ class $$DocumentsTableTableManager
           (DocumentRow, $$DocumentsTableReferences),
           DocumentRow,
           PrefetchHooks Function({
+            bool personId,
             bool labResultsRefs,
             bool medicinesRefs,
             bool imagingReportsRefs,
@@ -4665,6 +5388,7 @@ class $$DocumentsTableTableManager
                 Value<String?> visitId = const Value.absent(),
                 Value<String?> doctorRole = const Value.absent(),
                 Value<String?> doctorSourceLabel = const Value.absent(),
+                Value<int?> personId = const Value.absent(),
               }) => DocumentsCompanion(
                 id: id,
                 documentType: documentType,
@@ -4694,6 +5418,7 @@ class $$DocumentsTableTableManager
                 visitId: visitId,
                 doctorRole: doctorRole,
                 doctorSourceLabel: doctorSourceLabel,
+                personId: personId,
               ),
           createCompanionCallback:
               ({
@@ -4725,6 +5450,7 @@ class $$DocumentsTableTableManager
                 Value<String?> visitId = const Value.absent(),
                 Value<String?> doctorRole = const Value.absent(),
                 Value<String?> doctorSourceLabel = const Value.absent(),
+                Value<int?> personId = const Value.absent(),
               }) => DocumentsCompanion.insert(
                 id: id,
                 documentType: documentType,
@@ -4754,6 +5480,7 @@ class $$DocumentsTableTableManager
                 visitId: visitId,
                 doctorRole: doctorRole,
                 doctorSourceLabel: doctorSourceLabel,
+                personId: personId,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -4765,6 +5492,7 @@ class $$DocumentsTableTableManager
               .toList(),
           prefetchHooksCallback:
               ({
+                personId = false,
                 labResultsRefs = false,
                 medicinesRefs = false,
                 imagingReportsRefs = false,
@@ -4780,7 +5508,36 @@ class $$DocumentsTableTableManager
                     if (medicalBillsRefs) db.medicalBills,
                     if (billItemsRefs) db.billItems,
                   ],
-                  addJoins: null,
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (personId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.personId,
+                            referencedTable: $$DocumentsTableReferences
+                                ._personIdTable(db),
+                            referencedColumn: $$DocumentsTableReferences
+                                ._personIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
                   getPrefetchedDataCallback: (items) async {
                     return [
                       if (labResultsRefs)
@@ -4909,6 +5666,7 @@ typedef $$DocumentsTableProcessedTableManager =
       (DocumentRow, $$DocumentsTableReferences),
       DocumentRow,
       PrefetchHooks Function({
+        bool personId,
         bool labResultsRefs,
         bool medicinesRefs,
         bool imagingReportsRefs,
@@ -6573,6 +7331,8 @@ typedef $$BillItemsTableProcessedTableManager =
 class $AppDatabaseManager {
   final _$AppDatabase _db;
   $AppDatabaseManager(this._db);
+  $$PeopleTableTableManager get people =>
+      $$PeopleTableTableManager(_db, _db.people);
   $$DocumentsTableTableManager get documents =>
       $$DocumentsTableTableManager(_db, _db.documents);
   $$LabResultsTableTableManager get labResults =>

@@ -1,0 +1,189 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:medrecords/features/documents/domain/document_type.dart';
+import 'package:medrecords/features/documents/domain/medical_details.dart';
+import 'package:medrecords/features/people/domain/person.dart';
+import 'package:medrecords/features/trends/presentation/trend_chart.dart';
+
+import 'ui_flow_test.dart' show FakePersonRepository, doc, pumpApp;
+
+/// Synthetic names and values only.
+final _people = [
+  Person(id: 1, name: 'Test Parent', relation: 'Mother', createdAt: DateTime(2026, 1, 1)),
+  Person(id: 2, name: 'Test Self', relation: 'Me', createdAt: DateTime(2026, 1, 2)),
+];
+
+final _docs = [
+  doc(1, 'Parent kidney panel', DateTime(2026, 9, 10), personId: 1, hospital: 'Lab A', labResults: const [
+    LabResult(testName: 'Creatinine, Serum', value: '0.66', unit: 'mg/dL', referenceRange: '0.6 - 1.1'),
+    LabResult(testName: 'Urea', value: '30', unit: 'mg/dL'),
+  ]),
+  doc(2, 'Parent older panel', DateTime(2026, 3, 5), personId: 1, hospital: 'Lab B', labResults: const [
+    LabResult(testName: 'CREATININE', value: '0.80', unit: 'mg/dL', referenceRange: '0.6 - 1.1'),
+    LabResult(testName: 'Sodium', value: '140', unit: 'mmol/L'),
+  ]),
+  doc(3, 'Self prescription', DateTime(2026, 8, 1), personId: 2, type: DocumentType.prescription,
+      doctor: 'Dr. Example', medicines: const [Medicine(name: 'Test tablet 1'), Medicine(name: 'Test tablet 2')]),
+  doc(4, 'Old unassigned note', DateTime(2025, 12, 1), type: DocumentType.other, hospital: 'Clinic C'),
+];
+
+void main() {
+  testWidgets('family switcher filters the timeline', (tester) async {
+    await pumpApp(tester, _docs, people: FakePersonRepository(List.of(_people)));
+
+    expect(find.widgetWithText(ChoiceChip, 'All'), findsOneWidget);
+    expect(find.widgetWithText(ChoiceChip, 'Unassigned'), findsOneWidget);
+    expect(find.text('Add person'), findsOneWidget);
+    expect(find.text('Parent kidney panel'), findsOneWidget);
+    expect(find.text('Self prescription'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Test Parent'));
+    await tester.pumpAndSettle();
+    expect(find.text('Parent kidney panel'), findsOneWidget);
+    expect(find.text('Parent older panel'), findsOneWidget);
+    expect(find.text('Self prescription'), findsNothing);
+    expect(find.text('Old unassigned note'), findsNothing);
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Unassigned'));
+    await tester.pumpAndSettle();
+    expect(find.text('Old unassigned note'), findsOneWidget);
+    expect(find.text('Parent kidney panel'), findsNothing);
+  });
+
+  testWidgets('type chips filter the timeline', (tester) async {
+    await pumpApp(tester, _docs, people: FakePersonRepository(List.of(_people)));
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Prescription'));
+    await tester.pumpAndSettle();
+    expect(find.text('Self prescription'), findsOneWidget);
+    expect(find.text('Parent kidney panel'), findsNothing);
+    expect(find.text('1 record'), findsOneWidget);
+  });
+
+  testWidgets('a person with no records gets an empty state; adding a person selects them',
+      (tester) async {
+    final people = FakePersonRepository(List.of(_people));
+    await pumpApp(tester, _docs, people: people);
+    await tester.tap(find.text('Add person'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Test Child');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    expect(people.people.map((p) => p.name), contains('Test Child'));
+    expect(find.text('No records for Test Child yet'), findsOneWidget);
+    expect(find.text('Import Document'), findsOneWidget);
+  });
+
+  testWidgets('cards show key values from saved data and the person', (tester) async {
+    await pumpApp(tester, _docs, people: FakePersonRepository(List.of(_people)));
+    expect(find.text('Creatinine, Serum: 0.66 mg/dL'), findsOneWidget);
+    expect(find.text('2 medicines'), findsOneWidget);
+    expect(find.text('Dr. Example'), findsOneWidget);
+    // Person tag on assigned cards only.
+    expect(find.text('Test Parent'), findsNWidgets(3)); // chip + 2 cards
+    expect(find.text('Not specified'), findsNothing);
+  });
+
+  testWidgets('details: High/Low only for numeric values with parseable ranges', (tester) async {
+    tester.view.physicalSize = const Size(1080, 4000);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    await pumpApp(tester, [
+      doc(1, 'Panel', DateTime(2026, 9, 10), labResults: const [
+        LabResult(testName: 'Alpha', value: '9.5', unit: 'g/dL', referenceRange: '12 - 16'),
+        LabResult(testName: 'Beta', value: '250', unit: 'mg/dL', referenceRange: '<200'),
+        LabResult(testName: 'Gamma', value: '7.0', referenceRange: 'Adult: 5-6, Child: 4-5'),
+        LabResult(testName: 'Delta', value: 'Positive', referenceRange: '0 - 1'),
+        LabResult(testName: 'Epsilon', value: '99', unit: 'mg/dL'),
+        LabResult(testName: 'Alpha', value: '9.5', unit: 'g/dL', referenceRange: '12 - 16'),
+      ]),
+    ]);
+    await tester.tap(find.text('Panel'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Low'), findsNWidgets(2)); // Alpha and its repeat
+    expect(find.text('High'), findsOneWidget); // Beta only
+    expect(find.text('Repeated (same as test 1)'), findsOneWidget);
+    expect(find.text('Reference range: Adult: 5-6, Child: 4-5'), findsOneWidget);
+  });
+
+  testWidgets('details: the person can be set for a record', (tester) async {
+    tester.view.physicalSize = const Size(1080, 4000);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    final repo = await pumpApp(tester, _docs, people: FakePersonRepository(List.of(_people)));
+    await tester.tap(find.text('Old unassigned note'));
+    await tester.pumpAndSettle();
+    expect(find.text('Family member'), findsOneWidget);
+    expect(find.text('Unassigned'), findsOneWidget);
+
+    await tester.tap(find.text('Change'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Test Self (Me)'));
+    await tester.pumpAndSettle();
+
+    expect(repo.assignments, [(4, 2)]);
+    expect(find.text('Test Self (Me)'), findsOneWidget);
+  });
+
+  testWidgets('trends list only tests with 2+ points and draw a chart', (tester) async {
+    tester.view.physicalSize = const Size(1080, 4000);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    await pumpApp(tester, _docs, people: FakePersonRepository(List.of(_people)));
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Test Parent'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Trends'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Creatinine, Serum (mg/dL)'), findsOneWidget);
+    expect(find.textContaining('Urea'), findsNothing);
+    expect(find.textContaining('Sodium'), findsNothing);
+    expect(find.byType(TrendChart), findsOneWidget);
+    expect(find.text('2 results'), findsOneWidget);
+    expect(find.text('0.66 mg/dL'), findsOneWidget);
+    expect(find.text('0.80 mg/dL'), findsOneWidget);
+    expect(find.textContaining('reference range on the latest report (0.6 - 1.1)'), findsOneWidget);
+    expect(find.text('Discuss results with your doctor.'), findsOneWidget);
+    expect(find.text('High'), findsNothing);
+  });
+
+  testWidgets('trends empty state for a person without repeated tests', (tester) async {
+    await pumpApp(tester, _docs, people: FakePersonRepository(List.of(_people)));
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Test Self'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Trends'));
+    await tester.pumpAndSettle();
+    expect(find.text('No trends yet'), findsOneWidget);
+    expect(find.byType(TrendChart), findsNothing);
+  });
+
+  testWidgets('large text: timeline, details and trends do not overflow', (tester) async {
+    await pumpApp(tester, _docs, people: FakePersonRepository(List.of(_people)), textScale: 1.6);
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Test Parent'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Trends'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Parent kidney panel'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('search can be narrowed to a person', (tester) async {
+    await pumpApp(tester, _docs, people: FakePersonRepository(List.of(_people)));
+    await tester.tap(find.byTooltip('Search'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'panel');
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+    expect(find.text('2 records found'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Test Self'));
+    await tester.pumpAndSettle();
+    expect(find.text('No matching records'), findsOneWidget);
+  });
+}

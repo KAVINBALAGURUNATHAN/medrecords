@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'features/documents/data/document_picker.dart';
 import 'features/documents/domain/document_repository.dart';
 import 'features/documents/domain/document_search.dart';
+import 'features/people/domain/person_repository.dart';
 import 'features/processing/application/document_processing_service.dart';
 import 'features/processing/data/on_device_model_manager.dart';
 
@@ -13,6 +14,7 @@ class AppScope extends InheritedWidget {
     super.key,
     required this.documents,
     required this.search,
+    this.people,
     this.processing,
     this.onDeviceModels,
     this.picker = const DocumentPicker(),
@@ -22,6 +24,9 @@ class AppScope extends InheritedWidget {
   final DocumentRepository documents;
   final DocumentSearch search;
   final DocumentPicker picker;
+
+  /// Family members. Null hides the family-member switcher and picker.
+  final PersonRepository? people;
 
   /// Text extraction + analysis for new imports. Null disables automatic
   /// extraction (the review screen then works as manual entry).
@@ -37,6 +42,7 @@ class AppScope extends InheritedWidget {
   bool updateShouldNotify(AppScope oldWidget) =>
       documents != oldWidget.documents ||
       search != oldWidget.search ||
+      people != oldWidget.people ||
       processing != oldWidget.processing ||
       onDeviceModels != oldWidget.onDeviceModels ||
       picker != oldWidget.picker;

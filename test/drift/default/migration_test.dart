@@ -9,6 +9,8 @@ import 'generated/schema.dart';
 
 import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
+import 'generated/schema_v5.dart' as v5;
+import 'generated/schema_v6.dart' as v6;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -92,6 +94,60 @@ void main() {
       validateItems: (newDb) async {
         expect(await newDb.select(newDb.documents).get(), expectedNewDocumentsData);
         expect(await newDb.select(newDb.labResults).get(), isEmpty);
+      },
+    );
+  });
+
+  // v6 adds family members. Existing records keep every value and get
+  // person_id NULL ("Unassigned"); no person is created or guessed.
+  test('migration from v5 to v6 keeps records and leaves them unassigned', () async {
+    const oldDocs = <v5.DocumentsData>[
+      v5.DocumentsData(
+        id: 1,
+        documentType: 'labReport',
+        title: 'Blood test',
+        documentDate: 1790793000,
+        hospital: 'Test Lab',
+        filePath: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.pdf',
+        fileKind: 'pdf',
+        createdAt: 1790859000,
+        patientName: 'Test Patient',
+        doctorRole: 'Referring doctor',
+      ),
+      v5.DocumentsData(
+        id: 2,
+        documentType: 'prescription',
+        title: 'Prescription',
+        filePath: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.jpg',
+        fileKind: 'image',
+        createdAt: 1789100000,
+      ),
+    ];
+    const oldLabs = <v5.LabResultsData>[
+      v5.LabResultsData(id: 1, documentId: 1, position: 0, testName: 'Creatinine', value: '0.66', unit: 'mg/dL'),
+    ];
+
+    await verifier.testWithDataIntegrity(
+      oldVersion: 5,
+      newVersion: 6,
+      createOld: v5.DatabaseAtV5.new,
+      createNew: v6.DatabaseAtV6.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insertAll(oldDb.documents, oldDocs);
+        batch.insertAll(oldDb.labResults, oldLabs);
+      },
+      validateItems: (newDb) async {
+        final docs = await newDb.select(newDb.documents).get();
+        expect(docs.map((d) => d.id), [1, 2]);
+        expect(docs.map((d) => d.personId), [null, null]);
+        expect(docs.first.title, 'Blood test');
+        expect(docs.first.patientName, 'Test Patient');
+        expect(docs.first.doctorRole, 'Referring doctor');
+        expect(docs.first.documentDate, 1790793000);
+        expect(await newDb.select(newDb.people).get(), isEmpty);
+        final labs = await newDb.select(newDb.labResults).get();
+        expect(labs.single.value, '0.66');
       },
     );
   });

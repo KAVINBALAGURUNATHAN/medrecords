@@ -54,6 +54,7 @@ class MedicalDocument {
     this.extractedText,
     this.extractionSource,
     this.extractionEngine,
+    this.personId,
     this.labResults = const [],
     this.medicines = const [],
     this.imaging,
@@ -61,6 +62,9 @@ class MedicalDocument {
   });
 
   final int id;
+
+  /// The family member this record belongs to; null = unassigned.
+  final int? personId;
   final DocumentType type;
   final String title;
 
@@ -152,6 +156,7 @@ class NewDocumentMetadata {
     this.extractionSource,
     this.extractionEngine,
     this.contentHash,
+    this.personId,
     this.labResults = const [],
     this.medicines = const [],
     this.imaging,
@@ -200,6 +205,9 @@ class NewDocumentMetadata {
 
   /// SHA-256 of the original file, for duplicate detection.
   final String? contentHash;
+
+  /// The family member this record belongs to; null = unassigned.
+  final int? personId;
   final List<LabResult> labResults;
   final List<Medicine> medicines;
   final ImagingReport? imaging;

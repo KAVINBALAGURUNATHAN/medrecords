@@ -1,0 +1,227 @@
+import 'package:flutter/material.dart';
+
+import '../../../app_scope.dart';
+import '../../../core/security/app_logger.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/date_format.dart';
+import '../../../core/widgets/states.dart';
+import '../../documents/domain/medical_document.dart';
+import '../../documents/presentation/widgets/lab_results_table.dart';
+import '../../people/domain/person.dart';
+import '../../people/presentation/person_widgets.dart';
+import '../domain/lab_trends.dart';
+import '../domain/lab_values.dart';
+import 'trend_chart.dart';
+
+const discussWithDoctor = 'Discuss results with your doctor.';
+
+/// Tests that appear in two or more dated reports of one person, each with
+/// a chart and the values as written. Values are shown, never interpreted.
+class TrendsScreen extends StatefulWidget {
+  const TrendsScreen({super.key, this.initialPerson = PersonFilter.all});
+
+  /// Whose trends to show first. "All" picks the first person (or
+  /// Unassigned): results of different people are never mixed.
+  final PersonFilter initialPerson;
+
+  @override
+  State<TrendsScreen> createState() => _TrendsScreenState();
+}
+
+class _TrendsScreenState extends State<TrendsScreen> {
+  late PersonFilter _selected = widget.initialPerson;
+  Stream<List<MedicalDocument>>? _documents;
+  Stream<List<Person>>? _people;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final scope = AppScope.of(context);
+    _documents ??= scope.documents.watchAll();
+    _people ??= scope.people?.watchAll();
+  }
+
+  /// The person actually shown.
+  PersonFilter _effective(List<Person>? people) {
+    if (people == null) return PersonFilter.all; // no family members feature
+    final exists = _selected.isUnassigned ||
+        people.any((p) => _selected.personId == p.id);
+    if (!_selected.isAll && exists) return _selected;
+    return people.isNotEmpty ? PersonFilter.person(people.first.id) : PersonFilter.unassigned;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Trends')),
+      body: StreamBuilder<List<Person>>(
+        stream: _people,
+        builder: (context, peopleSnap) {
+          final people = _people == null ? null : peopleSnap.data;
+          if (_people != null && people == null) return const LoadingState();
+          final filter = _effective(people);
+          return StreamBuilder<List<MedicalDocument>>(
+            stream: _documents,
+            builder: (context, snapshot) {
+              if (snapshot.hasError) {
+                AppLogger.error('trends_load', snapshot.error!);
+                return const ErrorState(message: 'Unable to load your records.');
+              }
+              final all = snapshot.data;
+              if (all == null) return const LoadingState();
+              final trends = buildLabTrends(all.where(filter.matches).toList());
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (people != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4, bottom: 8),
+                      child: PersonSwitcher(
+                        people: people,
+                        selected: filter,
+                        includeAll: false,
+                        onSelected: (f) => setState(() => _selected = f),
+                      ),
+                    ),
+                  Expanded(
+                    child: trends.isEmpty
+                        ? const EmptyState(
+                            icon: Icons.show_chart,
+                            title: 'No trends yet',
+                            message: 'A trend appears when the same test, written as a '
+                                'number, is in two or more dated reports.',
+                          )
+                        : ListView(
+                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+                            children: [
+                              for (final t in trends) ...[
+                                _TrendCard(trend: t),
+                                const SizedBox(height: 16),
+                              ],
+                              const _Footnote(),
+                            ],
+                          ),
+                  ),
+                ],
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _Footnote extends StatelessWidget {
+  const _Footnote();
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Only results written as plain numbers in dated reports are shown. '
+            'Reference ranges can differ between labs.',
+            style: style,
+          ),
+          const SizedBox(height: 8),
+          Text(discussWithDoctor,
+              style: style?.copyWith(fontWeight: FontWeight.w600, color: AppColors.text)),
+        ],
+      ),
+    );
+  }
+}
+
+class _TrendCard extends StatelessWidget {
+  const _TrendCard({required this.trend});
+
+  final LabTrend trend;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary);
+    final rangeText = trend.latestRangeText;
+    final range = trend.latestRange;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Semantics(
+              header: true,
+              child: Text(
+                trend.unit == null ? trend.name : '${trend.name} (${trend.unit})',
+                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+              ),
+            ),
+            Text('${trend.points.length} results', style: muted),
+            const SizedBox(height: 12),
+            TrendChart(trend: trend),
+            const SizedBox(height: 8),
+            if (range != null)
+              Row(
+                children: [
+                  ExcludeSemantics(
+                    child: Container(
+                      width: 16,
+                      height: 16,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFDDF1E4),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text('Shaded: reference range on the latest report ($rangeText)',
+                        style: muted),
+                  ),
+                ],
+              )
+            else if (rangeText != null)
+              Text('Latest reference range: $rangeText', style: muted),
+            const SizedBox(height: 8),
+            const Divider(),
+            for (final p in trend.points.reversed) _PointRow(point: p, unit: trend.unit),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PointRow extends StatelessWidget {
+  const _PointRow({required this.point, required this.unit});
+
+  final TrendPoint point;
+  final String? unit;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final position = ReferenceRange.parse(point.referenceRange)?.positionOf(point.value);
+    final value = unit == null ? point.valueText : '${point.valueText} $unit';
+    return MergeSemantics(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Wrap(
+          spacing: 12,
+          runSpacing: 4,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(formatLongDate(point.date), style: theme.textTheme.bodyMedium),
+            Text(value, style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
+            if (position != null && position != RangePosition.within) RangeBadge(position),
+          ],
+        ),
+      ),
+    );
+  }
+}

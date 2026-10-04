@@ -1,6 +1,16 @@
 import 'package:drift/drift.dart';
 
-/// Schema v5 (v4 + doctor role and source label). Any change here needs a
+/// A family member whose records are kept in the app (v6). Only what the
+/// user typed: a name and an optional relation ("Me", "Mother").
+@DataClassName('PersonRow')
+class People extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text().withLength(min: 1, max: 100)();
+  TextColumn get relation => text().nullable()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+/// Schema v6 (v5 + person_id). Any change here needs a
 /// schemaVersion bump and a migration step in AppDatabase — see README
 /// "Changing the database schema".
 @DataClassName('DocumentRow')
@@ -86,6 +96,14 @@ class Documents extends Table {
 
   /// Label written before the doctor's name, as in the document.
   TextColumn get doctorSourceLabel => text().nullable()();
+
+  // ---- v6 ----
+
+  /// The family member this record belongs to; null = unassigned (all
+  /// records imported before v6). Deleting the person keeps the record.
+  IntColumn get personId => integer()
+      .nullable()
+      .references(People, #id, onDelete: KeyAction.setNull)();
 }
 
 @DataClassName('LabResultRow')

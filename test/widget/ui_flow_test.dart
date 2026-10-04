@@ -12,6 +12,8 @@ import 'package:medrecords/features/documents/domain/document_repository.dart';
 import 'package:medrecords/features/documents/domain/document_type.dart';
 import 'package:medrecords/features/documents/domain/medical_details.dart';
 import 'package:medrecords/features/documents/domain/medical_document.dart';
+import 'package:medrecords/features/people/domain/person.dart';
+import 'package:medrecords/features/people/domain/person_repository.dart';
 import 'package:medrecords/features/timeline/presentation/timeline_screen.dart';
 
 /// In-memory repository so UI tests need no database or files.
@@ -60,6 +62,15 @@ class FakeRepository implements DocumentRepository {
       throw UnimplementedError();
 
   final updates = <NewDocumentMetadata>[];
+  final assignments = <(int, int?)>[];
+
+  @override
+  Future<void> assignPerson(int documentId, int? personId) async {
+    assignments.add((documentId, personId));
+    final i = docs.indexWhere((d) => d.id == documentId);
+    docs[i] = withPerson(docs[i], personId);
+    _changes.add(null);
+  }
 
   @override
   Future<MedicalDocument> updateDocument(MedicalDocument document, NewDocumentMetadata m) async {
@@ -76,6 +87,7 @@ class FakeRepository implements DocumentRepository {
       hospital: m.hospital,
       patientName: m.patientName,
       patientAge: m.patientAge,
+      personId: m.personId,
       labResults: m.labResults,
       medicines: m.medicines,
     );
@@ -84,6 +96,64 @@ class FakeRepository implements DocumentRepository {
     return updated;
   }
 }
+
+/// In-memory family members. Synthetic names only.
+class FakePersonRepository implements PersonRepository {
+  FakePersonRepository([List<Person>? people]) : people = people ?? [];
+
+  final List<Person> people;
+  final _changes = StreamController<void>.broadcast();
+
+  @override
+  Stream<List<Person>> watchAll() async* {
+    yield List.of(people);
+    await for (final _ in _changes.stream) {
+      yield List.of(people);
+    }
+  }
+
+  @override
+  Future<Person> add({required String name, String? relation}) async {
+    final p = Person(
+      id: people.fold(0, (m, p) => p.id > m ? p.id : m) + 1,
+      name: name,
+      relation: relation,
+      createdAt: DateTime(2026, 10, 1),
+    );
+    people.add(p);
+    _changes.add(null);
+    return p;
+  }
+
+  @override
+  Future<void> rename(int id, {required String name, String? relation}) async {
+    final i = people.indexWhere((p) => p.id == id);
+    people[i] = Person(id: id, name: name, relation: relation, createdAt: people[i].createdAt);
+    _changes.add(null);
+  }
+
+  @override
+  Future<void> delete(int id) async {
+    people.removeWhere((p) => p.id == id);
+    _changes.add(null);
+  }
+}
+
+MedicalDocument withPerson(MedicalDocument d, int? personId) => MedicalDocument(
+      id: d.id,
+      type: d.type,
+      title: d.title,
+      fileRef: d.fileRef,
+      fileKind: d.fileKind,
+      createdAt: d.createdAt,
+      documentDate: d.documentDate,
+      doctor: d.doctor,
+      hospital: d.hospital,
+      followUpDate: d.followUpDate,
+      personId: personId,
+      labResults: d.labResults,
+      medicines: d.medicines,
+    );
 
 MedicalDocument doc(
   int id,
@@ -97,6 +167,7 @@ MedicalDocument doc(
   DateTime? followUpDate,
   List<LabResult> labResults = const [],
   List<Medicine> medicines = const [],
+  int? personId,
 }) =>
     MedicalDocument(
       id: id,
@@ -109,6 +180,7 @@ MedicalDocument doc(
       fileKind: kind,
       createdAt: createdAt ?? date ?? DateTime(2026, 10, 2),
       followUpDate: followUpDate,
+      personId: personId,
       labResults: labResults,
       medicines: medicines,
     );
@@ -141,12 +213,14 @@ Future<FakeRepository> pumpApp(
   List<MedicalDocument> docs, {
   double textScale = 1,
   DocumentPicker picker = const DocumentPicker(),
+  PersonRepository? people,
 }) async {
   final repo = FakeRepository(List.of(docs));
   await tester.pumpWidget(AppScope(
     documents: repo,
     search: LocalDocumentSearch(repo),
     picker: picker,
+    people: people,
     child: MaterialApp(
       theme: AppTheme.light(),
       builder: (context, child) => MediaQuery(
@@ -164,8 +238,8 @@ Future<FakeRepository> pumpApp(
 void main() {
   testWidgets('empty state offers import and hides the FAB', (tester) async {
     await pumpApp(tester, []);
-    expect(find.text('No medical records yet'), findsOneWidget);
-    expect(find.text('Import your first medical document to get started.'), findsOneWidget);
+    expect(find.text('Add your first report'), findsOneWidget);
+    expect(find.text('Import a PDF or a photo of a report.'), findsOneWidget);
     expect(find.text('Import Document'), findsOneWidget);
     expect(find.byType(FloatingActionButton), findsNothing);
   });
@@ -187,7 +261,8 @@ void main() {
     await pumpApp(tester, sample);
     await tester.tap(find.byTooltip('Filter records'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Prescription'));
+    await tester.tap(find.descendant(
+        of: find.byType(BottomSheet), matching: find.widgetWithText(ChoiceChip, 'Prescription')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Show results'));
     await tester.pumpAndSettle();
@@ -324,7 +399,9 @@ void main() {
       doc(4, 'Undated letter', null,
           type: DocumentType.other, createdAt: DateTime(2026, 8, 15)),
     ]);
-    await tester.scrollUntilVisible(find.text('Undated letter'), 200);
+    await tester.scrollUntilVisible(find.text('Undated letter'), 200,
+        scrollable: find.byWidgetPredicate(
+            (w) => w is Scrollable && w.axisDirection == AxisDirection.down));
     // One group header and one card date line.
     expect(find.text('Date not specified'), findsNWidgets(2));
     // The import date is never presented as the medical date.
@@ -410,8 +487,12 @@ void main() {
     expect(find.text('TEST RESULTS'), findsOneWidget);
     expect(find.text('Haemoglobin'), findsOneWidget);
     expect(find.text('13.1 g/dL'), findsOneWidget);
-    expect(find.text('Ref: 12-16'), findsOneWidget);
-    expect(find.text('140 mg/dL (H)'), findsOneWidget);
+    expect(find.text('Reference range: 12-16'), findsOneWidget);
+    expect(find.text('140 mg/dL'), findsOneWidget);
+    expect(find.text('Flag on report: H'), findsOneWidget);
+    // 13.1 is inside 12-16; Glucose has no printed range: no High/Low.
+    expect(find.text('High'), findsNothing);
+    expect(find.text('Low'), findsNothing);
     expect(find.text('Not specified'), findsOneWidget); // doctor
     expect(find.text('MEDICINES'), findsNothing);
     expect(find.text('IMAGING'), findsNothing);
