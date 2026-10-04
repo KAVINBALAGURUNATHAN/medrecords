@@ -514,6 +514,8 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
               ? null
               : outcome.engine,
       contentHash: _contentHash,
+      // Editing keeps the record's family member.
+      personId: widget.existing?.personId,
       labResults: _showsLabs ? [for (final r in _labs) if (!r.isBlank) r.toResult()] : const [],
       medicines: _showsMeds ? [for (final r in _meds) if (!r.isBlank) r.toMedicine()] : const [],
       imaging: _showsImaging
