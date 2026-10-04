@@ -165,12 +165,8 @@ class _TimelineScreenState extends State<TimelineScreen> {
                             ? 'No unassigned records'
                             : 'No records for ${personFilterLabel(_person, people ?? const [])} yet',
                         message: 'Open a record and choose “Family member” to assign '
-                            'it, or import a new document.',
-                        action: PrimaryButton(
-                          label: 'Import Document',
-                          icon: Icons.add,
-                          onPressed: _addRecord,
-                        ),
+                            'it, or tap Add record.',
+                        // The floating Add record button is shown whenever there are records.
                       )
                     : EmptyState(
                         icon: Icons.filter_list_off,
@@ -222,8 +218,8 @@ class _TimelineScreenState extends State<TimelineScreen> {
           ? FloatingActionButton.extended(
               onPressed: _addRecord,
               icon: const Icon(Icons.add),
-              label: const Text('Import'),
-              tooltip: 'Import document',
+              label: const Text('Add record'),
+              tooltip: 'Add a medical record',
             )
           : null,
       body: body,
@@ -320,7 +316,7 @@ class _FirstRunGuide extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 24),
-              PrimaryButton(label: 'Import Document', icon: Icons.add, onPressed: onAdd),
+              PrimaryButton(label: 'Add record', icon: Icons.add, onPressed: onAdd),
             ],
           ),
         ),

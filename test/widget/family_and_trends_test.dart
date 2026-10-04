@@ -85,7 +85,7 @@ void main() {
 
     expect(people.people.map((p) => p.name), contains('Test Child'));
     expect(find.text('No records for Test Child yet'), findsOneWidget);
-    expect(find.text('Import Document'), findsOneWidget);
+    expect(find.text('Add record'), findsOneWidget);
   });
 
   testWidgets('cards show key values from saved data and the person', (tester) async {
@@ -138,6 +138,32 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(repo.assignments, [(4, 2)]);
+    expect(find.text('Test Self (Me)'), findsOneWidget);
+  });
+
+  testWidgets('details: editing keeps the family member, or saves the new one', (tester) async {
+    tall(tester);
+    final repo = await pumpApp(tester, _docs, people: FakePersonRepository(List.of(_people)));
+    await tester.tap(find.text('Parent kidney panel'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Edit record'));
+    await tester.pumpAndSettle();
+    expect(find.text('Test Parent (Mother)'), findsOneWidget, reason: 'pre-selected');
+    await tester.tap(find.text('Save changes'));
+    await tester.pumpAndSettle();
+    expect(repo.updates.last.personId, 1);
+
+    await tester.tap(find.byTooltip('Edit record'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Family member'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Test Self (Me)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save changes'));
+    await tester.pumpAndSettle();
+    expect(repo.updates.last.personId, 2);
+    expect(repo.assignments, isEmpty, reason: 'saved by the edit itself, not re-assigned afterwards');
     expect(find.text('Test Self (Me)'), findsOneWidget);
   });
 

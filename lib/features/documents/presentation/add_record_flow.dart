@@ -129,36 +129,50 @@ class _AddRecordSheet extends StatelessWidget {
               header: true,
               child: Text(
                 'Add Medical Record',
-                style: theme.textTheme.titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w600),
+                style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
               ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Where is the report?',
+              style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
             ),
             const SizedBox(height: 16),
             if (canScan)
               const _SourceOption(
                 source: DocumentSource.camera,
                 icon: Icons.photo_camera_outlined,
-                title: 'Scan Document',
-                subtitle: 'Take a photo with your camera',
+                title: 'Scan with camera',
+                subtitle: 'Take a photo of a paper report.',
               ),
             const _SourceOption(
               source: DocumentSource.pdf,
               icon: Icons.picture_as_pdf_outlined,
               title: 'Choose PDF',
-              subtitle: 'From your files',
+              subtitle: 'A report saved as a PDF file.',
             ),
             const _SourceOption(
               source: DocumentSource.image,
-              icon: Icons.image_outlined,
-              title: 'Choose Image',
-              subtitle: 'JPG, PNG or WebP',
+              icon: Icons.photo_library_outlined,
+              title: 'Choose photo from gallery',
+              subtitle: 'A photo already on this phone (JPG, PNG or WebP).',
             ),
-            const SizedBox(height: 16),
-            Text(
-              'A copy is saved in this app’s private storage on this device.',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall
-                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            const SizedBox(height: 8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const ExcludeSemantics(
+                  child: Icon(Icons.lock_outline, size: 16, color: AppColors.textSecondary),
+                ),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    'A copy is saved in this app’s private storage on this device.',
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
@@ -167,6 +181,7 @@ class _AddRecordSheet extends StatelessWidget {
   }
 }
 
+/// One large, easy-to-hit choice: icon, title and a one-line hint.
 class _SourceOption extends StatelessWidget {
   const _SourceOption({
     required this.source,
@@ -182,8 +197,9 @@ class _SourceOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.only(bottom: 12),
       child: Material(
         color: AppColors.card,
         shape: RoundedRectangleBorder(
@@ -191,28 +207,48 @@ class _SourceOption extends StatelessWidget {
           side: const BorderSide(color: AppColors.border),
         ),
         clipBehavior: Clip.antiAlias,
-        child: ListTile(
-          minVerticalPadding: 16,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-          leading: Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: AppColors.lightBlue,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(icon, color: AppColors.primary),
-          ),
-          title: Text(
-            title,
-            style: const TextStyle(
-              color: AppColors.navy,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          subtitle: Text(subtitle),
-          trailing: const Icon(Icons.chevron_right, color: AppColors.primary),
+        child: InkWell(
           onTap: () => Navigator.pop(context, source),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 80),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  Container(
+                    width: 56,
+                    height: 56,
+                    decoration: BoxDecoration(
+                      color: AppColors.lightBlue,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: ExcludeSemantics(child: Icon(icon, color: AppColors.primary, size: 28)),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            color: AppColors.navy,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          subtitle,
+                          style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const ExcludeSemantics(child: Icon(Icons.chevron_right, color: AppColors.primary)),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );

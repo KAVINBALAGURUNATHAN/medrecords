@@ -196,10 +196,13 @@ final sample = [
 
 /// Lets a test decide when (and how) picking finishes.
 class FakePicker extends DocumentPicker {
+  FakePicker({this.scan = false});
+
+  final bool scan;
   Completer<PickedDocument?> next = Completer();
 
   @override
-  bool get canScan => false;
+  bool get canScan => scan;
 
   @override
   Future<PickedDocument?> pick(DocumentSource source) => next.future;
@@ -240,7 +243,7 @@ void main() {
     await pumpApp(tester, []);
     expect(find.text('Add your first report'), findsOneWidget);
     expect(find.text('Import a PDF or a photo of a report.'), findsOneWidget);
-    expect(find.text('Import Document'), findsOneWidget);
+    expect(find.text('Add record'), findsOneWidget);
     expect(find.byType(FloatingActionButton), findsNothing);
   });
 
@@ -252,7 +255,7 @@ void main() {
     expect(find.text('Apollo Hospital'), findsOneWidget);
     expect(find.text('Dr. Arun'), findsOneWidget);
     expect(find.text('Not specified'), findsNothing);
-    expect(find.text('Import'), findsOneWidget);
+    expect(find.text('Add record'), findsOneWidget);
     expect(find.byTooltip('Search'), findsOneWidget);
     expect(find.byTooltip('Settings'), findsOneWidget);
   });
@@ -355,9 +358,9 @@ void main() {
   testWidgets('shows progress while a file is being prepared', (tester) async {
     final picker = FakePicker();
     await pumpApp(tester, sample, picker: picker);
-    await tester.tap(find.text('Import'));
+    await tester.tap(find.text('Add record'));
     await tester.pumpAndSettle();
-    expect(find.text('Scan Document'), findsNothing); // no camera here
+    expect(find.text('Scan with camera'), findsNothing); // no camera here
     await tester.tap(find.text('Choose PDF'));
     await tester.pump();
 
@@ -369,13 +372,43 @@ void main() {
     expect(find.text('Review Document'), findsNothing);
   });
 
+  testWidgets('Add record opens a sheet with three large options and hints', (tester) async {
+    final picker = FakePicker(scan: true);
+    await pumpApp(tester, sample, picker: picker);
+    expect(find.byType(FloatingActionButton), findsOneWidget);
+    await tester.tap(find.text('Add record'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Add Medical Record'), findsOneWidget);
+    for (final (title, hint) in [
+      ('Scan with camera', 'Take a photo of a paper report.'),
+      ('Choose PDF', 'A report saved as a PDF file.'),
+      ('Choose photo from gallery', 'A photo already on this phone (JPG, PNG or WebP).'),
+    ]) {
+      expect(find.text(title), findsOneWidget);
+      expect(find.text(hint), findsOneWidget);
+      final size = tester.getSize(find.ancestor(of: find.text(title), matching: find.byType(InkWell)).first);
+      expect(size.height, greaterThanOrEqualTo(48), reason: '$title is easy to tap');
+    }
+  });
+
+  testWidgets('Add sheet: camera hidden without a camera; no overflow at 1.6x text', (tester) async {
+    await pumpApp(tester, sample, picker: FakePicker(), textScale: 1.6);
+    await tester.tap(find.text('Add record'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Scan with camera'), findsNothing);
+    expect(find.text('Choose PDF'), findsOneWidget);
+    expect(find.text('Choose photo from gallery'), findsOneWidget);
+  });
+
   testWidgets('unsupported file shows a friendly error with Try Again',
       (tester) async {
     final picker = FakePicker();
     await pumpApp(tester, sample, picker: picker);
-    await tester.tap(find.text('Import'));
+    await tester.tap(find.text('Add record'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Choose Image'));
+    await tester.tap(find.text('Choose photo from gallery'));
     await tester.pump();
     picker.next.completeError(const UnsupportedDocumentFormatException('docx'));
     await tester.pumpAndSettle();

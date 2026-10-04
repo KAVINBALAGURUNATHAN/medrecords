@@ -37,18 +37,12 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
 
   Future<void> _edit() async {
     final documents = AppScope.of(context).documents;
-    final personId = _doc.personId;
     final saved = await Navigator.of(context).push<bool>(MaterialPageRoute(
       builder: (_) => ReviewDocumentScreen.edit(existing: _doc),
     ));
     if (saved != true || !mounted) return;
-    var updated = await documents.findById(_doc.id);
-    // The edit form does not show the family member: keep the assignment.
-    if (updated != null && updated.personId != personId) {
-      await documents.assignPerson(updated.id, personId);
-      updated = await documents.findById(_doc.id);
-    }
-    final result = updated;
+    // The edit form saves the family member (kept unless the user changed it).
+    final result = await documents.findById(_doc.id);
     if (result != null && mounted) {
       setState(() => _doc = result);
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Changes saved.')));
