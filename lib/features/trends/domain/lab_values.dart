@@ -91,7 +91,7 @@ RangePosition? rangePositionOf(LabResult result) {
 String normalizeTestName(String name) {
   final lower = name.toLowerCase().trim();
   final stripped = lower.replaceFirst(
-      RegExp(r'[\s,(\-]*(whole blood|serum|plasma|blood|urine)\)?\s*$'), '');
+      RegExp(r'(^|[\s,(\-]+)(whole blood|serum|plasma|blood|urine)\)?\s*$'), '');
   final key = stripped.replaceAll(RegExp(r'[^a-z0-9]+'), '');
   return key.isEmpty ? lower.replaceAll(RegExp(r'[^a-z0-9]+'), '') : key;
 }

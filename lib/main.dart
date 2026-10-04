@@ -18,6 +18,7 @@ import 'dev/database_viewer/database_inspector.dart';
 import 'dev/database_viewer/database_viewer_scope.dart';
 import 'features/documents/data/drift_document_repository.dart';
 import 'features/documents/data/local_document_search.dart';
+import 'features/people/data/drift_person_repository.dart';
 import 'features/processing/application/document_processing_service.dart';
 import 'features/processing/data/cloud_document_reader.dart';
 import 'features/processing/data/file_fingerprint.dart';
@@ -61,6 +62,7 @@ Future<void> main() async {
   Widget app = AppScope(
     documents: repository,
     search: LocalDocumentSearch(repository),
+    people: DriftPersonRepository(database),
     // On-device only: PDF text via pdfrx, OCR via bundled ML Kit model.
     processing: DocumentProcessingService(
       textExtractor: LocalDocumentTextExtractor(MlKitOcrEngine(), getTemporaryDirectory),
