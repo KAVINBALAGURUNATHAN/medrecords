@@ -17,6 +17,7 @@ import '../../people/domain/person.dart';
 import '../../people/presentation/person_widgets.dart';
 import '../../search/presentation/search_screen.dart';
 import '../../settings/presentation/settings_screen.dart';
+import '../../summary/presentation/doctor_summary_screen.dart';
 import '../../trends/presentation/trends_screen.dart';
 import 'filter_sheet.dart';
 
@@ -69,6 +70,17 @@ class _TimelineScreenState extends State<TimelineScreen> {
   Future<void> _openFilters() async {
     final result = await showFilterSheet(context, _filters);
     if (result != null) setState(() => _filters = result);
+  }
+
+  /// Asks whose summary to make (the selected person chip is preselected),
+  /// then opens the preview. Without family members it covers all records.
+  Future<void> _shareWithDoctor(List<Person>? people) async {
+    if (people == null) {
+      _push(const DoctorSummaryScreen(subject: PersonFilter.all));
+      return;
+    }
+    final subject = await showSummaryPersonPicker(context, people: people, initial: _person);
+    if (subject != null && mounted) _push(DoctorSummaryScreen(subject: subject));
   }
 
   void _push(Widget screen) =>
@@ -211,6 +223,22 @@ class _TimelineScreenState extends State<TimelineScreen> {
             icon: const Icon(Icons.settings_outlined),
             onPressed: () => _push(const SettingsScreen()),
           ),
+          if (hasRecords)
+            PopupMenuButton<VoidCallback>(
+              tooltip: 'More options',
+              icon: const Icon(Icons.more_vert),
+              onSelected: (action) => action(),
+              itemBuilder: (context) => [
+                PopupMenuItem(
+                  value: () => _shareWithDoctor(people),
+                  child: const ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(Icons.ios_share, color: AppColors.primary),
+                    title: Text('Share with doctor'),
+                  ),
+                ),
+              ],
+            ),
           const SizedBox(width: 4),
         ],
       ),
