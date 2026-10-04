@@ -38,6 +38,8 @@ lib/
     timeline/presentation/   Timeline (home) screen + filter sheet
     search/presentation/     Search screen (uses DocumentSearch only)
     settings/presentation/   Settings (privacy statement)
+    summary/                 "Share with doctor": DoctorSummary (domain),
+                             PDF builder + OS share (data), preview screen
 drift_schemas/               exported schema snapshots (one per version)
 ```
 
@@ -86,6 +88,14 @@ Existing records must survive every upgrade.
 | Logging | Only `AppLogger`, which logs nothing in release builds and never logs user data or exception messages. |
 | Network | The app makes no network calls. |
 | Git | `.gitignore` blocks PDFs, databases, keys, and `.env` files. Never commit real documents, even as test fixtures. |
+
+### Share with doctor
+
+Timeline overflow menu → **Share with doctor** → choose the person → preview → **Share PDF**.
+
+- The summary (`DoctorSummary`) is built only from saved records, copied as written: latest age/gender with its document date, test results (latest + up to 4 earlier values; units never mixed; High/Low only when the value and range are plain numbers), medicines from prescriptions dated in the last 180 days ("as prescribed on <date>"), diagnoses written in documents, and the list of documents. Nothing is interpreted.
+- The PDF is written to `<temp>/doctor_summary/` (earlier summaries deleted first) and handed to the OS share sheet (`share_plus`); the user chooses the recipient. The app uploads nothing. Platforms without file sharing (Linux, web) show the preview only.
+- **Font limitation:** the PDF uses only the built-in Helvetica fonts (no bundled font). They cover Latin-1 text and common typographic marks only; other scripts (for example Tamil or Hindi) appear as `?` in the PDF, with a note to check the originals. The in-app preview shows them correctly. Bundling a Noto font as a `fontFallback` would remove this limitation.
 
 ### Encryption: planned seams
 
