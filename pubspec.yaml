@@ -49,6 +49,9 @@ dependencies:
   flutter_gemma_mediapipe: ^1.0.8
   pdf: ^3.13.1
   share_plus: ^13.3.1
+  cryptography: ^2.9.0
+  local_auth: ^3.0.2
+  sqlite3: ^3.7.0
   receive_sharing_intent: ^1.9.0
 
 dev_dependencies:
@@ -105,3 +108,10 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+# SQLCipher instead of plain SQLite (package:sqlite3 build hook). The database
+# is opened with a random 256-bit key from Android Keystore / iOS Keychain.
+hooks:
+  user_defines:
+    sqlite3:
+      source: sqlcipher

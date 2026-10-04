@@ -1,0 +1,252 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:drift/drift.dart' hide isNull, isNotNull;
+import 'package:drift/native.dart';
+import 'package:drift_dev/api/migrations_native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:medrecords/core/database/app_database.dart';
+import 'package:medrecords/core/database/database_encryption.dart';
+import 'package:medrecords/core/security/encryption_keys.dart';
+import 'package:medrecords/core/storage/encrypted_document_file_store.dart';
+import 'package:medrecords/features/backup/data/backup_container.dart';
+import 'package:medrecords/features/backup/data/backup_service.dart';
+import 'package:medrecords/features/documents/data/drift_document_repository.dart';
+import 'package:medrecords/features/documents/domain/document_type.dart';
+import 'package:medrecords/features/documents/domain/medical_details.dart';
+import 'package:medrecords/features/documents/domain/medical_document.dart';
+import 'package:medrecords/features/people/data/drift_person_repository.dart';
+
+import '../../drift/default/generated/schema.dart';
+
+/// Cheap Argon2id so tests stay fast; the app uses KdfParams.recommended.
+const _testKdf = KdfParams(memoryKiB: 64, iterations: 1, parallelism: 1);
+const _password = 'correct horse 42';
+
+/// Synthetic data only.
+Uint8List _fakeFile(String marker) => Uint8List.fromList('%PDF-1.4 synthetic $marker'.codeUnits);
+
+void main() {
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+  late Directory tmp;
+  late AppDatabase db;
+  late EncryptedDocumentFileStore files;
+  late DriftDocumentRepository repo;
+  late DriftPersonRepository people;
+  late BackupService service;
+  late Directory outDir;
+  late Directory workDir;
+
+  String p(String name) => '${tmp.path}${Platform.pathSeparator}$name';
+
+  setUp(() async {
+    tmp = await Directory.systemTemp.createTemp('medrecords_backup');
+    final dbKey = sqlCipherKeyLiteral(Uint8List.fromList(List.generate(32, (i) => 255 - i)));
+    db = AppDatabase(NativeDatabase(File(p('live.sqlite')), setup: (d) => applySqlCipherKey(d, dbKey)));
+    files = EncryptedDocumentFileStore(Directory(p('documents')), Uint8List.fromList(List.generate(32, (i) => i)));
+    repo = DriftDocumentRepository(db, files);
+    people = DriftPersonRepository(db);
+    outDir = Directory(p('out'));
+    workDir = Directory(p('work'));
+    service = BackupService(
+      database: db,
+      fileStore: files,
+      workDir: workDir,
+      kdf: _testKdf,
+      now: () => DateTime(2026, 10, 5, 9, 30),
+    );
+  });
+
+  tearDown(() async {
+    await db.close();
+    await tmp.delete(recursive: true);
+  });
+
+  Future<MedicalDocument> addDoc(String title, {int? personId, List<LabResult> labs = const []}) async {
+    final src = File(p('src_$title.pdf'));
+    await src.writeAsBytes(_fakeFile(title));
+    return repo.importDocument(
+      sourcePath: src.path,
+      metadata: NewDocumentMetadata(
+        type: DocumentType.labReport,
+        title: title,
+        documentDate: DateTime(2026, 9, 1),
+        personId: personId,
+        labResults: labs,
+      ),
+    );
+  }
+
+  Future<List<String>> titles() async => (await repo.watchAll().first).map((d) => d.title).toList()..sort();
+
+  test('round trip: backup, change records, restore brings everything back', () async {
+    final asha = await people.add(name: 'Synthetic Asha', relation: 'Mother');
+    await people.add(name: 'Synthetic Ravi');
+    final a = await addDoc('Alpha', personId: asha.id, labs: const [LabResult(testName: 'HbA1c', value: '6.1', unit: '%')]);
+    await addDoc('Bravo');
+    await addDoc('Charlie');
+
+    final backup = await service.createBackup(_password, outputDir: outDir);
+    expect(backup.uri.pathSegments.last, 'MedRecords-backup-2026-10-05.mrbak');
+    final raw = await backup.readAsBytes();
+    expect(ascii.decode(raw.sublist(0, 8)), BackupFormat.magic);
+    final rawText = latin1.decode(raw);
+    for (final secret in ['Alpha', 'Synthetic', 'HbA1c', 'SQLite format 3', '%PDF']) {
+      expect(rawText.contains(secret), isFalse, reason: '$secret must not appear in the backup');
+    }
+    expect(workDir.listSync(), isEmpty, reason: 'temporary export deleted');
+
+    // Change the phone's data after the backup.
+    await repo.delete(a);
+    await addDoc('Delta');
+    expect(await titles(), ['Bravo', 'Charlie', 'Delta']);
+
+    final prepared = await service.prepareRestore(backup, _password);
+    expect(prepared.counts, const BackupCounts(documents: 3, people: 2, files: 3));
+    expect(prepared.createdAt.isAtSameMomentAs(DateTime(2026, 10, 5, 9, 30)), isTrue);
+    // Nothing changed before confirmation.
+    expect(await titles(), ['Bravo', 'Charlie', 'Delta']);
+
+    final result = await service.applyRestore(prepared);
+    expect(result, const BackupCounts(documents: 3, people: 2, files: 3));
+    expect(await titles(), ['Alpha', 'Bravo', 'Charlie']);
+    final docs = await repo.watchAll().first;
+    final alpha = docs.firstWhere((d) => d.title == 'Alpha');
+    expect(alpha.personId, isNotNull);
+    expect(alpha.labResults.single.testName, 'HbA1c');
+    for (final d in docs) {
+      expect(await repo.readOriginal(d), _fakeFile(d.title));
+    }
+    // Delta's file is gone with its record; only referenced files remain.
+    expect((await files.listRefs()).toSet(), docs.map((d) => d.fileRef).toSet());
+    expect((await people.watchAll().first).map((p) => p.name).toSet(), {'Synthetic Asha', 'Synthetic Ravi'});
+    expect(workDir.listSync(), isEmpty, reason: 'staging removed');
+  });
+
+  test('wrong password is reported and nothing changes', () async {
+    await addDoc('Alpha');
+    final backup = await service.createBackup(_password, outputDir: outDir);
+    await addDoc('Bravo');
+
+    await expectLater(service.prepareRestore(backup, 'wrong password'), throwsA(isA<WrongBackupPasswordException>()));
+    expect(await titles(), ['Alpha', 'Bravo']);
+    expect(workDir.listSync(), isEmpty);
+  });
+
+  test('tampered or truncated file is rejected as damaged', () async {
+    await addDoc('Alpha');
+    final backup = await service.createBackup(_password, outputDir: outDir);
+    final bytes = await backup.readAsBytes();
+
+    final tampered = File(p('tampered.mrbak'));
+    await tampered.writeAsBytes(Uint8List.fromList(bytes)..[bytes.length - 40] ^= 0x01);
+    await expectLater(service.prepareRestore(tampered, _password), throwsA(isA<DamagedBackupException>()));
+
+    final truncated = File(p('truncated.mrbak'));
+    await truncated.writeAsBytes(bytes.sublist(0, bytes.length - 100));
+    await expectLater(service.prepareRestore(truncated, _password), throwsA(isA<DamagedBackupException>()));
+
+    // A modified header (here: the KDF salt) no longer matches the password.
+    final header = File(p('header.mrbak'));
+    await header.writeAsBytes(Uint8List.fromList(bytes)..[30] ^= 0x01);
+    await expectLater(service.prepareRestore(header, _password), throwsA(isA<WrongBackupPasswordException>()));
+
+    final notBackup = File(p('random.mrbak'));
+    await notBackup.writeAsString('hello, this is not a backup file at all, just some text to fill the header');
+    await expectLater(service.prepareRestore(notBackup, _password), throwsA(isA<InvalidBackupFileException>()));
+
+    expect(await titles(), ['Alpha']);
+    expect(workDir.listSync(), isEmpty);
+  });
+
+  test('a backup from a newer schema is refused', () async {
+    final file = File(p('newer.mrbak'));
+    final writer = await BackupWriter.create(file, _password, kdf: _testKdf);
+    await writer.addEntry(
+      'manifest.json',
+      BackupManifest(
+        appVersion: '9.0.0',
+        schemaVersion: db.schemaVersion + 1,
+        createdAt: DateTime(2027),
+        counts: const BackupCounts(documents: 0, people: 0, files: 0),
+        databaseKey: Uint8List(32),
+      ).toBytes(),
+    );
+    await writer.addEntry('database.sqlcipher', Uint8List(0));
+    await writer.close();
+
+    await expectLater(service.prepareRestore(file, _password), throwsA(isA<NewerBackupException>()));
+    expect(workDir.listSync(), isEmpty);
+  });
+
+  test('a backup from an older schema (v5) is upgraded with the app migrations', () async {
+    // Build a v5 database (before family members existed), SQLCipher-encrypted.
+    final verifier = SchemaVerifier(GeneratedHelper());
+    final schema = await verifier.schemaAt(5);
+    final raw = schema.rawDatabase;
+    raw.execute(
+      "INSERT INTO documents (document_type, title, file_path, file_kind, created_at) "
+      "VALUES ('prescription', 'Old Synthetic', '${'b' * 32}.pdf', 'pdf', 1790859000)",
+    );
+    final exportKey = Uint8List.fromList(List.filled(32, 9));
+    final exported = File(p('v5.db'));
+    raw.execute('ATTACH DATABASE ? AS enc KEY ?', [exported.path, sqlCipherKeyLiteral(exportKey)]);
+    raw.select("SELECT sqlcipher_export('enc')");
+    raw.execute('PRAGMA enc.user_version = 5');
+    raw.execute('DETACH DATABASE enc');
+
+    final file = File(p('old.mrbak'));
+    final writer = await BackupWriter.create(file, _password, kdf: _testKdf);
+    await writer.addEntry(
+      'manifest.json',
+      BackupManifest(
+        appVersion: '0.9.0',
+        schemaVersion: 5,
+        createdAt: DateTime(2026, 1, 1),
+        counts: const BackupCounts(documents: 1, people: 0, files: 1),
+        databaseKey: exportKey,
+      ).toBytes(),
+    );
+    await writer.addEntry('database.sqlcipher', await exported.readAsBytes());
+    await writer.addEntry('files/${'b' * 32}.pdf', _fakeFile('old'));
+    await writer.close();
+
+    await addDoc('Current');
+    final prepared = await service.prepareRestore(file, _password);
+    expect(prepared.counts, const BackupCounts(documents: 1, people: 0, files: 1));
+    await service.applyRestore(prepared);
+
+    final docs = await repo.watchAll().first;
+    expect(docs.single.title, 'Old Synthetic');
+    expect(docs.single.personId, isNull);
+    expect(await repo.readOriginal(docs.single), _fakeFile('old'));
+  });
+
+  test('cancelling a prepared restore leaves the records and removes staging', () async {
+    await addDoc('Alpha');
+    final backup = await service.createBackup(_password, outputDir: outDir);
+    await addDoc('Bravo');
+    final prepared = await service.prepareRestore(backup, _password);
+    await service.discardRestore(prepared);
+    expect(await titles(), ['Alpha', 'Bravo']);
+    expect(workDir.listSync(), isEmpty);
+  });
+
+  test('password shorter than 8 characters is refused', () async {
+    await expectLater(service.createBackup('short', outputDir: outDir), throwsArgumentError);
+  });
+
+  test('large entries span several chunks', () async {
+    final file = File(p('chunks.mrbak'));
+    final big = Uint8List.fromList(List.generate(300000, (i) => i % 251));
+    final writer = await BackupWriter.create(file, _password, kdf: _testKdf, chunkSize: 4096);
+    await writer.addEntry('a', big);
+    await writer.addEntry('b', Uint8List.fromList([1, 2, 3]));
+    await writer.close();
+    final reader = await BackupReader.open(file, _password);
+    final entries = await reader.entries().toList();
+    expect(entries.map((e) => e.name), ['a', 'b']);
+    expect(entries.first.data, big);
+    expect(entries.last.data, [1, 2, 3]);
+  });
+}

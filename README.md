@@ -21,8 +21,10 @@ lib/
   app.dart / app_scope.dart  MaterialApp + dependency hand-off to widgets
   core/
     database/                AppDatabase, schema version, migrations
-    storage/                 DocumentFileStore interface + local impl
-    security/                AppLogger (no-PHI logging policy)
+    storage/                 DocumentFileStore interface, EncryptedDocumentFileStore
+                             (AES-256-GCM), plain LocalDocumentFileStore (tests)
+    security/                AppLogger (no-PHI logging policy), SecretStore,
+                             EncryptionKeyManager, SecureStartup
     theme/                   AppTheme (colours, shapes, component styles)
     widgets/                 shared UI: buttons, MetadataRow, Empty/Error/
                              Loading states, AppSearchBar, chips, dialogs
@@ -37,7 +39,9 @@ lib/
                              widgets/DocumentCard
     timeline/presentation/   Timeline (home) screen + filter sheet
     search/presentation/     Search screen (uses DocumentSearch only)
-    settings/presentation/   Settings (privacy statement)
+    settings/presentation/   Settings (privacy statement, security section)
+    security/                App lock (local_auth), lock screen, FLAG_SECURE
+    backup/                  Encrypted backup/restore (.mrbak)
     summary/                 "Share with doctor": DoctorSummary (domain),
                              PDF builder + OS share (data), preview screen
 drift_schemas/               exported schema snapshots (one per version)
@@ -74,11 +78,16 @@ Existing records must survive every upgrade.
 3. Implement the step in `onUpgrade` (e.g. `from1To2: (m, schema) => m.addColumn(...)`).
 4. Run `flutter test`. Never drop or recreate tables that hold user data.
 
-## Security model (Phase 1)
+## Security model
 
 | Concern | What the app does |
 |---|---|
 | Storage location | DB and files live in app-private storage (`getApplicationSupportDirectory`): Android `/data/data/<app>/files`, iOS `Library/Application Support`. Not visible to other apps or the iOS Files app. |
+| Database encryption | SQLCipher (`package:sqlite3` build hook, `source: sqlcipher` in `pubspec.yaml`). A random 256-bit key, created on first run, is applied as a raw key (`PRAGMA key = "x'…'"`) before any other statement; the app refuses to open the DB if the loaded library is not SQLCipher. |
+| File encryption | Each original is stored as `MRENC1 \| nonce \| AES-256-GCM ciphertext \| tag` with its own random nonce and the file reference as associated data. A separate random 256-bit file key is used. Viewing decrypts into memory only. |
+| Keys | Both keys are kept only in `flutter_secure_storage`: on Android encrypted with a key held in the Android Keystore, on iOS in the Keychain (this device only, not synced). Keys are never written to files, the database or logs. |
+| App lock (optional, off by default) | Settings → Security → App lock. Uses the phone's own biometrics or PIN/pattern/password (`local_auth`); cannot be turned on if the phone has no screen lock. Locks on a cold start and after returning from the background (immediately / 1 min / 5 min, default 1 min). The lock screen sits above the navigator, so it also covers screens opened by a share. |
+| Hide in recent apps | On by default with the app lock. Android: `FLAG_SECURE` (blank recents preview, screenshots blocked). iOS has no equivalent: the app draws a cover while inactive so the app-switcher snapshot normally shows no records, but screenshots are not blocked and the cover is best-effort. |
 | File names | Stored files get random 128-bit names, so original file names (which often contain patient names) are not kept on disk. |
 | Original integrity | Import copies byte-for-byte. The source and stored copy are never modified. |
 | Viewing | PDFs and images render **inside the app** from bytes. Files are never handed to other apps. |
@@ -86,7 +95,7 @@ Existing records must survive every upgrade.
 | Path traversal | The file store only accepts references it generated. |
 | Android backup | `allowBackup=false` and data-extraction rules exclude all data from cloud backup and device transfer. |
 | Logging | Only `AppLogger`, which logs nothing in release builds and never logs user data or exception messages. |
-| Network | The app makes no network calls. |
+| Network | No records are uploaded. Network is only used to download the optional on-device AI model, and for the optional per-document cloud reading in builds that enable it (see Settings). |
 | Git | `.gitignore` blocks PDFs, databases, keys, and `.env` files. Never commit real documents, even as test fixtures. |
 
 ### Share with doctor
@@ -97,14 +106,30 @@ Timeline overflow menu → **Share with doctor** → choose the person → previ
 - The PDF is written to `<temp>/doctor_summary/` (earlier summaries deleted first) and handed to the OS share sheet (`share_plus`); the user chooses the recipient. The app uploads nothing. Platforms without file sharing (Linux, web) show the preview only.
 - **Font limitation:** the PDF uses only the built-in Helvetica fonts (no bundled font). They cover Latin-1 text and common typographic marks only; other scripts (for example Tamil or Hindi) appear as `?` in the PDF, with a note to check the originals. The in-app preview shows them correctly. Bundling a Noto font as a `fontFallback` would remove this limitation.
 
-### Encryption: planned seams
+### Upgrading from an unencrypted install
 
-- **Files:** add an `EncryptedDocumentFileStore implements DocumentFileStore` (e.g. AES-GCM per file). Swap it in `main.dart`. Callers already work with bytes only.
-- **Database:** `AppDatabase.open()` is the only place a connection is created. Switch it to SQLCipher there.
-- **Keys:** generate a random data key and store it with `flutter_secure_storage` (Android Keystore / iOS Keychain), injected into the two classes above.
+Done once by `openSecureStorage` (`lib/core/security/secure_startup.dart`) before the app opens:
+
+- **Database:** if `medrecords.sqlite` starts with the plaintext header `SQLite format 3`, it is exported with `ATTACH … KEY` + `sqlcipher_export` into `medrecords.sqlite.encrypting` (with `user_version` copied), every table's row count is compared, then the files are swapped by rename (`→ .plaintext-old`, `.encrypting →`) and the plaintext copy is deleted. An interrupted run is repaired on the next launch (`recover()`: half-written export discarded; a missing DB is put back from `.plaintext-old`). If anything fails the original DB is kept untouched and an error screen is shown (only the error type is logged). An encrypted DB whose key is missing is never "repaired" with a new key.
+- **Files:** every stored file without the `MRENC1` header is encrypted to `<ref>.tmp`, decrypted and compared, read back, then atomically renamed over the original. Idempotent and resumable; until converted, a file stays readable.
+
+### Backup & restore
+
+Settings → Security → **Backup & restore**.
+
+- **Backup** writes `MedRecords-backup-YYYY-MM-DD.mrbak` and offers the share sheet or a save dialog. Contents: `manifest.json` (app version, schema version, counts, date, key of the DB copy), a consistent SQLCipher copy of the database (`sqlcipher_export` into a file encrypted with a one-off random key), and every document (decrypted from the store only in memory). Everything is encrypted with the user's password: Argon2id (46 MiB, 2 passes, random salt; parameters stored in the versioned header) → AES-256-GCM in 1 MiB chunks; chunk index in the nonce and a final-chunk flag prevent reordering and truncation, and the header is authenticated. No plaintext DB or document is written to disk; intermediate files are encrypted and deleted afterwards.
+- The password needs at least 8 characters, entered twice. **It cannot be recovered.** Anyone who has the backup file *and* the password can read it.
+- **Restore** asks for the password (a wrong password is told apart from a damaged file), decrypts and validates everything into an encrypted staging area, refuses backups from a newer schema, runs the normal Drift migrations on older ones, then shows the counts and asks "This replaces all records on this phone". Only then are files moved in and the rows replaced in a single database transaction; if that fails nothing changes. Old, no longer referenced files are deleted last.
+
+### Verified by tests vs. only on a device
+
+Host tests (`flutter test`) run against the real SQLCipher build (Windows/macOS/Linux binaries from `package:sqlite3`): DB migration and swap/recovery, wrong DB key, file encryption and its migration, backup round trip, wrong password, tampering/truncation, newer/older schema, the key manager (in-memory secure store), app-lock logic and the lock/backup screens with fake platform services.
+
+Only verifiable on a phone: Android Keystore / iOS Keychain storage of the keys, drift's background isolate applying the key, `local_auth` prompts (biometrics, PIN fallback, lock-out), `FLAG_SECURE`, the iOS app-switcher cover, the share sheet / save dialog and file picker.
 
 ### Known gaps (to address before real-world use)
 
-- Data is **not encrypted at rest** beyond OS-level device encryption.
-- iOS: Application Support is included in iCloud/iTunes backups by default. It should be marked excluded from backup, or the files encrypted.
-- No app lock (biometric/PIN). Screenshots and the app switcher preview are not blocked.
+- A rooted / jailbroken or otherwise compromised phone is out of scope: malware with the app's privileges can use the keys like the app does.
+- Short-lived plaintext copies exist outside the encrypted store while importing: the file picker / camera / share-in cache copy (cleared after import or cancel) and OCR page images (deleted right after OCR).
+- Decrypted documents are held in memory while viewed.
+- iOS: screenshots are not blocked; the app-switcher cover is best-effort.

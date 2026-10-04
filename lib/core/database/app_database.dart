@@ -1,6 +1,10 @@
+import 'dart:io';
+
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
-import 'package:path_provider/path_provider.dart';
+
+import '../security/encryption_keys.dart';
+import 'database_encryption.dart';
 
 import '../../features/documents/data/documents_table.dart';
 import 'app_database.steps.dart';
@@ -13,21 +17,28 @@ part 'app_database.g.dart';
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
-  /// Opens the on-device database in app-private storage.
+  /// File name inside Application Support (not Documents: on iOS the
+  /// Documents directory can be exposed through the Files app).
+  static const fileName = 'medrecords.sqlite';
+
+  /// Opens the on-device SQLCipher database at [file].
   ///
-  /// This is the single place a database connection is created. Adding
-  /// encryption later (e.g. SQLCipher, with the key fetched from Android
-  /// Keystore / iOS Keychain) only changes this factory.
-  factory AppDatabase.open() => AppDatabase(
-        driftDatabase(
-          name: 'medrecords',
-          native: const DriftNativeOptions(
-            // Application Support, not Documents: on iOS the Documents
-            // directory can be exposed through the Files app.
-            databaseDirectory: getApplicationSupportDirectory,
-          ),
+  /// This is the single place the app's database connection is created
+  /// (see SecureStartup). [key] is the random 256-bit key from the OS secure
+  /// store; it is applied with PRAGMA key before any other statement, on the
+  /// background isolate that owns the connection. Never logged.
+  factory AppDatabase.openEncrypted({required File file, required Uint8List key}) {
+    final keyLiteral = sqlCipherKeyLiteral(key);
+    return AppDatabase(
+      driftDatabase(
+        name: 'medrecords',
+        native: DriftNativeOptions(
+          databasePath: () async => file.path,
+          setup: (db) => applySqlCipherKey(db, keyLiteral),
         ),
-      );
+      ),
+    );
+  }
 
   /// Bump this and add a step in [migration] for every schema change.
   /// Then run: dart run drift_dev make-migrations

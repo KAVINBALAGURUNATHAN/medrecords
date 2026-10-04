@@ -1,18 +1,26 @@
 import 'package:flutter/material.dart';
 
 import 'core/theme/app_theme.dart';
+import 'features/security/application/app_lock_controller.dart';
+import 'features/security/presentation/lock_screen.dart';
 import 'features/share_in/presentation/incoming_share_handler.dart';
 import 'features/timeline/presentation/timeline_screen.dart';
 
 class MedRecordsApp extends StatelessWidget {
-  const MedRecordsApp({super.key});
+  const MedRecordsApp({super.key, this.lock});
+
+  /// Optional app lock. It wraps the navigator (MaterialApp.builder), so it
+  /// covers every route, including the import flow opened by a share.
+  final AppLockController? lock;
 
   @override
   Widget build(BuildContext context) {
+    final lock = this.lock;
     return MaterialApp(
       title: 'Medical Records',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
+      builder: lock == null ? null : (context, child) => AppLockGate(controller: lock, child: child!),
       // Files shared from other apps open the import flow on this navigator.
       home: const IncomingShareHandler(child: TimelineScreen()),
     );

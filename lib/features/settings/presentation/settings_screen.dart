@@ -7,6 +7,8 @@ import '../../../core/widgets/section_header.dart';
 import '../../../dev/database_viewer/database_viewer_scope.dart';
 import '../../../dev/database_viewer/database_viewer_screen.dart';
 import '../../../app_scope.dart';
+import '../../security/presentation/security_scope.dart';
+import '../../security/presentation/security_section.dart';
 import 'cloud_ai_section.dart';
 import 'on_device_ai_section.dart';
 
@@ -18,7 +20,11 @@ import 'on_device_ai_section.dart';
 /// the text is unusable), which exists only in builds with
 /// AppFeatures.cloudReadingAvailable. The on-device model is downloaded from
 /// Hugging Face only when the user taps Download; documents are never sent.
-/// No encryption is claimed because none is implemented yet.
+/// Encryption claims match SecureStartup: SQLCipher database + AES-256-GCM
+/// document files, keys in the OS secure store (Keystore-protected on
+/// Android, Keychain on iOS); backups are encrypted with the user's
+/// password. Nothing beyond that is claimed (no protection on a rooted or
+/// compromised device).
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
@@ -50,15 +56,22 @@ class SettingsScreen extends StatelessWidget {
                         const SizedBox(height: 6),
                         Text(
                           'Documents and their details are kept in this '
-                          'app’s private storage and are excluded from '
-                          'device and cloud backups. The app has no account. '
+                          'app’s private storage and are encrypted on this '
+                          'device: the database with SQLCipher and each '
+                          'document file with AES-256, using keys protected by '
+                          'the phone’s secure key storage (Android Keystore / '
+                          'iOS Keychain). They are excluded from device and '
+                          'cloud backups. The app has no account. '
                           '${AppFeatures.cloudReadingAvailable ? 'Nothing is uploaded unless you tap “Read with cloud AI” '
                                     'for a document and agree; then only that document’s extracted text '
                                     '(or its photo, when the text is unusable) is sent to this app’s '
                                     'cloud AI service to be read. The app does not store it.' : 'Nothing is uploaded: reading and organising '
                                     'documents happens entirely on this device.'}'
                           '${AppFeatures.onDeviceAi ? ' The optional on-device AI model is downloaded once '
-                                    'from Hugging Face when you choose to; your documents are never sent.' : ''}',
+                                    'from Hugging Face when you choose to; your documents are never sent.' : ''}'
+                          ' Backups you create are encrypted with your password; anyone who knows '
+                          'the password can open them. Encryption cannot protect records on a rooted, '
+                          'jailbroken or otherwise compromised phone.',
                           style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                         ),
                       ],
@@ -68,6 +81,11 @@ class SettingsScreen extends StatelessWidget {
               ),
             ),
           ),
+          if (SecurityScope.maybeOf(context) != null) ...[
+            const SizedBox(height: 32),
+            const SectionHeader('Security'),
+            const SecuritySection(),
+          ],
           if (AppFeatures.onDeviceAi || AppFeatures.cloudReadingAvailable) ...[
             const SizedBox(height: 32),
             const SectionHeader('AI extraction'),

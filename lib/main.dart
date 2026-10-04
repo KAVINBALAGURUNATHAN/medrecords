@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ffi' show Abi;
 import 'dart:io';
 
@@ -11,11 +12,13 @@ import 'package:path_provider/path_provider.dart';
 import 'app.dart';
 import 'app_scope.dart';
 import 'core/config/app_features.dart';
-import 'core/database/app_database.dart';
 import 'core/security/app_logger.dart';
-import 'core/storage/local_document_file_store.dart';
+import 'core/security/secret_store.dart';
+import 'core/security/secure_startup.dart';
 import 'dev/database_viewer/database_inspector.dart';
 import 'dev/database_viewer/database_viewer_scope.dart';
+import 'features/backup/application/backup_actions.dart';
+import 'features/backup/data/backup_service.dart';
 import 'features/documents/data/drift_document_repository.dart';
 import 'features/documents/data/local_document_search.dart';
 import 'features/people/data/drift_person_repository.dart';
@@ -27,6 +30,10 @@ import 'features/processing/data/mlkit_ocr_engine.dart';
 import 'features/processing/data/on_device_llm_client.dart';
 import 'features/processing/data/on_device_model_manager.dart';
 import 'features/share_in/application/incoming_share_service.dart';
+import 'features/security/application/app_lock_controller.dart';
+import 'features/security/data/device_authenticator.dart';
+import 'features/security/presentation/security_scope.dart';
+import 'features/security/presentation/startup_error_app.dart';
 import 'features/share_in/data/share_source.dart';
 
 Future<void> main() async {
@@ -35,7 +42,6 @@ Future<void> main() async {
   // App-private storage (Android: /data/data/<app>/files,
   // iOS: Library/Application Support). Not visible to other apps.
   final supportDir = await getApplicationSupportDirectory();
-  final fileStore = LocalDocumentFileStore(Directory('${supportDir.path}${Platform.pathSeparator}documents'));
 
   // On-device AI (hybrid extraction) unless the build disables it
   // (AppFeatures). Without it: no model runtime, rules only.
@@ -58,8 +64,27 @@ Future<void> main() async {
     );
   }
 
-  final database = AppDatabase.open();
-  final repository = DriftDocumentRepository(database, fileStore);
+  // Encrypted storage: SQLCipher database + AES-256-GCM document files,
+  // keys in Android Keystore / iOS Keychain. Data from older versions is
+  // encrypted first; on failure nothing is deleted and an error is shown.
+  final startup = await openSecureStorage(supportDir: supportDir, secrets: OsSecretStore());
+  if (startup case StartupFailure(:final kind)) {
+    runApp(StartupErrorApp(kind: kind, onRetry: main));
+    return;
+  }
+  final ready = startup as SecureStorageReady;
+  final database = ready.database;
+  final repository = DriftDocumentRepository(database, ready.files);
+
+  // Optional app lock (off by default); locked on a cold start when on.
+  final lock = AppLockController(settingsStore: OsSecretStore(), authenticator: LocalAuthAuthenticator());
+  await lock.load();
+  final backup = BackupService(
+    database: database,
+    fileStore: ready.files,
+    workDir: Directory('${supportDir.path}${Platform.pathSeparator}backup_work'),
+  );
+  unawaited(backup.cleanUpLeftovers());
 
   Widget app = AppScope(
     documents: repository,
@@ -85,7 +110,11 @@ Future<void> main() async {
     shares: Platform.isAndroid
         ? IncomingShareService(source: const PluginShareSource(), temporaryDirectory: getTemporaryDirectory)
         : null,
-    child: const MedRecordsApp(),
+    child: SecurityScope(
+      lock: lock,
+      backup: DeviceBackupActions(backup),
+      child: MedRecordsApp(lock: lock),
+    ),
   );
 
   // DEVELOPMENT-ONLY: the Database Viewer gets the same AppDatabase instance.
