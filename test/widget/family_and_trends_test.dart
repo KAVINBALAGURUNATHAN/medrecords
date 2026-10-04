@@ -88,6 +88,22 @@ void main() {
     expect(find.text('Add record'), findsOneWidget);
   });
 
+  testWidgets('grandparents can be picked as a relation', (tester) async {
+    final people = FakePersonRepository(List.of(_people));
+    await pumpApp(tester, _docs, people: people);
+    await tapVisible(tester, find.text('Add person'));
+    await tester.pumpAndSettle();
+    expect(find.text('Grandfather'), findsOneWidget);
+    await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Test Elder');
+    await tester.tap(find.text('Grandmother'));
+    await tester.pump();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    final added = people.people.firstWhere((p) => p.name == 'Test Elder');
+    expect(added.relation, 'Grandmother');
+  });
+
   testWidgets('cards show key values from saved data and the person', (tester) async {
     tall(tester);
     await pumpApp(tester, _docs, people: FakePersonRepository(List.of(_people)));

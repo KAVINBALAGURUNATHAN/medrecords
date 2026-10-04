@@ -58,8 +58,8 @@ class PersonSwitcher extends StatelessWidget {
                   icon: option.isAll
                       ? Icons.groups_outlined
                       : option.isUnassigned
-                          ? Icons.help_outline
-                          : Icons.person_outline,
+                      ? Icons.help_outline
+                      : Icons.person_outline,
                   selected: option == selected,
                   onSelected: () => onSelected(option),
                 ),
@@ -90,13 +90,14 @@ class PersonSwitcher extends StatelessWidget {
   }
 }
 
-const _relationSuggestions = ['Me', 'Mother', 'Father', 'Spouse', 'Child'];
+/// Quick picks; any other relation can be typed.
+const _relationSuggestions = [
+  'Me', 'Mother', 'Father', 'Grandmother', 'Grandfather', 'Spouse', //
+  'Son', 'Daughter', 'Brother', 'Sister',
+];
 
 /// Asks for a name and optional relation. Returns null when cancelled.
-Future<({String name, String? relation})?> showPersonDialog(
-  BuildContext context, {
-  Person? existing,
-}) {
+Future<({String name, String? relation})?> showPersonDialog(BuildContext context, {Person? existing}) {
   return showDialog<({String name, String? relation})>(
     context: context,
     builder: (_) => _PersonDialog(existing: existing),
@@ -148,10 +149,7 @@ class _PersonDialogState extends State<_PersonDialog> {
               autofocus: true,
               maxLength: 100,
               textCapitalization: TextCapitalization.words,
-              decoration: InputDecoration(
-                labelText: 'Name',
-                errorText: _showError ? 'Enter a name' : null,
-              ),
+              decoration: InputDecoration(labelText: 'Name', errorText: _showError ? 'Enter a name' : null),
               onChanged: (_) {
                 if (_showError) setState(() => _showError = false);
               },
@@ -160,10 +158,7 @@ class _PersonDialogState extends State<_PersonDialog> {
             TextField(
               controller: _relation,
               textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(
-                labelText: 'Relation (optional)',
-                hintText: 'e.g. Me, Mother',
-              ),
+              decoration: const InputDecoration(labelText: 'Relation (optional)', hintText: 'e.g. Me, Mother'),
               onSubmitted: (_) => _submit(),
             ),
             const SizedBox(height: 8),
@@ -210,10 +205,7 @@ Future<Person?> addPersonFlow(BuildContext context, PersonRepository repository)
 }
 
 /// Lists people with Rename / Remove buttons.
-Future<void> showManagePeopleSheet(
-  BuildContext context, {
-  required PersonRepository repository,
-}) {
+Future<void> showManagePeopleSheet(BuildContext context, {required PersonRepository repository}) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -227,10 +219,7 @@ Future<void> showManagePeopleSheet(
             shrinkWrap: true,
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             children: [
-              Semantics(
-                header: true,
-                child: Text('Family members', style: theme.textTheme.titleLarge),
-              ),
+              Semantics(header: true, child: Text('Family members', style: theme.textTheme.titleLarge)),
               const SizedBox(height: 4),
               Text(
                 'Removing a person keeps their records; they move to Unassigned.',
@@ -303,9 +292,7 @@ Future<PersonFilter?> showPersonPicker(
             leading: Icon(icon, color: AppColors.primary),
             title: Text(label),
             selected: selected,
-            trailing: selected
-                ? const Icon(Icons.check, color: AppColors.primary, semanticLabel: 'Selected')
-                : null,
+            trailing: selected ? const Icon(Icons.check, color: AppColors.primary, semanticLabel: 'Selected') : null,
             onTap: () => Navigator.pop(sheetContext, value),
           );
         }
@@ -317,13 +304,9 @@ Future<PersonFilter?> showPersonPicker(
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: Semantics(
-                  header: true,
-                  child: Text('Whose record is this?', style: theme.textTheme.titleLarge),
-                ),
+                child: Semantics(header: true, child: Text('Whose record is this?', style: theme.textTheme.titleLarge)),
               ),
-              for (final p in people)
-                option(PersonFilter.person(p.id), p.displayName, Icons.person_outline),
+              for (final p in people) option(PersonFilter.person(p.id), p.displayName, Icons.person_outline),
               option(PersonFilter.unassigned, 'Unassigned', Icons.help_outline),
               ListTile(
                 minTileHeight: 56,
