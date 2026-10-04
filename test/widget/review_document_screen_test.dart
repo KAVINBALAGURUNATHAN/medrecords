@@ -93,8 +93,7 @@ class _FakeFilePickerPlatform extends FilePickerPlatform {
     WindowsOptions windowsOptions = const WindowsOptions(),
     LinuxOptions linuxOptions = const LinuxOptions(),
     WebOptions webOptions = const WebOptions(),
-  }) async =>
-      [_FakePlatformFile(nextPath)];
+  }) async => [_FakePlatformFile(nextPath)];
 
   @override
   Future<void> clearTemporaryFiles() async {}
@@ -152,10 +151,7 @@ class _CapturingRepository implements DocumentRepository {
   }
 
   @override
-  Future<MedicalDocument> importDocument({
-    required String sourcePath,
-    required NewDocumentMetadata metadata,
-  }) async {
+  Future<MedicalDocument> importDocument({required String sourcePath, required NewDocumentMetadata metadata}) async {
     imports.add(metadata);
     return MedicalDocument(
       id: imports.length,
@@ -236,29 +232,30 @@ Future<_Harness> _pumpReview(
     readFile: (_) async => Uint8List.fromList(const [9, 9, 9]),
   );
 
-  await tester.pumpWidget(AppScope(
-    documents: repo,
-    search: LocalDocumentSearch(repo),
-    processing: processing,
-    picker: const _NoDiscardPicker(),
-    child: MaterialApp(
-      theme: AppTheme.light(),
-      home: Builder(
-        builder: (context) => Scaffold(
-          body: Center(
-            child: TextButton(
-              onPressed: () async {
-                harness.popResult = await Navigator.of(context).push<bool>(
-                  MaterialPageRoute(builder: (_) => ReviewDocumentScreen(document: picked)),
-                );
-              },
-              child: const Text('Open review'),
+  await tester.pumpWidget(
+    AppScope(
+      documents: repo,
+      search: LocalDocumentSearch(repo),
+      processing: processing,
+      picker: const _NoDiscardPicker(),
+      child: MaterialApp(
+        theme: AppTheme.light(),
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: TextButton(
+                onPressed: () async {
+                  harness.popResult = await Navigator.of(context)
+                      .push<bool>(MaterialPageRoute(builder: (_) => ReviewDocumentScreen(document: picked)));
+                },
+                child: const Text('Open review'),
+              ),
             ),
           ),
         ),
       ),
     ),
-  ));
+  );
   await tester.tap(find.text('Open review'));
   // Push transition, then the post-frame processing callback. While the
   // duplicate dialog is open the progress spinner keeps animating, so
@@ -270,9 +267,8 @@ Future<_Harness> _pumpReview(
 }
 
 /// The column/frame wrapping the field labelled [label] (with its status note).
-Finder _frameOf(String label) => find
-    .ancestor(of: find.widgetWithText(TextFormField, label), matching: find.byType(Column))
-    .first;
+Finder _frameOf(String label) =>
+    find.ancestor(of: find.widgetWithText(TextFormField, label), matching: find.byType(Column)).first;
 
 Future<void> _tapSave(WidgetTester tester) async {
   await tester.tap(find.text('Save Record'));
@@ -319,8 +315,10 @@ void main() {
       tester,
       extractor: _FakeExtractor(text: _labText.replaceFirst('Doctor: Dr. Test Name', 'Ref Doctor : Dr.TEST')),
     );
-    expect(find.descendant(of: _frameOf('Doctor / Referring doctor'), matching: find.text('Found in document')),
-        findsOneWidget);
+    expect(
+      find.descendant(of: _frameOf('Doctor / Referring doctor'), matching: find.text('Found in document')),
+      findsOneWidget,
+    );
     expect(find.text('Source label: Ref Doctor'), findsOneWidget);
     expect(find.textContaining('may be the person who signed'), findsNothing);
 
@@ -341,14 +339,12 @@ void main() {
     expect(find.textContaining('need your confirmation'), findsNothing);
     expect(find.textContaining('needs your confirmation'), findsNothing);
 
-    expect(find.descendant(of: _frameOf('Doctor'), matching: find.text('Found in document')),
-        findsOneWidget);
+    expect(find.descendant(of: _frameOf('Doctor'), matching: find.text('Found in document')), findsOneWidget);
     expect(
-        find.descendant(
-            of: _frameOf('Hospital / Clinic'), matching: find.text('Not found in document')),
-        findsOneWidget);
-    expect(find.descendant(of: _frameOf('Doctor'), matching: find.text('Dr. Test Name')),
-        findsOneWidget);
+      find.descendant(of: _frameOf('Hospital / Clinic'), matching: find.text('Not found in document')),
+      findsOneWidget,
+    );
+    expect(find.descendant(of: _frameOf('Doctor'), matching: find.text('Dr. Test Name')), findsOneWidget);
     // Lab row shown because the type was recognised as a lab report.
     expect(find.text('TEST RESULTS'), findsOneWidget);
     expect(find.text('Haemoglobin'), findsOneWidget);
@@ -365,8 +361,9 @@ void main() {
     expect(m.extractionSource, ExtractionSource.pdfText);
     expect(m.contentHash, _hash);
     expect(m.extractedText, _labText);
-    expect(m.labResults.map((t) => (t.testName, t.value, t.unit, t.referenceRange)),
-        [('Haemoglobin', '13.1', 'g/dL', '12.0 - 15.0')]);
+    expect(m.labResults.map((t) => (t.testName, t.value, t.unit, t.referenceRange)), [
+      ('Haemoglobin', '13.1', 'g/dL', '12.0 - 15.0'),
+    ]);
     // No "Not specified" placeholder leaks into any saved text field.
     for (final v in [m.doctor, m.hospital, m.patientName, m.department, m.diagnosis, m.notes]) {
       expect(v, isNot('Not specified'));
@@ -374,28 +371,24 @@ void main() {
     expect(h.popResult, isTrue);
   });
 
-  testWidgets('uncertain OCR value blocks Save until confirmed, then saved exactly as read',
-      (tester) async {
+  testWidgets('uncertain OCR value blocks Save until confirmed, then saved exactly as read', (tester) async {
     final h = await _pumpReview(
       tester,
       extractor: _FakeExtractor(text: _ocrUnclearDoctorText, method: ExtractionMethod.ocr),
     );
 
     final doctorFrame = _frameOf('Doctor');
-    expect(find.descendant(of: doctorFrame, matching: find.textContaining('Needs verification. ')),
-        findsOneWidget);
+    expect(find.descendant(of: doctorFrame, matching: find.textContaining('Needs verification. ')), findsOneWidget);
     expect(find.text('1 item needs your confirmation.'), findsOneWidget);
     expect(find.textContaining('Read with on-device text recognition (OCR).'), findsOneWidget);
 
     await _tapSave(tester);
-    expect(find.text('Please confirm or correct the highlighted item before saving.'),
-        findsOneWidget);
+    expect(find.text('Please confirm or correct the highlighted item before saving.'), findsOneWidget);
     expect(h.repo.imports, isEmpty);
 
     await tester.tap(find.descendant(of: doctorFrame, matching: find.widgetWithText(TextButton, 'Confirm')));
     await tester.pumpAndSettle();
-    expect(find.descendant(of: _frameOf('Doctor'), matching: find.text('Confirmed by you')),
-        findsOneWidget);
+    expect(find.descendant(of: _frameOf('Doctor'), matching: find.text('Confirmed by you')), findsOneWidget);
     expect(find.textContaining('needs your confirmation'), findsNothing);
 
     await _tapSave(tester);
@@ -406,10 +399,7 @@ void main() {
   });
 
   testWidgets('extraction failure falls back to manual entry', (tester) async {
-    final h = await _pumpReview(
-      tester,
-      extractor: _FakeExtractor(error: Exception('synthetic OCR failure')),
-    );
+    final h = await _pumpReview(tester, extractor: _FakeExtractor(error: Exception('synthetic OCR failure')));
 
     expect(find.textContaining('Could not automatically extract information.'), findsOneWidget);
     // Nothing was extracted, so no field claims a status.
@@ -422,8 +412,7 @@ void main() {
     await tester.enterText(find.widgetWithText(TextFormField, 'Title'), 'Test Clinic Visit');
     await tester.pumpAndSettle();
     await _tapSave(tester);
-    expect(find.text('Please confirm or correct the highlighted item before saving.'),
-        findsOneWidget);
+    expect(find.text('Please confirm or correct the highlighted item before saving.'), findsOneWidget);
     expect(h.repo.imports, isEmpty);
 
     await tester.tap(find.widgetWithText(TextButton, 'Keep as Other'));
@@ -442,15 +431,12 @@ void main() {
     expect(h.popResult, isTrue);
   });
 
-  testWidgets(
-    'extraction failure does not claim values are "Not found in document"',
-    (tester) async {
-      await _pumpReview(tester, extractor: _FakeExtractor(error: Exception('synthetic OCR failure')));
-      // Nothing was read, so the app cannot know the doctor/hospital/date are
-      // absent from the document. Currently every field says they are.
-      expect(find.text('Not found in document'), findsNothing);
-    },
-  );
+  testWidgets('extraction failure does not claim values are "Not found in document"', (tester) async {
+    await _pumpReview(tester, extractor: _FakeExtractor(error: Exception('synthetic OCR failure')));
+    // Nothing was read, so the app cannot know the doctor/hospital/date are
+    // absent from the document. Currently every field says they are.
+    expect(find.text('Not found in document'), findsNothing);
+  });
 
   group('duplicate detection', () {
     final existing = MedicalDocument(
@@ -484,7 +470,11 @@ void main() {
     });
 
     testWidgets('Import Anyway continues to review and saves', (tester) async {
-      final h = await _pumpReview(tester, extractor: _FakeExtractor(text: _labText), duplicate: existing);
+      final h = await _pumpReview(
+        tester,
+        extractor: _FakeExtractor(text: _labText),
+        duplicate: existing,
+      );
 
       await tester.tap(find.text('Import Anyway'));
       await tester.pumpAndSettle();
@@ -511,12 +501,16 @@ void main() {
 
     testWidgets('declining consent sends nothing and keeps the rules values', (tester) async {
       final cloud = _FakeCloudReader();
-      final h = await _pumpReview(tester, extractor: _FakeExtractor(text: _labText), cloudReader: cloud);
+      final h = await _pumpReview(
+        tester,
+        extractor: _FakeExtractor(text: _labText),
+        cloudReader: cloud,
+      );
       expect(find.text('Read with cloud AI'), findsOneWidget, reason: 'a photo, and the hospital is missing');
 
       await tapReadWithCloud(tester);
-      expect(find.text("Send this document's text to cloud AI?"), findsOneWidget);
-      expect(find.textContaining('only the text extracted from this document'), findsOneWidget);
+      // A photo is always sent as the photo (OCR misses handwriting).
+      expect(find.text('Send this photo to cloud AI?'), findsOneWidget);
       expect(find.textContaining('AI provider chosen by the app owner'), findsOneWidget);
       await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Cancel')));
       await tester.pumpAndSettle();
@@ -527,29 +521,25 @@ void main() {
       expect(h.repo.imports, isEmpty);
     });
 
-    testWidgets('text: success re-seeds the form (grounded), banner names the model, nothing saved',
-        (tester) async {
+    testWidgets('a photo with readable printed text is still sent as the photo', (tester) async {
       final cloud = _FakeCloudReader();
-      final h = await _pumpReview(tester, extractor: _FakeExtractor(text: _labText), cloudReader: cloud);
+      final h = await _pumpReview(
+        tester,
+        extractor: _FakeExtractor(text: _labText, method: ExtractionMethod.ocr),
+        cloudReader: cloud,
+      );
 
       await tapReadWithCloud(tester);
-      await tester.tap(find.text('Send text'));
+      await tester.tap(find.text('Send photo'));
       await tester.pumpAndSettle();
 
-      expect(cloud.texts, [_labText]);
-      expect(cloud.images, isEmpty);
-      expect(find.textContaining('Details read by cloud AI (gemini-test-flash)'), findsOneWidget);
-      expect(find.descendant(of: _frameOf('Doctor'), matching: find.text('Dr. Test Name')), findsOneWidget);
-      expect(find.text('Cloud Test Clinic'), findsNothing, reason: 'not written in the document');
-      expect(find.text('Read with cloud AI'), findsNothing, reason: 'already read by cloud AI');
+      expect(cloud.images, hasLength(1));
+      expect(cloud.texts, isEmpty, reason: 'OCR text can look fine while missing the handwriting');
+      expect(find.text('Found in document'), findsNothing, reason: 'nothing read from a photo is FOUND');
       expect(h.repo.imports, isEmpty, reason: 'never saved automatically');
-
-      await _tapSave(tester);
-      expect(h.repo.imports.single.extractionEngine, ExtractionEngine.cloudAi);
     });
 
-    testWidgets('photo without readable text: consent names the photo; every value must be confirmed',
-        (tester) async {
+    testWidgets('photo without readable text: consent names the photo; every value must be confirmed', (tester) async {
       final cloud = _FakeCloudReader();
       final h = await _pumpReview(
         tester,
@@ -576,10 +566,14 @@ void main() {
 
     testWidgets('a cloud error shows a friendly message and keeps the current values', (tester) async {
       final cloud = _FakeCloudReader(fail: true);
-      await _pumpReview(tester, extractor: _FakeExtractor(text: _labText), cloudReader: cloud);
+      await _pumpReview(
+        tester,
+        extractor: _FakeExtractor(text: _labText),
+        cloudReader: cloud,
+      );
 
       await tapReadWithCloud(tester);
-      await tester.tap(find.text('Send text'));
+      await tester.tap(find.text('Send photo'));
       await tester.pumpAndSettle();
 
       expect(find.text('Cloud AI could not read this document.'), findsOneWidget);

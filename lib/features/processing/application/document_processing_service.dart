@@ -167,11 +167,12 @@ class DocumentProcessingService {
   /// preferred because every value can then be checked against it; the
   /// photo is sent only when the text is missing or too poor to use.
   CloudInput? cloudInputFor(ProcessingOutcome previous, DocumentFileKind kind) {
+    // A photo is always sent as the photo: on-phone OCR reads the printed
+    // form but not handwriting, so its text can look fine while missing the
+    // part that matters (doctor's notes, medicines).
+    if (kind == DocumentFileKind.image) return CloudInput.image;
     final extraction = previous.extraction;
     final hasText = extraction != null && !extraction.isEmpty;
-    final usableText = hasText && !previous.poorQuality;
-    if (usableText) return CloudInput.text;
-    if (kind == DocumentFileKind.image) return CloudInput.image;
     return hasText ? CloudInput.text : null;
   }
 
