@@ -90,3 +90,6 @@ test_messy/.llm_cache/
 
 # Claude Code local state (agent worktrees)
 .claude/
+
+# real medical documents: never commit
+test_messy/real/
