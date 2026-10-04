@@ -107,9 +107,10 @@ void main() {
   testWidgets('cards show key values from saved data and the person', (tester) async {
     tall(tester);
     await pumpApp(tester, _docs, people: FakePersonRepository(List.of(_people)));
-    expect(find.text('Creatinine, Serum: 0.66 mg/dL'), findsOneWidget);
+    expect(find.text('Creatinine'), findsWidgets); // on each kidney report card
+    expect(find.text('0.66 mg/dL'), findsWidgets);
     expect(find.text('2 medicines'), findsOneWidget);
-    expect(find.text('Dr. Example'), findsOneWidget);
+    expect(find.textContaining('Dr. Example'), findsOneWidget);
     // Person tag on assigned cards only.
     expect(find.text('Test Parent'), findsNWidgets(3)); // chip + 2 cards
     expect(find.text('Not specified'), findsNothing);

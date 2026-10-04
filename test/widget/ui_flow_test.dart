@@ -452,10 +452,14 @@ void main() {
         LabResult(testName: 'ESR'),
       ]),
     ]);
-    expect(find.text('Haemoglobin: 13.1 g/dL'), findsOneWidget);
-    expect(find.text('WBC: 7.2 10^3/uL'), findsOneWidget);
-    expect(find.text('+2 more'), findsOneWidget);
-    expect(find.textContaining('Platelets'), findsNothing);
+    // Name and value side by side; up to 3 tests, then a count.
+    expect(find.text('Haemoglobin'), findsOneWidget);
+    expect(find.text('13.1 g/dL'), findsOneWidget);
+    expect(find.text('WBC'), findsOneWidget);
+    expect(find.text('7.2 10^3/uL'), findsOneWidget);
+    expect(find.text('Platelets'), findsOneWidget);
+    expect(find.text('+1 more test'), findsOneWidget);
+    expect(find.textContaining('ESR'), findsNothing);
   });
 
   testWidgets('prescription card shows medicine count and follow-up',
