@@ -122,7 +122,10 @@ class _TimelineScreenState extends State<TimelineScreen> {
     } else if (all == null) {
       body = const LoadingState();
     } else if (all.isEmpty) {
-      body = _FirstRunGuide(onAdd: _addRecord);
+      body = _FirstRunGuide(
+        onAdd: _addRecord,
+        canReceiveShares: AppScope.of(context).shares != null,
+      );
     } else {
       final forPerson = all.where(_person.matches).toList();
       final visible = forPerson.where((d) => _filters.matches(d)).toList();
@@ -257,9 +260,12 @@ class _TimelineScreenState extends State<TimelineScreen> {
 
 /// First run: what the app does in three short steps, and one button.
 class _FirstRunGuide extends StatelessWidget {
-  const _FirstRunGuide({required this.onAdd});
+  const _FirstRunGuide({required this.onAdd, required this.canReceiveShares});
 
   final VoidCallback onAdd;
+
+  /// Shows how to import straight from WhatsApp or email.
+  final bool canReceiveShares;
 
   static const _steps = [
     (Icons.upload_file_outlined, 'Import a PDF or a photo of a report.'),
@@ -345,6 +351,25 @@ class _FirstRunGuide extends StatelessWidget {
               ),
               const SizedBox(height: 24),
               PrimaryButton(label: 'Add record', icon: Icons.add, onPressed: onAdd),
+              if (canReceiveShares) ...[
+                const SizedBox(height: 16),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const ExcludeSemantics(
+                      child: Icon(Icons.share_outlined, size: 18, color: AppColors.textSecondary),
+                    ),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        'Import from WhatsApp or email: tap Share → Medical Records.',
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ],
           ),
         ),

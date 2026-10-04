@@ -14,11 +14,19 @@ enum DocumentSource { camera, pdf, image }
 /// temporary copy owned by the picker; pass it to
 /// DocumentRepository.importDocument, then call [DocumentPicker.discard].
 class PickedDocument {
-  const PickedDocument._(this.path, this.kind, this._fromCamera);
+  const PickedDocument._(this.path, this.kind, this._ownedCopy);
+
+  /// A temporary copy the app made itself (e.g. of a file shared from
+  /// another app). [DocumentPicker.discard] deletes it, like a camera photo.
+  factory PickedDocument.ownedCopy(String path, DocumentFileKind kind) =>
+      PickedDocument._(path, kind, true);
 
   final String path;
   final DocumentFileKind kind;
-  final bool _fromCamera;
+
+  /// True for camera photos and [PickedDocument.ownedCopy]: the file at
+  /// [path] belongs to the app and is deleted on discard.
+  final bool _ownedCopy;
 }
 
 /// Wraps the system file picker and camera so screens never handle
@@ -70,13 +78,13 @@ class DocumentPicker {
   ImageProvider imagePreview(PickedDocument document) =>
       ResizeImage(FileImage(File(document.path)), width: 1200, allowUpscaling: false);
 
-  /// Removes the picker's temporary copy (camera photo or picker cache),
-  /// whether the document was saved or not. Never touches the user's own
+  /// Removes the temporary copy (camera photo, shared-file copy or picker
+  /// cache), whether the document was saved or not. Never touches the user's own
   /// files: on desktop the picker returns the original path, and only the
   /// picker cache is cleared.
   Future<void> discard(PickedDocument? document) async {
     try {
-      if (document != null && document._fromCamera) {
+      if (document != null && document._ownedCopy) {
         final file = File(document.path);
         if (await file.exists()) await file.delete();
       } else if (Platform.isAndroid || Platform.isIOS) {

@@ -6,7 +6,9 @@ plugins {
 
 android {
     namespace = "com.medrecords.medrecords"
-    compileSdk = flutter.compileSdkVersion
+    // receive_sharing_intent 1.9 (share into the app) is compiled against
+    // API 37. Compile SDK only; targetSdk (runtime behaviour) is unchanged.
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

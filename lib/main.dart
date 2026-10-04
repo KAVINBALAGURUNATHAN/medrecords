@@ -26,6 +26,8 @@ import 'features/processing/data/local_document_text_extractor.dart';
 import 'features/processing/data/mlkit_ocr_engine.dart';
 import 'features/processing/data/on_device_llm_client.dart';
 import 'features/processing/data/on_device_model_manager.dart';
+import 'features/share_in/application/incoming_share_service.dart';
+import 'features/share_in/data/share_source.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -78,6 +80,11 @@ Future<void> main() async {
           : null,
     ),
     onDeviceModels: onDeviceModels,
+    // "Share → Medical Records" from WhatsApp, email, Files. Android only
+    // for now (iOS needs a Share Extension). Copies stay in the app cache.
+    shares: Platform.isAndroid
+        ? IncomingShareService(source: const PluginShareSource(), temporaryDirectory: getTemporaryDirectory)
+        : null,
     child: const MedRecordsApp(),
   );
 
