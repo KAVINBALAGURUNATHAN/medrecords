@@ -426,7 +426,9 @@ void main() {
     expect(AppFeatures.cloudAi, isFalse);
     expect(AppFeatures.onDeviceAi, isFalse);
     expect(find.text('AI extraction'), findsNothing);
-    expect(find.textContaining('Try cloud AI'), findsNothing);
+    expect(AppFeatures.cloudReadingAvailable, isFalse);
+    expect(find.textContaining('Read with cloud AI'), findsNothing);
+    expect(find.text('Cloud AI'), findsNothing);
     expect(find.textContaining('Nothing is uploaded: reading and organising'), findsOneWidget);
     expect(find.textContaining('Nothing is uploaded: reading and organising'), findsOneWidget);
   });

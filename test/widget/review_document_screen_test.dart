@@ -14,6 +14,8 @@ import 'package:medrecords/features/documents/domain/medical_details.dart';
 import 'package:medrecords/features/documents/domain/medical_document.dart';
 import 'package:medrecords/features/documents/presentation/review_document_screen.dart';
 import 'package:medrecords/features/processing/application/document_processing_service.dart';
+import 'package:medrecords/features/processing/domain/cloud_document_reader.dart';
+import 'package:medrecords/features/processing/domain/llm_client.dart';
 import 'package:medrecords/features/processing/domain/text_extraction.dart';
 
 // Synthetic test data only. Never put real patient information in tests.
@@ -172,6 +174,35 @@ class _CapturingRepository implements DocumentRepository {
   Future<void> delete(MedicalDocument document) async {}
 }
 
+/// Fake app cloud AI service; records what would have been sent.
+class _FakeCloudReader implements CloudDocumentReader {
+  _FakeCloudReader({this.fail = false});
+
+  final bool fail;
+  final texts = <String>[];
+  final images = <(int, String)>[];
+
+  static const reply = <String, Object?>{
+    'document_type': {'status': 'FOUND', 'value': 'lab_report'},
+    'doctor': {'status': 'FOUND', 'value': 'Dr. Test Name', 'evidence': 'Doctor: Dr. Test Name'},
+    'hospital': {'status': 'FOUND', 'value': 'Cloud Test Clinic', 'evidence': 'Cloud Test Clinic'},
+  };
+
+  @override
+  Future<CloudReadResult> readText(String text) async {
+    texts.add(text);
+    if (fail) throw const LlmException('Cloud AI is busy. Please try again in a few minutes');
+    return const CloudReadResult(provider: 'gemini', model: 'gemini-test-flash', reply: reply);
+  }
+
+  @override
+  Future<CloudReadResult> readImage(Uint8List bytes, String mimeType) async {
+    images.add((bytes.length, mimeType));
+    if (fail) throw const LlmException('Cloud AI is busy. Please try again in a few minutes');
+    return const CloudReadResult(provider: 'claude', model: 'claude-test-vision', reply: reply);
+  }
+}
+
 // ---------------------------------------------------------------- harness
 
 class _Harness {
@@ -185,6 +216,7 @@ Future<_Harness> _pumpReview(
   WidgetTester tester, {
   required _FakeExtractor extractor,
   MedicalDocument? duplicate,
+  CloudDocumentReader? cloudReader,
 }) async {
   tester.view.physicalSize = const Size(900, 4000);
   tester.view.devicePixelRatio = 1;
@@ -200,6 +232,8 @@ Future<_Harness> _pumpReview(
     textExtractor: extractor,
     documents: repo,
     fingerprinter: (_) async => _hash,
+    cloudReader: cloudReader,
+    readFile: (_) async => Uint8List.fromList(const [9, 9, 9]),
   );
 
   await tester.pumpWidget(AppScope(
@@ -459,6 +493,98 @@ void main() {
       await _tapSave(tester);
       expect(h.repo.imports, hasLength(1));
       expect(h.repo.imports.single.contentHash, _hash);
+    });
+  });
+
+  group('Read with cloud AI', () {
+    Future<void> tapReadWithCloud(WidgetTester tester) async {
+      await tester.ensureVisible(find.text('Read with cloud AI'));
+      await tester.tap(find.text('Read with cloud AI'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('not offered when this build has no cloud service', (tester) async {
+      await _pumpReview(tester, extractor: _FakeExtractor(text: _labText));
+      expect(find.text('Read with cloud AI'), findsNothing);
+      expect(find.textContaining('Try cloud AI'), findsNothing);
+    });
+
+    testWidgets('declining consent sends nothing and keeps the rules values', (tester) async {
+      final cloud = _FakeCloudReader();
+      final h = await _pumpReview(tester, extractor: _FakeExtractor(text: _labText), cloudReader: cloud);
+      expect(find.text('Read with cloud AI'), findsOneWidget, reason: 'a photo, and the hospital is missing');
+
+      await tapReadWithCloud(tester);
+      expect(find.text("Send this document's text to cloud AI?"), findsOneWidget);
+      expect(find.textContaining('only the text extracted from this document'), findsOneWidget);
+      expect(find.textContaining('AI provider chosen by the app owner'), findsOneWidget);
+      await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Cancel')));
+      await tester.pumpAndSettle();
+
+      expect(cloud.texts, isEmpty);
+      expect(cloud.images, isEmpty);
+      expect(find.textContaining('Details suggested by built-in rules.'), findsOneWidget);
+      expect(h.repo.imports, isEmpty);
+    });
+
+    testWidgets('text: success re-seeds the form (grounded), banner names the model, nothing saved',
+        (tester) async {
+      final cloud = _FakeCloudReader();
+      final h = await _pumpReview(tester, extractor: _FakeExtractor(text: _labText), cloudReader: cloud);
+
+      await tapReadWithCloud(tester);
+      await tester.tap(find.text('Send text'));
+      await tester.pumpAndSettle();
+
+      expect(cloud.texts, [_labText]);
+      expect(cloud.images, isEmpty);
+      expect(find.textContaining('Details read by cloud AI (gemini-test-flash)'), findsOneWidget);
+      expect(find.descendant(of: _frameOf('Doctor'), matching: find.text('Dr. Test Name')), findsOneWidget);
+      expect(find.text('Cloud Test Clinic'), findsNothing, reason: 'not written in the document');
+      expect(find.text('Read with cloud AI'), findsNothing, reason: 'already read by cloud AI');
+      expect(h.repo.imports, isEmpty, reason: 'never saved automatically');
+
+      await _tapSave(tester);
+      expect(h.repo.imports.single.extractionEngine, ExtractionEngine.cloudAi);
+    });
+
+    testWidgets('photo without readable text: consent names the photo; every value must be confirmed',
+        (tester) async {
+      final cloud = _FakeCloudReader();
+      final h = await _pumpReview(
+        tester,
+        extractor: _FakeExtractor(text: '', method: ExtractionMethod.ocr),
+        cloudReader: cloud,
+      );
+
+      await tapReadWithCloud(tester);
+      expect(find.text('Send this photo to cloud AI?'), findsOneWidget);
+      expect(find.textContaining('the photo of this document itself'), findsOneWidget);
+      await tester.tap(find.text('Send photo'));
+      await tester.pumpAndSettle();
+
+      expect(cloud.images, [(3, 'image/jpeg')]);
+      expect(cloud.texts, isEmpty);
+      expect(find.textContaining('Details read by cloud AI (claude-test-vision) from the photo'), findsOneWidget);
+      expect(find.text('Cloud Test Clinic'), findsOneWidget, reason: 'kept for the user to check');
+      expect(find.text('Found in document'), findsNothing, reason: 'nothing read from a photo is FOUND');
+      expect(find.textContaining('Read from the photo by cloud AI.'), findsWidgets);
+
+      await _tapSave(tester);
+      expect(h.repo.imports, isEmpty, reason: 'Save is blocked until each value is confirmed');
+    });
+
+    testWidgets('a cloud error shows a friendly message and keeps the current values', (tester) async {
+      final cloud = _FakeCloudReader(fail: true);
+      await _pumpReview(tester, extractor: _FakeExtractor(text: _labText), cloudReader: cloud);
+
+      await tapReadWithCloud(tester);
+      await tester.tap(find.text('Send text'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Cloud AI could not read this document.'), findsOneWidget);
+      expect(find.textContaining('busy'), findsOneWidget);
+      expect(find.textContaining('Your current suggestions are unchanged.'), findsOneWidget);
     });
   });
 }
