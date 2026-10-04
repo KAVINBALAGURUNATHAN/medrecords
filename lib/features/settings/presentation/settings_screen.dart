@@ -6,7 +6,6 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../dev/database_viewer/database_viewer_scope.dart';
 import '../../../dev/database_viewer/database_viewer_screen.dart';
-import '../../processing/data/cloud_ai_settings.dart';
 import '../../../app_scope.dart';
 import 'cloud_ai_section.dart';
 import 'on_device_ai_section.dart';
@@ -15,8 +14,9 @@ import 'on_device_ai_section.dart';
 /// in app-private storage, backups are disabled (Android: allowBackup=false
 /// + data_extraction_rules; iOS: Application Support excluded in
 /// AppDelegate), and the only upload path is the optional, per-document,
-/// consented cloud AI extraction (text only), which exists only in builds
-/// with AppFeatures.cloudAi. The on-device model is downloaded from
+/// consented "Read with cloud AI" (the extracted text, or the photo when
+/// the text is unusable), which exists only in builds with
+/// AppFeatures.cloudReadingAvailable. The on-device model is downloaded from
 /// Hugging Face only when the user taps Download; documents are never sent.
 /// No encryption is claimed because none is implemented yet.
 class SettingsScreen extends StatelessWidget {
@@ -52,9 +52,10 @@ class SettingsScreen extends StatelessWidget {
                           'Documents and their details are kept in this '
                           'app’s private storage and are excluded from '
                           'device and cloud backups. The app has no account. '
-                          '${AppFeatures.cloudAi ? 'Nothing is uploaded unless you choose “Try cloud AI” '
-                                    'for a document; then only that document’s extracted '
-                                    'text is sent to Anthropic’s Claude API.' : 'Nothing is uploaded: reading and organising '
+                          '${AppFeatures.cloudReadingAvailable ? 'Nothing is uploaded unless you tap “Read with cloud AI” '
+                                    'for a document and agree; then only that document’s extracted text '
+                                    '(or its photo, when the text is unusable) is sent to this app’s '
+                                    'cloud AI service to be read. The app does not store it.' : 'Nothing is uploaded: reading and organising '
                                     'documents happens entirely on this device.'}'
                           '${AppFeatures.onDeviceAi ? ' The optional on-device AI model is downloaded once '
                                     'from Hugging Face when you choose to; your documents are never sent.' : ''}',
@@ -67,14 +68,14 @@ class SettingsScreen extends StatelessWidget {
               ),
             ),
           ),
-          if (AppFeatures.onDeviceAi || AppFeatures.cloudAi) ...[
+          if (AppFeatures.onDeviceAi || AppFeatures.cloudReadingAvailable) ...[
             const SizedBox(height: 32),
             const SectionHeader('AI extraction'),
             if (AppScope.of(context).onDeviceModels case final models?) ...[
               OnDeviceAiSection(manager: models),
               const SizedBox(height: 16),
             ],
-            if (AppFeatures.cloudAi) CloudAiSection(settings: CloudAiSettings()),
+            if (AppFeatures.cloudReadingAvailable) const CloudAiSection(),
           ],
           // DEVELOPMENT-ONLY entry point. Never shown in release builds.
           if (kDebugMode && DatabaseViewerScope.maybeOf(context) != null) ...[

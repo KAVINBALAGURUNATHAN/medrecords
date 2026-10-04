@@ -19,8 +19,7 @@ import 'dev/database_viewer/database_viewer_scope.dart';
 import 'features/documents/data/drift_document_repository.dart';
 import 'features/documents/data/local_document_search.dart';
 import 'features/processing/application/document_processing_service.dart';
-import 'features/processing/data/cloud_ai_settings.dart';
-import 'features/processing/data/cloud_llm_client.dart';
+import 'features/processing/data/cloud_document_reader.dart';
 import 'features/processing/data/file_fingerprint.dart';
 import 'features/processing/data/local_document_text_extractor.dart';
 import 'features/processing/data/mlkit_ocr_engine.dart';
@@ -69,8 +68,12 @@ Future<void> main() async {
       fingerprinter: sha256OfFile,
       // Used automatically once the user downloads the model in Settings.
       onDeviceLlm: onDeviceModels == null ? null : OnDeviceLlmClient(manager: onDeviceModels),
-      // Optional; only used per document after explicit user consent.
-      cloudLlm: AppFeatures.cloudAi ? CloudLlmClient(CloudAiSettings()) : null,
+      // Optional (build flag + service URL); only used per document after
+      // explicit user consent. The service picks the AI provider and model;
+      // no provider API key is ever stored on the phone.
+      cloudReader: AppFeatures.cloudReadingAvailable
+          ? BackendCloudDocumentReader(baseUrl: AppFeatures.cloudBackendUrl, appToken: AppFeatures.cloudAppToken)
+          : null,
     ),
     onDeviceModels: onDeviceModels,
     child: const MedRecordsApp(),

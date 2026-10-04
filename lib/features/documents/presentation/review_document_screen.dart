@@ -14,6 +14,7 @@ import '../../processing/application/document_processing_service.dart';
 import '../../processing/domain/extracted_record.dart';
 import '../../processing/domain/llm_client.dart';
 import '../../processing/domain/source_locator.dart';
+import '../../processing/domain/text_extraction.dart';
 import '../../processing/presentation/cloud_consent_dialog.dart';
 import '../data/document_picker.dart';
 import '../domain/document_repository.dart';
@@ -60,8 +61,6 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
   String? _contentHash;
   bool _saving = false;
 
-  /// Cloud AI is configured (API key saved). The button is only offered then.
-  bool _cloudReady = false;
   bool _cloudBusy = false;
 
   /// True only when text was actually read and analysed. Without it, the
@@ -200,10 +199,6 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       // Duplicate detection is a convenience; never block the import on it.
       AppLogger.error('duplicate_check', e);
     }
-
-    processing.cloudAvailable().then((ready) {
-      if (mounted) setState(() => _cloudReady = ready);
-    }).catchError((Object e) => AppLogger.error('cloud_check', e));
 
     final ProcessingOutcome outcome;
     try {
@@ -541,27 +536,46 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
 
   static String? _blankToNull(String s) => s.trim().isEmpty ? null : s.trim();
 
-  bool get _canOfferCloud {
+  /// What "Read with cloud AI" would send, or null when it is not offered.
+  /// Offered only for a new import, when this build has cloud reading, and
+  /// when it could help: the document is a photo, important details are
+  /// missing or uncertain, or the text is poor.
+  CloudInput? get _cloudOffer {
     final o = _outcome;
-    return _cloudReady &&
-        o != null &&
-        o.engine != ExtractionEngine.cloudAi &&
-        o.extraction != null &&
-        !o.extraction!.isEmpty;
+    final processing = _processing;
+    final picked = widget.document;
+    if (o == null || picked == null || processing == null || !processing.cloudAvailable) return null;
+    if (o.engine == ExtractionEngine.cloudAi) return null;
+    final input = processing.cloudInputFor(o, picked.kind);
+    if (input == null) return null;
+    final r = o.record;
+    final helps = picked.kind == DocumentFileKind.image ||
+        o.problem != null ||
+        o.poorQuality ||
+        r.fieldCount == 0 ||
+        r.uncertainCount > 0 ||
+        !r.date.isFound ||
+        (!r.doctor.isFound && !r.hospital.isFound);
+    return helps ? input : null;
   }
 
-  /// Per-document, explicit consent every time; only the extracted text is
-  /// sent (never the file). Replaces the current suggestions on success.
+  /// Per-document, explicit consent every time, naming what is sent (the
+  /// extracted text, or the photo when the text is unusable). Replaces the
+  /// current suggestions on success; never saves.
   Future<void> _useCloud() async {
     final outcome = _outcome!;
+    final picked = widget.document!;
+    final input = _cloudOffer;
+    if (input == null) return;
     final consent = await showCloudConsentDialog(
       context,
-      characterCount: outcome.extraction!.text.length,
+      input: input,
+      characterCount: outcome.extraction?.text.length ?? 0,
     );
     if (!consent || !mounted) return;
     setState(() => _cloudBusy = true);
     try {
-      final updated = await _processing!.analyzeWithCloud(outcome);
+      final updated = await _processing!.analyzeWithCloud(outcome, path: picked.path, kind: picked.kind);
       if (!mounted) return;
       setState(() {
         _outcome = updated;
@@ -661,7 +675,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
           const _InfoLine('Editing a saved record. Changes are saved only when you tap Save changes.')
         else
           _VerifyBanner(outcome: _outcome, pending: pending),
-        if (_canOfferCloud) ...[
+        if (_cloudOffer != null) ...[
           const SizedBox(height: 8),
           Align(
             alignment: Alignment.centerLeft,
@@ -677,7 +691,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
                 : TextButton.icon(
                     onPressed: _saving ? null : _useCloud,
                     icon: const Icon(Icons.cloud_outlined),
-                    label: const Text('Try cloud AI for this document'),
+                    label: const Text('Read with cloud AI'),
                   ),
           ),
         ],
@@ -1518,24 +1532,34 @@ class _VerifyBanner extends StatelessWidget {
   String? get _sourceText {
     final o = outcome;
     if (o == null || o.problem != null) return null;
-    final ex = o.extraction!;
+    final ex = o.extraction;
+    final model = o.cloudModel == null ? '' : ' (${o.cloudModel})';
     final parts = [
-      ex.method.name == 'ocr' ? 'Read with on-device text recognition (OCR).' : 'Read from the PDF text.',
-      switch (o.engine) {
-        ExtractionEngine.onDeviceAi => 'Details suggested by on-device AI; nothing left this phone.',
-        ExtractionEngine.cloudAi => 'Details suggested by cloud AI (the text you chose to send).',
+      if (o.cloudInput == CloudInput.image)
+        'Details read by cloud AI$model from the photo you chose to send. '
+            'Each one must be checked against the original.'
+      else ...[
+        if (ex != null)
+          ex.method == ExtractionMethod.ocr
+              ? 'Read with on-device text recognition (OCR).'
+              : 'Read from the PDF text.',
+        switch (o.engine) {
+          ExtractionEngine.onDeviceAi => 'Details suggested by on-device AI; nothing left this phone.',
+          ExtractionEngine.cloudAi =>
+            'Details read by cloud AI$model from the text you chose to send, and checked against it.',
         ExtractionEngine.rules => 'Details suggested by built-in rules.',
         ExtractionEngine.hybrid => 'Details suggested by built-in rules and on-device AI, '
             'checked against the document; nothing left this phone.',
-        null => '',
-      },
-      ?o.aiFallbackReason,
-      if (o.rejectedAiValues > 0)
-        '${o.rejectedAiValues} AI suggestion${o.rejectedAiValues == 1 ? ' was' : 's were'} discarded because '
-            '${o.rejectedAiValues == 1 ? 'it is' : 'they are'} not written in the document.',
-      if (o.truncated) 'The document was long, so only its beginning was read by the AI.',
-      if (o.poorQuality) 'The scan is hard to read, so values need careful checking.',
-      if (ex.pagesProcessed != null) 'Only the first ${ex.pagesProcessed} of ${ex.pageCount} pages were read.',
+          null => '',
+        },
+        ?o.aiFallbackReason,
+        if (o.rejectedAiValues > 0)
+          '${o.rejectedAiValues} AI suggestion${o.rejectedAiValues == 1 ? ' was' : 's were'} discarded because '
+              '${o.rejectedAiValues == 1 ? 'it is' : 'they are'} not written in the document.',
+        if (o.truncated) 'The document was long, so only its beginning was read by the AI.',
+        if (o.poorQuality) 'The scan is hard to read, so values need careful checking.',
+        if (ex?.pagesProcessed != null) 'Only the first ${ex!.pagesProcessed} of ${ex.pageCount} pages were read.',
+      ],
       if (o.record.fieldCount == 0) 'No details could be recognised; please enter them manually.',
     ];
     return parts.join(' ');

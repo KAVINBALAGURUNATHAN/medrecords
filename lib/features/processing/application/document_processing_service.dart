@@ -1,9 +1,12 @@
 import 'dart:async';
+import 'dart:io';
+import 'dart:typed_data';
 
 import '../../../core/security/app_logger.dart';
 import '../../documents/domain/document_repository.dart';
 import '../../documents/domain/medical_details.dart';
 import '../../documents/domain/medical_document.dart';
+import '../domain/cloud_document_reader.dart';
 import '../domain/document_classifier.dart';
 import '../domain/extracted_record.dart';
 import '../domain/hybrid_medical_extractor.dart';
@@ -43,6 +46,17 @@ enum ProcessingProblem {
   extractionFailed,
 }
 
+/// What "Read with cloud AI" would send for a document.
+enum CloudInput {
+  /// Only the text already extracted on the phone; every value the cloud
+  /// returns is checked against that text.
+  text,
+
+  /// The photo itself (the text was missing or too poor to use); every
+  /// value comes back UNCERTAIN for the user to check.
+  image,
+}
+
 class ProcessingOutcome {
   const ProcessingOutcome({
     required this.record,
@@ -53,6 +67,8 @@ class ProcessingOutcome {
     this.rejectedAiValues = 0,
     this.truncated = false,
     this.decisions = const {},
+    this.cloudModel,
+    this.cloudInput,
   });
 
   /// Raw, unverified extraction. Empty when [problem] is set.
@@ -77,12 +93,26 @@ class ProcessingOutcome {
   /// debugging; holds no medical values and is not shown to users.
   final Map<String, FieldDecision> decisions;
 
-  ProcessingOutcome withAi(LlmExtraction x, ExtractionEngine engine) => ProcessingOutcome(
+  /// Cloud only: the model the app's cloud AI service used, as it reported
+  /// it (e.g. "gemini-3.8-flash"). Shown in the review banner; not saved.
+  final String? cloudModel;
+
+  /// Cloud only: what was sent (the extracted text or the photo).
+  final CloudInput? cloudInput;
+
+  ProcessingOutcome withAi(
+    LlmExtraction x,
+    ExtractionEngine engine, {
+    String? cloudModel,
+    CloudInput? cloudInput,
+  }) => ProcessingOutcome(
     record: x.record,
     extraction: extraction,
     engine: engine,
     rejectedAiValues: x.rejectedValues,
     truncated: x.truncated,
+    cloudModel: cloudModel,
+    cloudInput: cloudInput,
   );
 
   /// How the information will be labelled once verified and saved.
@@ -109,9 +139,9 @@ class DocumentProcessingService {
     this.classifier = const DocumentClassifier(),
     this.infoExtractor = const RuleBasedMedicalExtractor(),
     this.onDeviceLlm,
-    this.cloudLlm,
-    this.llmExtractor = const LlmMedicalExtractor(),
-  });
+    this.cloudReader,
+    Future<Uint8List> Function(String path)? readFile,
+  }) : _readFile = readFile ?? ((path) => File(path).readAsBytes());
 
   final DocumentTextExtractor textExtractor;
   final DocumentRepository documents;
@@ -122,12 +152,28 @@ class DocumentProcessingService {
   /// Used automatically when available (nothing leaves the phone).
   final LlmClient? onDeviceLlm;
 
-  /// Used ONLY through [analyzeWithCloud], which the UI calls after the
-  /// user has given consent for that specific document.
-  final LlmClient? cloudLlm;
-  final LlmMedicalExtractor llmExtractor;
+  /// The app's cloud AI service. Used ONLY through [analyzeWithCloud],
+  /// which the UI calls after the user has given consent for that specific
+  /// document. Null when the build has no cloud reading.
+  final CloudDocumentReader? cloudReader;
 
-  Future<bool> cloudAvailable() async => cloudLlm != null && await cloudLlm!.isAvailable();
+  /// Reads the original file (photo) for [CloudInput.image].
+  final Future<Uint8List> Function(String path) _readFile;
+
+  bool get cloudAvailable => cloudReader != null;
+
+  /// What [analyzeWithCloud] would send for [previous], or null when there
+  /// is nothing it can send (e.g. a PDF without any text). Usable text is
+  /// preferred because every value can then be checked against it; the
+  /// photo is sent only when the text is missing or too poor to use.
+  CloudInput? cloudInputFor(ProcessingOutcome previous, DocumentFileKind kind) {
+    final extraction = previous.extraction;
+    final hasText = extraction != null && !extraction.isEmpty;
+    final usableText = hasText && !previous.poorQuality;
+    if (usableText) return CloudInput.text;
+    if (kind == DocumentFileKind.image) return CloudInput.image;
+    return hasText ? CloudInput.text : null;
+  }
 
   /// SHA-256 of the file's bytes.
   Future<String> fingerprint(String path) => fingerprinter(path);
@@ -249,25 +295,60 @@ class DocumentProcessingService {
     }
   }
 
-  /// Re-reads already extracted text with the cloud model. Callers MUST
-  /// have obtained the user's consent for this document first (see
-  /// showCloudConsentDialog); this method does not ask. Only the extracted
-  /// text is sent, never the original file. Throws [LlmException].
-  Future<ProcessingOutcome> analyzeWithCloud(ProcessingOutcome previous) async {
-    final client = cloudLlm;
-    final extraction = previous.extraction;
-    if (client == null || !await client.isAvailable()) {
-      throw const LlmUnavailableException('Cloud AI is not set up');
+  /// Reads the document with the app's cloud AI service. Callers MUST have
+  /// obtained the user's consent for this document first, naming what
+  /// [cloudInputFor] says will be sent (see showCloudConsentDialog); this
+  /// method does not ask and is never called by [analyze].
+  ///
+  /// [CloudInput.text]: only the extracted text is sent, and every returned
+  /// value is grounded in it. [CloudInput.image]: the original photo at
+  /// [path] is sent and every value comes back UNCERTAIN.
+  /// Throws [LlmException] (safe message) on any failure.
+  Future<ProcessingOutcome> analyzeWithCloud(
+    ProcessingOutcome previous, {
+    required String path,
+    required DocumentFileKind kind,
+  }) async {
+    final reader = cloudReader;
+    if (reader == null) throw const LlmUnavailableException('Cloud AI is not available in this version of the app');
+    final input = cloudInputFor(previous, kind);
+    final LlmExtraction x;
+    final CloudReadResult result;
+    switch (input) {
+      case null:
+        throw const LlmException('This document has no text or photo that can be sent');
+      case CloudInput.text:
+        final extraction = previous.extraction!;
+        result = await reader.readText(extraction.text);
+        x = LlmMedicalExtractor.ground(
+          StructuredLlmMedicalExtractor.toGroundingShape(result.reply),
+          extraction.text,
+          context: _context(extraction),
+        );
+      case CloudInput.image:
+        final Uint8List bytes;
+        try {
+          bytes = await _readFile(path);
+        } catch (e) {
+          AppLogger.error('cloud_read_photo', e);
+          throw const LlmException('The photo could not be opened');
+        }
+        result = await reader.readImage(bytes, _mimeType(path));
+        x = LlmMedicalExtractor.groundUnverified(StructuredLlmMedicalExtractor.toGroundingShape(result.reply));
     }
-    if (extraction == null || extraction.isEmpty) {
-      throw const LlmException('No text to send');
-    }
-    final x = await llmExtractor.extract(extraction.text, client, context: _context(extraction));
+    // Counts only; never the text, photo or values.
     AppLogger.event(
-      'document_analyzed engine=cloudAi fields=${x.record.fieldCount} '
+      'document_analyzed engine=cloudAi input=${input.name} fields=${x.record.fieldCount} '
       'uncertain=${x.record.uncertainCount} rejected=${x.rejectedValues}',
     );
-    return previous.withAi(x, ExtractionEngine.cloudAi);
+    return previous.withAi(x, ExtractionEngine.cloudAi, cloudModel: result.model, cloudInput: input);
+  }
+
+  static String _mimeType(String path) {
+    final lower = path.toLowerCase();
+    if (lower.endsWith('.png')) return 'image/png';
+    if (lower.endsWith('.webp')) return 'image/webp';
+    return 'image/jpeg';
   }
 
   static ExtractionContext _context(TextExtractionResult e) => ExtractionContext(

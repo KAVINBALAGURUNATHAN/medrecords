@@ -1,26 +1,33 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../application/document_processing_service.dart';
 
-/// Explicit, per-document consent before any text leaves the device.
+/// Explicit, per-document consent before anything leaves the device.
 ///
-/// Resolves to true only when the user taps "Send text". Cancel, back,
-/// and tapping outside all resolve to false.
+/// [input] says what will be sent: the extracted text ([characterCount]
+/// characters) or the photo itself. Resolves to true only when the user
+/// taps the send button. Cancel, back, and tapping outside all resolve to
+/// false.
 Future<bool> showCloudConsentDialog(
   BuildContext context, {
-  required int characterCount,
+  required CloudInput input,
+  int characterCount = 0,
 }) async {
   final result = await showDialog<bool>(
     context: context,
-    builder: (context) => _CloudConsentDialog(characterCount: characterCount),
+    builder: (context) => _CloudConsentDialog(input: input, characterCount: characterCount),
   );
   return result ?? false;
 }
 
 class _CloudConsentDialog extends StatelessWidget {
-  const _CloudConsentDialog({required this.characterCount});
+  const _CloudConsentDialog({required this.input, required this.characterCount});
 
+  final CloudInput input;
   final int characterCount;
+
+  bool get _photo => input == CloudInput.image;
 
   @override
   Widget build(BuildContext context) {
@@ -46,27 +53,39 @@ class _CloudConsentDialog extends StatelessWidget {
       icon: const ExcludeSemantics(
         child: Icon(Icons.cloud_upload_outlined, color: AppColors.primary),
       ),
-      title: const Text("Send this document's text to cloud AI?"),
+      title: Text(_photo ? 'Send this photo to cloud AI?' : "Send this document's text to cloud AI?"),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            point(
-              Icons.notes_outlined,
-              'What is sent: the text extracted from this document '
-              '(about $count characters). The original file is not sent.',
-            ),
+            if (_photo)
+              point(
+                Icons.image_outlined,
+                'What is sent: the photo of this document itself, because its '
+                'text could not be read well on this phone.',
+              )
+            else
+              point(
+                Icons.notes_outlined,
+                'What is sent: only the text extracted from this document '
+                '(about $count characters). The original file is not sent.',
+              ),
             point(
               Icons.business_outlined,
-              "Who receives it: Anthropic, through the Claude API, using "
-              "your own API key. Usage may be billed to your Anthropic "
-              "account.",
+              "Who receives it: this app's cloud AI service, which passes it "
+              'to an AI provider chosen by the app owner to read it. The app '
+              'does not store it.',
             ),
             point(
               Icons.fact_check_outlined,
-              'The AI only suggests details. You still review and confirm '
-              'everything before it is saved.',
+              _photo
+                  ? 'The AI only suggests details, and each one must be checked '
+                      'against the original. You review and confirm everything '
+                      'before it is saved.'
+                  : 'The AI only suggests details, and only details written in '
+                      'the text are kept. You review and confirm everything '
+                      'before it is saved.',
             ),
             point(
               Icons.description_outlined,
@@ -89,11 +108,13 @@ class _CloudConsentDialog extends StatelessWidget {
           child: const Text('Cancel'),
         ),
         Tooltip(
-          message: "Send this document's extracted text to Anthropic",
+          message: _photo
+              ? "Send this document's photo to the app's cloud AI service"
+              : "Send this document's extracted text to the app's cloud AI service",
           child: FilledButton(
             style: FilledButton.styleFrom(minimumSize: const Size(64, 48)),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Send text'),
+            child: Text(_photo ? 'Send photo' : 'Send text'),
           ),
         ),
       ],
