@@ -7,6 +7,7 @@ import '../../../core/widgets/section_header.dart';
 import '../../../dev/database_viewer/database_viewer_scope.dart';
 import '../../../dev/database_viewer/database_viewer_screen.dart';
 import '../../../app_scope.dart';
+import '../../about/presentation/about_section.dart';
 import '../../medicines/presentation/reminder_settings_section.dart';
 import '../../security/presentation/security_scope.dart';
 import '../../security/presentation/security_section.dart';
@@ -101,6 +102,9 @@ class SettingsScreen extends StatelessWidget {
             ],
             if (AppFeatures.cloudReadingAvailable) const CloudAiSection(),
           ],
+          const SizedBox(height: 32),
+          const SectionHeader('About & privacy'),
+          const AboutSection(),
           // DEVELOPMENT-ONLY entry point. Never shown in release builds.
           if (kDebugMode && DatabaseViewerScope.maybeOf(context) != null) ...[
             const SizedBox(height: 32),
