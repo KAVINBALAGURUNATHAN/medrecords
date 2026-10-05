@@ -44,6 +44,9 @@ lib/
     backup/                  Encrypted backup/restore (.mrbak)
     summary/                 "Share with doctor": DoctorSummary (domain),
                              PDF builder + OS share (data), preview screen
+    emergency/               Emergency card per person: EmergencyDetails,
+                             EmergencyCard + plain text (domain), Drift repo,
+                             tel:/share/clipboard seams (data), card/edit screens
 drift_schemas/               exported schema snapshots (one per version)
 ```
 
@@ -114,6 +117,17 @@ Timeline overflow menu → **Medicines** (tabs: Medicines, Reminders), or **Set 
 - The app only *suggests* reminder times from what is written (OD → morning; BD / 1-0-1 → morning + night; TDS → morning, afternoon, night; QID → four times; HS → night; SOS/PRN → as needed, no reminders; anything unclear → nothing) and an end date from the duration counted from the prescription date. The user confirms or edits everything. Follow-up dates from instructions like "review after 2 weeks" are shown as suggestions.
 - Notifications (`flutter_local_notifications`, inexact alarms, rescheduled at app start, after every change and by the plugin after a reboot). Medicines with an end date are scheduled one day at a time for the next 14 days, so no reminder can fire after the course ends; open-ended ones repeat daily.
 - Privacy: by default a notification says only "Medicine reminder — Time for a medicine. Open the app to see which." Medicine names appear only with Settings → Reminders → **Show medicine names in notifications**. Patient names and diagnoses are never included. Tapping a notification just opens the app (the app lock shows first).
+
+### Emergency card
+
+Timeline overflow menu → **Emergency card**, or the small red **Emergency** chip at the start of the person row (shown when the selected person — or, with All selected, anyone — has a card). One card per family member; the person picker lists "Me" first.
+
+- Schema v8 adds `emergency_info` (primary key `person_id`, FK to `people` with `ON DELETE CASCADE`): `blood_group` (A+/A-/B+/B-/AB+/AB-/O+/O-/Unknown, enforced by a CHECK), `allergies`, `conditions`, `implants_devices`, two emergency contacts (`emergency_contact_N_name/phone/relation`), `doctor_name/phone`, `notes`, `updated_at`. Removing a person deletes their card. Backups include it.
+- Shown as entered: everything the user typed (blood group, allergies — shown first and highlighted, conditions, implants/devices, contacts, doctor, notes, "Last updated"). Empty fields are hidden. The edit screen fills or clears every field; blood group is chosen with chips; a card with nothing left in it is removed.
+- App-derived, always labelled with the source: age / sex as last written in a document ("As written on <date>", same rule as the doctor summary); **Current medicines** = the person's active medicine plans (paused and finished plans are left out); **Recently prescribed** = medicines on prescriptions dated in the last 180 days, each "as prescribed on <date>" (names already listed as current are not repeated). Nothing is inferred from diagnoses or results.
+- **Call** opens the phone app with the number filled in (`url_launcher`, `tel:` link; the user still taps call; no `CALL_PHONE` permission). Android 11+ needs the `<queries>` entries for `tel` (DIAL / VIEW) in `AndroidManifest.xml`. Numbers are also shown as large selectable text.
+- **Share card** shows the exact plain text first, then hands it to the OS share sheet (`share_plus`). **Copy to phone's emergency info** copies the same text to the clipboard with steps to paste it into the phone's emergency information (Settings → Safety & emergency → Medical information on Android; Medical ID on iPhone). The app does **not** and cannot set that information itself.
+- The card is behind the app lock like the rest of the app. **Possible future addition:** a lock-screen-accessible card. Android shows "medical info" from system settings on the lock screen; as far as we know there is no public API for an app to write it, so the copy helper is the route today. A lock-screen widget or a separate unlocked card would need its own privacy review.
 
 ### Upgrading from an unencrypted install
 
