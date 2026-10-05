@@ -1,0 +1,98 @@
+import 'dose_time.dart';
+
+/// Where a plan stands today.
+enum PlanStatus { active, paused, finished }
+
+DateTime dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
+
+/// A medicine the user chose to be reminded about. Every value was entered
+/// or confirmed by the user.
+class MedicationPlan {
+  const MedicationPlan({
+    required this.id,
+    required this.medicineName,
+    required this.startDate,
+    required this.createdAt,
+    this.personId,
+    this.documentId,
+    this.dosage,
+    this.instructions,
+    this.endDate,
+    this.times = const [],
+    this.asNeeded = false,
+    this.active = true,
+  });
+
+  final int id;
+  final int? personId;
+
+  /// The prescription it was set up from; null when added by hand.
+  final int? documentId;
+  final String medicineName;
+  final String? dosage;
+  final String? instructions;
+  final DateTime startDate;
+
+  /// Last day of reminders; null = no end date.
+  final DateTime? endDate;
+  final List<DoseTime> times;
+
+  /// SOS / PRN: never reminded.
+  final bool asNeeded;
+
+  /// False while paused or after "Course finished".
+  final bool active;
+  final DateTime createdAt;
+
+  /// Finished when its last day has passed, or it was stopped on or after
+  /// its last day ("Course finished" sets the end date to that day).
+  PlanStatus statusOn(DateTime now) {
+    final today = dateOnly(now);
+    final end = endDate == null ? null : dateOnly(endDate!);
+    if (end != null && (end.isBefore(today) || (!active && !end.isAfter(today)))) {
+      return PlanStatus.finished;
+    }
+    return active ? PlanStatus.active : PlanStatus.paused;
+  }
+
+  /// True when this plan should currently produce reminders.
+  bool remindsOn(DateTime now) =>
+      statusOn(now) == PlanStatus.active && !asNeeded && times.isNotEmpty;
+
+  MedicationPlanDraft toDraft() => MedicationPlanDraft(
+        personId: personId,
+        documentId: documentId,
+        medicineName: medicineName,
+        dosage: dosage,
+        instructions: instructions,
+        startDate: startDate,
+        endDate: endDate,
+        times: times,
+        asNeeded: asNeeded,
+      );
+}
+
+/// What the user confirmed in the setup sheet.
+class MedicationPlanDraft {
+  const MedicationPlanDraft({
+    required this.medicineName,
+    required this.startDate,
+    this.personId,
+    this.documentId,
+    this.dosage,
+    this.instructions,
+    this.endDate,
+    this.times = const [],
+    this.asNeeded = false,
+  });
+
+  final int? personId;
+  final int? documentId;
+  final String medicineName;
+  final String? dosage;
+  final String? instructions;
+  final DateTime startDate;
+  final DateTime? endDate;
+  final List<DoseTime> times;
+  final bool asNeeded;
+}

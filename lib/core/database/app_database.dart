@@ -7,12 +7,18 @@ import '../security/encryption_keys.dart';
 import 'database_encryption.dart';
 
 import '../../features/documents/data/documents_table.dart';
+import '../../features/medicines/data/medicines_tables.dart';
 import 'app_database.steps.dart';
 
 part 'app_database.g.dart';
 
 @DriftDatabase(
-  tables: [People, Documents, LabResults, Medicines, ImagingReports, MedicalBills, BillItems],
+  // Order matters for backup restore: rows are inserted in this order
+  // (referenced tables first) and deleted in reverse.
+  tables: [
+    People, Documents, LabResults, Medicines, ImagingReports, MedicalBills, BillItems, //
+    MedicationPlans, Reminders,
+  ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
@@ -43,7 +49,7 @@ class AppDatabase extends _$AppDatabase {
   /// Bump this and add a step in [migration] for every schema change.
   /// Then run: dart run drift_dev make-migrations
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -98,6 +104,12 @@ class AppDatabase extends _$AppDatabase {
             // under "Unassigned"; nothing is guessed from patient names.
             await m.createTable(schema.people);
             await m.addColumn(schema.documents, schema.documents.personId);
+          },
+          from6To7: (m, schema) async {
+            // Medicine reminders and follow-up / repeat-test reminders.
+            // New, empty tables; existing records are not touched.
+            await m.createTable(schema.medicationPlans);
+            await m.createTable(schema.reminders);
           },
         ),
         beforeOpen: (details) async {

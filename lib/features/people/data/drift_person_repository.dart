@@ -44,6 +44,10 @@ class DriftPersonRepository implements PersonRepository {
       // watchers of the documents table (the timeline) see the change.
       await (_db.update(_db.documents)..where((d) => d.personId.equals(id)))
           .write(const DocumentsCompanion(personId: Value(null)));
+      await (_db.update(_db.medicationPlans)..where((p) => p.personId.equals(id)))
+          .write(const MedicationPlansCompanion(personId: Value(null)));
+      await (_db.update(_db.reminders)..where((r) => r.personId.equals(id)))
+          .write(const RemindersCompanion(personId: Value(null)));
       await (_db.delete(_db.people)..where((p) => p.id.equals(id))).go();
     });
     AppLogger.event('person_deleted');
