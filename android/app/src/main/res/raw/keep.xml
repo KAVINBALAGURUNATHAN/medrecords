@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Resource shrinking (release): flutter_local_notifications looks up its
+     icon by name at runtime (@mipmap/ic_launcher), which the shrinker cannot
+     see. Keep it, and any drawable later used as a notification icon. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@mipmap/ic_launcher,@drawable/*" />

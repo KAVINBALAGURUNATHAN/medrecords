@@ -12,6 +12,7 @@ import '../../documents/presentation/widgets/lab_results_table.dart';
 import '../../people/domain/person.dart';
 import '../../trends/domain/lab_values.dart';
 import '../data/doctor_summary_pdf.dart';
+import '../data/doctor_summary_pdf_fonts.dart';
 import '../data/summary_sharer.dart';
 import '../domain/doctor_summary.dart';
 import '../domain/summary_text.dart';
@@ -111,7 +112,7 @@ class _DoctorSummaryScreenState extends State<DoctorSummaryScreen> {
     final origin = box == null ? null : box.localToGlobal(Offset.zero) & box.size;
     setState(() => _sharing = true);
     try {
-      final bytes = await buildDoctorSummaryPdf(summary);
+      final bytes = await buildDoctorSummaryPdf(summary, fonts: await SummaryPdfFonts.loadBundled());
       final d = summary.generatedAt;
       String two(int n) => n.toString().padLeft(2, '0');
       await widget.sharer.share(
