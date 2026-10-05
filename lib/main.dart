@@ -12,6 +12,7 @@ import 'package:path_provider/path_provider.dart';
 import 'app.dart';
 import 'app_scope.dart';
 import 'core/config/app_features.dart';
+import 'core/perf/frame_stats.dart';
 import 'core/security/app_logger.dart';
 import 'core/security/secret_store.dart';
 import 'core/security/secure_startup.dart';
@@ -45,6 +46,7 @@ import 'features/security/presentation/startup_error_app.dart';
 import 'features/share_in/data/share_source.dart';
 
 Future<void> main() async {
+  FrameStats.markMainStart();
   WidgetsFlutterBinding.ensureInitialized();
   // OFL licences of the fonts bundled for the doctor-summary PDF.
   registerSummaryPdfFontLicences();
@@ -52,6 +54,7 @@ Future<void> main() async {
   // App-private storage (Android: /data/data/<app>/files,
   // iOS: Library/Application Support). Not visible to other apps.
   final supportDir = await getApplicationSupportDirectory();
+  FrameStats.mark('support_dir');
 
   // On-device AI (hybrid extraction) unless the build disables it
   // (AppFeatures). Without it: no model runtime, rules only.
@@ -67,6 +70,7 @@ Future<void> main() async {
     } catch (e) {
       AppLogger.error('on_device_ai_init', e);
     }
+    FrameStats.mark('gemma_init');
     onDeviceModels = OnDeviceModelManager(
       spec: Abi.current() == Abi.androidX64 || Abi.current() == Abi.androidIA32
           ? OnDeviceModels.qwen25_1_5bTask
@@ -83,15 +87,18 @@ Future<void> main() async {
     return;
   }
   final ready = startup as SecureStorageReady;
+  FrameStats.mark('secure_storage');
   final database = ready.database;
   final repository = DriftDocumentRepository(database, ready.files);
 
   // Optional app lock (off by default); locked on a cold start when on.
   final lock = AppLockController(settingsStore: OsSecretStore(), authenticator: LocalAuthAuthenticator());
   await lock.load();
+  FrameStats.mark('lock_load');
   // First-launch introduction; skipped automatically when records exist.
   final onboarding = OnboardingSettings(OsSecretStore());
   await onboarding.load();
+  FrameStats.mark('onboarding_load');
   final backup = BackupService(
     database: database,
     fileStore: ready.files,
@@ -105,6 +112,7 @@ Future<void> main() async {
   final medicines = DriftMedicinesRepository(database);
   final reminderSettings = ReminderSettings(OsSecretStore());
   await reminderSettings.load();
+  FrameStats.mark('reminder_settings');
   final ReminderScheduler? reminderScheduler =
       Platform.isAndroid || Platform.isIOS ? NotificationReminderScheduler(LocalNotificationsGateway()) : null;
   if (reminderScheduler != null) {
@@ -157,5 +165,7 @@ Future<void> main() async {
     app = DatabaseViewerScope(inspector: DatabaseInspector(database, repository), child: app);
   }
 
+  FrameStats.mark('run_app');
   runApp(app);
+  FrameStats.start();
 }
