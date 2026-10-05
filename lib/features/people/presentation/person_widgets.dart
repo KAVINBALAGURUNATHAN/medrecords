@@ -252,7 +252,7 @@ Future<void> showManagePeopleSheet(BuildContext context, {required PersonReposit
                           final ok = await showConfirmationDialog(
                             context,
                             title: 'Remove ${p.name}?',
-                            message: 'Their records stay in the app and move to Unassigned.',
+                            message: 'Their records stay in the app and move to Unassigned. Their emergency card, if any, is deleted.',
                             confirmLabel: 'Remove',
                             destructive: true,
                           );

@@ -48,6 +48,9 @@ class DriftPersonRepository implements PersonRepository {
           .write(const MedicationPlansCompanion(personId: Value(null)));
       await (_db.update(_db.reminders)..where((r) => r.personId.equals(id)))
           .write(const RemindersCompanion(personId: Value(null)));
+      // Their emergency card goes with them (ON DELETE CASCADE would do it
+      // too; the explicit delete notifies watchers of the card).
+      await (_db.delete(_db.emergencyInfo)..where((e) => e.personId.equals(id))).go();
       await (_db.delete(_db.people)..where((p) => p.id.equals(id))).go();
     });
     AppLogger.event('person_deleted');

@@ -12,6 +12,8 @@ import 'package:medrecords/core/storage/encrypted_document_file_store.dart';
 import 'package:medrecords/features/backup/data/backup_container.dart';
 import 'package:medrecords/features/backup/data/backup_service.dart';
 import 'package:medrecords/features/documents/data/drift_document_repository.dart';
+import 'package:medrecords/features/emergency/data/drift_emergency_repository.dart';
+import 'package:medrecords/features/emergency/domain/emergency_details.dart';
 import 'package:medrecords/features/documents/domain/document_type.dart';
 import 'package:medrecords/features/documents/domain/medical_details.dart';
 import 'package:medrecords/features/documents/domain/medical_document.dart';
@@ -171,6 +173,47 @@ void main() {
     expect(restored.kind, ReminderKind.repeatTest);
     expect(restored.done, isTrue);
     expect(restored.dueAt, DateTime(2027, 1, 5, 9));
+  });
+
+  test('emergency cards round-trip through backup and restore', () async {
+    final emergency = DriftEmergencyRepository(db, clock: () => DateTime(2026, 10, 1, 8));
+    final asha = await people.add(name: 'Synthetic Asha', relation: 'Mother');
+    final ravi = await people.add(name: 'Synthetic Ravi');
+    await emergency.save(asha.id, const EmergencyDetails(
+      bloodGroup: BloodGroup.oNeg,
+      allergies: 'Synthetic allergen',
+      conditions: 'Synthetic condition',
+      implantsDevices: 'Synthetic device',
+      contact1: EmergencyContact(name: 'Contact One', phone: '+00 1111', relation: 'Son'),
+      contact2: EmergencyContact(name: 'Contact Two', phone: '2222'),
+      doctorName: 'Dr Synthetic',
+      doctorPhone: '3333',
+      notes: 'Synthetic notes',
+    ));
+
+    final backup = await service.createBackup(_password, outputDir: outDir);
+    expect(latin1.decode(await backup.readAsBytes()).contains('Synthetic allergen'), isFalse);
+
+    // Change after the backup.
+    await emergency.save(asha.id, const EmergencyDetails(allergies: 'Changed'));
+    await emergency.save(ravi.id, const EmergencyDetails(notes: 'Added later'));
+
+    await service.applyRestore(await service.prepareRestore(backup, _password));
+    final cards = await emergency.watchAll().first;
+    expect(cards.keys, [asha.id]);
+    final card = cards[asha.id]!;
+    expect(card.bloodGroup, BloodGroup.oNeg);
+    expect(card.allergies, 'Synthetic allergen');
+    expect(card.conditions, 'Synthetic condition');
+    expect(card.implantsDevices, 'Synthetic device');
+    expect(card.contact1.title, 'Contact One (Son)');
+    expect(card.contact1.phone, '+00 1111');
+    expect(card.contact2.title, 'Contact Two');
+    expect(card.contact2.phone, '2222');
+    expect(card.doctorName, 'Dr Synthetic');
+    expect(card.doctorPhone, '3333');
+    expect(card.notes, 'Synthetic notes');
+    expect(card.updatedAt, DateTime(2026, 10, 1, 8));
   });
 
   test('wrong password is reported and nothing changes', () async {

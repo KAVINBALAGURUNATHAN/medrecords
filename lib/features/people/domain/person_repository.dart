@@ -9,6 +9,7 @@ abstract interface class PersonRepository {
 
   Future<void> rename(int id, {required String name, String? relation});
 
-  /// Removes the person. Their records are kept and become unassigned.
+  /// Removes the person. Their records are kept and become unassigned;
+  /// their emergency card is deleted.
   Future<void> delete(int id);
 }
