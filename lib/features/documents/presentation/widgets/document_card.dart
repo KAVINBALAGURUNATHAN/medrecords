@@ -29,30 +29,6 @@ extension DocumentFileKindLabel on DocumentFileKind {
   };
 }
 
-/// A test name as printed ("UREA. , SERUM", ".eGFR - ESTIMATED GLOMERULAR
-/// FILTRATION RATE") made readable for a card ("Urea", "eGFR"). Display
-/// only: the saved value is never changed.
-String displayTestName(String name) {
-  var n = name.trim().replaceFirst(RegExp(r'^[.\-:,\s]+'), '');
-  n = n.replaceFirst(RegExp(r'[\s,(\-]+(whole blood|serum|plasma|blood|urine)\)?\s*$', caseSensitive: false), '');
-  n = n.replaceAll(RegExp(r'\s+(?=[.,])'), '').replaceAll(RegExp(r'\.(?=,|$)'), '').trim();
-  // "eGFR - ESTIMATED ..." -> the short name before the dash.
-  final dash = RegExp(r'^(\S{2,7})\s+-\s+').firstMatch(n);
-  if (dash != null) n = dash[1]!;
-  final letters = n.replaceAll(RegExp('[^A-Za-z]'), '');
-  final caps = letters.replaceAll(RegExp('[^A-Z]'), '').length;
-  if (letters.isEmpty || caps / letters.length <= 0.8) return n;
-  // Title-case shouted names, keeping short codes (BUN, TSH, A/G, HDL).
-  return n.splitMapJoin(
-    RegExp(r'[A-Za-z][A-Za-z0-9/]*'),
-    onMatch: (m) {
-      final w = m[0]!;
-      if (w.length <= 3 || w.contains('/') || RegExp(r'\d').hasMatch(w)) return w;
-      return w[0] + w.substring(1).toLowerCase();
-    },
-  );
-}
-
 /// A test row for a card: readable name, value with unit, and High/Low only
 /// when the printed range can be read.
 typedef CardLabRow = ({String name, String value, RangePosition? position});

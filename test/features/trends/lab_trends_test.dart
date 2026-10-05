@@ -92,7 +92,7 @@ void main() {
       ]);
       expect(trends, hasLength(1));
       final t = trends.single;
-      expect(t.name, 'CREATININE');
+      expect(t.name, 'Creatinine');
       expect(t.unit, 'mg/dL');
       expect(t.points.map((p) => p.valueText), ['0.70', '0.66']);
       expect(t.latestRangeText, '0.6 - 1.2');

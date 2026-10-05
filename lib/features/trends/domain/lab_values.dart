@@ -24,7 +24,7 @@ double? parseLabNumber(String? text) {
 /// A numeric reference range as printed: `a - b`, `<x` or `>x`.
 class ReferenceRange {
   const ReferenceRange({this.low, this.high, this.lowInclusive = true, this.highInclusive = true})
-      : assert(low != null || high != null);
+    : assert(low != null || high != null);
 
   /// Null when the range has no lower bound ("<x").
   final double? low;
@@ -49,10 +49,7 @@ class ReferenceRange {
     final below = _below.firstMatch(t);
     if (below != null) {
       final op = below.group(1)!.toLowerCase();
-      return ReferenceRange(
-        high: double.parse(below.group(2)!),
-        highInclusive: op != '<' && op != 'less than',
-      );
+      return ReferenceRange(high: double.parse(below.group(2)!), highInclusive: op != '<' && op != 'less than');
     }
     final above = _above.firstMatch(t);
     if (above != null) {
@@ -90,8 +87,7 @@ RangePosition? rangePositionOf(LabResult result) {
 /// ignored, and a trailing specimen such as ", SERUM" dropped.
 String normalizeTestName(String name) {
   final lower = name.toLowerCase().trim();
-  final stripped = lower.replaceFirst(
-      RegExp(r'(^|[\s,(\-]+)(whole blood|serum|plasma|blood|urine)\)?\s*$'), '');
+  final stripped = lower.replaceFirst(RegExp(r'(^|[\s,(\-]+)(whole blood|serum|plasma|blood|urine)\)?\s*$'), '');
   final key = stripped.replaceAll(RegExp(r'[^a-z0-9]+'), '');
   return key.isEmpty ? lower.replaceAll(RegExp(r'[^a-z0-9]+'), '') : key;
 }
@@ -100,11 +96,8 @@ String normalizeTestName(String name) {
 /// result and unit (reports often repeat a test in several panels), or
 /// null. Rows without a result are never marked as repeats.
 List<int?> repeatedRowIndexes(List<LabResult> results) {
-  String key(LabResult r) => [
-        normalizeTestName(r.testName),
-        (r.value ?? '').trim(),
-        (r.unit ?? '').trim().toLowerCase(),
-      ].join('|');
+  String key(LabResult r) =>
+      [normalizeTestName(r.testName), (r.value ?? '').trim(), (r.unit ?? '').trim().toLowerCase()].join('|');
   final firstSeen = <String, int>{};
   final out = <int?>[];
   for (final (i, r) in results.indexed) {
@@ -117,4 +110,28 @@ List<int?> repeatedRowIndexes(List<LabResult> results) {
     firstSeen.putIfAbsent(k, () => i);
   }
   return out;
+}
+
+/// A test name as printed ("UREA. , SERUM", ".eGFR - ESTIMATED GLOMERULAR
+/// FILTRATION RATE") made readable for a card ("Urea", "eGFR"). Display
+/// only: the saved value is never changed.
+String displayTestName(String name) {
+  var n = name.trim().replaceFirst(RegExp(r'^[.\-:,\s]+'), '');
+  n = n.replaceFirst(RegExp(r'[\s,(\-]+(whole blood|serum|plasma|blood|urine)\)?\s*$', caseSensitive: false), '');
+  n = n.replaceAll(RegExp(r'\s+(?=[.,])'), '').replaceAll(RegExp(r'\.(?=,|$)'), '').trim();
+  // "eGFR - ESTIMATED ..." -> the short name before the dash.
+  final dash = RegExp(r'^(\S{2,7})\s+-\s+').firstMatch(n);
+  if (dash != null) n = dash[1]!;
+  final letters = n.replaceAll(RegExp('[^A-Za-z]'), '');
+  final caps = letters.replaceAll(RegExp('[^A-Z]'), '').length;
+  if (letters.isEmpty || caps / letters.length <= 0.8) return n;
+  // Title-case shouted names, keeping short codes (BUN, TSH, A/G, HDL).
+  return n.splitMapJoin(
+    RegExp(r'[A-Za-z][A-Za-z0-9/]*'),
+    onMatch: (m) {
+      final w = m[0]!;
+      if (w.length <= 3 || w.contains('/') || RegExp(r'\d').hasMatch(w)) return w;
+      return w[0] + w.substring(1).toLowerCase();
+    },
+  );
 }

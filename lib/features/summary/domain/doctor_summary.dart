@@ -318,7 +318,7 @@ class DoctorSummary {
             referenceRange: _text(r.referenceRange),
             position: rangePositionOf(r),
           ),
-          r.testName.trim(),
+          displayTestName(r.testName),
           unit,
         ));
       }

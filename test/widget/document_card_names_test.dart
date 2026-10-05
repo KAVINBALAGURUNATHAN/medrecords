@@ -3,6 +3,7 @@ import 'package:medrecords/features/documents/domain/document_type.dart';
 import 'package:medrecords/features/documents/domain/medical_details.dart';
 import 'package:medrecords/features/documents/domain/medical_document.dart';
 import 'package:medrecords/features/documents/presentation/widgets/document_card.dart';
+import 'package:medrecords/features/trends/domain/lab_values.dart';
 
 // Synthetic data only.
 void main() {

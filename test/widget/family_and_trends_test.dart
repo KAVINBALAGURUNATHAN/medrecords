@@ -196,7 +196,7 @@ void main() {
     await tester.tap(find.text('Trends'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Creatinine, Serum (mg/dL)'), findsOneWidget);
+    expect(find.text('Creatinine (mg/dL)'), findsOneWidget);
     expect(find.textContaining('Urea'), findsNothing);
     expect(find.textContaining('Sodium'), findsNothing);
     expect(find.byType(TrendChart), findsOneWidget);

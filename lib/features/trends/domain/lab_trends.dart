@@ -82,7 +82,7 @@ List<LabTrend> buildLabTrends(List<MedicalDocument> documents) {
           documentId: doc.id,
           referenceRange: r.referenceRange,
         ),
-        r.testName.trim(),
+        displayTestName(r.testName),
         (unit == null || unit.isEmpty) ? null : unit,
       ));
     }

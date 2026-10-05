@@ -74,7 +74,7 @@ void main() {
       final s = _build(docs.reversed.toList());
       expect(s.labTests, hasLength(1));
       final t = s.labTests.single;
-      expect(t.name, 'Creatinine, Serum'); // as written on the latest report
+      expect(t.name, 'Creatinine'); // readable form of the latest report's name
       expect(t.latest.value, '0.66');
       expect(t.latest.date, DateTime(2026, 6, 10));
       expect(t.latest.referenceRange, '0.6 - 1.1');
