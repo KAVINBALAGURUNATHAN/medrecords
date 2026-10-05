@@ -191,7 +191,9 @@ void main() {
     await pumpApp(tester, _docs, people: FakePersonRepository(List.of(_people)));
     await tapVisible(tester, find.widgetWithText(ChoiceChip, 'Test Parent'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Trends'));
+    await tester.tap(find.byTooltip('More options'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Trends'));
     await tester.pumpAndSettle();
 
     expect(find.text('Creatinine, Serum (mg/dL)'), findsOneWidget);
@@ -210,7 +212,9 @@ void main() {
     await pumpApp(tester, _docs, people: FakePersonRepository(List.of(_people)));
     await tapVisible(tester, find.widgetWithText(ChoiceChip, 'Test Self'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Trends'));
+    await tester.tap(find.byTooltip('More options'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Trends'));
     await tester.pumpAndSettle();
     expect(find.text('No trends yet'), findsOneWidget);
     expect(find.byType(TrendChart), findsNothing);
@@ -221,7 +225,9 @@ void main() {
     expect(tester.takeException(), isNull);
     await tapVisible(tester, find.widgetWithText(ChoiceChip, 'Test Parent'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Trends'));
+    await tester.tap(find.byTooltip('More options'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Trends'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     await tester.pageBack();

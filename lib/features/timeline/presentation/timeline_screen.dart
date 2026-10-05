@@ -206,12 +206,6 @@ class _TimelineScreenState extends State<TimelineScreen> {
             icon: const Icon(Icons.search),
             onPressed: () => _push(const SearchScreen()),
           ),
-          if (hasRecords)
-            IconButton(
-              tooltip: 'Trends',
-              icon: const Icon(Icons.show_chart),
-              onPressed: () => _push(TrendsScreen(initialPerson: _person)),
-            ),
           IconButton(
             tooltip: _filters.hasFilters ? 'Filter records (filters on)' : 'Filter records',
             icon: Badge(
@@ -232,6 +226,14 @@ class _TimelineScreenState extends State<TimelineScreen> {
               icon: const Icon(Icons.more_vert),
               onSelected: (action) => action(),
               itemBuilder: (context) => [
+                PopupMenuItem(
+                  value: () => _push(TrendsScreen(initialPerson: _person)),
+                  child: const ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(Icons.show_chart, color: AppColors.primary),
+                    title: Text('Trends'),
+                  ),
+                ),
                 PopupMenuItem(
                   value: () => _shareWithDoctor(people),
                   child: const ListTile(
