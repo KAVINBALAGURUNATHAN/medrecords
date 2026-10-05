@@ -45,7 +45,7 @@ String emergencyCardText(EmergencyCard card) {
   field('ALLERGIES', d.allergies);
   field('Conditions', d.conditions);
   if (card.currentMedicines.isNotEmpty) {
-    lines.add('Current medicines ($currentMedicinesSource):');
+    lines.add('Current medicines (from medicine plans set up in MedRecords):');
     for (final m in card.currentMedicines) {
       lines.add('- ${currentMedicineLine(m)}');
     }
