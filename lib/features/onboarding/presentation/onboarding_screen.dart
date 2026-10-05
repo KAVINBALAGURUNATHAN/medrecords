@@ -143,6 +143,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     if (_page > 0)
                       IconButton(
                         tooltip: 'Back',
+                        style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
                         icon: const Icon(Icons.arrow_back),
                         onPressed: () => _goTo(_page - 1),
                       )
