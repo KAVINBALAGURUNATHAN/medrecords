@@ -52,7 +52,7 @@ void main() {
 
     final tables = await inspector.tables();
     expect(tables.map((t) => t.name), [
-      'bill_items', 'documents', 'imaging_reports', 'lab_results', 'medical_bills', 'medicines', 'people',
+      'bill_items', 'documents', 'imaging_reports', 'lab_results', 'medical_bills', 'medication_plans', 'medicines', 'people', 'reminders',
     ]);
 
     final docs = tables.firstWhere((t) => t.name == 'documents');

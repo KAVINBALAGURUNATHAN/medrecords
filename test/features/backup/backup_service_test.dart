@@ -15,6 +15,10 @@ import 'package:medrecords/features/documents/data/drift_document_repository.dar
 import 'package:medrecords/features/documents/domain/document_type.dart';
 import 'package:medrecords/features/documents/domain/medical_details.dart';
 import 'package:medrecords/features/documents/domain/medical_document.dart';
+import 'package:medrecords/features/medicines/data/drift_medicines_repository.dart';
+import 'package:medrecords/features/medicines/domain/dose_time.dart';
+import 'package:medrecords/features/medicines/domain/medication_plan.dart';
+import 'package:medrecords/features/medicines/domain/reminder.dart';
 import 'package:medrecords/features/people/data/drift_person_repository.dart';
 
 import '../../drift/default/generated/schema.dart';
@@ -121,6 +125,52 @@ void main() {
     expect((await files.listRefs()).toSet(), docs.map((d) => d.fileRef).toSet());
     expect((await people.watchAll().first).map((p) => p.name).toSet(), {'Synthetic Asha', 'Synthetic Ravi'});
     expect(workDir.listSync(), isEmpty, reason: 'staging removed');
+  });
+
+  test('medicine plans and reminders round-trip through backup and restore', () async {
+    final medicines = DriftMedicinesRepository(db);
+    final asha = await people.add(name: 'Synthetic Asha');
+    final doc = await addDoc('Alpha', personId: asha.id);
+    await medicines.addPlan(MedicationPlanDraft(
+      medicineName: 'Synthetic tablet 5 mg',
+      dosage: '1 tablet',
+      personId: asha.id,
+      documentId: doc.id,
+      startDate: DateTime(2026, 9, 1),
+      endDate: DateTime(2026, 9, 30),
+      times: const [DoseTime(8, 0), DoseTime(21, 0)],
+    ));
+    final reminder = await medicines.addReminder(ReminderDraft(
+      kind: ReminderKind.repeatTest,
+      title: 'Repeat: Alpha',
+      dueAt: DateTime(2027, 1, 5, 9),
+      personId: asha.id,
+      documentId: doc.id,
+    ));
+    await medicines.setReminderDone(reminder.id, true);
+
+    final backup = await service.createBackup(_password, outputDir: outDir);
+    expect(latin1.decode(await backup.readAsBytes()).contains('Synthetic tablet'), isFalse);
+
+    // Change after the backup.
+    final plans = await medicines.watchPlans().first;
+    await medicines.deletePlan(plans.single.id);
+    await medicines.deleteReminder(reminder.id);
+    await medicines.addReminder(ReminderDraft(kind: ReminderKind.custom, title: 'Later', dueAt: DateTime(2027, 2, 1, 9)));
+
+    await service.applyRestore(await service.prepareRestore(backup, _password));
+    final plan = (await medicines.watchPlans().first).single;
+    expect(plan.medicineName, 'Synthetic tablet 5 mg');
+    expect(plan.dosage, '1 tablet');
+    expect(plan.personId, asha.id);
+    expect(plan.documentId, doc.id);
+    expect(plan.endDate, DateTime(2026, 9, 30));
+    expect(plan.times.map((t) => t.format()), ['08:00', '21:00']);
+    final restored = (await medicines.watchReminders().first).single;
+    expect(restored.title, 'Repeat: Alpha');
+    expect(restored.kind, ReminderKind.repeatTest);
+    expect(restored.done, isTrue);
+    expect(restored.dueAt, DateTime(2027, 1, 5, 9));
   });
 
   test('wrong password is reported and nothing changes', () async {

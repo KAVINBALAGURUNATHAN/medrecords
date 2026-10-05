@@ -106,6 +106,15 @@ Timeline overflow menu → **Share with doctor** → choose the person → previ
 - The PDF is written to `<temp>/doctor_summary/` (earlier summaries deleted first) and handed to the OS share sheet (`share_plus`); the user chooses the recipient. The app uploads nothing. Platforms without file sharing (Linux, web) show the preview only.
 - **Font limitation:** the PDF uses only the built-in Helvetica fonts (no bundled font). They cover Latin-1 text and common typographic marks only; other scripts (for example Tamil or Hindi) appear as `?` in the PDF, with a note to check the originals. The in-app preview shows them correctly. Bundling a Noto font as a `fontFallback` would remove this limitation.
 
+### Medicines and reminders
+
+Timeline overflow menu → **Medicines** (tabs: Medicines, Reminders), or **Set up reminders** under a medicine on a record, **Remind me** in a record's Follow-up section, **Remind me to repeat this test** under test results.
+
+- Schema v7 adds `medication_plans` and `reminders`. Backups include them (restore copies every table).
+- The app only *suggests* reminder times from what is written (OD → morning; BD / 1-0-1 → morning + night; TDS → morning, afternoon, night; QID → four times; HS → night; SOS/PRN → as needed, no reminders; anything unclear → nothing) and an end date from the duration counted from the prescription date. The user confirms or edits everything. Follow-up dates from instructions like "review after 2 weeks" are shown as suggestions.
+- Notifications (`flutter_local_notifications`, inexact alarms, rescheduled at app start, after every change and by the plugin after a reboot). Medicines with an end date are scheduled one day at a time for the next 14 days, so no reminder can fire after the course ends; open-ended ones repeat daily.
+- Privacy: by default a notification says only "Medicine reminder — Time for a medicine. Open the app to see which." Medicine names appear only with Settings → Reminders → **Show medicine names in notifications**. Patient names and diagnoses are never included. Tapping a notification just opens the app (the app lock shows first).
+
 ### Upgrading from an unencrypted install
 
 Done once by `openSecureStorage` (`lib/core/security/secure_startup.dart`) before the app opens:

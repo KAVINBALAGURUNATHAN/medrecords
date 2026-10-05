@@ -26,7 +26,7 @@ void main() {
     await tmp.delete(recursive: true);
   });
 
-  /// A plaintext v6 database like older app versions wrote (synthetic data).
+  /// A plaintext database (current schema) like older app versions wrote (synthetic data).
   Future<void> createPlaintextDb({int documents = 3}) async {
     final db = AppDatabase(NativeDatabase(dbFile));
     await db.into(db.people).insert(PeopleCompanion.insert(name: 'Test Person'));
@@ -64,11 +64,11 @@ void main() {
     expect(() => noKey.select('SELECT count(*) FROM sqlite_master'), throwsA(isA<SqliteException>()));
     noKey.close();
 
-    // With the key, Drift opens it at v6 without re-running migrations.
+    // With the key, Drift opens it at the same schema version without re-running migrations.
     final db = AppDatabase(NativeDatabase(dbFile, setup: (d) => applySqlCipherKey(d, literal)));
     expect(await db.select(db.documents).get(), hasLength(5));
     expect(await db.select(db.people).get(), hasLength(1));
-    expect((await db.customSelect('PRAGMA user_version').getSingle()).data.values.first, 6);
+    expect((await db.customSelect('PRAGMA user_version').getSingle()).data.values.first, db.schemaVersion);
     await db.close();
 
     // Second run: nothing to do.

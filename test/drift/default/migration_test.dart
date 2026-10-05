@@ -11,6 +11,7 @@ import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v5.dart' as v5;
 import 'generated/schema_v6.dart' as v6;
+import 'generated/schema_v7.dart' as v7;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -148,6 +149,53 @@ void main() {
         expect(await newDb.select(newDb.people).get(), isEmpty);
         final labs = await newDb.select(newDb.labResults).get();
         expect(labs.single.value, '0.66');
+      },
+    );
+  });
+
+  // v7 adds medicine plans and reminders as new, empty tables. Every
+  // existing record, person and assignment is kept.
+  test('migration from v6 to v7 keeps records and adds empty reminder tables', () async {
+    final oldPeople = <v6.PeopleData>[
+      v6.PeopleData(id: 1, name: 'Test Person', relation: 'Me', createdAt: 1789000000),
+    ];
+    const oldDocs = <v6.DocumentsData>[
+      v6.DocumentsData(
+        id: 1,
+        documentType: 'prescription',
+        title: 'Prescription',
+        documentDate: 1790793000,
+        doctor: 'Dr Test',
+        filePath: 'cccccccccccccccccccccccccccccccc.pdf',
+        fileKind: 'pdf',
+        createdAt: 1790859000,
+        followUpInstructions: 'review after 2 weeks',
+        personId: 1,
+      ),
+    ];
+    const oldMedicines = <v6.MedicinesData>[
+      v6.MedicinesData(id: 1, documentId: 1, position: 0, name: 'Test tablet', frequency: '1-0-1', duration: '5 days'),
+    ];
+
+    await verifier.testWithDataIntegrity(
+      oldVersion: 6,
+      newVersion: 7,
+      createOld: v6.DatabaseAtV6.new,
+      createNew: v7.DatabaseAtV7.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insertAll(oldDb.people, oldPeople);
+        batch.insertAll(oldDb.documents, oldDocs);
+        batch.insertAll(oldDb.medicines, oldMedicines);
+      },
+      validateItems: (newDb) async {
+        final docs = await newDb.select(newDb.documents).get();
+        expect(docs.single.personId, 1);
+        expect(docs.single.followUpInstructions, 'review after 2 weeks');
+        expect((await newDb.select(newDb.people).get()).single.name, 'Test Person');
+        expect((await newDb.select(newDb.medicines).get()).single.frequency, '1-0-1');
+        expect(await newDb.select(newDb.medicationPlans).get(), isEmpty);
+        expect(await newDb.select(newDb.reminders).get(), isEmpty);
       },
     );
   });
