@@ -242,3 +242,21 @@ def test_build_provider_from_env(monkeypatch):
     monkeypatch.setenv("PROVIDER", "openai")
     with pytest.raises(ModelUnavailable):
         providers.build_provider()
+
+
+# ---------------------------------------------------------------- schema
+
+
+def test_follow_up_time_is_an_optional_field_in_schema_version_1():
+    from app.schema import F_FIELDS, OPTIONAL_F_FIELDS, validate_reply
+
+    props = REPLY_JSON_SCHEMA["properties"]
+    assert "follow_up_time" in props
+    assert props["follow_up_time"] == props["follow_up_date"]
+    assert "follow_up_time" not in REPLY_JSON_SCHEMA["required"]
+    assert set(F_FIELDS) <= set(REPLY_JSON_SCHEMA["required"])
+    assert OPTIONAL_F_FIELDS == ["follow_up_time"]
+    # Replies with and without the new field are both accepted.
+    assert validate_reply(REPLY) == REPLY
+    with_time = {**REPLY, "follow_up_time": {"status": "FOUND", "value": "10:30", "evidence": "10:30 AM"}}
+    assert validate_reply(with_time) == with_time

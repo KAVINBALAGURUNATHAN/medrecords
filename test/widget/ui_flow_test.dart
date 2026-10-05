@@ -90,6 +90,9 @@ class FakeRepository implements DocumentRepository {
       personId: m.personId,
       labResults: m.labResults,
       medicines: m.medicines,
+      followUpDate: m.followUpDate,
+      followUpTime: m.followUpDate == null ? null : m.followUpTime,
+      followUpInstructions: m.followUpInstructions,
     );
     docs[docs.indexWhere((d) => d.id == document.id)] = updated;
     _changes.add(null);

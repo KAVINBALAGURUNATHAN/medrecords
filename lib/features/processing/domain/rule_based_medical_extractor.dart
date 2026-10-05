@@ -54,6 +54,21 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
     final doctor = _doctor(fields, lines);
     final imaging = _imaging(lines, sections);
     final bill = _bill(fields, lines);
+    final ExtractedField<DateTime> dateField = date == null
+        ? const ExtractedField.missing()
+        : date.ambiguous
+            ? ExtractedField.uncertain(date.value,
+                reason: 'Day and month could be swapped. Check the date.')
+            : !date.labelled
+                ? ExtractedField.uncertain(date.value,
+                    reason: 'This date is not labelled. Check it is the document date.')
+                : check.date(date.value, date.sourceLine);
+    var followUp = _followUp(fields, lines, sections, check);
+    // On an appointment slip the appointment date IS the next visit. The
+    // document date keeps it too (as before).
+    if (followUp.field.isMissing && type == DocumentType.appointment && date != null) {
+      followUp = (field: dateField, source: date.sourceLine);
+    }
 
     return ExtractedRecord(
       type: classification.confident
@@ -61,15 +76,7 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
           : const ExtractedField.uncertain(DocumentType.other,
               reason: 'The document type is unclear. Please choose it.'),
       title: check.text(_title(lines, hospital)),
-      date: date == null
-          ? const ExtractedField.missing()
-          : date.ambiguous
-              ? ExtractedField.uncertain(date.value,
-                  reason: 'Day and month could be swapped. Check the date.')
-              : !date.labelled
-                  ? ExtractedField.uncertain(date.value,
-                      reason: 'This date is not labelled. Check it is the document date.')
-                  : check.date(date.value, date.sourceLine),
+      date: dateField,
       doctor: doctor == null
           ? const ExtractedField.missing()
           : doctor.ambiguous
@@ -89,7 +96,8 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
       department: check.text(_department(fields, lines)),
       diagnosis: _diagnosisField(lines, sections, fields, check),
       notes: check.text(_joinSections(sections, _noteHeadings)),
-      followUpDate: _followUp(fields, lines, sections, check),
+      followUpDate: followUp.field,
+      followUpTime: _visitTime(lines, type, followUp, check),
       followUpInstructions:
           check.text(_firstSection(sections, _followUpHeadings) ?? _followUpInterval(lines)),
       testsOrdered: check.text(_firstSection(sections, _testsOrderedHeadings)),
@@ -114,7 +122,7 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
     );
   }
 
-  static ExtractedField<DateTime> _followUp(
+  static ({ExtractedField<DateTime> field, String? source}) _followUp(
       Map<String, String> fields, List<String> lines, Map<String, List<String>> sections, _Checker check) {
     // Labelled first ("Next visit: 15/12/2026"), then a date written in the
     // follow-up section or a "Review ..." line ("Review in OPD on 28/09/2026").
@@ -127,12 +135,94 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
       final d = _parseDate(v);
       if (d == null) continue;
       if (d.$2) {
-        return ExtractedField.uncertain(d.$1,
-            reason: 'Day and month could be swapped. Check the date.');
+        return (
+          field: ExtractedField.uncertain(d.$1, reason: 'Day and month could be swapped. Check the date.'),
+          source: v,
+        );
       }
-      return check.date(d.$1, v);
+      return (field: check.date(d.$1, v), source: v);
+    }
+    return (field: const ExtractedField.missing(), source: null);
+  }
+
+  // -------------------------------------------------------------- visit time
+
+  /// Labels of a visit time on any document ("Appointment time: 10:30").
+  static final _visitTimeLabel = RegExp(
+    r'(?:^|[/|]\s*)(?:appointment|appt\.?|visit|review|follow[- ]?up|next\s+visit)\s+time\b\s*[:\-–]?\s*',
+    caseSensitive: false,
+  );
+
+  /// On an appointment slip, also "Time:", "Reporting time", "Slot".
+  static final _appointmentTimeLabel = RegExp(
+    r'(?:^|[/|]\s*)(?:(?:appointment|appt\.?|visit|reporting|arrival)\s+time|time\s*slot|slot|timings?|time)\b\s*[:\-–]?\s*',
+    caseSensitive: false,
+  );
+
+  static const _noMeridiemReason = 'AM or PM is not written. Check the time.';
+
+  /// The time of the next visit: only a time written on the follow-up /
+  /// appointment date itself, or on a line labelled as the visit time.
+  /// Other times (sample collected, report printed) are never used.
+  static ExtractedField<String> _visitTime(
+    List<String> lines,
+    DocumentType type,
+    ({ExtractedField<DateTime> field, String? source}) followUp,
+    _Checker check,
+  ) {
+    if (followUp.field.isMissing) return const ExtractedField.missing();
+    final label = type == DocumentType.appointment ? _appointmentTimeLabel : _visitTimeLabel;
+    final candidates = <(String, bool, String)>[
+      if (followUp.source case final s?) (s, false, s),
+      for (final line in lines)
+        if (label.firstMatch(line) case final m?) (line.substring(m.end), true, line),
+    ];
+    for (final (text, labelled, line) in candidates) {
+      final t = parseTimeOfDay(text, labelled: labelled);
+      if (t == null) continue;
+      final reason = check.lineReason(line) ?? (t.noMeridiem ? _noMeridiemReason : null);
+      return reason == null ? ExtractedField.found(t.time) : ExtractedField.uncertain(t.time, reason: reason);
     }
     return const ExtractedField.missing();
+  }
+
+  /// "10:30 AM", "4 pm", "16:30 hrs", "11.15 a.m.", "09:00-09:15" (start).
+  static final _timeOfDay = RegExp(
+    r'(?<![\w:./-])(\d{1,2})(?:\s?([:.])\s?(\d{2}))?(?!\d)\s*'
+    r'(a\.\s?m\.?|p\.\s?m\.?|am\b|pm\b|hrs\b\.?|hr\b\.?|hours\b)?',
+    caseSensitive: false,
+  );
+
+  /// The first time of day written in [s] (dates in it are skipped), as
+  /// "HH:mm". A bare number needs AM/PM ("11 AM"); "10.30" needs AM/PM or
+  /// [labelled]. [noMeridiem] is true for an early hour (1-7) written
+  /// without AM/PM ("4:30"), which may mean the afternoon.
+  static ({String time, bool noMeridiem})? parseTimeOfDay(String s, {bool labelled = false}) {
+    var text = s;
+    for (final (re, _) in _datePatterns) {
+      text = text.replaceAllMapped(re, (m) => ' ' * m[0]!.length);
+    }
+    for (final m in _timeOfDay.allMatches(text)) {
+      var hour = int.parse(m[1]!);
+      final sep = m[2];
+      final minute = m[3] == null ? 0 : int.parse(m[3]!);
+      final suffix = m[4]?.toLowerCase().replaceAll(RegExp(r'[\s.]'), '');
+      if (minute > 59) continue;
+      if (suffix == 'am' || suffix == 'pm') {
+        if (hour < 1 || hour > 12) continue;
+        if (suffix == 'pm' && hour != 12) hour += 12;
+        if (suffix == 'am' && hour == 12) hour = 0;
+      } else if (suffix != null) {
+        // "16:30 hrs"; a bare "2 hours" is a duration, not a time.
+        if (hour > 23 || (sep == null && hour < 13)) continue;
+      } else {
+        if (sep == null || hour > 23) continue;
+        if (sep == '.' && !labelled) continue;
+      }
+      final time = '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
+      return (time: time, noMeridiem: suffix == null && hour >= 1 && hour <= 7);
+    }
+    return null;
   }
 
   /// A line that says when to come back: "Review after 5 days", "Next 2

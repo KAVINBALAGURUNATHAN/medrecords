@@ -6,10 +6,12 @@ import 'package:pdfrx/pdfrx.dart';
 import '../../../app_scope.dart';
 import '../../../core/security/app_logger.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/clock_time.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/confirmation_dialog.dart';
 import '../../../core/widgets/section_header.dart';
+import '../../medicines/presentation/document_reminders_sheet.dart' show offerRemindersAfterSave;
 import '../../people/domain/person.dart';
 import '../../people/presentation/person_widgets.dart';
 import '../../processing/application/document_processing_service.dart';
@@ -77,6 +79,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
   final _title = TextEditingController();
   late _DateState _date;
   late _DateState _followUpDate;
+  late _TimeState _followUpTime;
   late _DateState _reportDate;
 
   /// Doctor's role and label exactly as the document states them; null
@@ -144,6 +147,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
         diagnosis: ExtractedField.of(d.diagnosis),
         notes: ExtractedField.of(d.notes),
         followUpDate: ExtractedField.of(d.followUpDate),
+        followUpTime: ExtractedField.of(d.followUpTime),
         followUpInstructions: ExtractedField.of(d.followUpInstructions),
         testsOrdered: ExtractedField.of(d.testsOrdered),
         labResults: [for (final l in d.labResults) ExtractedItem(l)],
@@ -185,6 +189,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     _typeTarget.dispose();
     _date.dispose();
     _followUpDate.dispose();
+    _followUpTime.dispose();
     _reportDate.dispose();
     _imagingGroup.dispose();
     _billGroup.dispose();
@@ -302,6 +307,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
         for (final r in _billItems) r.dispose,
         _date.dispose,
         _followUpDate.dispose,
+        _followUpTime.dispose,
         _reportDate.dispose,
         _imagingGroup.dispose,
         _billGroup.dispose,
@@ -324,6 +330,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     _titleEdited = r.title.value != null;
     _date = _DateState(r.date);
     _followUpDate = _DateState(r.followUpDate);
+    _followUpTime = _TimeState(r.followUpTime);
     _reportDate = _DateState(r.reportDate);
     _doctorRole = r.doctorRole;
     _doctorSourceLabel = r.doctorSourceLabel;
@@ -386,6 +393,9 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
   bool get _showsTestsOrdered =>
       _type == DocumentType.doctorVisit || !_text[_F.testsOrdered]!.isEmpty;
 
+  /// The visit time goes with a follow-up date.
+  bool get _showsVisitTime => _followUpDate.value != null;
+
   /// Unconfirmed uncertain values that apply to the chosen type.
   int get _pending => _reviewOrder.where((e) => e.$2).length;
 
@@ -406,6 +416,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       text(_F.diagnosis),
       text(_F.testsOrdered),
       (_followUpDate.target, _followUpDate.needsReview),
+      if (_showsVisitTime) (_followUpTime.target, _followUpTime.needsReview),
       text(_F.followUp),
       text(_F.notes),
     ];
@@ -480,10 +491,19 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     final navigator = Navigator.of(context);
     try {
       final documents = AppScope.of(context).documents;
+      final MedicalDocument saved;
       if (widget.existing case final doc?) {
-        await documents.updateDocument(doc, _buildMetadata());
+        saved = await documents.updateDocument(doc, _buildMetadata());
       } else {
-        await documents.importDocument(sourcePath: widget.document!.path, metadata: _buildMetadata());
+        saved = await documents.importDocument(sourcePath: widget.document!.path, metadata: _buildMetadata());
+      }
+      // The record is saved; reminders are offered on top (never block).
+      if (mounted) {
+        try {
+          await offerRemindersAfterSave(context, saved, before: widget.existing);
+        } catch (e) {
+          AppLogger.error('document_reminders_offer', e);
+        }
       }
       navigator.pop(true);
     } on UnsupportedDocumentFormatException {
@@ -566,6 +586,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       diagnosis: t(_F.diagnosis),
       notes: t(_F.notes),
       followUpDate: _followUpDate.value,
+      followUpTime: _followUpDate.value == null ? null : _followUpTime.value,
       followUpInstructions: t(_F.followUp),
       testsOrdered: _showsTestsOrdered ? t(_F.testsOrdered) : null,
       extractedText: widget.existing?.extractedText ?? outcome?.extraction?.text,
@@ -847,6 +868,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
               _textField(_F.diagnosis, 'Diagnosis (only if written in the document)', multiline: true),
               if (_showsTestsOrdered) _textField(_F.testsOrdered, 'Tests ordered', multiline: true),
               _dateField('Next doctor visit (follow-up date)', _followUpDate, help: 'Next doctor visit'),
+              if (_showsVisitTime) _timeField('Visit time', _followUpTime),
               _textField(_F.followUp, 'Follow-up instructions', multiline: true),
               _textField(_F.notes, 'Notes', multiline: true),
             ],
@@ -1063,6 +1085,64 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     );
   }
 
+  Future<void> _pickTime(_TimeState state) async {
+    final current = parseClockTime(state.value);
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: current == null
+          ? const TimeOfDay(hour: 10, minute: 0)
+          : TimeOfDay(hour: current.hour, minute: current.minute),
+      helpText: 'Time of the doctor visit',
+    );
+    if (picked != null) {
+      setState(() {
+        state.value = '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}';
+        state.confirmed = true;
+      });
+    }
+  }
+
+  Widget _timeField(String label, _TimeState s) {
+    s.target.name = label;
+    return _StatusFrame(
+      label: label,
+      target: s.target,
+      status: _extracted ? s.status : null,
+      reason: s.reason,
+      confirmed: s.confirmed,
+      onConfirm: () => setState(() => s.confirmed = true),
+      child: Semantics(
+        button: true,
+        child: InkWell(
+          onTap: _saving ? null : () => _pickTime(s),
+          borderRadius: BorderRadius.circular(12),
+          child: InputDecorator(
+            decoration: InputDecoration(
+              labelText: label,
+              suffixIcon: s.value == null
+                  ? const Icon(Icons.schedule_outlined)
+                  : IconButton(
+                      tooltip: 'Clear $label',
+                      icon: const Icon(Icons.close),
+                      onPressed: () => setState(() {
+                        s.value = null;
+                        s.confirmed = true;
+                      }),
+                    ),
+            ),
+            child: Text(
+              s.value == null ? 'Not specified' : formatClockTime12(s.value!),
+              style: TextStyle(
+                color: s.value == null ? AppColors.textSecondary : AppColors.text,
+                fontSize: 16,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   /// Index of an earlier row with the same test (ignoring a ", SERUM"-type
   /// suffix and punctuation), result and unit. Reports often repeat a test
   /// in several panels; both rows are kept, and the repeat is labelled.
@@ -1262,6 +1342,23 @@ class _DateState {
   final String? reason;
   bool confirmed = false;
   final target = _Target('date');
+
+  bool get needsReview => status == ExtractionStatus.uncertain && !confirmed;
+  void dispose() => target.dispose();
+}
+
+/// A time of day ("HH:mm") being reviewed, like [_DateState].
+class _TimeState {
+  _TimeState(ExtractedField<String> f)
+      : value = normalizeClockTime(f.value),
+        status = f.status,
+        reason = f.reason;
+
+  String? value;
+  final ExtractionStatus status;
+  final String? reason;
+  bool confirmed = false;
+  final target = _Target('time');
 
   bool get needsReview => status == ExtractionStatus.uncertain && !confirmed;
   void dispose() => target.dispose();

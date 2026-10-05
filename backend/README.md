@@ -39,6 +39,8 @@ content-type: application/json
 
 - 200: `{"provider": "gemini"|"claude", "model": "<model id>", "reply": {...}}`
   where `reply` follows the extraction schema (`app/prompt.py`, `app/schema.py`).
+  `follow_up_time` (visit time, value `HH:mm`) was added later as an OPTIONAL
+  field: `schema_version` stays 1 and replies without it are still valid.
 - Errors are `{"error": "<code>"}`:
 
 | code | status | when |

@@ -118,7 +118,7 @@ class HybridMedicalExtractor implements MedicalInfoExtractor {
   static const _fieldNames = [
     'type', 'date', 'reportDate', 'doctor', 'hospital', 'facilityLocation', 'patient', 'patientAge', 'patientSex', //
     'patientIdNumber', 'visitId', 'department', 'diagnosis', 'notes', //
-    'followUpDate', 'followUpInstructions', 'testsOrdered', 'title', 'medicines', 'labResults', 'imaging', 'bill',
+    'followUpDate', 'followUpTime', 'followUpInstructions', 'testsOrdered', 'title', 'medicines', 'labResults', 'imaging', 'bill',
   ];
 
   static bool _present(ExtractedRecord r, String f) => switch (f) {
@@ -139,6 +139,7 @@ class HybridMedicalExtractor implements MedicalInfoExtractor {
     'diagnosis' => !r.diagnosis.isMissing,
     'notes' => !r.notes.isMissing,
     'followUpDate' => !r.followUpDate.isMissing,
+    'followUpTime' => !r.followUpTime.isMissing,
     'followUpInstructions' => !r.followUpInstructions.isMissing,
     'testsOrdered' => !r.testsOrdered.isMissing,
     'title' => !r.title.isMissing,
@@ -173,14 +174,20 @@ class _Merge {
   static const _notInText = 'Not found word for word in the document. Check it against the original.';
 
   ({ExtractedRecord record, Map<String, FieldDecision> decisions, int rejected}) run() {
-    var date = _date('date', r.date, l.date, r.followUpDate);
+    final type = _type();
+    // On an appointment slip the appointment date is both the document
+    // date and the next visit.
+    final appointment = type.value == DocumentType.appointment;
+    var date = _date('date', r.date, l.date, appointment ? null : r.followUpDate);
     final followUpDate = _date('followUpDate', r.followUpDate, l.followUpDate, null);
     // A document date equal to the follow-up date is often the follow-up
     // read twice. Never let it pass as the document date unchecked.
-    if (date.value != null && followUpDate.value != null && _sameDay(date.value!, followUpDate.value!)) {
+    if (!appointment &&
+        date.value != null &&
+        followUpDate.value != null &&
+        _sameDay(date.value!, followUpDate.value!)) {
       date = ExtractedField.uncertain(date.value!, reason: 'This may be the follow-up date. Check the document date.');
     }
-    final type = _type();
     var hospital = _text('hospital', r.hospital, l.hospital);
     // A lab or scan centre is the right facility for a lab or imaging
     // report; elsewhere it may be a pharmacy/lab printed on the page.
@@ -210,6 +217,7 @@ class _Merge {
       diagnosis: _text('diagnosis', r.diagnosis, l.diagnosis),
       notes: _text('notes', r.notes, l.notes),
       followUpDate: followUpDate,
+      followUpTime: _time(r.followUpTime, l.followUpTime, followUpDate),
       followUpInstructions: _text('followUpInstructions', r.followUpInstructions, l.followUpInstructions),
       testsOrdered: _text('testsOrdered', r.testsOrdered, l.testsOrdered),
       medicines: meds,
@@ -218,6 +226,36 @@ class _Merge {
       bill: _bill(),
     );
     return (record: record, decisions: decisions, rejected: rejected);
+  }
+
+  /// Visit time ("HH:mm"). Both extractors only return a time written in
+  /// the document, so no text check here; a disagreement is uncertain.
+  ExtractedField<String> _time(ExtractedField<String> a, ExtractedField<String> b, ExtractedField<DateTime> date) {
+    const field = 'followUpTime';
+    final x = a.value, y = b.value;
+    if (date.isMissing || (x == null && y == null)) {
+      decisions[field] = const FieldDecision(DecisionSource.none, DecisionValidation.missing);
+      return const ExtractedField.missing();
+    }
+    if (x == null || y == null) {
+      final f = x == null ? b : a;
+      decisions[field] = FieldDecision(
+        x == null ? DecisionSource.llm : DecisionSource.rules,
+        f.isUncertain ? DecisionValidation.uncertain : DecisionValidation.grounded,
+      );
+      return f;
+    }
+    if (x == y) {
+      final doubt = a.isUncertain ? a : (b.isUncertain ? b : null);
+      decisions[field] = FieldDecision(
+        DecisionSource.both,
+        doubt == null ? DecisionValidation.grounded : DecisionValidation.uncertain,
+        'agree',
+      );
+      return doubt ?? a;
+    }
+    decisions[field] = const FieldDecision(DecisionSource.rules, DecisionValidation.uncertain, 'disagree');
+    return ExtractedField.uncertain(x, reason: _conflict);
   }
 
   // ------------------------------------------------------------ text fields

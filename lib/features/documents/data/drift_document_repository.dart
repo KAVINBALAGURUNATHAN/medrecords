@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/security/app_logger.dart';
 import '../../../core/storage/document_file_store.dart';
+import '../../../core/utils/clock_time.dart';
 import '../domain/document_repository.dart';
 import '../domain/document_type.dart';
 import '../domain/medical_details.dart';
@@ -79,6 +80,7 @@ class DriftDocumentRepository implements DocumentRepository {
                 notes: Value(_blankToNull(metadata.notes)),
                 followUpDate: Value(_dateOnlyOrNull(metadata.followUpDate)),
                 followUpInstructions: Value(_blankToNull(metadata.followUpInstructions)),
+                followUpTime: Value(_followUpTimeOrNull(metadata)),
                 testsOrdered: Value(_blankToNull(metadata.testsOrdered)),
                 extractedText: Value(_blankToNull(metadata.extractedText)),
                 extractionSource: Value(metadata.extractionSource?.name),
@@ -125,6 +127,7 @@ class DriftDocumentRepository implements DocumentRepository {
               notes: Value(_blankToNull(metadata.notes)),
               followUpDate: Value(_dateOnlyOrNull(metadata.followUpDate)),
               followUpInstructions: Value(_blankToNull(metadata.followUpInstructions)),
+              followUpTime: Value(_followUpTimeOrNull(metadata)),
               testsOrdered: Value(_blankToNull(metadata.testsOrdered)),
               personId: Value(metadata.personId),
             ),
@@ -306,6 +309,7 @@ class DriftDocumentRepository implements DocumentRepository {
         notes: row.notes,
         followUpDate: row.followUpDate,
         followUpInstructions: row.followUpInstructions,
+        followUpTime: row.followUpDate == null ? null : normalizeClockTime(row.followUpTime),
         testsOrdered: row.testsOrdered,
         extractedText: row.extractedText,
         extractionSource: ExtractionSource.values
@@ -367,6 +371,10 @@ class DriftDocumentRepository implements DocumentRepository {
 
   static DateTime? _dateOnlyOrNull(DateTime? d) =>
       d == null ? null : DateTime(d.year, d.month, d.day);
+
+  /// The visit time only goes with a follow-up date.
+  static String? _followUpTimeOrNull(NewDocumentMetadata m) =>
+      m.followUpDate == null ? null : normalizeClockTime(m.followUpTime);
 
   static String? _blankToNull(String? s) {
     final trimmed = s?.trim();

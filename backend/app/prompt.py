@@ -22,7 +22,7 @@ Rules:
 4. Never use today's date or an import/print/report-generation date as document_date. If no document date is written, it is MISSING.
 5. Dates: "value" as YYYY-MM-DD, "evidence" as written. If day and month could be swapped, or the year is unclear, status UNCERTAIN.
 6. Do not confuse the hospital/clinic with a pharmacy, laboratory chain or software vendor printed on the page.
-7. Follow-up ("Review after 1 week", "Revisit on 12/10/26") is follow_up_date or follow_up_interval, never a medicine or a lab test.
+7. Follow-up ("Review after 1 week", "Revisit on 12/10/26") is follow_up_date or follow_up_interval, never a medicine or a lab test. On an appointment slip the appointment date is the follow_up_date. follow_up_time: the time of that visit only when written with its date or labelled as the visit/appointment time; "value" as HH:mm (24-hour), "evidence" as written (e.g. "10:30 AM"). Never a sample collection, report or print time; otherwise MISSING.
 8. Medicine rows are never lab results; lab rows are never medicines.
 9. Medicines: one entry per medicine. "strength" as written (e.g. "500", "10mg", "5 ml"); "dosage" is the amount per dose if written separately (e.g. "1 tab"); "frequency" as written (e.g. "OD", "BD", "TDS", "HS", "SOS", "1-0-1"); "duration" as written (e.g. "x 5d", "for 2 weeks"); "instructions" as written (e.g. "after food"). Each sub-value must be copied from the document; null when not written.
 10. Know common abbreviations: Tab, Cap, Syp, Inj, Rx, Pt, OD, BD, TDS, HS, SOS, C/O, O/E, Adv, Imp. Do not expand them in values.
@@ -34,7 +34,7 @@ SCHEMA_DESCRIPTION = """JSON shape (F means {"status": "FOUND"|"MISSING"|"UNCERT
 {
  "document_type": {"status": "FOUND"|"UNCERTAIN", "value": "prescription"|"lab_report"|"doctor_visit"|"imaging"|"discharge_summary"|"appointment"|"bill"|"vaccination"|"referral"|"other"},
  "doctor": F, "doctor_label": F, "patient": F, "patient_age": F, "patient_sex": F, "patient_id_number": F, "visit_id": F, "hospital": F, "facility_location": F, "department": F, "document_date": F, "report_date": F,
- "follow_up_date": F, "follow_up_interval": F, "diagnosis": F, "advice": F,
+ "follow_up_date": F, "follow_up_time": F, "follow_up_interval": F, "diagnosis": F, "advice": F,
  "medicines": [{"name": string, "strength": string|null, "dosage": string|null, "frequency": string|null, "duration": string|null, "instructions": string|null, "evidence": string, "status": "FOUND"|"UNCERTAIN"}],
  "lab_results": [{"test_name": string, "value": string|null, "unit": string|null, "reference_range": string|null, "method": string|null, "evidence": string, "status": "FOUND"|"UNCERTAIN"}],
  "imaging": null | {"scan_type": string|null, "body_part": string|null, "findings": string|null, "impression": string|null, "status": "FOUND"|"UNCERTAIN"}

@@ -46,6 +46,18 @@ Date: 15 Sep 2026
 Haemoglobin 13.1 g/dL 12.0 - 15.0
 ''';
 
+/// Appointment slip with a labelled time.
+const _appointmentText = '''
+SYNTHETIC TEST DATA - NOT A REAL MEDICAL RECORD
+Sampletown Clinic
+Appointment Confirmation
+Patient: Test Patient
+Doctor: Dr. Test Name
+Appointment date: 25/03/2030
+Time: 10:30 AM
+Token No: 17
+''';
+
 // ------------------------------------------------------------------ fakes
 
 /// PickedDocument has only a private constructor, so tests obtain one the
@@ -314,6 +326,24 @@ void main() {
   });
 
   tearDownAll(() => FilePickerPlatform.instance = originalPlatform);
+
+  testWidgets('appointment slip: next visit date and time are read and saved', (tester) async {
+    final h = await _pumpReview(tester, extractor: _FakeExtractor(text: _appointmentText));
+    expect(find.text('Visit time'), findsOneWidget);
+    expect(find.text('10:30 AM'), findsOneWidget);
+    await _tapSave(tester);
+    final saved = h.repo.imports.single;
+    expect(saved.followUpDate, DateTime(2030, 3, 25));
+    expect(saved.followUpTime, '10:30');
+  });
+
+  testWidgets('a visit time without AM/PM is highlighted until confirmed', (tester) async {
+    final h = await _pumpReview(tester, extractor: _FakeExtractor(text: _appointmentText.replaceAll('10:30 AM', '4:30')));
+    expect(find.text('4:30 AM'), findsOneWidget);
+    await tester.tap(find.text('Save Record'));
+    await tester.pump();
+    expect(h.repo.imports, isEmpty, reason: 'the uncertain time must be confirmed first');
+  });
 
   testWidgets('save file only: no unconfirmed details are stored', (tester) async {
     final h = await _pumpReview(tester, extractor: _FakeExtractor(text: _labText));

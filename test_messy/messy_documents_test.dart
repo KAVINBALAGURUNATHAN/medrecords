@@ -268,6 +268,16 @@ DocResult scoreRecord(MessyDoc doc, ExtractedRecord r, {required String typeDeta
       strict: true,
     ),
   );
+  result.rows.add(
+    scoreField(
+      'Visit time',
+      doc.followUpTime,
+      r.followUpTime.value,
+      r.followUpTime.status,
+      r.followUpTime.reason,
+      match: (e, a) => e == a,
+    ),
+  );
 
   _scoreMedicines(doc, r, result);
   _scoreLabs(doc, r, result);

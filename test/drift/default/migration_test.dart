@@ -13,6 +13,7 @@ import 'generated/schema_v5.dart' as v5;
 import 'generated/schema_v6.dart' as v6;
 import 'generated/schema_v7.dart' as v7;
 import 'generated/schema_v8.dart' as v8;
+import 'generated/schema_v9.dart' as v9;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -272,5 +273,37 @@ void main() {
     await db.customStatement('DELETE FROM people WHERE id = 1');
     expect(await db.select(db.emergencyInfo).get(), isEmpty);
     await db.close();
+  });
+
+  // v9 adds the time of the next doctor visit. Existing records keep their
+  // follow-up date and get no time (NULL); nothing is guessed.
+  test('migration from v8 to v9 keeps records and leaves follow_up_time empty', () async {
+    const oldDocs = <v8.DocumentsData>[
+      v8.DocumentsData(
+        id: 1,
+        documentType: 'appointment',
+        title: 'Appointment',
+        documentDate: 1790793000,
+        filePath: 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.pdf',
+        fileKind: 'pdf',
+        createdAt: 1790859000,
+        followUpDate: 1791993000,
+        followUpInstructions: 'Review after 2 weeks',
+      ),
+    ];
+    await verifier.testWithDataIntegrity(
+      oldVersion: 8,
+      newVersion: 9,
+      createOld: v8.DatabaseAtV8.new,
+      createNew: v9.DatabaseAtV9.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) => batch.insertAll(oldDb.documents, oldDocs),
+      validateItems: (newDb) async {
+        final doc = (await newDb.select(newDb.documents).get()).single;
+        expect(doc.followUpInstructions, 'Review after 2 weeks');
+        expect(doc.followUpDate, 1791993000);
+        expect(doc.followUpTime, null);
+      },
+    );
   });
 }

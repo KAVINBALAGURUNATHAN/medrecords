@@ -10,7 +10,7 @@ class People extends Table {
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }
 
-/// Schema v6 (v5 + person_id). Any change here needs a
+/// Schema v9 (v6 + follow_up_time). Any change here needs a
 /// schemaVersion bump and a migration step in AppDatabase — see README
 /// "Changing the database schema".
 @DataClassName('DocumentRow')
@@ -104,6 +104,12 @@ class Documents extends Table {
   IntColumn get personId => integer()
       .nullable()
       .references(People, #id, onDelete: KeyAction.setNull)();
+
+  // ---- v9 ----
+
+  /// Time of the next doctor visit ("HH:mm", 24-hour), when written on the
+  /// document next to the follow-up / appointment date. Null otherwise.
+  TextColumn get followUpTime => text().nullable()();
 }
 
 @DataClassName('LabResultRow')
