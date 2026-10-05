@@ -84,5 +84,17 @@
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
         </intent>
+        <!-- Emergency card "Call" buttons (url_launcher tel:). Android 11+
+             package visibility: lets the app find the phone/dialer app.
+             Opens the dialer with the number filled in; no CALL_PHONE
+             permission, the user taps call. -->
+        <intent>
+            <action android:name="android.intent.action.DIAL"/>
+            <data android:scheme="tel"/>
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="tel"/>
+        </intent>
     </queries>
 </manifest>

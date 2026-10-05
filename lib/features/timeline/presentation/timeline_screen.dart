@@ -13,6 +13,8 @@ import '../../documents/domain/medical_document.dart';
 import '../../documents/presentation/add_record_flow.dart';
 import '../../documents/presentation/document_details_screen.dart';
 import '../../documents/presentation/widgets/document_card.dart';
+import '../../emergency/domain/emergency_details.dart';
+import '../../emergency/presentation/emergency_card_screen.dart';
 import '../../medicines/presentation/medicines_screen.dart';
 import '../../people/domain/person.dart';
 import '../../people/presentation/person_widgets.dart';
@@ -32,6 +34,7 @@ class TimelineScreen extends StatefulWidget {
 class _TimelineScreenState extends State<TimelineScreen> {
   Stream<List<MedicalDocument>>? _documents;
   Stream<List<Person>>? _people;
+  Stream<Map<int, EmergencyDetails>>? _emergency;
   DocumentQuery _filters = const DocumentQuery();
   PersonFilter _person = PersonFilter.all;
 
@@ -41,6 +44,10 @@ class _TimelineScreenState extends State<TimelineScreen> {
     final scope = AppScope.of(context);
     _documents ??= scope.documents.watchAll();
     _people ??= scope.people?.watchAll();
+    // Emergency cards belong to people: shown only with family members.
+    if (scope.people != null) {
+      _emergency ??= scope.emergency?.watchAll();
+    }
   }
 
   void _retry() =>
@@ -84,6 +91,10 @@ class _TimelineScreenState extends State<TimelineScreen> {
     if (subject != null && mounted) _push(DoctorSummaryScreen(subject: subject));
   }
 
+  /// The selected person's card; with All / Unassigned selected, the card
+  /// screen starts with "Me" (or the first person).
+  void _openEmergency() => _push(EmergencyCardScreen(initialPersonId: _person.personId));
+
   void _push(Widget screen) =>
       Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
 
@@ -100,9 +111,13 @@ class _TimelineScreenState extends State<TimelineScreen> {
             !people.any((p) => p.id == _person.personId)) {
           _person = PersonFilter.all;
         }
-        return StreamBuilder<List<MedicalDocument>>(
-          stream: _documents,
-          builder: (context, snapshot) => _buildScaffold(context, snapshot, people),
+        return StreamBuilder<Map<int, EmergencyDetails>>(
+          stream: _emergency,
+          builder: (context, cardsSnap) => StreamBuilder<List<MedicalDocument>>(
+            stream: _documents,
+            builder: (context, snapshot) =>
+                _buildScaffold(context, snapshot, people, cardsSnap.data ?? const {}),
+          ),
         );
       },
     );
@@ -112,8 +127,14 @@ class _TimelineScreenState extends State<TimelineScreen> {
     BuildContext context,
     AsyncSnapshot<List<MedicalDocument>> snapshot,
     List<Person>? people,
+    Map<int, EmergencyDetails> cards,
   ) {
     final all = snapshot.data;
+    final canEmergency = _emergency != null;
+    // The chip shows when the selected person has a card (or, with
+    // everyone selected, when anyone has one).
+    final showEmergencyChip = canEmergency &&
+        (_person.personId == null ? cards.isNotEmpty : cards.containsKey(_person.personId));
     final hasRecords = all != null && all.isNotEmpty;
 
     final Widget body;
@@ -143,6 +164,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
                 onSelected: (p) => setState(() => _person = p),
                 onAdd: _addPerson,
                 onManage: _managePeople,
+                leading: showEmergencyChip ? _EmergencyChip(onPressed: _openEmergency) : null,
               ),
             ),
           if (types.length > 1 || _filters.type != null)
@@ -221,13 +243,22 @@ class _TimelineScreenState extends State<TimelineScreen> {
             icon: const Icon(Icons.settings_outlined),
             onPressed: () => _push(const SettingsScreen()),
           ),
-          if (hasRecords)
+          if (hasRecords || canEmergency)
             PopupMenuButton<VoidCallback>(
               tooltip: 'More options',
               icon: const Icon(Icons.more_vert),
               onSelected: (action) => action(),
               itemBuilder: (context) => [
-                if (AppScope.of(context).medicines != null)
+                if (canEmergency)
+                  PopupMenuItem(
+                    value: _openEmergency,
+                    child: const ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(Icons.emergency_outlined, color: AppColors.errorStrong),
+                      title: Text('Emergency card'),
+                    ),
+                  ),
+                if (hasRecords && AppScope.of(context).medicines != null)
                   PopupMenuItem(
                     value: () => _push(MedicinesScreen(initialPerson: _person)),
                     child: const ListTile(
@@ -236,22 +267,24 @@ class _TimelineScreenState extends State<TimelineScreen> {
                       title: Text('Medicines'),
                     ),
                   ),
-                PopupMenuItem(
-                  value: () => _push(TrendsScreen(initialPerson: _person)),
-                  child: const ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.show_chart, color: AppColors.primary),
-                    title: Text('Trends'),
+                if (hasRecords) ...[
+                  PopupMenuItem(
+                    value: () => _push(TrendsScreen(initialPerson: _person)),
+                    child: const ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(Icons.show_chart, color: AppColors.primary),
+                      title: Text('Trends'),
+                    ),
                   ),
-                ),
-                PopupMenuItem(
-                  value: () => _shareWithDoctor(people),
-                  child: const ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.ios_share, color: AppColors.primary),
-                    title: Text('Share with doctor'),
+                  PopupMenuItem(
+                    value: () => _shareWithDoctor(people),
+                    child: const ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(Icons.ios_share, color: AppColors.primary),
+                      title: Text('Share with doctor'),
+                    ),
                   ),
-                ),
+                ],
               ],
             ),
           const SizedBox(width: 4),
@@ -553,6 +586,27 @@ class _MonthHeader extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Small red button on the person row, shown when an emergency card exists.
+class _EmergencyChip extends StatelessWidget {
+  const _EmergencyChip({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return ActionChip(
+      avatar: const Icon(Icons.emergency_outlined, size: 18, color: Colors.white),
+      label: const Text('Emergency'),
+      labelStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+      backgroundColor: AppColors.errorStrong,
+      side: const BorderSide(color: AppColors.errorStrong),
+      tooltip: 'Open emergency card',
+      materialTapTargetSize: MaterialTapTargetSize.padded,
+      onPressed: onPressed,
     );
   }
 }

@@ -26,6 +26,7 @@ class PersonSwitcher extends StatelessWidget {
     this.onAdd,
     this.onManage,
     this.includeAll = true,
+    this.leading,
   });
 
   final List<Person> people;
@@ -34,6 +35,9 @@ class PersonSwitcher extends StatelessWidget {
   final VoidCallback? onAdd;
   final VoidCallback? onManage;
   final bool includeAll;
+
+  /// Shown first in the row (e.g. the Emergency card button).
+  final Widget? leading;
 
   @override
   Widget build(BuildContext context) {
@@ -50,6 +54,7 @@ class PersonSwitcher extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Row(
           children: [
+            if (leading != null) Padding(padding: const EdgeInsets.only(right: 8), child: leading),
             for (final option in options)
               Padding(
                 padding: const EdgeInsets.only(right: 8),
