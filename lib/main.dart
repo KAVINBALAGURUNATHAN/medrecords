@@ -28,6 +28,7 @@ import 'features/medicines/application/reminder_sync.dart';
 import 'features/medicines/data/drift_medicines_repository.dart';
 import 'features/medicines/data/local_notifications_gateway.dart';
 import 'features/people/data/drift_person_repository.dart';
+import 'features/onboarding/application/onboarding_settings.dart';
 import 'features/processing/application/document_processing_service.dart';
 import 'features/processing/data/cloud_document_reader.dart';
 import 'features/processing/data/file_fingerprint.dart';
@@ -85,6 +86,9 @@ Future<void> main() async {
   // Optional app lock (off by default); locked on a cold start when on.
   final lock = AppLockController(settingsStore: OsSecretStore(), authenticator: LocalAuthAuthenticator());
   await lock.load();
+  // First-launch introduction; skipped automatically when records exist.
+  final onboarding = OnboardingSettings(OsSecretStore());
+  await onboarding.load();
   final backup = BackupService(
     database: database,
     fileStore: ready.files,
@@ -140,7 +144,7 @@ Future<void> main() async {
     child: SecurityScope(
       lock: lock,
       backup: DeviceBackupActions(backup),
-      child: MedRecordsApp(lock: lock),
+      child: MedRecordsApp(lock: lock, onboarding: onboarding),
     ),
   );
 

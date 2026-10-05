@@ -36,6 +36,38 @@ class SecuritySection extends StatelessWidget {
   }
 }
 
+/// The app lock setup flow: asks for the device lock, then explains any
+/// problem (no screen lock, too many attempts). Used by Settings and by
+/// onboarding. Returns the result once the user has seen any message.
+Future<EnableLockResult> turnOnAppLock(BuildContext context, AppLockController controller) async {
+  final result = await controller.enable();
+  if (!context.mounted) return result;
+  void snack(String text) => ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(text)));
+  switch (result) {
+    case EnableLockResult.enabled:
+    case EnableLockResult.cancelled:
+      break;
+    case EnableLockResult.noDeviceLock:
+      await showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Set up a screen lock first'),
+          content: const Text(
+            'App lock uses your phone’s own fingerprint, face unlock, PIN, pattern or password. '
+            'This phone has none set up, so app lock was not turned on.\n\n'
+            'Add a screen lock in your phone’s Settings, then try again.',
+          ),
+          actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('OK'))],
+        ),
+      );
+    case EnableLockResult.lockedOut:
+      snack('Too many attempts. Try again in a moment.');
+    case EnableLockResult.error:
+      snack('App lock could not be turned on. Please try again.');
+  }
+  return result;
+}
+
 class _AppLockCard extends StatefulWidget {
   const _AppLockCard({required this.controller});
 
@@ -55,36 +87,11 @@ class _AppLockCardState extends State<_AppLockCard> {
         await widget.controller.disable();
         return;
       }
-      final result = await widget.controller.enable();
-      if (!mounted) return;
-      switch (result) {
-        case EnableLockResult.enabled:
-        case EnableLockResult.cancelled:
-          break;
-        case EnableLockResult.noDeviceLock:
-          await showDialog<void>(
-            context: context,
-            builder: (context) => AlertDialog(
-              title: const Text('Set up a screen lock first'),
-              content: const Text(
-                'App lock uses your phone’s own fingerprint, face unlock, PIN, pattern or password. '
-                'This phone has none set up, so app lock was not turned on.\n\n'
-                'Add a screen lock in your phone’s Settings, then try again.',
-              ),
-              actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('OK'))],
-            ),
-          );
-        case EnableLockResult.lockedOut:
-          _snack('Too many attempts. Try again in a moment.');
-        case EnableLockResult.error:
-          _snack('App lock could not be turned on. Please try again.');
-      }
+      await turnOnAppLock(context, widget.controller);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
-
-  void _snack(String text) => ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(text)));
 
   @override
   Widget build(BuildContext context) {
