@@ -77,7 +77,10 @@ abstract final class AppTheme {
         backgroundColor: AppColors.background,
         foregroundColor: AppColors.navy,
         surfaceTintColor: Colors.transparent,
-        scrolledUnderElevation: 0,
+        // A soft shadow once content scrolls under the bar, so text never
+        // looks like it overlaps the title.
+        scrolledUnderElevation: 3,
+        shadowColor: AppColors.navy.withValues(alpha: 0.25),
         centerTitle: false,
         actionsIconTheme: const IconThemeData(color: AppColors.primary),
         // ThemeData's text theme has no sizes until Theme.of() localizes it,
