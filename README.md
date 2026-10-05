@@ -129,6 +129,13 @@ Timeline overflow menu → **Emergency card**, or the small red **Emergency** ch
 - **Share card** shows the exact plain text first, then hands it to the OS share sheet (`share_plus`). **Copy to phone's emergency info** copies the same text to the clipboard with steps to paste it into the phone's emergency information (Settings → Safety & emergency → Medical information on Android; Medical ID on iPhone). The app does **not** and cannot set that information itself.
 - The card is behind the app lock like the rest of the app. **Possible future addition:** a lock-screen-accessible card. Android shows "medical info" from system settings on the lock screen; as far as we know there is no public API for an app to write it, so the copy helper is the route today. A lock-screen widget or a separate unlocked card would need its own privacy review.
 
+### Onboarding, privacy policy, disclaimers
+
+- The app's public name is the single constant `AppInfo.name` (`lib/core/config/app_info.dart`); the privacy contact `AppInfo.privacyContact` is a placeholder (TODO before release).
+- First launch shows a short skippable introduction (welcome, private by design, not medical advice, add "Me" / optional app lock). The "seen" flag is `onboarding.done` in the same OS secure store as the other preferences. Installs that already have records skip it automatically.
+- Settings → **About & privacy**: in-app privacy policy (`lib/features/about/domain/privacy_policy.dart`, mirrored in `docs/privacy_policy.md` for hosting; update both), version, and open-source licences. `androidPermissions` must list every permission in `AndroidManifest.xml` (a test checks this).
+- A quiet "Not medical advice — check with your doctor." line appears on Trends, under lab results on record details, on the doctor-summary preview and on the emergency card edit screen.
+
 ### Upgrading from an unencrypted install
 
 Done once by `openSecureStorage` (`lib/core/security/secure_startup.dart`) before the app opens:
