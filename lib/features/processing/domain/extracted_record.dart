@@ -85,6 +85,7 @@ class ExtractedRecord {
     this.diagnosis = const ExtractedField.missing(),
     this.notes = const ExtractedField.missing(),
     this.followUpDate = const ExtractedField.missing(),
+    this.followUpTime = const ExtractedField.missing(),
     this.followUpInstructions = const ExtractedField.missing(),
     this.testsOrdered = const ExtractedField.missing(),
     this.labResults = const [],
@@ -142,6 +143,10 @@ class ExtractedRecord {
   final ExtractedField<String> diagnosis;
   final ExtractedField<String> notes;
   final ExtractedField<DateTime> followUpDate;
+
+  /// Time of the next visit / appointment as "HH:mm" (24-hour). Only read
+  /// when written next to (or labelled with) the follow-up date.
+  final ExtractedField<String> followUpTime;
   final ExtractedField<String> followUpInstructions;
   final ExtractedField<String> testsOrdered;
   final List<ExtractedItem<LabResult>> labResults;
@@ -151,7 +156,7 @@ class ExtractedRecord {
 
   List<ExtractedField<Object>> get _scalarFields => [
         title, date, reportDate, patientIdNumber, visitId, doctor, hospital, patientName, patientAge, patientSex, facilityLocation, department, diagnosis,
-        notes, followUpDate, followUpInstructions, testsOrdered, imaging, bill,
+        notes, followUpDate, followUpTime, followUpInstructions, testsOrdered, imaging, bill,
       ];
 
   /// Count of values actually found (found or uncertain).

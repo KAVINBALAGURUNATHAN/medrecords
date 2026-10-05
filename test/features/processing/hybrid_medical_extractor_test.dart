@@ -850,4 +850,40 @@ Tab Montelukast 10 mg OD x 5 days''';
       expect(GroundingValidator(src, fromOcr: true).inSource('Metformin'), isFalse);
     });
   });
+
+  group('appointment visit time', () {
+    const slip = '''
+Sampletown Clinic
+Appointment Confirmation
+Patient: Test Person
+Doctor: Dr. Asha Testdoc
+Appointment date: 25/10/2026
+Time: 10:30 AM
+Token No: 17''';
+
+    Map<String, Object?> reply(Map<String, Object?> time) => {
+          ..._reply(
+            type: 'appointment',
+            date: _f('2026-10-25', 'Appointment date: 25/10/2026'),
+            followUpDate: _f('2026-10-25', 'Appointment date: 25/10/2026'),
+          ),
+          'follow_up_time': time,
+        };
+
+    test('date is both the document date and the visit; agreed time is found', () async {
+      final out = await _run(slip, reply(_f('10:30', 'Time: 10:30 AM')));
+      expect(out.record.date.value, DateTime(2026, 10, 25));
+      expect(out.record.date.isFound, isTrue, reason: 'not flagged as "may be the follow-up date" on a slip');
+      expect(out.record.followUpDate.value, DateTime(2026, 10, 25));
+      expect(out.record.followUpTime.value, '10:30');
+      expect(out.record.followUpTime.isFound, isTrue);
+    });
+
+    test('rules and AI disagree on the time: uncertain', () async {
+      final text = slip.replaceFirst('Token No: 17', 'Reporting time: 10:00 AM');
+      final out = await _run(text, reply(_f('10:00', 'Reporting time: 10:00 AM')));
+      expect(out.record.followUpTime.value, '10:30');
+      expect(out.record.followUpTime.isUncertain, isTrue);
+    });
+  });
 }

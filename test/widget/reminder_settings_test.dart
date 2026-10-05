@@ -51,6 +51,25 @@ void main() {
     expect(reloaded.showNames, isTrue);
   });
 
+  testWidgets('automatic reminders from new documents: off by default, can be turned on', (tester) async {
+    tester.view.physicalSize = const Size(1080, 4000);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    final store = MemorySecretStore();
+    final settings = await pump(tester, const SettingsScreen(), store: store);
+    expect(settings.autoFromDocuments, isFalse);
+    final tile = find.widgetWithText(SwitchListTile, 'Set reminders automatically from new documents');
+    expect(tester.widget<SwitchListTile>(tile).value, isFalse);
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+    expect(settings.autoFromDocuments, isTrue);
+    expect(await store.read('reminders.auto_from_documents'), 'true');
+    final reloaded = ReminderSettings(store);
+    await reloaded.load();
+    expect(reloaded.autoFromDocuments, isTrue);
+    expect(reloaded.showNames, isFalse);
+  });
+
   testWidgets('timeline menu opens Medicines', (tester) async {
     await pump(tester, const TimelineScreen());
     await tester.tap(find.byTooltip('More options'));

@@ -60,11 +60,29 @@ class ReminderSync {
         AppLogger.error('reminders_source', e);
       }
     }
+    // Follow-up reminders name the visit's day and time ("Doctor visit
+    // tomorrow at 10:30 AM"), read from their record.
+    final visits = <int, VisitSource>{};
+    final reminders = _reminders!;
+    for (final id in {
+      for (final r in reminders)
+        if (r.kind == ReminderKind.followUp && !r.done) ?r.documentId,
+    }) {
+      try {
+        final doc = await documents.findById(id);
+        if (doc?.followUpDate case final date?) {
+          visits[id] = VisitSource(date: date, time: doc!.followUpTime, doctor: doc.doctor, hospital: doc.hospital);
+        }
+      } catch (e) {
+        AppLogger.error('reminders_visit', e);
+      }
+    }
     await scheduler.reschedule(
       plans: plans,
-      reminders: _reminders!,
+      reminders: reminders,
       showNames: settings.showNames,
       sources: sources,
+      visits: visits,
     );
   }
 

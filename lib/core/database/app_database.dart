@@ -50,7 +50,7 @@ class AppDatabase extends _$AppDatabase {
   /// Bump this and add a step in [migration] for every schema change.
   /// Then run: dart run drift_dev make-migrations
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -116,6 +116,11 @@ class AppDatabase extends _$AppDatabase {
             // Emergency card per person: a new, empty table. Nothing is
             // filled in from existing records.
             await m.createTable(schema.emergencyInfo);
+          },
+          from8To9: (m, schema) async {
+            // Time of the next doctor visit. Existing records keep NULL:
+            // no time is guessed for them.
+            await m.addColumn(schema.documents, schema.documents.followUpTime);
           },
         ),
         beforeOpen: (details) async {

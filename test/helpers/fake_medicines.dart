@@ -143,6 +143,7 @@ class FakeReminderScheduler implements ReminderScheduler {
   int reschedules = 0;
   int permissionRequests = 0;
   bool allow = true;
+  Map<int, VisitSource> lastVisits = const {};
 
   @override
   Future<void> reschedule({
@@ -150,8 +151,11 @@ class FakeReminderScheduler implements ReminderScheduler {
     required List<Reminder> reminders,
     required bool showNames,
     Map<int, PrescriptionSource> sources = const {},
-  }) async =>
-      reschedules++;
+    Map<int, VisitSource> visits = const {},
+  }) async {
+    reschedules++;
+    lastVisits = visits;
+  }
 
   @override
   Future<bool> requestPermission() async {

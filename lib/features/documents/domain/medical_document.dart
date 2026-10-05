@@ -49,6 +49,7 @@ class MedicalDocument {
     this.diagnosis,
     this.notes,
     this.followUpDate,
+    this.followUpTime,
     this.followUpInstructions,
     this.testsOrdered,
     this.extractedText,
@@ -102,6 +103,10 @@ class MedicalDocument {
   final String? diagnosis;
   final String? notes;
   final DateTime? followUpDate;
+
+  /// Time of the next visit, "HH:mm" (24-hour), when written next to the
+  /// follow-up date. Null when no time was written (or no date is set).
+  final String? followUpTime;
   final String? followUpInstructions;
   final String? testsOrdered;
 
@@ -150,6 +155,7 @@ class NewDocumentMetadata {
     this.diagnosis,
     this.notes,
     this.followUpDate,
+    this.followUpTime,
     this.followUpInstructions,
     this.testsOrdered,
     this.extractedText,
@@ -197,6 +203,10 @@ class NewDocumentMetadata {
   final String? diagnosis;
   final String? notes;
   final DateTime? followUpDate;
+
+  /// Time of the next visit, "HH:mm" (24-hour), when written next to the
+  /// follow-up date. Null when no time was written (or no date is set).
+  final String? followUpTime;
   final String? followUpInstructions;
   final String? testsOrdered;
   final String? extractedText;

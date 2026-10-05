@@ -102,7 +102,7 @@ class GeminiLlmClient implements LlmClient {
       }),
       for (final f in [
         'doctor', 'doctor_label', 'patient', 'patient_age', 'patient_sex', 'patient_id_number', 'visit_id', 'hospital', //
-        'facility_location', 'department', 'document_date', 'report_date', 'follow_up_date',
+        'facility_location', 'department', 'document_date', 'report_date', 'follow_up_date', 'follow_up_time',
         'follow_up_interval', 'diagnosis', 'advice',
       ])
         f: field,

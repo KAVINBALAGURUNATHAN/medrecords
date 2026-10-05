@@ -28,6 +28,17 @@ class ReminderSettingsSection extends StatelessWidget {
               value: settings.showNames,
               onChanged: settings.setShowNames,
             ),
+            SwitchListTile(
+              title: const Text('Set reminders automatically from new documents'),
+              subtitle: Text(
+                settings.autoFromDocuments
+                    ? 'On: after you save a record, its medicine times and visit reminders are turned on. '
+                        'You can review or undo them right away. Suggested dates are never set automatically.'
+                    : 'Off: after you save a record, you are asked which reminders to turn on.',
+              ),
+              value: settings.autoFromDocuments,
+              onChanged: settings.setAutoFromDocuments,
+            ),
             if (scheduler != null)
               ListTile(
                 minTileHeight: 56,

@@ -81,6 +81,7 @@ class MessyDoc {
     this.date = const Expect.ignore(),
     this.diagnosis = const Expect.ignore(),
     this.followUp = const Expect.ignore(),
+    this.followUpTime = const Expect.ignore(),
     this.medicines,
     this.labResults,
   });
@@ -115,6 +116,9 @@ class MessyDoc {
 
   /// Follow-up date (ISO) or interval text such as "4 wks".
   final Expect followUp;
+
+  /// Time of the next visit as "HH:mm" (24-hour).
+  final Expect followUpTime;
 
   /// null = not scored. Empty list = document has no medicines (any
   /// extracted medicine is hallucinated).
