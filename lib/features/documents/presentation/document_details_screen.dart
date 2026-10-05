@@ -39,9 +39,8 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
 
   Future<void> _edit() async {
     final documents = AppScope.of(context).documents;
-    final saved = await Navigator.of(context).push<bool>(MaterialPageRoute(
-      builder: (_) => ReviewDocumentScreen.edit(existing: _doc),
-    ));
+    final saved = await Navigator.of(context)
+        .push<bool>(MaterialPageRoute(builder: (_) => ReviewDocumentScreen.edit(existing: _doc)));
     if (saved != true || !mounted) return;
     // The edit form saves the family member (kept unless the user changed it).
     final result = await documents.findById(_doc.id);
@@ -56,11 +55,7 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
     final people = scope.people;
     if (people == null) return;
     final messenger = ScaffoldMessenger.of(context);
-    final choice = await showPersonPicker(
-      context,
-      repository: people,
-      current: PersonFilter.forDocument(_doc),
-    );
+    final choice = await showPersonPicker(context, repository: people, current: PersonFilter.forDocument(_doc));
     if (choice == null || !mounted) return;
     try {
       await scope.documents.assignPerson(_doc.id, choice.personId);
@@ -68,9 +63,7 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
       if (updated != null && mounted) setState(() => _doc = updated);
     } catch (e) {
       AppLogger.error('document_assign_person', e);
-      messenger.showSnackBar(
-        const SnackBar(content: Text('Unable to change the family member. Please try again.')),
-      );
+      messenger.showSnackBar(const SnackBar(content: Text('Unable to change the family member. Please try again.')));
     }
   }
 
@@ -78,7 +71,8 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
     final confirmed = await showConfirmationDialog(
       context,
       title: 'Delete this record?',
-      message: 'This will remove the record from your medical-record timeline '
+      message:
+          'This will remove the record from your medical-record timeline '
           'and permanently delete the copy of the document stored in this '
           'app. This cannot be undone.\n\n'
           'Any file you originally imported from elsewhere on your device '
@@ -98,9 +92,7 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
       AppLogger.error('document_delete', e);
       if (!mounted) return;
       setState(() => _deleting = false);
-      messenger.showSnackBar(
-        const SnackBar(content: Text('Unable to delete this record. Please try again.')),
-      );
+      messenger.showSnackBar(const SnackBar(content: Text('Unable to delete this record. Please try again.')));
     }
   }
 
@@ -123,10 +115,7 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
           if (_deleting)
             const Padding(
               padding: EdgeInsets.all(14),
-              child: SizedBox.square(
-                dimension: 20,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
+              child: SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)),
             )
           else ...[
             if (doc.labResults.isNotEmpty)
@@ -134,9 +123,9 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
                 tooltip: 'Trends',
                 color: AppColors.primary,
                 icon: const Icon(Icons.show_chart),
-                onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-                  builder: (_) => TrendsScreen(initialPerson: PersonFilter.forDocument(doc)),
-                )),
+                onPressed: () => Navigator.of(
+                  context,
+                ).push(MaterialPageRoute(builder: (_) => TrendsScreen(initialPerson: PersonFilter.forDocument(doc)))),
               ),
             IconButton(
               tooltip: 'Edit record',
@@ -166,12 +155,8 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
           _SectionCard(
             children: _divided([
               MetadataRow(label: 'Type', value: doc.type.label),
-              MetadataRow(
-                label: 'Date',
-                value: documentDate == null ? null : formatLongDate(documentDate),
-              ),
-              if (doc.reportDate case final d?)
-                MetadataRow(label: 'Report date', value: formatLongDate(d)),
+              MetadataRow(label: 'Date', value: documentDate == null ? null : formatLongDate(documentDate)),
+              if (doc.reportDate case final d?) MetadataRow(label: 'Report date', value: formatLongDate(d)),
               MetadataRow(
                 label: doc.doctorRole == null || doc.doctorRole == 'Doctor' ? 'Doctor' : 'Doctor (${doc.doctorRole})',
                 value: doc.doctor,
@@ -179,30 +164,17 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
               MetadataRow(label: 'Hospital', value: doc.hospital),
               if (_hasText(doc.facilityLocation))
                 MetadataRow(label: 'Hospital / Lab location', value: doc.facilityLocation),
-              if (_hasText(doc.department))
-                MetadataRow(label: 'Department', value: doc.department),
-              if (_hasText(doc.patientName))
-                MetadataRow(label: 'Patient', value: doc.patientName),
-              if (_hasText(doc.patientAge))
-                MetadataRow(label: 'Age', value: doc.patientAge),
-              if (_hasText(doc.patientSex))
-                MetadataRow(label: 'Gender', value: doc.patientSex),
-              if (_hasText(doc.patientIdNumber))
-                MetadataRow(label: 'UHID / MR number', value: doc.patientIdNumber),
-              if (_hasText(doc.visitId))
-                MetadataRow(label: 'Visit ID', value: doc.visitId),
+              if (_hasText(doc.department)) MetadataRow(label: 'Department', value: doc.department),
+              if (_hasText(doc.patientName)) MetadataRow(label: 'Patient', value: doc.patientName),
+              if (_hasText(doc.patientAge)) MetadataRow(label: 'Age', value: doc.patientAge),
+              if (_hasText(doc.patientSex)) MetadataRow(label: 'Gender', value: doc.patientSex),
+              if (_hasText(doc.patientIdNumber)) MetadataRow(label: 'UHID / MR number', value: doc.patientIdNumber),
+              if (_hasText(doc.visitId)) MetadataRow(label: 'Visit ID', value: doc.visitId),
               MetadataRow(label: 'File', value: doc.fileKind.label),
-              MetadataRow(
-                label: 'Added to app (import date)',
-                value: formatLongDate(doc.createdAt),
-              ),
+              MetadataRow(label: 'Added to app (import date)', value: formatLongDate(doc.createdAt)),
             ]),
           ),
-          if (_hasText(doc.diagnosis))
-            _Section(
-              title: 'Diagnosis',
-              children: [_Paragraph(doc.diagnosis!)],
-            ),
+          if (_hasText(doc.diagnosis)) _Section(title: 'Diagnosis', children: [_Paragraph(doc.diagnosis!)]),
           if (doc.labResults.isNotEmpty)
             _Section(
               title: 'Test results',
@@ -236,56 +208,47 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
             _Section(
               title: 'Imaging',
               children: _divided([
-                if (_hasText(imaging.scanType))
-                  MetadataRow(label: 'Scan type', value: imaging.scanType),
-                if (_hasText(imaging.bodyPart))
-                  MetadataRow(label: 'Body part', value: imaging.bodyPart),
-                if (_hasText(imaging.findings))
-                  _LabelledParagraph(label: 'Findings', text: imaging.findings!),
-                if (_hasText(imaging.impression))
-                  _LabelledParagraph(
-                      label: 'Impression', text: imaging.impression!),
+                if (_hasText(imaging.scanType)) MetadataRow(label: 'Scan type', value: imaging.scanType),
+                if (_hasText(imaging.bodyPart)) MetadataRow(label: 'Body part', value: imaging.bodyPart),
+                if (_hasText(imaging.findings)) _LabelledParagraph(label: 'Findings', text: imaging.findings!),
+                if (_hasText(imaging.impression)) _LabelledParagraph(label: 'Impression', text: imaging.impression!),
               ]),
             ),
-          if (bill != null && !bill.isEmpty)
-            _Section(title: 'Bill', children: _billRows(bill)),
-          if (followUpDate != null || _hasText(doc.followUpInstructions))
-            _Section(
-              title: 'Follow-up',
-              children: _divided([
-                if (followUpDate != null)
-                  MetadataRow(
-                    label: 'Follow-up date',
-                    value: formatLongDate(followUpDate),
+          if (bill != null && !bill.isEmpty) _Section(title: 'Bill', children: _billRows(bill)),
+          // Always shown: most reports print no follow-up date, and the user
+          // still needs a place to add their next visit.
+          _Section(
+            title: 'Next doctor visit',
+            children: _divided([
+              if (followUpDate != null)
+                MetadataRow(label: 'Next visit (follow-up)', value: formatLongDate(followUpDate))
+              else ...[
+                const MetadataRow(label: 'Next visit (follow-up)', value: 'Not set'),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: SecondaryButton(
+                    label: 'Add next visit date',
+                    icon: Icons.event_outlined,
+                    onPressed: _deleting ? null : _edit,
                   ),
-                if (_hasText(doc.followUpInstructions))
-                  _LabelledParagraph(
-                    label: 'Instructions',
-                    text: doc.followUpInstructions!,
-                  ),
-                if (reminders && followUpVisitDate(doc) != null)
-                  MedicinesWatcher(
-                    builder: (context, _, list) => FollowUpReminderAction(document: doc, reminders: list),
-                  ),
-              ]),
-            ),
-          if (_hasText(doc.testsOrdered))
-            _Section(
-              title: 'Tests ordered',
-              children: [_Paragraph(doc.testsOrdered!)],
-            ),
-          if (_hasText(doc.notes))
-            _Section(title: 'Notes', children: [_Paragraph(doc.notes!)]),
-          if (_hasText(doc.extractedText)) ...[
-            const SizedBox(height: 24),
-            _ExtractedText(text: doc.extractedText!),
-          ],
+                ),
+              ],
+              if (_hasText(doc.followUpInstructions))
+                _LabelledParagraph(label: 'Instructions', text: doc.followUpInstructions!),
+              if (reminders && followUpVisitDate(doc) != null)
+                MedicinesWatcher(
+                  builder: (context, _, list) => FollowUpReminderAction(document: doc, reminders: list),
+                ),
+            ]),
+          ),
+          if (_hasText(doc.testsOrdered)) _Section(title: 'Tests ordered', children: [_Paragraph(doc.testsOrdered!)]),
+          if (_hasText(doc.notes)) _Section(title: 'Notes', children: [_Paragraph(doc.notes!)]),
+          if (_hasText(doc.extractedText)) ...[const SizedBox(height: 24), _ExtractedText(text: doc.extractedText!)],
           if (doc.extractionSource != null) ...[
             const SizedBox(height: 24),
             Text(
               _sourceText(doc.extractionSource!, doc.extractionEngine),
-              style: theme.textTheme.bodySmall
-                  ?.copyWith(color: AppColors.textSecondary),
+              style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
             ),
           ],
         ],
@@ -304,11 +267,9 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
             icon: Icons.open_in_new,
             onPressed: _deleting
                 ? null
-                : () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => DocumentViewerScreen(document: doc),
-                      ),
-                    ),
+                : () =>
+                      Navigator.of(context)
+                          .push(MaterialPageRoute(builder: (_) => DocumentViewerScreen(document: doc))),
           ),
         ),
       ),
@@ -336,20 +297,14 @@ String _sourceText(ExtractionSource source, ExtractionEngine? engine) {
 }
 
 List<Widget> _divided(List<Widget> rows) => [
-      for (final (i, row) in rows.indexed) ...[
-        if (i > 0) const Divider(),
-        row,
-      ],
-    ];
+  for (final (i, row) in rows.indexed) ...[if (i > 0) const Divider(), row],
+];
 
 List<Widget> _billRows(MedicalBill bill) => _divided([
-      if (_hasText(bill.billNumber))
-        MetadataRow(label: 'Bill number', value: bill.billNumber),
-      for (final item in bill.items)
-        _AmountRow(label: item.description, amount: item.amount),
-      if (_hasText(bill.totalAmount))
-        _AmountRow(label: 'Total', amount: bill.totalAmount, bold: true),
-    ]);
+  if (_hasText(bill.billNumber)) MetadataRow(label: 'Bill number', value: bill.billNumber),
+  for (final item in bill.items) _AmountRow(label: item.description, amount: item.amount),
+  if (_hasText(bill.totalAmount)) _AmountRow(label: 'Total', amount: bill.totalAmount, bold: true),
+]);
 
 class _Header extends StatelessWidget {
   const _Header({required this.doc});
@@ -359,8 +314,7 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final muted =
-        theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary);
+    final muted = theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary);
     final date = doc.documentDate;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -385,18 +339,13 @@ class _Header extends StatelessWidget {
                 header: true,
                 child: Text(
                   doc.title,
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.navy,
-                  ),
+                  style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w600, color: AppColors.navy),
                 ),
               ),
               const SizedBox(height: 8),
               Text(
                 date == null ? 'Date not specified' : formatLongDate(date),
-                style: date == null
-                    ? muted?.copyWith(fontStyle: FontStyle.italic)
-                    : muted,
+                style: date == null ? muted?.copyWith(fontStyle: FontStyle.italic) : muted,
               ),
               if (_hasText(doc.hospital)) Text(doc.hospital!, style: muted),
               if (_hasText(doc.doctor)) Text(doc.doctor!, style: muted),
@@ -441,10 +390,7 @@ class _SectionCard extends StatelessWidget {
       elevation: 0,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: children,
-        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
       ),
     );
   }
@@ -457,9 +403,9 @@ class _Paragraph extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Text(text, style: Theme.of(context).textTheme.bodyLarge),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 8),
+    child: Text(text, style: Theme.of(context).textTheme.bodyLarge),
+  );
 }
 
 class _LabelledParagraph extends StatelessWidget {
@@ -477,11 +423,7 @@ class _LabelledParagraph extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              label,
-              style: theme.textTheme.labelLarge
-                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-            ),
+            Text(label, style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
             const SizedBox(height: 4),
             Text(text, style: theme.textTheme.bodyLarge),
           ],
@@ -499,30 +441,17 @@ class _MedicineRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final schedule = [
-      ?medicine.dosage,
-      ?medicine.frequency,
-      ?medicine.duration,
-    ].where(_hasText).join(' · ');
+    final schedule = [?medicine.dosage, ?medicine.frequency, ?medicine.duration].where(_hasText).join(' · ');
     return MergeSemantics(
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              medicine.name,
-              style: theme.textTheme.bodyLarge
-                  ?.copyWith(fontWeight: FontWeight.w600),
-            ),
-            if (schedule.isNotEmpty)
-              Text(schedule, style: theme.textTheme.bodyLarge),
+            Text(medicine.name, style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
+            if (schedule.isNotEmpty) Text(schedule, style: theme.textTheme.bodyLarge),
             if (_hasText(medicine.instructions))
-              Text(
-                medicine.instructions!,
-                style: theme.textTheme.bodyMedium
-                    ?.copyWith(color: AppColors.textSecondary),
-              ),
+              Text(medicine.instructions!, style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary)),
           ],
         ),
       ),
@@ -539,9 +468,7 @@ class _AmountRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.bodyLarge?.copyWith(
-          fontWeight: bold ? FontWeight.w600 : null,
-        );
+    final style = Theme.of(context).textTheme.bodyLarge?.copyWith(fontWeight: bold ? FontWeight.w600 : null);
     return MergeSemantics(
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
@@ -549,10 +476,7 @@ class _AmountRow extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(child: Text(label, style: style)),
-            if (_hasText(amount)) ...[
-              const SizedBox(width: 16),
-              Text(amount!, style: style, textAlign: TextAlign.end),
-            ],
+            if (_hasText(amount)) ...[const SizedBox(width: 16), Text(amount!, style: style, textAlign: TextAlign.end)],
           ],
         ),
       ),
@@ -581,10 +505,7 @@ class _ExtractedText extends StatelessWidget {
         children: [
           SelectableText(
             text,
-            style: theme.textTheme.bodySmall?.copyWith(
-              fontFamily: 'monospace',
-              color: AppColors.text,
-            ),
+            style: theme.textTheme.bodySmall?.copyWith(fontFamily: 'monospace', color: AppColors.text),
           ),
         ],
       ),
@@ -632,8 +553,10 @@ class _PersonTileState extends State<_PersonTile> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Family member',
-                          style: theme.textTheme.labelMedium?.copyWith(color: AppColors.textSecondary)),
+                      Text(
+                        'Family member',
+                        style: theme.textTheme.labelMedium?.copyWith(color: AppColors.textSecondary),
+                      ),
                       Text(
                         name,
                         style: theme.textTheme.bodyLarge?.copyWith(
@@ -647,11 +570,7 @@ class _PersonTileState extends State<_PersonTile> {
               ),
               TextButton(
                 onPressed: widget.onChange,
-                child: Semantics(
-                  label: 'Change family member',
-                  excludeSemantics: true,
-                  child: const Text('Change'),
-                ),
+                child: Semantics(label: 'Change family member', excludeSemantics: true, child: const Text('Change')),
               ),
             ],
           ),

@@ -492,8 +492,8 @@ void main() {
       expectIn('Patient', ['Family member', 'Patient name', 'Age', 'Gender', 'UHID / MR number', 'Visit ID']);
       expectIn('Doctor & hospital', ['Doctor', 'Hospital / Clinic', 'Hospital / Lab location', 'Department']);
       expectIn('Test results', ['Haemoglobin']);
-      expectIn('Notes & follow-up',
-          ['Diagnosis (only if written in the document)', 'Follow-up date', 'Follow-up instructions', 'Notes']);
+      expectIn('Notes & next visit',
+          ['Diagnosis (only if written in the document)', 'Next doctor visit (follow-up date)', 'Follow-up instructions', 'Notes']);
       // The doctor's role line sits with the doctor.
       expect(
         find.descendant(of: _section('Doctor & hospital'), matching: find.textContaining(RegExp('Source label|Role not specified'))),

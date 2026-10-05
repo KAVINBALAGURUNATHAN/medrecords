@@ -841,12 +841,12 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
           if (_showsImaging) _imagingSection(),
           if (_showsBill) _billSection(),
           _SectionCard(
-            title: 'Notes & follow-up',
+            title: 'Notes & next visit',
             icon: Icons.event_note_outlined,
             children: [
               _textField(_F.diagnosis, 'Diagnosis (only if written in the document)', multiline: true),
               if (_showsTestsOrdered) _textField(_F.testsOrdered, 'Tests ordered', multiline: true),
-              _dateField('Follow-up date', _followUpDate, help: 'Follow-up date'),
+              _dateField('Next doctor visit (follow-up date)', _followUpDate, help: 'Next doctor visit'),
               _textField(_F.followUp, 'Follow-up instructions', multiline: true),
               _textField(_F.notes, 'Notes', multiline: true),
             ],
