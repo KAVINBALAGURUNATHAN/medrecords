@@ -21,6 +21,11 @@ import 'features/backup/application/backup_actions.dart';
 import 'features/backup/data/backup_service.dart';
 import 'features/documents/data/drift_document_repository.dart';
 import 'features/documents/data/local_document_search.dart';
+import 'features/medicines/application/reminder_scheduler.dart';
+import 'features/medicines/application/reminder_settings.dart';
+import 'features/medicines/application/reminder_sync.dart';
+import 'features/medicines/data/drift_medicines_repository.dart';
+import 'features/medicines/data/local_notifications_gateway.dart';
 import 'features/people/data/drift_person_repository.dart';
 import 'features/processing/application/document_processing_service.dart';
 import 'features/processing/data/cloud_document_reader.dart';
@@ -86,10 +91,30 @@ Future<void> main() async {
   );
   unawaited(backup.cleanUpLeftovers());
 
+  // Medicine and follow-up reminders. Notifications are rescheduled now
+  // and after every change (including a restore); Android reschedules
+  // them itself after a reboot (boot receiver in AndroidManifest.xml).
+  final medicines = DriftMedicinesRepository(database);
+  final reminderSettings = ReminderSettings(OsSecretStore());
+  await reminderSettings.load();
+  final ReminderScheduler? reminderScheduler =
+      Platform.isAndroid || Platform.isIOS ? NotificationReminderScheduler(LocalNotificationsGateway()) : null;
+  if (reminderScheduler != null) {
+    ReminderSync(
+      medicines: medicines,
+      documents: repository,
+      scheduler: reminderScheduler,
+      settings: reminderSettings,
+    ).start();
+  }
+
   Widget app = AppScope(
     documents: repository,
     search: LocalDocumentSearch(repository),
     people: DriftPersonRepository(database),
+    medicines: medicines,
+    reminderScheduler: reminderScheduler,
+    reminderSettings: reminderSettings,
     // On-device only: PDF text via pdfrx, OCR via bundled ML Kit model.
     processing: DocumentProcessingService(
       textExtractor: LocalDocumentTextExtractor(MlKitOcrEngine(), getTemporaryDirectory),

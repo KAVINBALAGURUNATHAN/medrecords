@@ -3,6 +3,9 @@ import 'package:flutter/widgets.dart';
 import 'features/documents/data/document_picker.dart';
 import 'features/documents/domain/document_repository.dart';
 import 'features/documents/domain/document_search.dart';
+import 'features/medicines/application/reminder_scheduler.dart';
+import 'features/medicines/application/reminder_settings.dart';
+import 'features/medicines/domain/medicines_repository.dart';
 import 'features/people/domain/person_repository.dart';
 import 'features/processing/application/document_processing_service.dart';
 import 'features/processing/data/on_device_model_manager.dart';
@@ -19,6 +22,9 @@ class AppScope extends InheritedWidget {
     this.processing,
     this.onDeviceModels,
     this.shares,
+    this.medicines,
+    this.reminderScheduler,
+    this.reminderSettings,
     this.picker = const DocumentPicker(),
     required super.child,
   });
@@ -41,6 +47,17 @@ class AppScope extends InheritedWidget {
   /// receiving shares is not set up (iOS, desktop, tests).
   final IncomingShareService? shares;
 
+  /// Medicine plans and reminders. Null hides the Medicines screen and the
+  /// "Set up reminders" / "Remind me" buttons.
+  final MedicinesRepository? medicines;
+
+  /// Phone notifications for plans and reminders. Null where notifications
+  /// are not available (tests, desktop); reminders are then only listed.
+  final ReminderScheduler? reminderScheduler;
+
+  /// "Show medicine names in notifications" (off by default).
+  final ReminderSettings? reminderSettings;
+
   static AppScope of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<AppScope>()!;
 
@@ -52,5 +69,8 @@ class AppScope extends InheritedWidget {
       processing != oldWidget.processing ||
       onDeviceModels != oldWidget.onDeviceModels ||
       shares != oldWidget.shares ||
+      medicines != oldWidget.medicines ||
+      reminderScheduler != oldWidget.reminderScheduler ||
+      reminderSettings != oldWidget.reminderSettings ||
       picker != oldWidget.picker;
 }

@@ -1,0 +1,78 @@
+import 'dart:async';
+
+import '../../../core/security/app_logger.dart';
+import '../../documents/domain/document_repository.dart';
+import '../domain/medication_plan.dart';
+import '../domain/medicines_repository.dart';
+import '../domain/notification_plan.dart';
+import '../domain/reminder.dart';
+import 'reminder_scheduler.dart';
+import 'reminder_settings.dart';
+
+/// Reschedules notifications on app start and after every change to plans,
+/// reminders (including a backup restore) or the notification setting.
+class ReminderSync {
+  ReminderSync({
+    required this.medicines,
+    required this.documents,
+    required this.scheduler,
+    required this.settings,
+    this.debounce = const Duration(milliseconds: 300),
+  });
+
+  final MedicinesRepository medicines;
+  final DocumentRepository documents;
+  final ReminderScheduler scheduler;
+  final ReminderSettings settings;
+  final Duration debounce;
+
+  List<MedicationPlan>? _plans;
+  List<Reminder>? _reminders;
+  final _subs = <StreamSubscription<Object?>>[];
+  Timer? _timer;
+
+  void start() {
+    _subs.add(medicines.watchPlans().listen((p) {
+      _plans = p;
+      _schedule();
+    }, onError: (Object e) => AppLogger.error('reminders_watch_plans', e)));
+    _subs.add(medicines.watchReminders().listen((r) {
+      _reminders = r;
+      _schedule();
+    }, onError: (Object e) => AppLogger.error('reminders_watch', e)));
+    settings.addListener(_schedule);
+  }
+
+  void _schedule() {
+    if (_plans == null || _reminders == null) return;
+    _timer?.cancel();
+    _timer = Timer(debounce, () => unawaited(_run()));
+  }
+
+  Future<void> _run() async {
+    final plans = _plans!;
+    final sources = <int, PrescriptionSource>{};
+    for (final id in {for (final p in plans) ?p.documentId}) {
+      try {
+        final doc = await documents.findById(id);
+        if (doc != null) sources[id] = PrescriptionSource(doctor: doc.doctor, date: doc.documentDate);
+      } catch (e) {
+        AppLogger.error('reminders_source', e);
+      }
+    }
+    await scheduler.reschedule(
+      plans: plans,
+      reminders: _reminders!,
+      showNames: settings.showNames,
+      sources: sources,
+    );
+  }
+
+  Future<void> dispose() async {
+    _timer?.cancel();
+    settings.removeListener(_schedule);
+    for (final s in _subs) {
+      await s.cancel();
+    }
+  }
+}

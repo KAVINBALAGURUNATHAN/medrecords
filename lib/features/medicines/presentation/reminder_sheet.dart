@@ -1,0 +1,176 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/date_format.dart';
+import '../../../core/widgets/buttons.dart';
+import '../../../core/widgets/option_chip.dart';
+import '../domain/dose_time.dart';
+import '../domain/reminder.dart';
+import 'reminder_widgets.dart';
+
+/// A one-tap date choice ("In 3 months").
+class ReminderQuickPick {
+  const ReminderQuickPick(this.label, this.dueAt);
+  final String label;
+  final DateTime dueAt;
+}
+
+/// Opens the one-off reminder sheet. Resolves to what the user confirmed,
+/// or null when cancelled. Nothing is saved here.
+Future<ReminderDraft?> showReminderSheet(
+  BuildContext context, {
+  required ReminderDraft initial,
+  String? note,
+  List<ReminderQuickPick> quickPicks = const [],
+  DateTime Function() clock = DateTime.now,
+}) {
+  return showModalBottomSheet<ReminderDraft>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (_) => ReminderSheet(initial: initial, note: note, quickPicks: quickPicks, clock: clock),
+  );
+}
+
+class ReminderSheet extends StatefulWidget {
+  const ReminderSheet({
+    super.key,
+    required this.initial,
+    this.note,
+    this.quickPicks = const [],
+    this.clock = DateTime.now,
+  });
+
+  final ReminderDraft initial;
+  final String? note;
+  final List<ReminderQuickPick> quickPicks;
+  final DateTime Function() clock;
+
+  @override
+  State<ReminderSheet> createState() => _ReminderSheetState();
+}
+
+class _ReminderSheetState extends State<ReminderSheet> {
+  late final _title = TextEditingController(text: widget.initial.title);
+  late DateTime _dueAt = widget.initial.dueAt;
+  late bool _notify = widget.initial.notify;
+  String? _error;
+
+  @override
+  void dispose() {
+    _title.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _dueAt,
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+      helpText: 'Reminder date',
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _dueAt = DateTime(picked.year, picked.month, picked.day, _dueAt.hour, _dueAt.minute);
+      _error = null;
+    });
+  }
+
+  Future<void> _pickTime() async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: _dueAt.hour, minute: _dueAt.minute),
+      helpText: 'Reminder time',
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _dueAt = DateTime(_dueAt.year, _dueAt.month, _dueAt.day, picked.hour, picked.minute);
+      _error = null;
+    });
+  }
+
+  void _save() {
+    final title = _title.text.trim();
+    if (title.isEmpty) {
+      setState(() => _error = 'Enter what the reminder is for.');
+      return;
+    }
+    if (!_dueAt.isAfter(widget.clock())) {
+      setState(() => _error = 'Choose a date and time in the future.');
+      return;
+    }
+    Navigator.pop(
+      context,
+      ReminderDraft(
+        kind: widget.initial.kind,
+        title: title,
+        dueAt: _dueAt,
+        notify: _notify,
+        personId: widget.initial.personId,
+        documentId: widget.initial.documentId,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: ListView(
+        shrinkWrap: true,
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        children: [
+          Semantics(header: true, child: Text('Remind me', style: theme.textTheme.titleLarge)),
+          const SizedBox(height: 8),
+          if (widget.note case final note?) ...[
+            SuggestionNote(text: note),
+            const SizedBox(height: 12),
+          ],
+          TextField(
+            controller: _title,
+            maxLength: 200,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: const InputDecoration(labelText: 'Reminder'),
+          ),
+          if (widget.quickPicks.isNotEmpty) ...[
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final p in widget.quickPicks)
+                  OptionChip(
+                    label: p.label,
+                    selected: _dueAt == p.dueAt,
+                    onSelected: () => setState(() {
+                      _dueAt = p.dueAt;
+                      _error = null;
+                    }),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 4),
+          ],
+          DateRow(label: 'Date', value: formatLongDate(_dueAt), onTap: _pickDate),
+          DateRow(label: 'Time', value: formatDoseTime(context, DoseTime(_dueAt.hour, _dueAt.minute)), onTap: _pickTime),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Phone notification'),
+            subtitle: const Text('Off: the reminder is only listed in the app.'),
+            value: _notify,
+            onChanged: (v) => setState(() => _notify = v),
+          ),
+          if (_error case final e?)
+            Semantics(
+              liveRegion: true,
+              child: Text(e, style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.errorStrong)),
+            ),
+          const SizedBox(height: 16),
+          PrimaryButton(label: 'Save reminder', icon: Icons.check, onPressed: _save),
+          const SizedBox(height: 8),
+          SecondaryButton(label: 'Cancel', onPressed: () => Navigator.pop(context)),
+        ],
+      ),
+    );
+  }
+}

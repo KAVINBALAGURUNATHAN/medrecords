@@ -13,6 +13,7 @@ import '../../documents/domain/medical_document.dart';
 import '../../documents/presentation/add_record_flow.dart';
 import '../../documents/presentation/document_details_screen.dart';
 import '../../documents/presentation/widgets/document_card.dart';
+import '../../medicines/presentation/medicines_screen.dart';
 import '../../people/domain/person.dart';
 import '../../people/presentation/person_widgets.dart';
 import '../../search/presentation/search_screen.dart';
@@ -226,6 +227,15 @@ class _TimelineScreenState extends State<TimelineScreen> {
               icon: const Icon(Icons.more_vert),
               onSelected: (action) => action(),
               itemBuilder: (context) => [
+                if (AppScope.of(context).medicines != null)
+                  PopupMenuItem(
+                    value: () => _push(MedicinesScreen(initialPerson: _person)),
+                    child: const ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(Icons.medication_outlined, color: AppColors.primary),
+                      title: Text('Medicines'),
+                    ),
+                  ),
                 PopupMenuItem(
                   value: () => _push(TrendsScreen(initialPerson: _person)),
                   child: const ListTile(

@@ -10,6 +10,8 @@ import '../../../core/widgets/metadata_row.dart';
 import '../../../core/widgets/section_header.dart';
 import '../domain/medical_details.dart';
 import '../domain/medical_document.dart';
+import '../../medicines/presentation/document_reminder_actions.dart';
+import '../../medicines/presentation/reminder_flows.dart' show followUpVisitDate;
 import '../../people/domain/person.dart';
 import '../../people/presentation/person_widgets.dart';
 import '../../trends/presentation/trends_screen.dart';
@@ -110,6 +112,7 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
     final bill = doc.bill;
     final documentDate = doc.documentDate;
     final followUpDate = doc.followUpDate;
+    final reminders = AppScope.of(context).medicines != null;
 
     return Scaffold(
       backgroundColor: AppColors.card,
@@ -203,13 +206,30 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
           if (doc.labResults.isNotEmpty)
             _Section(
               title: 'Test results',
-              children: [LabResultsTable(results: doc.labResults)],
+              children: [
+                LabResultsTable(results: doc.labResults),
+                if (reminders)
+                  MedicinesWatcher(
+                    builder: (context, _, list) => RepeatTestReminderAction(document: doc, reminders: list),
+                  ),
+              ],
             ),
           if (doc.medicines.isNotEmpty)
             _Section(
               title: 'Medicines',
               children: _divided([
-                for (final m in doc.medicines) _MedicineRow(medicine: m),
+                for (final m in doc.medicines)
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _MedicineRow(medicine: m),
+                      if (reminders)
+                        MedicinesWatcher(
+                          builder: (context, plans, _) =>
+                              MedicineReminderAction(document: doc, medicine: m, plans: plans),
+                        ),
+                    ],
+                  ),
               ]),
             ),
           if (imaging != null && !imaging.isEmpty)
@@ -242,6 +262,10 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
                   _LabelledParagraph(
                     label: 'Instructions',
                     text: doc.followUpInstructions!,
+                  ),
+                if (reminders && followUpVisitDate(doc) != null)
+                  MedicinesWatcher(
+                    builder: (context, _, list) => FollowUpReminderAction(document: doc, reminders: list),
                   ),
               ]),
             ),

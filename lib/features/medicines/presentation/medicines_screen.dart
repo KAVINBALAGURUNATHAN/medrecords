@@ -1,0 +1,123 @@
+import 'package:flutter/material.dart';
+
+import '../../../app_scope.dart';
+import '../../../core/widgets/states.dart';
+import '../../documents/domain/medical_document.dart';
+import '../../people/domain/person.dart';
+import '../../people/presentation/person_widgets.dart';
+import '../domain/medication_plan.dart';
+import '../domain/reminder.dart';
+import 'medicines_tab.dart';
+import 'reminders_tab.dart';
+
+/// True when a plan / reminder owned by [personId] is shown for [filter].
+bool personFilterMatches(PersonFilter filter, int? personId) {
+  if (filter.isAll) return true;
+  if (filter.isUnassigned) return personId == null;
+  return personId == filter.personId;
+}
+
+/// Medicines (current plans and recently prescribed) and one-off
+/// reminders, per family member.
+class MedicinesScreen extends StatefulWidget {
+  const MedicinesScreen({super.key, this.initialPerson = PersonFilter.all, this.initialTab = 0});
+
+  final PersonFilter initialPerson;
+
+  /// 0 = Medicines, 1 = Reminders.
+  final int initialTab;
+
+  @override
+  State<MedicinesScreen> createState() => _MedicinesScreenState();
+}
+
+class _MedicinesScreenState extends State<MedicinesScreen> {
+  late PersonFilter _person = widget.initialPerson;
+  Stream<List<MedicalDocument>>? _documents;
+  Stream<List<Person>>? _people;
+  Stream<List<MedicationPlan>>? _plans;
+  Stream<List<Reminder>>? _reminders;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final scope = AppScope.of(context);
+    _documents ??= scope.documents.watchAll();
+    _people ??= scope.people?.watchAll();
+    _plans ??= scope.medicines?.watchPlans();
+    _reminders ??= scope.medicines?.watchReminders();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return DefaultTabController(
+      length: 2,
+      initialIndex: widget.initialTab,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Medicines'),
+          bottom: const TabBar(tabs: [Tab(text: 'Medicines'), Tab(text: 'Reminders')]),
+        ),
+        body: StreamBuilder<List<Person>>(
+          stream: _people,
+          builder: (context, peopleSnap) => StreamBuilder<List<MedicalDocument>>(
+            stream: _documents,
+            builder: (context, docsSnap) => StreamBuilder<List<MedicationPlan>>(
+              stream: _plans,
+              builder: (context, plansSnap) => StreamBuilder<List<Reminder>>(
+                stream: _reminders,
+                builder: (context, remindersSnap) {
+                  if (docsSnap.hasError || plansSnap.hasError || remindersSnap.hasError) {
+                    return const ErrorState(message: 'Unable to load your medicines.');
+                  }
+                  final docs = docsSnap.data;
+                  final plans = plansSnap.data;
+                  final reminders = remindersSnap.data;
+                  if (docs == null || plans == null || reminders == null) return const LoadingState();
+                  final people = _people == null ? null : (peopleSnap.data ?? const <Person>[]);
+                  if (people != null &&
+                      _person.personId != null &&
+                      peopleSnap.hasData &&
+                      !people.any((p) => p.id == _person.personId)) {
+                    _person = PersonFilter.all;
+                  }
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (people != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: PersonSwitcher(
+                            people: people,
+                            selected: _person,
+                            onSelected: (p) => setState(() => _person = p),
+                          ),
+                        ),
+                      Expanded(
+                        child: TabBarView(
+                          children: [
+                            MedicinesTab(
+                              person: _person,
+                              documents: docs,
+                              plans: plans.where((p) => personFilterMatches(_person, p.personId)).toList(),
+                              allPlans: plans,
+                            ),
+                            RemindersTab(
+                              person: _person,
+                              people: people ?? const [],
+                              reminders: reminders.where((r) => personFilterMatches(_person, r.personId)).toList(),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

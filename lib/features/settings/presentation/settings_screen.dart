@@ -7,6 +7,7 @@ import '../../../core/widgets/section_header.dart';
 import '../../../dev/database_viewer/database_viewer_scope.dart';
 import '../../../dev/database_viewer/database_viewer_screen.dart';
 import '../../../app_scope.dart';
+import '../../medicines/presentation/reminder_settings_section.dart';
 import '../../security/presentation/security_scope.dart';
 import '../../security/presentation/security_section.dart';
 import 'cloud_ai_section.dart';
@@ -81,6 +82,11 @@ class SettingsScreen extends StatelessWidget {
               ),
             ),
           ),
+          if (AppScope.of(context).reminderSettings case final reminders?) ...[
+            const SizedBox(height: 32),
+            const SectionHeader('Reminders'),
+            ReminderSettingsSection(settings: reminders),
+          ],
           if (SecurityScope.maybeOf(context) != null) ...[
             const SizedBox(height: 32),
             const SectionHeader('Security'),
