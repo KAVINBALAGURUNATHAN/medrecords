@@ -72,6 +72,29 @@ After changing any Drift table, regenerate code:
 dart run build_runner build
 ```
 
+## Release build
+
+`pubspec.yaml` `version: 1.0.0+1` sets `versionName` (1.0.0) and `versionCode` (1). Increase the `+N` for every Play upload.
+
+Release builds are shrunk with R8 (`isMinifyEnabled`, `isShrinkResources`; keep rules in `android/app/proguard-rules.pro`, kept resources in `android/app/src/main/res/raw/keep.xml`).
+
+**Signing.** Create an upload keystore once, outside the repo:
+
+```bash
+keytool -genkey -v -keystore ~/keys/medrecords-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+```
+
+Then copy `android/key.properties.example` to `android/key.properties` and fill in `storePassword`, `keyPassword`, `keyAlias` (`upload`) and `storeFile` (path to the `.jks`). `key.properties`, `*.jks` and `*.keystore` are ignored by version control; never commit them.
+
+> **Back up the keystore and its passwords** (for example a password manager plus an offline copy). If you lose them you cannot publish updates to the app under the same listing (with Play App Signing the upload key can be reset through Play support, but that takes time; without it the app can never be updated).
+
+```bash
+flutter build appbundle --release   # build/app/outputs/bundle/release/app-release.aab (for Play)
+flutter build apk --release         # build/app/outputs/flutter-apk/app-release.apk
+```
+
+Without `android/key.properties` the release build is **signed with the debug key** and Gradle prints a warning. That is fine for local testing only: such a build cannot be uploaded to Play, and Android will not install it over a build signed with a different key (or the other way round) unless the app is uninstalled first, which deletes all its data.
+
 ## Changing the database schema
 
 Existing records must survive every upgrade.
@@ -97,7 +120,7 @@ Existing records must survive every upgrade.
 | Picker temp copies | The file picker's cache copy is cleared after import or cancel. |
 | Path traversal | The file store only accepts references it generated. |
 | Android backup | `allowBackup=false` and data-extraction rules exclude all data from cloud backup and device transfer. |
-| Logging | Only `AppLogger`, which logs nothing in release builds and never logs user data or exception messages. |
+| Logging | Only `AppLogger`, which logs nothing in release builds and never logs user data or exception messages. Plugins: `receive_sharing_intent` logs the name of each shared file (`Log.i("FileDirectory", "File name: …")`). Release builds strip `Log.v/d/i/w` calls with R8 (`android/app/proguard-rules.pro`), so that line only reaches logcat in debug builds. |
 | Network | No records are uploaded. Network is only used to download the optional on-device AI model, and for the optional per-document cloud reading in builds that enable it (see Settings). |
 | Git | `.gitignore` blocks PDFs, databases, keys, and `.env` files. Never commit real documents, even as test fixtures. |
 
@@ -107,7 +130,8 @@ Timeline overflow menu → **Share with doctor** → choose the person → previ
 
 - The summary (`DoctorSummary`) is built only from saved records, copied as written: latest age/gender with its document date, test results (latest + up to 4 earlier values; units never mixed; High/Low only when the value and range are plain numbers), medicines from prescriptions dated in the last 180 days ("as prescribed on <date>"), diagnoses written in documents, and the list of documents. Nothing is interpreted.
 - The PDF is written to `<temp>/doctor_summary/` (earlier summaries deleted first) and handed to the OS share sheet (`share_plus`); the user chooses the recipient. The app uploads nothing. Platforms without file sharing (Linux, web) show the preview only.
-- **Font limitation:** the PDF uses only the built-in Helvetica fonts (no bundled font). They cover Latin-1 text and common typographic marks only; other scripts (for example Tamil or Hindi) appear as `?` in the PDF, with a note to check the originals. The in-app preview shows them correctly. Bundling a Noto font as a `fontFallback` would remove this limitation.
+- **Fonts:** Latin text uses the PDF built-in Helvetica. Tamil and Devanagari (Hindi, Marathi…) are drawn with bundled **Noto Sans Tamil** and **Noto Sans Devanagari** (Regular + Bold, unhinted static TTFs from the notofonts releases, about 460 KB in total, SIL OFL 1.1; licences in `assets/fonts/` and on the app's licence page), set as the PDF theme's `fontFallback`, so mixed English/Tamil text renders.
+- **Shaping limitation:** the `pdf` package draws these characters one by one and does not do complex-script shaping. In the PDF some Tamil vowel signs (for example the prefix signs ெ ே ை) and Devanagari conjuncts or vowel signs can appear in stored order or less neatly than in the app. The text is present and readable (not `?`), but check the originals for exact spelling. Other scripts and emoji still appear as `?`, with a note to check the originals. The in-app preview shows everything correctly.
 
 ### Medicines and reminders
 

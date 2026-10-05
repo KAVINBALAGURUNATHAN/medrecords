@@ -7,6 +7,7 @@ import '../../../core/utils/date_format.dart';
 import '../../trends/domain/lab_values.dart';
 import '../domain/doctor_summary.dart';
 import '../domain/summary_text.dart';
+import 'doctor_summary_pdf_fonts.dart';
 
 /// Unicode characters the built-in PDF fonts can draw through
 /// WinAnsiEncoding, mapped to their byte in that encoding.
@@ -23,20 +24,24 @@ const _winAnsi = <int, int>{
 const _lookAlikes = <int, String>{
   0x2264: '<=', 0x2265: '>=', 0x2212: '-', 0x2010: '-', 0x2011: '-', //
   0x2032: "'", 0x2033: '"', 0x00A0: ' ', 0x2009: ' ', 0x202F: ' ',
-  0x200B: '', 0xFEFF: '',
+  0x200B: '', 0xFEFF: '', 0x200C: '', 0x200D: '',
 };
 
 /// Placeholder for characters the built-in fonts cannot draw.
 const unsupportedCharPlaceholder = '?';
 
-/// Text the built-in (Latin) PDF fonts can draw. Characters they cannot
-/// (Tamil, Hindi, emoji…) become [unsupportedCharPlaceholder]; the PDF then
-/// carries a note to check the originals. Never throws.
-({String text, bool replaced}) pdfSafeText(String input) {
+/// Text the built-in (Latin) PDF fonts, plus any fallback font for which
+/// [fallbackSupports] is true (bundled Tamil / Devanagari), can draw.
+/// Other characters (emoji, other scripts…) become
+/// [unsupportedCharPlaceholder]; the PDF then carries a note to check the
+/// originals. Never throws.
+({String text, bool replaced}) pdfSafeText(String input, {bool Function(int rune)? fallbackSupports}) {
   final out = StringBuffer();
   var replaced = false;
   for (final rune in input.runes) {
     if (rune == 0x0A || (rune >= 0x20 && rune <= 0x7E) || (rune >= 0xA1 && rune <= 0xFF)) {
+      out.writeCharCode(rune);
+    } else if (fallbackSupports != null && rune > 0xFF && fallbackSupports(rune)) {
       out.writeCharCode(rune);
     } else if (_winAnsi[rune] case final code?) {
       out.writeCharCode(code);
@@ -61,11 +66,30 @@ const _border = PdfColor.fromInt(0xFFD9E4EF);
 const _lightBlue = PdfColor.fromInt(0xFFE8F1FB);
 const _highRed = PdfColor.fromInt(0xFFC23B3B);
 
-/// A4 PDF of [summary], using only the PDF built-in Helvetica fonts.
-Future<Uint8List> buildDoctorSummaryPdf(DoctorSummary summary) async {
+/// Builds the theme of the summary PDF: built-in Helvetica for Latin text,
+/// with [fonts] (if any) as per-character fallback for Indian scripts.
+pw.ThemeData summaryPdfTheme(SummaryPdfFonts? fonts) => pw.ThemeData.withFont(
+      base: pw.Font.helvetica(),
+      bold: pw.Font.helveticaBold(),
+      italic: pw.Font.helveticaOblique(),
+      boldItalic: pw.Font.helveticaBoldOblique(),
+      fontFallback: fonts?.regular ?? const [],
+    );
+
+/// A4 PDF of [summary]. Latin text uses the PDF built-in Helvetica fonts;
+/// with [fonts] (see [SummaryPdfFonts.loadBundled]) Tamil and Devanagari
+/// text is drawn with the bundled Noto fonts instead of "?".
+Future<Uint8List> buildDoctorSummaryPdf(DoctorSummary summary, {SummaryPdfFonts? fonts}) async {
+  final pdf = buildDoctorSummaryDocument(summary, fonts: fonts);
+  return pdf.save();
+}
+
+/// The summary as a [pw.Document] (before saving), see [buildDoctorSummaryPdf].
+pw.Document buildDoctorSummaryDocument(DoctorSummary summary, {SummaryPdfFonts? fonts}) {
   var replaced = false;
+  final boldFallback = fonts?.bold ?? const <pw.Font>[];
   String t(String s) {
-    final r = pdfSafeText(s);
+    final r = pdfSafeText(s, fallbackSupports: fonts?.supports);
     if (r.replaced) replaced = true;
     return r.text;
   }
@@ -75,6 +99,7 @@ Future<Uint8List> buildDoctorSummaryPdf(DoctorSummary summary) async {
         style: pw.TextStyle(
           fontSize: size,
           fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal,
+          fontFallback: bold ? boldFallback : const [],
           color: color ?? _navy,
         ),
       );
@@ -103,7 +128,7 @@ Future<Uint8List> buildDoctorSummaryPdf(DoctorSummary summary) async {
           text: pw.TextSpan(
             style: const pw.TextStyle(fontSize: 10, color: _navy),
             children: [
-              pw.TextSpan(text: t('$label: '), style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+              pw.TextSpan(text: t('$label: '), style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontFallback: boldFallback)),
               pw.TextSpan(text: t(value)),
             ],
           ),
@@ -236,7 +261,7 @@ Future<Uint8List> buildDoctorSummaryPdf(DoctorSummary summary) async {
   final fontNote = replaced
       ? [
           pw.SizedBox(height: 12),
-          text('Some characters (for example Tamil or Hindi script) cannot be shown in this PDF '
+          text('Some characters (for example emoji or some scripts) cannot be shown in this PDF '
               'and appear as "$unsupportedCharPlaceholder". See the original documents or the app.',
               size: 8, color: _muted),
         ]
@@ -245,12 +270,7 @@ Future<Uint8List> buildDoctorSummaryPdf(DoctorSummary summary) async {
   final doc = pw.Document(
     title: 'Health summary',
     creator: 'MedRecords',
-    theme: pw.ThemeData.withFont(
-      base: pw.Font.helvetica(),
-      bold: pw.Font.helveticaBold(),
-      italic: pw.Font.helveticaOblique(),
-      boldItalic: pw.Font.helveticaBoldOblique(),
-    ),
+    theme: summaryPdfTheme(fonts),
   );
   doc.addPage(pw.MultiPage(
     pageFormat: PdfPageFormat.a4,
@@ -271,5 +291,5 @@ Future<Uint8List> buildDoctorSummaryPdf(DoctorSummary summary) async {
     ),
     build: (context) => [...body, ...fontNote],
   ));
-  return doc.save();
+  return doc;
 }

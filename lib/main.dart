@@ -37,6 +37,7 @@ import 'features/processing/data/mlkit_ocr_engine.dart';
 import 'features/processing/data/on_device_llm_client.dart';
 import 'features/processing/data/on_device_model_manager.dart';
 import 'features/share_in/application/incoming_share_service.dart';
+import 'features/summary/data/doctor_summary_pdf_fonts.dart';
 import 'features/security/application/app_lock_controller.dart';
 import 'features/security/data/device_authenticator.dart';
 import 'features/security/presentation/security_scope.dart';
@@ -45,6 +46,8 @@ import 'features/share_in/data/share_source.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // OFL licences of the fonts bundled for the doctor-summary PDF.
+  registerSummaryPdfFontLicences();
 
   // App-private storage (Android: /data/data/<app>/files,
   // iOS: Library/Application Support). Not visible to other apps.

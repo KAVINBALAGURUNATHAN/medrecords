@@ -1,13 +1,15 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:medrecords/features/documents/domain/document_type.dart';
 import 'package:medrecords/features/documents/domain/medical_details.dart';
 import 'package:medrecords/features/documents/domain/medical_document.dart';
 import 'package:medrecords/features/people/domain/person.dart';
 import 'package:medrecords/features/summary/data/doctor_summary_pdf.dart';
+import 'package:medrecords/features/summary/data/doctor_summary_pdf_fonts.dart';
 import 'package:medrecords/features/summary/data/summary_sharer.dart';
 import 'package:medrecords/features/summary/domain/doctor_summary.dart';
 import 'package:medrecords/features/summary/domain/summary_text.dart';
@@ -279,6 +281,66 @@ void main() {
       final tamil = pdfSafeText('Test காய்ச்சல்');
       expect(tamil.replaced, isTrue);
       expect(tamil.text, startsWith('Test ?'));
+    });
+
+    group('Indian-script fallback fonts', () {
+      late SummaryPdfFonts fonts;
+      setUpAll(() async {
+        TestWidgetsFlutterBinding.ensureInitialized();
+        // Loaded through the asset bundle: also checks the pubspec assets.
+        fonts = (await SummaryPdfFonts.loadBundled(rootBundle))!;
+      });
+
+      const tamilName = 'சென்னை மருத்துவமனை'; // synthetic "Chennai hospital"
+      const tamilTest = 'ஹீமோகுளோபின்'; // "haemoglobin"
+      const hindi = 'बुखार'; // "fever"
+      final emoji = String.fromCharCodes([0x1F600]);
+
+      test('bundled fonts cover Tamil and Devanagari characters', () {
+        for (final rune in '$tamilName$tamilTest$hindi'.runes.where((r) => r != 0x20)) {
+          expect(fonts.supports(rune), isTrue, reason: 'U+${rune.toRadixString(16)}');
+        }
+        expect(fonts.supports(0x1F600), isFalse); // emoji: still replaced
+        expect(fonts.regular, hasLength(2));
+        expect(fonts.bold, hasLength(2));
+      });
+
+      test('pdfSafeText keeps Tamil when a fallback font supports it', () {
+        final r = pdfSafeText('Hb $tamilTest 13.1 $emoji', fallbackSupports: fonts.supports);
+        expect(r.text, 'Hb $tamilTest 13.1 ?');
+        final plain = pdfSafeText('Hb $tamilTest', fallbackSupports: fonts.supports);
+        expect(plain.replaced, isFalse);
+      });
+
+      test('the theme uses Helvetica with the Tamil / Devanagari fallback', () {
+        final doc = buildDoctorSummaryDocument(_build([_doc(1, DateTime(2026, 9, 1))]), fonts: fonts);
+        final style = doc.theme!.defaultTextStyle;
+        expect(style.fontFallback, fonts.regular);
+        expect(summaryPdfTheme(null).defaultTextStyle.fontFallback, isEmpty);
+      });
+
+      test('mixed English / Tamil summary builds with every glyph found', () async {
+        final s = _build([
+          _doc(1, DateTime(2026, 9, 1), hospital: tamilName, diagnosis: 'Fever / காய்ச்சல் / $hindi',
+              labs: [_lab(tamilTest, '13.1', unit: 'g/dL', range: '12 - 16')]),
+        ]);
+        final printed = <String>[];
+        final bytes = await runZoned(
+          () => buildDoctorSummaryPdf(s, fonts: fonts),
+          zoneSpecification: ZoneSpecification(print: (_, _, _, line) => printed.add(line)),
+        );
+        expect(ascii.decode(bytes.sublist(0, 4)), '%PDF');
+        // The pdf package prints this (debug) for each character no font has.
+        expect(printed.where((l) => l.contains('Unable to find a font')), isEmpty);
+        // Tamil and Devanagari fonts are embedded (font names are not compressed).
+        final raw = latin1.decode(bytes);
+        expect(raw, contains('NotoSansTamil'));
+        expect(raw, contains('NotoSansDevanagari'));
+        // Kept for manual inspection.
+        final out = File('build/test_out/doctor_summary_tamil.pdf');
+        out.parent.createSync(recursive: true);
+        out.writeAsBytesSync(bytes);
+      });
     });
   });
 

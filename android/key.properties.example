@@ -1,0 +1,7 @@
+# Copy to android/key.properties (git-ignored) and fill in. Never commit the
+# real file or the keystore. See README "Release build".
+storePassword=<keystore password>
+keyPassword=<key password>
+keyAlias=upload
+# Absolute path, or relative to android/app/
+storeFile=C:/Users/<you>/keys/medrecords-upload.jks
