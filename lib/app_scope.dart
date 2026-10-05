@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'features/documents/data/document_picker.dart';
 import 'features/documents/domain/document_repository.dart';
 import 'features/documents/domain/document_search.dart';
+import 'features/emergency/domain/emergency_repository.dart';
 import 'features/medicines/application/reminder_scheduler.dart';
 import 'features/medicines/application/reminder_settings.dart';
 import 'features/medicines/domain/medicines_repository.dart';
@@ -25,6 +26,7 @@ class AppScope extends InheritedWidget {
     this.medicines,
     this.reminderScheduler,
     this.reminderSettings,
+    this.emergency,
     this.picker = const DocumentPicker(),
     required super.child,
   });
@@ -58,6 +60,9 @@ class AppScope extends InheritedWidget {
   /// "Show medicine names in notifications" (off by default).
   final ReminderSettings? reminderSettings;
 
+  /// Emergency cards. Shown only together with [people]; null hides them.
+  final EmergencyRepository? emergency;
+
   static AppScope of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<AppScope>()!;
 
@@ -72,5 +77,6 @@ class AppScope extends InheritedWidget {
       medicines != oldWidget.medicines ||
       reminderScheduler != oldWidget.reminderScheduler ||
       reminderSettings != oldWidget.reminderSettings ||
+      emergency != oldWidget.emergency ||
       picker != oldWidget.picker;
 }

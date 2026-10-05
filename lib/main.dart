@@ -21,6 +21,7 @@ import 'features/backup/application/backup_actions.dart';
 import 'features/backup/data/backup_service.dart';
 import 'features/documents/data/drift_document_repository.dart';
 import 'features/documents/data/local_document_search.dart';
+import 'features/emergency/data/drift_emergency_repository.dart';
 import 'features/medicines/application/reminder_scheduler.dart';
 import 'features/medicines/application/reminder_settings.dart';
 import 'features/medicines/application/reminder_sync.dart';
@@ -112,6 +113,7 @@ Future<void> main() async {
     documents: repository,
     search: LocalDocumentSearch(repository),
     people: DriftPersonRepository(database),
+    emergency: DriftEmergencyRepository(database),
     medicines: medicines,
     reminderScheduler: reminderScheduler,
     reminderSettings: reminderSettings,
