@@ -5337,6 +5337,994 @@ class RemindersCompanion extends UpdateCompanion<ReminderRow> {
   }
 }
 
+class $EmergencyInfoTable extends EmergencyInfo
+    with TableInfo<$EmergencyInfoTable, EmergencyInfoRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $EmergencyInfoTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _personIdMeta = const VerificationMeta(
+    'personId',
+  );
+  @override
+  late final GeneratedColumn<int> personId = GeneratedColumn<int>(
+    'person_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES people (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _bloodGroupMeta = const VerificationMeta(
+    'bloodGroup',
+  );
+  @override
+  late final GeneratedColumn<String> bloodGroup = GeneratedColumn<String>(
+    'blood_group',
+    aliasedName,
+    true,
+    check: () => bloodGroup.isIn(const [
+      'A+',
+      'A-',
+      'B+',
+      'B-',
+      'AB+',
+      'AB-',
+      'O+',
+      'O-',
+      'Unknown',
+    ]),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _allergiesMeta = const VerificationMeta(
+    'allergies',
+  );
+  @override
+  late final GeneratedColumn<String> allergies = GeneratedColumn<String>(
+    'allergies',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _conditionsMeta = const VerificationMeta(
+    'conditions',
+  );
+  @override
+  late final GeneratedColumn<String> conditions = GeneratedColumn<String>(
+    'conditions',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _implantsDevicesMeta = const VerificationMeta(
+    'implantsDevices',
+  );
+  @override
+  late final GeneratedColumn<String> implantsDevices = GeneratedColumn<String>(
+    'implants_devices',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _emergencyContact1NameMeta =
+      const VerificationMeta('emergencyContact1Name');
+  @override
+  late final GeneratedColumn<String> emergencyContact1Name =
+      GeneratedColumn<String>(
+        'emergency_contact_1_name',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _emergencyContact1PhoneMeta =
+      const VerificationMeta('emergencyContact1Phone');
+  @override
+  late final GeneratedColumn<String> emergencyContact1Phone =
+      GeneratedColumn<String>(
+        'emergency_contact_1_phone',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _emergencyContact1RelationMeta =
+      const VerificationMeta('emergencyContact1Relation');
+  @override
+  late final GeneratedColumn<String> emergencyContact1Relation =
+      GeneratedColumn<String>(
+        'emergency_contact_1_relation',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _emergencyContact2NameMeta =
+      const VerificationMeta('emergencyContact2Name');
+  @override
+  late final GeneratedColumn<String> emergencyContact2Name =
+      GeneratedColumn<String>(
+        'emergency_contact_2_name',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _emergencyContact2PhoneMeta =
+      const VerificationMeta('emergencyContact2Phone');
+  @override
+  late final GeneratedColumn<String> emergencyContact2Phone =
+      GeneratedColumn<String>(
+        'emergency_contact_2_phone',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _emergencyContact2RelationMeta =
+      const VerificationMeta('emergencyContact2Relation');
+  @override
+  late final GeneratedColumn<String> emergencyContact2Relation =
+      GeneratedColumn<String>(
+        'emergency_contact_2_relation',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _doctorNameMeta = const VerificationMeta(
+    'doctorName',
+  );
+  @override
+  late final GeneratedColumn<String> doctorName = GeneratedColumn<String>(
+    'doctor_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _doctorPhoneMeta = const VerificationMeta(
+    'doctorPhone',
+  );
+  @override
+  late final GeneratedColumn<String> doctorPhone = GeneratedColumn<String>(
+    'doctor_phone',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    personId,
+    bloodGroup,
+    allergies,
+    conditions,
+    implantsDevices,
+    emergencyContact1Name,
+    emergencyContact1Phone,
+    emergencyContact1Relation,
+    emergencyContact2Name,
+    emergencyContact2Phone,
+    emergencyContact2Relation,
+    doctorName,
+    doctorPhone,
+    notes,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'emergency_info';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<EmergencyInfoRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('person_id')) {
+      context.handle(
+        _personIdMeta,
+        personId.isAcceptableOrUnknown(data['person_id']!, _personIdMeta),
+      );
+    }
+    if (data.containsKey('blood_group')) {
+      context.handle(
+        _bloodGroupMeta,
+        bloodGroup.isAcceptableOrUnknown(data['blood_group']!, _bloodGroupMeta),
+      );
+    }
+    if (data.containsKey('allergies')) {
+      context.handle(
+        _allergiesMeta,
+        allergies.isAcceptableOrUnknown(data['allergies']!, _allergiesMeta),
+      );
+    }
+    if (data.containsKey('conditions')) {
+      context.handle(
+        _conditionsMeta,
+        conditions.isAcceptableOrUnknown(data['conditions']!, _conditionsMeta),
+      );
+    }
+    if (data.containsKey('implants_devices')) {
+      context.handle(
+        _implantsDevicesMeta,
+        implantsDevices.isAcceptableOrUnknown(
+          data['implants_devices']!,
+          _implantsDevicesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('emergency_contact_1_name')) {
+      context.handle(
+        _emergencyContact1NameMeta,
+        emergencyContact1Name.isAcceptableOrUnknown(
+          data['emergency_contact_1_name']!,
+          _emergencyContact1NameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('emergency_contact_1_phone')) {
+      context.handle(
+        _emergencyContact1PhoneMeta,
+        emergencyContact1Phone.isAcceptableOrUnknown(
+          data['emergency_contact_1_phone']!,
+          _emergencyContact1PhoneMeta,
+        ),
+      );
+    }
+    if (data.containsKey('emergency_contact_1_relation')) {
+      context.handle(
+        _emergencyContact1RelationMeta,
+        emergencyContact1Relation.isAcceptableOrUnknown(
+          data['emergency_contact_1_relation']!,
+          _emergencyContact1RelationMeta,
+        ),
+      );
+    }
+    if (data.containsKey('emergency_contact_2_name')) {
+      context.handle(
+        _emergencyContact2NameMeta,
+        emergencyContact2Name.isAcceptableOrUnknown(
+          data['emergency_contact_2_name']!,
+          _emergencyContact2NameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('emergency_contact_2_phone')) {
+      context.handle(
+        _emergencyContact2PhoneMeta,
+        emergencyContact2Phone.isAcceptableOrUnknown(
+          data['emergency_contact_2_phone']!,
+          _emergencyContact2PhoneMeta,
+        ),
+      );
+    }
+    if (data.containsKey('emergency_contact_2_relation')) {
+      context.handle(
+        _emergencyContact2RelationMeta,
+        emergencyContact2Relation.isAcceptableOrUnknown(
+          data['emergency_contact_2_relation']!,
+          _emergencyContact2RelationMeta,
+        ),
+      );
+    }
+    if (data.containsKey('doctor_name')) {
+      context.handle(
+        _doctorNameMeta,
+        doctorName.isAcceptableOrUnknown(data['doctor_name']!, _doctorNameMeta),
+      );
+    }
+    if (data.containsKey('doctor_phone')) {
+      context.handle(
+        _doctorPhoneMeta,
+        doctorPhone.isAcceptableOrUnknown(
+          data['doctor_phone']!,
+          _doctorPhoneMeta,
+        ),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {personId};
+  @override
+  EmergencyInfoRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return EmergencyInfoRow(
+      personId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}person_id'],
+      )!,
+      bloodGroup: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}blood_group'],
+      ),
+      allergies: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}allergies'],
+      ),
+      conditions: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}conditions'],
+      ),
+      implantsDevices: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}implants_devices'],
+      ),
+      emergencyContact1Name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}emergency_contact_1_name'],
+      ),
+      emergencyContact1Phone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}emergency_contact_1_phone'],
+      ),
+      emergencyContact1Relation: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}emergency_contact_1_relation'],
+      ),
+      emergencyContact2Name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}emergency_contact_2_name'],
+      ),
+      emergencyContact2Phone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}emergency_contact_2_phone'],
+      ),
+      emergencyContact2Relation: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}emergency_contact_2_relation'],
+      ),
+      doctorName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}doctor_name'],
+      ),
+      doctorPhone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}doctor_phone'],
+      ),
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $EmergencyInfoTable createAlias(String alias) {
+    return $EmergencyInfoTable(attachedDatabase, alias);
+  }
+}
+
+class EmergencyInfoRow extends DataClass
+    implements Insertable<EmergencyInfoRow> {
+  /// Deleting the person deletes their card.
+  final int personId;
+
+  /// BloodGroup.label: A+, A-, B+, B-, AB+, AB-, O+, O- or Unknown.
+  final String? bloodGroup;
+  final String? allergies;
+
+  /// The user's own list, e.g. "Type 2 diabetes".
+  final String? conditions;
+  final String? implantsDevices;
+  final String? emergencyContact1Name;
+  final String? emergencyContact1Phone;
+  final String? emergencyContact1Relation;
+  final String? emergencyContact2Name;
+  final String? emergencyContact2Phone;
+  final String? emergencyContact2Relation;
+  final String? doctorName;
+  final String? doctorPhone;
+  final String? notes;
+  final DateTime updatedAt;
+  const EmergencyInfoRow({
+    required this.personId,
+    this.bloodGroup,
+    this.allergies,
+    this.conditions,
+    this.implantsDevices,
+    this.emergencyContact1Name,
+    this.emergencyContact1Phone,
+    this.emergencyContact1Relation,
+    this.emergencyContact2Name,
+    this.emergencyContact2Phone,
+    this.emergencyContact2Relation,
+    this.doctorName,
+    this.doctorPhone,
+    this.notes,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['person_id'] = Variable<int>(personId);
+    if (!nullToAbsent || bloodGroup != null) {
+      map['blood_group'] = Variable<String>(bloodGroup);
+    }
+    if (!nullToAbsent || allergies != null) {
+      map['allergies'] = Variable<String>(allergies);
+    }
+    if (!nullToAbsent || conditions != null) {
+      map['conditions'] = Variable<String>(conditions);
+    }
+    if (!nullToAbsent || implantsDevices != null) {
+      map['implants_devices'] = Variable<String>(implantsDevices);
+    }
+    if (!nullToAbsent || emergencyContact1Name != null) {
+      map['emergency_contact_1_name'] = Variable<String>(emergencyContact1Name);
+    }
+    if (!nullToAbsent || emergencyContact1Phone != null) {
+      map['emergency_contact_1_phone'] = Variable<String>(
+        emergencyContact1Phone,
+      );
+    }
+    if (!nullToAbsent || emergencyContact1Relation != null) {
+      map['emergency_contact_1_relation'] = Variable<String>(
+        emergencyContact1Relation,
+      );
+    }
+    if (!nullToAbsent || emergencyContact2Name != null) {
+      map['emergency_contact_2_name'] = Variable<String>(emergencyContact2Name);
+    }
+    if (!nullToAbsent || emergencyContact2Phone != null) {
+      map['emergency_contact_2_phone'] = Variable<String>(
+        emergencyContact2Phone,
+      );
+    }
+    if (!nullToAbsent || emergencyContact2Relation != null) {
+      map['emergency_contact_2_relation'] = Variable<String>(
+        emergencyContact2Relation,
+      );
+    }
+    if (!nullToAbsent || doctorName != null) {
+      map['doctor_name'] = Variable<String>(doctorName);
+    }
+    if (!nullToAbsent || doctorPhone != null) {
+      map['doctor_phone'] = Variable<String>(doctorPhone);
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  EmergencyInfoCompanion toCompanion(bool nullToAbsent) {
+    return EmergencyInfoCompanion(
+      personId: Value(personId),
+      bloodGroup: bloodGroup == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bloodGroup),
+      allergies: allergies == null && nullToAbsent
+          ? const Value.absent()
+          : Value(allergies),
+      conditions: conditions == null && nullToAbsent
+          ? const Value.absent()
+          : Value(conditions),
+      implantsDevices: implantsDevices == null && nullToAbsent
+          ? const Value.absent()
+          : Value(implantsDevices),
+      emergencyContact1Name: emergencyContact1Name == null && nullToAbsent
+          ? const Value.absent()
+          : Value(emergencyContact1Name),
+      emergencyContact1Phone: emergencyContact1Phone == null && nullToAbsent
+          ? const Value.absent()
+          : Value(emergencyContact1Phone),
+      emergencyContact1Relation:
+          emergencyContact1Relation == null && nullToAbsent
+          ? const Value.absent()
+          : Value(emergencyContact1Relation),
+      emergencyContact2Name: emergencyContact2Name == null && nullToAbsent
+          ? const Value.absent()
+          : Value(emergencyContact2Name),
+      emergencyContact2Phone: emergencyContact2Phone == null && nullToAbsent
+          ? const Value.absent()
+          : Value(emergencyContact2Phone),
+      emergencyContact2Relation:
+          emergencyContact2Relation == null && nullToAbsent
+          ? const Value.absent()
+          : Value(emergencyContact2Relation),
+      doctorName: doctorName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(doctorName),
+      doctorPhone: doctorPhone == null && nullToAbsent
+          ? const Value.absent()
+          : Value(doctorPhone),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory EmergencyInfoRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return EmergencyInfoRow(
+      personId: serializer.fromJson<int>(json['personId']),
+      bloodGroup: serializer.fromJson<String?>(json['bloodGroup']),
+      allergies: serializer.fromJson<String?>(json['allergies']),
+      conditions: serializer.fromJson<String?>(json['conditions']),
+      implantsDevices: serializer.fromJson<String?>(json['implantsDevices']),
+      emergencyContact1Name: serializer.fromJson<String?>(
+        json['emergencyContact1Name'],
+      ),
+      emergencyContact1Phone: serializer.fromJson<String?>(
+        json['emergencyContact1Phone'],
+      ),
+      emergencyContact1Relation: serializer.fromJson<String?>(
+        json['emergencyContact1Relation'],
+      ),
+      emergencyContact2Name: serializer.fromJson<String?>(
+        json['emergencyContact2Name'],
+      ),
+      emergencyContact2Phone: serializer.fromJson<String?>(
+        json['emergencyContact2Phone'],
+      ),
+      emergencyContact2Relation: serializer.fromJson<String?>(
+        json['emergencyContact2Relation'],
+      ),
+      doctorName: serializer.fromJson<String?>(json['doctorName']),
+      doctorPhone: serializer.fromJson<String?>(json['doctorPhone']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'personId': serializer.toJson<int>(personId),
+      'bloodGroup': serializer.toJson<String?>(bloodGroup),
+      'allergies': serializer.toJson<String?>(allergies),
+      'conditions': serializer.toJson<String?>(conditions),
+      'implantsDevices': serializer.toJson<String?>(implantsDevices),
+      'emergencyContact1Name': serializer.toJson<String?>(
+        emergencyContact1Name,
+      ),
+      'emergencyContact1Phone': serializer.toJson<String?>(
+        emergencyContact1Phone,
+      ),
+      'emergencyContact1Relation': serializer.toJson<String?>(
+        emergencyContact1Relation,
+      ),
+      'emergencyContact2Name': serializer.toJson<String?>(
+        emergencyContact2Name,
+      ),
+      'emergencyContact2Phone': serializer.toJson<String?>(
+        emergencyContact2Phone,
+      ),
+      'emergencyContact2Relation': serializer.toJson<String?>(
+        emergencyContact2Relation,
+      ),
+      'doctorName': serializer.toJson<String?>(doctorName),
+      'doctorPhone': serializer.toJson<String?>(doctorPhone),
+      'notes': serializer.toJson<String?>(notes),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  EmergencyInfoRow copyWith({
+    int? personId,
+    Value<String?> bloodGroup = const Value.absent(),
+    Value<String?> allergies = const Value.absent(),
+    Value<String?> conditions = const Value.absent(),
+    Value<String?> implantsDevices = const Value.absent(),
+    Value<String?> emergencyContact1Name = const Value.absent(),
+    Value<String?> emergencyContact1Phone = const Value.absent(),
+    Value<String?> emergencyContact1Relation = const Value.absent(),
+    Value<String?> emergencyContact2Name = const Value.absent(),
+    Value<String?> emergencyContact2Phone = const Value.absent(),
+    Value<String?> emergencyContact2Relation = const Value.absent(),
+    Value<String?> doctorName = const Value.absent(),
+    Value<String?> doctorPhone = const Value.absent(),
+    Value<String?> notes = const Value.absent(),
+    DateTime? updatedAt,
+  }) => EmergencyInfoRow(
+    personId: personId ?? this.personId,
+    bloodGroup: bloodGroup.present ? bloodGroup.value : this.bloodGroup,
+    allergies: allergies.present ? allergies.value : this.allergies,
+    conditions: conditions.present ? conditions.value : this.conditions,
+    implantsDevices: implantsDevices.present
+        ? implantsDevices.value
+        : this.implantsDevices,
+    emergencyContact1Name: emergencyContact1Name.present
+        ? emergencyContact1Name.value
+        : this.emergencyContact1Name,
+    emergencyContact1Phone: emergencyContact1Phone.present
+        ? emergencyContact1Phone.value
+        : this.emergencyContact1Phone,
+    emergencyContact1Relation: emergencyContact1Relation.present
+        ? emergencyContact1Relation.value
+        : this.emergencyContact1Relation,
+    emergencyContact2Name: emergencyContact2Name.present
+        ? emergencyContact2Name.value
+        : this.emergencyContact2Name,
+    emergencyContact2Phone: emergencyContact2Phone.present
+        ? emergencyContact2Phone.value
+        : this.emergencyContact2Phone,
+    emergencyContact2Relation: emergencyContact2Relation.present
+        ? emergencyContact2Relation.value
+        : this.emergencyContact2Relation,
+    doctorName: doctorName.present ? doctorName.value : this.doctorName,
+    doctorPhone: doctorPhone.present ? doctorPhone.value : this.doctorPhone,
+    notes: notes.present ? notes.value : this.notes,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  EmergencyInfoRow copyWithCompanion(EmergencyInfoCompanion data) {
+    return EmergencyInfoRow(
+      personId: data.personId.present ? data.personId.value : this.personId,
+      bloodGroup: data.bloodGroup.present
+          ? data.bloodGroup.value
+          : this.bloodGroup,
+      allergies: data.allergies.present ? data.allergies.value : this.allergies,
+      conditions: data.conditions.present
+          ? data.conditions.value
+          : this.conditions,
+      implantsDevices: data.implantsDevices.present
+          ? data.implantsDevices.value
+          : this.implantsDevices,
+      emergencyContact1Name: data.emergencyContact1Name.present
+          ? data.emergencyContact1Name.value
+          : this.emergencyContact1Name,
+      emergencyContact1Phone: data.emergencyContact1Phone.present
+          ? data.emergencyContact1Phone.value
+          : this.emergencyContact1Phone,
+      emergencyContact1Relation: data.emergencyContact1Relation.present
+          ? data.emergencyContact1Relation.value
+          : this.emergencyContact1Relation,
+      emergencyContact2Name: data.emergencyContact2Name.present
+          ? data.emergencyContact2Name.value
+          : this.emergencyContact2Name,
+      emergencyContact2Phone: data.emergencyContact2Phone.present
+          ? data.emergencyContact2Phone.value
+          : this.emergencyContact2Phone,
+      emergencyContact2Relation: data.emergencyContact2Relation.present
+          ? data.emergencyContact2Relation.value
+          : this.emergencyContact2Relation,
+      doctorName: data.doctorName.present
+          ? data.doctorName.value
+          : this.doctorName,
+      doctorPhone: data.doctorPhone.present
+          ? data.doctorPhone.value
+          : this.doctorPhone,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('EmergencyInfoRow(')
+          ..write('personId: $personId, ')
+          ..write('bloodGroup: $bloodGroup, ')
+          ..write('allergies: $allergies, ')
+          ..write('conditions: $conditions, ')
+          ..write('implantsDevices: $implantsDevices, ')
+          ..write('emergencyContact1Name: $emergencyContact1Name, ')
+          ..write('emergencyContact1Phone: $emergencyContact1Phone, ')
+          ..write('emergencyContact1Relation: $emergencyContact1Relation, ')
+          ..write('emergencyContact2Name: $emergencyContact2Name, ')
+          ..write('emergencyContact2Phone: $emergencyContact2Phone, ')
+          ..write('emergencyContact2Relation: $emergencyContact2Relation, ')
+          ..write('doctorName: $doctorName, ')
+          ..write('doctorPhone: $doctorPhone, ')
+          ..write('notes: $notes, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    personId,
+    bloodGroup,
+    allergies,
+    conditions,
+    implantsDevices,
+    emergencyContact1Name,
+    emergencyContact1Phone,
+    emergencyContact1Relation,
+    emergencyContact2Name,
+    emergencyContact2Phone,
+    emergencyContact2Relation,
+    doctorName,
+    doctorPhone,
+    notes,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is EmergencyInfoRow &&
+          other.personId == this.personId &&
+          other.bloodGroup == this.bloodGroup &&
+          other.allergies == this.allergies &&
+          other.conditions == this.conditions &&
+          other.implantsDevices == this.implantsDevices &&
+          other.emergencyContact1Name == this.emergencyContact1Name &&
+          other.emergencyContact1Phone == this.emergencyContact1Phone &&
+          other.emergencyContact1Relation == this.emergencyContact1Relation &&
+          other.emergencyContact2Name == this.emergencyContact2Name &&
+          other.emergencyContact2Phone == this.emergencyContact2Phone &&
+          other.emergencyContact2Relation == this.emergencyContact2Relation &&
+          other.doctorName == this.doctorName &&
+          other.doctorPhone == this.doctorPhone &&
+          other.notes == this.notes &&
+          other.updatedAt == this.updatedAt);
+}
+
+class EmergencyInfoCompanion extends UpdateCompanion<EmergencyInfoRow> {
+  final Value<int> personId;
+  final Value<String?> bloodGroup;
+  final Value<String?> allergies;
+  final Value<String?> conditions;
+  final Value<String?> implantsDevices;
+  final Value<String?> emergencyContact1Name;
+  final Value<String?> emergencyContact1Phone;
+  final Value<String?> emergencyContact1Relation;
+  final Value<String?> emergencyContact2Name;
+  final Value<String?> emergencyContact2Phone;
+  final Value<String?> emergencyContact2Relation;
+  final Value<String?> doctorName;
+  final Value<String?> doctorPhone;
+  final Value<String?> notes;
+  final Value<DateTime> updatedAt;
+  const EmergencyInfoCompanion({
+    this.personId = const Value.absent(),
+    this.bloodGroup = const Value.absent(),
+    this.allergies = const Value.absent(),
+    this.conditions = const Value.absent(),
+    this.implantsDevices = const Value.absent(),
+    this.emergencyContact1Name = const Value.absent(),
+    this.emergencyContact1Phone = const Value.absent(),
+    this.emergencyContact1Relation = const Value.absent(),
+    this.emergencyContact2Name = const Value.absent(),
+    this.emergencyContact2Phone = const Value.absent(),
+    this.emergencyContact2Relation = const Value.absent(),
+    this.doctorName = const Value.absent(),
+    this.doctorPhone = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  EmergencyInfoCompanion.insert({
+    this.personId = const Value.absent(),
+    this.bloodGroup = const Value.absent(),
+    this.allergies = const Value.absent(),
+    this.conditions = const Value.absent(),
+    this.implantsDevices = const Value.absent(),
+    this.emergencyContact1Name = const Value.absent(),
+    this.emergencyContact1Phone = const Value.absent(),
+    this.emergencyContact1Relation = const Value.absent(),
+    this.emergencyContact2Name = const Value.absent(),
+    this.emergencyContact2Phone = const Value.absent(),
+    this.emergencyContact2Relation = const Value.absent(),
+    this.doctorName = const Value.absent(),
+    this.doctorPhone = const Value.absent(),
+    this.notes = const Value.absent(),
+    required DateTime updatedAt,
+  }) : updatedAt = Value(updatedAt);
+  static Insertable<EmergencyInfoRow> custom({
+    Expression<int>? personId,
+    Expression<String>? bloodGroup,
+    Expression<String>? allergies,
+    Expression<String>? conditions,
+    Expression<String>? implantsDevices,
+    Expression<String>? emergencyContact1Name,
+    Expression<String>? emergencyContact1Phone,
+    Expression<String>? emergencyContact1Relation,
+    Expression<String>? emergencyContact2Name,
+    Expression<String>? emergencyContact2Phone,
+    Expression<String>? emergencyContact2Relation,
+    Expression<String>? doctorName,
+    Expression<String>? doctorPhone,
+    Expression<String>? notes,
+    Expression<DateTime>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (personId != null) 'person_id': personId,
+      if (bloodGroup != null) 'blood_group': bloodGroup,
+      if (allergies != null) 'allergies': allergies,
+      if (conditions != null) 'conditions': conditions,
+      if (implantsDevices != null) 'implants_devices': implantsDevices,
+      if (emergencyContact1Name != null)
+        'emergency_contact_1_name': emergencyContact1Name,
+      if (emergencyContact1Phone != null)
+        'emergency_contact_1_phone': emergencyContact1Phone,
+      if (emergencyContact1Relation != null)
+        'emergency_contact_1_relation': emergencyContact1Relation,
+      if (emergencyContact2Name != null)
+        'emergency_contact_2_name': emergencyContact2Name,
+      if (emergencyContact2Phone != null)
+        'emergency_contact_2_phone': emergencyContact2Phone,
+      if (emergencyContact2Relation != null)
+        'emergency_contact_2_relation': emergencyContact2Relation,
+      if (doctorName != null) 'doctor_name': doctorName,
+      if (doctorPhone != null) 'doctor_phone': doctorPhone,
+      if (notes != null) 'notes': notes,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  EmergencyInfoCompanion copyWith({
+    Value<int>? personId,
+    Value<String?>? bloodGroup,
+    Value<String?>? allergies,
+    Value<String?>? conditions,
+    Value<String?>? implantsDevices,
+    Value<String?>? emergencyContact1Name,
+    Value<String?>? emergencyContact1Phone,
+    Value<String?>? emergencyContact1Relation,
+    Value<String?>? emergencyContact2Name,
+    Value<String?>? emergencyContact2Phone,
+    Value<String?>? emergencyContact2Relation,
+    Value<String?>? doctorName,
+    Value<String?>? doctorPhone,
+    Value<String?>? notes,
+    Value<DateTime>? updatedAt,
+  }) {
+    return EmergencyInfoCompanion(
+      personId: personId ?? this.personId,
+      bloodGroup: bloodGroup ?? this.bloodGroup,
+      allergies: allergies ?? this.allergies,
+      conditions: conditions ?? this.conditions,
+      implantsDevices: implantsDevices ?? this.implantsDevices,
+      emergencyContact1Name:
+          emergencyContact1Name ?? this.emergencyContact1Name,
+      emergencyContact1Phone:
+          emergencyContact1Phone ?? this.emergencyContact1Phone,
+      emergencyContact1Relation:
+          emergencyContact1Relation ?? this.emergencyContact1Relation,
+      emergencyContact2Name:
+          emergencyContact2Name ?? this.emergencyContact2Name,
+      emergencyContact2Phone:
+          emergencyContact2Phone ?? this.emergencyContact2Phone,
+      emergencyContact2Relation:
+          emergencyContact2Relation ?? this.emergencyContact2Relation,
+      doctorName: doctorName ?? this.doctorName,
+      doctorPhone: doctorPhone ?? this.doctorPhone,
+      notes: notes ?? this.notes,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (personId.present) {
+      map['person_id'] = Variable<int>(personId.value);
+    }
+    if (bloodGroup.present) {
+      map['blood_group'] = Variable<String>(bloodGroup.value);
+    }
+    if (allergies.present) {
+      map['allergies'] = Variable<String>(allergies.value);
+    }
+    if (conditions.present) {
+      map['conditions'] = Variable<String>(conditions.value);
+    }
+    if (implantsDevices.present) {
+      map['implants_devices'] = Variable<String>(implantsDevices.value);
+    }
+    if (emergencyContact1Name.present) {
+      map['emergency_contact_1_name'] = Variable<String>(
+        emergencyContact1Name.value,
+      );
+    }
+    if (emergencyContact1Phone.present) {
+      map['emergency_contact_1_phone'] = Variable<String>(
+        emergencyContact1Phone.value,
+      );
+    }
+    if (emergencyContact1Relation.present) {
+      map['emergency_contact_1_relation'] = Variable<String>(
+        emergencyContact1Relation.value,
+      );
+    }
+    if (emergencyContact2Name.present) {
+      map['emergency_contact_2_name'] = Variable<String>(
+        emergencyContact2Name.value,
+      );
+    }
+    if (emergencyContact2Phone.present) {
+      map['emergency_contact_2_phone'] = Variable<String>(
+        emergencyContact2Phone.value,
+      );
+    }
+    if (emergencyContact2Relation.present) {
+      map['emergency_contact_2_relation'] = Variable<String>(
+        emergencyContact2Relation.value,
+      );
+    }
+    if (doctorName.present) {
+      map['doctor_name'] = Variable<String>(doctorName.value);
+    }
+    if (doctorPhone.present) {
+      map['doctor_phone'] = Variable<String>(doctorPhone.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('EmergencyInfoCompanion(')
+          ..write('personId: $personId, ')
+          ..write('bloodGroup: $bloodGroup, ')
+          ..write('allergies: $allergies, ')
+          ..write('conditions: $conditions, ')
+          ..write('implantsDevices: $implantsDevices, ')
+          ..write('emergencyContact1Name: $emergencyContact1Name, ')
+          ..write('emergencyContact1Phone: $emergencyContact1Phone, ')
+          ..write('emergencyContact1Relation: $emergencyContact1Relation, ')
+          ..write('emergencyContact2Name: $emergencyContact2Name, ')
+          ..write('emergencyContact2Phone: $emergencyContact2Phone, ')
+          ..write('emergencyContact2Relation: $emergencyContact2Relation, ')
+          ..write('doctorName: $doctorName, ')
+          ..write('doctorPhone: $doctorPhone, ')
+          ..write('notes: $notes, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -5351,6 +6339,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this,
   );
   late final $RemindersTable reminders = $RemindersTable(this);
+  late final $EmergencyInfoTable emergencyInfo = $EmergencyInfoTable(this);
   late final Index documentsDocumentDateIdx = Index(
     'documents_document_date_idx',
     'CREATE INDEX documents_document_date_idx ON documents (document_date)',
@@ -5373,6 +6362,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     billItems,
     medicationPlans,
     reminders,
+    emergencyInfo,
     documentsDocumentDateIdx,
     documentsContentHashIdx,
   ];
@@ -5448,6 +6438,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       ),
       result: [TableUpdate('reminders', kind: UpdateKind.update)],
     ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'people',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('emergency_info', kind: UpdateKind.delete)],
+    ),
   ]);
 }
 
@@ -5519,6 +6516,24 @@ final class $$PeopleTableReferences
     ).filter((f) => f.personId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_remindersRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$EmergencyInfoTable, List<EmergencyInfoRow>>
+  _emergencyInfoRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.emergencyInfo,
+    aliasName: 'people__id__emergency_info__person_id',
+  );
+
+  $$EmergencyInfoTableProcessedTableManager get emergencyInfoRefs {
+    final manager = $$EmergencyInfoTableTableManager(
+      $_db,
+      $_db.emergencyInfo,
+    ).filter((f) => f.personId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_emergencyInfoRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -5620,6 +6635,31 @@ class $$PeopleTableFilterComposer
           }) => $$RemindersTableFilterComposer(
             $db: $db,
             $table: $db.reminders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> emergencyInfoRefs(
+    Expression<bool> Function($$EmergencyInfoTableFilterComposer f) f,
+  ) {
+    final $$EmergencyInfoTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.emergencyInfo,
+      getReferencedColumn: (t) => t.personId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EmergencyInfoTableFilterComposer(
+            $db: $db,
+            $table: $db.emergencyInfo,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -5755,6 +6795,31 @@ class $$PeopleTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> emergencyInfoRefs<T extends Object>(
+    Expression<T> Function($$EmergencyInfoTableAnnotationComposer a) f,
+  ) {
+    final $$EmergencyInfoTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.emergencyInfo,
+      getReferencedColumn: (t) => t.personId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EmergencyInfoTableAnnotationComposer(
+            $db: $db,
+            $table: $db.emergencyInfo,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$PeopleTableTableManager
@@ -5774,6 +6839,7 @@ class $$PeopleTableTableManager
             bool documentsRefs,
             bool medicationPlansRefs,
             bool remindersRefs,
+            bool emergencyInfoRefs,
           })
         > {
   $$PeopleTableTableManager(_$AppDatabase db, $PeopleTable table)
@@ -5824,6 +6890,7 @@ class $$PeopleTableTableManager
                 documentsRefs = false,
                 medicationPlansRefs = false,
                 remindersRefs = false,
+                emergencyInfoRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -5831,6 +6898,7 @@ class $$PeopleTableTableManager
                     if (documentsRefs) db.documents,
                     if (medicationPlansRefs) db.medicationPlans,
                     if (remindersRefs) db.reminders,
+                    if (emergencyInfoRefs) db.emergencyInfo,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -5898,6 +6966,27 @@ class $$PeopleTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (emergencyInfoRefs)
+                        await $_getPrefetchedData<
+                          PersonRow,
+                          $PeopleTable,
+                          EmergencyInfoRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$PeopleTableReferences
+                              ._emergencyInfoRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$PeopleTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).emergencyInfoRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.personId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -5922,6 +7011,7 @@ typedef $$PeopleTableProcessedTableManager =
         bool documentsRefs,
         bool medicationPlansRefs,
         bool remindersRefs,
+        bool emergencyInfoRefs,
       })
     >;
 typedef $$DocumentsTableCreateCompanionBuilder = DocumentsCompanion Function({
@@ -10046,6 +11136,532 @@ typedef $$RemindersTableProcessedTableManager =
       ReminderRow,
       PrefetchHooks Function({bool personId, bool documentId})
     >;
+typedef $$EmergencyInfoTableCreateCompanionBuilder =
+    EmergencyInfoCompanion Function({
+      Value<int> personId,
+      Value<String?> bloodGroup,
+      Value<String?> allergies,
+      Value<String?> conditions,
+      Value<String?> implantsDevices,
+      Value<String?> emergencyContact1Name,
+      Value<String?> emergencyContact1Phone,
+      Value<String?> emergencyContact1Relation,
+      Value<String?> emergencyContact2Name,
+      Value<String?> emergencyContact2Phone,
+      Value<String?> emergencyContact2Relation,
+      Value<String?> doctorName,
+      Value<String?> doctorPhone,
+      Value<String?> notes,
+      required DateTime updatedAt,
+    });
+typedef $$EmergencyInfoTableUpdateCompanionBuilder =
+    EmergencyInfoCompanion Function({
+      Value<int> personId,
+      Value<String?> bloodGroup,
+      Value<String?> allergies,
+      Value<String?> conditions,
+      Value<String?> implantsDevices,
+      Value<String?> emergencyContact1Name,
+      Value<String?> emergencyContact1Phone,
+      Value<String?> emergencyContact1Relation,
+      Value<String?> emergencyContact2Name,
+      Value<String?> emergencyContact2Phone,
+      Value<String?> emergencyContact2Relation,
+      Value<String?> doctorName,
+      Value<String?> doctorPhone,
+      Value<String?> notes,
+      Value<DateTime> updatedAt,
+    });
+
+final class $$EmergencyInfoTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $EmergencyInfoTable, EmergencyInfoRow> {
+  $$EmergencyInfoTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $PeopleTable _personIdTable(_$AppDatabase db) =>
+      db.people.createAlias('emergency_info__person_id__people__id');
+
+  $$PeopleTableProcessedTableManager get personId {
+    final $_column = $_itemColumn<int>('person_id')!;
+
+    final manager = $$PeopleTableTableManager(
+      $_db,
+      $_db.people,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_personIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$EmergencyInfoTableFilterComposer
+    extends Composer<_$AppDatabase, $EmergencyInfoTable> {
+  $$EmergencyInfoTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get bloodGroup => $composableBuilder(
+    column: $table.bloodGroup,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get allergies => $composableBuilder(
+    column: $table.allergies,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get conditions => $composableBuilder(
+    column: $table.conditions,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get implantsDevices => $composableBuilder(
+    column: $table.implantsDevices,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get emergencyContact1Name => $composableBuilder(
+    column: $table.emergencyContact1Name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get emergencyContact1Phone => $composableBuilder(
+    column: $table.emergencyContact1Phone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get emergencyContact1Relation => $composableBuilder(
+    column: $table.emergencyContact1Relation,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get emergencyContact2Name => $composableBuilder(
+    column: $table.emergencyContact2Name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get emergencyContact2Phone => $composableBuilder(
+    column: $table.emergencyContact2Phone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get emergencyContact2Relation => $composableBuilder(
+    column: $table.emergencyContact2Relation,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get doctorName => $composableBuilder(
+    column: $table.doctorName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get doctorPhone => $composableBuilder(
+    column: $table.doctorPhone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$PeopleTableFilterComposer get personId {
+    final $$PeopleTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.personId,
+      referencedTable: $db.people,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PeopleTableFilterComposer(
+            $db: $db,
+            $table: $db.people,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$EmergencyInfoTableOrderingComposer
+    extends Composer<_$AppDatabase, $EmergencyInfoTable> {
+  $$EmergencyInfoTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get bloodGroup => $composableBuilder(
+    column: $table.bloodGroup,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get allergies => $composableBuilder(
+    column: $table.allergies,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get conditions => $composableBuilder(
+    column: $table.conditions,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get implantsDevices => $composableBuilder(
+    column: $table.implantsDevices,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get emergencyContact1Name => $composableBuilder(
+    column: $table.emergencyContact1Name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get emergencyContact1Phone => $composableBuilder(
+    column: $table.emergencyContact1Phone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get emergencyContact1Relation => $composableBuilder(
+    column: $table.emergencyContact1Relation,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get emergencyContact2Name => $composableBuilder(
+    column: $table.emergencyContact2Name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get emergencyContact2Phone => $composableBuilder(
+    column: $table.emergencyContact2Phone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get emergencyContact2Relation => $composableBuilder(
+    column: $table.emergencyContact2Relation,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get doctorName => $composableBuilder(
+    column: $table.doctorName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get doctorPhone => $composableBuilder(
+    column: $table.doctorPhone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$PeopleTableOrderingComposer get personId {
+    final $$PeopleTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.personId,
+      referencedTable: $db.people,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PeopleTableOrderingComposer(
+            $db: $db,
+            $table: $db.people,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$EmergencyInfoTableAnnotationComposer
+    extends Composer<_$AppDatabase, $EmergencyInfoTable> {
+  $$EmergencyInfoTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get bloodGroup => $composableBuilder(
+    column: $table.bloodGroup,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get allergies =>
+      $composableBuilder(column: $table.allergies, builder: (column) => column);
+
+  GeneratedColumn<String> get conditions => $composableBuilder(
+    column: $table.conditions,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get implantsDevices => $composableBuilder(
+    column: $table.implantsDevices,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get emergencyContact1Name => $composableBuilder(
+    column: $table.emergencyContact1Name,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get emergencyContact1Phone => $composableBuilder(
+    column: $table.emergencyContact1Phone,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get emergencyContact1Relation => $composableBuilder(
+    column: $table.emergencyContact1Relation,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get emergencyContact2Name => $composableBuilder(
+    column: $table.emergencyContact2Name,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get emergencyContact2Phone => $composableBuilder(
+    column: $table.emergencyContact2Phone,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get emergencyContact2Relation => $composableBuilder(
+    column: $table.emergencyContact2Relation,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get doctorName => $composableBuilder(
+    column: $table.doctorName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get doctorPhone => $composableBuilder(
+    column: $table.doctorPhone,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $$PeopleTableAnnotationComposer get personId {
+    final $$PeopleTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.personId,
+      referencedTable: $db.people,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PeopleTableAnnotationComposer(
+            $db: $db,
+            $table: $db.people,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$EmergencyInfoTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $EmergencyInfoTable,
+          EmergencyInfoRow,
+          $$EmergencyInfoTableFilterComposer,
+          $$EmergencyInfoTableOrderingComposer,
+          $$EmergencyInfoTableAnnotationComposer,
+          $$EmergencyInfoTableCreateCompanionBuilder,
+          $$EmergencyInfoTableUpdateCompanionBuilder,
+          (EmergencyInfoRow, $$EmergencyInfoTableReferences),
+          EmergencyInfoRow,
+          PrefetchHooks Function({bool personId})
+        > {
+  $$EmergencyInfoTableTableManager(_$AppDatabase db, $EmergencyInfoTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$EmergencyInfoTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$EmergencyInfoTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$EmergencyInfoTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> personId = const Value.absent(),
+                Value<String?> bloodGroup = const Value.absent(),
+                Value<String?> allergies = const Value.absent(),
+                Value<String?> conditions = const Value.absent(),
+                Value<String?> implantsDevices = const Value.absent(),
+                Value<String?> emergencyContact1Name = const Value.absent(),
+                Value<String?> emergencyContact1Phone = const Value.absent(),
+                Value<String?> emergencyContact1Relation = const Value.absent(),
+                Value<String?> emergencyContact2Name = const Value.absent(),
+                Value<String?> emergencyContact2Phone = const Value.absent(),
+                Value<String?> emergencyContact2Relation = const Value.absent(),
+                Value<String?> doctorName = const Value.absent(),
+                Value<String?> doctorPhone = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => EmergencyInfoCompanion(
+                personId: personId,
+                bloodGroup: bloodGroup,
+                allergies: allergies,
+                conditions: conditions,
+                implantsDevices: implantsDevices,
+                emergencyContact1Name: emergencyContact1Name,
+                emergencyContact1Phone: emergencyContact1Phone,
+                emergencyContact1Relation: emergencyContact1Relation,
+                emergencyContact2Name: emergencyContact2Name,
+                emergencyContact2Phone: emergencyContact2Phone,
+                emergencyContact2Relation: emergencyContact2Relation,
+                doctorName: doctorName,
+                doctorPhone: doctorPhone,
+                notes: notes,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> personId = const Value.absent(),
+                Value<String?> bloodGroup = const Value.absent(),
+                Value<String?> allergies = const Value.absent(),
+                Value<String?> conditions = const Value.absent(),
+                Value<String?> implantsDevices = const Value.absent(),
+                Value<String?> emergencyContact1Name = const Value.absent(),
+                Value<String?> emergencyContact1Phone = const Value.absent(),
+                Value<String?> emergencyContact1Relation = const Value.absent(),
+                Value<String?> emergencyContact2Name = const Value.absent(),
+                Value<String?> emergencyContact2Phone = const Value.absent(),
+                Value<String?> emergencyContact2Relation = const Value.absent(),
+                Value<String?> doctorName = const Value.absent(),
+                Value<String?> doctorPhone = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                required DateTime updatedAt,
+              }) => EmergencyInfoCompanion.insert(
+                personId: personId,
+                bloodGroup: bloodGroup,
+                allergies: allergies,
+                conditions: conditions,
+                implantsDevices: implantsDevices,
+                emergencyContact1Name: emergencyContact1Name,
+                emergencyContact1Phone: emergencyContact1Phone,
+                emergencyContact1Relation: emergencyContact1Relation,
+                emergencyContact2Name: emergencyContact2Name,
+                emergencyContact2Phone: emergencyContact2Phone,
+                emergencyContact2Relation: emergencyContact2Relation,
+                doctorName: doctorName,
+                doctorPhone: doctorPhone,
+                notes: notes,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$EmergencyInfoTable, EmergencyInfoRow>(table),
+                  $$EmergencyInfoTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({personId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (personId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.personId,
+                        referencedTable: $$EmergencyInfoTableReferences
+                            ._personIdTable(db),
+                        referencedColumn: $$EmergencyInfoTableReferences
+                            ._personIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$EmergencyInfoTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $EmergencyInfoTable,
+      EmergencyInfoRow,
+      $$EmergencyInfoTableFilterComposer,
+      $$EmergencyInfoTableOrderingComposer,
+      $$EmergencyInfoTableAnnotationComposer,
+      $$EmergencyInfoTableCreateCompanionBuilder,
+      $$EmergencyInfoTableUpdateCompanionBuilder,
+      (EmergencyInfoRow, $$EmergencyInfoTableReferences),
+      EmergencyInfoRow,
+      PrefetchHooks Function({bool personId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -10068,4 +11684,6 @@ class $AppDatabaseManager {
       $$MedicationPlansTableTableManager(_db, _db.medicationPlans);
   $$RemindersTableTableManager get reminders =>
       $$RemindersTableTableManager(_db, _db.reminders);
+  $$EmergencyInfoTableTableManager get emergencyInfo =>
+      $$EmergencyInfoTableTableManager(_db, _db.emergencyInfo);
 }

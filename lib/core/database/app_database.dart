@@ -7,6 +7,7 @@ import '../security/encryption_keys.dart';
 import 'database_encryption.dart';
 
 import '../../features/documents/data/documents_table.dart';
+import '../../features/emergency/data/emergency_table.dart';
 import '../../features/medicines/data/medicines_tables.dart';
 import 'app_database.steps.dart';
 
@@ -17,7 +18,7 @@ part 'app_database.g.dart';
   // (referenced tables first) and deleted in reverse.
   tables: [
     People, Documents, LabResults, Medicines, ImagingReports, MedicalBills, BillItems, //
-    MedicationPlans, Reminders,
+    MedicationPlans, Reminders, EmergencyInfo,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -49,7 +50,7 @@ class AppDatabase extends _$AppDatabase {
   /// Bump this and add a step in [migration] for every schema change.
   /// Then run: dart run drift_dev make-migrations
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -110,6 +111,11 @@ class AppDatabase extends _$AppDatabase {
             // New, empty tables; existing records are not touched.
             await m.createTable(schema.medicationPlans);
             await m.createTable(schema.reminders);
+          },
+          from7To8: (m, schema) async {
+            // Emergency card per person: a new, empty table. Nothing is
+            // filled in from existing records.
+            await m.createTable(schema.emergencyInfo);
           },
         ),
         beforeOpen: (details) async {

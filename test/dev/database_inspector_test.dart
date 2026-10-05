@@ -52,7 +52,7 @@ void main() {
 
     final tables = await inspector.tables();
     expect(tables.map((t) => t.name), [
-      'bill_items', 'documents', 'imaging_reports', 'lab_results', 'medical_bills', 'medication_plans', 'medicines', 'people', 'reminders',
+      'bill_items', 'documents', 'emergency_info', 'imaging_reports', 'lab_results', 'medical_bills', 'medication_plans', 'medicines', 'people', 'reminders',
     ]);
 
     final docs = tables.firstWhere((t) => t.name == 'documents');
@@ -109,5 +109,18 @@ void main() {
 
     expect((await inspector.tables()).firstWhere((t) => t.name == 'documents').rowCount, 1);
     expect(storeDir.listSync(), hasLength(1));
+  });
+
+  test('emergency_info is listed with its real columns', () async {
+    final table = (await inspector.tables()).firstWhere((t) => t.name == 'emergency_info');
+    expect(table.rowCount, 0);
+    expect(table.columns.map((c) => c.name), [
+      'person_id', 'blood_group', 'allergies', 'conditions', 'implants_devices', //
+      'emergency_contact_1_name', 'emergency_contact_1_phone', 'emergency_contact_1_relation',
+      'emergency_contact_2_name', 'emergency_contact_2_phone', 'emergency_contact_2_relation',
+      'doctor_name', 'doctor_phone', 'notes', 'updated_at',
+    ]);
+    expect(table.columns.firstWhere((c) => c.name == 'person_id').primaryKey, isTrue);
+    expect(table.columns.where((c) => c.isDateTime).map((c) => c.name), ['updated_at']);
   });
 }

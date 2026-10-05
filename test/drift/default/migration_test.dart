@@ -12,6 +12,7 @@ import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v5.dart' as v5;
 import 'generated/schema_v6.dart' as v6;
 import 'generated/schema_v7.dart' as v7;
+import 'generated/schema_v8.dart' as v8;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -198,5 +199,78 @@ void main() {
         expect(await newDb.select(newDb.reminders).get(), isEmpty);
       },
     );
+  });
+
+  // v8 adds the emergency card as a new, empty table: nothing is filled in
+  // from existing records. Existing people, records and plans are kept.
+  test('migration from v7 to v8 keeps records and adds an empty emergency table', () async {
+    final oldPeople = <v7.PeopleData>[
+      v7.PeopleData(id: 1, name: 'Test Person', relation: 'Me', createdAt: 1789000000),
+    ];
+    const oldDocs = <v7.DocumentsData>[
+      v7.DocumentsData(
+        id: 1,
+        documentType: 'prescription',
+        title: 'Prescription',
+        documentDate: 1790793000,
+        filePath: 'dddddddddddddddddddddddddddddddd.pdf',
+        fileKind: 'pdf',
+        createdAt: 1790859000,
+        diagnosis: 'Synthetic diagnosis',
+        personId: 1,
+      ),
+    ];
+    final oldPlans = <v7.MedicationPlansData>[
+      v7.MedicationPlansData(
+        id: 1,
+        personId: 1,
+        documentId: 1,
+        medicineName: 'Test tablet',
+        startDate: 1790793000,
+        times: '08:00',
+        asNeeded: 0,
+        active: 1,
+        createdAt: 1790859000,
+      ),
+    ];
+
+    await verifier.testWithDataIntegrity(
+      oldVersion: 7,
+      newVersion: 8,
+      createOld: v7.DatabaseAtV7.new,
+      createNew: v8.DatabaseAtV8.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insertAll(oldDb.people, oldPeople);
+        batch.insertAll(oldDb.documents, oldDocs);
+        batch.insertAll(oldDb.medicationPlans, oldPlans);
+      },
+      validateItems: (newDb) async {
+        expect((await newDb.select(newDb.people).get()).single.relation, 'Me');
+        final docs = await newDb.select(newDb.documents).get();
+        expect(docs.single.diagnosis, 'Synthetic diagnosis');
+        expect(docs.single.personId, 1);
+        expect((await newDb.select(newDb.medicationPlans).get()).single.medicineName, 'Test tablet');
+        expect(await newDb.select(newDb.emergencyInfo).get(), isEmpty);
+      },
+    );
+  });
+
+  test('v8 emergency_info rejects an unknown blood group and cascades on person delete', () async {
+    final schema = await verifier.schemaAt(7);
+    final db = AppDatabase(schema.newConnection());
+    await verifier.migrateAndValidate(db, 8);
+    await db.customStatement("INSERT INTO people (id, name, created_at) VALUES (1, 'Test', 0)");
+    await db.customStatement(
+      "INSERT INTO emergency_info (person_id, blood_group, allergies, updated_at) VALUES (1, 'O+', 'Synthetic', 0)",
+    );
+    await db.customStatement("INSERT INTO people (id, name, created_at) VALUES (2, 'Other', 0)");
+    await expectLater(
+      db.customStatement("INSERT INTO emergency_info (person_id, blood_group, updated_at) VALUES (2, 'Z', 0)"),
+      throwsA(anything),
+    );
+    await db.customStatement('DELETE FROM people WHERE id = 1');
+    expect(await db.select(db.emergencyInfo).get(), isEmpty);
+    await db.close();
   });
 }
