@@ -5,6 +5,7 @@ import '../../../core/security/app_logger.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../core/widgets/buttons.dart';
+import '../../../core/widgets/medical_disclaimer.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/states.dart';
 import '../../documents/domain/medical_document.dart';
@@ -338,6 +339,7 @@ class _SummaryPreview extends StatelessWidget {
           summaryDisclaimer,
           style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
         ),
+        const MedicalDisclaimer(),
       ],
     );
   }

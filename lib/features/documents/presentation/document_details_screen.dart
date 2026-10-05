@@ -6,6 +6,7 @@ import '../../../core/security/app_logger.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/confirmation_dialog.dart';
+import '../../../core/widgets/medical_disclaimer.dart';
 import '../../../core/widgets/metadata_row.dart';
 import '../../../core/widgets/section_header.dart';
 import '../domain/medical_details.dart';
@@ -180,6 +181,7 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
               title: 'Test results',
               children: [
                 LabResultsTable(results: doc.labResults),
+                const MedicalDisclaimer(),
                 if (reminders)
                   MedicinesWatcher(
                     builder: (context, _, list) => RepeatTestReminderAction(document: doc, reminders: list),

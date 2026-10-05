@@ -4,6 +4,7 @@ import '../../../core/security/app_logger.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/confirmation_dialog.dart';
+import '../../../core/widgets/medical_disclaimer.dart';
 import '../../people/domain/person.dart';
 import '../domain/emergency_details.dart';
 import '../domain/emergency_repository.dart';
@@ -196,6 +197,7 @@ class _EmergencyEditScreenState extends State<EmergencyEditScreen> {
           _field(_F.doctorPhone, 'Doctor\'s phone', phone: true),
           _heading('Notes'),
           _field(_F.notes, 'Notes', multiline: true),
+          const MedicalDisclaimer(padding: EdgeInsets.only(top: 16)),
         ],
       ),
       bottomNavigationBar: SafeArea(

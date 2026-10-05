@@ -4,6 +4,7 @@ import '../../../app_scope.dart';
 import '../../../core/security/app_logger.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/date_format.dart';
+import '../../../core/widgets/medical_disclaimer.dart';
 import '../../../core/widgets/states.dart';
 import '../../documents/domain/medical_document.dart';
 import '../../documents/presentation/widgets/lab_results_table.dart';
@@ -101,6 +102,10 @@ class _TrendsScreenState extends State<TrendsScreen> {
                               const _Footnote(),
                             ],
                           ),
+                  ),
+                  const SafeArea(
+                    top: false,
+                    child: MedicalDisclaimer(padding: EdgeInsets.fromLTRB(16, 4, 16, 8)),
                   ),
                 ],
               );
