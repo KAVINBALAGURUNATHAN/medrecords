@@ -6,6 +6,7 @@ import 'package:drift_flutter/drift_flutter.dart';
 import '../security/encryption_keys.dart';
 import 'database_encryption.dart';
 
+import '../../features/appointments/data/appointments_table.dart';
 import '../../features/documents/data/documents_table.dart';
 import '../../features/emergency/data/emergency_table.dart';
 import '../../features/medicines/data/medicines_tables.dart';
@@ -18,7 +19,7 @@ part 'app_database.g.dart';
   // (referenced tables first) and deleted in reverse.
   tables: [
     People, Documents, LabResults, Medicines, ImagingReports, MedicalBills, BillItems, //
-    MedicationPlans, Reminders, EmergencyInfo,
+    MedicationPlans, Reminders, EmergencyInfo, Appointments,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -50,7 +51,7 @@ class AppDatabase extends _$AppDatabase {
   /// Bump this and add a step in [migration] for every schema change.
   /// Then run: dart run drift_dev make-migrations
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 12;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -143,9 +144,52 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(schema.labResults, schema.labResults.page);
             await m.addColumn(schema.medicines, schema.medicines.page);
           },
+          from11To12: (m, schema) async {
+            // Follow-up as document information (kind + interval). Existing
+            // rows keep NULL: the kind is worked out from the written
+            // follow-up date / instructions when read; nothing is guessed.
+            await m.addColumn(schema.documents, schema.documents.followUpKind);
+            await m.addColumn(schema.documents, schema.documents.followUpIntervalValue);
+            await m.addColumn(schema.documents, schema.documents.followUpIntervalUnit);
+            // One appointment system.
+            await m.createTable(schema.appointments);
+            await m.createIndex(schema.appointmentsDateIdx);
+            await m.createIndex(schema.appointmentsPersonIdIdx);
+            await m.createIndex(schema.appointmentsSourceDocumentIdIdx);
+            await convertVisitRemindersToAppointments(m.database);
+          },
         ),
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');
         },
       );
+}
+
+/// v12: open follow-up VISIT reminders (ReminderKind.followUp, not done)
+/// become appointments, so there is one appointment system. Per record,
+/// the earliest such reminder becomes the appointment's reminder (custom
+/// alert at the same time; on only if it was on). The appointment takes
+/// the date and time of the visit written on its record, and that
+/// record's doctor and hospital. The converted reminder row is removed so
+/// it does not fire twice; any second visit reminder for the same record
+/// is left as it was (still listed and still notifying). Reminders without
+/// a record, or whose record has no follow-up date, are not touched.
+Future<void> convertVisitRemindersToAppointments(GeneratedDatabase db) async {
+  const chosen = '''
+    SELECT r.id FROM reminders r JOIN documents d ON d.id = r.document_id
+    WHERE r.kind = 'follow_up' AND r.done = 0 AND d.follow_up_date IS NOT NULL
+      AND r.id = (
+        SELECT r2.id FROM reminders r2
+        WHERE r2.document_id = r.document_id AND r2.kind = 'follow_up' AND r2.done = 0
+        ORDER BY r2.due_at, r2.id LIMIT 1
+      )''';
+  await db.customStatement('''
+    INSERT INTO appointments (person_id, date, time, doctor, hospital, notes, source_document_id,
+      reminder_enabled, reminder_offset, reminder_time, reminder_at, created_at, updated_at)
+    SELECT COALESCE(r.person_id, d.person_id), d.follow_up_date, d.follow_up_time, d.doctor, d.hospital,
+      NULL, d.id, r.notify, 'custom', NULL, r.due_at, r.created_at, r.created_at
+    FROM reminders r JOIN documents d ON d.id = r.document_id
+    WHERE r.id IN ($chosen)
+    ORDER BY r.id''');
+  await db.customStatement('DELETE FROM reminders WHERE id IN ($chosen)');
 }

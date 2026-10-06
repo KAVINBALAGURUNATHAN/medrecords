@@ -645,6 +645,38 @@ class $DocumentsTable extends Documents
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _followUpKindMeta = const VerificationMeta(
+    'followUpKind',
+  );
+  @override
+  late final GeneratedColumn<String> followUpKind = GeneratedColumn<String>(
+    'follow_up_kind',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _followUpIntervalValueMeta =
+      const VerificationMeta('followUpIntervalValue');
+  @override
+  late final GeneratedColumn<int> followUpIntervalValue = GeneratedColumn<int>(
+    'follow_up_interval_value',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _followUpIntervalUnitMeta =
+      const VerificationMeta('followUpIntervalUnit');
+  @override
+  late final GeneratedColumn<String> followUpIntervalUnit =
+      GeneratedColumn<String>(
+        'follow_up_interval_unit',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -677,6 +709,9 @@ class $DocumentsTable extends Documents
     doctorSourceLabel,
     personId,
     followUpTime,
+    followUpKind,
+    followUpIntervalValue,
+    followUpIntervalUnit,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -917,6 +952,33 @@ class $DocumentsTable extends Documents
         ),
       );
     }
+    if (data.containsKey('follow_up_kind')) {
+      context.handle(
+        _followUpKindMeta,
+        followUpKind.isAcceptableOrUnknown(
+          data['follow_up_kind']!,
+          _followUpKindMeta,
+        ),
+      );
+    }
+    if (data.containsKey('follow_up_interval_value')) {
+      context.handle(
+        _followUpIntervalValueMeta,
+        followUpIntervalValue.isAcceptableOrUnknown(
+          data['follow_up_interval_value']!,
+          _followUpIntervalValueMeta,
+        ),
+      );
+    }
+    if (data.containsKey('follow_up_interval_unit')) {
+      context.handle(
+        _followUpIntervalUnitMeta,
+        followUpIntervalUnit.isAcceptableOrUnknown(
+          data['follow_up_interval_unit']!,
+          _followUpIntervalUnitMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -1046,6 +1108,18 @@ class $DocumentsTable extends Documents
         DriftSqlType.string,
         data['${effectivePrefix}follow_up_time'],
       ),
+      followUpKind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}follow_up_kind'],
+      ),
+      followUpIntervalValue: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}follow_up_interval_value'],
+      ),
+      followUpIntervalUnit: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}follow_up_interval_unit'],
+      ),
     );
   }
 
@@ -1135,6 +1209,16 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
   /// Time of the next doctor visit ("HH:mm", 24-hour), when written on the
   /// document next to the follow-up / appointment date. Null otherwise.
   final String? followUpTime;
+
+  /// FollowUpKind.dbValue: exact_date / interval / conditional / none /
+  /// uncertain. Null = not specified.
+  final String? followUpKind;
+
+  /// "Review after 4 weeks" -> 4 (with [followUpIntervalUnit] "weeks").
+  final int? followUpIntervalValue;
+
+  /// FollowUpIntervalUnit.dbValue: days / weeks / months.
+  final String? followUpIntervalUnit;
   const DocumentRow({
     required this.id,
     required this.documentType,
@@ -1166,6 +1250,9 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
     this.doctorSourceLabel,
     this.personId,
     this.followUpTime,
+    this.followUpKind,
+    this.followUpIntervalValue,
+    this.followUpIntervalUnit,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1247,6 +1334,15 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
     }
     if (!nullToAbsent || followUpTime != null) {
       map['follow_up_time'] = Variable<String>(followUpTime);
+    }
+    if (!nullToAbsent || followUpKind != null) {
+      map['follow_up_kind'] = Variable<String>(followUpKind);
+    }
+    if (!nullToAbsent || followUpIntervalValue != null) {
+      map['follow_up_interval_value'] = Variable<int>(followUpIntervalValue);
+    }
+    if (!nullToAbsent || followUpIntervalUnit != null) {
+      map['follow_up_interval_unit'] = Variable<String>(followUpIntervalUnit);
     }
     return map;
   }
@@ -1331,6 +1427,15 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
       followUpTime: followUpTime == null && nullToAbsent
           ? const Value.absent()
           : Value(followUpTime),
+      followUpKind: followUpKind == null && nullToAbsent
+          ? const Value.absent()
+          : Value(followUpKind),
+      followUpIntervalValue: followUpIntervalValue == null && nullToAbsent
+          ? const Value.absent()
+          : Value(followUpIntervalValue),
+      followUpIntervalUnit: followUpIntervalUnit == null && nullToAbsent
+          ? const Value.absent()
+          : Value(followUpIntervalUnit),
     );
   }
 
@@ -1374,6 +1479,13 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
       ),
       personId: serializer.fromJson<int?>(json['personId']),
       followUpTime: serializer.fromJson<String?>(json['followUpTime']),
+      followUpKind: serializer.fromJson<String?>(json['followUpKind']),
+      followUpIntervalValue: serializer.fromJson<int?>(
+        json['followUpIntervalValue'],
+      ),
+      followUpIntervalUnit: serializer.fromJson<String?>(
+        json['followUpIntervalUnit'],
+      ),
     );
   }
   @override
@@ -1410,6 +1522,9 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
       'doctorSourceLabel': serializer.toJson<String?>(doctorSourceLabel),
       'personId': serializer.toJson<int?>(personId),
       'followUpTime': serializer.toJson<String?>(followUpTime),
+      'followUpKind': serializer.toJson<String?>(followUpKind),
+      'followUpIntervalValue': serializer.toJson<int?>(followUpIntervalValue),
+      'followUpIntervalUnit': serializer.toJson<String?>(followUpIntervalUnit),
     };
   }
 
@@ -1444,6 +1559,9 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
     Value<String?> doctorSourceLabel = const Value.absent(),
     Value<int?> personId = const Value.absent(),
     Value<String?> followUpTime = const Value.absent(),
+    Value<String?> followUpKind = const Value.absent(),
+    Value<int?> followUpIntervalValue = const Value.absent(),
+    Value<String?> followUpIntervalUnit = const Value.absent(),
   }) => DocumentRow(
     id: id ?? this.id,
     documentType: documentType ?? this.documentType,
@@ -1489,6 +1607,13 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
         : this.doctorSourceLabel,
     personId: personId.present ? personId.value : this.personId,
     followUpTime: followUpTime.present ? followUpTime.value : this.followUpTime,
+    followUpKind: followUpKind.present ? followUpKind.value : this.followUpKind,
+    followUpIntervalValue: followUpIntervalValue.present
+        ? followUpIntervalValue.value
+        : this.followUpIntervalValue,
+    followUpIntervalUnit: followUpIntervalUnit.present
+        ? followUpIntervalUnit.value
+        : this.followUpIntervalUnit,
   );
   DocumentRow copyWithCompanion(DocumentsCompanion data) {
     return DocumentRow(
@@ -1560,6 +1685,15 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
       followUpTime: data.followUpTime.present
           ? data.followUpTime.value
           : this.followUpTime,
+      followUpKind: data.followUpKind.present
+          ? data.followUpKind.value
+          : this.followUpKind,
+      followUpIntervalValue: data.followUpIntervalValue.present
+          ? data.followUpIntervalValue.value
+          : this.followUpIntervalValue,
+      followUpIntervalUnit: data.followUpIntervalUnit.present
+          ? data.followUpIntervalUnit.value
+          : this.followUpIntervalUnit,
     );
   }
 
@@ -1595,7 +1729,10 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
           ..write('doctorRole: $doctorRole, ')
           ..write('doctorSourceLabel: $doctorSourceLabel, ')
           ..write('personId: $personId, ')
-          ..write('followUpTime: $followUpTime')
+          ..write('followUpTime: $followUpTime, ')
+          ..write('followUpKind: $followUpKind, ')
+          ..write('followUpIntervalValue: $followUpIntervalValue, ')
+          ..write('followUpIntervalUnit: $followUpIntervalUnit')
           ..write(')'))
         .toString();
   }
@@ -1632,6 +1769,9 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
     doctorSourceLabel,
     personId,
     followUpTime,
+    followUpKind,
+    followUpIntervalValue,
+    followUpIntervalUnit,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -1666,7 +1806,10 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
           other.doctorRole == this.doctorRole &&
           other.doctorSourceLabel == this.doctorSourceLabel &&
           other.personId == this.personId &&
-          other.followUpTime == this.followUpTime);
+          other.followUpTime == this.followUpTime &&
+          other.followUpKind == this.followUpKind &&
+          other.followUpIntervalValue == this.followUpIntervalValue &&
+          other.followUpIntervalUnit == this.followUpIntervalUnit);
 }
 
 class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
@@ -1700,6 +1843,9 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
   final Value<String?> doctorSourceLabel;
   final Value<int?> personId;
   final Value<String?> followUpTime;
+  final Value<String?> followUpKind;
+  final Value<int?> followUpIntervalValue;
+  final Value<String?> followUpIntervalUnit;
   const DocumentsCompanion({
     this.id = const Value.absent(),
     this.documentType = const Value.absent(),
@@ -1731,6 +1877,9 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
     this.doctorSourceLabel = const Value.absent(),
     this.personId = const Value.absent(),
     this.followUpTime = const Value.absent(),
+    this.followUpKind = const Value.absent(),
+    this.followUpIntervalValue = const Value.absent(),
+    this.followUpIntervalUnit = const Value.absent(),
   });
   DocumentsCompanion.insert({
     this.id = const Value.absent(),
@@ -1763,6 +1912,9 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
     this.doctorSourceLabel = const Value.absent(),
     this.personId = const Value.absent(),
     this.followUpTime = const Value.absent(),
+    this.followUpKind = const Value.absent(),
+    this.followUpIntervalValue = const Value.absent(),
+    this.followUpIntervalUnit = const Value.absent(),
   }) : documentType = Value(documentType),
        title = Value(title),
        filePath = Value(filePath),
@@ -1798,6 +1950,9 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
     Expression<String>? doctorSourceLabel,
     Expression<int>? personId,
     Expression<String>? followUpTime,
+    Expression<String>? followUpKind,
+    Expression<int>? followUpIntervalValue,
+    Expression<String>? followUpIntervalUnit,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1831,6 +1986,11 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
       if (doctorSourceLabel != null) 'doctor_source_label': doctorSourceLabel,
       if (personId != null) 'person_id': personId,
       if (followUpTime != null) 'follow_up_time': followUpTime,
+      if (followUpKind != null) 'follow_up_kind': followUpKind,
+      if (followUpIntervalValue != null)
+        'follow_up_interval_value': followUpIntervalValue,
+      if (followUpIntervalUnit != null)
+        'follow_up_interval_unit': followUpIntervalUnit,
     });
   }
 
@@ -1865,6 +2025,9 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
     Value<String?>? doctorSourceLabel,
     Value<int?>? personId,
     Value<String?>? followUpTime,
+    Value<String?>? followUpKind,
+    Value<int?>? followUpIntervalValue,
+    Value<String?>? followUpIntervalUnit,
   }) {
     return DocumentsCompanion(
       id: id ?? this.id,
@@ -1897,6 +2060,10 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
       doctorSourceLabel: doctorSourceLabel ?? this.doctorSourceLabel,
       personId: personId ?? this.personId,
       followUpTime: followUpTime ?? this.followUpTime,
+      followUpKind: followUpKind ?? this.followUpKind,
+      followUpIntervalValue:
+          followUpIntervalValue ?? this.followUpIntervalValue,
+      followUpIntervalUnit: followUpIntervalUnit ?? this.followUpIntervalUnit,
     );
   }
 
@@ -1995,6 +2162,19 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
     if (followUpTime.present) {
       map['follow_up_time'] = Variable<String>(followUpTime.value);
     }
+    if (followUpKind.present) {
+      map['follow_up_kind'] = Variable<String>(followUpKind.value);
+    }
+    if (followUpIntervalValue.present) {
+      map['follow_up_interval_value'] = Variable<int>(
+        followUpIntervalValue.value,
+      );
+    }
+    if (followUpIntervalUnit.present) {
+      map['follow_up_interval_unit'] = Variable<String>(
+        followUpIntervalUnit.value,
+      );
+    }
     return map;
   }
 
@@ -2030,7 +2210,10 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
           ..write('doctorRole: $doctorRole, ')
           ..write('doctorSourceLabel: $doctorSourceLabel, ')
           ..write('personId: $personId, ')
-          ..write('followUpTime: $followUpTime')
+          ..write('followUpTime: $followUpTime, ')
+          ..write('followUpKind: $followUpKind, ')
+          ..write('followUpIntervalValue: $followUpIntervalValue, ')
+          ..write('followUpIntervalUnit: $followUpIntervalUnit')
           ..write(')'))
         .toString();
   }
@@ -6478,6 +6661,841 @@ class EmergencyInfoCompanion extends UpdateCompanion<EmergencyInfoRow> {
   }
 }
 
+class $AppointmentsTable extends Appointments
+    with TableInfo<$AppointmentsTable, AppointmentRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AppointmentsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _personIdMeta = const VerificationMeta(
+    'personId',
+  );
+  @override
+  late final GeneratedColumn<int> personId = GeneratedColumn<int>(
+    'person_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES people (id) ON DELETE SET NULL',
+    ),
+  );
+  static const VerificationMeta _dateMeta = const VerificationMeta('date');
+  @override
+  late final GeneratedColumn<DateTime> date = GeneratedColumn<DateTime>(
+    'date',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _timeMeta = const VerificationMeta('time');
+  @override
+  late final GeneratedColumn<String> time = GeneratedColumn<String>(
+    'time',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _doctorMeta = const VerificationMeta('doctor');
+  @override
+  late final GeneratedColumn<String> doctor = GeneratedColumn<String>(
+    'doctor',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _hospitalMeta = const VerificationMeta(
+    'hospital',
+  );
+  @override
+  late final GeneratedColumn<String> hospital = GeneratedColumn<String>(
+    'hospital',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourceDocumentIdMeta = const VerificationMeta(
+    'sourceDocumentId',
+  );
+  @override
+  late final GeneratedColumn<int> sourceDocumentId = GeneratedColumn<int>(
+    'source_document_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES documents (id) ON DELETE SET NULL',
+    ),
+  );
+  static const VerificationMeta _reminderEnabledMeta = const VerificationMeta(
+    'reminderEnabled',
+  );
+  @override
+  late final GeneratedColumn<bool> reminderEnabled = GeneratedColumn<bool>(
+    'reminder_enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("reminder_enabled" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _reminderOffsetMeta = const VerificationMeta(
+    'reminderOffset',
+  );
+  @override
+  late final GeneratedColumn<String> reminderOffset = GeneratedColumn<String>(
+    'reminder_offset',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _reminderTimeMeta = const VerificationMeta(
+    'reminderTime',
+  );
+  @override
+  late final GeneratedColumn<String> reminderTime = GeneratedColumn<String>(
+    'reminder_time',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _reminderAtMeta = const VerificationMeta(
+    'reminderAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> reminderAt = GeneratedColumn<DateTime>(
+    'reminder_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    personId,
+    date,
+    time,
+    doctor,
+    hospital,
+    notes,
+    sourceDocumentId,
+    reminderEnabled,
+    reminderOffset,
+    reminderTime,
+    reminderAt,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'appointments';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AppointmentRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('person_id')) {
+      context.handle(
+        _personIdMeta,
+        personId.isAcceptableOrUnknown(data['person_id']!, _personIdMeta),
+      );
+    }
+    if (data.containsKey('date')) {
+      context.handle(
+        _dateMeta,
+        date.isAcceptableOrUnknown(data['date']!, _dateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dateMeta);
+    }
+    if (data.containsKey('time')) {
+      context.handle(
+        _timeMeta,
+        time.isAcceptableOrUnknown(data['time']!, _timeMeta),
+      );
+    }
+    if (data.containsKey('doctor')) {
+      context.handle(
+        _doctorMeta,
+        doctor.isAcceptableOrUnknown(data['doctor']!, _doctorMeta),
+      );
+    }
+    if (data.containsKey('hospital')) {
+      context.handle(
+        _hospitalMeta,
+        hospital.isAcceptableOrUnknown(data['hospital']!, _hospitalMeta),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('source_document_id')) {
+      context.handle(
+        _sourceDocumentIdMeta,
+        sourceDocumentId.isAcceptableOrUnknown(
+          data['source_document_id']!,
+          _sourceDocumentIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('reminder_enabled')) {
+      context.handle(
+        _reminderEnabledMeta,
+        reminderEnabled.isAcceptableOrUnknown(
+          data['reminder_enabled']!,
+          _reminderEnabledMeta,
+        ),
+      );
+    }
+    if (data.containsKey('reminder_offset')) {
+      context.handle(
+        _reminderOffsetMeta,
+        reminderOffset.isAcceptableOrUnknown(
+          data['reminder_offset']!,
+          _reminderOffsetMeta,
+        ),
+      );
+    }
+    if (data.containsKey('reminder_time')) {
+      context.handle(
+        _reminderTimeMeta,
+        reminderTime.isAcceptableOrUnknown(
+          data['reminder_time']!,
+          _reminderTimeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('reminder_at')) {
+      context.handle(
+        _reminderAtMeta,
+        reminderAt.isAcceptableOrUnknown(data['reminder_at']!, _reminderAtMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  AppointmentRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AppointmentRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      personId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}person_id'],
+      ),
+      date: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}date'],
+      )!,
+      time: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}time'],
+      ),
+      doctor: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}doctor'],
+      ),
+      hospital: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hospital'],
+      ),
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      sourceDocumentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}source_document_id'],
+      ),
+      reminderEnabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}reminder_enabled'],
+      )!,
+      reminderOffset: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reminder_offset'],
+      ),
+      reminderTime: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reminder_time'],
+      ),
+      reminderAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}reminder_at'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $AppointmentsTable createAlias(String alias) {
+    return $AppointmentsTable(attachedDatabase, alias);
+  }
+}
+
+class AppointmentRow extends DataClass implements Insertable<AppointmentRow> {
+  final int id;
+
+  /// The family member; deleting the person keeps the appointment.
+  final int? personId;
+
+  /// Day of the appointment (midnight, local).
+  final DateTime date;
+
+  /// "HH:mm" (24-hour); null = time not set.
+  final String? time;
+  final String? doctor;
+  final String? hospital;
+  final String? notes;
+
+  /// The document it was scheduled from. Deleting that document keeps the
+  /// appointment (the link becomes NULL).
+  final int? sourceDocumentId;
+
+  /// Off unless the user turned it on.
+  final bool reminderEnabled;
+
+  /// ReminderOffset.dbValue: same_day / day_before / custom.
+  final String? reminderOffset;
+
+  /// Alert time of day ("HH:mm") for same_day / day_before.
+  final String? reminderTime;
+
+  /// Alert date and time for custom.
+  final DateTime? reminderAt;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const AppointmentRow({
+    required this.id,
+    this.personId,
+    required this.date,
+    this.time,
+    this.doctor,
+    this.hospital,
+    this.notes,
+    this.sourceDocumentId,
+    required this.reminderEnabled,
+    this.reminderOffset,
+    this.reminderTime,
+    this.reminderAt,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    if (!nullToAbsent || personId != null) {
+      map['person_id'] = Variable<int>(personId);
+    }
+    map['date'] = Variable<DateTime>(date);
+    if (!nullToAbsent || time != null) {
+      map['time'] = Variable<String>(time);
+    }
+    if (!nullToAbsent || doctor != null) {
+      map['doctor'] = Variable<String>(doctor);
+    }
+    if (!nullToAbsent || hospital != null) {
+      map['hospital'] = Variable<String>(hospital);
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    if (!nullToAbsent || sourceDocumentId != null) {
+      map['source_document_id'] = Variable<int>(sourceDocumentId);
+    }
+    map['reminder_enabled'] = Variable<bool>(reminderEnabled);
+    if (!nullToAbsent || reminderOffset != null) {
+      map['reminder_offset'] = Variable<String>(reminderOffset);
+    }
+    if (!nullToAbsent || reminderTime != null) {
+      map['reminder_time'] = Variable<String>(reminderTime);
+    }
+    if (!nullToAbsent || reminderAt != null) {
+      map['reminder_at'] = Variable<DateTime>(reminderAt);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  AppointmentsCompanion toCompanion(bool nullToAbsent) {
+    return AppointmentsCompanion(
+      id: Value(id),
+      personId: personId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(personId),
+      date: Value(date),
+      time: time == null && nullToAbsent ? const Value.absent() : Value(time),
+      doctor: doctor == null && nullToAbsent
+          ? const Value.absent()
+          : Value(doctor),
+      hospital: hospital == null && nullToAbsent
+          ? const Value.absent()
+          : Value(hospital),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      sourceDocumentId: sourceDocumentId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceDocumentId),
+      reminderEnabled: Value(reminderEnabled),
+      reminderOffset: reminderOffset == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reminderOffset),
+      reminderTime: reminderTime == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reminderTime),
+      reminderAt: reminderAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reminderAt),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory AppointmentRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AppointmentRow(
+      id: serializer.fromJson<int>(json['id']),
+      personId: serializer.fromJson<int?>(json['personId']),
+      date: serializer.fromJson<DateTime>(json['date']),
+      time: serializer.fromJson<String?>(json['time']),
+      doctor: serializer.fromJson<String?>(json['doctor']),
+      hospital: serializer.fromJson<String?>(json['hospital']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      sourceDocumentId: serializer.fromJson<int?>(json['sourceDocumentId']),
+      reminderEnabled: serializer.fromJson<bool>(json['reminderEnabled']),
+      reminderOffset: serializer.fromJson<String?>(json['reminderOffset']),
+      reminderTime: serializer.fromJson<String?>(json['reminderTime']),
+      reminderAt: serializer.fromJson<DateTime?>(json['reminderAt']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'personId': serializer.toJson<int?>(personId),
+      'date': serializer.toJson<DateTime>(date),
+      'time': serializer.toJson<String?>(time),
+      'doctor': serializer.toJson<String?>(doctor),
+      'hospital': serializer.toJson<String?>(hospital),
+      'notes': serializer.toJson<String?>(notes),
+      'sourceDocumentId': serializer.toJson<int?>(sourceDocumentId),
+      'reminderEnabled': serializer.toJson<bool>(reminderEnabled),
+      'reminderOffset': serializer.toJson<String?>(reminderOffset),
+      'reminderTime': serializer.toJson<String?>(reminderTime),
+      'reminderAt': serializer.toJson<DateTime?>(reminderAt),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  AppointmentRow copyWith({
+    int? id,
+    Value<int?> personId = const Value.absent(),
+    DateTime? date,
+    Value<String?> time = const Value.absent(),
+    Value<String?> doctor = const Value.absent(),
+    Value<String?> hospital = const Value.absent(),
+    Value<String?> notes = const Value.absent(),
+    Value<int?> sourceDocumentId = const Value.absent(),
+    bool? reminderEnabled,
+    Value<String?> reminderOffset = const Value.absent(),
+    Value<String?> reminderTime = const Value.absent(),
+    Value<DateTime?> reminderAt = const Value.absent(),
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => AppointmentRow(
+    id: id ?? this.id,
+    personId: personId.present ? personId.value : this.personId,
+    date: date ?? this.date,
+    time: time.present ? time.value : this.time,
+    doctor: doctor.present ? doctor.value : this.doctor,
+    hospital: hospital.present ? hospital.value : this.hospital,
+    notes: notes.present ? notes.value : this.notes,
+    sourceDocumentId: sourceDocumentId.present
+        ? sourceDocumentId.value
+        : this.sourceDocumentId,
+    reminderEnabled: reminderEnabled ?? this.reminderEnabled,
+    reminderOffset: reminderOffset.present
+        ? reminderOffset.value
+        : this.reminderOffset,
+    reminderTime: reminderTime.present ? reminderTime.value : this.reminderTime,
+    reminderAt: reminderAt.present ? reminderAt.value : this.reminderAt,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  AppointmentRow copyWithCompanion(AppointmentsCompanion data) {
+    return AppointmentRow(
+      id: data.id.present ? data.id.value : this.id,
+      personId: data.personId.present ? data.personId.value : this.personId,
+      date: data.date.present ? data.date.value : this.date,
+      time: data.time.present ? data.time.value : this.time,
+      doctor: data.doctor.present ? data.doctor.value : this.doctor,
+      hospital: data.hospital.present ? data.hospital.value : this.hospital,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      sourceDocumentId: data.sourceDocumentId.present
+          ? data.sourceDocumentId.value
+          : this.sourceDocumentId,
+      reminderEnabled: data.reminderEnabled.present
+          ? data.reminderEnabled.value
+          : this.reminderEnabled,
+      reminderOffset: data.reminderOffset.present
+          ? data.reminderOffset.value
+          : this.reminderOffset,
+      reminderTime: data.reminderTime.present
+          ? data.reminderTime.value
+          : this.reminderTime,
+      reminderAt: data.reminderAt.present
+          ? data.reminderAt.value
+          : this.reminderAt,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AppointmentRow(')
+          ..write('id: $id, ')
+          ..write('personId: $personId, ')
+          ..write('date: $date, ')
+          ..write('time: $time, ')
+          ..write('doctor: $doctor, ')
+          ..write('hospital: $hospital, ')
+          ..write('notes: $notes, ')
+          ..write('sourceDocumentId: $sourceDocumentId, ')
+          ..write('reminderEnabled: $reminderEnabled, ')
+          ..write('reminderOffset: $reminderOffset, ')
+          ..write('reminderTime: $reminderTime, ')
+          ..write('reminderAt: $reminderAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    personId,
+    date,
+    time,
+    doctor,
+    hospital,
+    notes,
+    sourceDocumentId,
+    reminderEnabled,
+    reminderOffset,
+    reminderTime,
+    reminderAt,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AppointmentRow &&
+          other.id == this.id &&
+          other.personId == this.personId &&
+          other.date == this.date &&
+          other.time == this.time &&
+          other.doctor == this.doctor &&
+          other.hospital == this.hospital &&
+          other.notes == this.notes &&
+          other.sourceDocumentId == this.sourceDocumentId &&
+          other.reminderEnabled == this.reminderEnabled &&
+          other.reminderOffset == this.reminderOffset &&
+          other.reminderTime == this.reminderTime &&
+          other.reminderAt == this.reminderAt &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class AppointmentsCompanion extends UpdateCompanion<AppointmentRow> {
+  final Value<int> id;
+  final Value<int?> personId;
+  final Value<DateTime> date;
+  final Value<String?> time;
+  final Value<String?> doctor;
+  final Value<String?> hospital;
+  final Value<String?> notes;
+  final Value<int?> sourceDocumentId;
+  final Value<bool> reminderEnabled;
+  final Value<String?> reminderOffset;
+  final Value<String?> reminderTime;
+  final Value<DateTime?> reminderAt;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  const AppointmentsCompanion({
+    this.id = const Value.absent(),
+    this.personId = const Value.absent(),
+    this.date = const Value.absent(),
+    this.time = const Value.absent(),
+    this.doctor = const Value.absent(),
+    this.hospital = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.sourceDocumentId = const Value.absent(),
+    this.reminderEnabled = const Value.absent(),
+    this.reminderOffset = const Value.absent(),
+    this.reminderTime = const Value.absent(),
+    this.reminderAt = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  AppointmentsCompanion.insert({
+    this.id = const Value.absent(),
+    this.personId = const Value.absent(),
+    required DateTime date,
+    this.time = const Value.absent(),
+    this.doctor = const Value.absent(),
+    this.hospital = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.sourceDocumentId = const Value.absent(),
+    this.reminderEnabled = const Value.absent(),
+    this.reminderOffset = const Value.absent(),
+    this.reminderTime = const Value.absent(),
+    this.reminderAt = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  }) : date = Value(date);
+  static Insertable<AppointmentRow> custom({
+    Expression<int>? id,
+    Expression<int>? personId,
+    Expression<DateTime>? date,
+    Expression<String>? time,
+    Expression<String>? doctor,
+    Expression<String>? hospital,
+    Expression<String>? notes,
+    Expression<int>? sourceDocumentId,
+    Expression<bool>? reminderEnabled,
+    Expression<String>? reminderOffset,
+    Expression<String>? reminderTime,
+    Expression<DateTime>? reminderAt,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (personId != null) 'person_id': personId,
+      if (date != null) 'date': date,
+      if (time != null) 'time': time,
+      if (doctor != null) 'doctor': doctor,
+      if (hospital != null) 'hospital': hospital,
+      if (notes != null) 'notes': notes,
+      if (sourceDocumentId != null) 'source_document_id': sourceDocumentId,
+      if (reminderEnabled != null) 'reminder_enabled': reminderEnabled,
+      if (reminderOffset != null) 'reminder_offset': reminderOffset,
+      if (reminderTime != null) 'reminder_time': reminderTime,
+      if (reminderAt != null) 'reminder_at': reminderAt,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  AppointmentsCompanion copyWith({
+    Value<int>? id,
+    Value<int?>? personId,
+    Value<DateTime>? date,
+    Value<String?>? time,
+    Value<String?>? doctor,
+    Value<String?>? hospital,
+    Value<String?>? notes,
+    Value<int?>? sourceDocumentId,
+    Value<bool>? reminderEnabled,
+    Value<String?>? reminderOffset,
+    Value<String?>? reminderTime,
+    Value<DateTime?>? reminderAt,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+  }) {
+    return AppointmentsCompanion(
+      id: id ?? this.id,
+      personId: personId ?? this.personId,
+      date: date ?? this.date,
+      time: time ?? this.time,
+      doctor: doctor ?? this.doctor,
+      hospital: hospital ?? this.hospital,
+      notes: notes ?? this.notes,
+      sourceDocumentId: sourceDocumentId ?? this.sourceDocumentId,
+      reminderEnabled: reminderEnabled ?? this.reminderEnabled,
+      reminderOffset: reminderOffset ?? this.reminderOffset,
+      reminderTime: reminderTime ?? this.reminderTime,
+      reminderAt: reminderAt ?? this.reminderAt,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (personId.present) {
+      map['person_id'] = Variable<int>(personId.value);
+    }
+    if (date.present) {
+      map['date'] = Variable<DateTime>(date.value);
+    }
+    if (time.present) {
+      map['time'] = Variable<String>(time.value);
+    }
+    if (doctor.present) {
+      map['doctor'] = Variable<String>(doctor.value);
+    }
+    if (hospital.present) {
+      map['hospital'] = Variable<String>(hospital.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (sourceDocumentId.present) {
+      map['source_document_id'] = Variable<int>(sourceDocumentId.value);
+    }
+    if (reminderEnabled.present) {
+      map['reminder_enabled'] = Variable<bool>(reminderEnabled.value);
+    }
+    if (reminderOffset.present) {
+      map['reminder_offset'] = Variable<String>(reminderOffset.value);
+    }
+    if (reminderTime.present) {
+      map['reminder_time'] = Variable<String>(reminderTime.value);
+    }
+    if (reminderAt.present) {
+      map['reminder_at'] = Variable<DateTime>(reminderAt.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AppointmentsCompanion(')
+          ..write('id: $id, ')
+          ..write('personId: $personId, ')
+          ..write('date: $date, ')
+          ..write('time: $time, ')
+          ..write('doctor: $doctor, ')
+          ..write('hospital: $hospital, ')
+          ..write('notes: $notes, ')
+          ..write('sourceDocumentId: $sourceDocumentId, ')
+          ..write('reminderEnabled: $reminderEnabled, ')
+          ..write('reminderOffset: $reminderOffset, ')
+          ..write('reminderTime: $reminderTime, ')
+          ..write('reminderAt: $reminderAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -6493,6 +7511,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final $RemindersTable reminders = $RemindersTable(this);
   late final $EmergencyInfoTable emergencyInfo = $EmergencyInfoTable(this);
+  late final $AppointmentsTable appointments = $AppointmentsTable(this);
   late final Index documentsTimelineIdx = Index(
     'documents_timeline_idx',
     'CREATE INDEX documents_timeline_idx ON documents (document_date, created_at)',
@@ -6533,6 +7552,18 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'reminders_document_id_idx',
     'CREATE INDEX reminders_document_id_idx ON reminders (document_id)',
   );
+  late final Index appointmentsDateIdx = Index(
+    'appointments_date_idx',
+    'CREATE INDEX appointments_date_idx ON appointments (date)',
+  );
+  late final Index appointmentsPersonIdIdx = Index(
+    'appointments_person_id_idx',
+    'CREATE INDEX appointments_person_id_idx ON appointments (person_id)',
+  );
+  late final Index appointmentsSourceDocumentIdIdx = Index(
+    'appointments_source_document_id_idx',
+    'CREATE INDEX appointments_source_document_id_idx ON appointments (source_document_id)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -6548,6 +7579,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     medicationPlans,
     reminders,
     emergencyInfo,
+    appointments,
     documentsTimelineIdx,
     documentsContentHashIdx,
     documentsPersonIdIdx,
@@ -6558,6 +7590,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     medicationPlansDocumentIdIdx,
     remindersPersonIdIdx,
     remindersDocumentIdIdx,
+    appointmentsDateIdx,
+    appointmentsPersonIdIdx,
+    appointmentsSourceDocumentIdIdx,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -6637,6 +7672,20 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('emergency_info', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'people',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('appointments', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'documents',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('appointments', kind: UpdateKind.update)],
     ),
   ]);
 }
@@ -6727,6 +7776,24 @@ final class $$PeopleTableReferences
     ).filter((f) => f.personId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_emergencyInfoRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$AppointmentsTable, List<AppointmentRow>>
+  _appointmentsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.appointments,
+    aliasName: 'people__id__appointments__person_id',
+  );
+
+  $$AppointmentsTableProcessedTableManager get appointmentsRefs {
+    final manager = $$AppointmentsTableTableManager(
+      $_db,
+      $_db.appointments,
+    ).filter((f) => f.personId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_appointmentsRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -6853,6 +7920,31 @@ class $$PeopleTableFilterComposer
           }) => $$EmergencyInfoTableFilterComposer(
             $db: $db,
             $table: $db.emergencyInfo,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> appointmentsRefs(
+    Expression<bool> Function($$AppointmentsTableFilterComposer f) f,
+  ) {
+    final $$AppointmentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.appointments,
+      getReferencedColumn: (t) => t.personId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AppointmentsTableFilterComposer(
+            $db: $db,
+            $table: $db.appointments,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -7013,6 +8105,31 @@ class $$PeopleTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> appointmentsRefs<T extends Object>(
+    Expression<T> Function($$AppointmentsTableAnnotationComposer a) f,
+  ) {
+    final $$AppointmentsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.appointments,
+      getReferencedColumn: (t) => t.personId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AppointmentsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.appointments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$PeopleTableTableManager
@@ -7033,6 +8150,7 @@ class $$PeopleTableTableManager
             bool medicationPlansRefs,
             bool remindersRefs,
             bool emergencyInfoRefs,
+            bool appointmentsRefs,
           })
         > {
   $$PeopleTableTableManager(_$AppDatabase db, $PeopleTable table)
@@ -7084,6 +8202,7 @@ class $$PeopleTableTableManager
                 medicationPlansRefs = false,
                 remindersRefs = false,
                 emergencyInfoRefs = false,
+                appointmentsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -7092,6 +8211,7 @@ class $$PeopleTableTableManager
                     if (medicationPlansRefs) db.medicationPlans,
                     if (remindersRefs) db.reminders,
                     if (emergencyInfoRefs) db.emergencyInfo,
+                    if (appointmentsRefs) db.appointments,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -7180,6 +8300,27 @@ class $$PeopleTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (appointmentsRefs)
+                        await $_getPrefetchedData<
+                          PersonRow,
+                          $PeopleTable,
+                          AppointmentRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$PeopleTableReferences
+                              ._appointmentsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$PeopleTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).appointmentsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.personId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -7205,6 +8346,7 @@ typedef $$PeopleTableProcessedTableManager =
         bool medicationPlansRefs,
         bool remindersRefs,
         bool emergencyInfoRefs,
+        bool appointmentsRefs,
       })
     >;
 typedef $$DocumentsTableCreateCompanionBuilder = DocumentsCompanion Function({
@@ -7238,6 +8380,9 @@ typedef $$DocumentsTableCreateCompanionBuilder = DocumentsCompanion Function({
   Value<String?> doctorSourceLabel,
   Value<int?> personId,
   Value<String?> followUpTime,
+  Value<String?> followUpKind,
+  Value<int?> followUpIntervalValue,
+  Value<String?> followUpIntervalUnit,
 });
 typedef $$DocumentsTableUpdateCompanionBuilder = DocumentsCompanion Function({
   Value<int> id,
@@ -7270,6 +8415,9 @@ typedef $$DocumentsTableUpdateCompanionBuilder = DocumentsCompanion Function({
   Value<String?> doctorSourceLabel,
   Value<int?> personId,
   Value<String?> followUpTime,
+  Value<String?> followUpKind,
+  Value<int?> followUpIntervalValue,
+  Value<String?> followUpIntervalUnit,
 });
 
 final class $$DocumentsTableReferences
@@ -7416,6 +8564,24 @@ final class $$DocumentsTableReferences
     ).filter((f) => f.documentId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_remindersRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$AppointmentsTable, List<AppointmentRow>>
+  _appointmentsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.appointments,
+    aliasName: 'documents__id__appointments__source_document_id',
+  );
+
+  $$AppointmentsTableProcessedTableManager get appointmentsRefs {
+    final manager = $$AppointmentsTableTableManager(
+      $_db,
+      $_db.appointments,
+    ).filter((f) => f.sourceDocumentId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_appointmentsRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -7573,6 +8739,21 @@ class $$DocumentsTableFilterComposer
 
   ColumnFilters<String> get followUpTime => $composableBuilder(
     column: $table.followUpTime,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get followUpKind => $composableBuilder(
+    column: $table.followUpKind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get followUpIntervalValue => $composableBuilder(
+    column: $table.followUpIntervalValue,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get followUpIntervalUnit => $composableBuilder(
+    column: $table.followUpIntervalUnit,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7773,6 +8954,31 @@ class $$DocumentsTableFilterComposer
     );
     return f(composer);
   }
+
+  Expression<bool> appointmentsRefs(
+    Expression<bool> Function($$AppointmentsTableFilterComposer f) f,
+  ) {
+    final $$AppointmentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.appointments,
+      getReferencedColumn: (t) => t.sourceDocumentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AppointmentsTableFilterComposer(
+            $db: $db,
+            $table: $db.appointments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$DocumentsTableOrderingComposer
@@ -7926,6 +9132,21 @@ class $$DocumentsTableOrderingComposer
 
   ColumnOrderings<String> get followUpTime => $composableBuilder(
     column: $table.followUpTime,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get followUpKind => $composableBuilder(
+    column: $table.followUpKind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get followUpIntervalValue => $composableBuilder(
+    column: $table.followUpIntervalValue,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get followUpIntervalUnit => $composableBuilder(
+    column: $table.followUpIntervalUnit,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -8084,6 +9305,21 @@ class $$DocumentsTableAnnotationComposer
 
   GeneratedColumn<String> get followUpTime => $composableBuilder(
     column: $table.followUpTime,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get followUpKind => $composableBuilder(
+    column: $table.followUpKind,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get followUpIntervalValue => $composableBuilder(
+    column: $table.followUpIntervalValue,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get followUpIntervalUnit => $composableBuilder(
+    column: $table.followUpIntervalUnit,
     builder: (column) => column,
   );
 
@@ -8284,6 +9520,31 @@ class $$DocumentsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> appointmentsRefs<T extends Object>(
+    Expression<T> Function($$AppointmentsTableAnnotationComposer a) f,
+  ) {
+    final $$AppointmentsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.appointments,
+      getReferencedColumn: (t) => t.sourceDocumentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AppointmentsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.appointments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$DocumentsTableTableManager
@@ -8308,6 +9569,7 @@ class $$DocumentsTableTableManager
             bool billItemsRefs,
             bool medicationPlansRefs,
             bool remindersRefs,
+            bool appointmentsRefs,
           })
         > {
   $$DocumentsTableTableManager(_$AppDatabase db, $DocumentsTable table)
@@ -8353,6 +9615,9 @@ class $$DocumentsTableTableManager
                 Value<String?> doctorSourceLabel = const Value.absent(),
                 Value<int?> personId = const Value.absent(),
                 Value<String?> followUpTime = const Value.absent(),
+                Value<String?> followUpKind = const Value.absent(),
+                Value<int?> followUpIntervalValue = const Value.absent(),
+                Value<String?> followUpIntervalUnit = const Value.absent(),
               }) => DocumentsCompanion(
                 id: id,
                 documentType: documentType,
@@ -8384,6 +9649,9 @@ class $$DocumentsTableTableManager
                 doctorSourceLabel: doctorSourceLabel,
                 personId: personId,
                 followUpTime: followUpTime,
+                followUpKind: followUpKind,
+                followUpIntervalValue: followUpIntervalValue,
+                followUpIntervalUnit: followUpIntervalUnit,
               ),
           createCompanionCallback:
               ({
@@ -8417,6 +9685,9 @@ class $$DocumentsTableTableManager
                 Value<String?> doctorSourceLabel = const Value.absent(),
                 Value<int?> personId = const Value.absent(),
                 Value<String?> followUpTime = const Value.absent(),
+                Value<String?> followUpKind = const Value.absent(),
+                Value<int?> followUpIntervalValue = const Value.absent(),
+                Value<String?> followUpIntervalUnit = const Value.absent(),
               }) => DocumentsCompanion.insert(
                 id: id,
                 documentType: documentType,
@@ -8448,6 +9719,9 @@ class $$DocumentsTableTableManager
                 doctorSourceLabel: doctorSourceLabel,
                 personId: personId,
                 followUpTime: followUpTime,
+                followUpKind: followUpKind,
+                followUpIntervalValue: followUpIntervalValue,
+                followUpIntervalUnit: followUpIntervalUnit,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -8467,6 +9741,7 @@ class $$DocumentsTableTableManager
                 billItemsRefs = false,
                 medicationPlansRefs = false,
                 remindersRefs = false,
+                appointmentsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -8478,6 +9753,7 @@ class $$DocumentsTableTableManager
                     if (billItemsRefs) db.billItems,
                     if (medicationPlansRefs) db.medicationPlans,
                     if (remindersRefs) db.reminders,
+                    if (appointmentsRefs) db.appointments,
                   ],
                   addJoins:
                       <
@@ -8658,6 +9934,27 @@ class $$DocumentsTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (appointmentsRefs)
+                        await $_getPrefetchedData<
+                          DocumentRow,
+                          $DocumentsTable,
+                          AppointmentRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$DocumentsTableReferences
+                              ._appointmentsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$DocumentsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).appointmentsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.sourceDocumentId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -8687,6 +9984,7 @@ typedef $$DocumentsTableProcessedTableManager =
         bool billItemsRefs,
         bool medicationPlansRefs,
         bool remindersRefs,
+        bool appointmentsRefs,
       })
     >;
 typedef $$LabResultsTableCreateCompanionBuilder = LabResultsCompanion Function({
@@ -11914,6 +13212,580 @@ typedef $$EmergencyInfoTableProcessedTableManager =
       EmergencyInfoRow,
       PrefetchHooks Function({bool personId})
     >;
+typedef $$AppointmentsTableCreateCompanionBuilder =
+    AppointmentsCompanion Function({
+      Value<int> id,
+      Value<int?> personId,
+      required DateTime date,
+      Value<String?> time,
+      Value<String?> doctor,
+      Value<String?> hospital,
+      Value<String?> notes,
+      Value<int?> sourceDocumentId,
+      Value<bool> reminderEnabled,
+      Value<String?> reminderOffset,
+      Value<String?> reminderTime,
+      Value<DateTime?> reminderAt,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+    });
+typedef $$AppointmentsTableUpdateCompanionBuilder =
+    AppointmentsCompanion Function({
+      Value<int> id,
+      Value<int?> personId,
+      Value<DateTime> date,
+      Value<String?> time,
+      Value<String?> doctor,
+      Value<String?> hospital,
+      Value<String?> notes,
+      Value<int?> sourceDocumentId,
+      Value<bool> reminderEnabled,
+      Value<String?> reminderOffset,
+      Value<String?> reminderTime,
+      Value<DateTime?> reminderAt,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+    });
+
+final class $$AppointmentsTableReferences
+    extends BaseReferences<_$AppDatabase, $AppointmentsTable, AppointmentRow> {
+  $$AppointmentsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $PeopleTable _personIdTable(_$AppDatabase db) =>
+      db.people.createAlias('appointments__person_id__people__id');
+
+  $$PeopleTableProcessedTableManager? get personId {
+    final $_column = $_itemColumn<int>('person_id');
+    if ($_column == null) return null;
+    final manager = $$PeopleTableTableManager(
+      $_db,
+      $_db.people,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_personIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $DocumentsTable _sourceDocumentIdTable(_$AppDatabase db) => db
+      .documents
+      .createAlias('appointments__source_document_id__documents__id');
+
+  $$DocumentsTableProcessedTableManager? get sourceDocumentId {
+    final $_column = $_itemColumn<int>('source_document_id');
+    if ($_column == null) return null;
+    final manager = $$DocumentsTableTableManager(
+      $_db,
+      $_db.documents,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_sourceDocumentIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$AppointmentsTableFilterComposer
+    extends Composer<_$AppDatabase, $AppointmentsTable> {
+  $$AppointmentsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get time => $composableBuilder(
+    column: $table.time,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get doctor => $composableBuilder(
+    column: $table.doctor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get hospital => $composableBuilder(
+    column: $table.hospital,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get reminderEnabled => $composableBuilder(
+    column: $table.reminderEnabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reminderOffset => $composableBuilder(
+    column: $table.reminderOffset,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reminderTime => $composableBuilder(
+    column: $table.reminderTime,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get reminderAt => $composableBuilder(
+    column: $table.reminderAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$PeopleTableFilterComposer get personId {
+    final $$PeopleTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.personId,
+      referencedTable: $db.people,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PeopleTableFilterComposer(
+            $db: $db,
+            $table: $db.people,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$DocumentsTableFilterComposer get sourceDocumentId {
+    final $$DocumentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sourceDocumentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableFilterComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AppointmentsTableOrderingComposer
+    extends Composer<_$AppDatabase, $AppointmentsTable> {
+  $$AppointmentsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get time => $composableBuilder(
+    column: $table.time,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get doctor => $composableBuilder(
+    column: $table.doctor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get hospital => $composableBuilder(
+    column: $table.hospital,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get reminderEnabled => $composableBuilder(
+    column: $table.reminderEnabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reminderOffset => $composableBuilder(
+    column: $table.reminderOffset,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reminderTime => $composableBuilder(
+    column: $table.reminderTime,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get reminderAt => $composableBuilder(
+    column: $table.reminderAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$PeopleTableOrderingComposer get personId {
+    final $$PeopleTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.personId,
+      referencedTable: $db.people,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PeopleTableOrderingComposer(
+            $db: $db,
+            $table: $db.people,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$DocumentsTableOrderingComposer get sourceDocumentId {
+    final $$DocumentsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sourceDocumentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableOrderingComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AppointmentsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AppointmentsTable> {
+  $$AppointmentsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get date =>
+      $composableBuilder(column: $table.date, builder: (column) => column);
+
+  GeneratedColumn<String> get time =>
+      $composableBuilder(column: $table.time, builder: (column) => column);
+
+  GeneratedColumn<String> get doctor =>
+      $composableBuilder(column: $table.doctor, builder: (column) => column);
+
+  GeneratedColumn<String> get hospital =>
+      $composableBuilder(column: $table.hospital, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<bool> get reminderEnabled => $composableBuilder(
+    column: $table.reminderEnabled,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get reminderOffset => $composableBuilder(
+    column: $table.reminderOffset,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get reminderTime => $composableBuilder(
+    column: $table.reminderTime,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get reminderAt => $composableBuilder(
+    column: $table.reminderAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $$PeopleTableAnnotationComposer get personId {
+    final $$PeopleTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.personId,
+      referencedTable: $db.people,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PeopleTableAnnotationComposer(
+            $db: $db,
+            $table: $db.people,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$DocumentsTableAnnotationComposer get sourceDocumentId {
+    final $$DocumentsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sourceDocumentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AppointmentsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AppointmentsTable,
+          AppointmentRow,
+          $$AppointmentsTableFilterComposer,
+          $$AppointmentsTableOrderingComposer,
+          $$AppointmentsTableAnnotationComposer,
+          $$AppointmentsTableCreateCompanionBuilder,
+          $$AppointmentsTableUpdateCompanionBuilder,
+          (AppointmentRow, $$AppointmentsTableReferences),
+          AppointmentRow,
+          PrefetchHooks Function({bool personId, bool sourceDocumentId})
+        > {
+  $$AppointmentsTableTableManager(_$AppDatabase db, $AppointmentsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AppointmentsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AppointmentsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AppointmentsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int?> personId = const Value.absent(),
+                Value<DateTime> date = const Value.absent(),
+                Value<String?> time = const Value.absent(),
+                Value<String?> doctor = const Value.absent(),
+                Value<String?> hospital = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<int?> sourceDocumentId = const Value.absent(),
+                Value<bool> reminderEnabled = const Value.absent(),
+                Value<String?> reminderOffset = const Value.absent(),
+                Value<String?> reminderTime = const Value.absent(),
+                Value<DateTime?> reminderAt = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => AppointmentsCompanion(
+                id: id,
+                personId: personId,
+                date: date,
+                time: time,
+                doctor: doctor,
+                hospital: hospital,
+                notes: notes,
+                sourceDocumentId: sourceDocumentId,
+                reminderEnabled: reminderEnabled,
+                reminderOffset: reminderOffset,
+                reminderTime: reminderTime,
+                reminderAt: reminderAt,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int?> personId = const Value.absent(),
+                required DateTime date,
+                Value<String?> time = const Value.absent(),
+                Value<String?> doctor = const Value.absent(),
+                Value<String?> hospital = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<int?> sourceDocumentId = const Value.absent(),
+                Value<bool> reminderEnabled = const Value.absent(),
+                Value<String?> reminderOffset = const Value.absent(),
+                Value<String?> reminderTime = const Value.absent(),
+                Value<DateTime?> reminderAt = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => AppointmentsCompanion.insert(
+                id: id,
+                personId: personId,
+                date: date,
+                time: time,
+                doctor: doctor,
+                hospital: hospital,
+                notes: notes,
+                sourceDocumentId: sourceDocumentId,
+                reminderEnabled: reminderEnabled,
+                reminderOffset: reminderOffset,
+                reminderTime: reminderTime,
+                reminderAt: reminderAt,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AppointmentsTable, AppointmentRow>(table),
+                  $$AppointmentsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({personId = false, sourceDocumentId = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (personId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.personId,
+                            referencedTable: $$AppointmentsTableReferences
+                                ._personIdTable(db),
+                            referencedColumn: $$AppointmentsTableReferences
+                                ._personIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+                        if (sourceDocumentId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.sourceDocumentId,
+                            referencedTable: $$AppointmentsTableReferences
+                                ._sourceDocumentIdTable(db),
+                            referencedColumn: $$AppointmentsTableReferences
+                                ._sourceDocumentIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$AppointmentsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AppointmentsTable,
+      AppointmentRow,
+      $$AppointmentsTableFilterComposer,
+      $$AppointmentsTableOrderingComposer,
+      $$AppointmentsTableAnnotationComposer,
+      $$AppointmentsTableCreateCompanionBuilder,
+      $$AppointmentsTableUpdateCompanionBuilder,
+      (AppointmentRow, $$AppointmentsTableReferences),
+      AppointmentRow,
+      PrefetchHooks Function({bool personId, bool sourceDocumentId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -11938,4 +13810,6 @@ class $AppDatabaseManager {
       $$RemindersTableTableManager(_db, _db.reminders);
   $$EmergencyInfoTableTableManager get emergencyInfo =>
       $$EmergencyInfoTableTableManager(_db, _db.emergencyInfo);
+  $$AppointmentsTableTableManager get appointments =>
+      $$AppointmentsTableTableManager(_db, _db.appointments);
 }

@@ -114,6 +114,20 @@ class Documents extends Table {
   /// Time of the next doctor visit ("HH:mm", 24-hour), when written on the
   /// document next to the follow-up / appointment date. Null otherwise.
   TextColumn get followUpTime => text().nullable()();
+
+  // ---- v12: what the document says about the next visit ----
+  // Document information only; appointments are a separate table. Records
+  // saved before v12 keep NULL here (the kind is then worked out when read).
+
+  /// FollowUpKind.dbValue: exact_date / interval / conditional / none /
+  /// uncertain. Null = not specified.
+  TextColumn get followUpKind => text().nullable()();
+
+  /// "Review after 4 weeks" -> 4 (with [followUpIntervalUnit] "weeks").
+  IntColumn get followUpIntervalValue => integer().nullable()();
+
+  /// FollowUpIntervalUnit.dbValue: days / weeks / months.
+  TextColumn get followUpIntervalUnit => text().nullable()();
 }
 
 @DataClassName('LabResultRow')

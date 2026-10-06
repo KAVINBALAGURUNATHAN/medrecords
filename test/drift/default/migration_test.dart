@@ -16,6 +16,7 @@ import 'generated/schema_v8.dart' as v8;
 import 'generated/schema_v9.dart' as v9;
 import 'generated/schema_v10.dart' as v10;
 import 'generated/schema_v11.dart' as v11;
+import 'generated/schema_v12.dart' as v12;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -473,6 +474,128 @@ void main() {
         expect(med.dosage, '500 mg');
         expect(med.page, null);
         expect((await newDb.select(newDb.documents).get()).single.documentDate, 1790793000);
+      },
+    );
+  });
+
+  test('migration from v11 to v12 keeps records, leaves follow-up kind empty '
+      'and turns open visit reminders into appointments', () async {
+    const people = <v11.PeopleData>[
+      v11.PeopleData(id: 1, name: 'Asha', createdAt: 1790000000),
+    ];
+    const docs = <v11.DocumentsData>[
+      // Written visit date and time, with two visit reminders.
+      v11.DocumentsData(
+        id: 1,
+        documentType: 'prescription',
+        title: 'Prescription',
+        documentDate: 1789000000,
+        doctor: 'Dr Test Kumar',
+        hospital: 'Test Hospital',
+        filePath: 'dddddddddddddddddddddddddddddddd.pdf',
+        fileKind: 'pdf',
+        createdAt: 1789100000,
+        followUpDate: 1791000000,
+        followUpTime: '10:30',
+        followUpInstructions: 'Next visit',
+        personId: 1,
+      ),
+      // Only instructions: no follow-up date.
+      v11.DocumentsData(
+        id: 2,
+        documentType: 'doctorVisit',
+        title: 'Visit',
+        filePath: 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.pdf',
+        fileKind: 'pdf',
+        createdAt: 1789200000,
+        followUpInstructions: 'Review after 4 weeks',
+      ),
+    ];
+    const reminders = <v11.RemindersData>[
+      // Day before (earliest): converted.
+      v11.RemindersData(
+        id: 1,
+        documentId: 1,
+        kind: 'follow_up',
+        title: 'Doctor visit with Dr Test Kumar',
+        dueAt: 1790900000,
+        notify: 1,
+        done: 0,
+        createdAt: 1789100100,
+      ),
+      // Two hours before: left as it was.
+      v11.RemindersData(
+        id: 2,
+        documentId: 1,
+        kind: 'follow_up',
+        title: 'Doctor visit with Dr Test Kumar',
+        dueAt: 1790990000,
+        notify: 1,
+        done: 0,
+        createdAt: 1789100100,
+      ),
+      // Record without a follow-up date: not touched.
+      v11.RemindersData(
+        id: 3,
+        documentId: 2,
+        kind: 'follow_up',
+        title: 'Doctor visit',
+        dueAt: 1791500000,
+        notify: 1,
+        done: 0,
+        createdAt: 1789200100,
+      ),
+      // Repeat test: not touched.
+      v11.RemindersData(
+        id: 4,
+        documentId: 1,
+        kind: 'repeat_test',
+        title: 'Repeat: Prescription',
+        dueAt: 1795000000,
+        notify: 1,
+        done: 0,
+        createdAt: 1789100100,
+      ),
+    ];
+    await verifier.testWithDataIntegrity(
+      oldVersion: 11,
+      newVersion: 12,
+      createOld: v11.DatabaseAtV11.new,
+      createNew: v12.DatabaseAtV12.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insertAll(oldDb.people, people);
+        batch.insertAll(oldDb.documents, docs);
+        batch.insertAll(oldDb.reminders, reminders);
+      },
+      validateItems: (newDb) async {
+        final rows = await (newDb.select(newDb.documents)
+              ..orderBy([(d) => OrderingTerm(expression: d.id)]))
+            .get();
+        expect(rows.length, 2);
+        for (final (i, r) in rows.indexed) {
+          expect(r.title, docs[i].title);
+          expect(r.followUpDate, docs[i].followUpDate);
+          expect(r.followUpTime, docs[i].followUpTime);
+          expect(r.followUpInstructions, docs[i].followUpInstructions);
+          expect(r.followUpKind, null);
+          expect(r.followUpIntervalValue, null);
+          expect(r.followUpIntervalUnit, null);
+        }
+        final appt = (await newDb.select(newDb.appointments).get()).single;
+        expect(appt.sourceDocumentId, 1);
+        expect(appt.personId, 1);
+        expect(appt.date, 1791000000, reason: 'the visit date on the record');
+        expect(appt.time, '10:30');
+        expect(appt.doctor, 'Dr Test Kumar');
+        expect(appt.hospital, 'Test Hospital');
+        expect(appt.reminderEnabled, 1);
+        expect(appt.reminderOffset, 'custom');
+        expect(appt.reminderAt, 1790900000, reason: 'same alert time');
+        final left = await (newDb.select(newDb.reminders)
+              ..orderBy([(r) => OrderingTerm(expression: r.id)]))
+            .get();
+        expect(left.map((r) => r.id), [2, 3, 4]);
       },
     );
   });

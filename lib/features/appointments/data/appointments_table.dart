@@ -1,0 +1,49 @@
+import 'package:drift/drift.dart';
+
+import '../../documents/data/documents_table.dart';
+
+/// A doctor appointment the user scheduled (v12). The one appointment
+/// system: a follow-up written on a document is document information that
+/// the user can turn into an appointment here; it is never created
+/// automatically.
+@DataClassName('AppointmentRow')
+@TableIndex(name: 'appointments_date_idx', columns: {#date})
+@TableIndex(name: 'appointments_person_id_idx', columns: {#personId})
+@TableIndex(name: 'appointments_source_document_id_idx', columns: {#sourceDocumentId})
+class Appointments extends Table {
+  IntColumn get id => integer().autoIncrement()();
+
+  /// The family member; deleting the person keeps the appointment.
+  IntColumn get personId => integer()
+      .nullable()
+      .references(People, #id, onDelete: KeyAction.setNull)();
+
+  /// Day of the appointment (midnight, local).
+  DateTimeColumn get date => dateTime()();
+
+  /// "HH:mm" (24-hour); null = time not set.
+  TextColumn get time => text().nullable()();
+  TextColumn get doctor => text().nullable()();
+  TextColumn get hospital => text().nullable()();
+  TextColumn get notes => text().nullable()();
+
+  /// The document it was scheduled from. Deleting that document keeps the
+  /// appointment (the link becomes NULL).
+  IntColumn get sourceDocumentId => integer()
+      .nullable()
+      .references(Documents, #id, onDelete: KeyAction.setNull)();
+
+  /// Off unless the user turned it on.
+  BoolColumn get reminderEnabled => boolean().withDefault(const Constant(false))();
+
+  /// ReminderOffset.dbValue: same_day / day_before / custom.
+  TextColumn get reminderOffset => text().nullable()();
+
+  /// Alert time of day ("HH:mm") for same_day / day_before.
+  TextColumn get reminderTime => text().nullable()();
+
+  /// Alert date and time for custom.
+  DateTimeColumn get reminderAt => dateTime().nullable()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+}
