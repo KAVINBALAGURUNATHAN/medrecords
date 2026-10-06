@@ -86,7 +86,7 @@ class _PrivacyCard extends StatelessWidget {
   static List<(IconData, String)> get _points => [
         (
           Icons.enhanced_encryption_outlined,
-          'Your records and document files are kept in this app’s private storage and are '
+          'Records and document files are kept in this app’s private storage and are '
               'encrypted (locked) on this phone. The keys are kept in the phone’s secure key storage.',
         ),
         (Icons.cloud_off_outlined, 'They are not included in phone or cloud backups. There is no account.'),
