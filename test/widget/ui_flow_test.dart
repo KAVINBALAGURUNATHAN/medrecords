@@ -527,7 +527,7 @@ void main() {
     expect(find.text('TEST RESULTS'), findsOneWidget);
     expect(find.text('Haemoglobin'), findsOneWidget);
     expect(find.text('13.1 g/dL'), findsOneWidget);
-    expect(find.text('Reference range: 12-16'), findsOneWidget);
+    expect(find.text('Normal range: 12-16 g/dL'), findsOneWidget);
     expect(find.text('140 mg/dL'), findsOneWidget);
     expect(find.text('Flag on report: H'), findsOneWidget);
     // 13.1 is inside 12-16; Glucose has no printed range: no High/Low.

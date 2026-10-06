@@ -222,18 +222,122 @@ class _StackedRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final muted = theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary);
+    final small = theme.textTheme.bodySmall?.copyWith(color: AppColors.textSecondary);
+    final readable = displayTestName(result.testName);
+    final position = rangePositionOf(result);
+    final out = position == RangePosition.high || position == RangePosition.low;
+    final value = result.valueWithUnit;
+    final range = ReferenceRange.parse(result.referenceRange);
+    final number = parseLabNumber(result.value);
+    // Details for checking against the paper, after the result.
+    final printed = [
+      if (readable != result.testName.trim()) 'On report: ${result.testName.trim()}',
+      if (_has(result.method)) 'Method: ${result.method!.trim()}',
+    ];
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
+      padding: const EdgeInsets.symmetric(vertical: 12),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _NameCell(result: result, repeatOf: repeatOf),
-          const SizedBox(height: 4),
-          _ValueCell(result: result, text: result.valueWithUnit),
-          if (_has(result.referenceRange)) Text('Reference range: ${result.referenceRange!.trim()}', style: muted),
-          if (_has(result.method)) Text('Method: ${result.method!.trim()}', style: muted),
+          // Test name and result on one line: what people look for first.
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 12,
+            runSpacing: 4,
+            children: [
+              Text(readable, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+              Text(
+                value.isEmpty ? '—' : value,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: out ? AppColors.errorStrong : AppColors.navy,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
+          ),
+          if (out) ...[
+            const SizedBox(height: 6),
+            Align(alignment: Alignment.centerRight, child: RangeBadge(position!)),
+          ],
+          if (number != null && range?.low != null && range?.high != null && range!.high! > range.low!) ...[
+            const SizedBox(height: 8),
+            _RangeBar(value: number, low: range.low!, high: range.high!, out: out),
+          ],
+          if (_has(result.referenceRange)) ...[
+            const SizedBox(height: 6),
+            Text(
+              'Normal range: ${result.referenceRange!.trim()}${_has(result.unit) ? ' ${result.unit!.trim()}' : ''}',
+              style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.text),
+            ),
+          ],
+          if (_has(result.flag)) Text('Flag on report: ${result.flag!.trim()}', style: small),
+          if (repeatOf != null) Text('Repeated (same as test ${repeatOf! + 1})', style: small),
+          if (printed.isNotEmpty) ...[const SizedBox(height: 4), Text(printed.join(' · '), style: small)],
         ],
+      ),
+    );
+  }
+}
+
+/// Where the result sits against the printed range: the range is the
+/// shaded middle, the dot is the result. Drawn only for plain numeric
+/// ranges with both ends; the words above carry the meaning.
+class _RangeBar extends StatelessWidget {
+  const _RangeBar({required this.value, required this.low, required this.high, required this.out});
+
+  final double value;
+  final double low;
+  final double high;
+  final bool out;
+
+  @override
+  Widget build(BuildContext context) {
+    // Range fills 20%-80%; outside values move toward the ends.
+    final t = (0.2 + (value - low) / (high - low) * 0.6).clamp(0.03, 0.97);
+    final dot = out ? AppColors.errorStrong : AppColors.navy;
+    return ExcludeSemantics(
+      child: SizedBox(
+        height: 14,
+        child: LayoutBuilder(
+          builder: (context, c) {
+            final w = c.maxWidth;
+            return Stack(
+              clipBehavior: Clip.none,
+              alignment: Alignment.centerLeft,
+              children: [
+                Container(
+                  height: 6,
+                  decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(3)),
+                ),
+                Positioned(
+                  left: w * 0.2,
+                  width: w * 0.6,
+                  child: Container(
+                    height: 6,
+                    decoration: BoxDecoration(
+                      color: AppColors.primary.withValues(alpha: 0.35),
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: w * t - 7,
+                  child: Container(
+                    width: 14,
+                    height: 14,
+                    decoration: BoxDecoration(
+                      color: dot,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 2),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
