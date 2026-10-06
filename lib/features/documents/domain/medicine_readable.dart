@@ -600,3 +600,19 @@ ReadableMedicine readableMedicine(Medicine m, {DateTime? prescribedOn}) {
     original: original,
   );
 }
+
+/// A short name for lists: the readable name up to its strength
+/// ("Tab. Dolo 650" -> "Dolo", "Vitamin D3 60000 IU capsule" -> "Vitamin D3").
+String shortMedicineName(Medicine m) {
+  final name = _displayName(m.name);
+  final cut = name.split(RegExp(r'\s+(?=\d)')).first.trim();
+  return cut.isEmpty ? name : cut;
+}
+
+/// "3 medicines: Paracetamol, Pantoprazole, +1" for a record card.
+String medicinesSummaryLine(List<Medicine> medicines) {
+  final n = medicines.length;
+  final names = [for (final m in medicines.take(2)) shortMedicineName(m)];
+  final more = n - names.length;
+  return '${n == 1 ? '1 medicine' : '$n medicines'}: ${names.join(', ')}${more > 0 ? ', +$more' : ''}';
+}

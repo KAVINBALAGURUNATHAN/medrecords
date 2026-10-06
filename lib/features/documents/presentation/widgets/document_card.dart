@@ -8,6 +8,7 @@ import '../../domain/document_type.dart';
 import '../../../trends/domain/lab_values.dart';
 import '../../domain/medical_details.dart';
 import '../../domain/medical_document.dart';
+import '../../domain/medicine_readable.dart';
 
 extension DocumentTypeIcon on DocumentType {
   IconData get icon => switch (this) {
@@ -67,8 +68,7 @@ List<String> documentSummaryLines(MedicalDocument document) {
     }
     if (lab.more > 0) lines.add(_moreTests(lab.more));
   } else if (document.medicines.isNotEmpty) {
-    final n = document.medicines.length;
-    lines.add(n == 1 ? '1 medicine' : '$n medicines');
+    lines.add(medicinesSummaryLine(document.medicines));
     if (followUp != null) lines.add('Follow-up: ${formatLongDate(followUp)}${_at(document.followUpTime)}');
   } else if (document.imaging != null && !document.imaging!.isEmpty) {
     final imaging = document.imaging!;

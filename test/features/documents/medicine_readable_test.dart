@@ -206,4 +206,14 @@ void main() {
     expect(r.food, 'After food');
     expect(r.instructions, 'After food. Avoid driving');
   });
+
+  test('card summary line names up to two medicines', () {
+    const a = Medicine(name: 'Tab. Paracetamol 650 mg');
+    const b = Medicine(name: 'Cap. Pantoprazole 40');
+    const c = Medicine(name: 'Vitamin D3 60000 IU capsule');
+    expect(medicinesSummaryLine(const [a]), '1 medicine: Paracetamol');
+    expect(medicinesSummaryLine(const [a, b]), '2 medicines: Paracetamol, Pantoprazole');
+    expect(medicinesSummaryLine(const [a, b, c]), '3 medicines: Paracetamol, Pantoprazole, +1');
+    expect(shortMedicineName(c), 'Vitamin D3');
+  });
 }

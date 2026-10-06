@@ -477,7 +477,7 @@ void main() {
             Medicine(name: 'Vitamin D3 60000 IU capsule'),
           ]),
     ]);
-    expect(find.text('3 medicines'), findsOneWidget);
+    expect(find.text('3 medicines: Paracetamol, Cetirizine, +1'), findsOneWidget);
     expect(find.text('Follow-up: 10 October 2026'), findsOneWidget);
   });
 
