@@ -12,9 +12,10 @@ abstract final class AppColors {
   static const border = Color(0xFFD9E4EF);
   static const text = Color(0xFF263746);
 
-  /// Spec #667788 is 4.40:1 on [background], below WCAG AA for body text.
-  /// This is the closest shade that passes on both background and white.
-  static const textSecondary = Color(0xFF5F7182);
+  /// Secondary text (labels, captions, dates). At least 5:1 on white,
+  /// [background] and [lightBlue], so it stays readable for older eyes and
+  /// on dim screens (the earlier #5F7182 was only 4.4:1 on [lightBlue]).
+  static const textSecondary = Color(0xFF52657A);
 
   /// For icons and outlines.
   static const error = Color(0xFFD64545);
@@ -99,6 +100,23 @@ abstract final class AppTheme {
     },
   );
 
+  /// Type scale for older readers: body text 16sp with a 1.4 line height,
+  /// secondary text 14sp, nothing below 12sp, and titles clearly larger
+  /// than body text. ThemeData's default text theme has no sizes until it
+  /// is localized, so every size is set here explicitly.
+  static TextTheme appTextTheme(TextTheme t) => t.copyWith(
+        headlineSmall: t.headlineSmall?.copyWith(fontSize: 26, height: 1.25, color: AppColors.navy),
+        titleLarge: t.titleLarge?.copyWith(fontSize: 22, height: 1.3, color: AppColors.navy),
+        titleMedium: t.titleMedium?.copyWith(fontSize: 18, height: 1.35, color: AppColors.navy),
+        titleSmall: t.titleSmall?.copyWith(fontSize: 16, height: 1.35, fontWeight: FontWeight.w600),
+        bodyLarge: t.bodyLarge?.copyWith(fontSize: 17, height: 1.4, letterSpacing: 0.15),
+        bodyMedium: t.bodyMedium?.copyWith(fontSize: 16, height: 1.4, letterSpacing: 0.15),
+        bodySmall: t.bodySmall?.copyWith(fontSize: 14, height: 1.4, letterSpacing: 0.2),
+        labelLarge: t.labelLarge?.copyWith(fontSize: 16, height: 1.3, letterSpacing: 0.1),
+        labelMedium: t.labelMedium?.copyWith(fontSize: 14, height: 1.3, letterSpacing: 0.2),
+        labelSmall: t.labelSmall?.copyWith(fontSize: 12, height: 1.3, letterSpacing: 0.3),
+      );
+
   static ThemeData _buildLight() {
     final scheme = ColorScheme.fromSeed(seedColor: AppColors.primary).copyWith(
       primary: AppColors.primary,
@@ -139,15 +157,7 @@ abstract final class AppTheme {
       pageTransitionsTheme: pageTransitions,
       // A plain, subtle ripple instead of Material 3's sparkle shader.
       splashFactory: InkRipple.splashFactory,
-      textTheme: textTheme.copyWith(
-        headlineSmall: textTheme.headlineSmall?.copyWith(color: AppColors.navy),
-        titleLarge: textTheme.titleLarge?.copyWith(color: AppColors.navy),
-        titleMedium: textTheme.titleMedium?.copyWith(color: AppColors.navy),
-        // Readable minimums for older users: secondary text (counts,
-        // captions) is never below 14sp, tiny labels never below 12sp.
-        bodySmall: textTheme.bodySmall?.copyWith(fontSize: 14, height: 1.4),
-        labelSmall: textTheme.labelSmall?.copyWith(fontSize: 12),
-      ),
+      textTheme: appTextTheme(textTheme),
       iconTheme: const IconThemeData(color: AppColors.text),
       appBarTheme: AppBarTheme(
         backgroundColor: AppColors.background,
@@ -181,6 +191,30 @@ abstract final class AppTheme {
         ),
       ),
       dividerTheme: const DividerThemeData(color: AppColors.border, space: 1),
+      // List rows: a clear title, a readable (never pale) subtitle.
+      listTileTheme: ListTileThemeData(
+        iconColor: AppColors.primary,
+        minVerticalPadding: AppSpacing.md,
+        titleTextStyle: textTheme.bodyLarge?.copyWith(
+          fontSize: 17,
+          height: 1.35,
+          fontWeight: FontWeight.w500,
+          color: AppColors.text,
+        ),
+        subtitleTextStyle: textTheme.bodyMedium?.copyWith(
+          fontSize: 15,
+          height: 1.4,
+          color: AppColors.textSecondary,
+        ),
+      ),
+      tabBarTheme: TabBarThemeData(
+        labelColor: AppColors.primary,
+        unselectedLabelColor: AppColors.textSecondary,
+        indicatorColor: AppColors.primary,
+        indicatorSize: TabBarIndicatorSize.tab,
+        labelStyle: textTheme.titleSmall?.copyWith(fontSize: 16, fontWeight: FontWeight.w700),
+        unselectedLabelStyle: textTheme.titleSmall?.copyWith(fontSize: 16, fontWeight: FontWeight.w500),
+      ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: AppColors.primary,
@@ -204,6 +238,7 @@ abstract final class AppTheme {
         style: TextButton.styleFrom(
           foregroundColor: AppColors.primary,
           minimumSize: const Size(48, 48),
+          textStyle: buttonText,
         ),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
@@ -218,6 +253,9 @@ abstract final class AppTheme {
         fillColor: AppColors.card,
         labelStyle: const TextStyle(color: AppColors.textSecondary),
         hintStyle: const TextStyle(color: AppColors.textSecondary),
+        helperStyle: const TextStyle(fontSize: 14, height: 1.35, color: AppColors.textSecondary),
+        helperMaxLines: 3,
+        errorMaxLines: 3,
         prefixIconColor: AppColors.primary,
         suffixIconColor: AppColors.textSecondary,
         border: OutlineInputBorder(
@@ -238,7 +276,7 @@ abstract final class AppTheme {
         selectedColor: AppColors.lightBlue,
         checkmarkColor: AppColors.primary,
         side: const BorderSide(color: AppColors.border),
-        labelStyle: textTheme.labelLarge?.copyWith(color: AppColors.text),
+        labelStyle: textTheme.labelLarge?.copyWith(fontSize: 16, color: AppColors.text),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(_controlRadius),
         ),

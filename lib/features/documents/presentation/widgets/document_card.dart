@@ -174,13 +174,20 @@ class DocumentCard extends StatelessWidget {
     final lab = content.lab;
     final muted = theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary);
     final personName = this.personName;
-    final largeText = MediaQuery.textScalerOf(context).scale(14) > 18;
+    final documentDate = document.documentDate;
+    // "Today", "3 days ago"… next to the full date, for recent records.
+    final relative = documentDate == null ? null : relativeDay(documentDate);
     final date = Text(
-      content.date,
-      textAlign: largeText ? TextAlign.start : TextAlign.end,
-      maxLines: largeText ? 2 : 1,
+      relative == null ? content.date : '$relative · ${content.date}',
+      maxLines: 2,
       overflow: TextOverflow.ellipsis,
-      style: muted?.copyWith(fontStyle: document.documentDate == null ? FontStyle.italic : null),
+      style: documentDate == null
+          ? muted?.copyWith(fontStyle: FontStyle.italic)
+          : theme.textTheme.bodyMedium?.copyWith(
+              color: AppColors.text,
+              fontWeight: FontWeight.w600,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
     );
 
     return Card(
@@ -199,31 +206,41 @@ class DocumentCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Type and date on one quiet line.
+                // What it is and when: the two things people scan for.
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(document.type.icon, size: 18, color: scheme.primary),
-                    const SizedBox(width: 6),
-                    Flexible(
-                      child: Text(
-                        document.type.label.toUpperCase(),
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: scheme.primary,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.8,
-                        ),
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: AppColors.lightBlue,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Icon(document.type.icon, size: 22, color: scheme.primary),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            document.type.label,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: scheme.primary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          date,
+                        ],
                       ),
                     ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(child: largeText ? const SizedBox.shrink() : date),
                     Icon(Icons.chevron_right, color: scheme.primary),
                   ],
                 ),
-                // With large text the full date gets its own line instead
-                // of being cut short.
-                if (largeText) ...[const SizedBox(height: AppSpacing.xs), date],
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.md),
                 Text(
                   content.title,
                   maxLines: 2,
