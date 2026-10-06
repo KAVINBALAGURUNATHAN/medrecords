@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/security/app_logger.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/confirmation_dialog.dart';
 import '../../../core/widgets/option_chip.dart';
 import '../domain/person.dart';
@@ -145,6 +146,8 @@ class _PersonDialogState extends State<_PersonDialog> {
     return AlertDialog(
       title: Text(widget.existing == null ? 'Add family member' : 'Edit family member'),
       content: SingleChildScrollView(
+        // Room above the first field so its floating label is not cut off.
+        padding: const EdgeInsets.only(top: 8),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -183,7 +186,11 @@ class _PersonDialogState extends State<_PersonDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+        OutlinedButton(
+          style: OutlinedButton.styleFrom(minimumSize: const Size(64, 48)),
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
         FilledButton(
           style: FilledButton.styleFrom(minimumSize: const Size(64, 48)),
           onPressed: _submit,
@@ -323,6 +330,10 @@ Future<PersonFilter?> showPersonPicker(
                     Navigator.pop(sheetContext, PersonFilter.person(person.id));
                   }
                 },
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: SecondaryButton(label: 'Cancel', onPressed: () => Navigator.pop(sheetContext)),
               ),
             ],
           ),

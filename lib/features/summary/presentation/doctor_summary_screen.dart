@@ -66,6 +66,10 @@ Future<PersonFilter?> showSummaryPersonPicker(
             for (final p in people)
               option(PersonFilter.person(p.id), p.displayName, Icons.person_outline),
             option(PersonFilter.unassigned, 'Unassigned records', Icons.help_outline),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: SecondaryButton(label: 'Cancel', onPressed: () => Navigator.pop(sheetContext)),
+            ),
           ],
         ),
       );

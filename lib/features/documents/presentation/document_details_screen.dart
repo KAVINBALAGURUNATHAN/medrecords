@@ -127,11 +127,10 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
       context,
       title: 'Delete this record?',
       message:
-          'This will remove the record from your medical-record timeline '
-          'and permanently delete the copy of the document stored in this '
-          'app. This cannot be undone.\n\n'
-          'Any file you originally imported from elsewhere on your device '
-          'is not affected.',
+          'The record and the copy of the document saved in this app will be '
+          'deleted. This cannot be undone.\n\n'
+          'The original file elsewhere on your phone (for example in '
+          'Downloads or WhatsApp) is not affected.',
       confirmLabel: 'Delete',
       destructive: true,
     );

@@ -1978,7 +1978,7 @@ class _SourceSheet extends StatelessWidget {
     final mono = theme.textTheme.bodyLarge?.copyWith(fontFamily: 'monospace', height: 1.4);
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        padding: EdgeInsets.fromLTRB(16, 0, 16, 24 + MediaQuery.viewPaddingOf(context).bottom),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
