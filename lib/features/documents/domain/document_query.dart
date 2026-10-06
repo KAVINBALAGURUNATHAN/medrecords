@@ -56,19 +56,36 @@ class DocumentQuery {
 
   DocumentQuery withoutDate() => DocumentQuery(text: text, type: type);
 
-  bool matches(MedicalDocument doc, {DateTime? now}) =>
+  /// The lowercased words of [text]; each must be found for a match.
+  List<String> get terms =>
+      text.toLowerCase().split(RegExp(r'\s+')).where((t) => t.isNotEmpty).toList();
+
+  /// [searchableText] may pass a cached [searchableTextOf] for [doc].
+  /// [textElsewhere] is asked about a word not found in the document's
+  /// fields: search uses it for words found in the extracted text in the
+  /// database when [doc] was loaded without that text.
+  bool matches(
+    MedicalDocument doc, {
+    DateTime? now,
+    String? searchableText,
+    bool Function(String term)? textElsewhere,
+  }) =>
       (type == null || doc.type == type) &&
       _matchesDate(doc.documentDate, now ?? DateTime.now()) &&
-      _matchesText(doc);
+      _matchesText(doc, searchableText, textElsewhere);
 
   /// Every word must appear in at least one searchable field, including
   /// the verified details and the raw extracted (PDF/OCR) text.
-  bool _matchesText(MedicalDocument doc) {
-    final terms = text.toLowerCase().split(RegExp(r'\s+')).where((t) => t.isNotEmpty);
+  bool _matchesText(MedicalDocument doc, String? searchableText, bool Function(String term)? textElsewhere) {
+    final terms = this.terms;
     if (terms.isEmpty) return true;
-    final haystack = _searchableFields(doc).join('\n').toLowerCase();
-    return terms.every(haystack.contains);
+    final haystack = searchableText ?? searchableTextOf(doc);
+    return terms.every((t) => haystack.contains(t) || (textElsewhere?.call(t) ?? false));
   }
+
+  /// All searchable fields of [doc], lowercased, one per line. Includes the
+  /// extracted text only when [doc] was loaded with it.
+  static String searchableTextOf(MedicalDocument doc) => _searchableFields(doc).join('\n').toLowerCase();
 
   static Iterable<String> _searchableFields(MedicalDocument doc) => [
         doc.title,

@@ -34,6 +34,12 @@ const androidPermissions = <AppPermission>[
         'sees or stores them.',
   ),
   AppPermission(
+    'android.permission.USE_FINGERPRINT',
+    'Fingerprint unlock (older Android)',
+    'Added by Android’s biometric library: fingerprint unlock for the optional app lock on older Android '
+        'versions. The phone checks your fingerprint; the app never sees or stores it.',
+  ),
+  AppPermission(
     'android.permission.POST_NOTIFICATIONS',
     'Notifications',
     'For medicine and follow-up reminders you set up. You can refuse it; reminders are then only listed '

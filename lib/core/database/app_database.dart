@@ -50,7 +50,7 @@ class AppDatabase extends _$AppDatabase {
   /// Bump this and add a step in [migration] for every schema change.
   /// Then run: dart run drift_dev make-migrations
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -121,6 +121,21 @@ class AppDatabase extends _$AppDatabase {
             // Time of the next doctor visit. Existing records keep NULL:
             // no time is guessed for them.
             await m.addColumn(schema.documents, schema.documents.followUpTime);
+          },
+          from9To10: (m, schema) async {
+            // Indexes only, for speed with hundreds of records. No row is
+            // changed. The timeline index (document_date, created_at)
+            // replaces the one on document_date alone.
+            await m.database.customStatement('DROP INDEX IF EXISTS documents_document_date_idx');
+            await m.createIndex(schema.documentsTimelineIdx);
+            await m.createIndex(schema.documentsPersonIdIdx);
+            await m.createIndex(schema.labResultsDocumentIdIdx);
+            await m.createIndex(schema.medicinesDocumentIdIdx);
+            await m.createIndex(schema.billItemsDocumentIdIdx);
+            await m.createIndex(schema.medicationPlansPersonIdIdx);
+            await m.createIndex(schema.medicationPlansDocumentIdIdx);
+            await m.createIndex(schema.remindersPersonIdIdx);
+            await m.createIndex(schema.remindersDocumentIdIdx);
           },
         ),
         beforeOpen: (details) async {

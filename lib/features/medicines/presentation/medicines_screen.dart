@@ -42,7 +42,7 @@ class _MedicinesScreenState extends State<MedicinesScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final scope = AppScope.of(context);
-    _documents ??= scope.documents.watchAll();
+    _documents ??= scope.documents.watchSummaries();
     _people ??= scope.people?.watchAll();
     _plans ??= scope.medicines?.watchPlans();
     _reminders ??= scope.medicines?.watchReminders();

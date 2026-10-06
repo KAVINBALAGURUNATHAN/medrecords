@@ -155,6 +155,12 @@ class _CapturingRepository implements DocumentRepository {
   Stream<List<MedicalDocument>> watchAll() => Stream.value(const []);
 
   @override
+  Stream<List<MedicalDocument>> watchSummaries() => Stream.value(const []);
+
+  @override
+  Future<Set<int>> idsWithExtractedTextContaining(String term) async => const {};
+
+  @override
   Future<MedicalDocument?> findById(int id) async => null;
 
   @override

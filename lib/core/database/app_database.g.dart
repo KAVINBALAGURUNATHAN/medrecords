@@ -6397,13 +6397,45 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final $RemindersTable reminders = $RemindersTable(this);
   late final $EmergencyInfoTable emergencyInfo = $EmergencyInfoTable(this);
-  late final Index documentsDocumentDateIdx = Index(
-    'documents_document_date_idx',
-    'CREATE INDEX documents_document_date_idx ON documents (document_date)',
+  late final Index documentsTimelineIdx = Index(
+    'documents_timeline_idx',
+    'CREATE INDEX documents_timeline_idx ON documents (document_date, created_at)',
   );
   late final Index documentsContentHashIdx = Index(
     'documents_content_hash_idx',
     'CREATE INDEX documents_content_hash_idx ON documents (content_hash)',
+  );
+  late final Index documentsPersonIdIdx = Index(
+    'documents_person_id_idx',
+    'CREATE INDEX documents_person_id_idx ON documents (person_id)',
+  );
+  late final Index labResultsDocumentIdIdx = Index(
+    'lab_results_document_id_idx',
+    'CREATE INDEX lab_results_document_id_idx ON lab_results (document_id)',
+  );
+  late final Index medicinesDocumentIdIdx = Index(
+    'medicines_document_id_idx',
+    'CREATE INDEX medicines_document_id_idx ON medicines (document_id)',
+  );
+  late final Index billItemsDocumentIdIdx = Index(
+    'bill_items_document_id_idx',
+    'CREATE INDEX bill_items_document_id_idx ON bill_items (document_id)',
+  );
+  late final Index medicationPlansPersonIdIdx = Index(
+    'medication_plans_person_id_idx',
+    'CREATE INDEX medication_plans_person_id_idx ON medication_plans (person_id)',
+  );
+  late final Index medicationPlansDocumentIdIdx = Index(
+    'medication_plans_document_id_idx',
+    'CREATE INDEX medication_plans_document_id_idx ON medication_plans (document_id)',
+  );
+  late final Index remindersPersonIdIdx = Index(
+    'reminders_person_id_idx',
+    'CREATE INDEX reminders_person_id_idx ON reminders (person_id)',
+  );
+  late final Index remindersDocumentIdIdx = Index(
+    'reminders_document_id_idx',
+    'CREATE INDEX reminders_document_id_idx ON reminders (document_id)',
   );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -6420,8 +6452,16 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     medicationPlans,
     reminders,
     emergencyInfo,
-    documentsDocumentDateIdx,
+    documentsTimelineIdx,
     documentsContentHashIdx,
+    documentsPersonIdIdx,
+    labResultsDocumentIdIdx,
+    medicinesDocumentIdIdx,
+    billItemsDocumentIdIdx,
+    medicationPlansPersonIdIdx,
+    medicationPlansDocumentIdIdx,
+    remindersPersonIdIdx,
+    remindersDocumentIdIdx,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([

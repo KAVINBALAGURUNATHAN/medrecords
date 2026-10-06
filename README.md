@@ -110,6 +110,14 @@ Existing records must survive every upgrade.
 3. Implement the step in `onUpgrade` (e.g. `from1To2: (m, schema) => m.addColumn(...)`).
 4. Run `flutter test`. Never drop or recreate tables that hold user data.
 
+Schema v10 adds indexes only (no data changes): `document_id` on `lab_results`, `medicines`, `bill_items`; `person_id` and `document_id` on `medication_plans` and `reminders`; `documents(person_id)`; and `documents(document_date, created_at)` for the timeline order, replacing the index on `document_date` alone.
+
+### Lists and search with many records
+
+- Lists (timeline, search, trends, medicines, emergency card, doctor summary) use `DocumentRepository.watchSummaries()`: every record with its details but without the extracted PDF/OCR text, which can be large. The details screen loads the complete record (`findById`) when it opens, so it and the edit screen still show the extracted text.
+- Search watches that list once (`LocalDocumentSearch`) and filters it in memory per (debounced) query. Words found only in the extracted text are looked up in the database (`idsWithExtractedTextContaining`: SQLite `instr(lower(...))`, with text whose letters SQLite cannot lowercase checked in Dart), so results match the earlier full-text search (`test/features/documents/search_parity_test.dart`).
+- Benchmark: `flutter test test/perf/list_benchmark_test.dart` (500 synthetic records, 20 lab rows each; prints timings).
+
 ## Security model
 
 | Concern | What the app does |

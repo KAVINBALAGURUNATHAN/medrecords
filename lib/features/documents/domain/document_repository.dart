@@ -17,6 +17,17 @@ abstract interface class DocumentRepository {
   /// first (undated documents last). Emits again on every change.
   Stream<List<MedicalDocument>> watchAll();
 
+  /// Same documents, order and details as [watchAll], but without
+  /// [MedicalDocument.extractedText] (always null here): the full PDF/OCR
+  /// text can be large and lists never show it. Use [findById] for one
+  /// complete record (details and edit screens).
+  Stream<List<MedicalDocument>> watchSummaries();
+
+  /// Ids of documents whose extracted text contains [term], ignoring case
+  /// exactly like `String.toLowerCase` does. Done in the database so the
+  /// text is not loaded for every search.
+  Future<Set<int>> idsWithExtractedTextContaining(String term);
+
   Future<MedicalDocument?> findById(int id);
 
   /// A document whose original file has exactly this SHA-256, if any.

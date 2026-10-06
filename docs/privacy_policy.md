@@ -70,6 +70,7 @@ The app does not ask for camera, storage, location or contacts permissions. Phot
 | Internet (`android.permission.INTERNET`) | Used only in builds that offer cloud reading, to send one document for cloud reading after you choose it. Your records are never uploaded otherwise. |
 | View network connections (`android.permission.ACCESS_NETWORK_STATE`) | Added by Google’s ML Kit text-recognition library (its data-transport component), which can check whether the phone is online. The app itself does not use it. |
 | Fingerprint / face unlock (`android.permission.USE_BIOMETRIC`) | For the optional app lock. The phone checks your fingerprint, face, PIN or pattern; the app never sees or stores them. |
+| Fingerprint unlock (older Android) (`android.permission.USE_FINGERPRINT`) | Added by Android’s biometric library: fingerprint unlock for the optional app lock on older Android versions. The phone checks your fingerprint; the app never sees or stores it. |
 | Notifications (`android.permission.POST_NOTIFICATIONS`) | For medicine and follow-up reminders you set up. You can refuse it; reminders are then only listed in the app. |
 | Run at startup (`android.permission.RECEIVE_BOOT_COMPLETED`) | Puts your reminders back after the phone restarts. Nothing else runs at startup. |
 | Vibration (`android.permission.VIBRATE`) | Added by the notifications library so a reminder can vibrate. |

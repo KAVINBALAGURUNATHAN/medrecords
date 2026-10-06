@@ -5,6 +5,8 @@ import '../../documents/data/documents_table.dart';
 /// A medicine the user chose to be reminded about (v7). Every value was
 /// entered or confirmed by the user; times are never invented by the app.
 @DataClassName('MedicationPlanRow')
+@TableIndex(name: 'medication_plans_person_id_idx', columns: {#personId})
+@TableIndex(name: 'medication_plans_document_id_idx', columns: {#documentId})
 class MedicationPlans extends Table {
   IntColumn get id => integer().autoIncrement()();
 
@@ -40,6 +42,8 @@ class MedicationPlans extends Table {
 
 /// One-off reminders: follow-up visits, repeat tests, anything else (v7).
 @DataClassName('ReminderRow')
+@TableIndex(name: 'reminders_person_id_idx', columns: {#personId})
+@TableIndex(name: 'reminders_document_id_idx', columns: {#documentId})
 class Reminders extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get personId => integer()

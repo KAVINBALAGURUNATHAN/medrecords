@@ -57,7 +57,7 @@ class _EmergencyCardScreenState extends State<EmergencyCardScreen> {
     final scope = AppScope.of(context);
     _people ??= scope.people?.watchAll() ?? Stream.value(const []);
     _cards ??= scope.emergency?.watchAll() ?? Stream.value(const {});
-    _documents ??= scope.documents.watchAll();
+    _documents ??= scope.documents.watchSummaries();
     _plans ??= scope.medicines?.watchPlans() ?? Stream.value(const []);
   }
 

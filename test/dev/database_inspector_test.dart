@@ -123,4 +123,27 @@ void main() {
     expect(table.columns.firstWhere((c) => c.name == 'person_id').primaryKey, isTrue);
     expect(table.columns.where((c) => c.isDateTime).map((c) => c.name), ['updated_at']);
   });
+
+  // v10 indexes exist on a fresh database too, and are never listed as tables.
+  test('a new database has the v10 indexes, which are not listed as tables', () async {
+    final indexes = (await db
+            .customSelect("SELECT name, tbl_name FROM sqlite_master WHERE type = 'index' AND name NOT LIKE 'sqlite_%'")
+            .get())
+        .map((r) => '${r.read<String>('tbl_name')}.${r.read<String>('name')}')
+        .toSet();
+    expect(indexes, {
+      'documents.documents_timeline_idx',
+      'documents.documents_content_hash_idx',
+      'documents.documents_person_id_idx',
+      'lab_results.lab_results_document_id_idx',
+      'medicines.medicines_document_id_idx',
+      'bill_items.bill_items_document_id_idx',
+      'medication_plans.medication_plans_person_id_idx',
+      'medication_plans.medication_plans_document_id_idx',
+      'reminders.reminders_person_id_idx',
+      'reminders.reminders_document_id_idx',
+    });
+    final tableNames = (await inspector.tables()).map((t) => t.name);
+    expect(tableNames.where((n) => n.endsWith('_idx')), isEmpty);
+  });
 }

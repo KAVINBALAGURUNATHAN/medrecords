@@ -40,7 +40,7 @@ class _TrendsScreenState extends State<TrendsScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final scope = AppScope.of(context);
-    _documents ??= scope.documents.watchAll();
+    _documents ??= scope.documents.watchSummaries();
     _people ??= scope.people?.watchAll();
   }
 
