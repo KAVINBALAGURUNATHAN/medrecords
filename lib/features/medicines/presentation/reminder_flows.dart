@@ -136,7 +136,7 @@ Future<void> remindFollowUp(BuildContext context, MedicalDocument doc) async {
   if (context.mounted) await _saveReminder(context, messenger, draft);
 }
 
-/// "Remind me to repeat this test" with 1 / 3 / 6 month quick picks.
+/// "Remind me to repeat this report" with 1 / 3 / 6 month quick picks.
 Future<void> remindRepeatTest(BuildContext context, MedicalDocument doc) async {
   final repo = AppScope.of(context).medicines;
   if (repo == null) return;

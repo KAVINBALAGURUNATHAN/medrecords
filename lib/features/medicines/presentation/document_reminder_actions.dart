@@ -142,7 +142,7 @@ class FollowUpReminderAction extends StatelessWidget {
   }
 }
 
-/// Under a lab report's results: "Remind me to repeat this test".
+/// Below a lab report's results: one reminder to repeat the whole report.
 class RepeatTestReminderAction extends StatelessWidget {
   const RepeatTestReminderAction({super.key, required this.document, required this.reminders});
 
@@ -158,17 +158,28 @@ class RepeatTestReminderAction extends StatelessWidget {
       padding: const EdgeInsets.only(top: 8),
       child: existing != null
           ? _SetText('Repeat-test reminder set for ${formatDueAt(context, existing.dueAt)}')
-          : Align(
-              alignment: Alignment.centerLeft,
-              child: OutlinedButton.icon(
-                icon: const Icon(Icons.alarm_add_outlined),
-                label: const Text('Remind me to repeat this test'),
-                onPressed: () => remindRepeatTest(context, document),
-              ),
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  _repeatHint(document.labResults.length),
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
+                ),
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  icon: const Icon(Icons.alarm_add_outlined),
+                  label: const Text('Remind me to repeat this report'),
+                  onPressed: () => remindRepeatTest(context, document),
+                ),
+              ],
             ),
     );
   }
 }
+
+String _repeatHint(int tests) => tests == 1
+    ? 'One reminder to get this test done again, for example in 3 months.'
+    : 'One reminder to get all $tests tests in this report done again, for example in 3 months.';
 
 class _SetText extends StatelessWidget {
   const _SetText(this.text);

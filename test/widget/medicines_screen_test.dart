@@ -274,7 +274,7 @@ void main() {
       tall(tester);
       final lab = doc(6, 'Kidney panel', _today, labResults: const [LabResult(testName: 'Creatinine', value: '0.7')]);
       final (medicines, _) = await pumpScreen(tester, docs: [lab], home: DocumentDetailsScreen(document: lab));
-      await tapVisible(tester, find.text('Remind me to repeat this test'));
+      await tapVisible(tester, find.text('Remind me to repeat this report'));
       expect(find.widgetWithText(ChoiceChip, 'In 1 month'), findsOneWidget);
       expect(find.widgetWithText(ChoiceChip, 'In 6 months'), findsOneWidget);
       await tapVisible(tester, find.widgetWithText(ChoiceChip, 'In 6 months'));

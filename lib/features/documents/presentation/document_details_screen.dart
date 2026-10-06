@@ -192,10 +192,16 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
               children: [
                 LabResultsTable(results: doc.labResults),
                 const MedicalDisclaimer(),
-                if (reminders)
-                  MedicinesWatcher(
-                    builder: (context, _, list) => RepeatTestReminderAction(document: doc, reminders: list),
-                  ),
+              ],
+            ),
+          // For the whole report, so it sits apart from the last test.
+          if (doc.labResults.isNotEmpty && reminders)
+            _Section(
+              title: 'Repeat these tests',
+              children: [
+                MedicinesWatcher(
+                  builder: (context, _, list) => RepeatTestReminderAction(document: doc, reminders: list),
+                ),
               ],
             ),
           if (doc.medicines.isNotEmpty && !medicinesFirst)
