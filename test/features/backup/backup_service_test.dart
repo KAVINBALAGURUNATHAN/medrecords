@@ -12,6 +12,9 @@ import 'package:medrecords/core/storage/encrypted_document_file_store.dart';
 import 'package:medrecords/features/backup/data/backup_container.dart';
 import 'package:medrecords/features/backup/data/backup_service.dart';
 import 'package:medrecords/features/documents/data/drift_document_repository.dart';
+import 'package:medrecords/features/appointments/data/drift_appointment_repository.dart';
+import 'package:medrecords/features/appointments/domain/appointment.dart';
+import 'package:medrecords/features/documents/domain/follow_up.dart';
 import 'package:medrecords/features/emergency/data/drift_emergency_repository.dart';
 import 'package:medrecords/features/emergency/domain/emergency_details.dart';
 import 'package:medrecords/features/documents/domain/document_type.dart';
@@ -190,6 +193,59 @@ void main() {
     expect(restored.kind, ReminderKind.repeatTest);
     expect(restored.done, isTrue);
     expect(restored.dueAt, DateTime(2027, 1, 5, 9));
+  });
+
+  test('appointments and follow-up information round-trip through backup and restore', () async {
+    final appointments = DriftAppointmentRepository(db);
+    final asha = await people.add(name: 'Synthetic Asha');
+    final src = File(p('src_rx.pdf'));
+    await src.writeAsBytes(_fakeFile('rx'));
+    final doc = await repo.importDocument(
+      sourcePath: src.path,
+      metadata: NewDocumentMetadata(
+        type: DocumentType.prescription,
+        title: 'Rx',
+        documentDate: DateTime(2026, 9, 15),
+        followUpInstructions: 'Review after 4 weeks',
+        personId: asha.id,
+      ),
+    );
+    await appointments.add(AppointmentDraft(
+      date: DateTime(2026, 10, 13),
+      time: '10:00',
+      doctor: 'Dr Synthetic',
+      personId: asha.id,
+      sourceDocumentId: doc.id,
+      sourceDocumentLabel: 'Prescription — 15 Sep 2026',
+      reminderEnabled: true,
+      reminderOffset: ReminderOffset.dayBefore,
+      reminderTime: '18:30',
+    ));
+
+    final backup = await service.createBackup(_password, outputDir: outDir);
+    expect(latin1.decode(await backup.readAsBytes()).contains('Dr Synthetic'), isFalse);
+
+    // Change after the backup.
+    final saved = (await appointments.watchAll().first).single;
+    await appointments.delete(saved.id);
+    await appointments.add(AppointmentDraft(date: DateTime(2027, 1, 1)));
+
+    await service.applyRestore(await service.prepareRestore(backup, _password));
+    final a = (await appointments.watchAll().first).single;
+    expect(a.date, DateTime(2026, 10, 13));
+    expect(a.time, '10:00');
+    expect(a.doctor, 'Dr Synthetic');
+    expect(a.personId, asha.id);
+    expect(a.sourceDocumentId, doc.id);
+    expect(a.sourceDocumentLabel, 'Prescription — 15 Sep 2026');
+    expect(a.reminderEnabled, isTrue);
+    expect(a.reminderOffset, ReminderOffset.dayBefore);
+    expect(a.reminderAlertAt, DateTime(2026, 10, 12, 18, 30));
+    final restoredDoc = (await repo.findById(doc.id))!;
+    expect(restoredDoc.followUpKind, FollowUpKind.interval);
+    expect(restoredDoc.followUpIntervalValue, 4);
+    expect(restoredDoc.followUpIntervalUnit, FollowUpIntervalUnit.weeks);
+    expect(restoredDoc.followUpDate, isNull);
   });
 
   test('emergency cards round-trip through backup and restore', () async {

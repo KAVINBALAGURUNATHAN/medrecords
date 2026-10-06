@@ -52,7 +52,7 @@ void main() {
 
     final tables = await inspector.tables();
     expect(tables.map((t) => t.name), [
-      'bill_items', 'documents', 'emergency_info', 'imaging_reports', 'lab_results', 'medical_bills', 'medication_plans', 'medicines', 'people', 'reminders',
+      'appointments', 'bill_items', 'documents', 'emergency_info', 'imaging_reports', 'lab_results', 'medical_bills', 'medication_plans', 'medicines', 'people', 'reminders',
     ]);
 
     final docs = tables.firstWhere((t) => t.name == 'documents');
@@ -64,6 +64,7 @@ void main() {
       'tests_ordered', 'extracted_text', 'extraction_source', 'content_hash', 'extraction_engine',
       'patient_age', 'patient_sex', 'facility_location', 'report_date', 'patient_id_number', 'visit_id',
       'doctor_role', 'doctor_source_label', 'person_id', 'follow_up_time',
+      'follow_up_kind', 'follow_up_interval_value', 'follow_up_interval_unit',
     ]);
     expect(docs.columns.firstWhere((c) => c.name == 'id').primaryKey, isTrue);
     expect(
@@ -152,7 +153,17 @@ void main() {
       'medication_plans.medication_plans_document_id_idx',
       'reminders.reminders_person_id_idx',
       'reminders.reminders_document_id_idx',
+      'appointments.appointments_date_idx',
+      'appointments.appointments_person_id_idx',
+      'appointments.appointments_source_document_id_idx',
     });
+    final appointments = (await inspector.tables()).firstWhere((t) => t.name == 'appointments');
+    expect(appointments.rowCount, 0);
+    expect(appointments.columns.map((c) => c.name), [
+      'id', 'person_id', 'date', 'time', 'doctor', 'hospital', 'notes', 'source_document_id', //
+      'source_document_label', 'reminder_enabled', 'reminder_offset', 'reminder_time', 'reminder_at',
+      'created_at', 'updated_at',
+    ]);
     final tableNames = (await inspector.tables()).map((t) => t.name);
     expect(tableNames.where((n) => n.endsWith('_idx')), isEmpty);
   });

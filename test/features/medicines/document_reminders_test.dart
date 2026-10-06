@@ -88,51 +88,28 @@ void main() {
     });
   });
 
-  group('next doctor visit', () {
-    test('date and time: day before at 9:00 and 2 hours before, both ticked', () {
-      final list = found(doc(followUpDate: DateTime(2026, 10, 12), followUpTime: '10:30'));
-      expect(list.map((f) => f.kind), [FoundReminderKind.visitDayBefore, FoundReminderKind.visitHoursBefore]);
-      expect(list.every((f) => f.ticked), isTrue);
-      expect(list[0].reminder!.dueAt, DateTime(2026, 10, 11, 9));
-      expect(list[1].reminder!.dueAt, DateTime(2026, 10, 12, 8, 30));
-      expect(list[0].reminder!.kind, ReminderKind.followUp);
-      expect(list[0].reminder!.documentId, 7);
-      expect(list[0].reminder!.title, 'Doctor visit with Dr. Test Kumar');
-    });
+  group('follow-up: offers to schedule an appointment, never a visit reminder', () {
+    List<FoundReminder> withScheduling(MedicalDocument d, {bool hasAppointment = false}) =>
+        remindersFoundIn(d, plans: const [], reminders: const [], now: _now, canSchedule: true, hasAppointment: hasAppointment);
 
-    test('no time: only the day-before alert', () {
-      final list = found(doc(followUpDate: DateTime(2026, 10, 12)));
-      expect(list.single.kind, FoundReminderKind.visitDayBefore);
-    });
-
-    test('alerts already in the past are skipped', () {
-      // Visit tomorrow at 9:00: the day-before alert (today 9:00) is still
-      // ahead at 8:00; a visit today at 9:30 has both alerts in the past.
-      expect(found(doc(followUpDate: DateTime(2026, 10, 6), followUpTime: '09:00')).length, 2);
-      expect(found(doc(followUpDate: DateTime(2026, 10, 5), followUpTime: '09:30')), isEmpty);
-      final soon = found(doc(followUpDate: DateTime(2026, 10, 5), followUpTime: '11:00'));
-      expect(soon.single.kind, FoundReminderKind.visitHoursBefore);
-      expect(soon.single.reminder!.dueAt, DateTime(2026, 10, 5, 9));
-    });
-
-    test('an existing reminder at the same time is not duplicated', () {
-      final existing = Reminder(
-        id: 4,
-        kind: ReminderKind.followUp,
-        title: 'Doctor visit',
-        dueAt: DateTime(2026, 10, 11, 9),
-        documentId: 7,
-        createdAt: _now,
-      );
-      final list = found(doc(followUpDate: DateTime(2026, 10, 12), followUpTime: '10:30'), reminders: [existing]);
-      expect(list.single.kind, FoundReminderKind.visitHoursBefore);
-    });
-
-    test('"after 2 weeks": one suggested reminder, unticked', () {
-      final f = found(doc(instructions: 'after 2 weeks')).single;
-      expect(f.kind, FoundReminderKind.suggestedVisit);
+    test('a written date: one unticked follow-up row with no reminder', () {
+      final f = withScheduling(doc(followUpDate: DateTime(2026, 10, 12), followUpTime: '10:30')).single;
+      expect(f.kind, FoundReminderKind.followUp);
       expect(f.ticked, isFalse);
-      expect(f.reminder!.dueAt, DateTime(2026, 10, 17, 9));
+      expect(f.reminder, isNull);
+      expect(f.plan, isNull);
+    });
+
+    test('an interval or "return if": the same row, unticked', () {
+      expect(withScheduling(doc(instructions: 'after 2 weeks')).single.ticked, isFalse);
+      expect(withScheduling(doc(instructions: 'Return if symptoms worsen')).single.kind, FoundReminderKind.followUp);
+    });
+
+    test('no follow-up, nothing written, already scheduled, or appointments unavailable: no row', () {
+      expect(withScheduling(doc(instructions: 'No follow-up required')), isEmpty);
+      expect(withScheduling(doc()), isEmpty);
+      expect(withScheduling(doc(followUpDate: DateTime(2026, 10, 12)), hasAppointment: true), isEmpty);
+      expect(found(doc(followUpDate: DateTime(2026, 10, 12))), isEmpty);
     });
 
     test('nothing reminder-worthy: empty', () {
@@ -140,12 +117,13 @@ void main() {
     });
   });
 
-  test('followUpChanged: date or time', () {
+  test('followUpChanged: date, time or instructions', () {
     final a = doc(followUpDate: DateTime(2026, 10, 12), followUpTime: '10:30');
     expect(followUpChanged(a, doc(followUpDate: DateTime(2026, 10, 12), followUpTime: '10:30')), isFalse);
     expect(followUpChanged(a, doc(followUpDate: DateTime(2026, 10, 13), followUpTime: '10:30')), isTrue);
     expect(followUpChanged(a, doc(followUpDate: DateTime(2026, 10, 12), followUpTime: '11:00')), isTrue);
     expect(followUpChanged(a, doc()), isTrue);
     expect(followUpChanged(doc(), doc()), isFalse);
+    expect(followUpChanged(doc(), doc(instructions: 'after 2 weeks')), isTrue);
   });
 }
