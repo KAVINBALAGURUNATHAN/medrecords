@@ -81,16 +81,6 @@ class FakeRepository implements DocumentRepository {
     _changes.add(null);
   }
 
-  final followUpSets = <(int, DateTime)>[];
-
-  @override
-  Future<void> setFollowUpDate(int documentId, DateTime date) async {
-    followUpSets.add((documentId, date));
-    final i = docs.indexWhere((d) => d.id == documentId);
-    docs[i] = withFollowUpDate(docs[i], date);
-    _changes.add(null);
-  }
-
   @override
   Future<MedicalDocument> updateDocument(MedicalDocument document, NewDocumentMetadata m) async {
     updates.add(m);
@@ -178,25 +168,6 @@ MedicalDocument withPerson(MedicalDocument d, int? personId) => MedicalDocument(
     );
 
 /// [d] with only the follow-up date changed.
-MedicalDocument withFollowUpDate(MedicalDocument d, DateTime date) => MedicalDocument(
-      id: d.id,
-      type: d.type,
-      title: d.title,
-      fileRef: d.fileRef,
-      fileKind: d.fileKind,
-      createdAt: d.createdAt,
-      documentDate: d.documentDate,
-      reportDate: d.reportDate,
-      doctor: d.doctor,
-      hospital: d.hospital,
-      followUpDate: date,
-      followUpTime: d.followUpTime,
-      followUpInstructions: d.followUpInstructions,
-      personId: d.personId,
-      labResults: d.labResults,
-      medicines: d.medicines,
-    );
-
 MedicalDocument doc(
   int id,
   String title,
@@ -346,7 +317,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('About this record'), findsOneWidget);
-    expect(find.text('Not specified'), findsOneWidget); // doctor only
+    expect(find.text('Not specified'), findsNWidgets(2)); // doctor and follow-up
     expect(find.text('Apollo Hospital'), findsNWidgets(2)); // header + row
     // header + date row (the import date is folded under More details)
     expect(find.textContaining('1 October 2026'), findsNWidgets(2));
@@ -577,7 +548,7 @@ void main() {
     expect(find.text('High'), findsNothing);
     expect(find.text('Low'), findsNothing);
     expect(find.text('Within range'), findsOneWidget); // said in words, not only by colour
-    expect(find.text('Not specified'), findsOneWidget); // doctor
+    expect(find.text('Not specified'), findsNWidgets(2)); // doctor and follow-up
     expect(find.textContaining('Medicines ('), findsNothing);
     expect(find.text('Imaging'), findsNothing);
     expect(find.text('Bill'), findsNothing);

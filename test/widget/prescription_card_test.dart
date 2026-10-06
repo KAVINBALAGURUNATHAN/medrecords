@@ -114,7 +114,7 @@ void main() {
       final d = rx();
       await pumpScreen(tester, docs: [d], home: DocumentDetailsScreen(document: d));
       expect(find.text('2 medicines · prescribed 6 Oct 2026 by Dr. Example'), findsOneWidget);
-      final order = ['Medicines (2)', 'Diagnosis', 'Next doctor visit', 'Tests ordered', 'Notes', 'About this record'];
+      final order = ['Medicines (2)', 'Diagnosis', 'Follow-up', 'Tests ordered', 'Notes', 'About this record'];
       for (var i = 1; i < order.length; i++) {
         expect(y(tester, order[i - 1]) < y(tester, order[i]), isTrue, reason: '${order[i - 1]} before ${order[i]}');
       }

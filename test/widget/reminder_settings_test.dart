@@ -6,7 +6,7 @@ import 'package:medrecords/features/documents/data/local_document_search.dart';
 import 'package:medrecords/features/medicines/application/reminder_settings.dart';
 import 'package:medrecords/features/medicines/presentation/medicines_screen.dart';
 import 'package:medrecords/features/settings/presentation/settings_screen.dart';
-import 'package:medrecords/features/timeline/presentation/timeline_screen.dart';
+import 'package:medrecords/features/home/presentation/home_shell.dart';
 
 import '../helpers/fake_medicines.dart';
 import '../helpers/memory_secret_store.dart';
@@ -70,11 +70,10 @@ void main() {
     expect(reloaded.showNames, isFalse);
   });
 
-  testWidgets('timeline menu opens Medicines', (tester) async {
-    await pump(tester, const TimelineScreen());
-    await tester.tap(find.byTooltip('More options'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Medicines'));
+  testWidgets('Medicines is a main section in the bottom navigation', (tester) async {
+    await pump(tester, const HomeShell());
+    expect(find.byType(MedicinesScreen), findsNothing);
+    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Medicines')));
     await tester.pumpAndSettle();
     expect(find.byType(MedicinesScreen), findsOneWidget);
   });

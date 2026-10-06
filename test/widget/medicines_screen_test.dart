@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:medrecords/app_scope.dart';
 import 'package:medrecords/core/theme/app_theme.dart';
+import 'package:medrecords/core/utils/date_format.dart';
 import 'package:medrecords/features/documents/data/local_document_search.dart';
 import 'package:medrecords/features/documents/domain/document_type.dart';
 import 'package:medrecords/features/documents/domain/medical_details.dart';
@@ -243,7 +244,7 @@ void main() {
       expect(find.textContaining('Reminders: 8:00 AM, 9:00 PM'), findsOneWidget);
     });
 
-    testWidgets('follow-up instructions give a suggested date and "Remind me"', (tester) async {
+    testWidgets('follow-up instructions show a suggested date, no visit reminder', (tester) async {
       tall(tester);
       final docDate = DateTime(_today.year, _today.month, _today.day - 1);
       final visit = MedicalDocument(
@@ -259,15 +260,11 @@ void main() {
       );
       final (medicines, _) = await pumpScreen(tester, docs: [visit], home: DocumentDetailsScreen(document: visit));
       final suggested = DateTime(docDate.year, docDate.month, docDate.day + 14);
-      expect(find.textContaining('Suggested follow-up date'), findsOneWidget);
-      await tapVisible(tester, find.text('Remind me'));
-      expect(find.widgetWithText(TextField, 'Follow-up visit with Dr. Example'), findsOneWidget);
-      await tapVisible(tester, find.text('Save reminder'));
-      final r = medicines.reminders.single;
-      expect(r.kind, ReminderKind.followUp);
-      expect(r.documentId, 5);
-      expect(r.dueAt, DateTime(suggested.year, suggested.month, suggested.day - 1, 9));
-      expect(find.textContaining('Reminder set for'), findsOneWidget);
+      // Document information only: a suggested date, never a visit reminder.
+      expect(find.text('Review after 2 weeks'), findsOneWidget);
+      expect(find.text('Suggested: ${formatLongDate(suggested)}'), findsOneWidget);
+      expect(find.text('Remind me'), findsNothing);
+      expect(medicines.reminders, isEmpty);
     });
 
     testWidgets('lab report offers repeat-test reminder with month quick picks', (tester) async {
