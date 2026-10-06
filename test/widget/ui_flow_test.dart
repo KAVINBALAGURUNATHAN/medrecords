@@ -549,7 +549,6 @@ void main() {
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
     expect(AppFeatures.cloudAi, isFalse);
-    expect(AppFeatures.onDeviceAi, isFalse);
     expect(find.text('AI extraction'), findsNothing);
     expect(AppFeatures.cloudReadingAvailable, isFalse);
     expect(find.textContaining('Read with cloud AI'), findsNothing);

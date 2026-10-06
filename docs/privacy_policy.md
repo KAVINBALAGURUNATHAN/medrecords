@@ -5,7 +5,7 @@
      screen (lib/features/about/domain/privacy_policy.dart) for the default
      release build; update both together. -->
 
-Last updated 5 October 2026
+Last updated 6 October 2026
 
 ## In short
 
@@ -67,8 +67,8 @@ The app does not ask for camera, storage, location or contacts permissions. Phot
 
 | Permission | Why |
 |---|---|
-| Internet (`android.permission.INTERNET`) | Used only to download the optional on-device reading model when you ask for it, and, in builds that offer it, to send one document for cloud reading after you choose it. Your records are never uploaded otherwise. |
-| View network connections (`android.permission.ACCESS_NETWORK_STATE`) | Added by the download library: lets a model download wait until the phone is online. |
+| Internet (`android.permission.INTERNET`) | Used only in builds that offer cloud reading, to send one document for cloud reading after you choose it. Your records are never uploaded otherwise. |
+| View network connections (`android.permission.ACCESS_NETWORK_STATE`) | Added by Google’s ML Kit text-recognition library (its data-transport component), which can check whether the phone is online. The app itself does not use it. |
 | Fingerprint / face unlock (`android.permission.USE_BIOMETRIC`) | For the optional app lock. The phone checks your fingerprint, face, PIN or pattern; the app never sees or stores them. |
 | Notifications (`android.permission.POST_NOTIFICATIONS`) | For medicine and follow-up reminders you set up. You can refuse it; reminders are then only listed in the app. |
 | Run at startup (`android.permission.RECEIVE_BOOT_COMPLETED`) | Puts your reminders back after the phone restarts. Nothing else runs at startup. |

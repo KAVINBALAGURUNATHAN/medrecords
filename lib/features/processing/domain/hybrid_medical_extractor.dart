@@ -35,7 +35,7 @@ class HybridMedicalExtractor implements MedicalInfoExtractor {
 
   final MedicalInfoExtractor rules;
 
-  /// Any LLM-backed extractor (local model in production).
+  /// Any LLM-backed extractor (e.g. Ollama in the benchmarks).
   final MedicalInfoExtractor llm;
   final DocumentClassifier classifier;
 

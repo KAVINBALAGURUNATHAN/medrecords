@@ -1,4 +1,4 @@
-// TESTING/BENCHMARK ONLY: Rules vs Gemini vs Local LLM on the SAME
+// TESTING/BENCHMARK ONLY: Rules vs Gemini vs Ollama on the SAME
 // documents, the SAME input text and the SAME ground truth.
 //
 // Every extractor implements MedicalInfoExtractor and receives exactly the
@@ -12,11 +12,11 @@
 //           never printed or written). Optional GEMINI_MODEL.
 //   ollama  a model served by Ollama on this PC (OLLAMA_MODEL, default qwen2.5:7b);
 //           ollama-hybrid = HybridMedicalExtractor with it.
-//   local   LocalLLMMedicalExtractor on Qwen 2.5 1.5B via flutter_gemma.
-//           Needs LLM_MODEL_PATH (.litertlm) and the LiteRT-LM DLLs on PATH.
+//   (local / hybrid, the flutter_gemma on-device engines, were removed on
+//   2026-10-06 with the on-device model; their reports are kept.)
 //   fake    canned replies for 2 docs: HARNESS SELF-TEST, not a model.
 // CORPUS=heldout: the held-out set (corpus_heldout.dart), never used for tuning.
-// Optional: LLM_DOCS=id1,id2, LLM_DOC_LIMIT=N, LLM_TIMEOUT_S (local).
+// Optional: LLM_DOCS=id1,id2, LLM_DOC_LIMIT=N.
 //
 // CORPUS=real: the owner's PRIVATE real documents (real_corpus.dart, folder
 //   test_messy/real/ or REAL_DIR; refuses to run if not ignored by git).
@@ -34,21 +34,13 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 
-import 'package:flutter_gemma/flutter_gemma.dart';
-import 'package:flutter_gemma_litertlm/flutter_gemma_litertlm.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:medrecords/features/processing/data/on_device_llm_client.dart';
-import 'package:medrecords/features/processing/data/on_device_model_manager.dart';
 import 'package:medrecords/features/processing/domain/extracted_record.dart';
 import 'package:medrecords/features/processing/domain/hybrid_medical_extractor.dart';
 import 'package:medrecords/features/processing/domain/llm_client.dart';
 import 'package:medrecords/features/processing/domain/medical_info_extractor.dart';
 import 'package:medrecords/features/processing/domain/structured_llm_medical_extractor.dart';
 import 'package:medrecords/features/processing/domain/text_extraction.dart';
-// ignore: depend_on_referenced_packages
-import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
-// ignore: depend_on_referenced_packages
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'corpus.dart';
 import 'corpus_heldout.dart';
@@ -610,57 +602,9 @@ Future<Engine> makeEngine(String id, Map<String, String> env) async {
         label: '${id == 'ollama' ? 'Qwen 7B' : 'Hybrid 7B'}${strict ? ' (strict)' : ''}',
         dispose: () async => client.close(),
       );
-    case 'local' || 'hybrid':
-      final local = await _localClient(env);
-      final ex = id == 'local'
-          ? LocalLLMMedicalExtractor(local.cache)
-          : HybridMedicalExtractor(
-              rules: const RuleBasedMedicalExtractor(),
-              llm: LocalLLMMedicalExtractor(local.cache),
-            );
-      return Engine(
-        ex,
-        id == 'local'
-            ? local.detail
-            : 'production HybridMedicalExtractor: RuleBasedMedicalExtractor + LocalLLMMedicalExtractor (${local.detail}). '
-                  'Uses the same cached model replies as the Local LLM column when both run; latency includes the '
-                  'original model time',
-        cache: local.cache,
-        label: id == 'local' ? 'Qwen 1.5B' : 'Hybrid 1.5B',
-      );
     default:
-      fail('Unknown extractor "$id" (rules | gemini | ollama | ollama-hybrid | local | hybrid | fake)');
+      fail('Unknown extractor "$id" (rules | gemini | ollama | ollama-hybrid | fake)');
   }
-}
-
-({CachingLlmClient cache, String detail})? _local;
-
-/// One on-device model for the whole run, shared by "local" and "hybrid".
-Future<({CachingLlmClient cache, String detail})> _localClient(Map<String, String> env) async {
-  if (_local case final l?) return l;
-  final path = env['LLM_MODEL_PATH'];
-  if (path == null || !File(path).existsSync()) fail('LLM_MODEL_PATH must point to the .litertlm file');
-  final tmp = Directory.systemTemp.createTempSync('llm_cmp_');
-  PathProviderPlatform.instance = bench.TempPathProvider(tmp.path);
-  // ignore: invalid_use_of_visible_for_testing_member
-  SharedPreferences.setMockInitialValues({});
-  await FlutterGemma.initialize(inferenceEngines: const [LiteRtLmEngine()]);
-  const spec = OnDeviceModels.qwen25_1_5b;
-  final client = OnDeviceLlmClient(
-    manager: OnDeviceModelManager(
-      backend: bench.InstalledModelBackend(File(path).lengthSync()),
-      // ignore: invalid_use_of_visible_for_testing_member
-      isPlatformSupported: () => true,
-    ),
-    inference: bench.FileGemmaInference(path),
-    timeout: Duration(seconds: int.tryParse(env['LLM_TIMEOUT_S'] ?? '') ?? 300),
-  );
-  return _local = (
-    cache: CachingLlmClient(client, 'local-${spec.fileName}'),
-    detail:
-        '${spec.displayName} (${spec.fileName}), flutter_gemma + LiteRT-LM, CPU, '
-        '${Platform.numberOfProcessors} logical CPUs',
-  );
 }
 
 /// Stores each model reply on disk (test_messy/.llm_cache/, git-ignored,
@@ -775,7 +719,6 @@ void main() {
       }
       engines.add(e);
     }
-    if (_local case final l?) await (l.cache.inner as OnDeviceLlmClient).dispose();
     for (final e in engines) {
       if (e.extractor case StructuredLlmMedicalExtractor(client: CachingLlmClient(inner: final GeminiLlmClient c))) {
         final cache = (e.extractor as StructuredLlmMedicalExtractor).client as CachingLlmClient;

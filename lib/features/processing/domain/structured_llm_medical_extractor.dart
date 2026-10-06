@@ -165,8 +165,9 @@ JSON shape (F means {"status": "FOUND"|"MISSING"|"UNCERTAIN", "value": string or
       : const [];
 }
 
-/// The structured extractor running a model on this device. Nothing leaves
-/// the phone. Not wired into the production pipeline yet: benchmark first.
+/// The structured extractor with a model that does not send data off the
+/// machine (e.g. a local Ollama server in the test_messy benchmarks). Not
+/// used by the app: production reads with the rules and optional cloud AI.
 class LocalLLMMedicalExtractor extends StructuredLlmMedicalExtractor {
   LocalLLMMedicalExtractor(super.client, {super.name = 'Local LLM'})
     : assert(!client.isCloud, 'LocalLLMMedicalExtractor needs an on-device client');

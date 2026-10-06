@@ -7,8 +7,8 @@ export 'rule_based_medical_extractor.dart';
 /// Implementations:
 /// - [RuleBasedMedicalExtractor]: built-in rules (production default).
 /// - `StructuredLlmMedicalExtractor`: an LLM reading the same text, with
-///   every value grounded in that text. Used with an on-device model
-///   (`LocalLLMMedicalExtractor`) or, in the benchmark only, Gemini.
+///   every value grounded in that text. Used for the app's cloud reading
+///   (grounding) and, in the benchmarks, with Ollama or Gemini.
 ///
 /// All implementations receive the same text and context, so they can be
 /// compared on the same documents and ground truth.

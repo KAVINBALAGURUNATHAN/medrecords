@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -9,7 +8,6 @@ import 'package:medrecords/features/processing/application/document_processing_s
 import 'package:medrecords/features/processing/domain/cloud_document_reader.dart';
 import 'package:medrecords/features/processing/domain/llm_client.dart';
 import 'package:medrecords/features/processing/domain/llm_medical_extractor.dart';
-import 'package:medrecords/features/processing/domain/medical_info_extractor.dart';
 import 'package:medrecords/features/processing/domain/text_extraction.dart';
 
 // Synthetic data only.
@@ -25,33 +23,6 @@ class _Text implements DocumentTextExtractor {
   Future<TextExtractionResult> extract(String path, DocumentFileKind kind,
           {void Function(String status)? onProgress}) async =>
       TextExtractionResult(text: text, method: method, pageCount: 1);
-}
-
-class _Llm implements LlmClient {
-  _Llm({this.available = true, this.fail = false});
-
-  final bool available;
-  final bool fail;
-  int calls = 0;
-
-  @override
-  bool get isCloud => false;
-  @override
-  String get displayName => 'device';
-  @override
-  int get maxInputChars => 10000;
-  @override
-  Future<bool> isAvailable() async => available;
-  @override
-  Future<String> complete({required String system, required String prompt, int maxOutputTokens = 2048}) async {
-    calls++;
-    if (fail) throw const LlmException('boom');
-    return jsonEncode({
-      'document_type': 'prescription',
-      'doctor': {'value': 'Dr. S. Kumar', 'evidence': 'Dr. S. Kumar', 'unclear': false},
-      'hospital': {'value': 'Apollo Hospital', 'evidence': 'Apollo Hospital', 'unclear': false},
-    });
-  }
 }
 
 /// Reply in the StructuredLlmMedicalExtractor schema: one value from the
@@ -91,7 +62,6 @@ class _Repo implements DocumentRepository {
 }
 
 DocumentProcessingService service({
-  LlmClient? device,
   CloudDocumentReader? cloud,
   DocumentTextExtractor? extractor,
   List<String>? filesRead,
@@ -100,7 +70,6 @@ DocumentProcessingService service({
       textExtractor: extractor ?? _Text(),
       documents: _Repo(),
       fingerprinter: (_) async => 'hash',
-      onDeviceLlm: device,
       cloudReader: cloud,
       readFile: (path) async {
         filesRead?.add(path);
@@ -109,29 +78,11 @@ DocumentProcessingService service({
     );
 
 void main() {
-  test('installed model -> hybrid (rules + on-device AI); ungrounded values are discarded', () async {
-    final device = _Llm();
-    final o = await service(device: device).analyze('x.pdf', DocumentFileKind.pdf);
-    expect(device.calls, 1);
-    expect(o.engine, ExtractionEngine.hybrid);
-    expect(o.record.doctor.value, 'Dr. S. Kumar');
-    expect(o.record.hospital.isMissing, isTrue, reason: '"Apollo Hospital" is not in the text');
-    expect(o.rejectedAiValues, greaterThanOrEqualTo(1));
-    expect(o.decisions['doctor']?.source, DecisionSource.both);
-    expect(o.record.doctor.isFound, isTrue);
-    expect(o.record.doctorRole, isNull, reason: 'unlabelled name: no role inferred');
-  });
-
-  test('model not installed -> rules, with an explanation', () async {
-    final o = await service(device: _Llm(available: false)).analyze('x.pdf', DocumentFileKind.pdf);
+  test('analyze() reads with the built-in rules', () async {
+    final o = await service().analyze('x.pdf', DocumentFileKind.pdf);
     expect(o.engine, ExtractionEngine.rules);
-    expect(o.aiFallbackReason, contains('not installed'));
-  });
-
-  test('on-device failure -> rules, never a crash', () async {
-    final o = await service(device: _Llm(fail: true)).analyze('x.pdf', DocumentFileKind.pdf);
-    expect(o.engine, ExtractionEngine.rules);
-    expect(o.aiFallbackReason, isNotNull);
+    expect(o.record.doctor.value, contains('Kumar'));
+    expect(o.aiFallbackReason, isNull);
     expect(o.problem, isNull);
   });
 

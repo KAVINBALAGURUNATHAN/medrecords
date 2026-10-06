@@ -122,10 +122,6 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
 
   bool get _editing => widget.existing != null;
 
-  /// While the on-device AI reads: when it started (for the timer).
-  DateTime? _aiStartedAt;
-  Timer? _aiTicker;
-
   /// A saved record as the starting point for editing: every saved value,
   /// nothing flagged (the user verified it when saving).
   static ExtractedRecord _recordFrom(MedicalDocument d) => ExtractedRecord(
@@ -184,7 +180,6 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     for (final r in _billItems) {
       r.dispose();
     }
-    _aiTicker?.cancel();
     _scroll.dispose();
     _typeTarget.dispose();
     _date.dispose();
@@ -229,25 +224,11 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       AppLogger.error('duplicate_check', e);
     }
 
-    final ProcessingOutcome outcome;
-    try {
-      outcome = await processing.analyze(
-        widget.document!.path,
-        widget.document!.kind,
-        onProgress: _setStage,
-        onAiStarted: () {
-          if (!mounted) return;
-          setState(() => _aiStartedAt = DateTime.now());
-          _aiTicker = Timer.periodic(const Duration(seconds: 1), (_) {
-            if (mounted) setState(() {});
-          });
-        },
-      );
-    } finally {
-      _aiTicker?.cancel();
-      _aiTicker = null;
-      _aiStartedAt = null;
-    }
+    final outcome = await processing.analyze(
+      widget.document!.path,
+      widget.document!.kind,
+      onProgress: _setStage,
+    );
     if (!mounted) return;
     _setStage(ProcessingStage.ready);
     setState(() {
@@ -713,12 +694,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
           ),
         ),
         body: _phase == _Phase.processing
-            ? _ProgressView(
-                stage: _stage,
-                detail: _stageDetail,
-                aiElapsed: _aiStartedAt == null ? null : DateTime.now().difference(_aiStartedAt!),
-                onUseRules: _processing?.skipAi,
-              )
+            ? _ProgressView(stage: _stage, detail: _stageDetail)
             : Form(key: _formKey, child: _buildForm()),
         bottomNavigationBar: Container(
           decoration: const BoxDecoration(
@@ -2108,6 +2084,7 @@ class _VerifyBannerState extends State<_VerifyBanner> {
               ? 'Read with on-device text recognition (OCR).'
               : 'Read from the PDF text.',
         switch (o.engine) {
+          // onDeviceAi / hybrid: only on records read by older versions.
           ExtractionEngine.onDeviceAi => 'Details suggested by on-device AI; nothing left this phone.',
           ExtractionEngine.cloudAi =>
             'Details read by cloud AI$model from the text you chose to send, and checked against it.',
@@ -2199,13 +2176,7 @@ String _stageHint(ProcessingStage stage) => switch (stage) {
     };
 
 class _ProgressView extends StatelessWidget {
-  const _ProgressView({required this.stage, this.detail, this.aiElapsed, this.onUseRules});
-
-  /// How long the on-device AI has been reading; null when it is not.
-  final Duration? aiElapsed;
-
-  /// Stop waiting for the AI and use the built-in rules.
-  final VoidCallback? onUseRules;
+  const _ProgressView({required this.stage, this.detail});
 
   final ProcessingStage stage;
   final String? detail;
@@ -2292,15 +2263,6 @@ class _ProgressView extends StatelessWidget {
                   ),
                 ),
               ),
-              if (aiElapsed case final t?) ...[
-                const SizedBox(height: 16),
-                Text(
-                  'On-device AI reading… ${t.inMinutes}:${(t.inSeconds % 60).toString().padLeft(2, '0')}',
-                  style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
-                ),
-                const SizedBox(height: 8),
-                SecondaryButton(label: 'Use built-in rules now', onPressed: onUseRules),
-              ],
             ],
           ),
         ),

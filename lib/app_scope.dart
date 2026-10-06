@@ -9,7 +9,6 @@ import 'features/medicines/application/reminder_settings.dart';
 import 'features/medicines/domain/medicines_repository.dart';
 import 'features/people/domain/person_repository.dart';
 import 'features/processing/application/document_processing_service.dart';
-import 'features/processing/data/on_device_model_manager.dart';
 import 'features/share_in/application/incoming_share_service.dart';
 
 /// Hands app-wide dependencies to widgets. Screens only see the
@@ -21,7 +20,6 @@ class AppScope extends InheritedWidget {
     required this.search,
     this.people,
     this.processing,
-    this.onDeviceModels,
     this.shares,
     this.medicines,
     this.reminderScheduler,
@@ -41,9 +39,6 @@ class AppScope extends InheritedWidget {
   /// Text extraction + analysis for new imports. Null disables automatic
   /// extraction (the review screen then works as manual entry).
   final DocumentProcessingService? processing;
-
-  /// Download/delete of the on-device AI model (Settings). Null in tests.
-  final OnDeviceModelManager? onDeviceModels;
 
   /// Files shared from other apps ("Share → Medical Records"). Null where
   /// receiving shares is not set up (iOS, desktop, tests).
@@ -72,7 +67,6 @@ class AppScope extends InheritedWidget {
       search != oldWidget.search ||
       people != oldWidget.people ||
       processing != oldWidget.processing ||
-      onDeviceModels != oldWidget.onDeviceModels ||
       shares != oldWidget.shares ||
       medicines != oldWidget.medicines ||
       reminderScheduler != oldWidget.reminderScheduler ||
