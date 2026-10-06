@@ -36,6 +36,7 @@ F_FIELDS = [
 # that omit them still validate; schema_version stays 1.
 OPTIONAL_F_FIELDS = [
     "follow_up_time",
+    "follow_up_kind",
 ]
 
 DOCUMENT_TYPES = [

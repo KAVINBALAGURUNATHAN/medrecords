@@ -53,6 +53,7 @@ Rules:
 - Medicines: one entry per medicine. "dosage" is the strength or amount as written (e.g. "500 mg", "1 tab", "5 ml"). "frequency" as written (e.g. "OD", "BD", "TDS", "HS", "SOS", "1-0-1", "twice daily"). "duration" as written (e.g. "x 5d", "for 2 weeks", "3 months"). "instructions" as written (e.g. "after food").
 - Lines such as "Review after 1 week" are follow-up, not medicines or tests.
 - follow_up_time: only the time of the next visit / appointment written with its date or labelled as the visit time; "value" as HH:mm (24-hour), "evidence" as written. Never a sample collection, report or print time.
+- follow_up_kind (optional): "value" is "exact_date", "interval" ("after 4 weeks"), "conditional" ("Return if symptoms worsen", "SOS review"), "none" ("No follow-up required") or "uncertain"; "evidence" is the follow-up text as written. Never work out a date from an interval.
 - Lab results: one entry per test row with its value, unit and reference range as written.
 Reply with ONLY one JSON object and nothing else.''';
 
@@ -62,7 +63,7 @@ JSON shape (F means {"value": string or null, "evidence": string or null, "uncle
  "document_type": "lab_report" | "prescription" | "doctor_visit" | "imaging" | "discharge_summary" | "appointment" | "bill" | "other",
  "type_unclear": boolean,
  "title": F, "date": F, "doctor": F, "hospital": F, "patient_name": F, "department": F,
- "diagnosis": F, "notes": F, "follow_up_date": F, "follow_up_time": F, "follow_up_instructions": F, "tests_ordered": F,
+ "diagnosis": F, "notes": F, "follow_up_date": F, "follow_up_time": F, "follow_up_instructions": F, "follow_up_kind": F, "tests_ordered": F,
  "medicines": [{"name": string, "dosage": string|null, "frequency": string|null, "duration": string|null, "instructions": string|null, "evidence": string, "unclear": boolean}],
  "lab_results": [{"test_name": string, "value": string|null, "unit": string|null, "reference_range": string|null, "flag": string|null, "evidence": string, "unclear": boolean}],
  "imaging": null | {"scan_type": string|null, "body_part": string|null, "findings": string|null, "impression": string|null, "unclear": boolean},
@@ -513,6 +514,24 @@ class _Grounder {
     return role == null ? (label: null, role: null) : (label: label, role: role);
   }
 
+  /// Kinds whose evidence is itself the written follow-up.
+  static const _statementKinds = {'interval', 'conditional', 'none', 'uncertain'};
+
+  /// The follow-up as written. Without follow_up_instructions, the
+  /// evidence of an optional follow_up_kind ("No follow-up required",
+  /// "Return if symptoms worsen", "after 4 weeks") is used, grounded like
+  /// any other text: it must be written in the document. The kind itself
+  /// is never trusted; the app classifies the grounded text.
+  ExtractedField<String> followUpText(Map<String, Object?> j) {
+    final written = text(j['follow_up_instructions']);
+    if (!written.isMissing) return written;
+    final f = _obj(j['follow_up_kind']);
+    final kind = _str(f['value'])?.toLowerCase();
+    final evidence = _str(f['evidence']);
+    if (kind == null || evidence == null || !_statementKinds.contains(kind)) return written;
+    return text({'value': evidence, 'evidence': evidence, 'unclear': f['unclear']});
+  }
+
   ExtractedRecord build(Map<String, Object?> j) {
     final dl = doctorLabel(j['doctor_label']);
     final followUp = date(j['follow_up_date']);
@@ -536,7 +555,7 @@ class _Grounder {
       notes: text(j['notes']),
       followUpDate: followUp,
       followUpTime: visitTime(j['follow_up_time'], followUp),
-      followUpInstructions: text(j['follow_up_instructions']),
+      followUpInstructions: followUpText(j),
       testsOrdered: text(j['tests_ordered']),
       medicines: medicines(j['medicines']),
       labResults: labResults(j['lab_results']),

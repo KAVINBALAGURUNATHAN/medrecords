@@ -255,8 +255,22 @@ def test_follow_up_time_is_an_optional_field_in_schema_version_1():
     assert props["follow_up_time"] == props["follow_up_date"]
     assert "follow_up_time" not in REPLY_JSON_SCHEMA["required"]
     assert set(F_FIELDS) <= set(REPLY_JSON_SCHEMA["required"])
-    assert OPTIONAL_F_FIELDS == ["follow_up_time"]
+    assert OPTIONAL_F_FIELDS == ["follow_up_time", "follow_up_kind"]
     # Replies with and without the new field are both accepted.
     assert validate_reply(REPLY) == REPLY
     with_time = {**REPLY, "follow_up_time": {"status": "FOUND", "value": "10:30", "evidence": "10:30 AM"}}
     assert validate_reply(with_time) == with_time
+
+
+def test_follow_up_kind_is_an_optional_field_in_schema_version_1():
+    from app.schema import validate_reply
+
+    props = REPLY_JSON_SCHEMA["properties"]
+    assert props["follow_up_kind"] == props["follow_up_date"]
+    assert "follow_up_kind" not in REPLY_JSON_SCHEMA["required"]
+    assert validate_reply(REPLY) == REPLY
+    with_kind = {
+        **REPLY,
+        "follow_up_kind": {"status": "FOUND", "value": "conditional", "evidence": "Return if symptoms worsen"},
+    }
+    assert validate_reply(with_kind) == with_kind
