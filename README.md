@@ -112,6 +112,17 @@ Existing records must survive every upgrade.
 
 Schema v10 adds indexes only (no data changes): `document_id` on `lab_results`, `medicines`, `bill_items`; `person_id` and `document_id` on `medication_plans` and `reminders`; `documents(person_id)`; and `documents(document_date, created_at)` for the timeline order, replacing the index on `document_date` alone.
 
+Schema v11 adds a nullable `page` column to `lab_results` and `medicines`: the page of the original the row was read from (PDF text and OCR pages are joined with a blank line; `TextExtractionResult.pageStartLines` records where each page starts). Rows saved before v11 keep `NULL`; nothing is guessed.
+
+### Extraction safety (rules + AI)
+
+- `RecordChecks` (every extractor): a document date far in the future (except appointment slips), a follow-up before the document date, a non-numeric result where a numeric range is printed, a unit neither written nor known, and a range with numbers but no range form are made UNCERTAIN. Lab rows / medicines get their page.
+- `HybridMedicalExtractor` (benchmarks, and the app's cloud text reading via `HybridMedicalExtractor.merge`): per field and per list row (rows matched by normalised test name): agree -> FOUND; rules only -> kept if written, else UNCERTAIN; AI only -> kept only if written (dates: the same calendar date must be written), else dropped; disagree -> the written one wins; both written -> UNCERTAIN with the AI reading named in the reason; neither -> the rules' value UNCERTAIN, the AI value never shown. A timeout or malformed reply falls back to the rules (`ExtractorOutput.llmFailure`).
+- `GroundingValidator`: numbers match as whole numbers; OCR digit look-alikes (O/0, l/1) only ever give UNCERTAIN.
+- Lab results on the details screen: exact repeats (same test and specimen, result, unit, and range/method when both printed) are shown once with "Printed twice in this report" / "Also printed on page N"; different measurements of the same test are shown separately. All rows stay stored.
+
+Benchmarks (synthetic only): `EXTRACTORS=rules flutter test test_messy/extractor_comparison_test.dart` (main corpus), add `CORPUS=heldout` for the held-out set; engines `ollama`, `ollama-hybrid` (Ollama on this PC), `gemini`, `gemini-hybrid` (`GEMINI_API_KEY` in the environment).
+
 ### Lists and search with many records
 
 - Lists (timeline, search, trends, medicines, emergency card, doctor summary) use `DocumentRepository.watchSummaries()`: every record with its details but without the extracted PDF/OCR text, which can be large. The details screen loads the complete record (`findById`) when it opens, so it and the edit screen still show the extracted text.
