@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/clock_time.dart';
 import '../../../../core/utils/date_format.dart';
+import '../../domain/doctor_name.dart';
 import '../../domain/document_type.dart';
 import '../../../trends/domain/lab_values.dart';
 import '../../domain/medical_details.dart';
@@ -86,11 +87,7 @@ List<String> documentSummaryLines(MedicalDocument document) {
   return lines.take(4).toList();
 }
 
-/// "Dr.SELF", "Self", "-": a referral to oneself, not a doctor to show.
-bool _isRealDoctor(String? doctor) {
-  final d = doctor?.replaceAll(RegExp(r'^dr\.?\s*', caseSensitive: false), '').trim().toLowerCase();
-  return d != null && d.isNotEmpty && !const {'self', '-', 'na', 'n/a', 'nil', 'none'}.contains(d);
-}
+bool _isRealDoctor(String? doctor) => isRealDoctor(doctor);
 
 /// One record in a list (timeline or search results). Shows only metadata
 /// that actually exists: no placeholder doctor or hospital.
