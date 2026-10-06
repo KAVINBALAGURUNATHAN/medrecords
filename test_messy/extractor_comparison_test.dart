@@ -10,6 +10,9 @@
 //   rules   RuleBasedMedicalExtractor (production rules).
 //   gemini  GeminiMedicalExtractor. Needs GEMINI_API_KEY (read at runtime,
 //           never printed or written). Optional GEMINI_MODEL.
+//   gemini-hybrid  HybridMedicalExtractor = rules + the same Gemini client
+//           (the production design: rules + cloud AI merged per field).
+//           Shares the gemini reply cache.
 //   ollama  a model served by Ollama on this PC (OLLAMA_MODEL, default qwen2.5:7b);
 //           ollama-hybrid = HybridMedicalExtractor with it.
 //   (local / hybrid, the flutter_gemma on-device engines, were removed on
@@ -36,6 +39,7 @@ import 'package:crypto/crypto.dart';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:medrecords/features/processing/domain/extracted_record.dart';
+import 'package:medrecords/features/processing/domain/grounding_validator.dart';
 import 'package:medrecords/features/processing/domain/hybrid_medical_extractor.dart';
 import 'package:medrecords/features/processing/domain/llm_client.dart';
 import 'package:medrecords/features/processing/domain/medical_info_extractor.dart';
@@ -66,10 +70,51 @@ class Run {
   String? reply;
   Map<String, FieldDecision> decisions = const {};
   String? fallback;
+
+  /// Hybrid only: why the LLM part was not used.
+  LlmFailure? llmFailure;
+
+  /// Values shown as FOUND that are not written in the document text.
+  int ungroundedFound = 0;
+
+  /// Malformed model reply (plain LLM: the run failed; hybrid: fell back).
+  bool get parseFailure => llmFailure == LlmFailure.malformed || (error?.contains('JSON') ?? false);
+}
+
+/// Values the user would see as FOUND that are not written in [text]
+/// (text compared after harmless normalisation; dates as calendar dates;
+/// list items checked on every sub-value). The hallucination count.
+int ungroundedFound(ExtractedRecord r, String text) {
+  final v = GroundingValidator(text);
+  final dates = RuleBasedMedicalExtractor.datesWritten(text);
+  var n = 0;
+  for (final f in [
+    r.title, r.doctor, r.hospital, r.patientName, r.patientAge, r.patientSex, r.patientIdNumber, r.visitId, //
+    r.facilityLocation, r.department, r.diagnosis, r.notes, r.followUpInstructions, r.testsOrdered,
+  ]) {
+    if (f.isFound && !v.inSource(f.value)) n++;
+  }
+  for (final f in [r.date, r.reportDate, r.followUpDate]) {
+    final d = f.value;
+    if (f.isFound && d != null && !dates.containsKey(DateTime(d.year, d.month, d.day))) n++;
+  }
+  bool bad(List<String?> parts) => parts.any((s) => s != null && s.trim().isNotEmpty && !v.inSource(s));
+  for (final t in r.labResults) {
+    final x = t.value;
+    if (!t.isUncertain && bad([x.testName, x.value, x.unit, x.referenceRange])) n++;
+  }
+  for (final m in r.medicines) {
+    final x = m.value;
+    if (!m.isUncertain && bad([x.name, x.dosage, x.frequency, x.duration])) n++;
+  }
+  return n;
 }
 
 class Engine {
-  Engine(this.extractor, this.detail, {this.dispose, this.cache, this.label});
+  Engine(this.extractor, this.detail, {this.dispose, this.cache, this.label, this.gemini});
+
+  /// The Gemini client, to stop at once when its daily quota is used up.
+  final GeminiLlmClient? gemini;
 
   /// Column name when several engines share an extractor name ("Hybrid").
   final String? label;
@@ -99,7 +144,10 @@ Future<Run> runOne(MessyDoc doc, MedicalInfoExtractor x) async {
       ..truncated = out.truncated
       ..reply = out.rawReply
       ..decisions = out.decisions
-      ..fallback = out.fallbackReason;
+      ..fallback = out.fallbackReason
+      ..llmFailure = out.llmFailure
+      ..error = out.llmError
+      ..ungroundedFound = ungroundedFound(out.record, doc.text);
   } catch (e) {
     final error = e is LlmException ? e.message : e.runtimeType.toString();
     // Parsing/model failure: nothing extracted, same denominators.
@@ -232,7 +280,20 @@ String buildComparison(List<Engine> engines, {required bool selfTest, bool realD
     '6. Parsing failures (failed runs + empty runs)',
     (m, _) => '${m.crashes + m.emptyRuns} (failed ${m.crashes}, empty ${m.emptyRuns})',
   );
-  row('Values discarded by grounding guard', (_, e) => '${e.runs.fold<int>(0, (a, r) => a + r.rejected)}');
+  row(
+    'LLM parse failures (malformed reply; hybrid: fell back to rules)',
+    (_, e) => '${e.runs.where((r) => r.parseFailure).length}',
+  );
+  row(
+    'LLM timeouts / errors (hybrid: fell back to rules)',
+    (_, e) =>
+        '${e.runs.where((r) => r.llmFailure == LlmFailure.timeout || r.llmFailure == LlmFailure.error).length}',
+  );
+  row(
+    'Hallucinations (value not written in the document shown as FOUND)',
+    (_, e) => '${e.runs.fold<int>(0, (a, r) => a + r.ungroundedFound)}',
+  );
+  row('Values discarded by grounding guard (grounding rejections)', (_, e) => '${e.runs.fold<int>(0, (a, r) => a + r.rejected)}');
   row('Fell back to rules (LLM failed / empty)', (_, e) => '${e.runs.where((r) => r.fallback != null).length}');
   row('Mean latency per document', (_, e) {
     if (e.runs.isEmpty) return 'n/a';
@@ -570,15 +631,19 @@ Future<Engine> makeEngine(String id, Map<String, String> env) async {
         StructuredLlmMedicalExtractor(FakeStructuredClient(), name: 'Fake'),
         'HARNESS SELF-TEST canned replies, not a model',
       );
-    case 'gemini':
+    case 'gemini' || 'gemini-hybrid':
       final client = GeminiLlmClient(
         apiKey: env['GEMINI_API_KEY'] ?? '',
         model: env['GEMINI_MODEL'] ?? GeminiLlmClient.defaultModel,
         minInterval: Duration(seconds: int.tryParse(env['GEMINI_MIN_INTERVAL_S'] ?? '') ?? 7),
       );
+      final gemini = StructuredLlmMedicalExtractor(CachingLlmClient(client, 'gemini-${client.model}'), name: 'Gemini');
       return Engine(
-        StructuredLlmMedicalExtractor(CachingLlmClient(client, 'gemini-${client.model}'), name: 'Gemini'),
-        'Gemini API `${client.model}`, temperature 0, JSON response schema',
+        id == 'gemini' ? gemini : HybridMedicalExtractor(rules: const RuleBasedMedicalExtractor(), llm: gemini),
+        'Gemini API `${client.model}`, temperature 0, JSON response schema'
+        '${id == 'gemini' ? '' : '; hybrid = production HybridMedicalExtractor (rules + this model)'}',
+        label: id == 'gemini' ? null : 'Gemini hybrid',
+        gemini: client,
         dispose: () async => client.close(),
       );
     case 'ollama' || 'ollama-hybrid':
@@ -603,7 +668,7 @@ Future<Engine> makeEngine(String id, Map<String, String> env) async {
         dispose: () async => client.close(),
       );
     default:
-      fail('Unknown extractor "$id" (rules | gemini | ollama | ollama-hybrid | fake)');
+      fail('Unknown extractor "$id" (rules | gemini | gemini-hybrid | ollama | ollama-hybrid | fake)');
   }
 }
 
@@ -655,7 +720,7 @@ class CachingLlmClient implements LlmClient {
 
 /// Engines that send document text off this PC. On CORPUS=real they need
 /// REAL_ALLOW_CLOUD=1 (the kit does no de-identification).
-const cloudEngines = {'gemini'};
+const cloudEngines = {'gemini', 'gemini-hybrid'};
 
 /// Why a CORPUS=real run with engines [ids] must not start, or null.
 String? realCloudRefusal(List<String> ids, Map<String, String> env) {
@@ -683,7 +748,7 @@ void main() {
       // Model replies contain document values: keep them in the private folder.
       CachingLlmClient.dir = Directory('${realDir()}${Platform.pathSeparator}.llm_cache');
     }
-    if (ids.contains('gemini') && (env['GEMINI_API_KEY'] ?? '').isEmpty) {
+    if (ids.any(cloudEngines.contains) && (env['GEMINI_API_KEY'] ?? '').isEmpty) {
       markTestSkipped('GEMINI_API_KEY not set; Gemini comparison skipped');
       return;
     }
@@ -716,8 +781,16 @@ void main() {
           '[${e.name} ${i + 1}/${docs.length}] ${d.id}: ${(r.latency.inMilliseconds / 1000).toStringAsFixed(1)} s'
           '${r.error == null ? '' : ' FAILED (${r.error})'} rejected=${r.rejected}',
         );
+        if (e.gemini?.quotaExhausted ?? false) {
+          // Stop at once: no more requests against a used-up free tier.
+          e.runs.removeLast(); // this document was not answered
+          // ignore: avoid_print
+          print('Gemini daily quota used up: stopping ${e.name} after ${e.runs.length} document(s).');
+          break;
+        }
       }
       engines.add(e);
+      if (e.gemini?.quotaExhausted ?? false) break;
     }
     for (final e in engines) {
       if (e.extractor case StructuredLlmMedicalExtractor(client: CachingLlmClient(inner: final GeminiLlmClient c))) {
@@ -727,19 +800,27 @@ void main() {
             '; ${cache.hits}/${e.runs.length} replies from the local cache of earlier runs';
       }
     }
-    final quotaHit = engines.expand((e) => e.runs).where((r) => r.error == 'Gemini daily quota used up').length;
-    if (quotaHit > 0) {
-      // A partial run would score unanswered documents as failures. Keep the
-      // cached replies and finish after the quota resets instead.
+    // Quota: report only the documents every engine answered, marked PARTIAL.
+    final answered = engines.map((e) => e.runs.length).fold<int>(docs.length, (a, b) => a < b ? a : b);
+    final partial = answered < docs.length || engines.length < ids.length;
+    if (answered == 0) {
       // ignore: avoid_print
-      print(
-        'Gemini daily quota used up: $quotaHit document(s) not answered yet. Replies so far are cached; '
-        'run again after the quota resets. No report written.',
-      );
+      print('Gemini daily quota used up before any document was answered. No report written.');
       return;
     }
+    for (final e in engines) {
+      e.runs.removeRange(answered, e.runs.length);
+    }
 
-    final report = buildComparison(engines, selfTest: selfTest, realDocs: real);
+    var report = buildComparison(engines, selfTest: selfTest, realDocs: real);
+    if (partial) {
+      report = report.replaceFirst(
+        '\n',
+        '\n\n> **PARTIAL RUN: the Gemini free-tier daily quota ran out. Only the first $answered of ${docs.length} '
+            'documents are scored${engines.length < ids.length ? ', and engines after the quota stop were not run' : ''}.'
+            ' Replies so far are cached; run again after the quota resets for the full set.**\n',
+      );
+    }
     final file = real
         // Inside the ignored folder, never a tracked path.
         ? '${realDir()}${Platform.pathSeparator}REPORT_REAL.md'
