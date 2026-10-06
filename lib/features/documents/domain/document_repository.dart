@@ -52,6 +52,11 @@ abstract interface class DocumentRepository {
   /// Nothing else about the record changes.
   Future<void> assignPerson(int documentId, int? personId);
 
+  /// Sets the next visit (follow-up) date chosen by the user. Only
+  /// follow_up_date changes: document/report dates, extracted fields and
+  /// reminders are untouched.
+  Future<void> setFollowUpDate(int documentId, DateTime date);
+
   /// The original file contents, byte-for-byte as imported.
   Future<Uint8List> readOriginal(MedicalDocument document);
 
