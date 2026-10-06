@@ -12,7 +12,6 @@ import '../../medicines/presentation/reminder_settings_section.dart';
 import '../../security/presentation/security_scope.dart';
 import '../../security/presentation/security_section.dart';
 import 'cloud_ai_section.dart';
-import 'on_device_ai_section.dart';
 
 /// Only states what the current implementation actually does: records live
 /// in app-private storage, backups are disabled (Android: allowBackup=false
@@ -20,8 +19,7 @@ import 'on_device_ai_section.dart';
 /// AppDelegate), and the only upload path is the optional, per-document,
 /// consented "Read with cloud AI" (the extracted text, or the photo when
 /// the text is unusable), which exists only in builds with
-/// AppFeatures.cloudReadingAvailable. The on-device model is downloaded from
-/// Hugging Face only when the user taps Download; documents are never sent.
+/// AppFeatures.cloudReadingAvailable.
 /// Encryption claims match SecureStartup: SQLCipher database + AES-256-GCM
 /// document files, keys in the OS secure store (Keystore-protected on
 /// Android, Keychain on iOS); backups are encrypted with the user's
@@ -69,8 +67,6 @@ class SettingsScreen extends StatelessWidget {
                                     '(or its photo, when the text is unusable) is sent to this app’s '
                                     'cloud AI service to be read. The app does not store it.' : 'Nothing is uploaded: reading and organising '
                                     'documents happens entirely on this device.'}'
-                          '${AppFeatures.onDeviceAi ? ' The optional on-device AI model is downloaded once '
-                                    'from Hugging Face when you choose to; your documents are never sent.' : ''}'
                           ' Backups you create are encrypted with your password; anyone who knows '
                           'the password can open them. Encryption cannot protect records on a rooted, '
                           'jailbroken or otherwise compromised phone.',
@@ -93,14 +89,10 @@ class SettingsScreen extends StatelessWidget {
             const SectionHeader('Security'),
             const SecuritySection(),
           ],
-          if (AppFeatures.onDeviceAi || AppFeatures.cloudReadingAvailable) ...[
+          if (AppFeatures.cloudReadingAvailable) ...[
             const SizedBox(height: 32),
             const SectionHeader('AI extraction'),
-            if (AppScope.of(context).onDeviceModels case final models?) ...[
-              OnDeviceAiSection(manager: models),
-              const SizedBox(height: 16),
-            ],
-            if (AppFeatures.cloudReadingAvailable) const CloudAiSection(),
+            const CloudAiSection(),
           ],
           const SizedBox(height: 32),
           const SectionHeader('About & privacy'),

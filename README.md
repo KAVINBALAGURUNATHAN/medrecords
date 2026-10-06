@@ -2,7 +2,9 @@
 
 A privacy-focused personal medical records app built with Flutter. All data stays on the device.
 
-**Phase 1 scope:** import a PDF or image, store it privately, save its metadata in SQLite, show it on a timeline, and open the original. There is no OCR, AI, cloud, or sync.
+Import a PDF or photo, store it encrypted, and let the app suggest its details (date, doctor, tests, medicines) for you to check before saving. There is no account and no sync.
+
+**AI reading = rules on the device + optional cloud reading.** Text comes from the PDF itself or from on-device OCR (ML Kit text recognition, bundled). Built-in rules then suggest the details; nothing leaves the phone. Builds that enable it (`--dart-define=CLOUD_AI=true` plus `CLOUD_BACKEND_URL`) also offer a per-document, consented "Read with cloud AI" through the app's own service in `backend/`, and every value it returns is checked against the document text. The earlier on-device language model (flutter_gemma) was removed on 2026-10-06: it was off by default, added about 300 MB to the APK, and scored worse than the rules on the held-out benchmark (`test_messy/REPORT_COMPARISON_heldout.md`).
 
 ## Architecture
 
@@ -37,6 +39,10 @@ lib/
                              DocumentPicker (file picker / camera, temp cleanup)
       presentation/          Add-record flow, Review, Details, Viewer screens,
                              widgets/DocumentCard
+    processing/              Reading documents: PDF text / ML Kit OCR, classifier,
+                             RuleBasedMedicalExtractor (production), grounding,
+                             CloudDocumentReader (optional cloud reading), and the
+                             LLM plumbing used by cloud reading and the benchmarks
     timeline/presentation/   Timeline (home) screen + filter sheet
     search/presentation/     Search screen (uses DocumentSearch only)
     settings/presentation/   Settings (privacy statement, security section)
@@ -121,7 +127,7 @@ Existing records must survive every upgrade.
 | Path traversal | The file store only accepts references it generated. |
 | Android backup | `allowBackup=false` and data-extraction rules exclude all data from cloud backup and device transfer. |
 | Logging | Only `AppLogger`, which logs nothing in release builds and never logs user data or exception messages. Plugins: `receive_sharing_intent` logs the name of each shared file (`Log.i("FileDirectory", "File name: …")`). Release builds strip `Log.v/d/i/w` calls with R8 (`android/app/proguard-rules.pro`), so that line only reaches logcat in debug builds. |
-| Network | No records are uploaded. Network is only used to download the optional on-device AI model, and for the optional per-document cloud reading in builds that enable it (see Settings). |
+| Network | No records are uploaded. Network is only used for the optional per-document cloud reading in builds that enable it (see Settings). |
 | Git | `.gitignore` blocks PDFs, databases, keys, and `.env` files. Never commit real documents, even as test fixtures. |
 
 ### Share with doctor

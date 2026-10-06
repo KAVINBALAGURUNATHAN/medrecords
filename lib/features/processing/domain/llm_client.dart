@@ -7,7 +7,7 @@
 /// Implementations must never log prompts or responses: they contain
 /// medical information.
 abstract interface class LlmClient {
-  /// Shown to the user, e.g. "On-device AI (Gemma 3 1B)".
+  /// Shown to the user, e.g. "Cloud AI".
   String get displayName;
 
   /// True when calling [complete] sends data off the device.
@@ -17,7 +17,7 @@ abstract interface class LlmClient {
   /// Longer documents are trimmed before prompting.
   int get maxInputChars;
 
-  /// Whether the model can be used right now (model downloaded, API key
+  /// Whether the model can be used right now (server reachable, API key
   /// configured, platform supported). Must not throw.
   Future<bool> isAvailable();
 

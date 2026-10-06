@@ -1,6 +1,6 @@
 # R8 rules for the release build (isMinifyEnabled / isShrinkResources in
 # build.gradle.kts). Flutter's own rules are added by the Flutter Gradle plugin;
-# flutter_gemma / flutter_gemma_mediapipe and Gson ship consumer rules.
+# Gson ships consumer rules.
 
 # ---------------------------------------------------------------------------
 # Privacy: strip verbose/debug/info/warning logs from release builds.

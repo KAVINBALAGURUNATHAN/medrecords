@@ -18,14 +18,14 @@ const androidPermissions = <AppPermission>[
   AppPermission(
     'android.permission.INTERNET',
     'Internet',
-    'Used only to download the optional on-device reading model when you ask for it, and, in builds '
-        'that offer it, to send one document for cloud reading after you choose it. Your records are '
-        'never uploaded otherwise.',
+    'Used only in builds that offer cloud reading, to send one document for cloud reading after you '
+        'choose it. Your records are never uploaded otherwise.',
   ),
   AppPermission(
     'android.permission.ACCESS_NETWORK_STATE',
     'View network connections',
-    'Added by the download library: lets a model download wait until the phone is online.',
+    'Added by Google’s ML Kit text-recognition library (its data-transport component), which can check '
+        'whether the phone is online. The app itself does not use it.',
   ),
   AppPermission(
     'android.permission.USE_BIOMETRIC',
@@ -58,19 +58,17 @@ class PolicySection {
   final List<String> paragraphs;
 }
 
-const privacyPolicyUpdated = '5 October 2026';
+const privacyPolicyUpdated = '6 October 2026';
 
 /// The privacy policy, true for this build. Each statement is based on the
 /// code: secure_startup.dart (SQLCipher + AES-256-GCM files, keys in
 /// Keystore/Keychain), backup_container.dart (.mrbak, Argon2id +
 /// AES-256-GCM), notification_plan.dart (names hidden by default),
-/// AppFeatures (cloud reading and on-device AI are off unless the build
-/// enables them), backend/ (stateless, no storage, no content in logs),
+/// AppFeatures (cloud reading is off unless the build enables it), backend/ (stateless, no storage, no content in logs),
 /// AppLogger (no logging in release). docs/privacy_policy.md is the same
 /// policy for the default build; update both together.
 List<PolicySection> privacyPolicy({
   bool cloudReading = AppFeatures.cloudReadingAvailable,
-  bool onDeviceAi = AppFeatures.onDeviceAi,
 }) =>
     [
       const PolicySection('In short', [
@@ -89,9 +87,6 @@ List<PolicySection> privacyPolicy({
       PolicySection('How documents are read', [
         'Text is read from documents on the phone: PDF text directly, and photos with on-device text '
             'recognition. The app then suggests details for you to check.',
-        if (onDeviceAi)
-          'If you choose to download the optional on-device AI model, it is downloaded once from Hugging Face. '
-              'Your documents are never sent there; the model runs on the phone.',
         if (cloudReading)
           'Optional cloud reading: only when you tap “Read with cloud AI” for a document and agree, that one '
               'document’s extracted text (or its photo, when the text is unusable) is sent to the developer’s '

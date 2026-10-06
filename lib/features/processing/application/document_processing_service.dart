@@ -9,7 +9,6 @@ import '../../documents/domain/medical_document.dart';
 import '../domain/cloud_document_reader.dart';
 import '../domain/document_classifier.dart';
 import '../domain/extracted_record.dart';
-import '../domain/hybrid_medical_extractor.dart';
 import '../domain/llm_client.dart';
 import '../domain/llm_medical_extractor.dart';
 import '../domain/medical_info_extractor.dart';
@@ -80,7 +79,7 @@ class ProcessingOutcome {
   final ExtractionEngine? engine;
 
   /// Set when an AI model was tried but the rules were used instead
-  /// (safe, non-medical text, e.g. "On-device AI is not installed").
+  /// (safe, non-medical text).
   final String? aiFallbackReason;
 
   /// AI values discarded because they were not written in the document.
@@ -138,7 +137,6 @@ class DocumentProcessingService {
     required this.fingerprinter,
     this.classifier = const DocumentClassifier(),
     this.infoExtractor = const RuleBasedMedicalExtractor(),
-    this.onDeviceLlm,
     this.cloudReader,
     Future<Uint8List> Function(String path)? readFile,
   }) : _readFile = readFile ?? ((path) => File(path).readAsBytes());
@@ -148,9 +146,6 @@ class DocumentProcessingService {
   final Future<String> Function(String path) fingerprinter;
   final DocumentClassifier classifier;
   final RuleBasedMedicalExtractor infoExtractor;
-
-  /// Used automatically when available (nothing leaves the phone).
-  final LlmClient? onDeviceLlm;
 
   /// The app's cloud AI service. Used ONLY through [analyzeWithCloud],
   /// which the UI calls after the user has given consent for that specific
@@ -182,22 +177,13 @@ class DocumentProcessingService {
   /// An already-saved document with byte-identical content, if any.
   Future<MedicalDocument?> findDuplicate(String contentHash) => documents.findByContentHash(contentHash);
 
-  /// Completed by [skipAi] while the on-device AI is reading.
-  Completer<void>? _skipAi;
-
-  /// Stop waiting for the on-device AI and use the built-in rules now.
-  void skipAi() {
-    final skip = _skipAi;
-    if (skip != null && !skip.isCompleted) skip.complete();
-  }
-
-  /// [onAiStarted] is called when the on-device AI starts reading (the
-  /// slow part), so the UI can show a timer and a "use rules now" option.
+  /// Reads the text (PDF text or OCR) and suggests details with the
+  /// built-in rules. Nothing leaves the phone; cloud reading is separate
+  /// ([analyzeWithCloud]).
   Future<ProcessingOutcome> analyze(
     String path,
     DocumentFileKind kind, {
     void Function(ProcessingStage stage, String? detail)? onProgress,
-    void Function()? onAiStarted,
   }) async {
     onProgress?.call(ProcessingStage.extractingText, null);
     final TextExtractionResult extraction;
@@ -224,53 +210,7 @@ class DocumentProcessingService {
       );
     }
 
-    // 1. Hybrid (rules + on-device AI, merged and checked against the
-    //    text), when the model is installed. The hybrid itself falls back
-    //    to the rules if the model fails; any other failure does too.
-    String? fallbackReason;
-    final llm = onDeviceLlm;
-    if (llm != null) {
-      try {
-        if (await llm.isAvailable()) {
-          onProgress?.call(ProcessingStage.analyzing, 'Reading with built-in rules and on-device AI…');
-          final skip = _skipAi = Completer<void>();
-          final hybrid = HybridMedicalExtractor(
-            rules: infoExtractor,
-            llm: LocalLLMMedicalExtractor(llm),
-            classifier: classifier,
-            skipLlm: skip.future,
-          );
-          onAiStarted?.call();
-          final ExtractorOutput x;
-          try {
-            x = await hybrid.extract(extraction.text, context: _context(extraction));
-          } finally {
-            _skipAi = null;
-          }
-          onProgress?.call(ProcessingStage.ready, null);
-          final usedAi = x.fallbackReason == null;
-          AppLogger.event(
-            'document_analyzed engine=${usedAi ? 'hybrid' : 'rules'} fields=${x.record.fieldCount} '
-            'uncertain=${x.record.uncertainCount} rejected=${x.rejectedValues}',
-          );
-          return ProcessingOutcome(
-            record: x.record,
-            extraction: extraction,
-            engine: usedAi ? ExtractionEngine.hybrid : ExtractionEngine.rules,
-            aiFallbackReason: x.fallbackReason,
-            rejectedAiValues: x.rejectedValues,
-            truncated: x.truncated,
-            decisions: x.decisions,
-          );
-        }
-        fallbackReason = 'On-device AI is not installed, so built-in rules were used.';
-      } catch (e) {
-        AppLogger.error('hybrid_extraction', e);
-        fallbackReason = 'On-device AI could not read this document, so built-in rules were used.';
-      }
-    }
-
-    // 2. Built-in rules.
+    // Built-in rules.
     try {
       onProgress?.call(ProcessingStage.analyzing, null);
       final classification = classifier.classify(extraction.text);
@@ -284,7 +224,6 @@ class DocumentProcessingService {
         record: record,
         extraction: extraction,
         engine: ExtractionEngine.rules,
-        aiFallbackReason: fallbackReason,
       );
     } catch (e) {
       AppLogger.error('information_extraction', e);

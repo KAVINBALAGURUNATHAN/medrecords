@@ -92,13 +92,14 @@ enum ExtractionEngine {
   /// Built-in keyword and pattern rules.
   rules,
 
-  /// A language model running on this phone.
+  /// A language model running on this phone. Older versions only (the
+  /// on-device model was removed); kept so saved records still load.
   onDeviceAi,
 
   /// A cloud language model, used only with the user's per-document consent.
   cloudAi,
 
   /// Built-in rules and the on-device model together, every value checked
-  /// against the document text.
+  /// against the document text. Older versions only; kept for saved records.
   hybrid,
 }

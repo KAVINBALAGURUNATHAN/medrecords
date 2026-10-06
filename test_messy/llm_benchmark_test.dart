@@ -8,10 +8,8 @@
 // Engines (env var LLM_ENGINE):
 //   fake    (default) deterministic canned replies for 3 docs. HARNESS
 //           SELF-TEST ONLY - not a model result.
-//   ondevice  Qwen2.5-1.5B-Instruct (.litertlm) through flutter_gemma +
-//           LiteRT-LM, via the production OnDeviceLlmClient. Needs
-//           LLM_MODEL_PATH (absolute path to the .litertlm file) and the
-//           LiteRT-LM DLLs on PATH (see test_messy/README in the report).
+//   (ondevice, the flutter_gemma engine, was removed on 2026-10-06 with
+//   the on-device model; REPORT_LLM_ondevice-qwen25-1.5b.md is kept.)
 //   cloud   Claude via the production CloudLlmClient. Needs ANTHROPIC_API_KEY
 //           in the environment (read at runtime, never printed or written).
 // Optional: LLM_DOCS=id1,id2 (subset), LLM_DOC_LIMIT=N (first N docs).
@@ -23,22 +21,14 @@
 
 import 'dart:io';
 
-import 'package:flutter_gemma/flutter_gemma.dart';
-import 'package:flutter_gemma_litertlm/flutter_gemma_litertlm.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:medrecords/features/processing/data/cloud_ai_settings.dart';
 import 'package:medrecords/features/processing/data/cloud_llm_client.dart';
-import 'package:medrecords/features/processing/data/on_device_llm_client.dart';
-import 'package:medrecords/features/processing/data/on_device_model_manager.dart';
 import 'package:medrecords/features/processing/domain/extracted_record.dart';
 import 'package:medrecords/features/processing/domain/llm_client.dart';
 import 'package:medrecords/features/processing/domain/llm_medical_extractor.dart';
 import 'package:medrecords/features/processing/domain/medical_info_extractor.dart';
 import 'package:medrecords/features/processing/domain/text_extraction.dart';
-// ignore: depend_on_referenced_packages
-import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
-// ignore: depend_on_referenced_packages
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'corpus.dart';
 import 'corpus_pdf.dart';
@@ -114,8 +104,7 @@ Future<LlmRun> runLlmDoc(MessyDoc doc, RecordingClient client) async {
     // document's fields count as missed (same denominators as the rules run).
     run.llmOnly = harness.scoreRecord(doc, const ExtractedRecord.empty(), typeDetail: 'LLM failed')
       ..crash = 'LLM extraction failed: ${run.error}';
-    // Production (DocumentProcessingService.analyze): any on-device AI
-    // failure falls back to the built-in rules.
+    // As in production: an AI failure falls back to the built-in rules.
     run.withFallback = harness.runDoc(doc);
   }
   return run;
@@ -389,91 +378,6 @@ class FakeLlmClient implements LlmClient {
  "lab_results": [], "imaging": null, "bill": null}''';
 }
 
-/// On-device inference that loads the model from a local file (no
-/// background downloader, which needs mobile platform channels). Otherwise
-/// mirrors the production FlutterGemmaInference session settings.
-class FileGemmaInference implements OnDeviceInference {
-  FileGemmaInference(this.modelPath);
-
-  final String modelPath;
-  InferenceModel? _model;
-  InferenceModelSession? _session;
-
-  @override
-  Future<String> generate({
-    required OnDeviceModelSpec spec,
-    required String system,
-    required String prompt,
-    required int maxOutputTokens,
-  }) async {
-    _model ??= await () async {
-      await FlutterGemma.installModel(modelType: spec.modelType, fileType: spec.fileType).fromFile(modelPath).install();
-      return FlutterGemma.getActiveModel(
-        maxTokens: spec.contextTokens,
-        preferredBackend: PreferredBackend.cpu,
-        maxConcurrentSessions: 1,
-      );
-    }();
-    final session = await _model!.createSession(
-      temperature: 0.1,
-      topK: 1,
-      randomSeed: 1,
-      systemInstruction: system,
-      maxOutputTokens: maxOutputTokens,
-    );
-    _session = session;
-    try {
-      await session.addQueryChunk(Message.text(text: prompt, isUser: true));
-      return await session.getResponse();
-    } finally {
-      _session = null;
-      await session.close();
-    }
-  }
-
-  @override
-  Future<void> stop() async => _session?.stopGeneration();
-
-  @override
-  Future<void> release() async {
-    await _model?.close();
-    _model = null;
-  }
-}
-
-class InstalledModelBackend implements OnDeviceModelBackend {
-  InstalledModelBackend(this.size);
-  final int size;
-  @override
-  bool hasEngineFor(OnDeviceModelSpec spec) => true;
-  @override
-  Future<bool> isRegistered(OnDeviceModelSpec spec) async => true;
-  @override
-  Future<int?> fileSizeOnDisk(OnDeviceModelSpec spec) async => size;
-  @override
-  Future<void> install(
-    OnDeviceModelSpec spec, {
-    required void Function(int percent) onProgress,
-    required CancelToken cancelToken,
-    String? huggingFaceToken,
-  }) => throw UnsupportedError('benchmark never downloads');
-  @override
-  Future<void> uninstall(OnDeviceModelSpec spec) => throw UnsupportedError('benchmark never deletes');
-}
-
-class TempPathProvider extends PathProviderPlatform {
-  TempPathProvider(this.dir);
-  final String dir;
-  @override
-  Future<String?> getApplicationDocumentsPath() async => dir;
-  @override
-  Future<String?> getApplicationSupportPath() async => dir;
-  @override
-  Future<String?> getTemporaryPath() async => dir;
-  @override
-  Future<String?> getApplicationCachePath() async => dir;
-}
-
 /// Reads the key from the environment at call time; never stored or logged.
 class _EnvSecretStore implements SecretStore {
   @override
@@ -495,7 +399,6 @@ void main() {
     late final LlmClient client;
     late final String name, detail;
     var selfTest = false;
-    OnDeviceLlmClient? onDevice;
     switch (engine) {
       case 'fake':
         client = FakeLlmClient();
@@ -503,34 +406,6 @@ void main() {
         detail = 'deterministic canned replies (HARNESS SELF-TEST, not a model)';
         selfTest = true;
         docs = docs.where((d) => FakeLlmClient.docIds.contains(d.id)).toList();
-      case 'ondevice':
-        final path = env['LLM_MODEL_PATH'];
-        if (path == null || !File(path).existsSync()) {
-          fail('LLM_MODEL_PATH must point to the downloaded .litertlm file');
-        }
-        final tmp = Directory.systemTemp.createTempSync('llm_bench_');
-        PathProviderPlatform.instance = TempPathProvider(tmp.path);
-        // ignore: invalid_use_of_visible_for_testing_member
-        SharedPreferences.setMockInitialValues({});
-        await FlutterGemma.initialize(inferenceEngines: const [LiteRtLmEngine()]);
-        const spec = OnDeviceModels.qwen25_1_5b;
-        final manager = OnDeviceModelManager(
-          backend: InstalledModelBackend(File(path).lengthSync()),
-          // ignore: invalid_use_of_visible_for_testing_member
-          isPlatformSupported: () => true,
-        );
-        onDevice = OnDeviceLlmClient(
-          manager: manager,
-          inference: FileGemmaInference(path),
-          timeout: Duration(seconds: int.tryParse(env['LLM_TIMEOUT_S'] ?? '') ?? 300),
-        );
-        client = onDevice;
-        name = 'ondevice-qwen25-1.5b';
-        detail =
-            '${spec.displayName} (${spec.fileName}), flutter_gemma + LiteRT-LM, CPU backend, '
-            '${Platform.operatingSystem} host (${Platform.numberOfProcessors} logical CPUs), production '
-            'OnDeviceLlmClient (maxInputChars ${onDevice.maxInputChars}, reply cap '
-            '${OnDeviceLlmClient.maxReplyTokens} tokens)';
       case 'cloud':
         if ((env['ANTHROPIC_API_KEY'] ?? '').isEmpty) {
           markTestSkipped('ANTHROPIC_API_KEY not set; cloud benchmark skipped');
@@ -540,7 +415,7 @@ void main() {
         name = 'cloud-${CloudLlmClient.model}';
         detail = 'production CloudLlmClient, model ${CloudLlmClient.model}';
       default:
-        fail('Unknown LLM_ENGINE "$engine" (fake | ondevice | cloud)');
+        fail('Unknown LLM_ENGINE "$engine" (fake | cloud)');
     }
 
     final only = env['LLM_DOCS']?.split(',').map((s) => s.trim()).toSet();
@@ -561,7 +436,6 @@ void main() {
         '${r.error == null ? '' : ' FAILED ${r.error}'} rejected=${r.rejected} bare=${r.bareFields}',
       );
     }
-    await onDevice?.dispose();
 
     final rules = docs.map(harness.runDoc).toList();
     final report = buildLlmReport(engine: name, engineDetail: detail, selfTest: selfTest, runs: runs, rules: rules);
