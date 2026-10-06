@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 
 /// The app palette. Screens use Theme.of(context) (or these tokens) instead
@@ -22,6 +23,58 @@ abstract final class AppColors {
   static const errorStrong = Color(0xFFC23B3B);
 }
 
+/// The 8-point spacing scale. Paddings and gaps use these tokens so every
+/// screen has the same rhythm.
+abstract final class AppSpacing {
+  static const xs = 4.0;
+  static const sm = 8.0;
+  static const md = 12.0;
+  static const lg = 16.0;
+  static const xl = 24.0;
+  static const xxl = 32.0;
+
+  /// Side margin of screen content.
+  static const screen = lg;
+
+  /// Clearance under lists so the floating "Add record" button never covers
+  /// the last item.
+  static const fabClearance = 104.0;
+}
+
+/// Page transition used for every route: the new page fades in while
+/// rising a few pixels; the old page stays still. Short and calm, and
+/// cheaper to draw than animating both pages (only one page is
+/// composited with transparency per frame).
+class FadeThroughPageTransitionsBuilder extends PageTransitionsBuilder {
+  const FadeThroughPageTransitionsBuilder();
+
+  static const duration = Duration(milliseconds: 220);
+
+  @override
+  Duration get transitionDuration => duration;
+
+  @override
+  Duration get reverseTransitionDuration => const Duration(milliseconds: 180);
+
+  static final _slide = Tween<Offset>(begin: const Offset(0, 0.03), end: Offset.zero)
+      .chain(CurveTween(curve: Curves.easeOutCubic));
+  static final _fade = CurveTween(curve: Curves.easeOut);
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    return SlideTransition(
+      position: animation.drive(_slide),
+      child: FadeTransition(opacity: animation.drive(_fade), child: child),
+    );
+  }
+}
+
 /// The single source of shapes and component styles.
 abstract final class AppTheme {
   static const radius = 16.0;
@@ -30,7 +83,23 @@ abstract final class AppTheme {
   /// Comfortable touch target for primary actions (Material minimum is 48).
   static const buttonHeight = 56.0;
 
-  static ThemeData light() {
+  /// The app theme. Built once and reused: ThemeData (and its seeded colour
+  /// scheme) is not cheap to create.
+  static ThemeData light() => _light ??= _buildLight();
+  static ThemeData? _light;
+
+  static const pageTransitions = PageTransitionsTheme(
+    builders: {
+      TargetPlatform.android: FadeThroughPageTransitionsBuilder(),
+      TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+      TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+      TargetPlatform.windows: FadeThroughPageTransitionsBuilder(),
+      TargetPlatform.linux: FadeThroughPageTransitionsBuilder(),
+      TargetPlatform.fuchsia: FadeThroughPageTransitionsBuilder(),
+    },
+  );
+
+  static ThemeData _buildLight() {
     final scheme = ColorScheme.fromSeed(seedColor: AppColors.primary).copyWith(
       primary: AppColors.primary,
       onPrimary: Colors.white,
@@ -67,10 +136,17 @@ abstract final class AppTheme {
 
     return base.copyWith(
       scaffoldBackgroundColor: AppColors.background,
+      pageTransitionsTheme: pageTransitions,
+      // A plain, subtle ripple instead of Material 3's sparkle shader.
+      splashFactory: InkRipple.splashFactory,
       textTheme: textTheme.copyWith(
         headlineSmall: textTheme.headlineSmall?.copyWith(color: AppColors.navy),
         titleLarge: textTheme.titleLarge?.copyWith(color: AppColors.navy),
         titleMedium: textTheme.titleMedium?.copyWith(color: AppColors.navy),
+        // Readable minimums for older users: secondary text (counts,
+        // captions) is never below 14sp, tiny labels never below 12sp.
+        bodySmall: textTheme.bodySmall?.copyWith(fontSize: 14, height: 1.4),
+        labelSmall: textTheme.labelSmall?.copyWith(fontSize: 12),
       ),
       iconTheme: const IconThemeData(color: AppColors.text),
       appBarTheme: AppBarTheme(
@@ -95,8 +171,9 @@ abstract final class AppTheme {
       cardTheme: CardThemeData(
         color: AppColors.card,
         surfaceTintColor: Colors.transparent,
-        elevation: 1,
-        shadowColor: AppColors.navy.withValues(alpha: 0.12),
+        // Flat with a hairline border: calm, and no shadow to draw for
+        // every card while a list scrolls.
+        elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(radius),

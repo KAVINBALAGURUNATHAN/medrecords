@@ -260,7 +260,9 @@ void main() {
     expect(find.text('Not specified'), findsNothing);
     expect(find.text('Add record'), findsOneWidget);
     expect(find.byTooltip('Search'), findsOneWidget);
-    expect(find.byTooltip('Settings'), findsOneWidget);
+    // Settings lives in the overflow menu, keeping the app bar uncluttered.
+    expect(find.byTooltip('Settings'), findsNothing);
+    expect(find.byTooltip('More options'), findsOneWidget);
   });
 
   testWidgets('type filter narrows the list and can be cleared', (tester) async {
@@ -542,7 +544,9 @@ void main() {
 
   testWidgets('default build: no cloud AI, privacy says nothing is uploaded', (tester) async {
     await pumpApp(tester, []);
-    await tester.tap(find.byTooltip('Settings'));
+    await tester.tap(find.byTooltip('More options'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
     expect(AppFeatures.cloudAi, isFalse);
     expect(find.text('AI extraction'), findsNothing);

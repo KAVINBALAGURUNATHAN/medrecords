@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'app.dart';
 import 'app_scope.dart';
 import 'core/config/app_features.dart';
+import 'core/perf/frame_stats.dart';
 import 'core/security/secret_store.dart';
 import 'core/security/secure_startup.dart';
 import 'dev/database_viewer/database_inspector.dart';
@@ -38,6 +39,7 @@ import 'features/security/presentation/startup_error_app.dart';
 import 'features/share_in/data/share_source.dart';
 
 Future<void> main() async {
+  FrameStats.markMainStart();
   WidgetsFlutterBinding.ensureInitialized();
   // OFL licences of the fonts bundled for the doctor-summary PDF.
   registerSummaryPdfFontLicences();
@@ -45,25 +47,33 @@ Future<void> main() async {
   // App-private storage (Android: /data/data/<app>/files,
   // iOS: Library/Application Support). Not visible to other apps.
   final supportDir = await getApplicationSupportDirectory();
+  FrameStats.mark('support_dir');
+
+  // Small settings reads run while the storage opens (they only touch the
+  // OS secure store), instead of one after another before the first frame.
+  final lock = AppLockController(settingsStore: OsSecretStore(), authenticator: LocalAuthAuthenticator());
+  // First-launch introduction; skipped automatically when records exist.
+  final onboarding = OnboardingSettings(OsSecretStore());
+  final reminderSettings = ReminderSettings(OsSecretStore());
+  final settingsLoaded = Future.wait([lock.load(), onboarding.load(), reminderSettings.load()]);
 
   // Encrypted storage: SQLCipher database + AES-256-GCM document files,
   // keys in Android Keystore / iOS Keychain. Data from older versions is
   // encrypted first; on failure nothing is deleted and an error is shown.
   final startup = await openSecureStorage(supportDir: supportDir, secrets: OsSecretStore());
   if (startup case StartupFailure(:final kind)) {
+    settingsLoaded.ignore();
     runApp(StartupErrorApp(kind: kind, onRetry: main));
     return;
   }
   final ready = startup as SecureStorageReady;
+  FrameStats.mark('secure_storage');
   final database = ready.database;
   final repository = DriftDocumentRepository(database, ready.files);
 
   // Optional app lock (off by default); locked on a cold start when on.
-  final lock = AppLockController(settingsStore: OsSecretStore(), authenticator: LocalAuthAuthenticator());
-  await lock.load();
-  // First-launch introduction; skipped automatically when records exist.
-  final onboarding = OnboardingSettings(OsSecretStore());
-  await onboarding.load();
+  await settingsLoaded;
+  FrameStats.mark('settings_loaded');
   final backup = BackupService(
     database: database,
     fileStore: ready.files,
@@ -75,17 +85,19 @@ Future<void> main() async {
   // and after every change (including a restore); Android reschedules
   // them itself after a reboot (boot receiver in AndroidManifest.xml).
   final medicines = DriftMedicinesRepository(database);
-  final reminderSettings = ReminderSettings(OsSecretStore());
-  await reminderSettings.load();
   final ReminderScheduler? reminderScheduler =
       Platform.isAndroid || Platform.isIOS ? NotificationReminderScheduler(LocalNotificationsGateway()) : null;
   if (reminderScheduler != null) {
-    ReminderSync(
+    // Started once the first frame is on screen: rescheduling reads the
+    // database and talks to the notification plugin, which the first
+    // frame does not need.
+    final sync = ReminderSync(
       medicines: medicines,
       documents: repository,
       scheduler: reminderScheduler,
       settings: reminderSettings,
-    ).start();
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) => sync.start());
   }
 
   Widget app = AppScope(
@@ -126,5 +138,7 @@ Future<void> main() async {
     app = DatabaseViewerScope(inspector: DatabaseInspector(database, repository), child: app);
   }
 
+  FrameStats.mark('run_app');
   runApp(app);
+  FrameStats.start();
 }

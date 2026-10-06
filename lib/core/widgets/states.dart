@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_theme.dart';
 import 'buttons.dart';
 
 /// A calm, centred placeholder for "nothing here yet" situations.
@@ -128,6 +129,88 @@ class LoadingState extends StatelessWidget {
             Text(message!, style: Theme.of(context).textTheme.bodyLarge),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// Placeholder cards shaped like the record cards, shown while a list
+/// loads, so the screen keeps its layout instead of jumping from a spinner.
+/// Static (no shimmer): calm, and costs no frames.
+class CardListSkeleton extends StatelessWidget {
+  const CardListSkeleton({super.key, this.count = 4, this.message = 'Loading your records'});
+
+  final int count;
+
+  /// Read by screen readers.
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: message,
+      liveRegion: true,
+      container: true,
+      child: ExcludeSemantics(
+        child: ListView.builder(
+          physics: const NeverScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.md, AppSpacing.screen, 0),
+          itemCount: count,
+          itemBuilder: (context, i) => const Padding(
+            padding: EdgeInsets.only(bottom: AppSpacing.md),
+            child: _SkeletonCard(),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SkeletonCard extends StatelessWidget {
+  const _SkeletonCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Card(
+      child: Padding(
+        padding: EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                _Bar(width: 96, height: 12),
+                Spacer(),
+                _Bar(width: 120, height: 12),
+              ],
+            ),
+            SizedBox(height: AppSpacing.md),
+            _Bar(width: 220, height: 18),
+            SizedBox(height: AppSpacing.md),
+            _Bar(height: 12),
+            SizedBox(height: AppSpacing.sm),
+            _Bar(width: 180, height: 12),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Bar extends StatelessWidget {
+  const _Bar({this.width, required this.height});
+
+  final double? width;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: width ?? double.infinity,
+      height: height,
+      decoration: BoxDecoration(
+        color: AppColors.lightBlue,
+        borderRadius: BorderRadius.circular(height / 2),
       ),
     );
   }

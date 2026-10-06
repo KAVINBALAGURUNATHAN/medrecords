@@ -30,77 +30,35 @@ class SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.sm, AppSpacing.screen, AppSpacing.xxl),
         children: [
-          const SectionHeader('Privacy'),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(Icons.phone_android_outlined, color: theme.colorScheme.primary),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Your records are stored locally on this device.',
-                          style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          'Documents and their details are kept in this '
-                          'app’s private storage and are encrypted on this '
-                          'device: the database with SQLCipher and each '
-                          'document file with AES-256, using keys protected by '
-                          'the phone’s secure key storage (Android Keystore / '
-                          'iOS Keychain). They are excluded from device and '
-                          'cloud backups. The app has no account. '
-                          '${AppFeatures.cloudReadingAvailable ? 'Nothing is uploaded unless you tap “Read with cloud AI” '
-                                    'for a document and agree; then only that document’s extracted text '
-                                    '(or its photo, when the text is unusable) is sent to this app’s '
-                                    'cloud AI service to be read. The app does not store it.' : 'Nothing is uploaded: reading and organising '
-                                    'documents happens entirely on this device.'}'
-                          ' Backups you create are encrypted with your password; anyone who knows '
-                          'the password can open them. Encryption cannot protect records on a rooted, '
-                          'jailbroken or otherwise compromised phone.',
-                          style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+          const SectionHeader('Privacy', icon: Icons.lock_outline),
+          const _PrivacyCard(),
           if (AppScope.of(context).reminderSettings case final reminders?) ...[
-            const SizedBox(height: 32),
-            const SectionHeader('Reminders'),
+            const SizedBox(height: AppSpacing.xxl),
+            const SectionHeader('Reminders', icon: Icons.notifications_none),
             ReminderSettingsSection(settings: reminders),
           ],
           if (SecurityScope.maybeOf(context) != null) ...[
-            const SizedBox(height: 32),
-            const SectionHeader('Security'),
+            const SizedBox(height: AppSpacing.xxl),
+            const SectionHeader('Security', icon: Icons.verified_user_outlined),
             const SecuritySection(),
           ],
           if (AppFeatures.cloudReadingAvailable) ...[
-            const SizedBox(height: 32),
-            const SectionHeader('AI extraction'),
+            const SizedBox(height: AppSpacing.xxl),
+            const SectionHeader('AI extraction', icon: Icons.auto_awesome_outlined),
             const CloudAiSection(),
           ],
-          const SizedBox(height: 32),
-          const SectionHeader('About & privacy'),
+          const SizedBox(height: AppSpacing.xxl),
+          const SectionHeader('About & privacy', icon: Icons.info_outline),
           const AboutSection(),
           // DEVELOPMENT-ONLY entry point. Never shown in release builds.
           if (kDebugMode && DatabaseViewerScope.maybeOf(context) != null) ...[
-            const SizedBox(height: 32),
-            const SectionHeader('Developer'),
+            const SizedBox(height: AppSpacing.xxl),
+            const SectionHeader('Developer', icon: Icons.code),
             Card(
               child: ListTile(
                 leading: const Icon(Icons.storage_outlined, color: AppColors.primary),
@@ -113,6 +71,80 @@ class SettingsScreen extends StatelessWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// What the app does with the records, as short separate statements
+/// instead of one long paragraph.
+class _PrivacyCard extends StatelessWidget {
+  const _PrivacyCard();
+
+  static List<(IconData, String)> get _points => [
+        (
+          Icons.enhanced_encryption_outlined,
+          'Documents and their details are kept in this app’s private storage and are encrypted on this '
+              'device: the database with SQLCipher and each document file with AES-256, using keys protected '
+              'by the phone’s secure key storage (Android Keystore / iOS Keychain).',
+        ),
+        (Icons.cloud_off_outlined, 'They are excluded from device and cloud backups. The app has no account.'),
+        (
+          Icons.upload_outlined,
+          AppFeatures.cloudReadingAvailable
+              ? 'Nothing is uploaded unless you tap “Read with cloud AI” '
+                  'for a document and agree; then only that document’s extracted text '
+                  '(or its photo, when the text is unusable) is sent to this app’s '
+                  'cloud AI service to be read. The app does not store it.'
+              : 'Nothing is uploaded: reading and organising documents happens entirely on this device.',
+        ),
+        (
+          Icons.key_outlined,
+          'Backups you create are encrypted with your password; anyone who knows the password can open them.',
+        ),
+        (
+          Icons.warning_amber_outlined,
+          'Encryption cannot protect records on a rooted, jailbroken or otherwise compromised phone.',
+        ),
+      ];
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final body = theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.phone_android_outlined, color: theme.colorScheme.primary),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Text(
+                    'Your records are stored locally on this device.',
+                    style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ],
+            ),
+            for (final (icon, text) in _points)
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.md),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ExcludeSemantics(child: Icon(icon, size: 20, color: AppColors.textSecondary)),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(child: Text(text, style: body)),
+                  ],
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

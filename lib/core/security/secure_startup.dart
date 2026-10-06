@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import '../database/app_database.dart';
 import '../database/database_encryption.dart';
 import '../storage/encrypted_document_file_store.dart';
+import '../perf/frame_stats.dart';
 import 'app_logger.dart';
 import 'encryption_keys.dart';
 import 'secret_store.dart';
@@ -79,6 +80,7 @@ Future<StartupResult> openSecureStorage({
     return const StartupFailure(StartupFailureKind.keyStoreUnavailable);
   }
 
+  FrameStats.mark('ss_db_key');
   if (migrator.needsMigration) {
     try {
       migrator.migrate(dbKey);
@@ -99,6 +101,7 @@ Future<StartupResult> openSecureStorage({
     return const StartupFailure(StartupFailureKind.openFailed);
   }
 
+  FrameStats.mark('ss_db_open');
   final EncryptedDocumentFileStore files;
   try {
     final fileKey = await keys.getOrCreateFileKey();
@@ -109,6 +112,7 @@ Future<StartupResult> openSecureStorage({
     return const StartupFailure(StartupFailureKind.keyStoreUnavailable);
   }
 
+  FrameStats.mark('ss_file_key');
   // Files saved before encryption existed. Failures are logged and retried
   // on the next launch; such files stay readable meanwhile.
   try {
@@ -117,5 +121,6 @@ Future<StartupResult> openSecureStorage({
     AppLogger.error('document_files_migration', e);
   }
 
+  FrameStats.mark('ss_legacy_files');
   return SecureStorageReady(database: database, files: files, databaseFile: dbFile);
 }

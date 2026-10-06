@@ -87,10 +87,23 @@ RangePosition? rangePositionOf(LabResult result) {
 /// ignored, and a trailing specimen such as ", SERUM" dropped.
 String normalizeTestName(String name) {
   final lower = name.toLowerCase().trim();
-  final stripped = lower.replaceFirst(RegExp(r'(^|[\s,(\-]+)(whole blood|serum|plasma|blood|urine)\)?\s*$'), '');
-  final key = stripped.replaceAll(RegExp(r'[^a-z0-9]+'), '');
-  return key.isEmpty ? lower.replaceAll(RegExp(r'[^a-z0-9]+'), '') : key;
+  final stripped = lower.replaceFirst(_trailingSpecimen, '');
+  final key = stripped.replaceAll(_nonAlnum, '');
+  return key.isEmpty ? lower.replaceAll(_nonAlnum, '') : key;
 }
+
+// Compiled once: these run for every lab row of every card and chart.
+final _trailingSpecimen = RegExp(r'(^|[\s,(\-]+)(whole blood|serum|plasma|blood|urine)\)?\s*$');
+final _nonAlnum = RegExp(r'[^a-z0-9]+');
+final _leadingPunct = RegExp(r'^[.\-:,\s]+');
+final _displaySpecimen = RegExp(r'[\s,(\-]+(whole blood|serum|plasma|blood|urine)\)?\s*$', caseSensitive: false);
+final _spaceBeforePunct = RegExp(r'\s+(?=[.,])');
+final _dotBeforeCommaOrEnd = RegExp(r'\.(?=,|$)');
+final _shortNameDash = RegExp(r'^(\S{2,7})\s+-\s+');
+final _nonLetters = RegExp('[^A-Za-z]');
+final _nonCaps = RegExp('[^A-Z]');
+final _word = RegExp(r'[A-Za-z][A-Za-z0-9/]*');
+final _digit = RegExp(r'\d');
 
 /// For each lab row, the index of an earlier row with the same test,
 /// result and unit (reports often repeat a test in several panels), or
@@ -116,21 +129,21 @@ List<int?> repeatedRowIndexes(List<LabResult> results) {
 /// FILTRATION RATE") made readable for a card ("Urea", "eGFR"). Display
 /// only: the saved value is never changed.
 String displayTestName(String name) {
-  var n = name.trim().replaceFirst(RegExp(r'^[.\-:,\s]+'), '');
-  n = n.replaceFirst(RegExp(r'[\s,(\-]+(whole blood|serum|plasma|blood|urine)\)?\s*$', caseSensitive: false), '');
-  n = n.replaceAll(RegExp(r'\s+(?=[.,])'), '').replaceAll(RegExp(r'\.(?=,|$)'), '').trim();
+  var n = name.trim().replaceFirst(_leadingPunct, '');
+  n = n.replaceFirst(_displaySpecimen, '');
+  n = n.replaceAll(_spaceBeforePunct, '').replaceAll(_dotBeforeCommaOrEnd, '').trim();
   // "eGFR - ESTIMATED ..." -> the short name before the dash.
-  final dash = RegExp(r'^(\S{2,7})\s+-\s+').firstMatch(n);
+  final dash = _shortNameDash.firstMatch(n);
   if (dash != null) n = dash[1]!;
-  final letters = n.replaceAll(RegExp('[^A-Za-z]'), '');
-  final caps = letters.replaceAll(RegExp('[^A-Z]'), '').length;
+  final letters = n.replaceAll(_nonLetters, '');
+  final caps = letters.replaceAll(_nonCaps, '').length;
   if (letters.isEmpty || caps / letters.length <= 0.8) return n;
   // Title-case shouted names, keeping short codes (BUN, TSH, A/G, HDL).
   return n.splitMapJoin(
-    RegExp(r'[A-Za-z][A-Za-z0-9/]*'),
+    _word,
     onMatch: (m) {
       final w = m[0]!;
-      if (w.length <= 3 || w.contains('/') || RegExp(r'\d').hasMatch(w)) return w;
+      if (w.length <= 3 || w.contains('/') || _digit.hasMatch(w)) return w;
       return w[0] + w.substring(1).toLowerCase();
     },
   );
