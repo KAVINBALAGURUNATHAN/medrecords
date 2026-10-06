@@ -3,10 +3,13 @@ import 'package:flutter/material.dart';
 import '../../../app_scope.dart';
 import '../../../core/security/app_logger.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/clock_time.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/option_chip.dart';
 import '../../../core/widgets/states.dart';
+import '../../appointments/domain/appointment.dart';
+import '../../appointments/presentation/appointment_flows.dart';
 import '../../documents/domain/document_query.dart';
 import '../../documents/domain/document_type.dart';
 import '../../documents/domain/medical_document.dart';
@@ -15,7 +18,6 @@ import '../../documents/presentation/document_details_screen.dart';
 import '../../documents/presentation/widgets/document_card.dart';
 import '../../emergency/domain/emergency_details.dart';
 import '../../emergency/presentation/emergency_card_screen.dart';
-import '../../medicines/presentation/medicines_screen.dart';
 import '../../people/domain/person.dart';
 import '../../people/presentation/person_widgets.dart';
 import '../../search/presentation/search_screen.dart';
@@ -35,6 +37,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
   Stream<List<MedicalDocument>>? _documents;
   Stream<List<Person>>? _people;
   Stream<Map<int, EmergencyDetails>>? _emergency;
+  Stream<List<Appointment>>? _appointments;
   DocumentQuery _filters = const DocumentQuery();
   PersonFilter _person = PersonFilter.all;
 
@@ -68,12 +71,23 @@ class _TimelineScreenState extends State<TimelineScreen> {
     );
   }
 
-  _TimelineList _timelineList(List<MedicalDocument> visible, List<Person> people) {
+  _TimelineList _timelineList(List<MedicalDocument> visible, List<Person> people, List<Appointment> appointments) {
     final cached = _list;
-    if (cached != null && identical(cached.documents, visible) && identical(cached.people, people)) return cached;
+    if (cached != null &&
+        identical(cached.documents, visible) &&
+        identical(cached.people, people) &&
+        identical(cached.allAppointments, appointments) &&
+        cached.person == _person &&
+        cached.showAppointments == !_filters.hasFilters) {
+      return cached;
+    }
     return _list = _TimelineList(
       documents: visible,
       people: people,
+      allAppointments: appointments,
+      person: _person,
+      // Appointments are shown on their date when no record filter is on.
+      showAppointments: !_filters.hasFilters,
       onOpen: (d) => _push(DocumentDetailsScreen(document: d)),
     );
   }
@@ -84,6 +98,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
     final scope = AppScope.of(context);
     _documents ??= scope.documents.watchSummaries();
     _people ??= scope.people?.watchAll();
+    _appointments ??= scope.appointments?.watchAll();
     // Emergency cards belong to people: shown only with family members.
     if (scope.people != null) {
       _emergency ??= scope.emergency?.watchAll();
@@ -151,9 +166,18 @@ class _TimelineScreenState extends State<TimelineScreen> {
         }
         return StreamBuilder<Map<int, EmergencyDetails>>(
           stream: _emergency,
-          builder: (context, cardsSnap) => StreamBuilder<List<MedicalDocument>>(
-            stream: _documents,
-            builder: (context, snapshot) => _buildScaffold(context, snapshot, people, cardsSnap.data ?? const {}),
+          builder: (context, cardsSnap) => StreamBuilder<List<Appointment>>(
+            stream: _appointments,
+            builder: (context, apptSnap) => StreamBuilder<List<MedicalDocument>>(
+              stream: _documents,
+              builder: (context, snapshot) => _buildScaffold(
+                context,
+                snapshot,
+                people,
+                cardsSnap.data ?? const {},
+                apptSnap.data ?? const <Appointment>[],
+              ),
+            ),
           ),
         );
       },
@@ -165,6 +189,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
     AsyncSnapshot<List<MedicalDocument>> snapshot,
     List<Person>? people,
     Map<int, EmergencyDetails> cards,
+    List<Appointment> appointments,
   ) {
     final all = snapshot.data;
     final canEmergency = _emergency != null;
@@ -222,8 +247,9 @@ class _TimelineScreenState extends State<TimelineScreen> {
               onChanged: (q) => setState(() => _filters = q),
             ),
           Expanded(
-            child: visible.isNotEmpty
-                ? _timelineList(visible, people ?? const [])
+            child: visible.isNotEmpty ||
+                    (!_filters.hasFilters && appointments.any((a) => _person.matchesPersonId(a.personId)))
+                ? _timelineList(visible, people ?? const [], appointments)
                 : forPerson.isEmpty
                 ? EmptyState(
                     icon: Icons.person_search_outlined,
@@ -271,15 +297,6 @@ class _TimelineScreenState extends State<TimelineScreen> {
                     contentPadding: EdgeInsets.zero,
                     leading: Icon(Icons.emergency_outlined, color: AppColors.errorStrong),
                     title: Text('Emergency card'),
-                  ),
-                ),
-              if (hasRecords && AppScope.of(context).medicines != null)
-                PopupMenuItem(
-                  value: () => _push(MedicinesScreen(initialPerson: _person)),
-                  child: const ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.medication_outlined, color: AppColors.primary),
-                    title: Text('Medicines'),
                   ),
                 ),
               if (hasRecords) ...[
@@ -547,27 +564,60 @@ class _UndatedHeader {
 /// are grouped under "Date not specified". The import date is never used
 /// as the medical date.
 class _TimelineList extends StatelessWidget {
-  const _TimelineList({required this.documents, required this.people, required this.onOpen});
+  const _TimelineList({
+    required this.documents,
+    required this.people,
+    required this.onOpen,
+    this.allAppointments = const [],
+    this.person = PersonFilter.all,
+    this.showAppointments = true,
+  });
 
   final List<MedicalDocument> documents;
   final List<Person> people;
   final ValueChanged<MedicalDocument> onOpen;
 
+  /// Every appointment; those of [person] are shown on their date as
+  /// separate entries.
+  final List<Appointment> allAppointments;
+  final PersonFilter person;
+  final bool showAppointments;
+
   @override
   Widget build(BuildContext context) {
-    final dated = documents.where((d) => d.documentDate != null);
     final undated = documents.where((d) => d.documentDate == null).toList();
     final names = {for (final p in people) p.id: p.name};
+    // Newest first, appointments merged in by date. On the same day an
+    // appointment comes before the records.
+    final appointments = showAppointments
+        ? (allAppointments.where((a) => person.matchesPersonId(a.personId)).toList()
+          ..sort((a, b) => b.startsAt.compareTo(a.startsAt)))
+        : const <Appointment>[];
+    final dated = <(DateTime, Object)>[
+      for (final d in documents)
+        if (d.documentDate != null) (d.documentDate!, d),
+    ];
+    var ai = 0;
+    final merged = <(DateTime, Object)>[];
+    for (final entry in dated) {
+      while (ai < appointments.length && !dateOnly(appointments[ai].date).isBefore(dateOnly(entry.$1))) {
+        merged.add((appointments[ai].date, appointments[ai]));
+        ai++;
+      }
+      merged.add(entry);
+    }
+    for (; ai < appointments.length; ai++) {
+      merged.add((appointments[ai].date, appointments[ai]));
+    }
 
     final items = <Object>[];
     DateTime? month;
-    for (final doc in dated) {
-      final d = doc.documentDate!;
+    for (final (d, item) in merged) {
       if (month == null || month.year != d.year || month.month != d.month) {
         month = DateTime(d.year, d.month);
         items.add(month);
       }
-      items.add(doc);
+      items.add(item);
     }
     if (undated.isNotEmpty) {
       items.add(const _UndatedHeader());
@@ -583,6 +633,10 @@ class _TimelineList extends StatelessWidget {
         final MedicalDocument doc => Padding(
           padding: const EdgeInsets.only(bottom: AppSpacing.md),
           child: DocumentCard(document: doc, personName: names[doc.personId], onTap: () => onOpen(doc)),
+        ),
+        final Appointment a => Padding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.md),
+          child: _AppointmentEntry(appointment: a, personName: names[a.personId]),
         ),
         _ => const SizedBox.shrink(),
       },
@@ -629,6 +683,60 @@ class _EmergencyChip extends StatelessWidget {
       tooltip: 'Open emergency card',
       materialTapTargetSize: MaterialTapTargetSize.padded,
       onPressed: onPressed,
+    );
+  }
+}
+
+/// An appointment on the timeline: a calendar icon, "Appointment", the
+/// time and doctor, and the record it came from. Opens the appointment.
+class _AppointmentEntry extends StatelessWidget {
+  const _AppointmentEntry({required this.appointment, this.personName});
+
+  final Appointment appointment;
+  final String? personName;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final a = appointment;
+    final muted = theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary);
+    final who = [
+      for (final s in [a.doctor, a.hospital])
+        if (s != null && s.trim().isNotEmpty) s.trim(),
+    ].join(' · ');
+    return Card(
+      elevation: 0,
+      color: AppColors.lightBlue,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => openAppointment(context, a.id),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const ExcludeSemantics(child: Icon(Icons.event_outlined, color: AppColors.primary, size: 28)),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Appointment', style: theme.textTheme.labelLarge?.copyWith(color: AppColors.primary)),
+                    Text(
+                      '${formatLongDate(a.date)}, ${a.time == null ? 'time not set' : formatClockTime12(a.time!)}',
+                      style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600, color: AppColors.navy),
+                    ),
+                    if (who.isNotEmpty) Text(who, style: theme.textTheme.bodyLarge),
+                    if (personName != null) Text(personName!, style: muted),
+                    if (a.sourceDocumentId != null && a.sourceDocumentLabel != null)
+                      Text('From: ${a.sourceDocumentLabel}', style: muted),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

@@ -6,7 +6,7 @@ import 'features/onboarding/presentation/onboarding_gate.dart';
 import 'features/security/application/app_lock_controller.dart';
 import 'features/security/presentation/lock_screen.dart';
 import 'features/share_in/presentation/incoming_share_handler.dart';
-import 'features/timeline/presentation/timeline_screen.dart';
+import 'features/home/presentation/home_shell.dart';
 
 class MedRecordsApp extends StatelessWidget {
   const MedRecordsApp({super.key, this.lock, this.onboarding});
@@ -22,7 +22,8 @@ class MedRecordsApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final lock = this.lock;
     final onboarding = this.onboarding;
-    const home = IncomingShareHandler(child: TimelineScreen());
+    // Records (timeline), Appointments, Medicines and More.
+    const home = IncomingShareHandler(child: HomeShell());
     return MaterialApp(
       title: 'Medical Records',
       debugShowCheckedModeBanner: false,

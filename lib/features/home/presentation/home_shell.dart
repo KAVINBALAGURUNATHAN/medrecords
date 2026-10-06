@@ -1,0 +1,79 @@
+import 'package:flutter/material.dart';
+
+import '../../../app_scope.dart';
+import '../../appointments/presentation/appointments_screen.dart';
+import '../../medicines/presentation/medicines_screen.dart';
+import '../../timeline/presentation/timeline_screen.dart';
+import 'more_screen.dart';
+
+/// The app's main sections, switched with a bottom navigation bar:
+/// Records (the timeline), Appointments, Medicines and More. A section is
+/// built the first time it is opened and then kept, so switching back
+/// keeps its scroll position and filters.
+class HomeShell extends StatefulWidget {
+  const HomeShell({super.key});
+
+  @override
+  State<HomeShell> createState() => _HomeShellState();
+}
+
+class _Section {
+  const _Section(this.label, this.icon, this.selectedIcon, this.build);
+  final String label;
+  final IconData icon;
+  final IconData selectedIcon;
+  final WidgetBuilder build;
+}
+
+class _HomeShellState extends State<HomeShell> {
+  int _index = 0;
+  final _built = <String, Widget>{};
+
+  List<_Section> _sections(AppScope scope) => [
+        _Section('Records', Icons.description_outlined, Icons.description, (_) => const TimelineScreen()),
+        if (scope.appointments != null)
+          _Section('Appointments', Icons.event_outlined, Icons.event, (_) => const AppointmentsScreen()),
+        if (scope.medicines != null)
+          _Section('Medicines', Icons.medication_outlined, Icons.medication, (_) => const MedicinesScreen()),
+        _Section('More', Icons.menu, Icons.menu_open, (_) => const MoreScreen()),
+      ];
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final sections = _sections(AppScope.of(context));
+    if (_index >= sections.length) _index = 0;
+    final current = sections[_index];
+    _built.putIfAbsent(current.label, () => current.build(context));
+    return Scaffold(
+      body: Stack(
+        children: [
+          for (final (i, s) in sections.indexed)
+            if (_built[s.label] case final page?)
+              Offstage(
+                offstage: i != _index,
+                child: TickerMode(enabled: i == _index, child: page),
+              ),
+        ],
+      ),
+      bottomNavigationBar: NavigationBarTheme(
+        data: NavigationBarThemeData(
+          labelTextStyle: WidgetStateProperty.resolveWith(
+            (states) => theme.textTheme.labelLarge?.copyWith(
+              fontWeight: states.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
+            ),
+          ),
+        ),
+        child: NavigationBar(
+          selectedIndex: _index,
+          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+          onDestinationSelected: (i) => setState(() => _index = i),
+          destinations: [
+            for (final s in sections)
+              NavigationDestination(icon: Icon(s.icon), selectedIcon: Icon(s.selectedIcon), label: s.label),
+          ],
+        ),
+      ),
+    );
+  }
+}
