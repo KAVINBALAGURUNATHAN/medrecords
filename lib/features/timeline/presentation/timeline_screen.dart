@@ -38,6 +38,46 @@ class _TimelineScreenState extends State<TimelineScreen> {
   DocumentQuery _filters = const DocumentQuery();
   PersonFilter _person = PersonFilter.all;
 
+  // Filtered lists and the list widget, reused while their inputs are
+  // unchanged, so a people or emergency-card update does not filter and
+  // regroup every record again.
+  _Filtered? _filtered;
+  _TimelineList? _list;
+
+  _Filtered _filter(List<MedicalDocument> all) {
+    final cached = _filtered;
+    // Date filters depend on today's date.
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    if (cached != null &&
+        identical(cached.all, all) &&
+        cached.person == _person &&
+        identical(cached.filters, _filters) &&
+        cached.day == today) {
+      return cached;
+    }
+    final forPerson = all.where(_person.matches).toList();
+    return _filtered = _Filtered(
+      all: all,
+      person: _person,
+      filters: _filters,
+      day: today,
+      forPerson: forPerson,
+      visible: forPerson.where((d) => _filters.matches(d)).toList(),
+      types: {for (final d in forPerson) d.type},
+    );
+  }
+
+  _TimelineList _timelineList(List<MedicalDocument> visible, List<Person> people) {
+    final cached = _list;
+    if (cached != null && identical(cached.documents, visible) && identical(cached.people, people)) return cached;
+    return _list = _TimelineList(
+      documents: visible,
+      people: people,
+      onOpen: (d) => _push(DocumentDetailsScreen(document: d)),
+    );
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -143,9 +183,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
     } else if (all.isEmpty) {
       body = _FirstRunGuide(onAdd: _addRecord, canReceiveShares: AppScope.of(context).shares != null);
     } else {
-      final forPerson = all.where(_person.matches).toList();
-      final visible = forPerson.where((d) => _filters.matches(d)).toList();
-      final types = {for (final d in forPerson) d.type};
+      final (:forPerson, :visible, :types) = _filter(all).lists;
       body = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -185,11 +223,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
             ),
           Expanded(
             child: visible.isNotEmpty
-                ? _TimelineList(
-                    documents: visible,
-                    people: people ?? const [],
-                    onOpen: (d) => _push(DocumentDetailsScreen(document: d)),
-                  )
+                ? _timelineList(visible, people ?? const [])
                 : forPerson.isEmpty
                 ? EmptyState(
                     icon: Icons.person_search_outlined,
@@ -477,6 +511,30 @@ class _ActiveFilters extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The timeline's lists for one record list, person and filter choice.
+class _Filtered {
+  const _Filtered({
+    required this.all,
+    required this.person,
+    required this.filters,
+    required this.day,
+    required this.forPerson,
+    required this.visible,
+    required this.types,
+  });
+
+  final List<MedicalDocument> all;
+  final PersonFilter person;
+  final DocumentQuery filters;
+  final DateTime day;
+  final List<MedicalDocument> forPerson;
+  final List<MedicalDocument> visible;
+  final Set<DocumentType> types;
+
+  ({List<MedicalDocument> forPerson, List<MedicalDocument> visible, Set<DocumentType> types}) get lists =>
+      (forPerson: forPerson, visible: visible, types: types);
 }
 
 /// Marker for the group of documents that have no document date.
