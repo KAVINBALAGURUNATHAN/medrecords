@@ -25,6 +25,7 @@ import '../domain/document_repository.dart';
 import '../domain/document_type.dart';
 import '../domain/medical_details.dart';
 import '../domain/medical_document.dart';
+import '../../trends/domain/lab_values.dart';
 import 'document_details_screen.dart';
 import 'document_viewer_screen.dart';
 
@@ -1119,25 +1120,11 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     );
   }
 
-  /// Index of an earlier row with the same test (ignoring a ", SERUM"-type
-  /// suffix and punctuation), result and unit. Reports often repeat a test
-  /// in several panels; both rows are kept, and the repeat is labelled.
-  int? _repeatOf(int i) {
-    String key(_LabRowState r) => [
-          r.name.text
-              .toLowerCase()
-              .replaceAll(RegExp(r',?\s*(serum|plasma|blood|urine)\s*$'), '')
-              .replaceAll(RegExp(r'[^a-z0-9]+'), ''),
-          r.value.text.trim(),
-          r.unit.text.trim().toLowerCase(),
-        ].join('|');
-    final k = key(_labs[i]);
-    if (_labs[i].value.text.trim().isEmpty) return null;
-    for (var j = 0; j < i; j++) {
-      if (key(_labs[j]) == k) return j;
-    }
-    return null;
-  }
+  /// Index of an earlier row this one repeats exactly (same test and
+  /// specimen, result, unit, and range/method when both are printed; see
+  /// isSameLabResult). Reports often repeat a test in several panels; both
+  /// rows are kept, and the repeat is labelled.
+  int? _repeatOf(int i) => repeatedRowIndexes([for (final r in _labs) r.toResult()])[i];
 
   Widget _labSection() => _SectionCard(
         title: 'Test results',
@@ -1351,7 +1338,8 @@ class _GroupState {
 
 class _LabRowState {
   _LabRowState(LabResult r, this.uncertainReason, {this.flag})
-      : name = TextEditingController(text: r.testName),
+      : page = r.page,
+        name = TextEditingController(text: r.testName),
         value = TextEditingController(text: r.value ?? ''),
         unit = TextEditingController(text: r.unit ?? ''),
         range = TextEditingController(text: r.referenceRange ?? ''),
@@ -1364,6 +1352,7 @@ class _LabRowState {
 
   final TextEditingController name, value, unit, range, method;
   final String? flag;
+  final int? page;
   final String? uncertainReason;
   bool confirmed = false;
   final target = _Target('test');
@@ -1378,6 +1367,7 @@ class _LabRowState {
         referenceRange: _orNull(range),
         flag: flag,
         method: _orNull(method),
+        page: page,
       );
 
   void dispose() {
@@ -1390,7 +1380,8 @@ class _LabRowState {
 
 class _MedRowState {
   _MedRowState(Medicine m, this.uncertainReason)
-      : name = TextEditingController(text: m.name),
+      : page = m.page,
+        name = TextEditingController(text: m.name),
         dosage = TextEditingController(text: m.dosage ?? ''),
         frequency = TextEditingController(text: m.frequency ?? ''),
         duration = TextEditingController(text: m.duration ?? ''),
@@ -1402,6 +1393,7 @@ class _MedRowState {
   factory _MedRowState.blank() => _MedRowState(const Medicine(name: ''), null)..confirmed = true;
 
   final TextEditingController name, dosage, frequency, duration, instructions;
+  final int? page;
   final String? uncertainReason;
   bool confirmed = false;
   final target = _Target('medicine');
@@ -1415,6 +1407,7 @@ class _MedRowState {
         frequency: _orNull(frequency),
         duration: _orNull(duration),
         instructions: _orNull(instructions),
+        page: page,
       );
 
   void dispose() {

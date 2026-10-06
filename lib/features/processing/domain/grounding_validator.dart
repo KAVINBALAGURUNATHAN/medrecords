@@ -23,7 +23,8 @@ class GroundingValidator {
   GroundingValidator(this.source, {this.fromOcr = false})
     : _srcNorm = norm(source),
       _srcTight = tight(source),
-      _srcWords = norm(source).split(' ');
+      _srcWords = norm(source).split(' '),
+      _srcFolded = foldDigitLookalikes(norm(source));
 
   final String source;
 
@@ -34,6 +35,15 @@ class GroundingValidator {
   final String _srcNorm;
   final String _srcTight;
   final List<String> _srcWords;
+  final String _srcFolded;
+
+  /// In words that contain a digit, the letters OCR confuses with digits
+  /// (O/o -> 0, l/I/i -> 1) are read as digits: "5O0" -> "500", "l0" ->
+  /// "10". Words without a digit are left alone. Input must be [norm]ed.
+  static String foldDigitLookalikes(String normed) => normed
+      .split(' ')
+      .map((w) => RegExp(r'\d').hasMatch(w) ? w.replaceAll('o', '0').replaceAll(RegExp('[li]'), '1') : w)
+      .join(' ');
 
   /// Lower case, punctuation (except characters that carry meaning in
   /// values: % / - . :) and repeated whitespace removed.
@@ -59,6 +69,12 @@ class GroundingValidator {
     final t = tight(value);
     if (t.length >= 2 && _containsWholeNumbers(_srcTight, t)) return GroundingMatch.exact;
     if (fromOcr && ocrReading(value) != null) return GroundingMatch.ocrVariant;
+    // Digit look-alikes (O/0, l/1): never exact, at best for the user to
+    // check. Numbers must still match as whole numbers.
+    final folded = foldDigitLookalikes(n);
+    if (RegExp(r'\d').hasMatch(folded) && _containsWholeNumbers(_srcFolded, folded)) {
+      return GroundingMatch.ocrVariant;
+    }
     return GroundingMatch.none;
   }
 

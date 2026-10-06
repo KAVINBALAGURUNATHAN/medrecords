@@ -99,7 +99,7 @@ void main() {
     final a = await addDoc(
       'Alpha',
       personId: asha.id,
-      labs: const [LabResult(testName: 'HbA1c', value: '6.1', unit: '%')],
+      labs: const [LabResult(testName: 'HbA1c', value: '6.1', unit: '%', page: 2)],
       followUpDate: DateTime(2026, 10, 12),
       followUpTime: '10:30',
     );
@@ -134,6 +134,7 @@ void main() {
     final alpha = docs.firstWhere((d) => d.title == 'Alpha');
     expect(alpha.personId, isNotNull);
     expect(alpha.labResults.single.testName, 'HbA1c');
+    expect(alpha.labResults.single.page, 2, reason: 'v11 page survives backup and restore');
     expect(alpha.followUpDate, DateTime(2026, 10, 12));
     expect(alpha.followUpTime, '10:30', reason: 'v9 visit time is restored');
     for (final d in docs) {

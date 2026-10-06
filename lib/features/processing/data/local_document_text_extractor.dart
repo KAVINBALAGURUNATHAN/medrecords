@@ -43,6 +43,7 @@ class LocalDocumentTextExtractor implements DocumentTextExtractor {
         method: ExtractionMethod.ocr,
         pageCount: 1,
         lowConfidenceLines: ocr.lowConfidenceLines,
+        pageStartLines: const [1],
       );
     }
 
@@ -65,10 +66,12 @@ class LocalDocumentTextExtractor implements DocumentTextExtractor {
       }
       final meaningful = embedded.join().replaceAll(RegExp(r'[^A-Za-z0-9]'), '').length;
       if (meaningful >= _minCharsPerPage * pages.length) {
+        final joined = joinPages(embedded);
         return TextExtractionResult(
-          text: embedded.join('\n\n'),
+          text: joined.text,
           method: ExtractionMethod.pdfText,
           pageCount: pages.length,
+          pageStartLines: joined.pageStartLines,
         );
       }
 
@@ -84,8 +87,10 @@ class LocalDocumentTextExtractor implements DocumentTextExtractor {
         texts.add(ocr.text);
         unsure.addAll(ocr.lowConfidenceLines);
       }
+      final joined = joinPages(texts);
       return TextExtractionResult(
-        text: texts.join('\n\n'),
+        text: joined.text,
+        pageStartLines: joined.pageStartLines,
         method: ExtractionMethod.ocr,
         pageCount: pages.length,
         pagesProcessed: count < pages.length ? count : null,

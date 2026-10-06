@@ -124,6 +124,16 @@ void main() {
     expect(table.columns.where((c) => c.isDateTime).map((c) => c.name), ['updated_at']);
   });
 
+  test('lab_results and medicines list the v11 page column', () async {
+    final tables = await inspector.tables();
+    expect(tables.firstWhere((t) => t.name == 'lab_results').columns.map((c) => c.name), [
+      'id', 'document_id', 'position', 'test_name', 'value', 'unit', 'reference_range', 'flag', 'method', 'page',
+    ]);
+    expect(tables.firstWhere((t) => t.name == 'medicines').columns.map((c) => c.name), [
+      'id', 'document_id', 'position', 'name', 'dosage', 'frequency', 'duration', 'instructions', 'page',
+    ]);
+  });
+
   // v10 indexes exist on a fresh database too, and are never listed as tables.
   test('a new database has the v10 indexes, which are not listed as tables', () async {
     final indexes = (await db

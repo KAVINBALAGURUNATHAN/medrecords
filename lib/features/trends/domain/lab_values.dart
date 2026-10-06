@@ -105,22 +105,115 @@ final _nonCaps = RegExp('[^A-Z]');
 final _word = RegExp(r'[A-Za-z][A-Za-z0-9/]*');
 final _digit = RegExp(r'\d');
 
-/// For each lab row, the index of an earlier row with the same test,
-/// result and unit (reports often repeat a test in several panels), or
-/// null. Rows without a result are never marked as repeats.
+/// The specimen written with a test name ("Glucose, Urine" -> "urine"),
+/// or null.
+String? specimenOf(String name) {
+  final lower = name.toLowerCase();
+  final trailing = _trailingSpecimen.firstMatch(lower.trim());
+  if (trailing != null) return trailing.group(2);
+  return _leadingSpecimen.firstMatch(lower)?.group(1);
+}
+
+final _leadingSpecimen = RegExp(r'^\s*(serum|plasma|whole blood|blood|urine)\b');
+
+String _plain(String? s) => (s ?? '').toLowerCase().replaceAll(_nonAlnumKeepDot, '');
+final _nonAlnumKeepDot = RegExp(r'[^a-z0-9.%<>]+');
+
+/// True when [b] is the same result as [a] printed again: same test (and
+/// specimen), same result and same unit, and the same reference range and
+/// method when both rows print one. A different value, unit, specimen,
+/// range or method is a different measurement, never a repeat. Rows
+/// without a result are never repeats.
+bool isSameLabResult(LabResult a, LabResult b) {
+  if (_plain(a.value).isEmpty || _plain(b.value).isEmpty) return false;
+  if (normalizeTestName(a.testName) != normalizeTestName(b.testName)) return false;
+  final sa = specimenOf(a.testName), sb = specimenOf(b.testName);
+  if (sa != null && sb != null && sa != sb) return false;
+  if (_plain(a.value) != _plain(b.value) || _plain(a.unit) != _plain(b.unit)) return false;
+  bool differs(String? x, String? y) => _plain(x).isNotEmpty && _plain(y).isNotEmpty && _plain(x) != _plain(y);
+  return !differs(a.referenceRange, b.referenceRange) && !differs(a.method, b.method);
+}
+
+/// For each lab row, the index of the earlier row it repeats exactly
+/// ([isSameLabResult]; reports often print a test in several panels), or
+/// null. All rows stay stored; this only drives display and counting.
 List<int?> repeatedRowIndexes(List<LabResult> results) {
-  String key(LabResult r) =>
-      [normalizeTestName(r.testName), (r.value ?? '').trim(), (r.unit ?? '').trim().toLowerCase()].join('|');
-  final firstSeen = <String, int>{};
   final out = <int?>[];
   for (final (i, r) in results.indexed) {
-    if ((r.value ?? '').trim().isEmpty) {
-      out.add(null);
-      continue;
+    int? first;
+    for (var j = 0; j < i && first == null; j++) {
+      if (out[j] == null && isSameLabResult(results[j], r)) first = j;
     }
-    final k = key(r);
-    out.add(firstSeen[k]);
-    firstSeen.putIfAbsent(k, () => i);
+    out.add(first);
+  }
+  return out;
+}
+
+/// One row of a document's lab results as shown on the details screen.
+class LabRowDisplay {
+  const LabRowDisplay({required this.result, required this.index, this.note});
+
+  final LabResult result;
+
+  /// Position of [result] in the stored rows.
+  final int index;
+
+  /// Provenance / distinguishing note ("Page 2 · Also printed on page 4"),
+  /// or null.
+  final String? note;
+}
+
+/// The rows to show for [results]: exact repeats ([isSameLabResult]) are
+/// collapsed into the first row with a note saying where they were printed
+/// again; tests with the same name but a different result, unit, specimen,
+/// range or method are shown separately with what tells them apart. Page
+/// numbers are mentioned only when the rows come from more than one page.
+List<LabRowDisplay> labRowsForDisplay(List<LabResult> results) {
+  final repeats = repeatedRowIndexes(results);
+  final pages = {for (final r in results) ?r.page};
+  final multiPage = pages.length > 1;
+  final shown = [
+    for (var i = 0; i < results.length; i++)
+      if (repeats[i] == null) i,
+  ];
+  final out = <LabRowDisplay>[];
+  for (final i in shown) {
+    final r = results[i];
+    final parts = <String>[];
+    if (multiPage && r.page != null) parts.add('Page ${r.page}');
+    // Same test shown more than once: say what differs.
+    final others = [
+      for (final j in shown)
+        if (j != i && normalizeTestName(results[j].testName) == normalizeTestName(r.testName)) results[j],
+    ];
+    if (others.isNotEmpty) {
+      final specimen = specimenOf(r.testName);
+      if (specimen != null && others.any((o) => specimenOf(o.testName) != null && specimenOf(o.testName) != specimen)) {
+        parts.add('Specimen: ${specimen[0].toUpperCase()}${specimen.substring(1)}');
+      } else if (_plain(r.method).isNotEmpty && others.any((o) => _plain(o.method) != _plain(r.method))) {
+        parts.add('Method: ${r.method!.trim()}');
+      } else if (!(multiPage && r.page != null && others.any((o) => o.page != r.page))) {
+        parts.add('Another result for this test is listed too');
+      }
+    }
+    final copies = [
+      for (final (j, rep) in repeats.indexed)
+        if (rep == i) results[j],
+    ];
+    if (copies.isNotEmpty) {
+      final otherPages = {
+        for (final c in copies)
+          if (c.page != null && c.page != r.page) c.page!,
+      }.toList()..sort();
+      if (otherPages.isNotEmpty) {
+        parts.add('Also printed on page${otherPages.length > 1 ? 's' : ''} ${otherPages.join(', ')}');
+      } else {
+        parts.add(
+          copies.length == 1 ? 'Printed twice in this report' : 'Printed ${copies.length + 1} times in this report',
+        );
+      }
+    }
+    out.add(LabRowDisplay(result: r, index: i, note: parts.isEmpty ? null : parts.join(' · ')));
   }
   return out;
 }

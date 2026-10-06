@@ -3,10 +3,13 @@ import 'dart:async';
 import '../../../core/security/app_logger.dart';
 import '../../documents/domain/document_type.dart';
 import '../../documents/domain/medical_details.dart';
+import '../../trends/domain/lab_values.dart';
 import 'document_classifier.dart';
 import 'extracted_record.dart';
 import 'grounding_validator.dart';
+import 'llm_client.dart';
 import 'medical_info_extractor.dart';
+import 'record_checks.dart';
 
 /// Rules + LLM + deterministic validation.
 ///
@@ -63,6 +66,8 @@ class HybridMedicalExtractor implements MedicalInfoExtractor {
 
     ExtractorOutput? l;
     String? llmFailure;
+    LlmFailure? failureKind;
+    String? llmError;
     try {
       var pending = llm.extract(text, context: context);
       if (llmTimeout case final t?) pending = pending.timeout(t);
@@ -72,14 +77,25 @@ class HybridMedicalExtractor implements MedicalInfoExtractor {
       l = await pending;
       if (l.record.fieldCount == 0) {
         l = null;
+        failureKind = LlmFailure.empty;
         llmFailure = 'The AI returned nothing usable, so built-in rules were used.';
       }
     } on TimeoutException {
+      failureKind = LlmFailure.timeout;
       llmFailure = 'The AI took too long, so built-in rules were used.';
     } on _Skipped {
+      failureKind = LlmFailure.skipped;
       llmFailure = 'You chose not to wait for the AI, so built-in rules were used.';
+    } on LlmException catch (e) {
+      AppLogger.error('hybrid_llm', e);
+      // parseJsonObject's messages: the reply was not (valid) JSON.
+      failureKind = e.message.contains('JSON') ? LlmFailure.malformed : LlmFailure.error;
+      llmError = e.message;
+      llmFailure = 'The AI could not read this document, so built-in rules were used.';
     } catch (e) {
       AppLogger.error('hybrid_llm', e);
+      // A reply in an unexpected shape (wrong types) is malformed output.
+      failureKind = e is TypeError || e is FormatException ? LlmFailure.malformed : LlmFailure.error;
       llmFailure = 'The AI could not read this document, so built-in rules were used.';
     }
 
@@ -89,6 +105,8 @@ class HybridMedicalExtractor implements MedicalInfoExtractor {
         record: record,
         rejectedValues: r?.rejectedValues ?? 0,
         fallbackReason: r == null ? 'Automatic extraction failed. Please enter the details.' : llmFailure,
+        llmFailure: failureKind,
+        llmError: llmError,
         decisions: {for (final f in _fieldNames) f: _soloDecision(_present(record, f), DecisionSource.rules)},
       );
     }
@@ -113,6 +131,21 @@ class HybridMedicalExtractor implements MedicalInfoExtractor {
           ? 'Built-in rules failed; only AI values checked against the document are shown.'
           : null,
     );
+  }
+
+  /// The merge on its own, for a rules record and an LLM record already
+  /// read from [text]. Used by the app's cloud reading, so the production
+  /// result follows the same per-field rules as this extractor.
+  static ExtractorOutput merge(
+    String text,
+    ExtractedRecord rules,
+    ExtractedRecord llm, {
+    ExtractionContext context = const ExtractionContext(),
+    int llmRejected = 0,
+    DocumentClassifier classifier = const DocumentClassifier(),
+  }) {
+    final m = _Merge(text, context, classifier.classify(text), rules, llm).run();
+    return ExtractorOutput(record: m.record, rejectedValues: m.rejected + llmRejected, decisions: m.decisions);
   }
 
   static const _fieldNames = [
@@ -225,7 +258,7 @@ class _Merge {
       imaging: _imaging(),
       bill: _bill(),
     );
-    return (record: record, decisions: decisions, rejected: rejected);
+    return (record: RecordChecks.apply(record, text, context: ctx), decisions: decisions, rejected: rejected);
   }
 
   /// Visit time ("HH:mm"). Both extractors only return a time written in
@@ -235,6 +268,11 @@ class _Merge {
     final x = a.value, y = b.value;
     if (date.isMissing || (x == null && y == null)) {
       decisions[field] = const FieldDecision(DecisionSource.none, DecisionValidation.missing);
+      return const ExtractedField.missing();
+    }
+    if (x == null && !_timeWritten(y!)) {
+      decisions[field] = const FieldDecision(DecisionSource.llm, DecisionValidation.rejected, 'time not in the text');
+      rejected++;
       return const ExtractedField.missing();
     }
     if (x == null || y == null) {
@@ -257,6 +295,10 @@ class _Merge {
     decisions[field] = const FieldDecision(DecisionSource.rules, DecisionValidation.uncertain, 'disagree');
     return ExtractedField.uncertain(x, reason: _conflict);
   }
+
+  bool _timeWritten(String t) => text
+      .split(RegExp(r'\r?\n'))
+      .any((line) => RuleBasedMedicalExtractor.parseTimeOfDay(line, labelled: true)?.time == t);
 
   // ------------------------------------------------------------ text fields
 
@@ -309,9 +351,21 @@ class _Merge {
       rejected++;
       return keep;
     }
-    decisions[field] = const FieldDecision(DecisionSource.both, DecisionValidation.uncertain, 'conflict');
-    return ExtractedField.uncertain(y, reason: _conflict);
+    // Both written (two candidates on the page) or neither: never picked
+    // silently. The rules' value is kept for the user to confirm; a written
+    // alternative is named in the reason. An unwritten AI value is never
+    // shown.
+    if (gx) {
+      decisions[field] = const FieldDecision(DecisionSource.both, DecisionValidation.uncertain, 'conflict, both in the text');
+      return ExtractedField.uncertain(x, reason: _alternative(y));
+    }
+    decisions[field] = const FieldDecision(DecisionSource.rules, DecisionValidation.uncertain, 'conflict, neither in the text');
+    rejected++;
+    return ExtractedField.uncertain(x, reason: a.reason ?? _conflict);
   }
+
+  static String _alternative(String other) =>
+      'The built-in rules and the AI read this differently. The AI read "$other". Check it against the original.';
 
   /// B / C: one extractor only. Kept when supported by the text.
   ExtractedField<String> _single(String field, ExtractedField<String> f, DecisionSource s) {
@@ -378,6 +432,17 @@ class _Merge {
         rejected++;
         return const ExtractedField.missing();
       }
+      // C. Only the AI: kept only if that calendar date is written.
+      final written = _written[_day(y)];
+      if (written == null) {
+        decisions[field] = const FieldDecision(DecisionSource.llm, DecisionValidation.rejected, 'date not in the text');
+        rejected++;
+        return const ExtractedField.missing();
+      }
+      if (written && !b.isUncertain) {
+        decisions[field] = const FieldDecision(DecisionSource.llm, DecisionValidation.uncertain, 'date may be misread');
+        return ExtractedField.uncertain(y, reason: 'Day and month could be swapped. Check the date.');
+      }
       decisions[field] = FieldDecision(
         DecisionSource.llm,
         b.isUncertain ? DecisionValidation.uncertain : DecisionValidation.grounded,
@@ -402,9 +467,35 @@ class _Merge {
       rejected++;
       return a;
     }
+    // D. Different dates: the document decides.
+    final gx = _written.containsKey(_day(x)), gy = _written.containsKey(_day(y));
+    if (gx != gy) {
+      final keep = gx ? a : b;
+      decisions[field] = FieldDecision(
+        gx ? DecisionSource.rules : DecisionSource.llm,
+        keep.isUncertain ? DecisionValidation.uncertain : DecisionValidation.grounded,
+        'conflict, only one date in the text',
+      );
+      rejected++;
+      return keep;
+    }
     decisions[field] = const FieldDecision(DecisionSource.both, DecisionValidation.uncertain, 'conflict');
-    return ExtractedField.uncertain(x, reason: 'The built-in rules and the AI found different dates. Check the date.');
+    if (!gy) rejected++;
+    return ExtractedField.uncertain(
+      x,
+      reason: gy
+          ? 'The built-in rules and the AI found different dates. The AI read ${_ymd(y)}. Check the date.'
+          : 'The built-in rules and the AI found different dates. Check the date.',
+    );
   }
+
+  /// Calendar dates written in the text (true: the reading is uncertain).
+  late final Map<DateTime, bool> _written = RuleBasedMedicalExtractor.datesWritten(text);
+
+  static DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
+
+  static String _ymd(DateTime d) =>
+      '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
 
   static bool _sameDay(DateTime a, DateTime b) => a.year == b.year && a.month == b.month && a.day == b.day;
 
@@ -487,24 +578,59 @@ class _Merge {
     return ka.length >= 3 && kb.length >= 3 && (ka.contains(kb) || kb.contains(ka));
   }
 
+  /// Lab-row match key: normalised test name, a leading specimen word
+  /// ("Serum Creatinine") ignored like a trailing one.
+  static String _labKey(String name) => normalizeTestName(name.replaceFirst(_leadingSpecimen, ''));
+
+  static final _leadingSpecimen = RegExp(r'^\s*(?:serum|plasma|blood|urine|s\.)\s+', caseSensitive: false);
+
+  static bool _sameResult(LabResult a, LabResult b) =>
+      a.value != null && b.value != null && GroundingValidator.sameValue(a.value!, b.value!);
+
+  /// Supported by the text: written, or written with OCR look-alikes.
+  bool _supported(String? s) => s != null && v.check(s) != GroundingMatch.none;
+
+  static const _ocrReason = 'The scan is unclear here. Check it against the original.';
+
+  static String _listConflict(List<String> notes) =>
+      'The built-in rules and the AI read this differently (${notes.join('; ')}). Check it against the original.';
+
   List<ExtractedItem<LabResult>> _labs() {
     final out = <ExtractedItem<LabResult>>[];
     final used = <int>{};
+    int? find(LabResult a, bool Function(LabResult a, LabResult b) same) => l.labResults.indexed
+        .where((p) => !used.contains(p.$1) && same(a, p.$2.value))
+        .map((p) => p.$1)
+        .firstOrNull;
+    bool sameName(LabResult a, LabResult b) => _labKey(a.testName) == _labKey(b.testName);
     for (final a in r.labResults) {
-      final i = l.labResults.indexed
-          .where((p) => !used.contains(p.$1) && _sameItem(a.value.testName, p.$2.value.testName))
-          .map((p) => p.$1)
-          .firstOrNull;
+      // Rows are matched by normalised name, preferring the row with the same
+      // result (a test printed twice, or for two specimens).
+      final i = find(a.value, (x, y) => sameName(x, y) && _sameResult(x, y)) ??
+          find(a.value, sameName) ??
+          find(a.value, (x, y) => _sameItem(x.testName, y.testName) && _sameResult(x, y));
       if (i == null) {
-        out.add(a);
+        // B. Only the rules: kept; UNCERTAIN when not written as read.
+        out.add(
+          a.isUncertain || _supported(a.value.testName)
+              ? a
+              : ExtractedItem(a.value, uncertainReason: _notInText),
+        );
         continue;
       }
       used.add(i);
       final b = l.labResults[i];
-      final (value, vConflict) = _pick(a.value.value, b.value.value, preferFirst: true);
-      final (unit, uConflict) = _pick(a.value.unit, b.value.unit, preferFirst: true);
-      final (range, rgConflict) = _pick(a.value.referenceRange, b.value.referenceRange, preferFirst: true);
-      final conflict = vConflict || uConflict || rgConflict;
+      final notes = <String>[];
+      final value = _pick(a.value.value, b.value.value, preferFirst: true, label: 'result', notes: notes);
+      final unit = _pick(a.value.unit, b.value.unit, preferFirst: true, label: 'unit', notes: notes);
+      final range = _pick(
+        a.value.referenceRange,
+        b.value.referenceRange,
+        preferFirst: true,
+        label: 'range',
+        notes: notes,
+      );
+      final method = _pick(a.value.method, b.value.method, preferFirst: true, label: 'method', notes: notes);
       out.add(
         ExtractedItem(
           LabResult(
@@ -512,10 +638,10 @@ class _Merge {
             value: value,
             unit: unit,
             referenceRange: range,
-            flag: a.value.flag ?? b.value.flag,
-            method: a.value.method ?? b.value.method,
+            flag: a.value.flag ?? (_supported(b.value.flag) ? b.value.flag : null),
+            method: method,
           ),
-          uncertainReason: a.uncertainReason ?? b.uncertainReason ?? (conflict ? _conflict : null),
+          uncertainReason: a.uncertainReason ?? b.uncertainReason ?? (notes.isEmpty ? null : _listConflict(notes)),
         ),
       );
     }
@@ -531,7 +657,31 @@ class _Merge {
         rejected++;
         continue;
       }
-      out.add(b);
+      // C. Only the AI: the name and the result must be in the text.
+      if (!_supported(t.testName) || !_supported(t.value)) {
+        rejected++;
+        continue;
+      }
+      String? sub(String? s) {
+        if (s == null || _supported(s)) return s;
+        rejected++;
+        return null;
+      }
+
+      final ocr = !v.inSource(t.testName) || !v.inSource(t.value);
+      out.add(
+        ExtractedItem(
+          LabResult(
+            testName: t.testName,
+            value: t.value,
+            unit: sub(t.unit),
+            referenceRange: sub(t.referenceRange),
+            flag: sub(t.flag),
+            method: sub(t.method),
+          ),
+          uncertainReason: b.uncertainReason ?? (ocr ? _ocrReason : null),
+        ),
+      );
     }
     decisions['labResults'] = _listDecision(r.labResults.length, l.labResults.length, out.length);
     return out;
@@ -548,17 +698,31 @@ class _Merge {
           .map((p) => p.$1)
           .firstOrNull;
       if (i == null) {
-        out.add(a);
+        out.add(
+          a.isUncertain || _supported(a.value.name) ? a : ExtractedItem(a.value, uncertainReason: _notInText),
+        );
         continue;
       }
       used.add(i);
       final b = l.medicines[i];
       // Sub-values: the AI separates them better; the rules keep line text.
-      final (dosage, c1) = _pick(a.value.dosage, b.value.dosage, preferFirst: false);
-      final (frequency, c2) = _pick(a.value.frequency, b.value.frequency, preferFirst: false);
-      final (duration, c3) = _pick(a.value.duration, b.value.duration, preferFirst: false);
-      final (instructions, c4) = _pick(a.value.instructions, b.value.instructions, preferFirst: false);
-      final conflict = c1 || c2 || c3 || c4;
+      final notes = <String>[];
+      final dosage = _pick(a.value.dosage, b.value.dosage, preferFirst: false, label: 'strength', notes: notes);
+      final frequency = _pick(
+        a.value.frequency,
+        b.value.frequency,
+        preferFirst: false,
+        label: 'frequency',
+        notes: notes,
+      );
+      final duration = _pick(a.value.duration, b.value.duration, preferFirst: false, label: 'duration', notes: notes);
+      final instructions = _pick(
+        a.value.instructions,
+        b.value.instructions,
+        preferFirst: false,
+        label: 'instructions',
+        notes: notes,
+      );
       out.add(
         ExtractedItem(
           Medicine(
@@ -568,19 +732,41 @@ class _Merge {
             duration: duration,
             instructions: instructions,
           ),
-          uncertainReason: a.uncertainReason ?? b.uncertainReason ?? (conflict ? _conflict : null),
+          uncertainReason: a.uncertainReason ?? b.uncertainReason ?? (notes.isEmpty ? null : _listConflict(notes)),
         ),
       );
     }
     for (final (i, b) in l.medicines.indexed) {
       if (used.contains(i)) continue;
-      final name = b.value.name;
+      final m = b.value;
       // Not a medicine line, or already a lab test: wrong kind of value.
-      if (!_looksLikeMedicine(name) || labs.any((t) => _sameItem(t.value.testName, name))) {
+      if (!_looksLikeMedicine(m.name) || labs.any((t) => _sameItem(t.value.testName, m.name))) {
         rejected++;
         continue;
       }
-      out.add(b);
+      // C. Only the AI: the name must be in the text; sub-values too.
+      if (!_supported(m.name)) {
+        rejected++;
+        continue;
+      }
+      String? sub(String? s) {
+        if (s == null || _supported(s)) return s;
+        rejected++;
+        return null;
+      }
+
+      out.add(
+        ExtractedItem(
+          Medicine(
+            name: m.name,
+            dosage: sub(m.dosage),
+            frequency: sub(m.frequency),
+            duration: sub(m.duration),
+            instructions: sub(m.instructions),
+          ),
+          uncertainReason: b.uncertainReason ?? (v.inSource(m.name) ? null : _ocrReason),
+        ),
+      );
     }
     decisions['medicines'] = _listDecision(r.medicines.length, l.medicines.length, out.length);
     return out;
@@ -592,17 +778,41 @@ class _Merge {
     return FieldDecision(source, DecisionValidation.grounded, 'rules $rules, AI $llm, kept $merged');
   }
 
-  /// Merges two sub-values. Returns the chosen value and whether they
-  /// genuinely disagreed (then the item must be checked by the user).
-  (String?, bool) _pick(String? a, String? b, {required bool preferFirst}) {
-    if (a == null) return (b, false);
-    if (b == null) return (a, false);
-    if (GroundingValidator.sameValue(a, b)) return (preferFirst ? a : b, false);
+  /// Merges one sub-value of a matched row (rules [a], AI [b]) by the same
+  /// cases as a field: agreement; one side only (an AI value only when it
+  /// is in the text); a disagreement decided by the text. When both are in
+  /// the text, [preferFirst] picks the kept one and the other is named in
+  /// [notes] (the row is then UNCERTAIN); when neither is, the rules' value
+  /// is kept, flagged in [notes], and the AI's is never shown.
+  String? _pick(
+    String? a,
+    String? b, {
+    required bool preferFirst,
+    required String label,
+    required List<String> notes,
+  }) {
+    if (b == null) return a;
+    if (a == null) {
+      if (_supported(b)) return b;
+      rejected++;
+      return null;
+    }
+    if (GroundingValidator.sameValue(a, b)) return preferFirst ? a : b;
     final ta = GroundingValidator.tight(a), tb = GroundingValidator.tight(b);
-    if (ta.contains(tb) || tb.contains(ta)) return (_shorter(a, b), false);
+    if (ta.contains(tb) || tb.contains(ta)) return _shorter(a, b);
     final ga = v.inSource(a), gb = v.inSource(b);
-    if (ga != gb) return (ga ? a : b, false);
-    return (preferFirst ? a : b, true);
+    if (ga != gb) {
+      rejected++;
+      return ga ? a : b;
+    }
+    if (ga) {
+      final keep = preferFirst ? a : b, other = preferFirst ? b : a;
+      notes.add('$label: ${preferFirst ? 'the AI' : 'the rules'} read "$other"');
+      return keep;
+    }
+    rejected++;
+    notes.add('$label differs');
+    return a;
   }
 
   static String _shorter(String a, String b) =>
@@ -612,8 +822,27 @@ class _Merge {
 
   ExtractedField<ImagingReport> _imaging() {
     final a = r.imaging, b = l.imaging;
-    if (a.value == null || b.value == null) {
-      final keep = a.value != null ? a : b;
+    // An AI imaging value is used only when it is written in the text.
+    String? ai(String? s) {
+      if (s == null || _supported(s)) return s;
+      rejected++;
+      return null;
+    }
+
+    final y = b.value == null
+        ? null
+        : ImagingReport(
+            scanType: ai(b.value!.scanType),
+            bodyPart: ai(b.value!.bodyPart),
+            findings: ai(b.value!.findings),
+            impression: ai(b.value!.impression),
+          );
+    if (a.value == null || y == null || y.isEmpty) {
+      final keep = a.value != null
+          ? a
+          : (y == null || y.isEmpty)
+          ? const ExtractedField<ImagingReport>.missing()
+          : (b.isUncertain ? ExtractedField.uncertain(y, reason: b.reason!) : ExtractedField.found(y));
       decisions['imaging'] = keep.value == null
           ? const FieldDecision(DecisionSource.none, DecisionValidation.missing)
           : FieldDecision(
@@ -622,7 +851,7 @@ class _Merge {
             );
       return keep;
     }
-    final x = a.value!, y = b.value!;
+    final x = a.value!;
     final report = ImagingReport(
       scanType: x.scanType ?? y.scanType,
       bodyPart: x.bodyPart ?? y.bodyPart,

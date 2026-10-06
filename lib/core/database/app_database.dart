@@ -50,7 +50,7 @@ class AppDatabase extends _$AppDatabase {
   /// Bump this and add a step in [migration] for every schema change.
   /// Then run: dart run drift_dev make-migrations
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -136,6 +136,12 @@ class AppDatabase extends _$AppDatabase {
             await m.createIndex(schema.medicationPlansDocumentIdIdx);
             await m.createIndex(schema.remindersPersonIdIdx);
             await m.createIndex(schema.remindersDocumentIdIdx);
+          },
+          from10To11: (m, schema) async {
+            // Page of the original each lab row / medicine was read from.
+            // Existing rows keep NULL: no page is guessed for them.
+            await m.addColumn(schema.labResults, schema.labResults.page);
+            await m.addColumn(schema.medicines, schema.medicines.page);
           },
         ),
         beforeOpen: (details) async {

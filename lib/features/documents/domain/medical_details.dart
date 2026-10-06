@@ -10,6 +10,7 @@ class LabResult {
     this.referenceRange,
     this.flag,
     this.method,
+    this.page,
   });
 
   final String testName;
@@ -23,8 +24,22 @@ class LabResult {
   /// Test method as written ("Jaffe", "ISE (Indirect)").
   final String? method;
 
+  /// Page of the original document this row was read from (1-based), when
+  /// known. Provenance only: the original file is never changed. (v11)
+  final int? page;
+
   /// e.g. "13.1 g/dL"
   String get valueWithUnit => [?value, ?unit].join(' ');
+
+  LabResult withPage(int? page) => LabResult(
+    testName: testName,
+    value: value,
+    unit: unit,
+    referenceRange: referenceRange,
+    flag: flag,
+    method: method,
+    page: page,
+  );
 }
 
 class Medicine {
@@ -34,6 +49,7 @@ class Medicine {
     this.frequency,
     this.duration,
     this.instructions,
+    this.page,
   });
 
   /// Including strength and form, e.g. "Atorvastatin 10 mg tablet".
@@ -44,6 +60,19 @@ class Medicine {
   final String? frequency;
   final String? duration;
   final String? instructions;
+
+  /// Page of the original document this medicine was read from (1-based),
+  /// when known. (v11)
+  final int? page;
+
+  Medicine withPage(int? page) => Medicine(
+    name: name,
+    dosage: dosage,
+    frequency: frequency,
+    duration: duration,
+    instructions: instructions,
+    page: page,
+  );
 }
 
 class ImagingReport {
