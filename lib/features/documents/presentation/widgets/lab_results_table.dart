@@ -48,6 +48,7 @@ String _semanticsFor(LabResult r, RangePosition? position, int? repeatOf) => [
   if (_has(r.referenceRange)) 'range on report ${r.referenceRange}',
   if (position == RangePosition.high) 'High compared with the printed range',
   if (position == RangePosition.low) 'Low compared with the printed range',
+  if (position == RangePosition.within) 'Within the printed range',
   if (_has(r.flag)) 'flag on report ${r.flag}',
   if (_has(r.method)) 'method ${r.method}',
   if (repeatOf != null) 'repeated, same as test ${repeatOf + 1}',
@@ -260,6 +261,25 @@ class _StackedRow extends StatelessWidget {
           if (out) ...[
             const SizedBox(height: 6),
             Align(alignment: Alignment.centerRight, child: RangeBadge(position!)),
+          ] else if (position == RangePosition.within) ...[
+            const SizedBox(height: 4),
+            // In words too, so a value without a badge is not a puzzle.
+            Align(
+              alignment: Alignment.centerRight,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.check, size: 18, color: AppColors.textSecondary),
+                  const SizedBox(width: 4),
+                  Flexible(
+                    child: Text(
+                      'Within range',
+                      style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ],
           if (number != null && range?.low != null && range?.high != null && range!.high! > range.low!) ...[
             const SizedBox(height: 8),

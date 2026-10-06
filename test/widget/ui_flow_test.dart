@@ -345,12 +345,14 @@ void main() {
     await tester.tap(find.text('Apollo Hospital'));
     await tester.pumpAndSettle();
 
-    expect(find.text('DOCUMENT INFORMATION'), findsOneWidget);
+    expect(find.text('About this record'), findsOneWidget);
     expect(find.text('Not specified'), findsOneWidget); // doctor only
     expect(find.text('Apollo Hospital'), findsNWidgets(2)); // header + row
-    // header + date row + import date row
-    expect(find.text('1 October 2026'), findsNWidgets(3));
-    expect(find.text('Open Original'), findsOneWidget);
+    // header + date row (the import date is folded under More details)
+    expect(find.textContaining('1 October 2026'), findsNWidgets(2));
+    await tester.scrollUntilVisible(find.text('More details'), 300);
+    expect(find.text('More details'), findsOneWidget);
+    expect(find.text('View original document'), findsOneWidget);
   });
 
   testWidgets('delete asks for confirmation; cancel keeps the record',
@@ -382,7 +384,7 @@ void main() {
     repo.failReads = true;
     await tester.tap(find.text('Dr. Arun'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Open Original'));
+    await tester.tap(find.text('View original document'));
     await tester.pumpAndSettle();
 
     expect(find.text('Unable to open this document.'), findsOneWidget);
@@ -565,7 +567,7 @@ void main() {
     await tester.tap(find.text('Blood test'));
     await tester.pumpAndSettle();
 
-    expect(find.text('TEST RESULTS'), findsOneWidget);
+    expect(find.text('Test results'), findsOneWidget);
     expect(find.text('Haemoglobin'), findsOneWidget);
     expect(find.text('13.1 g/dL'), findsOneWidget);
     expect(find.text('Range on report: 12-16 g/dL'), findsOneWidget);
@@ -574,11 +576,12 @@ void main() {
     // 13.1 is inside 12-16; Glucose has no printed range: no High/Low.
     expect(find.text('High'), findsNothing);
     expect(find.text('Low'), findsNothing);
+    expect(find.text('Within range'), findsOneWidget); // said in words, not only by colour
     expect(find.text('Not specified'), findsOneWidget); // doctor
-    expect(find.text('MEDICINES'), findsNothing);
-    expect(find.text('IMAGING'), findsNothing);
-    expect(find.text('BILL'), findsNothing);
-    expect(find.text('Extracted text'), findsNothing);
+    expect(find.textContaining('Medicines ('), findsNothing);
+    expect(find.text('Imaging'), findsNothing);
+    expect(find.text('Bill'), findsNothing);
+    expect(find.text('Text read from the document'), findsNothing);
   });
 
   testWidgets('default build: no cloud AI, privacy says nothing is uploaded', (tester) async {
