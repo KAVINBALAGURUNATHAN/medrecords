@@ -91,11 +91,12 @@ class _PrivacyCard extends StatelessWidget {
         (Icons.cloud_off_outlined, 'They are excluded from device and cloud backups. The app has no account.'),
         (
           Icons.upload_outlined,
-          '${AppFeatures.cloudReadingAvailable ? 'Nothing is uploaded unless you tap “Read with cloud AI” '
-              'for a document and agree; then only that document’s extracted text '
-              '(or its photo, when the text is unusable) is sent to this app’s '
-              'cloud AI service to be read. The app does not store it.' : 'Nothing is uploaded: reading and organising '
-              'documents happens entirely on this device.'}',
+          AppFeatures.cloudReadingAvailable
+              ? 'Nothing is uploaded unless you tap “Read with cloud AI” '
+                  'for a document and agree; then only that document’s extracted text '
+                  '(or its photo, when the text is unusable) is sent to this app’s '
+                  'cloud AI service to be read. The app does not store it.'
+              : 'Nothing is uploaded: reading and organising documents happens entirely on this device.',
         ),
         (
           Icons.key_outlined,
