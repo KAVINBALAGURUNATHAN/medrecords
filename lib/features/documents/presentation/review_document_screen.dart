@@ -1162,7 +1162,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
                   const SizedBox(width: 8),
                   Expanded(child: _rowField(row.unit, 'Unit', onEdit: () => row.confirmed = true)),
                 ]),
-                _rowField(row.range, 'Reference range', onEdit: () => row.confirmed = true),
+                _rowField(row.range, 'Range on report', onEdit: () => row.confirmed = true),
                 _rowField(row.method, 'Method', onEdit: () => row.confirmed = true),
               ],
             ),

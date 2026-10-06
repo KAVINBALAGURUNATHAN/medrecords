@@ -45,7 +45,7 @@ class RangeBadge extends StatelessWidget {
 String _semanticsFor(LabResult r, RangePosition? position, int? repeatOf) => [
   r.testName,
   if (r.valueWithUnit.isNotEmpty) 'result ${r.valueWithUnit}' else 'no result',
-  if (_has(r.referenceRange)) 'reference range ${r.referenceRange}',
+  if (_has(r.referenceRange)) 'range on report ${r.referenceRange}',
   if (position == RangePosition.high) 'High compared with the printed range',
   if (position == RangePosition.low) 'Low compared with the printed range',
   if (_has(r.flag)) 'flag on report ${r.flag}',
@@ -106,7 +106,7 @@ class _HeaderRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = Theme.of(context).textTheme.labelMedium
         ?.copyWith(color: AppColors.textSecondary, fontWeight: FontWeight.w700);
-    const labels = ['Test', 'Result', 'Unit', 'Reference range', 'Method'];
+    const labels = ['Test', 'Result', 'Unit', 'Range on report', 'Method'];
     return ExcludeSemantics(
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
@@ -268,7 +268,7 @@ class _StackedRow extends StatelessWidget {
           if (_has(result.referenceRange)) ...[
             const SizedBox(height: 6),
             Text(
-              'Normal range: ${result.referenceRange!.trim()}${_has(result.unit) ? ' ${result.unit!.trim()}' : ''}',
+              'Range on report: ${result.referenceRange!.trim()}${_has(result.unit) ? ' ${result.unit!.trim()}' : ''}',
               style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.text),
             ),
           ],

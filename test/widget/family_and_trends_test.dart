@@ -136,7 +136,7 @@ void main() {
     expect(find.text('Low'), findsNWidgets(2)); // Alpha and its repeat
     expect(find.text('High'), findsOneWidget); // Beta only
     expect(find.text('Repeated (same as test 1)'), findsOneWidget);
-    expect(find.text('Normal range: Adult: 5-6, Child: 4-5'), findsOneWidget);
+    expect(find.text('Range on report: Adult: 5-6, Child: 4-5'), findsOneWidget);
   });
 
   testWidgets('details: the person can be set for a record', (tester) async {
