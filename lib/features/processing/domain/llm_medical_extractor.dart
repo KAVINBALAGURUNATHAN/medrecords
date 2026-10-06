@@ -7,6 +7,7 @@ import 'extracted_record.dart';
 import 'grounding_validator.dart';
 import 'llm_client.dart';
 import 'medical_info_extractor.dart';
+import 'record_checks.dart';
 
 /// Result of an LLM extraction after grounding.
 class LlmExtraction {
@@ -95,7 +96,7 @@ JSON shape (F means {"value": string or null, "evidence": string or null, "uncle
     bool truncated = false,
   }) {
     final grounder = _Grounder(source, context);
-    return LlmExtraction(record: grounder.build(json), rejectedValues: grounder.rejected, truncated: truncated);
+    return LlmExtraction(record: RecordChecks.apply(grounder.build(json), source, context: context), rejectedValues: grounder.rejected, truncated: truncated);
   }
 
   /// Reason shown on every value from [groundUnverified].

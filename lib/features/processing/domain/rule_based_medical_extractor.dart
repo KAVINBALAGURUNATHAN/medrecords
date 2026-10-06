@@ -3,6 +3,7 @@ import '../../documents/domain/medical_details.dart';
 import 'document_classifier.dart';
 import 'extracted_record.dart';
 import 'medical_info_extractor.dart';
+import 'record_checks.dart';
 
 /// Rule-based extraction of explicitly written information.
 ///
@@ -70,7 +71,7 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
       followUp = (field: dateField, source: date.sourceLine);
     }
 
-    return ExtractedRecord(
+    final record = ExtractedRecord(
       type: classification.confident
           ? ExtractedField.found(type)
           : const ExtractedField.uncertain(DocumentType.other,
@@ -120,6 +121,7 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
               ? ExtractedField.uncertain(bill, reason: _Checker.poorScanReason)
               : ExtractedField.found(bill),
     );
+    return RecordChecks.apply(record, rawText, context: context);
   }
 
   static ({ExtractedField<DateTime> field, String? source}) _followUp(
