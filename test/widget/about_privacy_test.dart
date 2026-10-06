@@ -94,8 +94,11 @@ void main() {
       // After a build, check the real merged manifest as well.
       final intermediates = Directory('build/app/intermediates');
       if (!intermediates.existsSync()) return;
-      final merged = intermediates
-          .listSync(recursive: true)
+      // Only the merged-manifest folders are walked: other build outputs
+      // (e.g. ML Kit model assets) have paths too long to list on Windows.
+      final manifestDirs =
+          intermediates.listSync().whereType<Directory>().where((d) => d.path.contains('merged_manifest'));
+      final merged = [for (final d in manifestDirs) ...d.listSync(recursive: true)]
           .whereType<File>()
           // Only the release build ships; debug/profile outputs can be stale.
           .where(
