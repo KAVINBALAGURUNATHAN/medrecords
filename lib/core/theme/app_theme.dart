@@ -143,6 +143,10 @@ abstract final class AppTheme {
         headlineSmall: textTheme.headlineSmall?.copyWith(color: AppColors.navy),
         titleLarge: textTheme.titleLarge?.copyWith(color: AppColors.navy),
         titleMedium: textTheme.titleMedium?.copyWith(color: AppColors.navy),
+        // Readable minimums for older users: secondary text (counts,
+        // captions) is never below 14sp, tiny labels never below 12sp.
+        bodySmall: textTheme.bodySmall?.copyWith(fontSize: 14, height: 1.4),
+        labelSmall: textTheme.labelSmall?.copyWith(fontSize: 12),
       ),
       iconTheme: const IconThemeData(color: AppColors.text),
       appBarTheme: AppBarTheme(

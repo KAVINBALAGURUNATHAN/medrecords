@@ -4,9 +4,11 @@ import '../../../app_scope.dart';
 import '../../../core/security/app_logger.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/date_format.dart';
+import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/medical_disclaimer.dart';
 import '../../../core/widgets/states.dart';
 import '../../documents/domain/medical_document.dart';
+import '../../documents/presentation/add_record_flow.dart';
 import '../../documents/presentation/widgets/lab_results_table.dart';
 import '../../people/domain/person.dart';
 import '../../people/presentation/person_widgets.dart';
@@ -101,11 +103,16 @@ class _TrendsScreenState extends State<TrendsScreen> {
                     ),
                   Expanded(
                     child: trends.isEmpty
-                        ? const EmptyState(
+                        ? EmptyState(
                             icon: Icons.show_chart,
                             title: 'No trends yet',
                             message: 'A trend appears when the same test, written as a '
                                 'number, is in two or more dated reports.',
+                            action: PrimaryButton(
+                              label: 'Add record',
+                              icon: Icons.add,
+                              onPressed: () => startAddRecordFlow(context),
+                            ),
                           )
                         // Built lazily: each card draws a chart.
                         : ListView.builder(

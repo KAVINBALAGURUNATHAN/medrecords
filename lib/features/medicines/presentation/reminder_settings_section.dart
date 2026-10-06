@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app_scope.dart';
+import '../../../core/theme/app_theme.dart';
 import '../application/reminder_settings.dart';
 import '../domain/notification_plan.dart';
 
@@ -19,6 +20,7 @@ class ReminderSettingsSection extends StatelessWidget {
         builder: (context, _) => Column(
           children: [
             SwitchListTile(
+              secondary: const Icon(Icons.visibility_outlined, color: AppColors.primary),
               title: const Text('Show medicine names in notifications'),
               subtitle: Text(
                 settings.showNames
@@ -29,6 +31,7 @@ class ReminderSettingsSection extends StatelessWidget {
               onChanged: settings.setShowNames,
             ),
             SwitchListTile(
+              secondary: const Icon(Icons.auto_mode_outlined, color: AppColors.primary),
               title: const Text('Set reminders automatically from new documents'),
               subtitle: Text(
                 settings.autoFromDocuments
@@ -42,7 +45,8 @@ class ReminderSettingsSection extends StatelessWidget {
             if (scheduler != null)
               ListTile(
                 minTileHeight: 56,
-                leading: const Icon(Icons.notifications_active_outlined),
+                leading: const Icon(Icons.notifications_active_outlined, color: AppColors.primary),
+                trailing: const Icon(Icons.chevron_right, color: AppColors.primary),
                 title: const Text('Allow notifications'),
                 subtitle: const Text('Needed for reminders to appear on this phone.'),
                 onTap: () async {
