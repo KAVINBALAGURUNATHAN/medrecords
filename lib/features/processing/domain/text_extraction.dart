@@ -16,7 +16,12 @@ class TextExtractionResult {
     required this.pageCount,
     this.pagesProcessed,
     this.lowConfidenceLines = const {},
+    this.pageStartLines = const [],
   });
+
+  /// 1-based line of [text] where each page starts (page 1 first); empty
+  /// when unknown. See [joinPages].
+  final List<int> pageStartLines;
 
   final String text;
 
@@ -73,6 +78,19 @@ class EmptyDocumentException implements Exception {
   const EmptyDocumentException();
   @override
   String toString() => 'EmptyDocumentException';
+}
+
+/// Joins page texts the way the extractor always has (a blank line between
+/// pages) and records the line where each page starts, so a value can be
+/// traced back to its page.
+({String text, List<int> pageStartLines}) joinPages(List<String> pages) {
+  final starts = <int>[];
+  var line = 1;
+  for (final (i, p) in pages.indexed) {
+    starts.add(line);
+    line += '\n'.allMatches(p).length + (i < pages.length - 1 ? 2 : 0);
+  }
+  return (text: pages.join('\n\n'), pageStartLines: starts);
 }
 
 double textQuality(String text) {

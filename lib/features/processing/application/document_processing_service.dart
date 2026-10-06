@@ -295,6 +295,7 @@ class DocumentProcessingService {
     fromOcr: e.method == ExtractionMethod.ocr,
     ocrQuality: e.quality,
     lowConfidenceLines: e.lowConfidenceLines,
+    pageStartLines: e.pageStartLines,
   );
 
   static ProcessingOutcome _failed(ProcessingProblem problem) =>
