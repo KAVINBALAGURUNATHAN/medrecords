@@ -32,6 +32,12 @@ F_FIELDS = [
     "advice",
 ]
 
+# Added after schema_version 1 shipped. Optional so older clients and models
+# that omit them still validate; schema_version stays 1.
+OPTIONAL_F_FIELDS = [
+    "follow_up_time",
+]
+
 DOCUMENT_TYPES = [
     "prescription",
     "lab_report",
@@ -51,11 +57,11 @@ _STATUS = {"type": "string", "enum": ["FOUND", "MISSING", "UNCERTAIN"]}
 _ITEM_STATUS = {"type": "string", "enum": ["FOUND", "UNCERTAIN"]}
 
 
-def _obj(props: dict[str, Any]) -> dict[str, Any]:
+def _obj(props: dict[str, Any], optional: tuple[str, ...] = ()) -> dict[str, Any]:
     return {
         "type": "object",
         "properties": props,
-        "required": list(props.keys()),
+        "required": [k for k in props if k not in optional],
         "additionalProperties": False,
     }
 
@@ -71,6 +77,7 @@ REPLY_JSON_SCHEMA: dict[str, Any] = _obj(
             }
         ),
         **{f: _FIELD for f in F_FIELDS},
+        **{f: _FIELD for f in OPTIONAL_F_FIELDS},
         "medicines": {
             "type": "array",
             "items": _obj(
@@ -114,7 +121,8 @@ REPLY_JSON_SCHEMA: dict[str, Any] = _obj(
                 ),
             ]
         },
-    }
+    },
+    optional=tuple(OPTIONAL_F_FIELDS),
 )
 
 

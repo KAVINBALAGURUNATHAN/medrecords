@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../../../core/utils/clock_time.dart';
 import '../../documents/domain/document_type.dart';
 import '../../documents/domain/medical_details.dart';
 import 'extracted_record.dart';
@@ -50,6 +51,7 @@ Rules:
 - diagnosis: only when the document explicitly labels a diagnosis (for example "Diagnosis:", "Dx:", "Imp:", "Impression:", "Final diagnosis"). Symptoms or medicines are NOT a diagnosis.
 - Medicines: one entry per medicine. "dosage" is the strength or amount as written (e.g. "500 mg", "1 tab", "5 ml"). "frequency" as written (e.g. "OD", "BD", "TDS", "HS", "SOS", "1-0-1", "twice daily"). "duration" as written (e.g. "x 5d", "for 2 weeks", "3 months"). "instructions" as written (e.g. "after food").
 - Lines such as "Review after 1 week" are follow-up, not medicines or tests.
+- follow_up_time: only the time of the next visit / appointment written with its date or labelled as the visit time; "value" as HH:mm (24-hour), "evidence" as written. Never a sample collection, report or print time.
 - Lab results: one entry per test row with its value, unit and reference range as written.
 Reply with ONLY one JSON object and nothing else.''';
 
@@ -59,7 +61,7 @@ JSON shape (F means {"value": string or null, "evidence": string or null, "uncle
  "document_type": "lab_report" | "prescription" | "doctor_visit" | "imaging" | "discharge_summary" | "appointment" | "bill" | "other",
  "type_unclear": boolean,
  "title": F, "date": F, "doctor": F, "hospital": F, "patient_name": F, "department": F,
- "diagnosis": F, "notes": F, "follow_up_date": F, "follow_up_instructions": F, "tests_ordered": F,
+ "diagnosis": F, "notes": F, "follow_up_date": F, "follow_up_time": F, "follow_up_instructions": F, "tests_ordered": F,
  "medicines": [{"name": string, "dosage": string|null, "frequency": string|null, "duration": string|null, "instructions": string|null, "evidence": string, "unclear": boolean}],
  "lab_results": [{"test_name": string, "value": string|null, "unit": string|null, "reference_range": string|null, "flag": string|null, "evidence": string, "unclear": boolean}],
  "imaging": null | {"scan_type": string|null, "body_part": string|null, "findings": string|null, "impression": string|null, "unclear": boolean},
@@ -288,6 +290,55 @@ class _Grounder {
     return reason == null ? ExtractedField.found(parsed) : ExtractedField.uncertain(parsed, reason: reason);
   }
 
+  /// Times that belong to the lab or the print-out, never to a visit.
+  static final _notVisitTime = RegExp(
+    // "Reporting time" on an appointment slip IS the visit time.
+    r'collect|sample|\breport(?:ed)?\b|print|generated|registered|received|dispatch',
+    caseSensitive: false,
+  );
+
+  /// Visit time ("HH:mm"): only with a follow-up date, and only a time
+  /// written in the document. Evidence that is not in the text but whose
+  /// time is written elsewhere is offered as UNCERTAIN; a time not written
+  /// at all is rejected.
+  ExtractedField<String> visitTime(Object? raw, ExtractedField<DateTime> followUp) {
+    final f = _obj(raw);
+    final value = normalizeClockTime(_str(f['value']));
+    final evidence = _str(f['evidence']);
+    if (value == null && evidence == null) return const ExtractedField.missing();
+    if (followUp.isMissing) {
+      rejected++; // a visit time without a visit date
+      return const ExtractedField.missing();
+    }
+    final fromEvidence = evidence == null ? null : RuleBasedMedicalExtractor.parseTimeOfDay(evidence, labelled: true);
+    if (unverified) {
+      final t = fromEvidence?.time ?? value;
+      if (t == null) return const ExtractedField.missing();
+      return ExtractedField.uncertain(t, reason: LlmMedicalExtractor.unverifiedReason);
+    }
+    const check = 'Check this time against the original.';
+    if (evidence != null && inSource(evidence) && fromEvidence != null && !_notVisitTime.hasMatch(evidence)) {
+      final t = fromEvidence.time;
+      if (value != null && value != t) return ExtractedField.uncertain(t, reason: check);
+      if (fromEvidence.noMeridiem) return ExtractedField.uncertain(t, reason: 'AM or PM is not written. $check');
+      final reason = _reason(evidence, aiUnclear: f['unclear'] == true);
+      return reason == null ? ExtractedField.found(t) : ExtractedField.uncertain(t, reason: reason);
+    }
+    // The evidence is not in the text: keep the time only if a line that
+    // could be about the visit shows exactly that time.
+    final t = value ?? fromEvidence?.time;
+    if (t != null) {
+      for (final line in _lines) {
+        if (_notVisitTime.hasMatch(line)) continue;
+        if (RuleBasedMedicalExtractor.parseTimeOfDay(line, labelled: true)?.time == t) {
+          return ExtractedField.uncertain(t, reason: check);
+        }
+      }
+    }
+    rejected++;
+    return const ExtractedField.missing();
+  }
+
   static bool _sameDay(DateTime a, DateTime b) => a.year == b.year && a.month == b.month && a.day == b.day;
 
   /// Keeps a sub-value only if it is written in the document.
@@ -441,6 +492,7 @@ class _Grounder {
 
   ExtractedRecord build(Map<String, Object?> j) {
     final dl = doctorLabel(j['doctor_label']);
+    final followUp = date(j['follow_up_date']);
     return ExtractedRecord(
       type: type(j),
       title: text(j['title']),
@@ -459,7 +511,8 @@ class _Grounder {
       department: text(j['department']),
       diagnosis: text(j['diagnosis'], diagnosis: true),
       notes: text(j['notes']),
-      followUpDate: date(j['follow_up_date']),
+      followUpDate: followUp,
+      followUpTime: visitTime(j['follow_up_time'], followUp),
       followUpInstructions: text(j['follow_up_instructions']),
       testsOrdered: text(j['tests_ordered']),
       medicines: medicines(j['medicines']),

@@ -13,6 +13,7 @@ abstract interface class ReminderScheduler {
     required List<Reminder> reminders,
     required bool showNames,
     Map<int, PrescriptionSource> sources = const {},
+    Map<int, VisitSource> visits = const {},
   });
 
   /// Asks for permission to show notifications (Android 13+, iOS).
@@ -48,9 +49,10 @@ class NotificationReminderScheduler implements ReminderScheduler {
     required List<Reminder> reminders,
     required bool showNames,
     Map<int, PrescriptionSource> sources = const {},
+    Map<int, VisitSource> visits = const {},
   }) {
     // Runs one after another so two quick changes never interleave.
-    final run = _last.then((_) => _apply(plans, reminders, showNames, sources));
+    final run = _last.then((_) => _apply(plans, reminders, showNames, sources, visits));
     _last = run.catchError((Object e) => AppLogger.error('reminders_reschedule', e));
     return _last;
   }
@@ -60,6 +62,7 @@ class NotificationReminderScheduler implements ReminderScheduler {
     List<Reminder> reminders,
     bool showNames,
     Map<int, PrescriptionSource> sources,
+    Map<int, VisitSource> visits,
   ) async {
     await _ready();
     final wanted = NotificationPlanner.plan(
@@ -68,6 +71,7 @@ class NotificationReminderScheduler implements ReminderScheduler {
       now: _clock(),
       showNames: showNames,
       sources: sources,
+      visits: visits,
     );
     final wantedIds = {for (final n in wanted) n.id};
     for (final id in await _gateway.pendingIds()) {

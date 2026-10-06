@@ -1043,4 +1043,80 @@ Dr. L. Iyer, Radiologist''',
     followUp: Expect.missing(),
     medicines: [],
   ),
+
+  // Next-visit date and time --------------------------------------------
+  MessyDoc(
+    id: 'appointment_opd_slip_time',
+    description: 'Hospital OPD appointment slip: date and time on one line, token number, no clinical content.',
+    categories: [2, 8],
+    text: r'''
+SAMPLETOWN GENERAL HOSPITAL
+OPD APPOINTMENT SLIP
+Patient: Test Patient   UHID: SGH-000777
+Doctor: Dr. T. Kumar (Cardiology)
+OPD Appointment 05-Nov-2026 Time 09:30
+Token No: 21   Room 4
+Please arrive 15 minutes early.''',
+    expectedType: DocumentType.appointment,
+    doctor: Expect.found('Dr. T. Kumar'),
+    patient: Expect.found('Test Patient'),
+    followUp: Expect.found('2026-11-05'),
+    followUpTime: Expect.found('09:30'),
+    diagnosis: Expect.missing(),
+    medicines: [],
+  ),
+  MessyDoc(
+    id: 'rx_review_on_date_at_time',
+    description: 'Prescription with "Review on 13/10/26 at 11 AM" (Indian 2-digit year, time after the date).',
+    categories: [1, 2],
+    text: r'''
+Dr. S. Kumar MBBS MD
+Pt: Test Patient   Age/Sex: 52/M
+Date: 28/09/2026
+Rx
+Tab Amlodipine 5 mg 1-0-0 x 15 days
+Review on 13/10/26 at 11 AM''',
+    expectedType: DocumentType.prescription,
+    doctor: Expect.found('Dr. S. Kumar'),
+    date: Expect.found('2026-09-28'),
+    followUp: Expect.found('2026-10-13'),
+    followUpTime: Expect.found('11:00'),
+    diagnosis: Expect.missing(),
+  ),
+  MessyDoc(
+    id: 'rx_next_visit_after_weeks',
+    description: 'Prescription with "Next visit: after 2 weeks" and a consultation time that is NOT a visit time.',
+    categories: [2],
+    text: r'''
+Dr. S. Kumar MBBS MD
+Pt: Test Patient   Age/Sex: 52/M
+Date: 28/09/2026   Time: 10:15 AM
+Rx
+Tab Amlodipine 5 mg 1-0-0 x 15 days
+Next visit: after 2 weeks''',
+    expectedType: DocumentType.prescription,
+    doctor: Expect.found('Dr. S. Kumar'),
+    date: Expect.found('2026-09-28'),
+    followUp: Expect.found('2 weeks'),
+    followUpTime: Expect.missing(),
+    diagnosis: Expect.missing(),
+  ),
+  MessyDoc(
+    id: 'lab_times_not_visit_time',
+    description: 'Lab report with sample collection, report and print times: none of them is a visit time.',
+    categories: [2],
+    text: r'''
+SAMPLETOWN DIAGNOSTICS
+Patient: Test Patient   Age: 40 Y   Sex: M
+Collected on: 12/10/2026 08:15 AM
+Reported on: 12/10/2026 04:30 PM
+Printed on: 12/10/2026 16:45 hrs
+Test Result Unit Reference
+Haemoglobin 13.5 g/dL 13.0-17.0''',
+    expectedType: DocumentType.labReport,
+    patient: Expect.found('Test Patient'),
+    followUp: Expect.missing(),
+    followUpTime: Expect.missing(),
+    diagnosis: Expect.missing(),
+  ),
 ];

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/clock_time.dart';
 import '../../../../core/utils/date_format.dart';
 import '../../domain/document_type.dart';
 import '../../../trends/domain/lab_values.dart';
@@ -67,7 +68,7 @@ List<String> documentSummaryLines(MedicalDocument document) {
   } else if (document.medicines.isNotEmpty) {
     final n = document.medicines.length;
     lines.add(n == 1 ? '1 medicine' : '$n medicines');
-    if (followUp != null) lines.add('Follow-up: ${formatLongDate(followUp)}');
+    if (followUp != null) lines.add('Follow-up: ${formatLongDate(followUp)}${_at(document.followUpTime)}');
   } else if (document.imaging != null && !document.imaging!.isEmpty) {
     final imaging = document.imaging!;
     final impression = imaging.impression?.trim();
@@ -80,7 +81,7 @@ List<String> documentSummaryLines(MedicalDocument document) {
   } else if (document.bill?.totalAmount != null) {
     lines.add('Total: ${document.bill!.totalAmount}');
   } else if (followUp != null) {
-    lines.add('Follow-up: ${formatLongDate(followUp)}');
+    lines.add('Follow-up: ${formatLongDate(followUp)}${_at(document.followUpTime)}');
   }
   return lines.take(4).toList();
 }
@@ -346,3 +347,5 @@ class _Tag extends StatelessWidget {
     );
   }
 }
+
+String _at(String? time) => normalizeClockTime(time) == null ? '' : ', ${formatClockTime12(time!)}';

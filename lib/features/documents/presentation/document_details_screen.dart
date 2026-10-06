@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../app_scope.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/security/app_logger.dart';
+import '../../../core/utils/clock_time.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/confirmation_dialog.dart';
@@ -223,9 +224,9 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
             title: 'Next doctor visit',
             children: _divided([
               if (followUpDate != null)
-                MetadataRow(label: 'Next visit (follow-up)', value: formatLongDate(followUpDate))
+                MetadataRow(label: 'Next visit', value: formatVisitDateTime(followUpDate, doc.followUpTime))
               else ...[
-                const MetadataRow(label: 'Next visit (follow-up)', value: 'Not set'),
+                const MetadataRow(label: 'Next visit', value: 'Not set'),
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   child: SecondaryButton(

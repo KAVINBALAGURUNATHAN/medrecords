@@ -634,6 +634,17 @@ class $DocumentsTable extends Documents
       'REFERENCES people (id) ON DELETE SET NULL',
     ),
   );
+  static const VerificationMeta _followUpTimeMeta = const VerificationMeta(
+    'followUpTime',
+  );
+  @override
+  late final GeneratedColumn<String> followUpTime = GeneratedColumn<String>(
+    'follow_up_time',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -665,6 +676,7 @@ class $DocumentsTable extends Documents
     doctorRole,
     doctorSourceLabel,
     personId,
+    followUpTime,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -896,6 +908,15 @@ class $DocumentsTable extends Documents
         personId.isAcceptableOrUnknown(data['person_id']!, _personIdMeta),
       );
     }
+    if (data.containsKey('follow_up_time')) {
+      context.handle(
+        _followUpTimeMeta,
+        followUpTime.isAcceptableOrUnknown(
+          data['follow_up_time']!,
+          _followUpTimeMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -1021,6 +1042,10 @@ class $DocumentsTable extends Documents
         DriftSqlType.int,
         data['${effectivePrefix}person_id'],
       ),
+      followUpTime: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}follow_up_time'],
+      ),
     );
   }
 
@@ -1106,6 +1131,10 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
   /// The family member this record belongs to; null = unassigned (all
   /// records imported before v6). Deleting the person keeps the record.
   final int? personId;
+
+  /// Time of the next doctor visit ("HH:mm", 24-hour), when written on the
+  /// document next to the follow-up / appointment date. Null otherwise.
+  final String? followUpTime;
   const DocumentRow({
     required this.id,
     required this.documentType,
@@ -1136,6 +1165,7 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
     this.doctorRole,
     this.doctorSourceLabel,
     this.personId,
+    this.followUpTime,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1214,6 +1244,9 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
     }
     if (!nullToAbsent || personId != null) {
       map['person_id'] = Variable<int>(personId);
+    }
+    if (!nullToAbsent || followUpTime != null) {
+      map['follow_up_time'] = Variable<String>(followUpTime);
     }
     return map;
   }
@@ -1295,6 +1328,9 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
       personId: personId == null && nullToAbsent
           ? const Value.absent()
           : Value(personId),
+      followUpTime: followUpTime == null && nullToAbsent
+          ? const Value.absent()
+          : Value(followUpTime),
     );
   }
 
@@ -1337,6 +1373,7 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
         json['doctorSourceLabel'],
       ),
       personId: serializer.fromJson<int?>(json['personId']),
+      followUpTime: serializer.fromJson<String?>(json['followUpTime']),
     );
   }
   @override
@@ -1372,6 +1409,7 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
       'doctorRole': serializer.toJson<String?>(doctorRole),
       'doctorSourceLabel': serializer.toJson<String?>(doctorSourceLabel),
       'personId': serializer.toJson<int?>(personId),
+      'followUpTime': serializer.toJson<String?>(followUpTime),
     };
   }
 
@@ -1405,6 +1443,7 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
     Value<String?> doctorRole = const Value.absent(),
     Value<String?> doctorSourceLabel = const Value.absent(),
     Value<int?> personId = const Value.absent(),
+    Value<String?> followUpTime = const Value.absent(),
   }) => DocumentRow(
     id: id ?? this.id,
     documentType: documentType ?? this.documentType,
@@ -1449,6 +1488,7 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
         ? doctorSourceLabel.value
         : this.doctorSourceLabel,
     personId: personId.present ? personId.value : this.personId,
+    followUpTime: followUpTime.present ? followUpTime.value : this.followUpTime,
   );
   DocumentRow copyWithCompanion(DocumentsCompanion data) {
     return DocumentRow(
@@ -1517,6 +1557,9 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
           ? data.doctorSourceLabel.value
           : this.doctorSourceLabel,
       personId: data.personId.present ? data.personId.value : this.personId,
+      followUpTime: data.followUpTime.present
+          ? data.followUpTime.value
+          : this.followUpTime,
     );
   }
 
@@ -1551,7 +1594,8 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
           ..write('visitId: $visitId, ')
           ..write('doctorRole: $doctorRole, ')
           ..write('doctorSourceLabel: $doctorSourceLabel, ')
-          ..write('personId: $personId')
+          ..write('personId: $personId, ')
+          ..write('followUpTime: $followUpTime')
           ..write(')'))
         .toString();
   }
@@ -1587,6 +1631,7 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
     doctorRole,
     doctorSourceLabel,
     personId,
+    followUpTime,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -1620,7 +1665,8 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
           other.visitId == this.visitId &&
           other.doctorRole == this.doctorRole &&
           other.doctorSourceLabel == this.doctorSourceLabel &&
-          other.personId == this.personId);
+          other.personId == this.personId &&
+          other.followUpTime == this.followUpTime);
 }
 
 class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
@@ -1653,6 +1699,7 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
   final Value<String?> doctorRole;
   final Value<String?> doctorSourceLabel;
   final Value<int?> personId;
+  final Value<String?> followUpTime;
   const DocumentsCompanion({
     this.id = const Value.absent(),
     this.documentType = const Value.absent(),
@@ -1683,6 +1730,7 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
     this.doctorRole = const Value.absent(),
     this.doctorSourceLabel = const Value.absent(),
     this.personId = const Value.absent(),
+    this.followUpTime = const Value.absent(),
   });
   DocumentsCompanion.insert({
     this.id = const Value.absent(),
@@ -1714,6 +1762,7 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
     this.doctorRole = const Value.absent(),
     this.doctorSourceLabel = const Value.absent(),
     this.personId = const Value.absent(),
+    this.followUpTime = const Value.absent(),
   }) : documentType = Value(documentType),
        title = Value(title),
        filePath = Value(filePath),
@@ -1748,6 +1797,7 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
     Expression<String>? doctorRole,
     Expression<String>? doctorSourceLabel,
     Expression<int>? personId,
+    Expression<String>? followUpTime,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1780,6 +1830,7 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
       if (doctorRole != null) 'doctor_role': doctorRole,
       if (doctorSourceLabel != null) 'doctor_source_label': doctorSourceLabel,
       if (personId != null) 'person_id': personId,
+      if (followUpTime != null) 'follow_up_time': followUpTime,
     });
   }
 
@@ -1813,6 +1864,7 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
     Value<String?>? doctorRole,
     Value<String?>? doctorSourceLabel,
     Value<int?>? personId,
+    Value<String?>? followUpTime,
   }) {
     return DocumentsCompanion(
       id: id ?? this.id,
@@ -1844,6 +1896,7 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
       doctorRole: doctorRole ?? this.doctorRole,
       doctorSourceLabel: doctorSourceLabel ?? this.doctorSourceLabel,
       personId: personId ?? this.personId,
+      followUpTime: followUpTime ?? this.followUpTime,
     );
   }
 
@@ -1939,6 +1992,9 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
     if (personId.present) {
       map['person_id'] = Variable<int>(personId.value);
     }
+    if (followUpTime.present) {
+      map['follow_up_time'] = Variable<String>(followUpTime.value);
+    }
     return map;
   }
 
@@ -1973,7 +2029,8 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
           ..write('visitId: $visitId, ')
           ..write('doctorRole: $doctorRole, ')
           ..write('doctorSourceLabel: $doctorSourceLabel, ')
-          ..write('personId: $personId')
+          ..write('personId: $personId, ')
+          ..write('followUpTime: $followUpTime')
           ..write(')'))
         .toString();
   }
@@ -7044,6 +7101,7 @@ typedef $$DocumentsTableCreateCompanionBuilder = DocumentsCompanion Function({
   Value<String?> doctorRole,
   Value<String?> doctorSourceLabel,
   Value<int?> personId,
+  Value<String?> followUpTime,
 });
 typedef $$DocumentsTableUpdateCompanionBuilder = DocumentsCompanion Function({
   Value<int> id,
@@ -7075,6 +7133,7 @@ typedef $$DocumentsTableUpdateCompanionBuilder = DocumentsCompanion Function({
   Value<String?> doctorRole,
   Value<String?> doctorSourceLabel,
   Value<int?> personId,
+  Value<String?> followUpTime,
 });
 
 final class $$DocumentsTableReferences
@@ -7373,6 +7432,11 @@ class $$DocumentsTableFilterComposer
 
   ColumnFilters<String> get doctorSourceLabel => $composableBuilder(
     column: $table.doctorSourceLabel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get followUpTime => $composableBuilder(
+    column: $table.followUpTime,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7724,6 +7788,11 @@ class $$DocumentsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get followUpTime => $composableBuilder(
+    column: $table.followUpTime,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$PeopleTableOrderingComposer get personId {
     final $$PeopleTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -7874,6 +7943,11 @@ class $$DocumentsTableAnnotationComposer
 
   GeneratedColumn<String> get doctorSourceLabel => $composableBuilder(
     column: $table.doctorSourceLabel,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get followUpTime => $composableBuilder(
+    column: $table.followUpTime,
     builder: (column) => column,
   );
 
@@ -8142,6 +8216,7 @@ class $$DocumentsTableTableManager
                 Value<String?> doctorRole = const Value.absent(),
                 Value<String?> doctorSourceLabel = const Value.absent(),
                 Value<int?> personId = const Value.absent(),
+                Value<String?> followUpTime = const Value.absent(),
               }) => DocumentsCompanion(
                 id: id,
                 documentType: documentType,
@@ -8172,6 +8247,7 @@ class $$DocumentsTableTableManager
                 doctorRole: doctorRole,
                 doctorSourceLabel: doctorSourceLabel,
                 personId: personId,
+                followUpTime: followUpTime,
               ),
           createCompanionCallback:
               ({
@@ -8204,6 +8280,7 @@ class $$DocumentsTableTableManager
                 Value<String?> doctorRole = const Value.absent(),
                 Value<String?> doctorSourceLabel = const Value.absent(),
                 Value<int?> personId = const Value.absent(),
+                Value<String?> followUpTime = const Value.absent(),
               }) => DocumentsCompanion.insert(
                 id: id,
                 documentType: documentType,
@@ -8234,6 +8311,7 @@ class $$DocumentsTableTableManager
                 doctorRole: doctorRole,
                 doctorSourceLabel: doctorSourceLabel,
                 personId: personId,
+                followUpTime: followUpTime,
               ),
           withReferenceMapper: (p0) => p0
               .map(

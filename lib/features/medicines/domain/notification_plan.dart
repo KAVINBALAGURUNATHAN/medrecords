@@ -1,3 +1,4 @@
+import '../../../core/utils/clock_time.dart';
 import '../../../core/utils/date_format.dart';
 import 'medication_plan.dart';
 import 'reminder.dart';
@@ -30,6 +31,18 @@ class PrescriptionSource {
   const PrescriptionSource({this.doctor, this.date});
   final String? doctor;
   final DateTime? date;
+}
+
+/// The doctor visit a follow-up reminder is for (from its record), for the
+/// notification wording.
+class VisitSource {
+  const VisitSource({required this.date, this.time, this.doctor, this.hospital});
+  final DateTime date;
+
+  /// "HH:mm", or null when no time is known.
+  final String? time;
+  final String? doctor;
+  final String? hospital;
 }
 
 /// Notification ids. One-off reminders use their own id (1..99,999,999);
@@ -74,6 +87,43 @@ abstract final class NotificationText {
 
   static String reminderBody(Reminder r, {required bool showNames}) =>
       showNames ? '${r.kind.label}: ${r.title}' : hiddenReminderBody;
+
+  /// "Doctor visit tomorrow at 10:30 AM" / "Doctor visit in 2 hours",
+  /// worked out from when the reminder fires ([at]) and the visit. Says
+  /// nothing more by default; the doctor and hospital are added only with
+  /// [showNames].
+  static String visitBody(VisitSource v, DateTime at, {required bool showNames}) {
+    final time = normalizeClockTime(v.time);
+    final visitAt = atClockTime(v.date, time);
+    final days = DateTime.utc(v.date.year, v.date.month, v.date.day)
+        .difference(DateTime.utc(at.year, at.month, at.day))
+        .inDays;
+    final atTime = time == null ? '' : ' at ${formatClockTime12(time)}';
+    final String when;
+    if (days == 0 && time != null) {
+      final minutes = visitAt.difference(at).inMinutes;
+      if (minutes > 0 && minutes < 60) {
+        when = 'in $minutes minutes';
+      } else if (minutes >= 60 && minutes % 60 == 0) {
+        final h = minutes ~/ 60;
+        when = h == 1 ? 'in 1 hour' : 'in $h hours';
+      } else {
+        when = 'today$atTime';
+      }
+    } else {
+      when = switch (days) {
+        0 => 'today',
+        1 => 'tomorrow$atTime',
+        _ => 'on ${formatShortDate(v.date)}$atTime',
+      };
+    }
+    final names = [
+      for (final n in [v.doctor, v.hospital])
+        if (n != null && n.trim().isNotEmpty) n.trim(),
+    ];
+    final who = showNames && names.isNotEmpty ? ' (${names.join(', ')})' : '';
+    return 'Doctor visit $when$who';
+  }
 }
 
 /// Works out every notification to schedule. Pure, so it is unit tested.
@@ -95,6 +145,7 @@ abstract final class NotificationPlanner {
     required DateTime now,
     required bool showNames,
     Map<int, PrescriptionSource> sources = const {},
+    Map<int, VisitSource> visits = const {},
   }) {
     final out = <PlannedNotification>[];
     final today = dateOnly(now);
@@ -143,7 +194,10 @@ abstract final class NotificationPlanner {
         id: NotificationIds.reminder(r.id),
         at: r.dueAt,
         title: NotificationText.reminderTitle,
-        body: NotificationText.reminderBody(r, showNames: showNames),
+        body: switch ((r.kind, visits[r.documentId])) {
+          (ReminderKind.followUp, final VisitSource v) => NotificationText.visitBody(v, r.dueAt, showNames: showNames),
+          _ => NotificationText.reminderBody(r, showNames: showNames),
+        },
       ));
     }
     out.sort((a, b) => a.at.compareTo(b.at));

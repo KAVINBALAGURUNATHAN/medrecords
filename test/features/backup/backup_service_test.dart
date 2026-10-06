@@ -68,7 +68,13 @@ void main() {
     await tmp.delete(recursive: true);
   });
 
-  Future<MedicalDocument> addDoc(String title, {int? personId, List<LabResult> labs = const []}) async {
+  Future<MedicalDocument> addDoc(
+    String title, {
+    int? personId,
+    List<LabResult> labs = const [],
+    DateTime? followUpDate,
+    String? followUpTime,
+  }) async {
     final src = File(p('src_$title.pdf'));
     await src.writeAsBytes(_fakeFile(title));
     return repo.importDocument(
@@ -79,6 +85,8 @@ void main() {
         documentDate: DateTime(2026, 9, 1),
         personId: personId,
         labResults: labs,
+        followUpDate: followUpDate,
+        followUpTime: followUpTime,
       ),
     );
   }
@@ -88,7 +96,13 @@ void main() {
   test('round trip: backup, change records, restore brings everything back', () async {
     final asha = await people.add(name: 'Synthetic Asha', relation: 'Mother');
     await people.add(name: 'Synthetic Ravi');
-    final a = await addDoc('Alpha', personId: asha.id, labs: const [LabResult(testName: 'HbA1c', value: '6.1', unit: '%')]);
+    final a = await addDoc(
+      'Alpha',
+      personId: asha.id,
+      labs: const [LabResult(testName: 'HbA1c', value: '6.1', unit: '%')],
+      followUpDate: DateTime(2026, 10, 12),
+      followUpTime: '10:30',
+    );
     await addDoc('Bravo');
     await addDoc('Charlie');
 
@@ -120,6 +134,8 @@ void main() {
     final alpha = docs.firstWhere((d) => d.title == 'Alpha');
     expect(alpha.personId, isNotNull);
     expect(alpha.labResults.single.testName, 'HbA1c');
+    expect(alpha.followUpDate, DateTime(2026, 10, 12));
+    expect(alpha.followUpTime, '10:30', reason: 'v9 visit time is restored');
     for (final d in docs) {
       expect(await repo.readOriginal(d), _fakeFile(d.title));
     }
