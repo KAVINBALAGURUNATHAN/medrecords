@@ -10,12 +10,16 @@ class People extends Table {
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }
 
-/// Schema v9 (v6 + follow_up_time). Any change here needs a
+/// Schema v10 (v9 + indexes). Any change here needs a
 /// schemaVersion bump and a migration step in AppDatabase — see README
 /// "Changing the database schema".
+///
+/// The timeline index matches the list order (document date, then import
+/// date). It replaced the v2-v9 index on document_date alone.
 @DataClassName('DocumentRow')
-@TableIndex(name: 'documents_document_date_idx', columns: {#documentDate})
+@TableIndex(name: 'documents_timeline_idx', columns: {#documentDate, #createdAt})
 @TableIndex(name: 'documents_content_hash_idx', columns: {#contentHash})
+@TableIndex(name: 'documents_person_id_idx', columns: {#personId})
 class Documents extends Table {
   IntColumn get id => integer().autoIncrement()();
 
@@ -113,6 +117,7 @@ class Documents extends Table {
 }
 
 @DataClassName('LabResultRow')
+@TableIndex(name: 'lab_results_document_id_idx', columns: {#documentId})
 class LabResults extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get documentId =>
@@ -131,6 +136,7 @@ class LabResults extends Table {
 }
 
 @DataClassName('MedicineRow')
+@TableIndex(name: 'medicines_document_id_idx', columns: {#documentId})
 class Medicines extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get documentId =>
@@ -172,6 +178,7 @@ class MedicalBills extends Table {
 }
 
 @DataClassName('BillItemRow')
+@TableIndex(name: 'bill_items_document_id_idx', columns: {#documentId})
 class BillItems extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get documentId =>

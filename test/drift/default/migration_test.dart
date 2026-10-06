@@ -14,6 +14,7 @@ import 'generated/schema_v6.dart' as v6;
 import 'generated/schema_v7.dart' as v7;
 import 'generated/schema_v8.dart' as v8;
 import 'generated/schema_v9.dart' as v9;
+import 'generated/schema_v10.dart' as v10;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -303,6 +304,113 @@ void main() {
         expect(doc.followUpInstructions, 'Review after 2 weeks');
         expect(doc.followUpDate, 1791993000);
         expect(doc.followUpTime, null);
+      },
+    );
+  });
+
+  // v10 adds indexes only. Every row of every table is kept exactly as it
+  // was, and the new indexes exist.
+  test('migration from v9 to v10 keeps every row and adds the indexes', () async {
+    const people = <v9.PeopleData>[v9.PeopleData(id: 1, name: 'Synthetic Asha', relation: 'Me', createdAt: 1789000000)];
+    const docs = <v9.DocumentsData>[
+      v9.DocumentsData(
+        id: 1,
+        documentType: 'labReport',
+        title: 'Blood test',
+        documentDate: 1790793000,
+        filePath: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.pdf',
+        fileKind: 'pdf',
+        createdAt: 1790859000,
+        extractedText: 'HAEMOGLOBIN 13.2 g/dL',
+        contentHash: 'abc123',
+        personId: 1,
+      ),
+      v9.DocumentsData(
+        id: 2,
+        documentType: 'prescription',
+        title: 'Prescription',
+        filePath: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.jpg',
+        fileKind: 'image',
+        createdAt: 1789100000,
+        followUpDate: 1791993000,
+        followUpTime: '10:30',
+      ),
+    ];
+    const labs = <v9.LabResultsData>[
+      v9.LabResultsData(id: 1, documentId: 1, position: 0, testName: 'Haemoglobin', value: '13.2', unit: 'g/dL'),
+    ];
+    const meds = <v9.MedicinesData>[v9.MedicinesData(id: 1, documentId: 2, position: 0, name: 'Paracetamol 500')];
+    const items = <v9.BillItemsData>[v9.BillItemsData(id: 1, documentId: 2, position: 0, description: 'Consultation')];
+    const plans = <v9.MedicationPlansData>[
+      v9.MedicationPlansData(
+        id: 1,
+        personId: 1,
+        documentId: 2,
+        medicineName: 'Paracetamol 500',
+        startDate: 1790793000,
+        times: '08:00',
+        asNeeded: 0,
+        active: 1,
+        createdAt: 1790859000,
+      ),
+    ];
+    const reminders = <v9.RemindersData>[
+      v9.RemindersData(
+        id: 1,
+        personId: 1,
+        documentId: 2,
+        kind: 'follow_up',
+        title: 'Doctor visit',
+        dueAt: 1791993000,
+        notify: 1,
+        done: 0,
+        createdAt: 1790859000,
+      ),
+    ];
+
+    List<Map<String, Object?>> json(Iterable<DataClass> rows) => [for (final r in rows) r.toJson()];
+
+    await verifier.testWithDataIntegrity(
+      oldVersion: 9,
+      newVersion: 10,
+      createOld: v9.DatabaseAtV9.new,
+      createNew: v10.DatabaseAtV10.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insertAll(oldDb.people, people);
+        batch.insertAll(oldDb.documents, docs);
+        batch.insertAll(oldDb.labResults, labs);
+        batch.insertAll(oldDb.medicines, meds);
+        batch.insertAll(oldDb.billItems, items);
+        batch.insertAll(oldDb.medicationPlans, plans);
+        batch.insertAll(oldDb.reminders, reminders);
+      },
+      validateItems: (newDb) async {
+        expect(json(await newDb.select(newDb.people).get()), json(people));
+        expect(json(await newDb.select(newDb.documents).get()), json(docs));
+        expect(json(await newDb.select(newDb.labResults).get()), json(labs));
+        expect(json(await newDb.select(newDb.medicines).get()), json(meds));
+        expect(json(await newDb.select(newDb.billItems).get()), json(items));
+        expect(json(await newDb.select(newDb.medicationPlans).get()), json(plans));
+        expect(json(await newDb.select(newDb.reminders).get()), json(reminders));
+
+        final indexes = (await newDb
+                .customSelect("SELECT name FROM sqlite_master WHERE type = 'index' AND name NOT LIKE 'sqlite_%'")
+                .get())
+            .map((r) => r.read<String>('name'))
+            .toSet();
+        expect(indexes, {
+          'documents_timeline_idx',
+          'documents_content_hash_idx',
+          'documents_person_id_idx',
+          'lab_results_document_id_idx',
+          'medicines_document_id_idx',
+          'bill_items_document_id_idx',
+          'medication_plans_person_id_idx',
+          'medication_plans_document_id_idx',
+          'reminders_person_id_idx',
+          'reminders_document_id_idx',
+        });
       },
     );
   });
