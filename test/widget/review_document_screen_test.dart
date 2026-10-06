@@ -311,7 +311,7 @@ Finder _frameOf(String label) =>
 
 /// The section card whose heading is [title].
 Finder _section(String title) => find.ancestor(
-      of: find.text(title.toUpperCase()),
+      of: find.text(title),
       matching: find.byWidgetPredicate((w) => w.runtimeType.toString() == '_SectionCard'),
     );
 
@@ -416,7 +416,7 @@ void main() {
     );
     expect(find.descendant(of: _frameOf('Doctor'), matching: find.text('Dr. Test Name')), findsOneWidget);
     // Lab row shown because the type was recognised as a lab report.
-    expect(find.text('TEST RESULTS'), findsOneWidget);
+    expect(find.text('Test results'), findsOneWidget);
     expect(find.text('Haemoglobin'), findsOneWidget);
 
     await _tapSave(tester);
@@ -733,15 +733,15 @@ void main() {
       final h = await _pumpReview(tester, extractor: extractor, duplicate: existing);
 
       expect(h.repo.hashLookups, [_hash]);
-      expect(find.text('Possible duplicate document found.'), findsOneWidget);
+      expect(find.text('This document may already be saved'), findsOneWidget);
       expect(find.textContaining('Synthetic Earlier Report'), findsOneWidget);
-      expect(find.text('View Existing'), findsOneWidget);
-      expect(find.text('Import Anyway'), findsOneWidget);
+      expect(find.text('Open saved record'), findsOneWidget);
+      expect(find.text('Add anyway'), findsOneWidget);
 
       await tester.tap(find.text('Cancel').last);
       await tester.pumpAndSettle();
 
-      expect(find.text('Possible duplicate document found.'), findsNothing);
+      expect(find.text('This document may already be saved'), findsNothing);
       expect(find.text('Review Medical Record'), findsNothing);
       expect(h.popResult, isFalse);
       expect(h.repo.imports, isEmpty);
@@ -755,7 +755,7 @@ void main() {
         duplicate: existing,
       );
 
-      await tester.tap(find.text('Import Anyway'));
+      await tester.tap(find.text('Add anyway'));
       await tester.pumpAndSettle();
 
       expect(find.text('Please verify the extracted information before saving.'), findsOneWidget);

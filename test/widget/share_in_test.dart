@@ -100,13 +100,13 @@ void main() {
     await _pump(tester, shares, picker);
     await _settle(tester);
     // The empty timeline explains sharing when it is available.
-    expect(find.text('Import from WhatsApp or email: tap Share → Medical Records.'), findsOneWidget);
+    expect(find.text('From WhatsApp or email: tap Share, then choose Medical Records.'), findsOneWidget);
 
     final docs = [_pdf('1'), _photo('2'), _pdf('3')];
     shares.controller.add(IncomingShare(documents: docs));
     await _settle(tester);
 
-    expect(find.text('Import 3 documents'), findsOneWidget);
+    expect(find.text('Add 3 documents'), findsOneWidget);
     expect(find.text('PDF 1'), findsOneWidget);
     expect(find.text('Photo 2'), findsOneWidget);
     expect(find.text('PDF 3'), findsOneWidget);
@@ -126,7 +126,7 @@ void main() {
     // Stop: the files not reviewed are discarded.
     await tester.tap(find.text('Stop'));
     await _settle(tester);
-    expect(find.text('Import 3 documents'), findsNothing);
+    expect(find.text('Add 3 documents'), findsNothing);
     expect(picker.discarded, docs);
   });
 

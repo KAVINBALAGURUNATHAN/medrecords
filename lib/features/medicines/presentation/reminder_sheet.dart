@@ -120,7 +120,8 @@ class _ReminderSheetState extends State<ReminderSheet> {
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: ListView(
         shrinkWrap: true,
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        // Clear of the phone's navigation bar, so Cancel is never hidden.
+        padding: EdgeInsets.fromLTRB(16, 8, 16, 24 + MediaQuery.viewPaddingOf(context).bottom),
         children: [
           Semantics(header: true, child: Text('Remind me', style: theme.textTheme.titleLarge)),
           const SizedBox(height: 8),
@@ -132,7 +133,10 @@ class _ReminderSheetState extends State<ReminderSheet> {
             controller: _title,
             maxLength: 200,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(labelText: 'Reminder'),
+            decoration: const InputDecoration(
+              labelText: 'Reminder',
+              helperText: 'What to remember, for example “Blood test”.',
+            ),
           ),
           if (widget.quickPicks.isNotEmpty) ...[
             Wrap(
@@ -152,11 +156,21 @@ class _ReminderSheetState extends State<ReminderSheet> {
             const SizedBox(height: 4),
           ],
           DateRow(label: 'Date', value: formatLongDate(_dueAt), onTap: _pickDate),
-          DateRow(label: 'Time', value: formatDoseTime(context, DoseTime(_dueAt.hour, _dueAt.minute)), onTap: _pickTime),
+          DateRow(
+            label: 'Time',
+            icon: Icons.schedule,
+            value: formatDoseTime(context, DoseTime(_dueAt.hour, _dueAt.minute)),
+            onTap: _pickTime,
+          ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: const Text('Phone notification'),
-            subtitle: const Text('Off: the reminder is only listed in the app.'),
+            // Describes the current setting, not the opposite one.
+            subtitle: Text(
+              _notify
+                  ? 'On: your phone shows a notification at this time.'
+                  : 'Off: the reminder is only listed in the app.',
+            ),
             value: _notify,
             onChanged: (v) => setState(() => _notify = v),
           ),

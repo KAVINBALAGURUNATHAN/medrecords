@@ -194,11 +194,10 @@ class _Allergies extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'ALLERGIES',
+                      'Allergies',
                       style: theme.textTheme.titleMedium?.copyWith(
                         color: AppColors.errorStrong,
                         fontWeight: FontWeight.w800,
-                        letterSpacing: 0.5,
                       ),
                     ),
                   ),

@@ -7,6 +7,7 @@ import '../../../core/utils/date_format.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/confirmation_dialog.dart';
 import '../../../core/widgets/section_header.dart';
+import '../../../core/widgets/states.dart';
 import '../../documents/domain/medical_document.dart';
 import '../../people/domain/person.dart';
 import '../domain/medication_plan.dart';
@@ -61,16 +62,28 @@ class MedicinesTab extends StatelessWidget {
         const SizedBox(height: 16),
         const SectionHeader('Current medicines'),
         if (current.isEmpty)
-          _EmptyNote(text: recent.isEmpty
-              ? 'No medicines with reminders yet. Add a medicine below.'
-              : 'No medicines with reminders yet. Choose “Set up reminders” for a recently prescribed medicine.'),
+          EmptyNote(
+            icon: Icons.medication_outlined,
+            title: 'No medicine reminders yet',
+            message: recent.isEmpty
+                ? 'Add a medicine to get a reminder when it is time to take it.'
+                : 'Tap “Set up reminders” on a recently prescribed medicine below, or add one yourself.',
+          ),
         for (final p in current) PlanCard(plan: p, source: byId[p.documentId]),
         const SizedBox(height: 8),
-        SecondaryButton(
-          label: 'Add a medicine',
-          icon: Icons.add,
-          onPressed: () => addMedicineByHand(context, personId: person.personId),
-        ),
+        // The main action when there is nothing yet.
+        if (current.isEmpty && recent.isEmpty)
+          PrimaryButton(
+            label: 'Add a medicine',
+            icon: Icons.add,
+            onPressed: () => addMedicineByHand(context, personId: person.personId),
+          )
+        else
+          SecondaryButton(
+            label: 'Add a medicine',
+            icon: Icons.add,
+            onPressed: () => addMedicineByHand(context, personId: person.personId),
+          ),
         if (recent.isNotEmpty) ...[
           const SizedBox(height: 24),
           const SectionHeader('Recently prescribed'),
@@ -86,16 +99,6 @@ class MedicinesTab extends StatelessWidget {
   }
 }
 
-class _EmptyNote extends StatelessWidget {
-  const _EmptyNote({required this.text});
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-        child: Text(text, style: Theme.of(context).textTheme.bodyLarge),
-      );
-}
 
 enum _PlanAction { pause, resume, edit, finish, delete }
 

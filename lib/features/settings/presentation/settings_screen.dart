@@ -49,7 +49,7 @@ class SettingsScreen extends StatelessWidget {
           ],
           if (AppFeatures.cloudReadingAvailable) ...[
             const SizedBox(height: AppSpacing.xxl),
-            const SectionHeader('AI extraction', icon: Icons.auto_awesome_outlined),
+            const SectionHeader('Reading documents with AI', icon: Icons.auto_awesome_outlined),
             const CloudAiSection(),
           ],
           const SizedBox(height: AppSpacing.xxl),
@@ -81,26 +81,27 @@ class SettingsScreen extends StatelessWidget {
 class _PrivacyCard extends StatelessWidget {
   const _PrivacyCard();
 
+  // Short, plain statements; the technical names are in one small line
+  // below for anyone who wants them.
   static List<(IconData, String)> get _points => [
         (
           Icons.enhanced_encryption_outlined,
-          'Documents and their details are kept in this app’s private storage and are encrypted on this '
-              'device: the database with SQLCipher and each document file with AES-256, using keys protected '
-              'by the phone’s secure key storage (Android Keystore / iOS Keychain).',
+          'Records and document files are kept in this app’s private storage and are '
+              'encrypted (locked) on this phone. The keys are kept in the phone’s secure key storage.',
         ),
-        (Icons.cloud_off_outlined, 'They are excluded from device and cloud backups. The app has no account.'),
+        (Icons.cloud_off_outlined, 'They are not included in phone or cloud backups. There is no account.'),
         (
           Icons.upload_outlined,
           AppFeatures.cloudReadingAvailable
               ? 'Nothing is uploaded unless you tap “Read with cloud AI” '
-                  'for a document and agree; then only that document’s extracted text '
-                  '(or its photo, when the text is unusable) is sent to this app’s '
+                  'for a document and agree. Then only that document’s text '
+                  '(or its photo, if the text cannot be read) is sent to this app’s '
                   'cloud AI service to be read. The app does not store it.'
-              : 'Nothing is uploaded: reading and organising documents happens entirely on this device.',
+              : 'Nothing is uploaded: reading and organising documents happens only on this phone.',
         ),
         (
           Icons.key_outlined,
-          'Backups you create are encrypted with your password; anyone who knows the password can open them.',
+          'Backups you make are locked with your password. Anyone who knows the password can open them.',
         ),
         (
           Icons.warning_amber_outlined,
@@ -108,10 +109,13 @@ class _PrivacyCard extends StatelessWidget {
         ),
       ];
 
+  static const _technical = 'Technical details: database encrypted with SQLCipher, each document file with '
+      'AES-256; keys protected by Android Keystore / iOS Keychain.';
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final body = theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    final body = theme.textTheme.bodyMedium?.copyWith(color: AppColors.text);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.lg),
@@ -125,7 +129,7 @@ class _PrivacyCard extends StatelessWidget {
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Text(
-                    'Your records are stored locally on this device.',
+                    'Your records stay on this phone.',
                     style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
                   ),
                 ),
@@ -137,12 +141,14 @@ class _PrivacyCard extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    ExcludeSemantics(child: Icon(icon, size: 20, color: AppColors.textSecondary)),
+                    ExcludeSemantics(child: Icon(icon, size: 22, color: AppColors.primary)),
                     const SizedBox(width: AppSpacing.md),
                     Expanded(child: Text(text, style: body)),
                   ],
                 ),
               ),
+            const SizedBox(height: AppSpacing.md),
+            Text(_technical, style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textSecondary)),
           ],
         ),
       ),

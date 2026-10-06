@@ -106,8 +106,8 @@ class _TrendsScreenState extends State<TrendsScreen> {
                         ? EmptyState(
                             icon: Icons.show_chart,
                             title: 'No trends yet',
-                            message: 'A trend appears when the same test, written as a '
-                                'number, is in two or more dated reports.',
+                            message: 'You will see a chart here when the same test, with a number '
+                                'result, is in two or more reports that have a date.',
                             action: PrimaryButton(
                               label: 'Add record',
                               icon: Icons.add,

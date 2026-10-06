@@ -68,14 +68,42 @@ void main() {
     expect(find.text(DocumentType.labReport.label), findsNWidgets(2));
   });
 
+  testWidgets('admin details are folded under More details; Edit and Delete are labelled', (tester) async {
+    await tall(tester);
+    final d = MedicalDocument(
+      id: 1,
+      type: DocumentType.labReport,
+      title: 'Blood test',
+      documentDate: DateTime(2026, 10, 1),
+      hospital: 'Test Lab',
+      fileRef: '1.pdf',
+      fileKind: DocumentFileKind.pdf,
+      createdAt: DateTime(2026, 10, 2),
+      patientIdNumber: 'UHID-TEST-1',
+    );
+    await pumpScreen(tester, docs: [d], home: DocumentDetailsScreen(document: d));
+    expect(find.text('About this record'), findsOneWidget);
+    expect(find.text('UHID-TEST-1'), findsNothing);
+    expect(find.text('2 October 2026'), findsNothing); // import date
+    await tester.tap(find.text('More details'));
+    await tester.pumpAndSettle();
+    expect(find.text('UHID-TEST-1'), findsOneWidget);
+    expect(find.text('Hospital patient ID (UHID / MR number)'), findsOneWidget);
+    expect(find.text('2 October 2026'), findsOneWidget);
+    // Main actions have words, not only icons.
+    expect(find.widgetWithText(OutlinedButton, 'Edit'), findsOneWidget);
+    expect(find.widgetWithText(OutlinedButton, 'Delete'), findsOneWidget);
+    expect(find.text('View original document'), findsOneWidget);
+  });
+
   testWidgets('opened from a list without extracted text, it loads and shows it', (tester) async {
     await tall(tester);
     final full = _withText(doc(1, 'Blood test', DateTime(2026, 10, 1)), 'SYNTHETIC OCR TEXT 123');
     final summary = _withText(full, null);
     await pumpScreen(tester, docs: [full], home: DocumentDetailsScreen(document: summary));
-    expect(find.text('Extracted text'), findsOneWidget);
-    await tester.tap(find.text('Extracted text'));
+    await tester.tap(find.text('More details'));
     await tester.pumpAndSettle();
+    expect(find.text('Text read from the document'), findsOneWidget);
     expect(find.text('SYNTHETIC OCR TEXT 123'), findsOneWidget);
 
     // The edit screen gets the complete record too.

@@ -107,14 +107,14 @@ void main() {
 
     double y(WidgetTester tester, String text) => tester.getTopLeft(find.text(text)).dy;
 
-    testWidgets('prescription shows medicines first and document information last', (tester) async {
+    testWidgets('prescription shows medicines first and record information last', (tester) async {
       tester.view.physicalSize = const Size(1080, 9000);
       tester.view.devicePixelRatio = 2;
       addTearDown(tester.view.reset);
       final d = rx();
       await pumpScreen(tester, docs: [d], home: DocumentDetailsScreen(document: d));
       expect(find.text('2 medicines · prescribed 6 Oct 2026 by Dr. Example'), findsOneWidget);
-      final order = ['MEDICINES (2)', 'DIAGNOSIS', 'NEXT DOCTOR VISIT', 'TESTS ORDERED', 'NOTES', 'DOCUMENT INFORMATION'];
+      final order = ['Medicines (2)', 'Diagnosis', 'Next doctor visit', 'Tests ordered', 'Notes', 'About this record'];
       for (var i = 1; i < order.length; i++) {
         expect(y(tester, order[i - 1]) < y(tester, order[i]), isTrue, reason: '${order[i - 1]} before ${order[i]}');
       }
@@ -131,7 +131,7 @@ void main() {
       expect(find.text('1 medicine'), findsOneWidget);
     });
 
-    testWidgets('other record types keep document information first', (tester) async {
+    testWidgets('other record types show results first and record information after them', (tester) async {
       tester.view.physicalSize = const Size(1080, 6000);
       tester.view.devicePixelRatio = 2;
       addTearDown(tester.view.reset);
@@ -143,8 +143,8 @@ void main() {
         medicines: const [_dolo],
       );
       await pumpScreen(tester, docs: [lab], home: DocumentDetailsScreen(document: lab));
-      expect(y(tester, 'DOCUMENT INFORMATION') < y(tester, 'TEST RESULTS'), isTrue);
-      expect(y(tester, 'TEST RESULTS') < y(tester, 'MEDICINES (1)'), isTrue);
+      expect(y(tester, 'Test results') < y(tester, 'Medicines (1)'), isTrue);
+      expect(y(tester, 'Medicines (1)') < y(tester, 'About this record'), isTrue);
     });
   });
 }
