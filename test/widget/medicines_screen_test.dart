@@ -101,9 +101,9 @@ void main() {
     tall(tester);
     await pumpScreen(tester, plans: [_plan()]);
 
-    expect(find.text('Current medicines'.toUpperCase()), findsOneWidget);
+    expect(find.text('Current medicines'), findsOneWidget);
     expect(find.text('Self capsule 10 mg'), findsOneWidget);
-    expect(find.text('Recently prescribed'.toUpperCase()), findsOneWidget);
+    expect(find.text('Recently prescribed'), findsOneWidget);
     expect(find.text('Test tablet 500 mg'), findsOneWidget);
     expect(find.text('Pain gel'), findsOneWidget);
     expect(find.textContaining('As prescribed by Dr. Example on'), findsWidgets);
@@ -177,7 +177,7 @@ void main() {
     await tapVisible(tester, find.text('Course finished'));
     await tapVisible(tester, find.widgetWithText(FilledButton, 'Course finished'));
     expect(medicines.plans.single.statusOn(DateTime.now()), PlanStatus.finished);
-    expect(find.text('Finished'.toUpperCase()), findsOneWidget);
+    expect(find.text('Finished'), findsOneWidget);
 
     await tapVisible(tester, find.byTooltip('Options for Self capsule 10 mg'));
     await tapVisible(tester, find.text('Delete'));
@@ -193,14 +193,14 @@ void main() {
       Reminder(id: 2, kind: ReminderKind.repeatTest, title: 'Repeat: Kidney panel', dueAt: soon.add(const Duration(days: 30)), createdAt: _today),
     ]);
     await tapVisible(tester, find.text('Reminders'));
-    expect(find.text('Upcoming'.toUpperCase()), findsOneWidget);
+    expect(find.text('Upcoming'), findsOneWidget);
     expect(find.text('Follow-up visit with Dr. Example'), findsOneWidget);
     expect(find.text('Repeat: Kidney panel'), findsOneWidget);
-    expect(find.text('Done'.toUpperCase()), findsNothing);
+    expect(find.text('Done'), findsNothing);
 
     await tapVisible(tester, find.byType(Checkbox).first);
     expect(medicines.reminders.firstWhere((r) => r.id == 1).done, isTrue);
-    expect(find.text('Done'.toUpperCase()), findsOneWidget);
+    expect(find.text('Done'), findsOneWidget);
 
     await tapVisible(tester, find.byTooltip('Delete reminder Repeat: Kidney panel'));
     await tapVisible(tester, find.widgetWithText(FilledButton, 'Delete'));

@@ -208,9 +208,9 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
             const SizedBox(height: 16),
             _PersonTile(doc: doc, people: people.watchAll(), onChange: _changePerson),
           ],
-          if (_hasText(doc.diagnosis)) _Section(title: 'Diagnosis', children: [_Paragraph(doc.diagnosis!)]),
           if (doc.medicines.isNotEmpty && _medicinesFirstTypes.contains(doc.type))
             PrescriptionMedicinesSection(document: doc, showReminders: reminders),
+          if (_hasText(doc.diagnosis)) _Section(title: 'Diagnosis', children: [_Paragraph(doc.diagnosis!)]),
           if (doc.labResults.isNotEmpty)
             _Section(
               title: 'Test results',

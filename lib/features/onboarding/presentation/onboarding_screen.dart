@@ -399,18 +399,30 @@ class _Dots extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // "Step 2 of 4" in words as well as the dots.
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
+        Flexible(
+          child: Text(
+            'Step ${current + 1} of $count',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
+          ),
+        ),
+        const SizedBox(width: 12),
         for (var i = 0; i < count; i++)
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            margin: const EdgeInsets.symmetric(horizontal: 4),
-            width: i == current ? 20 : 8,
-            height: 8,
-            decoration: BoxDecoration(
-              color: i == current ? AppColors.primary : AppColors.border,
-              borderRadius: BorderRadius.circular(4),
+          ExcludeSemantics(
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              margin: const EdgeInsets.symmetric(horizontal: 4),
+              width: i == current ? 20 : 8,
+              height: 8,
+              decoration: BoxDecoration(
+                color: i == current ? AppColors.primary : AppColors.border,
+                borderRadius: BorderRadius.circular(4),
+              ),
             ),
           ),
       ],

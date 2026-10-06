@@ -56,6 +56,21 @@ String includedNote(DoctorSummary s) {
       'The original files are not attached.';
 }
 
+/// The same as [includedNote], as short list items for the preview. Empty
+/// parts (0 medicines, 0 diagnoses) are left out instead of listed as 0.
+List<String> includedItems(DoctorSummary s) {
+  String count(int n, String one, String many) => '$n ${n == 1 ? one : many}';
+  return [
+    'Patient details as written',
+    if (s.labTests.isNotEmpty) count(s.labTests.length, 'test result', 'test results'),
+    if (s.medicines.isNotEmpty)
+      '${count(s.medicines.length, 'medicine', 'medicines')} prescribed in the last '
+          '${DoctorSummary.medicineWindowDays} days',
+    if (s.diagnoses.isNotEmpty) count(s.diagnoses.length, 'diagnosis', 'diagnoses'),
+    'A list of ${count(s.documents.length, 'record', 'records')}',
+  ];
+}
+
 String undatedLabNote(int n) =>
     '${n == 1 ? '1 report has' : '$n reports have'} results but no date, so '
     '${n == 1 ? 'its values are' : 'their values are'} not in this table. '

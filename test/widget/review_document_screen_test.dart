@@ -311,7 +311,7 @@ Finder _frameOf(String label) =>
 
 /// The section card whose heading is [title].
 Finder _section(String title) => find.ancestor(
-      of: find.text(title.toUpperCase()),
+      of: find.text(title),
       matching: find.byWidgetPredicate((w) => w.runtimeType.toString() == '_SectionCard'),
     );
 
@@ -416,7 +416,7 @@ void main() {
     );
     expect(find.descendant(of: _frameOf('Doctor'), matching: find.text('Dr. Test Name')), findsOneWidget);
     // Lab row shown because the type was recognised as a lab report.
-    expect(find.text('TEST RESULTS'), findsOneWidget);
+    expect(find.text('Test results'), findsOneWidget);
     expect(find.text('Haemoglobin'), findsOneWidget);
 
     await _tapSave(tester);

@@ -6,6 +6,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/confirmation_dialog.dart';
 import '../../../core/widgets/section_header.dart';
+import '../../../core/widgets/states.dart';
 import '../../people/domain/person.dart';
 import '../domain/reminder.dart';
 import 'reminder_flows.dart';
@@ -31,20 +32,27 @@ class RemindersTab extends StatelessWidget {
       children: [
         const SectionHeader('Upcoming'),
         if (upcoming.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-            child: Text(
-              'No reminders. Open a record with a follow-up date or test results to add one, or add one here.',
-              style: Theme.of(context).textTheme.bodyLarge,
-            ),
+          const EmptyNote(
+            icon: Icons.alarm_outlined,
+            title: 'No reminders yet',
+            message: 'Add one here. You can also add one from a record that has a next visit date or '
+                'test results.',
           ),
         for (final r in upcoming) ReminderTile(reminder: r, personName: person.isAll ? names[r.personId] : null),
         const SizedBox(height: 8),
-        SecondaryButton(
-          label: 'Add a reminder',
-          icon: Icons.add_alarm_outlined,
-          onPressed: () => addCustomReminder(context, personId: person.personId),
-        ),
+        // The main action when there is nothing yet.
+        if (upcoming.isEmpty)
+          PrimaryButton(
+            label: 'Add a reminder',
+            icon: Icons.add_alarm_outlined,
+            onPressed: () => addCustomReminder(context, personId: person.personId),
+          )
+        else
+          SecondaryButton(
+            label: 'Add a reminder',
+            icon: Icons.add_alarm_outlined,
+            onPressed: () => addCustomReminder(context, personId: person.personId),
+          ),
         if (done.isNotEmpty) ...[
           const SizedBox(height: 24),
           const SectionHeader('Done'),

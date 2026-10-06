@@ -3,6 +3,55 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import 'buttons.dart';
 
+/// "Nothing here yet" inside a list section: an icon, a short title and
+/// one line on what to do next. The action button sits below it.
+class EmptyNote extends StatelessWidget {
+  const EmptyNote({super.key, required this.icon, required this.title, required this.message});
+
+  final IconData icon;
+  final String title;
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      margin: const EdgeInsets.only(bottom: AppSpacing.md),
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      decoration: BoxDecoration(
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(AppTheme.radius),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: MergeSemantics(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ExcludeSemantics(
+              child: Container(
+                padding: const EdgeInsets.all(10),
+                decoration: const BoxDecoration(color: AppColors.lightBlue, shape: BoxShape.circle),
+                child: Icon(icon, color: AppColors.primary),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(message, style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.text)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// A calm, centred placeholder for "nothing here yet" situations.
 class EmptyState extends StatelessWidget {
   const EmptyState({

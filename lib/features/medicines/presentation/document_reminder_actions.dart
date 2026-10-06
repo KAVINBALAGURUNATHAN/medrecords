@@ -82,9 +82,11 @@ class MedicineReminderAction extends StatelessWidget {
         ],
       );
     }
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: TextButton.icon(
+    // Outlined, so it clearly looks like a button and not a link.
+    return Padding(
+      padding: const EdgeInsets.only(top: 4, bottom: 8),
+      child: OutlinedButton.icon(
+        style: OutlinedButton.styleFrom(minimumSize: const Size(64, 48)),
         icon: const Icon(Icons.alarm_add_outlined),
         label: Semantics(
           label: 'Set up reminders for ${medicine.name}',

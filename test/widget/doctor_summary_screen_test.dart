@@ -84,11 +84,11 @@ void main() {
     expect(find.text('Generated on 5 October 2026'), findsOneWidget);
     expect(find.textContaining('The PDF will include'), findsOneWidget);
     for (final section in [
-      'PATIENT',
-      'RECENT TEST RESULTS',
-      'MEDICINES PRESCRIBED RECENTLY',
-      'DIAGNOSES WRITTEN IN DOCUMENTS',
-      'DOCUMENTS INCLUDED',
+      'Patient',
+      'Recent test results',
+      'Medicines prescribed recently',
+      'Diagnoses written in documents',
+      'Documents included',
     ]) {
       await tester.scrollUntilVisible(find.text(section), 200);
       expect(find.text(section), findsOneWidget);
@@ -129,7 +129,7 @@ void main() {
     await pumpSummary(tester,
         subject: const PersonFilter.person(1), sharer: FakeSharer(), textScale: 1.6);
     expect(tester.takeException(), isNull);
-    await tester.scrollUntilVisible(find.text('DOCUMENTS INCLUDED'), 300);
+    await tester.scrollUntilVisible(find.text('Documents included'), 300);
     expect(tester.takeException(), isNull);
   });
 

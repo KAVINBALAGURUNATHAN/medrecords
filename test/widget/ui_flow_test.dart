@@ -591,11 +591,11 @@ void main() {
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
     expect(AppFeatures.cloudAi, isFalse);
-    expect(find.text('AI extraction'), findsNothing);
+    expect(find.text('Reading documents with AI'), findsNothing);
     expect(AppFeatures.cloudReadingAvailable, isFalse);
     expect(find.textContaining('Read with cloud AI'), findsNothing);
     expect(find.text('Cloud AI'), findsNothing);
-    expect(find.textContaining('Nothing is uploaded: reading and organising'), findsOneWidget);
-    expect(find.textContaining('Nothing is uploaded: reading and organising'), findsOneWidget);
+    expect(find.textContaining('Nothing is uploaded: reading and organising documents happens only on this phone'), findsOneWidget);
+    expect(find.textContaining('Nothing is uploaded: reading and organising documents happens only on this phone'), findsOneWidget);
   });
 }
