@@ -15,6 +15,7 @@ import 'generated/schema_v7.dart' as v7;
 import 'generated/schema_v8.dart' as v8;
 import 'generated/schema_v9.dart' as v9;
 import 'generated/schema_v10.dart' as v10;
+import 'generated/schema_v11.dart' as v11;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -411,6 +412,67 @@ void main() {
           'reminders_person_id_idx',
           'reminders_document_id_idx',
         });
+      },
+    );
+  });
+
+  // v11 adds the page a lab row / medicine was read from. Existing rows are
+  // kept exactly as they were, with page NULL (never guessed).
+  test('migration from v10 to v11 keeps every row and leaves page empty', () async {
+    const docs = <v10.DocumentsData>[
+      v10.DocumentsData(
+        id: 1,
+        documentType: 'labReport',
+        title: 'Blood test',
+        documentDate: 1790793000,
+        filePath: 'cccccccccccccccccccccccccccccccc.pdf',
+        fileKind: 'pdf',
+        createdAt: 1790859000,
+      ),
+    ];
+    const labs = <v10.LabResultsData>[
+      v10.LabResultsData(
+        id: 1,
+        documentId: 1,
+        position: 0,
+        testName: 'Haemoglobin',
+        value: '13.2',
+        unit: 'g/dL',
+        referenceRange: '13.0 - 17.0',
+        method: 'Photometry',
+      ),
+      v10.LabResultsData(id: 2, documentId: 1, position: 1, testName: 'Haemoglobin', value: '13.2', unit: 'g/dL'),
+    ];
+    const meds = <v10.MedicinesData>[
+      v10.MedicinesData(id: 1, documentId: 1, position: 0, name: 'Metformin', dosage: '500 mg', frequency: 'BD'),
+    ];
+    await verifier.testWithDataIntegrity(
+      oldVersion: 10,
+      newVersion: 11,
+      createOld: v10.DatabaseAtV10.new,
+      createNew: v11.DatabaseAtV11.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insertAll(oldDb.documents, docs);
+        batch.insertAll(oldDb.labResults, labs);
+        batch.insertAll(oldDb.medicines, meds);
+      },
+      validateItems: (newDb) async {
+        final rows = await newDb.select(newDb.labResults).get();
+        expect(rows.length, 2, reason: 'repeated rows are never removed');
+        for (final (i, r) in rows.indexed) {
+          expect(r.testName, labs[i].testName);
+          expect(r.value, labs[i].value);
+          expect(r.unit, labs[i].unit);
+          expect(r.referenceRange, labs[i].referenceRange);
+          expect(r.method, labs[i].method);
+          expect(r.page, null);
+        }
+        final med = (await newDb.select(newDb.medicines).get()).single;
+        expect(med.name, 'Metformin');
+        expect(med.dosage, '500 mg');
+        expect(med.page, null);
+        expect((await newDb.select(newDb.documents).get()).single.documentDate, 1790793000);
       },
     );
   });

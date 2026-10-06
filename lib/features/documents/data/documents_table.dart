@@ -133,6 +133,10 @@ class LabResults extends Table {
 
   /// Test method as written ("Jaffe", "ISE (Indirect)"). (v4)
   TextColumn get method => text().nullable()();
+
+  /// Page of the original document the row was read from (1-based); null
+  /// when unknown (all rows saved before v11). (v11)
+  IntColumn get page => integer().nullable()();
 }
 
 @DataClassName('MedicineRow')
@@ -147,6 +151,10 @@ class Medicines extends Table {
   TextColumn get frequency => text().nullable()();
   TextColumn get duration => text().nullable()();
   TextColumn get instructions => text().nullable()();
+
+  /// Page of the original document the medicine was read from (1-based);
+  /// null when unknown (all rows saved before v11). (v11)
+  IntColumn get page => integer().nullable()();
 }
 
 /// One per imaging document.

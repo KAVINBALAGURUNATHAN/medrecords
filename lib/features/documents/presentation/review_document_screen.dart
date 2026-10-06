@@ -1351,7 +1351,8 @@ class _GroupState {
 
 class _LabRowState {
   _LabRowState(LabResult r, this.uncertainReason, {this.flag})
-      : name = TextEditingController(text: r.testName),
+      : page = r.page,
+        name = TextEditingController(text: r.testName),
         value = TextEditingController(text: r.value ?? ''),
         unit = TextEditingController(text: r.unit ?? ''),
         range = TextEditingController(text: r.referenceRange ?? ''),
@@ -1364,6 +1365,7 @@ class _LabRowState {
 
   final TextEditingController name, value, unit, range, method;
   final String? flag;
+  final int? page;
   final String? uncertainReason;
   bool confirmed = false;
   final target = _Target('test');
@@ -1378,6 +1380,7 @@ class _LabRowState {
         referenceRange: _orNull(range),
         flag: flag,
         method: _orNull(method),
+        page: page,
       );
 
   void dispose() {
@@ -1390,7 +1393,8 @@ class _LabRowState {
 
 class _MedRowState {
   _MedRowState(Medicine m, this.uncertainReason)
-      : name = TextEditingController(text: m.name),
+      : page = m.page,
+        name = TextEditingController(text: m.name),
         dosage = TextEditingController(text: m.dosage ?? ''),
         frequency = TextEditingController(text: m.frequency ?? ''),
         duration = TextEditingController(text: m.duration ?? ''),
@@ -1402,6 +1406,7 @@ class _MedRowState {
   factory _MedRowState.blank() => _MedRowState(const Medicine(name: ''), null)..confirmed = true;
 
   final TextEditingController name, dosage, frequency, duration, instructions;
+  final int? page;
   final String? uncertainReason;
   bool confirmed = false;
   final target = _Target('medicine');
@@ -1415,6 +1420,7 @@ class _MedRowState {
         frequency: _orNull(frequency),
         duration: _orNull(duration),
         instructions: _orNull(instructions),
+        page: page,
       );
 
   void dispose() {
