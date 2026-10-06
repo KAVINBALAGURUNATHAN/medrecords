@@ -95,6 +95,33 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
     }
   }
 
+  /// "Add next visit date": a date picker that saves only the follow-up
+  /// date. No appointment or reminder is created here.
+  Future<void> _addNextVisitDate() async {
+    final scope = AppScope.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: today,
+      firstDate: DateTime(today.year - 5),
+      lastDate: DateTime(today.year + 10),
+      helpText: 'Next visit date',
+      confirmText: 'Save',
+    );
+    if (picked == null || !mounted) return;
+    try {
+      await scope.documents.setFollowUpDate(_doc.id, picked);
+      final updated = await scope.documents.findById(_doc.id);
+      if (updated != null && mounted) setState(() => _doc = updated);
+      messenger.showSnackBar(SnackBar(content: Text('Next visit set for ${formatLongDate(picked)}.')));
+    } catch (e) {
+      AppLogger.error('document_follow_up_set', e);
+      messenger.showSnackBar(const SnackBar(content: Text('Unable to save the next visit date. Please try again.')));
+    }
+  }
+
   Future<void> _confirmDelete() async {
     final confirmed = await showConfirmationDialog(
       context,
@@ -257,7 +284,7 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
                   child: SecondaryButton(
                     label: 'Add next visit date',
                     icon: Icons.event_outlined,
-                    onPressed: _deleting ? null : _edit,
+                    onPressed: _deleting ? null : _addNextVisitDate,
                   ),
                 ),
               ],
