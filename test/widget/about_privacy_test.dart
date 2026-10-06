@@ -97,7 +97,13 @@ void main() {
       final merged = intermediates
           .listSync(recursive: true)
           .whereType<File>()
-          .where((f) => f.path.contains('merged_manifest') && f.path.endsWith('AndroidManifest.xml'));
+          // Only the release build ships; debug/profile outputs can be stale.
+          .where(
+            (f) =>
+                f.path.contains('merged_manifest') &&
+                f.path.replaceAll(r'\', '/').contains('/release/') &&
+                f.path.endsWith('AndroidManifest.xml'),
+          );
       for (final f in merged) {
         for (final m in RegExp(r'<uses-permission[^>]*android:name="([^"]+)"').allMatches(f.readAsStringSync())) {
           final name = m.group(1)!;
