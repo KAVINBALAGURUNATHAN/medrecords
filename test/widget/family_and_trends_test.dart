@@ -133,9 +133,10 @@ void main() {
     await tester.tap(find.text('Panel'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Low'), findsNWidgets(2)); // Alpha and its repeat
+    // The exact repeat of Alpha is collapsed into one row with a note.
+    expect(find.text('Low'), findsOneWidget);
     expect(find.text('High'), findsOneWidget); // Beta only
-    expect(find.text('Repeated (same as test 1)'), findsOneWidget);
+    expect(find.text('Printed twice in this report'), findsOneWidget);
     expect(find.text('Range on report: Adult: 5-6, Child: 4-5'), findsOneWidget);
   });
 

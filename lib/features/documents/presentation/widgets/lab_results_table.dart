@@ -42,7 +42,7 @@ class RangeBadge extends StatelessWidget {
   }
 }
 
-String _semanticsFor(LabResult r, RangePosition? position, int? repeatOf) => [
+String _semanticsFor(LabResult r, RangePosition? position, String? note) => [
   r.testName,
   if (r.valueWithUnit.isNotEmpty) 'result ${r.valueWithUnit}' else 'no result',
   if (_has(r.referenceRange)) 'range on report ${r.referenceRange}',
@@ -51,7 +51,7 @@ String _semanticsFor(LabResult r, RangePosition? position, int? repeatOf) => [
   if (position == RangePosition.within) 'Within the printed range',
   if (_has(r.flag)) 'flag on report ${r.flag}',
   if (_has(r.method)) 'method ${r.method}',
-  if (repeatOf != null) 'repeated, same as test ${repeatOf + 1}',
+  ?note,
 ].join(', ');
 
 bool _has(String? s) => s != null && s.trim().isNotEmpty;
@@ -69,21 +69,21 @@ class LabResultsTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final repeats = repeatedRowIndexes(results);
+    final display = labRowsForDisplay(results);
     final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
     return LayoutBuilder(
       builder: (context, constraints) {
         final wide = constraints.maxWidth / scale >= _wideBreakpoint;
         final rows = <Widget>[
           if (wide) const _HeaderRow(),
-          for (final (i, r) in results.indexed)
+          for (final d in display)
             MergeSemantics(
               child: Semantics(
-                label: _semanticsFor(r, rangePositionOf(r), repeats[i]),
+                label: _semanticsFor(d.result, rangePositionOf(d.result), d.note),
                 excludeSemantics: true,
                 child: wide
-                    ? _WideRow(result: r, index: i, repeatOf: repeats[i])
-                    : _StackedRow(result: r, index: i, repeatOf: repeats[i]),
+                    ? _WideRow(result: d.result, index: d.index, note: d.note)
+                    : _StackedRow(result: d.result, index: d.index, note: d.note),
               ),
             ),
         ];
@@ -129,10 +129,10 @@ class _HeaderRow extends StatelessWidget {
 }
 
 class _NameCell extends StatelessWidget {
-  const _NameCell({required this.result, required this.repeatOf});
+  const _NameCell({required this.result, required this.note});
 
   final LabResult result;
-  final int? repeatOf;
+  final String? note;
 
   @override
   Widget build(BuildContext context) {
@@ -148,9 +148,9 @@ class _NameCell extends StatelessWidget {
             'On report: ${result.testName.trim()}',
             style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
           ),
-        if (repeatOf != null)
+        if (note != null)
           Text(
-            'Repeated (same as test ${repeatOf! + 1})',
+            note!,
             style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
           ),
       ],
@@ -184,11 +184,11 @@ class _ValueCell extends StatelessWidget {
 }
 
 class _WideRow extends StatelessWidget {
-  const _WideRow({required this.result, required this.index, required this.repeatOf});
+  const _WideRow({required this.result, required this.index, required this.note});
 
   final LabResult result;
   final int index;
-  final int? repeatOf;
+  final String? note;
 
   @override
   Widget build(BuildContext context) {
@@ -202,7 +202,7 @@ class _WideRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          cell(0, _NameCell(result: result, repeatOf: repeatOf)),
+          cell(0, _NameCell(result: result, note: note)),
           cell(1, _ValueCell(result: result, text: result.value?.trim() ?? '')),
           cell(2, Text(result.unit?.trim() ?? '', style: body)),
           cell(3, Text(result.referenceRange?.trim() ?? '', style: body)),
@@ -214,11 +214,11 @@ class _WideRow extends StatelessWidget {
 }
 
 class _StackedRow extends StatelessWidget {
-  const _StackedRow({required this.result, required this.index, required this.repeatOf});
+  const _StackedRow({required this.result, required this.index, required this.note});
 
   final LabResult result;
   final int index;
-  final int? repeatOf;
+  final String? note;
 
   @override
   Widget build(BuildContext context) {
@@ -293,7 +293,7 @@ class _StackedRow extends StatelessWidget {
             ),
           ],
           if (_has(result.flag)) Text('Flag on report: ${result.flag!.trim()}', style: small),
-          if (repeatOf != null) Text('Repeated (same as test ${repeatOf! + 1})', style: small),
+          if (note != null) Text(note!, style: small),
           if (printed.isNotEmpty) ...[const SizedBox(height: 4), Text(printed.join(' · '), style: small)],
         ],
       ),

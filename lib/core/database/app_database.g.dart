@@ -2138,6 +2138,15 @@ class $LabResultsTable extends LabResults
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _pageMeta = const VerificationMeta('page');
+  @override
+  late final GeneratedColumn<int> page = GeneratedColumn<int>(
+    'page',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2149,6 +2158,7 @@ class $LabResultsTable extends LabResults
     referenceRange,
     flag,
     method,
+    page,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2222,6 +2232,12 @@ class $LabResultsTable extends LabResults
         method.isAcceptableOrUnknown(data['method']!, _methodMeta),
       );
     }
+    if (data.containsKey('page')) {
+      context.handle(
+        _pageMeta,
+        page.isAcceptableOrUnknown(data['page']!, _pageMeta),
+      );
+    }
     return context;
   }
 
@@ -2267,6 +2283,10 @@ class $LabResultsTable extends LabResults
         DriftSqlType.string,
         data['${effectivePrefix}method'],
       ),
+      page: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}page'],
+      ),
     );
   }
 
@@ -2290,6 +2310,10 @@ class LabResultRow extends DataClass implements Insertable<LabResultRow> {
 
   /// Test method as written ("Jaffe", "ISE (Indirect)"). (v4)
   final String? method;
+
+  /// Page of the original document the row was read from (1-based); null
+  /// when unknown (all rows saved before v11). (v11)
+  final int? page;
   const LabResultRow({
     required this.id,
     required this.documentId,
@@ -2300,6 +2324,7 @@ class LabResultRow extends DataClass implements Insertable<LabResultRow> {
     this.referenceRange,
     this.flag,
     this.method,
+    this.page,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2323,6 +2348,9 @@ class LabResultRow extends DataClass implements Insertable<LabResultRow> {
     if (!nullToAbsent || method != null) {
       map['method'] = Variable<String>(method);
     }
+    if (!nullToAbsent || page != null) {
+      map['page'] = Variable<int>(page);
+    }
     return map;
   }
 
@@ -2343,6 +2371,7 @@ class LabResultRow extends DataClass implements Insertable<LabResultRow> {
       method: method == null && nullToAbsent
           ? const Value.absent()
           : Value(method),
+      page: page == null && nullToAbsent ? const Value.absent() : Value(page),
     );
   }
 
@@ -2361,6 +2390,7 @@ class LabResultRow extends DataClass implements Insertable<LabResultRow> {
       referenceRange: serializer.fromJson<String?>(json['referenceRange']),
       flag: serializer.fromJson<String?>(json['flag']),
       method: serializer.fromJson<String?>(json['method']),
+      page: serializer.fromJson<int?>(json['page']),
     );
   }
   @override
@@ -2376,6 +2406,7 @@ class LabResultRow extends DataClass implements Insertable<LabResultRow> {
       'referenceRange': serializer.toJson<String?>(referenceRange),
       'flag': serializer.toJson<String?>(flag),
       'method': serializer.toJson<String?>(method),
+      'page': serializer.toJson<int?>(page),
     };
   }
 
@@ -2389,6 +2420,7 @@ class LabResultRow extends DataClass implements Insertable<LabResultRow> {
     Value<String?> referenceRange = const Value.absent(),
     Value<String?> flag = const Value.absent(),
     Value<String?> method = const Value.absent(),
+    Value<int?> page = const Value.absent(),
   }) => LabResultRow(
     id: id ?? this.id,
     documentId: documentId ?? this.documentId,
@@ -2401,6 +2433,7 @@ class LabResultRow extends DataClass implements Insertable<LabResultRow> {
         : this.referenceRange,
     flag: flag.present ? flag.value : this.flag,
     method: method.present ? method.value : this.method,
+    page: page.present ? page.value : this.page,
   );
   LabResultRow copyWithCompanion(LabResultsCompanion data) {
     return LabResultRow(
@@ -2417,6 +2450,7 @@ class LabResultRow extends DataClass implements Insertable<LabResultRow> {
           : this.referenceRange,
       flag: data.flag.present ? data.flag.value : this.flag,
       method: data.method.present ? data.method.value : this.method,
+      page: data.page.present ? data.page.value : this.page,
     );
   }
 
@@ -2431,7 +2465,8 @@ class LabResultRow extends DataClass implements Insertable<LabResultRow> {
           ..write('unit: $unit, ')
           ..write('referenceRange: $referenceRange, ')
           ..write('flag: $flag, ')
-          ..write('method: $method')
+          ..write('method: $method, ')
+          ..write('page: $page')
           ..write(')'))
         .toString();
   }
@@ -2447,6 +2482,7 @@ class LabResultRow extends DataClass implements Insertable<LabResultRow> {
     referenceRange,
     flag,
     method,
+    page,
   );
   @override
   bool operator ==(Object other) =>
@@ -2460,7 +2496,8 @@ class LabResultRow extends DataClass implements Insertable<LabResultRow> {
           other.unit == this.unit &&
           other.referenceRange == this.referenceRange &&
           other.flag == this.flag &&
-          other.method == this.method);
+          other.method == this.method &&
+          other.page == this.page);
 }
 
 class LabResultsCompanion extends UpdateCompanion<LabResultRow> {
@@ -2473,6 +2510,7 @@ class LabResultsCompanion extends UpdateCompanion<LabResultRow> {
   final Value<String?> referenceRange;
   final Value<String?> flag;
   final Value<String?> method;
+  final Value<int?> page;
   const LabResultsCompanion({
     this.id = const Value.absent(),
     this.documentId = const Value.absent(),
@@ -2483,6 +2521,7 @@ class LabResultsCompanion extends UpdateCompanion<LabResultRow> {
     this.referenceRange = const Value.absent(),
     this.flag = const Value.absent(),
     this.method = const Value.absent(),
+    this.page = const Value.absent(),
   });
   LabResultsCompanion.insert({
     this.id = const Value.absent(),
@@ -2494,6 +2533,7 @@ class LabResultsCompanion extends UpdateCompanion<LabResultRow> {
     this.referenceRange = const Value.absent(),
     this.flag = const Value.absent(),
     this.method = const Value.absent(),
+    this.page = const Value.absent(),
   }) : documentId = Value(documentId),
        position = Value(position),
        testName = Value(testName);
@@ -2507,6 +2547,7 @@ class LabResultsCompanion extends UpdateCompanion<LabResultRow> {
     Expression<String>? referenceRange,
     Expression<String>? flag,
     Expression<String>? method,
+    Expression<int>? page,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -2518,6 +2559,7 @@ class LabResultsCompanion extends UpdateCompanion<LabResultRow> {
       if (referenceRange != null) 'reference_range': referenceRange,
       if (flag != null) 'flag': flag,
       if (method != null) 'method': method,
+      if (page != null) 'page': page,
     });
   }
 
@@ -2531,6 +2573,7 @@ class LabResultsCompanion extends UpdateCompanion<LabResultRow> {
     Value<String?>? referenceRange,
     Value<String?>? flag,
     Value<String?>? method,
+    Value<int?>? page,
   }) {
     return LabResultsCompanion(
       id: id ?? this.id,
@@ -2542,6 +2585,7 @@ class LabResultsCompanion extends UpdateCompanion<LabResultRow> {
       referenceRange: referenceRange ?? this.referenceRange,
       flag: flag ?? this.flag,
       method: method ?? this.method,
+      page: page ?? this.page,
     );
   }
 
@@ -2575,6 +2619,9 @@ class LabResultsCompanion extends UpdateCompanion<LabResultRow> {
     if (method.present) {
       map['method'] = Variable<String>(method.value);
     }
+    if (page.present) {
+      map['page'] = Variable<int>(page.value);
+    }
     return map;
   }
 
@@ -2589,7 +2636,8 @@ class LabResultsCompanion extends UpdateCompanion<LabResultRow> {
           ..write('unit: $unit, ')
           ..write('referenceRange: $referenceRange, ')
           ..write('flag: $flag, ')
-          ..write('method: $method')
+          ..write('method: $method, ')
+          ..write('page: $page')
           ..write(')'))
         .toString();
   }
@@ -2690,6 +2738,15 @@ class $MedicinesTable extends Medicines
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _pageMeta = const VerificationMeta('page');
+  @override
+  late final GeneratedColumn<int> page = GeneratedColumn<int>(
+    'page',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2700,6 +2757,7 @@ class $MedicinesTable extends Medicines
     frequency,
     duration,
     instructions,
+    page,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2767,6 +2825,12 @@ class $MedicinesTable extends Medicines
         ),
       );
     }
+    if (data.containsKey('page')) {
+      context.handle(
+        _pageMeta,
+        page.isAcceptableOrUnknown(data['page']!, _pageMeta),
+      );
+    }
     return context;
   }
 
@@ -2808,6 +2872,10 @@ class $MedicinesTable extends Medicines
         DriftSqlType.string,
         data['${effectivePrefix}instructions'],
       ),
+      page: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}page'],
+      ),
     );
   }
 
@@ -2826,6 +2894,10 @@ class MedicineRow extends DataClass implements Insertable<MedicineRow> {
   final String? frequency;
   final String? duration;
   final String? instructions;
+
+  /// Page of the original document the medicine was read from (1-based);
+  /// null when unknown (all rows saved before v11). (v11)
+  final int? page;
   const MedicineRow({
     required this.id,
     required this.documentId,
@@ -2835,6 +2907,7 @@ class MedicineRow extends DataClass implements Insertable<MedicineRow> {
     this.frequency,
     this.duration,
     this.instructions,
+    this.page,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2854,6 +2927,9 @@ class MedicineRow extends DataClass implements Insertable<MedicineRow> {
     }
     if (!nullToAbsent || instructions != null) {
       map['instructions'] = Variable<String>(instructions);
+    }
+    if (!nullToAbsent || page != null) {
+      map['page'] = Variable<int>(page);
     }
     return map;
   }
@@ -2876,6 +2952,7 @@ class MedicineRow extends DataClass implements Insertable<MedicineRow> {
       instructions: instructions == null && nullToAbsent
           ? const Value.absent()
           : Value(instructions),
+      page: page == null && nullToAbsent ? const Value.absent() : Value(page),
     );
   }
 
@@ -2893,6 +2970,7 @@ class MedicineRow extends DataClass implements Insertable<MedicineRow> {
       frequency: serializer.fromJson<String?>(json['frequency']),
       duration: serializer.fromJson<String?>(json['duration']),
       instructions: serializer.fromJson<String?>(json['instructions']),
+      page: serializer.fromJson<int?>(json['page']),
     );
   }
   @override
@@ -2907,6 +2985,7 @@ class MedicineRow extends DataClass implements Insertable<MedicineRow> {
       'frequency': serializer.toJson<String?>(frequency),
       'duration': serializer.toJson<String?>(duration),
       'instructions': serializer.toJson<String?>(instructions),
+      'page': serializer.toJson<int?>(page),
     };
   }
 
@@ -2919,6 +2998,7 @@ class MedicineRow extends DataClass implements Insertable<MedicineRow> {
     Value<String?> frequency = const Value.absent(),
     Value<String?> duration = const Value.absent(),
     Value<String?> instructions = const Value.absent(),
+    Value<int?> page = const Value.absent(),
   }) => MedicineRow(
     id: id ?? this.id,
     documentId: documentId ?? this.documentId,
@@ -2928,6 +3008,7 @@ class MedicineRow extends DataClass implements Insertable<MedicineRow> {
     frequency: frequency.present ? frequency.value : this.frequency,
     duration: duration.present ? duration.value : this.duration,
     instructions: instructions.present ? instructions.value : this.instructions,
+    page: page.present ? page.value : this.page,
   );
   MedicineRow copyWithCompanion(MedicinesCompanion data) {
     return MedicineRow(
@@ -2943,6 +3024,7 @@ class MedicineRow extends DataClass implements Insertable<MedicineRow> {
       instructions: data.instructions.present
           ? data.instructions.value
           : this.instructions,
+      page: data.page.present ? data.page.value : this.page,
     );
   }
 
@@ -2956,7 +3038,8 @@ class MedicineRow extends DataClass implements Insertable<MedicineRow> {
           ..write('dosage: $dosage, ')
           ..write('frequency: $frequency, ')
           ..write('duration: $duration, ')
-          ..write('instructions: $instructions')
+          ..write('instructions: $instructions, ')
+          ..write('page: $page')
           ..write(')'))
         .toString();
   }
@@ -2971,6 +3054,7 @@ class MedicineRow extends DataClass implements Insertable<MedicineRow> {
     frequency,
     duration,
     instructions,
+    page,
   );
   @override
   bool operator ==(Object other) =>
@@ -2983,7 +3067,8 @@ class MedicineRow extends DataClass implements Insertable<MedicineRow> {
           other.dosage == this.dosage &&
           other.frequency == this.frequency &&
           other.duration == this.duration &&
-          other.instructions == this.instructions);
+          other.instructions == this.instructions &&
+          other.page == this.page);
 }
 
 class MedicinesCompanion extends UpdateCompanion<MedicineRow> {
@@ -2995,6 +3080,7 @@ class MedicinesCompanion extends UpdateCompanion<MedicineRow> {
   final Value<String?> frequency;
   final Value<String?> duration;
   final Value<String?> instructions;
+  final Value<int?> page;
   const MedicinesCompanion({
     this.id = const Value.absent(),
     this.documentId = const Value.absent(),
@@ -3004,6 +3090,7 @@ class MedicinesCompanion extends UpdateCompanion<MedicineRow> {
     this.frequency = const Value.absent(),
     this.duration = const Value.absent(),
     this.instructions = const Value.absent(),
+    this.page = const Value.absent(),
   });
   MedicinesCompanion.insert({
     this.id = const Value.absent(),
@@ -3014,6 +3101,7 @@ class MedicinesCompanion extends UpdateCompanion<MedicineRow> {
     this.frequency = const Value.absent(),
     this.duration = const Value.absent(),
     this.instructions = const Value.absent(),
+    this.page = const Value.absent(),
   }) : documentId = Value(documentId),
        position = Value(position),
        name = Value(name);
@@ -3026,6 +3114,7 @@ class MedicinesCompanion extends UpdateCompanion<MedicineRow> {
     Expression<String>? frequency,
     Expression<String>? duration,
     Expression<String>? instructions,
+    Expression<int>? page,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -3036,6 +3125,7 @@ class MedicinesCompanion extends UpdateCompanion<MedicineRow> {
       if (frequency != null) 'frequency': frequency,
       if (duration != null) 'duration': duration,
       if (instructions != null) 'instructions': instructions,
+      if (page != null) 'page': page,
     });
   }
 
@@ -3048,6 +3138,7 @@ class MedicinesCompanion extends UpdateCompanion<MedicineRow> {
     Value<String?>? frequency,
     Value<String?>? duration,
     Value<String?>? instructions,
+    Value<int?>? page,
   }) {
     return MedicinesCompanion(
       id: id ?? this.id,
@@ -3058,6 +3149,7 @@ class MedicinesCompanion extends UpdateCompanion<MedicineRow> {
       frequency: frequency ?? this.frequency,
       duration: duration ?? this.duration,
       instructions: instructions ?? this.instructions,
+      page: page ?? this.page,
     );
   }
 
@@ -3088,6 +3180,9 @@ class MedicinesCompanion extends UpdateCompanion<MedicineRow> {
     if (instructions.present) {
       map['instructions'] = Variable<String>(instructions.value);
     }
+    if (page.present) {
+      map['page'] = Variable<int>(page.value);
+    }
     return map;
   }
 
@@ -3101,7 +3196,8 @@ class MedicinesCompanion extends UpdateCompanion<MedicineRow> {
           ..write('dosage: $dosage, ')
           ..write('frequency: $frequency, ')
           ..write('duration: $duration, ')
-          ..write('instructions: $instructions')
+          ..write('instructions: $instructions, ')
+          ..write('page: $page')
           ..write(')'))
         .toString();
   }
@@ -8603,6 +8699,7 @@ typedef $$LabResultsTableCreateCompanionBuilder = LabResultsCompanion Function({
   Value<String?> referenceRange,
   Value<String?> flag,
   Value<String?> method,
+  Value<int?> page,
 });
 typedef $$LabResultsTableUpdateCompanionBuilder = LabResultsCompanion Function({
   Value<int> id,
@@ -8614,6 +8711,7 @@ typedef $$LabResultsTableUpdateCompanionBuilder = LabResultsCompanion Function({
   Value<String?> referenceRange,
   Value<String?> flag,
   Value<String?> method,
+  Value<int?> page,
 });
 
 final class $$LabResultsTableReferences
@@ -8684,6 +8782,11 @@ class $$LabResultsTableFilterComposer
 
   ColumnFilters<String> get method => $composableBuilder(
     column: $table.method,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get page => $composableBuilder(
+    column: $table.page,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8760,6 +8863,11 @@ class $$LabResultsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get page => $composableBuilder(
+    column: $table.page,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$DocumentsTableOrderingComposer get documentId {
     final $$DocumentsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -8818,6 +8926,9 @@ class $$LabResultsTableAnnotationComposer
 
   GeneratedColumn<String> get method =>
       $composableBuilder(column: $table.method, builder: (column) => column);
+
+  GeneratedColumn<int> get page =>
+      $composableBuilder(column: $table.page, builder: (column) => column);
 
   $$DocumentsTableAnnotationComposer get documentId {
     final $$DocumentsTableAnnotationComposer composer = $composerBuilder(
@@ -8880,6 +8991,7 @@ class $$LabResultsTableTableManager
                 Value<String?> referenceRange = const Value.absent(),
                 Value<String?> flag = const Value.absent(),
                 Value<String?> method = const Value.absent(),
+                Value<int?> page = const Value.absent(),
               }) => LabResultsCompanion(
                 id: id,
                 documentId: documentId,
@@ -8890,6 +9002,7 @@ class $$LabResultsTableTableManager
                 referenceRange: referenceRange,
                 flag: flag,
                 method: method,
+                page: page,
               ),
           createCompanionCallback:
               ({
@@ -8902,6 +9015,7 @@ class $$LabResultsTableTableManager
                 Value<String?> referenceRange = const Value.absent(),
                 Value<String?> flag = const Value.absent(),
                 Value<String?> method = const Value.absent(),
+                Value<int?> page = const Value.absent(),
               }) => LabResultsCompanion.insert(
                 id: id,
                 documentId: documentId,
@@ -8912,6 +9026,7 @@ class $$LabResultsTableTableManager
                 referenceRange: referenceRange,
                 flag: flag,
                 method: method,
+                page: page,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -8987,6 +9102,7 @@ typedef $$MedicinesTableCreateCompanionBuilder = MedicinesCompanion Function({
   Value<String?> frequency,
   Value<String?> duration,
   Value<String?> instructions,
+  Value<int?> page,
 });
 typedef $$MedicinesTableUpdateCompanionBuilder = MedicinesCompanion Function({
   Value<int> id,
@@ -8997,6 +9113,7 @@ typedef $$MedicinesTableUpdateCompanionBuilder = MedicinesCompanion Function({
   Value<String?> frequency,
   Value<String?> duration,
   Value<String?> instructions,
+  Value<int?> page,
 });
 
 final class $$MedicinesTableReferences
@@ -9062,6 +9179,11 @@ class $$MedicinesTableFilterComposer
 
   ColumnFilters<String> get instructions => $composableBuilder(
     column: $table.instructions,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get page => $composableBuilder(
+    column: $table.page,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -9133,6 +9255,11 @@ class $$MedicinesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get page => $composableBuilder(
+    column: $table.page,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$DocumentsTableOrderingComposer get documentId {
     final $$DocumentsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -9188,6 +9315,9 @@ class $$MedicinesTableAnnotationComposer
     column: $table.instructions,
     builder: (column) => column,
   );
+
+  GeneratedColumn<int> get page =>
+      $composableBuilder(column: $table.page, builder: (column) => column);
 
   $$DocumentsTableAnnotationComposer get documentId {
     final $$DocumentsTableAnnotationComposer composer = $composerBuilder(
@@ -9249,6 +9379,7 @@ class $$MedicinesTableTableManager
                 Value<String?> frequency = const Value.absent(),
                 Value<String?> duration = const Value.absent(),
                 Value<String?> instructions = const Value.absent(),
+                Value<int?> page = const Value.absent(),
               }) => MedicinesCompanion(
                 id: id,
                 documentId: documentId,
@@ -9258,6 +9389,7 @@ class $$MedicinesTableTableManager
                 frequency: frequency,
                 duration: duration,
                 instructions: instructions,
+                page: page,
               ),
           createCompanionCallback:
               ({
@@ -9269,6 +9401,7 @@ class $$MedicinesTableTableManager
                 Value<String?> frequency = const Value.absent(),
                 Value<String?> duration = const Value.absent(),
                 Value<String?> instructions = const Value.absent(),
+                Value<int?> page = const Value.absent(),
               }) => MedicinesCompanion.insert(
                 id: id,
                 documentId: documentId,
@@ -9278,6 +9411,7 @@ class $$MedicinesTableTableManager
                 frequency: frequency,
                 duration: duration,
                 instructions: instructions,
+                page: page,
               ),
           withReferenceMapper: (p0) => p0
               .map(

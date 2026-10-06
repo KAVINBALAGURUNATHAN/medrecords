@@ -7,6 +7,7 @@ import 'extracted_record.dart';
 import 'grounding_validator.dart';
 import 'llm_client.dart';
 import 'medical_info_extractor.dart';
+import 'record_checks.dart';
 
 /// Result of an LLM extraction after grounding.
 class LlmExtraction {
@@ -95,7 +96,7 @@ JSON shape (F means {"value": string or null, "evidence": string or null, "uncle
     bool truncated = false,
   }) {
     final grounder = _Grounder(source, context);
-    return LlmExtraction(record: grounder.build(json), rejectedValues: grounder.rejected, truncated: truncated);
+    return LlmExtraction(record: RecordChecks.apply(grounder.build(json), source, context: context), rejectedValues: grounder.rejected, truncated: truncated);
   }
 
   /// Reason shown on every value from [groundUnverified].
@@ -164,6 +165,16 @@ class _Grounder {
       ? null
       : _check.check(value) == GroundingMatch.ocrVariant ? _check.ocrReading(value) : null;
 
+  /// Matches the text only with digit look-alikes (O/0, l/1): kept, never
+  /// FOUND.
+  bool _ocrOnly(String s) => !unverified && _check.check(s) == GroundingMatch.ocrVariant;
+
+  /// Set by [_sub] when a sub-value matched only with digit look-alikes.
+  bool _subOcr = false;
+
+  static const _ocrDigitsReason =
+      'The scan is unclear here (letters and digits look alike). Check it against the original.';
+
   static String _ocrReason(String suggested) =>
       'The scan is unclear here (the AI read it as "$suggested"). Check it against the original.';
 
@@ -231,6 +242,7 @@ class _Grounder {
     if (!inSource(value)) {
       final reading = diagnosis ? null : _ocrReading(value);
       if (reading != null) return ExtractedField.uncertain(_asWritten(reading), reason: _ocrReason(value));
+      if (!diagnosis && _ocrOnly(value)) return ExtractedField.uncertain(value, reason: _ocrDigitsReason);
       rejected++; // not written in the document: possible hallucination
       return const ExtractedField.missing();
     }
@@ -346,6 +358,10 @@ class _Grounder {
     final s = _str(v);
     if (s == null) return null;
     if (inSource(s)) return s;
+    if (_ocrOnly(s)) {
+      _subOcr = true;
+      return s;
+    }
     rejected++;
     return null;
   }
@@ -353,6 +369,7 @@ class _Grounder {
   List<ExtractedItem<Medicine>> medicines(Object? raw) {
     final out = <ExtractedItem<Medicine>>[];
     for (final m in _list(raw)) {
+      _subOcr = false;
       var name = _str(m['name']);
       String? ocrReason;
       if (name != null && !inSource(name)) {
@@ -366,16 +383,17 @@ class _Grounder {
         rejected++; // medicine not written in the document
         continue;
       }
+      final medicine = Medicine(
+        name: name,
+        dosage: _sub(m['dosage']),
+        frequency: _sub(m['frequency']),
+        duration: _sub(m['duration']),
+        instructions: _sub(m['instructions']),
+      );
       out.add(
         ExtractedItem(
-          Medicine(
-            name: name,
-            dosage: _sub(m['dosage']),
-            frequency: _sub(m['frequency']),
-            duration: _sub(m['duration']),
-            instructions: _sub(m['instructions']),
-          ),
-          uncertainReason: ocrReason ?? _reason('$name ${_str(m['evidence']) ?? ''}', aiUnclear: m['unclear'] == true),
+          medicine,
+          uncertainReason: ocrReason ?? (_subOcr ? _ocrDigitsReason : null) ?? _reason('$name ${_str(m['evidence']) ?? ''}', aiUnclear: m['unclear'] == true),
         ),
       );
     }
@@ -394,23 +412,26 @@ class _Grounder {
   List<ExtractedItem<LabResult>> labResults(Object? raw) {
     final out = <ExtractedItem<LabResult>>[];
     for (final t in _list(raw)) {
+      _subOcr = false;
       final name = _str(t['test_name']);
       final value = _str(t['value']);
-      if (name == null || !inSource(name) || (value != null && !inSource(value))) {
+      final valueOcr = value != null && !inSource(value) && _ocrOnly(value);
+      if (name == null || !inSource(name) || (value != null && !inSource(value) && !valueOcr)) {
         rejected++;
         continue;
       }
+      final result = LabResult(
+        testName: name,
+        value: value,
+        unit: _sub(t['unit']),
+        referenceRange: _sub(t['reference_range']),
+        flag: _sub(t['flag']),
+        method: _sub(t['method']),
+      );
       out.add(
         ExtractedItem(
-          LabResult(
-            testName: name,
-            value: value,
-            unit: _sub(t['unit']),
-            referenceRange: _sub(t['reference_range']),
-            flag: _sub(t['flag']),
-            method: _sub(t['method']),
-          ),
-          uncertainReason: _reason(
+          result,
+          uncertainReason: (valueOcr || _subOcr ? _ocrDigitsReason : null) ?? _reason(
             '$name ${value ?? ''} ${_str(t['evidence']) ?? ''}',
             aiUnclear: t['unclear'] == true,
           ),
@@ -423,6 +444,7 @@ class _Grounder {
   ExtractedField<ImagingReport> imaging(Object? raw) {
     if (raw is! Map) return const ExtractedField.missing();
     final f = _obj(raw);
+    _subOcr = false;
     final report = ImagingReport(
       scanType: _sub(f['scan_type']),
       bodyPart: _sub(f['body_part']),
@@ -430,13 +452,14 @@ class _Grounder {
       impression: _sub(f['impression']),
     );
     if (report.isEmpty) return const ExtractedField.missing();
-    final reason = _groupReason(f);
+    final reason = _groupReason(f) ?? (_subOcr ? _ocrDigitsReason : null);
     return reason == null ? ExtractedField.found(report) : ExtractedField.uncertain(report, reason: reason);
   }
 
   ExtractedField<MedicalBill> bill(Object? raw) {
     if (raw is! Map) return const ExtractedField.missing();
     final f = _obj(raw);
+    _subOcr = false;
     final bill = MedicalBill(
       billNumber: _sub(f['bill_number']),
       totalAmount: _sub(f['total_amount']),
@@ -446,7 +469,7 @@ class _Grounder {
       ],
     );
     if (bill.isEmpty) return const ExtractedField.missing();
-    final reason = _groupReason(f);
+    final reason = _groupReason(f) ?? (_subOcr ? _ocrDigitsReason : null);
     return reason == null ? ExtractedField.found(bill) : ExtractedField.uncertain(bill, reason: reason);
   }
 

@@ -219,6 +219,7 @@ class DriftDocumentRepository implements DocumentRepository {
             referenceRange: Value(_blankToNull(t.referenceRange)),
             flag: Value(_blankToNull(t.flag)),
             method: Value(_blankToNull(t.method)),
+            page: Value(t.page),
           ));
     }
     for (final (i, med) in m.medicines.indexed) {
@@ -232,6 +233,7 @@ class DriftDocumentRepository implements DocumentRepository {
             frequency: Value(_blankToNull(med.frequency)),
             duration: Value(_blankToNull(med.duration)),
             instructions: Value(_blankToNull(med.instructions)),
+            page: Value(med.page),
           ));
     }
     final imaging = m.imaging;
@@ -404,6 +406,7 @@ class DriftDocumentRepository implements DocumentRepository {
               referenceRange: t.referenceRange,
               flag: t.flag,
               method: t.method,
+              page: t.page,
             ),
         ],
         medicines: [
@@ -414,6 +417,7 @@ class DriftDocumentRepository implements DocumentRepository {
               frequency: m.frequency,
               duration: m.duration,
               instructions: m.instructions,
+              page: m.page,
             ),
         ],
         imaging: imaging == null

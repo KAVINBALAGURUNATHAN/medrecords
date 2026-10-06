@@ -32,7 +32,17 @@ class ExtractorOutput {
     this.rawReply,
     this.decisions = const {},
     this.fallbackReason,
+    this.llmFailure,
+    this.llmError,
   });
+
+  /// Hybrid only: the LLM's own safe error message (e.g. "Gemini daily
+  /// quota used up"), never document content.
+  final String? llmError;
+
+  /// Hybrid only: why the LLM part was not used (rules-only result). Lets
+  /// the benchmark count malformed replies and timeouts.
+  final LlmFailure? llmFailure;
 
   final ExtractedRecord record;
 
@@ -54,6 +64,24 @@ class ExtractorOutput {
   /// Set when part of the extraction failed and a fallback was used (safe,
   /// non-medical text).
   final String? fallbackReason;
+}
+
+/// Why a hybrid extraction fell back to the rules alone.
+enum LlmFailure {
+  /// The reply was not valid JSON in the expected shape.
+  malformed,
+
+  /// The model did not answer in time.
+  timeout,
+
+  /// The reply had nothing usable in it.
+  empty,
+
+  /// The user chose not to wait.
+  skipped,
+
+  /// Any other error (network, quota, model unavailable).
+  error,
 }
 
 /// Where a merged value came from.
@@ -90,7 +118,12 @@ class FieldDecision {
 
 /// What the text came from, used to decide how much to trust it.
 class ExtractionContext {
-  const ExtractionContext({this.fromOcr = false, this.ocrQuality = 1, this.lowConfidenceLines = const {}});
+  const ExtractionContext({
+    this.fromOcr = false,
+    this.ocrQuality = 1,
+    this.lowConfidenceLines = const {},
+    this.pageStartLines = const [],
+  });
 
   final bool fromOcr;
 
@@ -99,4 +132,8 @@ class ExtractionContext {
 
   /// Lines the OCR engine reported low confidence for.
   final Set<String> lowConfidenceLines;
+
+  /// 1-based line number of the text where each page starts (page 1 first);
+  /// empty when unknown. Used only to record which page a value came from.
+  final List<int> pageStartLines;
 }
