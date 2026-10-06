@@ -154,6 +154,41 @@ class ExtractedRecord {
   final ExtractedField<ImagingReport> imaging;
   final ExtractedField<MedicalBill> bill;
 
+  /// The same record with the given parts replaced (used by the
+  /// deterministic checks and page provenance).
+  ExtractedRecord copyWith({
+    ExtractedField<DateTime>? date,
+    ExtractedField<DateTime>? followUpDate,
+    List<ExtractedItem<LabResult>>? labResults,
+    List<ExtractedItem<Medicine>>? medicines,
+  }) => ExtractedRecord(
+    type: type,
+    title: title,
+    date: date ?? this.date,
+    reportDate: reportDate,
+    patientIdNumber: patientIdNumber,
+    visitId: visitId,
+    doctor: doctor,
+    doctorRole: doctorRole,
+    doctorSourceLabel: doctorSourceLabel,
+    hospital: hospital,
+    patientName: patientName,
+    patientAge: patientAge,
+    patientSex: patientSex,
+    facilityLocation: facilityLocation,
+    department: department,
+    diagnosis: diagnosis,
+    notes: notes,
+    followUpDate: followUpDate ?? this.followUpDate,
+    followUpTime: followUpTime,
+    followUpInstructions: followUpInstructions,
+    testsOrdered: testsOrdered,
+    labResults: labResults ?? this.labResults,
+    medicines: medicines ?? this.medicines,
+    imaging: imaging,
+    bill: bill,
+  );
+
   List<ExtractedField<Object>> get _scalarFields => [
         title, date, reportDate, patientIdNumber, visitId, doctor, hospital, patientName, patientAge, patientSex, facilityLocation, department, diagnosis,
         notes, followUpDate, followUpTime, followUpInstructions, testsOrdered, imaging, bill,

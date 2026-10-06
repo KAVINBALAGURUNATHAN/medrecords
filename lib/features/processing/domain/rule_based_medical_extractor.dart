@@ -742,6 +742,31 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
     return best?.$2;
   }
 
+  /// Every calendar date written in [text] (birth dates excluded), for
+  /// checking a date read by another extractor: "27/11/2025" and
+  /// "27-Nov-2025" are the same date. The value is true when that reading
+  /// is not certain: day and month could be swapped (the swapped reading is
+  /// included too), or the date only parses with OCR look-alike letters.
+  static Map<DateTime, bool> datesWritten(String text) {
+    final out = <DateTime, bool>{};
+    void add(DateTime d, bool unsure) => out[d] = (out[d] ?? true) && unsure;
+    for (final raw in text.split(RegExp(r'\r?\n'))) {
+      final line = _withoutBirthDate(raw);
+      for (final (s, ocr) in [(line, false), (_Lookalike.digits(line), true)]) {
+        for (final (re, build) in _datePatterns) {
+          for (final m in re.allMatches(s)) {
+            final d = build(m);
+            if (d == null) continue;
+            add(d.$1, d.$2 || ocr);
+            // 03/04/2026 may also be 4 March.
+            if (d.$2) add(DateTime(d.$1.year, d.$1.day, d.$1.month), true);
+          }
+        }
+      }
+    }
+    return out;
+  }
+
   /// [parseFirstDate], also reading an OCR date with look-alike letters
   /// ("l5/09/2O26"). The source line keeps the letters, so the checker
   /// makes such a date UNCERTAIN; one that still does not parse gives null.
