@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:medrecords/features/appointments/domain/appointment.dart';
 import 'package:medrecords/features/medicines/application/reminder_scheduler.dart';
 import 'package:medrecords/features/medicines/domain/dose_time.dart';
 import 'package:medrecords/features/medicines/domain/medication_plan.dart';
@@ -144,6 +145,7 @@ class FakeReminderScheduler implements ReminderScheduler {
   int permissionRequests = 0;
   bool allow = true;
   Map<int, VisitSource> lastVisits = const {};
+  List<Appointment> lastAppointments = const [];
 
   @override
   Future<void> reschedule({
@@ -152,9 +154,11 @@ class FakeReminderScheduler implements ReminderScheduler {
     required bool showNames,
     Map<int, PrescriptionSource> sources = const {},
     Map<int, VisitSource> visits = const {},
+    List<Appointment> appointments = const [],
   }) async {
     reschedules++;
     lastVisits = visits;
+    lastAppointments = appointments;
   }
 
   @override

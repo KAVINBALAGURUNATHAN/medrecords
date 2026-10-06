@@ -1,4 +1,5 @@
 import 'document_type.dart';
+import 'follow_up.dart';
 import 'medical_details.dart';
 
 /// File formats the app can import and display.
@@ -51,6 +52,9 @@ class MedicalDocument {
     this.followUpDate,
     this.followUpTime,
     this.followUpInstructions,
+    this.followUpKind,
+    this.followUpIntervalValue,
+    this.followUpIntervalUnit,
     this.testsOrdered,
     this.extractedText,
     this.extractionSource,
@@ -108,6 +112,14 @@ class MedicalDocument {
   /// follow-up date. Null when no time was written (or no date is set).
   final String? followUpTime;
   final String? followUpInstructions;
+
+  /// How the document states the follow-up (v12). Null for records saved
+  /// before v12, and when nothing is written; see [followUp].
+  final FollowUpKind? followUpKind;
+
+  /// "Review after 4 weeks" -> 4 weeks (v12). Never a date.
+  final int? followUpIntervalValue;
+  final FollowUpIntervalUnit? followUpIntervalUnit;
   final String? testsOrdered;
 
   /// Raw text read from the file, kept for reference and search.
@@ -131,6 +143,13 @@ class MedicalDocument {
 
   /// When the file was imported into the app.
   final DateTime createdAt;
+
+  /// What this document says about the next visit: the saved kind and
+  /// interval, or (records saved before v12) worked out from the written
+  /// follow-up date and instructions. Document information only.
+  FollowUpInfo get followUp => followUpKind == null
+      ? classifyFollowUp(date: followUpDate, instructions: followUpInstructions)
+      : FollowUpInfo(kind: followUpKind, intervalValue: followUpIntervalValue, intervalUnit: followUpIntervalUnit);
 }
 
 /// User-verified information for a document being imported.
@@ -157,6 +176,9 @@ class NewDocumentMetadata {
     this.followUpDate,
     this.followUpTime,
     this.followUpInstructions,
+    this.followUpKind,
+    this.followUpIntervalValue,
+    this.followUpIntervalUnit,
     this.testsOrdered,
     this.extractedText,
     this.extractionSource,
@@ -208,6 +230,14 @@ class NewDocumentMetadata {
   /// follow-up date. Null when no time was written (or no date is set).
   final String? followUpTime;
   final String? followUpInstructions;
+
+  /// How the document states the follow-up (v12). Null for records saved
+  /// before v12, and when nothing is written; see [followUp].
+  final FollowUpKind? followUpKind;
+
+  /// "Review after 4 weeks" -> 4 weeks (v12). Never a date.
+  final int? followUpIntervalValue;
+  final FollowUpIntervalUnit? followUpIntervalUnit;
   final String? testsOrdered;
   final String? extractedText;
   final ExtractionSource? extractionSource;

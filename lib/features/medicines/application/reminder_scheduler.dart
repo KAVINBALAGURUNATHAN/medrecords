@@ -1,4 +1,5 @@
 import '../../../core/security/app_logger.dart';
+import '../../appointments/domain/appointment.dart';
 import '../domain/medication_plan.dart';
 import '../domain/notification_plan.dart';
 import '../domain/reminder.dart';
@@ -6,14 +7,16 @@ import '../domain/reminder.dart';
 /// Keeps the phone's scheduled notifications in line with the saved plans
 /// and reminders. Behind an interface so tests use a fake.
 abstract interface class ReminderScheduler {
-  /// Replaces all scheduled notifications with those for [plans] and
-  /// [reminders] (called on app start and after every change).
+  /// Replaces all scheduled notifications with those for [plans],
+  /// [reminders] and [appointments] (called on app start and after every
+  /// change). A deleted appointment's notification is cancelled here.
   Future<void> reschedule({
     required List<MedicationPlan> plans,
     required List<Reminder> reminders,
     required bool showNames,
     Map<int, PrescriptionSource> sources = const {},
     Map<int, VisitSource> visits = const {},
+    List<Appointment> appointments = const [],
   });
 
   /// Asks for permission to show notifications (Android 13+, iOS).
@@ -50,9 +53,10 @@ class NotificationReminderScheduler implements ReminderScheduler {
     required bool showNames,
     Map<int, PrescriptionSource> sources = const {},
     Map<int, VisitSource> visits = const {},
+    List<Appointment> appointments = const [],
   }) {
     // Runs one after another so two quick changes never interleave.
-    final run = _last.then((_) => _apply(plans, reminders, showNames, sources, visits));
+    final run = _last.then((_) => _apply(plans, reminders, showNames, sources, visits, appointments));
     _last = run.catchError((Object e) => AppLogger.error('reminders_reschedule', e));
     return _last;
   }
@@ -63,6 +67,7 @@ class NotificationReminderScheduler implements ReminderScheduler {
     bool showNames,
     Map<int, PrescriptionSource> sources,
     Map<int, VisitSource> visits,
+    List<Appointment> appointments,
   ) async {
     await _ready();
     final wanted = NotificationPlanner.plan(
@@ -72,6 +77,7 @@ class NotificationReminderScheduler implements ReminderScheduler {
       showNames: showNames,
       sources: sources,
       visits: visits,
+      appointments: appointments,
     );
     final wantedIds = {for (final n in wanted) n.id};
     for (final id in await _gateway.pendingIds()) {

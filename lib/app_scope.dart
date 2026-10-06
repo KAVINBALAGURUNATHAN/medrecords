@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import 'features/appointments/domain/appointment_repository.dart';
 import 'features/documents/data/document_picker.dart';
 import 'features/documents/domain/document_repository.dart';
 import 'features/documents/domain/document_search.dart';
@@ -25,6 +26,7 @@ class AppScope extends InheritedWidget {
     this.reminderScheduler,
     this.reminderSettings,
     this.emergency,
+    this.appointments,
     this.picker = const DocumentPicker(),
     required super.child,
   });
@@ -58,6 +60,10 @@ class AppScope extends InheritedWidget {
   /// Emergency cards. Shown only together with [people]; null hides them.
   final EmergencyRepository? emergency;
 
+  /// Doctor appointments. Null hides the Appointments section and the
+  /// "Schedule appointment" buttons.
+  final AppointmentRepository? appointments;
+
   static AppScope of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<AppScope>()!;
 
@@ -72,5 +78,6 @@ class AppScope extends InheritedWidget {
       reminderScheduler != oldWidget.reminderScheduler ||
       reminderSettings != oldWidget.reminderSettings ||
       emergency != oldWidget.emergency ||
+      appointments != oldWidget.appointments ||
       picker != oldWidget.picker;
 }

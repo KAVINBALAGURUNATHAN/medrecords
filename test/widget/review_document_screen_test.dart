@@ -167,9 +167,6 @@ class _CapturingRepository implements DocumentRepository {
   Future<void> assignPerson(int documentId, int? personId) => throw UnimplementedError();
 
   @override
-  Future<void> setFollowUpDate(int documentId, DateTime date) => throw UnimplementedError();
-
-  @override
   Future<MedicalDocument> updateDocument(MedicalDocument document, NewDocumentMetadata metadata) async {
     updates.add(metadata);
     return document;

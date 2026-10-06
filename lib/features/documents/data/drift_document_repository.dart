@@ -6,6 +6,7 @@ import '../../../core/storage/document_file_store.dart';
 import '../../../core/utils/clock_time.dart';
 import '../domain/document_repository.dart';
 import '../domain/document_type.dart';
+import '../domain/follow_up.dart';
 import '../domain/medical_details.dart';
 import '../domain/medical_document.dart';
 
@@ -143,6 +144,9 @@ class DriftDocumentRepository implements DocumentRepository {
                 followUpDate: Value(_dateOnlyOrNull(metadata.followUpDate)),
                 followUpInstructions: Value(_blankToNull(metadata.followUpInstructions)),
                 followUpTime: Value(_followUpTimeOrNull(metadata)),
+                followUpKind: Value(_followUpOf(metadata).kind?.dbValue),
+                followUpIntervalValue: Value(_followUpOf(metadata).intervalValue),
+                followUpIntervalUnit: Value(_followUpOf(metadata).intervalUnit?.dbValue),
                 testsOrdered: Value(_blankToNull(metadata.testsOrdered)),
                 extractedText: Value(_blankToNull(metadata.extractedText)),
                 extractionSource: Value(metadata.extractionSource?.name),
@@ -190,6 +194,9 @@ class DriftDocumentRepository implements DocumentRepository {
               followUpDate: Value(_dateOnlyOrNull(metadata.followUpDate)),
               followUpInstructions: Value(_blankToNull(metadata.followUpInstructions)),
               followUpTime: Value(_followUpTimeOrNull(metadata)),
+              followUpKind: Value(_followUpOf(metadata).kind?.dbValue),
+              followUpIntervalValue: Value(_followUpOf(metadata).intervalValue),
+              followUpIntervalUnit: Value(_followUpOf(metadata).intervalUnit?.dbValue),
               testsOrdered: Value(_blankToNull(metadata.testsOrdered)),
               personId: Value(metadata.personId),
             ),
@@ -271,13 +278,6 @@ class DriftDocumentRepository implements DocumentRepository {
     await (_db.update(_db.documents)..where((d) => d.id.equals(documentId)))
         .write(DocumentsCompanion(personId: Value(personId)));
     AppLogger.event('document_person_assigned');
-  }
-
-  @override
-  Future<void> setFollowUpDate(int documentId, DateTime date) async {
-    await (_db.update(_db.documents)..where((d) => d.id.equals(documentId)))
-        .write(DocumentsCompanion(followUpDate: Value(_dateOnlyOrNull(date))));
-    AppLogger.event('document_follow_up_set');
   }
 
   @override
@@ -385,6 +385,9 @@ class DriftDocumentRepository implements DocumentRepository {
         followUpDate: row.followUpDate,
         followUpInstructions: row.followUpInstructions,
         followUpTime: row.followUpDate == null ? null : normalizeClockTime(row.followUpTime),
+        followUpKind: FollowUpKind.fromDb(row.followUpKind),
+        followUpIntervalValue: row.followUpIntervalValue,
+        followUpIntervalUnit: FollowUpIntervalUnit.fromDb(row.followUpIntervalUnit),
         testsOrdered: row.testsOrdered,
         extractedText: row.extractedText,
         extractionSource: ExtractionSource.values
@@ -448,6 +451,12 @@ class DriftDocumentRepository implements DocumentRepository {
 
   static DateTime? _dateOnlyOrNull(DateTime? d) =>
       d == null ? null : DateTime(d.year, d.month, d.day);
+
+  /// The follow-up as given, or classified from the written date and
+  /// instructions (never from the document date).
+  static FollowUpInfo _followUpOf(NewDocumentMetadata m) => m.followUpKind != null
+      ? FollowUpInfo(kind: m.followUpKind, intervalValue: m.followUpIntervalValue, intervalUnit: m.followUpIntervalUnit)
+      : classifyFollowUp(date: m.followUpDate, instructions: _blankToNull(m.followUpInstructions));
 
   /// The visit time only goes with a follow-up date.
   static String? _followUpTimeOrNull(NewDocumentMetadata m) =>

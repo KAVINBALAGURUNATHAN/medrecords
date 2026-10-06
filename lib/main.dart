@@ -13,6 +13,7 @@ import 'core/security/secret_store.dart';
 import 'core/security/secure_startup.dart';
 import 'dev/database_viewer/database_inspector.dart';
 import 'dev/database_viewer/database_viewer_scope.dart';
+import 'features/appointments/data/drift_appointment_repository.dart';
 import 'features/backup/application/backup_actions.dart';
 import 'features/backup/data/backup_service.dart';
 import 'features/documents/data/drift_document_repository.dart';
@@ -81,10 +82,11 @@ Future<void> main() async {
   );
   unawaited(backup.cleanUpLeftovers());
 
-  // Medicine and follow-up reminders. Notifications are rescheduled now
+  // Medicine, repeat-test and appointment reminders. Notifications are rescheduled now
   // and after every change (including a restore); Android reschedules
   // them itself after a reboot (boot receiver in AndroidManifest.xml).
   final medicines = DriftMedicinesRepository(database);
+  final appointments = DriftAppointmentRepository(database);
   final ReminderScheduler? reminderScheduler =
       Platform.isAndroid || Platform.isIOS ? NotificationReminderScheduler(LocalNotificationsGateway()) : null;
   if (reminderScheduler != null) {
@@ -96,6 +98,7 @@ Future<void> main() async {
       documents: repository,
       scheduler: reminderScheduler,
       settings: reminderSettings,
+      appointments: appointments,
     );
     WidgetsBinding.instance.addPostFrameCallback((_) => sync.start());
   }
@@ -106,6 +109,7 @@ Future<void> main() async {
     people: DriftPersonRepository(database),
     emergency: DriftEmergencyRepository(database),
     medicines: medicines,
+    appointments: appointments,
     reminderScheduler: reminderScheduler,
     reminderSettings: reminderSettings,
     // On-device only: PDF text via pdfrx, OCR via bundled ML Kit model.

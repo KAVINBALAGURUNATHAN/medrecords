@@ -1,5 +1,6 @@
 import '../../../core/utils/clock_time.dart';
 import '../../../core/utils/date_format.dart';
+import '../../appointments/domain/appointment.dart';
 import 'medication_plan.dart';
 import 'reminder.dart';
 
@@ -45,15 +46,19 @@ class VisitSource {
   final String? hospital;
 }
 
-/// Notification ids. One-off reminders use their own id (1..99,999,999);
-/// plans use 100,000,000 + planId * 10,000 + timeSlot * 100 + day, where
+/// Notification ids. One-off reminders use their own id (1..49,999,999);
+/// appointment reminders 50,000,000 + their id; plans use 100,000,000 + planId * 10,000 + timeSlot * 100 + day, where
 /// day is 0 for a daily repeat or (days since 1970 % 99) + 1 for a single
 /// day, which is unique within [NotificationPlanner.windowDays].
 abstract final class NotificationIds {
   static const planBase = 100000000;
-  static const maxReminderId = planBase - 1;
+  static const appointmentBase = 50000000;
+  static const maxReminderId = appointmentBase - 1;
+  static const maxAppointmentId = planBase - appointmentBase - 1;
 
   static int reminder(int reminderId) => reminderId;
+
+  static int appointment(int appointmentId) => appointmentBase + appointmentId;
 
   static int planDaily(int planId, int slot) => planBase + planId * 10000 + slot * 100;
 
@@ -72,6 +77,7 @@ abstract final class NotificationText {
   static const hiddenMedicineBody = 'Time for a medicine. Open the app to see which.';
   static const reminderTitle = 'Health reminder';
   static const hiddenReminderBody = 'You have a reminder. Open the app to see it.';
+  static const appointmentTitle = 'Appointment reminder';
 
   /// "Reminder: Metformin 500 mg, 1 tablet (as prescribed by Dr X on 16 May 2025)"
   static String medicineBody(MedicationPlan plan, PrescriptionSource? source, {required bool showNames}) {
@@ -135,6 +141,7 @@ abstract final class NotificationText {
 ///   reminder can ever fire after the course has ended.
 /// - Plans without an end date repeat daily (the user ends them).
 /// - One-off reminders with notify on, not done and still in the future.
+/// - Appointments whose reminder the user turned on, still in the future.
 abstract final class NotificationPlanner {
   static const windowDays = 14;
   static const maxPlanId = 200000;
@@ -146,6 +153,7 @@ abstract final class NotificationPlanner {
     required bool showNames,
     Map<int, PrescriptionSource> sources = const {},
     Map<int, VisitSource> visits = const {},
+    List<Appointment> appointments = const [],
   }) {
     final out = <PlannedNotification>[];
     final today = dateOnly(now);
@@ -198,6 +206,17 @@ abstract final class NotificationPlanner {
           (ReminderKind.followUp, final VisitSource v) => NotificationText.visitBody(v, r.dueAt, showNames: showNames),
           _ => NotificationText.reminderBody(r, showNames: showNames),
         },
+      ));
+    }
+    // Appointment reminders: only those the user turned on.
+    for (final a in appointments) {
+      final at = a.reminderAlertAt;
+      if (at == null || !at.isAfter(now) || a.id > NotificationIds.maxAppointmentId) continue;
+      out.add(PlannedNotification(
+        id: NotificationIds.appointment(a.id),
+        at: at,
+        title: NotificationText.appointmentTitle,
+        body: appointmentNotificationBody(a.toDraft(), at, showNames: showNames),
       ));
     }
     out.sort((a, b) => a.at.compareTo(b.at));

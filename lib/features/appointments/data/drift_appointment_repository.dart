@@ -1,0 +1,89 @@
+import 'package:drift/drift.dart';
+
+import '../../../core/database/app_database.dart';
+import '../../../core/security/app_logger.dart';
+import '../../../core/utils/clock_time.dart';
+import '../domain/appointment.dart';
+import '../domain/appointment_repository.dart';
+
+/// [AppointmentRepository] on the app's SQLCipher database.
+class DriftAppointmentRepository implements AppointmentRepository {
+  DriftAppointmentRepository(this._db);
+
+  final AppDatabase _db;
+
+  @override
+  Stream<List<Appointment>> watchAll() =>
+      _db.select(_db.appointments).watch().map((rows) => rows.map(_toDomain).toList()..sort(compareAppointments));
+
+  @override
+  Future<Appointment?> findById(int id) async {
+    final row = await (_db.select(_db.appointments)..where((a) => a.id.equals(id))).getSingleOrNull();
+    return row == null ? null : _toDomain(row);
+  }
+
+  @override
+  Future<Appointment> add(AppointmentDraft draft) async {
+    final now = DateTime.now();
+    final id = await _db.into(_db.appointments).insert(_companion(draft).copyWith(
+          createdAt: Value(now),
+          updatedAt: Value(now),
+        ));
+    AppLogger.event('appointment_added');
+    return (await findById(id))!;
+  }
+
+  @override
+  Future<Appointment> update(int id, AppointmentDraft draft) async {
+    await (_db.update(_db.appointments)..where((a) => a.id.equals(id)))
+        .write(_companion(draft).copyWith(updatedAt: Value(DateTime.now())));
+    AppLogger.event('appointment_updated');
+    return (await findById(id))!;
+  }
+
+  @override
+  Future<void> delete(int id) async {
+    await (_db.delete(_db.appointments)..where((a) => a.id.equals(id))).go();
+    AppLogger.event('appointment_deleted');
+  }
+
+  static AppointmentsCompanion _companion(AppointmentDraft d) {
+    final custom = d.reminderEnabled && d.reminderOffset == ReminderOffset.custom;
+    final timed = d.reminderEnabled && d.reminderOffset != null && d.reminderOffset != ReminderOffset.custom;
+    return AppointmentsCompanion(
+      personId: Value(d.personId),
+      date: Value(dateOnly(d.date)),
+      time: Value(normalizeClockTime(d.time)),
+      doctor: Value(_blankToNull(d.doctor)),
+      hospital: Value(_blankToNull(d.hospital)),
+      notes: Value(_blankToNull(d.notes)),
+      sourceDocumentId: Value(d.sourceDocumentId),
+      reminderEnabled: Value(d.reminderEnabled && d.reminderOffset != null),
+      reminderOffset: Value(d.reminderEnabled ? d.reminderOffset?.dbValue : null),
+      reminderTime: Value(timed ? normalizeClockTime(d.reminderTime) : null),
+      reminderAt: Value(custom ? d.reminderAt : null),
+    );
+  }
+
+  static Appointment _toDomain(AppointmentRow r) => Appointment(
+        id: r.id,
+        personId: r.personId,
+        date: r.date,
+        time: normalizeClockTime(r.time),
+        doctor: r.doctor,
+        hospital: r.hospital,
+        notes: r.notes,
+        sourceDocumentId: r.sourceDocumentId,
+        reminderEnabled: r.reminderEnabled,
+        reminderOffset: ReminderOffset.fromDb(r.reminderOffset),
+        reminderTime: r.reminderTime,
+        reminderAt: r.reminderAt,
+        createdAt: r.createdAt,
+        updatedAt: r.updatedAt,
+      );
+
+  static String? _blankToNull(String? s) {
+    final t = s?.trim();
+    return t == null || t.isEmpty ? null : t;
+  }
+}

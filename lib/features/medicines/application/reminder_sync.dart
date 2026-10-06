@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import '../../../core/security/app_logger.dart';
+import '../../appointments/domain/appointment.dart';
+import '../../appointments/domain/appointment_repository.dart';
 import '../../documents/domain/document_repository.dart';
 import '../domain/medication_plan.dart';
 import '../domain/medicines_repository.dart';
@@ -10,13 +12,15 @@ import 'reminder_scheduler.dart';
 import 'reminder_settings.dart';
 
 /// Reschedules notifications on app start and after every change to plans,
-/// reminders (including a backup restore) or the notification setting.
+/// reminders, appointments (including a backup restore) or the
+/// notification setting.
 class ReminderSync {
   ReminderSync({
     required this.medicines,
     required this.documents,
     required this.scheduler,
     required this.settings,
+    this.appointments,
     this.debounce = const Duration(milliseconds: 300),
   });
 
@@ -24,10 +28,14 @@ class ReminderSync {
   final DocumentRepository documents;
   final ReminderScheduler scheduler;
   final ReminderSettings settings;
+
+  /// Appointment reminders; null when appointments are not available.
+  final AppointmentRepository? appointments;
   final Duration debounce;
 
   List<MedicationPlan>? _plans;
   List<Reminder>? _reminders;
+  List<Appointment>? _appointments;
   final _subs = <StreamSubscription<Object?>>[];
   Timer? _timer;
 
@@ -40,11 +48,19 @@ class ReminderSync {
       _reminders = r;
       _schedule();
     }, onError: (Object e) => AppLogger.error('reminders_watch', e)));
+    if (appointments case final repo?) {
+      _subs.add(repo.watchAll().listen((a) {
+        _appointments = a;
+        _schedule();
+      }, onError: (Object e) => AppLogger.error('reminders_watch_appointments', e)));
+    } else {
+      _appointments = const [];
+    }
     settings.addListener(_schedule);
   }
 
   void _schedule() {
-    if (_plans == null || _reminders == null) return;
+    if (_plans == null || _reminders == null || _appointments == null) return;
     _timer?.cancel();
     _timer = Timer(debounce, () => unawaited(_run()));
   }
@@ -83,6 +99,7 @@ class ReminderSync {
       showNames: settings.showNames,
       sources: sources,
       visits: visits,
+      appointments: _appointments!,
     );
   }
 

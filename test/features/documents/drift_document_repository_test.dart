@@ -8,6 +8,7 @@ import 'package:medrecords/core/storage/local_document_file_store.dart';
 import 'package:medrecords/features/documents/data/drift_document_repository.dart';
 import 'package:medrecords/features/documents/domain/document_repository.dart';
 import 'package:medrecords/features/documents/domain/document_type.dart';
+import 'package:medrecords/features/documents/domain/follow_up.dart';
 import 'package:medrecords/features/documents/domain/medical_details.dart';
 import 'package:medrecords/features/documents/domain/medical_document.dart';
 
@@ -438,7 +439,7 @@ void main() {
       expect(await repo.findByContentHash('hash-1'), isNotNull);
     });
   });
-  test('setFollowUpDate changes only the follow-up date', () async {
+  test('saves what the document says about the follow-up, never a made-up date', () async {
     final source = await sourceFile('rx.pdf');
     final doc = await repo.importDocument(
       sourcePath: source.path,
@@ -446,21 +447,27 @@ void main() {
         type: DocumentType.prescription,
         title: 'Prescription',
         documentDate: DateTime(2026, 9, 15),
-        reportDate: DateTime(2026, 9, 16),
-        doctor: 'Dr. Test',
-        medicines: const [Medicine(name: 'Test tablet 500 mg', frequency: '1-0-1')],
+        followUpInstructions: 'Review after 4 weeks',
       ),
     );
+    var saved = (await repo.findById(doc.id))!;
+    expect(saved.followUpDate, isNull, reason: 'an interval is never turned into a date');
+    expect(saved.followUpKind, FollowUpKind.interval);
+    expect(saved.followUpIntervalValue, 4);
+    expect(saved.followUpIntervalUnit, FollowUpIntervalUnit.weeks);
 
-    await repo.setFollowUpDate(doc.id, DateTime(2026, 10, 10, 14, 30));
-
-    final saved = (await repo.findById(doc.id))!;
-    expect(saved.followUpDate, DateTime(2026, 10, 10), reason: 'stored as a date only');
-    expect(saved.documentDate, DateTime(2026, 9, 15));
-    expect(saved.reportDate, DateTime(2026, 9, 16));
-    expect(saved.createdAt, doc.createdAt);
-    expect(saved.doctor, 'Dr. Test');
-    expect(saved.title, 'Prescription');
-    expect(saved.medicines.single.name, 'Test tablet 500 mg');
+    saved = await repo.updateDocument(
+      saved,
+      NewDocumentMetadata(
+        type: DocumentType.prescription,
+        title: 'Prescription',
+        documentDate: DateTime(2026, 9, 15),
+        followUpInstructions: 'No follow-up required',
+      ),
+    );
+    saved = (await repo.findById(doc.id))!;
+    expect(saved.followUpKind, FollowUpKind.none);
+    expect(saved.followUpIntervalValue, isNull);
+    expect(saved.followUpDate, isNull);
   });
 }
