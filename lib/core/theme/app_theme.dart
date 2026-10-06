@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 
 /// The app palette. Screens use Theme.of(context) (or these tokens) instead
 /// of hard-coding colours.
+/// The app font, bundled in assets/fonts (see pubspec.yaml).
+const appFontFamily = 'AppRoboto';
+
 abstract final class AppColors {
   static const background = Color(0xFFF8FAFC);
   static const card = Color(0xFFFFFFFF);
@@ -123,7 +126,9 @@ abstract final class AppTheme {
       error: AppColors.error,
       onError: Colors.white,
     );
-    final base = ThemeData(colorScheme: scheme, useMaterial3: true);
+    // Bundled static Roboto (pubspec "AppRoboto"): the system Roboto on
+    // Android 15 is a variable font that Flutter draws condensed.
+    final base = ThemeData(colorScheme: scheme, useMaterial3: true, fontFamily: appFontFamily);
     final textTheme = base.textTheme.apply(
       bodyColor: AppColors.text,
       displayColor: AppColors.navy,

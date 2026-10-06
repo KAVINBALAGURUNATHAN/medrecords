@@ -84,6 +84,26 @@ flutter:
   assets:
     - assets/fonts/
 
+  # Static Roboto bundled so text looks the same on every phone. Android 15's
+  # system Roboto is a variable font, and Flutter draws its medium/bold
+  # weights condensed. OFL licence: assets/fonts/OFL-Roboto.txt.
+  fonts:
+    - family: AppRoboto
+      fonts:
+        - asset: assets/fonts/Roboto-Regular.ttf
+        - asset: assets/fonts/Roboto-Italic.ttf
+          style: italic
+        - asset: assets/fonts/Roboto-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Roboto-MediumItalic.ttf
+          weight: 500
+          style: italic
+        - asset: assets/fonts/Roboto-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Roboto-BoldItalic.ttf
+          weight: 700
+          style: italic
+
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
 

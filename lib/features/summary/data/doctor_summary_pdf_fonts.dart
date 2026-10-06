@@ -19,6 +19,8 @@ const summaryPdfFontAssets = (
 const summaryPdfFontLicences = {
   'Noto Sans Tamil': 'assets/fonts/OFL-NotoSansTamil.txt',
   'Noto Sans Devanagari': 'assets/fonts/OFL-NotoSansDevanagari.txt',
+  // The app's UI font (registered here so all bundled font licences are shown).
+  'Roboto': 'assets/fonts/OFL-Roboto.txt',
 };
 
 /// Fallback fonts for the doctor-summary PDF.
