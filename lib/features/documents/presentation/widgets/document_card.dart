@@ -177,6 +177,14 @@ class DocumentCard extends StatelessWidget {
     final lab = content.lab;
     final muted = theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary);
     final personName = this.personName;
+    final largeText = MediaQuery.textScalerOf(context).scale(14) > 18;
+    final date = Text(
+      content.date,
+      textAlign: largeText ? TextAlign.start : TextAlign.end,
+      maxLines: largeText ? 2 : 1,
+      overflow: TextOverflow.ellipsis,
+      style: muted?.copyWith(fontStyle: document.documentDate == null ? FontStyle.italic : null),
+    );
 
     return Card(
       child: Semantics(
@@ -211,17 +219,13 @@ class DocumentCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      child: Text(
-                        content.date,
-                        textAlign: TextAlign.end,
-                        overflow: TextOverflow.ellipsis,
-                        style: muted?.copyWith(fontStyle: document.documentDate == null ? FontStyle.italic : null),
-                      ),
-                    ),
+                    Expanded(child: largeText ? const SizedBox.shrink() : date),
                     Icon(Icons.chevron_right, color: scheme.primary),
                   ],
                 ),
+                // With large text the full date gets its own line instead
+                // of being cut short.
+                if (largeText) ...[const SizedBox(height: AppSpacing.xs), date],
                 const SizedBox(height: AppSpacing.sm),
                 Text(
                   content.title,

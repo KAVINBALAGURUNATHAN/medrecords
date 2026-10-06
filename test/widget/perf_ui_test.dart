@@ -84,6 +84,24 @@ void main() {
     });
   });
 
+  testWidgets('at 1.6x text the card shows the full date on its own line, no overflow', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.light(),
+      home: MediaQuery(
+        data: const MediaQueryData(textScaler: TextScaler.linear(1.6)),
+        child: Scaffold(
+          body: ListView(children: [DocumentCard(document: _lab(hospital: 'Apollo Hospital'), onTap: () {})]),
+        ),
+      ),
+    ));
+    expect(tester.takeException(), isNull);
+    final date = tester.widget<Text>(find.text('4 March 2026'));
+    expect(date.maxLines, 2);
+  });
+
   test('test-name helpers give the same results with precompiled patterns', () {
     expect(normalizeTestName('Creatinine, Serum'), 'creatinine');
     expect(normalizeTestName('  HbA1c (Whole Blood)'), 'hba1c');
