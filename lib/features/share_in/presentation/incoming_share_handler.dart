@@ -171,7 +171,7 @@ class ImportSharedSheet extends StatelessWidget {
             Semantics(
               header: true,
               child: Text(
-                'Import $total documents',
+                'Add $total documents',
                 style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
               ),
             ),

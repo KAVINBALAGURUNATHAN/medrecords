@@ -245,7 +245,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       barrierDismissible: false,
       builder: (context) => AlertDialog(
         icon: const Icon(Icons.content_copy_outlined, color: AppColors.primary),
-        title: const Text('Possible duplicate document found.'),
+        title: const Text('This document may already be saved'),
         content: Text(
           'This file is identical to "${existing.title}"'
           '${existing.documentDate == null ? '' : ' (${formatLongDate(existing.documentDate!)})'}'
@@ -253,11 +253,11 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, 'cancel'), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.pop(context, 'view'), child: const Text('View Existing')),
+          TextButton(onPressed: () => Navigator.pop(context, 'view'), child: const Text('Open saved record')),
           FilledButton(
             style: FilledButton.styleFrom(minimumSize: const Size(64, 48)),
             onPressed: () => Navigator.pop(context, 'import'),
-            child: const Text('Import Anyway'),
+            child: const Text('Add anyway'),
           ),
         ],
       ),

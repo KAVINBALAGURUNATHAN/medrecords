@@ -733,15 +733,15 @@ void main() {
       final h = await _pumpReview(tester, extractor: extractor, duplicate: existing);
 
       expect(h.repo.hashLookups, [_hash]);
-      expect(find.text('Possible duplicate document found.'), findsOneWidget);
+      expect(find.text('This document may already be saved'), findsOneWidget);
       expect(find.textContaining('Synthetic Earlier Report'), findsOneWidget);
-      expect(find.text('View Existing'), findsOneWidget);
-      expect(find.text('Import Anyway'), findsOneWidget);
+      expect(find.text('Open saved record'), findsOneWidget);
+      expect(find.text('Add anyway'), findsOneWidget);
 
       await tester.tap(find.text('Cancel').last);
       await tester.pumpAndSettle();
 
-      expect(find.text('Possible duplicate document found.'), findsNothing);
+      expect(find.text('This document may already be saved'), findsNothing);
       expect(find.text('Review Medical Record'), findsNothing);
       expect(h.popResult, isFalse);
       expect(h.repo.imports, isEmpty);
@@ -755,7 +755,7 @@ void main() {
         duplicate: existing,
       );
 
-      await tester.tap(find.text('Import Anyway'));
+      await tester.tap(find.text('Add anyway'));
       await tester.pumpAndSettle();
 
       expect(find.text('Please verify the extracted information before saving.'), findsOneWidget);
