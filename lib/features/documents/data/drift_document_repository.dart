@@ -22,10 +22,72 @@ class DriftDocumentRepository implements DocumentRepository {
         // SQLite sorts NULL last in DESC order: undated documents go last.
         (d) => OrderingTerm.desc(d.documentDate),
         (d) => OrderingTerm.desc(d.createdAt),
+        (d) => OrderingTerm.desc(d.id),
       ]);
     // Details are written in the same transaction as their document, so a
     // change to `documents` is enough to know when to reload.
-    return query.watch().asyncMap(_withDetails);
+    return query.watch().asyncMap((rows) => _withDetails(rows, allDocuments: true));
+  }
+
+  @override
+  Stream<List<MedicalDocument>> watchSummaries() {
+    final table = _db.documents;
+    // Every column except extracted_text, so new columns are never missed.
+    final columns = [
+      for (final c in table.$columns)
+        if (c.name != table.extractedText.name) '"${c.name}"',
+    ].join(', ');
+    // Same order as watchAll (served by documents_timeline_idx).
+    return _db
+        .customSelect(
+          'SELECT $columns FROM "${table.actualTableName}" '
+          'ORDER BY document_date DESC, created_at DESC, id DESC',
+          readsFrom: {table},
+        )
+        .watch()
+        .asyncMap((rows) => _withDetails([for (final r in rows) table.map(r.data)], allDocuments: true));
+  }
+
+  /// GLOB matching text with a character outside [ranges] (code points).
+  static String _globAnyOutside(List<(int, int)> ranges) =>
+      '*[^${[for (final (a, b) in ranges) '${String.fromCharCode(a)}-${String.fromCharCode(b)}'].join()}]*';
+
+  /// SQLite's lower() only changes A-Z; Dart's toLowerCase also changes
+  /// other letters. Text that might lowercase differently is checked in
+  /// Dart, everything else by SQLite alone. Characters without case: ASCII,
+  /// Latin-1 symbols, Indic scripts (Devanagari to Sinhala, including
+  /// Tamil), punctuation, arrows, maths, shapes, the replacement character.
+  static final _mayLowercaseDifferently = _globAnyOutside(const [
+    (0x01, 0x7F), (0xA0, 0xBF), (0x0900, 0x0DFF), (0x2000, 0x206F), //
+    (0x2190, 0x23FF), (0x25A0, 0x25FF), (0xFFFD, 0xFFFD),
+  ]);
+
+  /// For an ASCII word only the two characters whose Dart lowercase holds
+  /// ASCII letters matter: İ (to i + dot) and the Kelvin sign (to k).
+  static final _mayLowercaseToAscii = '*[${String.fromCharCode(0x0130)}${String.fromCharCode(0x212A)}]*';
+
+  static final _ascii = RegExp(r'^[\x00-\x7F]*$');
+
+  @override
+  Future<Set<int>> idsWithExtractedTextContaining(String term) async {
+    final needle = term.toLowerCase();
+    if (needle.isEmpty) return const {};
+    final glob = _ascii.hasMatch(needle) ? _mayLowercaseToAscii : _mayLowercaseDifferently;
+    // A match in SQLite's lowercase is also one in Dart's (the word is
+    // already lowercase). Otherwise text that may lowercase differently
+    // is returned as t and checked in Dart.
+    final rows = await _db.customSelect(
+      'SELECT id, CASE WHEN instr(lower(extracted_text), ?1) > 0 THEN NULL ELSE extracted_text END AS t '
+      'FROM documents WHERE extracted_text IS NOT NULL '
+      'AND (instr(lower(extracted_text), ?1) > 0 OR extracted_text GLOB ?2)',
+      variables: [Variable.withString(needle), Variable.withString(glob)],
+      readsFrom: {_db.documents},
+    ).get();
+    return {
+      for (final r in rows)
+        if (r.readNullable<String>('t') case final text when text == null || text.toLowerCase().contains(needle))
+          r.read<int>('id'),
+    };
   }
 
   @override
@@ -230,26 +292,30 @@ class DriftDocumentRepository implements DocumentRepository {
   }
 
   /// Loads structured details for [rows] with one query per detail table.
-  Future<List<MedicalDocument>> _withDetails(List<DocumentRow> rows) async {
+  /// With [allDocuments] (rows are every document) the detail tables are
+  /// read whole instead of through a long `IN (...)` list.
+  Future<List<MedicalDocument>> _withDetails(List<DocumentRow> rows, {bool allDocuments = false}) async {
     if (rows.isEmpty) return const [];
     final ids = rows.map((r) => r.id).toList();
+    Expression<bool> forRows(GeneratedColumn<int> documentId) =>
+        allDocuments ? const Constant(true) : documentId.isIn(ids);
 
     final labs = await (_db.select(_db.labResults)
-          ..where((t) => t.documentId.isIn(ids))
+          ..where((t) => forRows(t.documentId))
           ..orderBy([(t) => OrderingTerm.asc(t.position)]))
         .get();
     final meds = await (_db.select(_db.medicines)
-          ..where((t) => t.documentId.isIn(ids))
+          ..where((t) => forRows(t.documentId))
           ..orderBy([(t) => OrderingTerm.asc(t.position)]))
         .get();
     final imaging = await (_db.select(_db.imagingReports)
-          ..where((t) => t.documentId.isIn(ids)))
+          ..where((t) => forRows(t.documentId)))
         .get();
     final bills = await (_db.select(_db.medicalBills)
-          ..where((t) => t.documentId.isIn(ids)))
+          ..where((t) => forRows(t.documentId)))
         .get();
     final items = await (_db.select(_db.billItems)
-          ..where((t) => t.documentId.isIn(ids))
+          ..where((t) => forRows(t.documentId))
           ..orderBy([(t) => OrderingTerm.asc(t.position)]))
         .get();
 

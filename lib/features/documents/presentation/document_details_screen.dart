@@ -10,6 +10,7 @@ import '../../../core/widgets/confirmation_dialog.dart';
 import '../../../core/widgets/medical_disclaimer.dart';
 import '../../../core/widgets/metadata_row.dart';
 import '../../../core/widgets/section_header.dart';
+import '../domain/doctor_name.dart';
 import '../domain/document_type.dart';
 import '../domain/medical_details.dart';
 import '../domain/medical_document.dart';
@@ -41,8 +42,31 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
   /// Replaced after an edit so the screen shows the saved changes.
   late MedicalDocument _doc = widget.document;
 
+  /// Lists pass records without the extracted text; the complete record
+  /// is loaded once when the screen opens.
+  Future<void>? _fullRecord;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _fullRecord ??= _loadFullRecord();
+  }
+
+  Future<void> _loadFullRecord() async {
+    final documents = AppScope.of(context).documents;
+    try {
+      final full = await documents.findById(_doc.id);
+      if (full != null && mounted) setState(() => _doc = full);
+    } catch (e) {
+      AppLogger.error('document_details_load', e);
+    }
+  }
+
   Future<void> _edit() async {
     final documents = AppScope.of(context).documents;
+    // The edit screen shows the extracted text: wait for the full record.
+    await _fullRecord;
+    if (!mounted) return;
     final saved = await Navigator.of(context)
         .push<bool>(MaterialPageRoute(builder: (_) => ReviewDocumentScreen.edit(existing: _doc)));
     if (saved != true || !mounted) return;
@@ -121,7 +145,8 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
           if (doc.reportDate case final d?) MetadataRow(label: 'Report date', value: formatLongDate(d)),
           MetadataRow(
             label: doc.doctorRole == null || doc.doctorRole == 'Doctor' ? 'Doctor' : 'Doctor (${doc.doctorRole})',
-            value: doc.doctor,
+            // "Dr.SELF" (a self-referral) is stored as written but not shown.
+            value: isRealDoctor(doc.doctor) ? doc.doctor : null,
           ),
           MetadataRow(label: 'Hospital', value: doc.hospital),
           if (_hasText(doc.facilityLocation))
@@ -140,9 +165,10 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.card,
+      // No app bar title: the header below shows the record's title and
+      // type, so they are not repeated.
       appBar: AppBar(
         backgroundColor: AppColors.card,
-        title: Text(doc.type.label),
         actions: [
           if (_deleting)
             const Padding(
@@ -335,6 +361,13 @@ class _Header extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (doc.title.trim().toLowerCase() != doc.type.label.toLowerCase()) ...[
+                Text(
+                  doc.type.label,
+                  style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary),
+                ),
+                const SizedBox(height: 2),
+              ],
               Semantics(
                 header: true,
                 child: Text(
@@ -348,7 +381,7 @@ class _Header extends StatelessWidget {
                 style: date == null ? muted?.copyWith(fontStyle: FontStyle.italic) : muted,
               ),
               if (_hasText(doc.hospital)) Text(doc.hospital!, style: muted),
-              if (_hasText(doc.doctor)) Text(doc.doctor!, style: muted),
+              if (isRealDoctor(doc.doctor)) Text(doc.doctor!.trim(), style: muted),
             ],
           ),
         ),

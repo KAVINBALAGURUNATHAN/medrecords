@@ -42,7 +42,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final scope = AppScope.of(context);
-    _documents ??= scope.documents.watchAll();
+    _documents ??= scope.documents.watchSummaries();
     _people ??= scope.people?.watchAll();
     // Emergency cards belong to people: shown only with family members.
     if (scope.people != null) {
@@ -50,7 +50,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
     }
   }
 
-  void _retry() => setState(() => _documents = AppScope.of(context).documents.watchAll());
+  void _retry() => setState(() => _documents = AppScope.of(context).documents.watchSummaries());
 
   Future<void> _addRecord() async {
     final messenger = ScaffoldMessenger.of(context);

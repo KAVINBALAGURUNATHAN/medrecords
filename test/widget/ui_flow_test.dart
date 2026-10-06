@@ -35,6 +35,15 @@ class FakeRepository implements DocumentRepository {
   }
 
   @override
+  Stream<List<MedicalDocument>> watchSummaries() => watchAll();
+
+  @override
+  Future<Set<int>> idsWithExtractedTextContaining(String term) async => {
+        for (final d in docs)
+          if (d.extractedText?.toLowerCase().contains(term.toLowerCase()) ?? false) d.id,
+      };
+
+  @override
   Future<void> delete(MedicalDocument document) async {
     deleted.add(document.id);
     docs.removeWhere((d) => d.id == document.id);
