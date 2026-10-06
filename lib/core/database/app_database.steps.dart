@@ -3340,8 +3340,9 @@ final class Schema12 extends i0.VersionedSchema {
         _column_85,
         _column_86,
         _column_87,
-        _column_8,
         _column_88,
+        _column_8,
+        _column_89,
       ],
       attachedDatabase: database,
     ),
@@ -3514,6 +3515,8 @@ class Shape19 extends i0.VersionedTable {
       columnsByName['notes']! as i1.GeneratedColumn<String>;
   i1.GeneratedColumn<int> get sourceDocumentId =>
       columnsByName['source_document_id']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get sourceDocumentLabel =>
+      columnsByName['source_document_label']! as i1.GeneratedColumn<String>;
   i1.GeneratedColumn<int> get reminderEnabled =>
       columnsByName['reminder_enabled']! as i1.GeneratedColumn<int>;
   i1.GeneratedColumn<String> get reminderOffset =>
@@ -3552,7 +3555,15 @@ i1.GeneratedColumn<int> _column_83(String aliasedName) =>
       type: i1.DriftSqlType.int,
       $customConstraints: 'NULL REFERENCES documents(id)ON DELETE SET NULL',
     );
-i1.GeneratedColumn<int> _column_84(String aliasedName) =>
+i1.GeneratedColumn<String> _column_84(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'source_document_label',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<int> _column_85(String aliasedName) =>
     i1.GeneratedColumn<int>(
       'reminder_enabled',
       aliasedName,
@@ -3562,7 +3573,7 @@ i1.GeneratedColumn<int> _column_84(String aliasedName) =>
           'NOT NULL DEFAULT 0 CHECK (reminder_enabled IN (0, 1))',
       defaultValue: const i1.CustomExpression('0'),
     );
-i1.GeneratedColumn<String> _column_85(String aliasedName) =>
+i1.GeneratedColumn<String> _column_86(String aliasedName) =>
     i1.GeneratedColumn<String>(
       'reminder_offset',
       aliasedName,
@@ -3570,7 +3581,7 @@ i1.GeneratedColumn<String> _column_85(String aliasedName) =>
       type: i1.DriftSqlType.string,
       $customConstraints: 'NULL',
     );
-i1.GeneratedColumn<String> _column_86(String aliasedName) =>
+i1.GeneratedColumn<String> _column_87(String aliasedName) =>
     i1.GeneratedColumn<String>(
       'reminder_time',
       aliasedName,
@@ -3578,7 +3589,7 @@ i1.GeneratedColumn<String> _column_86(String aliasedName) =>
       type: i1.DriftSqlType.string,
       $customConstraints: 'NULL',
     );
-i1.GeneratedColumn<int> _column_87(String aliasedName) =>
+i1.GeneratedColumn<int> _column_88(String aliasedName) =>
     i1.GeneratedColumn<int>(
       'reminder_at',
       aliasedName,
@@ -3586,7 +3597,7 @@ i1.GeneratedColumn<int> _column_87(String aliasedName) =>
       type: i1.DriftSqlType.int,
       $customConstraints: 'NULL',
     );
-i1.GeneratedColumn<int> _column_88(
+i1.GeneratedColumn<int> _column_89(
   String aliasedName,
 ) => i1.GeneratedColumn<int>(
   'updated_at',

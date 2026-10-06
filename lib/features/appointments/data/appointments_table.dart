@@ -33,6 +33,11 @@ class Appointments extends Table {
       .nullable()
       .references(Documents, #id, onDelete: KeyAction.setNull)();
 
+  /// How that document was named when scheduling ("Prescription — 15 Sep
+  /// 2026"), so the app can say "Source document deleted" once the link
+  /// is gone. Null for a manual appointment.
+  TextColumn get sourceDocumentLabel => text().nullable()();
+
   /// Off unless the user turned it on.
   BoolColumn get reminderEnabled => boolean().withDefault(const Constant(false))();
 

@@ -1638,6 +1638,16 @@
             ]
           },
           {
+            "name": "source_document_label",
+            "getter_name": "sourceDocumentLabel",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
             "name": "reminder_enabled",
             "getter_name": "reminderEnabled",
             "moor_type": "bool",
@@ -2055,7 +2065,7 @@
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"appointments\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"person_id\" INTEGER NULL REFERENCES people (id) ON DELETE SET NULL, \"date\" INTEGER NOT NULL, \"time\" TEXT NULL, \"doctor\" TEXT NULL, \"hospital\" TEXT NULL, \"notes\" TEXT NULL, \"source_document_id\" INTEGER NULL REFERENCES documents (id) ON DELETE SET NULL, \"reminder_enabled\" INTEGER NOT NULL DEFAULT 0 CHECK (\"reminder_enabled\" IN (0, 1)), \"reminder_offset\" TEXT NULL, \"reminder_time\" TEXT NULL, \"reminder_at\" INTEGER NULL, \"created_at\" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), \"updated_at\" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)));"
+          "sql": "CREATE TABLE IF NOT EXISTS \"appointments\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"person_id\" INTEGER NULL REFERENCES people (id) ON DELETE SET NULL, \"date\" INTEGER NOT NULL, \"time\" TEXT NULL, \"doctor\" TEXT NULL, \"hospital\" TEXT NULL, \"notes\" TEXT NULL, \"source_document_id\" INTEGER NULL REFERENCES documents (id) ON DELETE SET NULL, \"source_document_label\" TEXT NULL, \"reminder_enabled\" INTEGER NOT NULL DEFAULT 0 CHECK (\"reminder_enabled\" IN (0, 1)), \"reminder_offset\" TEXT NULL, \"reminder_time\" TEXT NULL, \"reminder_at\" INTEGER NULL, \"created_at\" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), \"updated_at\" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)));"
         }
       ]
     },

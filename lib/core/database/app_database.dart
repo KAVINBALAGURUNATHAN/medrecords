@@ -170,7 +170,8 @@ class AppDatabase extends _$AppDatabase {
 /// the earliest such reminder becomes the appointment's reminder (custom
 /// alert at the same time; on only if it was on). The appointment takes
 /// the date and time of the visit written on its record, and that
-/// record's doctor and hospital. The converted reminder row is removed so
+/// record's doctor and hospital (its title is kept as the source label).
+/// The converted reminder row is removed so
 /// it does not fire twice; any second visit reminder for the same record
 /// is left as it was (still listed and still notifying). Reminders without
 /// a record, or whose record has no follow-up date, are not touched.
@@ -185,9 +186,9 @@ Future<void> convertVisitRemindersToAppointments(GeneratedDatabase db) async {
       )''';
   await db.customStatement('''
     INSERT INTO appointments (person_id, date, time, doctor, hospital, notes, source_document_id,
-      reminder_enabled, reminder_offset, reminder_time, reminder_at, created_at, updated_at)
+      source_document_label, reminder_enabled, reminder_offset, reminder_time, reminder_at, created_at, updated_at)
     SELECT COALESCE(r.person_id, d.person_id), d.follow_up_date, d.follow_up_time, d.doctor, d.hospital,
-      NULL, d.id, r.notify, 'custom', NULL, r.due_at, r.created_at, r.created_at
+      NULL, d.id, d.title, r.notify, 'custom', NULL, r.due_at, r.created_at, r.created_at
     FROM reminders r JOIN documents d ON d.id = r.document_id
     WHERE r.id IN ($chosen)
     ORDER BY r.id''');

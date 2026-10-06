@@ -44,10 +44,13 @@ class PersonFilter {
   bool get isAll => _kind == _Kind.all;
   bool get isUnassigned => _kind == _Kind.unassigned;
 
-  bool matches(MedicalDocument doc) => switch (_kind) {
+  bool matches(MedicalDocument doc) => matchesPersonId(doc.personId);
+
+  /// Same rule for anything that belongs to a person (e.g. appointments).
+  bool matchesPersonId(int? id) => switch (_kind) {
         _Kind.all => true,
-        _Kind.unassigned => doc.personId == null,
-        _Kind.person => doc.personId == personId,
+        _Kind.unassigned => id == null,
+        _Kind.person => id == personId,
       };
 
   /// The filter that shows [doc]'s owner (unassigned when it has none).

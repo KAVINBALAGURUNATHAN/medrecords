@@ -49,6 +49,7 @@ class AppointmentDraft {
     this.notes,
     this.personId,
     this.sourceDocumentId,
+    this.sourceDocumentLabel,
     this.reminderEnabled = false,
     this.reminderOffset,
     this.reminderTime,
@@ -67,6 +68,10 @@ class AppointmentDraft {
 
   /// The document it was scheduled from; null for a manual appointment.
   final int? sourceDocumentId;
+
+  /// "Prescription — 15 Sep 2026": the source document as named when
+  /// scheduling. Kept when that document is deleted.
+  final String? sourceDocumentLabel;
 
   /// Off by default; never turned on automatically.
   final bool reminderEnabled;
@@ -102,6 +107,7 @@ class Appointment {
     this.notes,
     this.personId,
     this.sourceDocumentId,
+    this.sourceDocumentLabel,
     this.reminderEnabled = false,
     this.reminderOffset,
     this.reminderTime,
@@ -118,7 +124,11 @@ class Appointment {
 
   /// Null for a manual appointment, or when the document was deleted.
   final int? sourceDocumentId;
+  final String? sourceDocumentLabel;
   final bool reminderEnabled;
+
+  /// Scheduled from a document that has since been deleted.
+  bool get sourceDocumentDeleted => sourceDocumentId == null && sourceDocumentLabel != null;
   final ReminderOffset? reminderOffset;
   final String? reminderTime;
   final DateTime? reminderAt;
@@ -141,6 +151,7 @@ class Appointment {
         notes: notes,
         personId: personId,
         sourceDocumentId: sourceDocumentId,
+        sourceDocumentLabel: sourceDocumentLabel,
         reminderEnabled: reminderEnabled,
         reminderOffset: reminderOffset,
         reminderTime: reminderTime,

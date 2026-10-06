@@ -5498,6 +5498,15 @@ class Appointments extends Table
     requiredDuringInsert: false,
     $customConstraints: 'NULL REFERENCES documents(id)ON DELETE SET NULL',
   );
+  late final GeneratedColumn<String> sourceDocumentLabel =
+      GeneratedColumn<String>(
+        'source_document_label',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        $customConstraints: 'NULL',
+      );
   late final GeneratedColumn<int> reminderEnabled = GeneratedColumn<int>(
     'reminder_enabled',
     aliasedName,
@@ -5563,6 +5572,7 @@ class Appointments extends Table
     hospital,
     notes,
     sourceDocumentId,
+    sourceDocumentLabel,
     reminderEnabled,
     reminderOffset,
     reminderTime,
@@ -5613,6 +5623,10 @@ class Appointments extends Table
         DriftSqlType.int,
         data['${effectivePrefix}source_document_id'],
       ),
+      sourceDocumentLabel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_document_label'],
+      ),
       reminderEnabled: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}reminder_enabled'],
@@ -5659,6 +5673,7 @@ class AppointmentsData extends DataClass
   final String? hospital;
   final String? notes;
   final int? sourceDocumentId;
+  final String? sourceDocumentLabel;
   final int reminderEnabled;
   final String? reminderOffset;
   final String? reminderTime;
@@ -5674,6 +5689,7 @@ class AppointmentsData extends DataClass
     this.hospital,
     this.notes,
     this.sourceDocumentId,
+    this.sourceDocumentLabel,
     required this.reminderEnabled,
     this.reminderOffset,
     this.reminderTime,
@@ -5703,6 +5719,9 @@ class AppointmentsData extends DataClass
     }
     if (!nullToAbsent || sourceDocumentId != null) {
       map['source_document_id'] = Variable<int>(sourceDocumentId);
+    }
+    if (!nullToAbsent || sourceDocumentLabel != null) {
+      map['source_document_label'] = Variable<String>(sourceDocumentLabel);
     }
     map['reminder_enabled'] = Variable<int>(reminderEnabled);
     if (!nullToAbsent || reminderOffset != null) {
@@ -5739,6 +5758,9 @@ class AppointmentsData extends DataClass
       sourceDocumentId: sourceDocumentId == null && nullToAbsent
           ? const Value.absent()
           : Value(sourceDocumentId),
+      sourceDocumentLabel: sourceDocumentLabel == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceDocumentLabel),
       reminderEnabled: Value(reminderEnabled),
       reminderOffset: reminderOffset == null && nullToAbsent
           ? const Value.absent()
@@ -5768,6 +5790,9 @@ class AppointmentsData extends DataClass
       hospital: serializer.fromJson<String?>(json['hospital']),
       notes: serializer.fromJson<String?>(json['notes']),
       sourceDocumentId: serializer.fromJson<int?>(json['sourceDocumentId']),
+      sourceDocumentLabel: serializer.fromJson<String?>(
+        json['sourceDocumentLabel'],
+      ),
       reminderEnabled: serializer.fromJson<int>(json['reminderEnabled']),
       reminderOffset: serializer.fromJson<String?>(json['reminderOffset']),
       reminderTime: serializer.fromJson<String?>(json['reminderTime']),
@@ -5788,6 +5813,7 @@ class AppointmentsData extends DataClass
       'hospital': serializer.toJson<String?>(hospital),
       'notes': serializer.toJson<String?>(notes),
       'sourceDocumentId': serializer.toJson<int?>(sourceDocumentId),
+      'sourceDocumentLabel': serializer.toJson<String?>(sourceDocumentLabel),
       'reminderEnabled': serializer.toJson<int>(reminderEnabled),
       'reminderOffset': serializer.toJson<String?>(reminderOffset),
       'reminderTime': serializer.toJson<String?>(reminderTime),
@@ -5806,6 +5832,7 @@ class AppointmentsData extends DataClass
     Value<String?> hospital = const Value.absent(),
     Value<String?> notes = const Value.absent(),
     Value<int?> sourceDocumentId = const Value.absent(),
+    Value<String?> sourceDocumentLabel = const Value.absent(),
     int? reminderEnabled,
     Value<String?> reminderOffset = const Value.absent(),
     Value<String?> reminderTime = const Value.absent(),
@@ -5823,6 +5850,9 @@ class AppointmentsData extends DataClass
     sourceDocumentId: sourceDocumentId.present
         ? sourceDocumentId.value
         : this.sourceDocumentId,
+    sourceDocumentLabel: sourceDocumentLabel.present
+        ? sourceDocumentLabel.value
+        : this.sourceDocumentLabel,
     reminderEnabled: reminderEnabled ?? this.reminderEnabled,
     reminderOffset: reminderOffset.present
         ? reminderOffset.value
@@ -5844,6 +5874,9 @@ class AppointmentsData extends DataClass
       sourceDocumentId: data.sourceDocumentId.present
           ? data.sourceDocumentId.value
           : this.sourceDocumentId,
+      sourceDocumentLabel: data.sourceDocumentLabel.present
+          ? data.sourceDocumentLabel.value
+          : this.sourceDocumentLabel,
       reminderEnabled: data.reminderEnabled.present
           ? data.reminderEnabled.value
           : this.reminderEnabled,
@@ -5872,6 +5905,7 @@ class AppointmentsData extends DataClass
           ..write('hospital: $hospital, ')
           ..write('notes: $notes, ')
           ..write('sourceDocumentId: $sourceDocumentId, ')
+          ..write('sourceDocumentLabel: $sourceDocumentLabel, ')
           ..write('reminderEnabled: $reminderEnabled, ')
           ..write('reminderOffset: $reminderOffset, ')
           ..write('reminderTime: $reminderTime, ')
@@ -5892,6 +5926,7 @@ class AppointmentsData extends DataClass
     hospital,
     notes,
     sourceDocumentId,
+    sourceDocumentLabel,
     reminderEnabled,
     reminderOffset,
     reminderTime,
@@ -5911,6 +5946,7 @@ class AppointmentsData extends DataClass
           other.hospital == this.hospital &&
           other.notes == this.notes &&
           other.sourceDocumentId == this.sourceDocumentId &&
+          other.sourceDocumentLabel == this.sourceDocumentLabel &&
           other.reminderEnabled == this.reminderEnabled &&
           other.reminderOffset == this.reminderOffset &&
           other.reminderTime == this.reminderTime &&
@@ -5928,6 +5964,7 @@ class AppointmentsCompanion extends UpdateCompanion<AppointmentsData> {
   final Value<String?> hospital;
   final Value<String?> notes;
   final Value<int?> sourceDocumentId;
+  final Value<String?> sourceDocumentLabel;
   final Value<int> reminderEnabled;
   final Value<String?> reminderOffset;
   final Value<String?> reminderTime;
@@ -5943,6 +5980,7 @@ class AppointmentsCompanion extends UpdateCompanion<AppointmentsData> {
     this.hospital = const Value.absent(),
     this.notes = const Value.absent(),
     this.sourceDocumentId = const Value.absent(),
+    this.sourceDocumentLabel = const Value.absent(),
     this.reminderEnabled = const Value.absent(),
     this.reminderOffset = const Value.absent(),
     this.reminderTime = const Value.absent(),
@@ -5959,6 +5997,7 @@ class AppointmentsCompanion extends UpdateCompanion<AppointmentsData> {
     this.hospital = const Value.absent(),
     this.notes = const Value.absent(),
     this.sourceDocumentId = const Value.absent(),
+    this.sourceDocumentLabel = const Value.absent(),
     this.reminderEnabled = const Value.absent(),
     this.reminderOffset = const Value.absent(),
     this.reminderTime = const Value.absent(),
@@ -5975,6 +6014,7 @@ class AppointmentsCompanion extends UpdateCompanion<AppointmentsData> {
     Expression<String>? hospital,
     Expression<String>? notes,
     Expression<int>? sourceDocumentId,
+    Expression<String>? sourceDocumentLabel,
     Expression<int>? reminderEnabled,
     Expression<String>? reminderOffset,
     Expression<String>? reminderTime,
@@ -5991,6 +6031,8 @@ class AppointmentsCompanion extends UpdateCompanion<AppointmentsData> {
       if (hospital != null) 'hospital': hospital,
       if (notes != null) 'notes': notes,
       if (sourceDocumentId != null) 'source_document_id': sourceDocumentId,
+      if (sourceDocumentLabel != null)
+        'source_document_label': sourceDocumentLabel,
       if (reminderEnabled != null) 'reminder_enabled': reminderEnabled,
       if (reminderOffset != null) 'reminder_offset': reminderOffset,
       if (reminderTime != null) 'reminder_time': reminderTime,
@@ -6009,6 +6051,7 @@ class AppointmentsCompanion extends UpdateCompanion<AppointmentsData> {
     Value<String?>? hospital,
     Value<String?>? notes,
     Value<int?>? sourceDocumentId,
+    Value<String?>? sourceDocumentLabel,
     Value<int>? reminderEnabled,
     Value<String?>? reminderOffset,
     Value<String?>? reminderTime,
@@ -6025,6 +6068,7 @@ class AppointmentsCompanion extends UpdateCompanion<AppointmentsData> {
       hospital: hospital ?? this.hospital,
       notes: notes ?? this.notes,
       sourceDocumentId: sourceDocumentId ?? this.sourceDocumentId,
+      sourceDocumentLabel: sourceDocumentLabel ?? this.sourceDocumentLabel,
       reminderEnabled: reminderEnabled ?? this.reminderEnabled,
       reminderOffset: reminderOffset ?? this.reminderOffset,
       reminderTime: reminderTime ?? this.reminderTime,
@@ -6061,6 +6105,11 @@ class AppointmentsCompanion extends UpdateCompanion<AppointmentsData> {
     if (sourceDocumentId.present) {
       map['source_document_id'] = Variable<int>(sourceDocumentId.value);
     }
+    if (sourceDocumentLabel.present) {
+      map['source_document_label'] = Variable<String>(
+        sourceDocumentLabel.value,
+      );
+    }
     if (reminderEnabled.present) {
       map['reminder_enabled'] = Variable<int>(reminderEnabled.value);
     }
@@ -6093,6 +6142,7 @@ class AppointmentsCompanion extends UpdateCompanion<AppointmentsData> {
           ..write('hospital: $hospital, ')
           ..write('notes: $notes, ')
           ..write('sourceDocumentId: $sourceDocumentId, ')
+          ..write('sourceDocumentLabel: $sourceDocumentLabel, ')
           ..write('reminderEnabled: $reminderEnabled, ')
           ..write('reminderOffset: $reminderOffset, ')
           ..write('reminderTime: $reminderTime, ')

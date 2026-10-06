@@ -589,6 +589,7 @@ void main() {
         expect(appt.time, '10:30');
         expect(appt.doctor, 'Dr Test Kumar');
         expect(appt.hospital, 'Test Hospital');
+        expect(appt.sourceDocumentLabel, 'Prescription');
         expect(appt.reminderEnabled, 1);
         expect(appt.reminderOffset, 'custom');
         expect(appt.reminderAt, 1790900000, reason: 'same alert time');

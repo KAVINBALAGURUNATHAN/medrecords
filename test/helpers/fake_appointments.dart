@@ -39,6 +39,7 @@ class FakeAppointmentRepository implements AppointmentRepository {
         notes: _blank(d.notes),
         personId: d.personId,
         sourceDocumentId: d.sourceDocumentId,
+        sourceDocumentLabel: d.sourceDocumentLabel,
         reminderEnabled: d.reminderEnabled && d.reminderOffset != null,
         reminderOffset: d.reminderEnabled ? d.reminderOffset : null,
         reminderTime: d.reminderEnabled && d.reminderOffset != ReminderOffset.custom ? d.reminderTime : null,
