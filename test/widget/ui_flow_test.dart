@@ -81,6 +81,16 @@ class FakeRepository implements DocumentRepository {
     _changes.add(null);
   }
 
+  final followUpSets = <(int, DateTime)>[];
+
+  @override
+  Future<void> setFollowUpDate(int documentId, DateTime date) async {
+    followUpSets.add((documentId, date));
+    final i = docs.indexWhere((d) => d.id == documentId);
+    docs[i] = withFollowUpDate(docs[i], date);
+    _changes.add(null);
+  }
+
   @override
   Future<MedicalDocument> updateDocument(MedicalDocument document, NewDocumentMetadata m) async {
     updates.add(m);
@@ -163,6 +173,26 @@ MedicalDocument withPerson(MedicalDocument d, int? personId) => MedicalDocument(
       hospital: d.hospital,
       followUpDate: d.followUpDate,
       personId: personId,
+      labResults: d.labResults,
+      medicines: d.medicines,
+    );
+
+/// [d] with only the follow-up date changed.
+MedicalDocument withFollowUpDate(MedicalDocument d, DateTime date) => MedicalDocument(
+      id: d.id,
+      type: d.type,
+      title: d.title,
+      fileRef: d.fileRef,
+      fileKind: d.fileKind,
+      createdAt: d.createdAt,
+      documentDate: d.documentDate,
+      reportDate: d.reportDate,
+      doctor: d.doctor,
+      hospital: d.hospital,
+      followUpDate: date,
+      followUpTime: d.followUpTime,
+      followUpInstructions: d.followUpInstructions,
+      personId: d.personId,
       labResults: d.labResults,
       medicines: d.medicines,
     );

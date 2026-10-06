@@ -272,6 +272,13 @@ class DriftDocumentRepository implements DocumentRepository {
   }
 
   @override
+  Future<void> setFollowUpDate(int documentId, DateTime date) async {
+    await (_db.update(_db.documents)..where((d) => d.id.equals(documentId)))
+        .write(DocumentsCompanion(followUpDate: Value(_dateOnlyOrNull(date))));
+    AppLogger.event('document_follow_up_set');
+  }
+
+  @override
   Future<Uint8List> readOriginal(MedicalDocument document) =>
       _files.read(document.fileRef);
 

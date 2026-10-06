@@ -438,4 +438,29 @@ void main() {
       expect(await repo.findByContentHash('hash-1'), isNotNull);
     });
   });
+  test('setFollowUpDate changes only the follow-up date', () async {
+    final source = await sourceFile('rx.pdf');
+    final doc = await repo.importDocument(
+      sourcePath: source.path,
+      metadata: NewDocumentMetadata(
+        type: DocumentType.prescription,
+        title: 'Prescription',
+        documentDate: DateTime(2026, 9, 15),
+        reportDate: DateTime(2026, 9, 16),
+        doctor: 'Dr. Test',
+        medicines: const [Medicine(name: 'Test tablet 500 mg', frequency: '1-0-1')],
+      ),
+    );
+
+    await repo.setFollowUpDate(doc.id, DateTime(2026, 10, 10, 14, 30));
+
+    final saved = (await repo.findById(doc.id))!;
+    expect(saved.followUpDate, DateTime(2026, 10, 10), reason: 'stored as a date only');
+    expect(saved.documentDate, DateTime(2026, 9, 15));
+    expect(saved.reportDate, DateTime(2026, 9, 16));
+    expect(saved.createdAt, doc.createdAt);
+    expect(saved.doctor, 'Dr. Test');
+    expect(saved.title, 'Prescription');
+    expect(saved.medicines.single.name, 'Test tablet 500 mg');
+  });
 }
