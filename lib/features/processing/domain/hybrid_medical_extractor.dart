@@ -781,9 +781,10 @@ class _Merge {
   /// Merges one sub-value of a matched row (rules [a], AI [b]) by the same
   /// cases as a field: agreement; one side only (an AI value only when it
   /// is in the text); a disagreement decided by the text. When both are in
-  /// the text, [preferFirst] picks the kept one and the other is named in
-  /// [notes] (the row is then UNCERTAIN); when neither is, the rules' value
-  /// is kept, flagged in [notes], and the AI's is never shown.
+  /// the text, the rules' value is kept and the AI's is named in [notes]
+  /// (the row is then UNCERTAIN); when neither is, the rules' value is kept,
+  /// flagged in [notes], and the AI's is never shown. [preferFirst] only
+  /// chooses the spelling when both are the same value.
   String? _pick(
     String? a,
     String? b, {
@@ -806,9 +807,10 @@ class _Merge {
       return ga ? a : b;
     }
     if (ga) {
-      final keep = preferFirst ? a : b, other = preferFirst ? b : a;
-      notes.add('$label: ${preferFirst ? 'the AI' : 'the rules'} read "$other"');
-      return keep;
+      // Both written: never picked silently. The rules' value is kept (it
+      // was read from its own line) and the AI's reading is named.
+      notes.add('$label: the AI read "$b"');
+      return a;
     }
     rejected++;
     notes.add('$label differs');

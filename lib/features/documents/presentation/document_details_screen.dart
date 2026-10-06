@@ -99,11 +99,10 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
       context,
       title: 'Delete this record?',
       message:
-          'This will remove the record from your medical-record timeline '
-          'and permanently delete the copy of the document stored in this '
-          'app. This cannot be undone.\n\n'
-          'Any file you originally imported from elsewhere on your device '
-          'is not affected.',
+          'The record and the copy of the document saved in this app will be '
+          'deleted. This cannot be undone.\n\n'
+          'The original file elsewhere on your phone (for example in '
+          'Downloads or WhatsApp) is not affected.',
       confirmLabel: 'Delete',
       destructive: true,
     );
@@ -125,18 +124,18 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final doc = _doc;
     final imaging = doc.imaging;
     final bill = doc.bill;
     final documentDate = doc.documentDate;
     final reminders = AppScope.of(context).medicines != null;
-    // A prescription is read for its medicines: they come first, the
-    // document information last.
-    final medicinesFirst = doc.medicines.isNotEmpty && _medicinesFirstTypes.contains(doc.type);
+    // Key information first: the header says what, when and where; the
+    // results or medicines follow straight away. Who/where details come
+    // after them, and admin details (file, IDs, import date) are folded
+    // away under "More details" at the bottom.
     final documentInfo = <Widget>[
-      const SectionHeader('Document information'),
-      _SectionCard(
+      _Section(
+        title: 'About this record',
         children: _divided([
           MetadataRow(label: 'Type', value: doc.type.label),
           MetadataRow(label: 'Date', value: documentDate == null ? null : formatLongDate(documentDate)),
@@ -153,10 +152,6 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
           if (_hasText(doc.patientName)) MetadataRow(label: 'Patient', value: doc.patientName),
           if (_hasText(doc.patientAge)) MetadataRow(label: 'Age', value: doc.patientAge),
           if (_hasText(doc.patientSex)) MetadataRow(label: 'Gender', value: doc.patientSex),
-          if (_hasText(doc.patientIdNumber)) MetadataRow(label: 'UHID / MR number', value: doc.patientIdNumber),
-          if (_hasText(doc.visitId)) MetadataRow(label: 'Visit ID', value: doc.visitId),
-          MetadataRow(label: 'File', value: doc.fileKind.label),
-          MetadataRow(label: 'Added to app (import date)', value: formatLongDate(doc.createdAt)),
         ]),
       ),
     ];
@@ -164,7 +159,8 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
     return Scaffold(
       backgroundColor: AppColors.card,
       // No app bar title: the header below shows the record's title and
-      // type, so they are not repeated.
+      // type, so they are not repeated. Edit and Delete are labelled
+      // buttons at the bottom, not bare icons up here.
       appBar: AppBar(
         backgroundColor: AppColors.card,
         actions: [
@@ -172,30 +168,7 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
             const Padding(
               padding: EdgeInsets.all(14),
               child: SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)),
-            )
-          else ...[
-            if (doc.labResults.isNotEmpty)
-              IconButton(
-                tooltip: 'Trends',
-                color: AppColors.primary,
-                icon: const Icon(Icons.show_chart),
-                onPressed: () => Navigator.of(
-                  context,
-                ).push(MaterialPageRoute(builder: (_) => TrendsScreen(initialPerson: PersonFilter.forDocument(doc)))),
-              ),
-            IconButton(
-              tooltip: 'Edit record',
-              color: AppColors.primary,
-              icon: const Icon(Icons.edit_outlined),
-              onPressed: _edit,
             ),
-            IconButton(
-              tooltip: 'Delete record',
-              color: AppColors.error,
-              icon: const Icon(Icons.delete_outline),
-              onPressed: _confirmDelete,
-            ),
-          ],
         ],
       ),
       body: ListView(
@@ -206,9 +179,8 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
             const SizedBox(height: 16),
             _PersonTile(doc: doc, people: people.watchAll(), onChange: _changePerson),
           ],
-          if (medicinesFirst)
-            PrescriptionMedicinesSection(document: doc, showReminders: reminders)
-          else ...[const SizedBox(height: 32), ...documentInfo],
+          if (doc.medicines.isNotEmpty && _medicinesFirstTypes.contains(doc.type))
+            PrescriptionMedicinesSection(document: doc, showReminders: reminders),
           if (_hasText(doc.diagnosis)) _Section(title: 'Diagnosis', children: [_Paragraph(doc.diagnosis!)]),
           if (doc.labResults.isNotEmpty)
             _Section(
@@ -216,6 +188,16 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
               children: [
                 LabResultsTable(results: doc.labResults),
                 const MedicalDisclaimer(),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                  child: SecondaryButton(
+                    label: 'See trends over time',
+                    icon: Icons.show_chart,
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => TrendsScreen(initialPerson: PersonFilter.forDocument(doc))),
+                    ),
+                  ),
+                ),
               ],
             ),
           // For the whole report, so it sits apart from the last test.
@@ -228,7 +210,7 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
                 ),
               ],
             ),
-          if (doc.medicines.isNotEmpty && !medicinesFirst)
+          if (doc.medicines.isNotEmpty && !_medicinesFirstTypes.contains(doc.type))
             PrescriptionMedicinesSection(document: doc, showReminders: reminders),
           if (imaging != null && !imaging.isEmpty)
             _Section(
@@ -246,34 +228,67 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
           _Section(title: 'Follow-up', children: [FollowUpSection(document: doc)]),
           if (_hasText(doc.testsOrdered)) _Section(title: 'Tests ordered', children: [_Paragraph(doc.testsOrdered!)]),
           if (_hasText(doc.notes)) _Section(title: 'Notes', children: [_Paragraph(doc.notes!)]),
-          if (medicinesFirst) ...[const SizedBox(height: 24), ...documentInfo],
-          if (_hasText(doc.extractedText)) ...[const SizedBox(height: 24), _ExtractedText(text: doc.extractedText!)],
-          if (doc.extractionSource != null) ...[
-            const SizedBox(height: 24),
-            Text(
-              _sourceText(doc.extractionSource!, doc.extractionEngine),
-              style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
-            ),
-          ],
+          ...documentInfo,
+          const SizedBox(height: 24),
+          _MoreDetails(doc: doc),
         ],
       ),
-      // Pinned so the main action stays visible on short screens and
-      // with large text.
+      // Pinned so the actions stay visible on short screens and with
+      // large text. The main action is the filled one.
       bottomNavigationBar: SafeArea(
         child: Container(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
             color: AppColors.card,
             border: Border(top: BorderSide(color: AppColors.border)),
           ),
-          child: PrimaryButton(
-            label: 'Open Original',
-            icon: Icons.open_in_new,
-            onPressed: _deleting
-                ? null
-                : () =>
-                      Navigator.of(context)
-                          .push(MaterialPageRoute(builder: (_) => DocumentViewerScreen(document: doc))),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Tooltip(
+                      message: 'Edit record',
+                      excludeFromSemantics: true,
+                      child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(minimumSize: const Size(64, 48)),
+                        onPressed: _deleting ? null : _edit,
+                        icon: const Icon(Icons.edit_outlined),
+                        label: const Text('Edit'),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Tooltip(
+                      message: 'Delete record',
+                      excludeFromSemantics: true,
+                      child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(64, 48),
+                          foregroundColor: AppColors.errorStrong,
+                          side: const BorderSide(color: AppColors.errorStrong),
+                        ),
+                        onPressed: _deleting ? null : _confirmDelete,
+                        icon: const Icon(Icons.delete_outline),
+                        label: const Text('Delete'),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              PrimaryButton(
+                label: 'View original document',
+                icon: Icons.open_in_new,
+                onPressed: _deleting
+                    ? null
+                    : () => Navigator.of(context)
+                        .push(MaterialPageRoute(builder: (_) => DocumentViewerScreen(document: doc))),
+              ),
+            ],
           ),
         ),
       ),
@@ -288,8 +303,8 @@ const _medicinesFirstTypes = {DocumentType.prescription, DocumentType.doctorVisi
 
 String _sourceText(ExtractionSource source, ExtractionEngine? engine) {
   final read = switch (source) {
-    ExtractionSource.pdfText => 'read from the PDF text',
-    ExtractionSource.ocr => 'read with on-device OCR',
+    ExtractionSource.pdfText => 'read from the text in the PDF',
+    ExtractionSource.ocr => 'read from the picture on this phone (OCR)',
     ExtractionSource.manual => null,
   };
   if (read == null) return 'Details entered manually.';
@@ -300,7 +315,7 @@ String _sourceText(ExtractionSource source, ExtractionEngine? engine) {
     ExtractionEngine.hybrid => ', suggested by built-in rules and on-device AI',
     null => '',
   };
-  return 'Details $read$by, and verified by you.';
+  return 'Details $read$by, and checked by you.';
 }
 
 List<Widget> _divided(List<Widget> rows) => [
@@ -358,8 +373,12 @@ class _Header extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                date == null ? 'Date not specified' : formatLongDate(date),
-                style: date == null ? muted?.copyWith(fontStyle: FontStyle.italic) : muted,
+                date == null
+                    ? 'Date not specified'
+                    : [?relativeDay(date), formatLongDate(date)].join(' · '),
+                style: date == null
+                    ? muted?.copyWith(fontStyle: FontStyle.italic)
+                    : theme.textTheme.bodyLarge?.copyWith(color: AppColors.text, fontWeight: FontWeight.w600),
               ),
               if (_hasText(doc.hospital)) Text(doc.hospital!, style: muted),
               if (isRealDoctor(doc.doctor)) Text(doc.doctor!.trim(), style: muted),
@@ -472,29 +491,54 @@ class _AmountRow extends StatelessWidget {
   }
 }
 
-class _ExtractedText extends StatelessWidget {
-  const _ExtractedText({required this.text});
+/// Admin details most people never need, folded away: hospital ID numbers,
+/// file type, the date it was added, how the details were read, and the
+/// full text read from the document.
+class _MoreDetails extends StatelessWidget {
+  const _MoreDetails({required this.doc});
 
-  final String text;
+  final MedicalDocument doc;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final text = doc.extractedText;
+    final source = doc.extractionSource;
     return Card(
       elevation: 0,
       clipBehavior: Clip.antiAlias,
       child: ExpansionTile(
         shape: const Border(),
         collapsedShape: const Border(),
-        title: const Text('Extracted text'),
-        subtitle: const Text('Raw text from the document, for reference'),
+        minTileHeight: 64,
+        leading: const Icon(Icons.info_outline, color: AppColors.primary),
+        title: Text('More details', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+        subtitle: const Text('File, ID numbers and the text read from the document'),
         childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        expandedCrossAxisAlignment: CrossAxisAlignment.start,
+        expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SelectableText(
-            text,
-            style: theme.textTheme.bodySmall?.copyWith(fontFamily: 'monospace', color: AppColors.text),
-          ),
+          ..._divided([
+            if (_hasText(doc.patientIdNumber))
+              MetadataRow(label: 'Hospital patient ID (UHID / MR number)', value: doc.patientIdNumber),
+            if (_hasText(doc.visitId)) MetadataRow(label: 'Visit ID', value: doc.visitId),
+            MetadataRow(label: 'File type', value: doc.fileKind.label),
+            MetadataRow(label: 'Added to this app on', value: formatLongDate(doc.createdAt)),
+            if (source != null) MetadataRow(label: 'How the details were read', value: _sourceText(source, doc.extractionEngine)),
+          ]),
+          if (_hasText(text)) ...[
+            const SizedBox(height: AppSpacing.md),
+            const Divider(),
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              'Text read from the document',
+              style: theme.textTheme.labelLarge?.copyWith(color: AppColors.textSecondary),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            SelectableText(
+              text!,
+              style: theme.textTheme.bodyMedium?.copyWith(fontFamily: 'monospace', color: AppColors.text),
+            ),
+          ],
         ],
       ),
     );

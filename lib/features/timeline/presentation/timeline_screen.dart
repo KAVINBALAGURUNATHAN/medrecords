@@ -354,7 +354,7 @@ class _FirstRunGuide extends StatelessWidget {
   final bool canReceiveShares;
 
   static const _steps = [
-    (Icons.upload_file_outlined, 'Import a PDF or a photo of a report.'),
+    (Icons.upload_file_outlined, 'Add a PDF or a photo of a report.'),
     (Icons.fact_check_outlined, 'Check the details found, then save.'),
     (Icons.timeline_outlined, 'Find it here, sorted by date.'),
   ];
@@ -443,7 +443,7 @@ class _FirstRunGuide extends StatelessWidget {
                     const SizedBox(width: 8),
                     Flexible(
                       child: Text(
-                        'Import from WhatsApp or email: tap Share → Medical Records.',
+                        'From WhatsApp or email: tap Share, then choose Medical Records.',
                         textAlign: TextAlign.center,
                         style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
                       ),

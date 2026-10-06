@@ -141,7 +141,7 @@ void main() {
     await _pump(tester, cards: {1: _stamped(_full)});
 
     expect(find.bySemanticsLabel('Allergy: Penicillin'), findsOneWidget);
-    expect(find.text('ALLERGIES'), findsOneWidget);
+    expect(find.text('Allergies'), findsOneWidget);
     final allergy = tester.widget<Text>(find.text('Penicillin'));
     final condition = tester.widget<Text>(find.text('Type 2 diabetes'));
     expect(allergy.style!.fontSize!, greaterThan(condition.style!.fontSize!));
@@ -310,6 +310,6 @@ void main() {
     await _settle(tester);
     await _tap(tester, find.byTooltip('More options'));
     await _tap(tester, find.text('Emergency card'));
-    expect(find.text('ALLERGIES'), findsOneWidget);
+    expect(find.text('Allergies'), findsOneWidget);
   });
 }

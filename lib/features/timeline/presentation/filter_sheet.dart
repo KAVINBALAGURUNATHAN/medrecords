@@ -96,7 +96,7 @@ class _FilterSheetState extends State<_FilterSheet> {
               ),
             ),
             const SizedBox(height: 20),
-            const SectionHeader('Document type'),
+            const SectionHeader('Type of record'),
             Wrap(
               spacing: 8,
               children: [

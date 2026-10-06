@@ -66,6 +66,10 @@ Future<PersonFilter?> showSummaryPersonPicker(
             for (final p in people)
               option(PersonFilter.person(p.id), p.displayName, Icons.person_outline),
             option(PersonFilter.unassigned, 'Unassigned records', Icons.help_outline),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: SecondaryButton(label: 'Cancel', onPressed: () => Navigator.pop(sheetContext)),
+            ),
           ],
         ),
       );
@@ -210,7 +214,24 @@ class _SummaryPreview extends StatelessWidget {
       children: [
         _InfoBox(
           children: [
-            Text(includedNote(s), style: theme.textTheme.bodyMedium),
+            Text(
+              'The PDF will include:',
+              style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700, color: AppColors.navy),
+            ),
+            const SizedBox(height: 4),
+            for (final item in includedItems(s))
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const ExcludeSemantics(child: Text('•  ')),
+                    Expanded(child: Text(item, style: theme.textTheme.bodyMedium)),
+                  ],
+                ),
+              ),
+            const SizedBox(height: 4),
+            Text('The original files are not attached.', style: theme.textTheme.bodyMedium),
             const SizedBox(height: 8),
             Text(
               canShare

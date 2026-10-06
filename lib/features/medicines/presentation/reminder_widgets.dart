@@ -42,7 +42,8 @@ class SuggestionNote extends StatelessWidget {
   }
 }
 
-/// A labelled value that opens a picker when tapped (48dp+ tall).
+/// A labelled value that opens a picker when tapped. Drawn as an outlined
+/// box with a visible "Change" so it clearly looks tappable (56dp tall).
 class DateRow extends StatelessWidget {
   const DateRow({
     super.key,
@@ -51,6 +52,7 @@ class DateRow extends StatelessWidget {
     required this.onTap,
     this.onClear,
     this.clearLabel = 'Clear',
+    this.icon = Icons.event_outlined,
   });
 
   final String label;
@@ -58,48 +60,68 @@ class DateRow extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback? onClear;
   final String clearLabel;
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Row(
-      children: [
-        Expanded(
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(8),
-            child: Semantics(
-              button: true,
-              label: '$label: $value. Change',
-              excludeSemantics: true,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 56),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.event_outlined, color: AppColors.primary),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(label, style: theme.textTheme.labelMedium?.copyWith(color: AppColors.textSecondary)),
-                            Text(value, style: theme.textTheme.bodyLarge),
-                          ],
-                        ),
+    final radius = BorderRadius.circular(12);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        children: [
+          Expanded(
+            child: Material(
+              color: AppColors.card,
+              shape: RoundedRectangleBorder(borderRadius: radius, side: const BorderSide(color: AppColors.border)),
+              child: InkWell(
+                onTap: onTap,
+                borderRadius: radius,
+                child: Semantics(
+                  button: true,
+                  label: '$label: $value. Change',
+                  excludeSemantics: true,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 56),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+                      child: Row(
+                        children: [
+                          Icon(icon, color: AppColors.primary),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(label, style: theme.textTheme.labelMedium?.copyWith(color: AppColors.textSecondary)),
+                                Text(
+                                  value,
+                                  style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            'Change',
+                            style: theme.textTheme.labelLarge?.copyWith(
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
                 ),
               ),
             ),
           ),
-        ),
-        if (onClear != null)
-          IconButton(tooltip: clearLabel, icon: const Icon(Icons.close), onPressed: onClear),
-      ],
+          if (onClear != null)
+            IconButton(tooltip: clearLabel, icon: const Icon(Icons.close), onPressed: onClear),
+        ],
+      ),
     );
   }
 }

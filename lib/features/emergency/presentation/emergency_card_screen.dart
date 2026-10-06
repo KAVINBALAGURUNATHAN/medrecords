@@ -253,11 +253,17 @@ class _EmergencyCardScreenState extends State<EmergencyCardScreen> {
           title: const Text('Emergency card'),
           actions: [
             if (editTarget != null)
-              IconButton(
-                tooltip: 'Edit emergency card',
-                icon: const Icon(Icons.edit_outlined),
-                onPressed: editTarget,
+              // Labelled: an icon alone is easy to miss.
+              Tooltip(
+                message: 'Edit emergency card',
+                excludeFromSemantics: true,
+                child: TextButton.icon(
+                  onPressed: editTarget,
+                  icon: const Icon(Icons.edit_outlined),
+                  label: Semantics(label: 'Edit emergency card', excludeSemantics: true, child: const Text('Edit')),
+                ),
               ),
+              const SizedBox(width: 4),
           ],
         ),
         body: body,

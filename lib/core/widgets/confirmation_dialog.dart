@@ -18,7 +18,8 @@ Future<bool> showConfirmationDialog(
         title: Text(title),
         content: SingleChildScrollView(child: Text(message)),
         actions: [
-          TextButton(
+          OutlinedButton(
+            style: OutlinedButton.styleFrom(minimumSize: const Size(64, 48)),
             onPressed: () => Navigator.pop(context, false),
             child: const Text('Cancel'),
           ),

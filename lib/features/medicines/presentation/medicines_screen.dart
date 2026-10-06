@@ -56,7 +56,12 @@ class _MedicinesScreenState extends State<MedicinesScreen> {
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Medicines'),
-          bottom: const TabBar(tabs: [Tab(text: 'Medicines'), Tab(text: 'Reminders')]),
+          bottom: const TabBar(
+            tabs: [
+              Tab(icon: Icon(Icons.medication_outlined), text: 'Medicines', iconMargin: EdgeInsets.only(bottom: 2)),
+              Tab(icon: Icon(Icons.alarm_outlined), text: 'Reminders', iconMargin: EdgeInsets.only(bottom: 2)),
+            ],
+          ),
         ),
         body: StreamBuilder<List<Person>>(
           stream: _people,

@@ -114,7 +114,7 @@ class _SearchScreenState extends State<SearchScreen> {
       return const EmptyState(
         icon: Icons.manage_search,
         title: 'Search your records',
-        message: 'Search by title, document type, doctor or hospital.',
+        message: 'Type a doctor, hospital, test or medicine name, or any word from a record.',
       );
     }
     return StreamBuilder<List<MedicalDocument>>(
