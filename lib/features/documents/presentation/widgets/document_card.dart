@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/clock_time.dart';
 import '../../../../core/utils/date_format.dart';
+import '../../domain/doctor_name.dart';
 import '../../domain/document_type.dart';
 import '../../../trends/domain/lab_values.dart';
 import '../../domain/medical_details.dart';
 import '../../domain/medical_document.dart';
+import '../../domain/medicine_readable.dart';
 
 extension DocumentTypeIcon on DocumentType {
   IconData get icon => switch (this) {
@@ -66,8 +68,7 @@ List<String> documentSummaryLines(MedicalDocument document) {
     }
     if (lab.more > 0) lines.add(_moreTests(lab.more));
   } else if (document.medicines.isNotEmpty) {
-    final n = document.medicines.length;
-    lines.add(n == 1 ? '1 medicine' : '$n medicines');
+    lines.add(medicinesSummaryLine(document.medicines));
     if (followUp != null) lines.add('Follow-up: ${formatLongDate(followUp)}${_at(document.followUpTime)}');
   } else if (document.imaging != null && !document.imaging!.isEmpty) {
     final imaging = document.imaging!;
@@ -86,11 +87,7 @@ List<String> documentSummaryLines(MedicalDocument document) {
   return lines.take(4).toList();
 }
 
-/// "Dr.SELF", "Self", "-": a referral to oneself, not a doctor to show.
-bool _isRealDoctor(String? doctor) {
-  final d = doctor?.replaceAll(RegExp(r'^dr\.?\s*', caseSensitive: false), '').trim().toLowerCase();
-  return d != null && d.isNotEmpty && !const {'self', '-', 'na', 'n/a', 'nil', 'none'}.contains(d);
-}
+bool _isRealDoctor(String? doctor) => isRealDoctor(doctor);
 
 /// Everything a [DocumentCard] shows that is derived from the document.
 /// Computed once per document object and reused on every rebuild (scrolling

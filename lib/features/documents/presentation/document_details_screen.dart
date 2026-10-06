@@ -10,6 +10,7 @@ import '../../../core/widgets/confirmation_dialog.dart';
 import '../../../core/widgets/medical_disclaimer.dart';
 import '../../../core/widgets/metadata_row.dart';
 import '../../../core/widgets/section_header.dart';
+import '../domain/document_type.dart';
 import '../domain/medical_details.dart';
 import '../domain/medical_document.dart';
 import '../../medicines/presentation/document_reminder_actions.dart';
@@ -21,6 +22,7 @@ import 'document_viewer_screen.dart';
 import 'review_document_screen.dart';
 import 'widgets/document_card.dart';
 import 'widgets/lab_results_table.dart';
+import 'widgets/prescription_medicine_card.dart';
 
 /// Shows the user-verified medical information stored for one document.
 /// Empty sections are hidden; nothing is ever filled with placeholder values.
@@ -107,6 +109,34 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
     final documentDate = doc.documentDate;
     final followUpDate = doc.followUpDate;
     final reminders = AppScope.of(context).medicines != null;
+    // A prescription is read for its medicines: they come first, the
+    // document information last.
+    final medicinesFirst = doc.medicines.isNotEmpty && _medicinesFirstTypes.contains(doc.type);
+    final documentInfo = <Widget>[
+      const SectionHeader('Document information'),
+      _SectionCard(
+        children: _divided([
+          MetadataRow(label: 'Type', value: doc.type.label),
+          MetadataRow(label: 'Date', value: documentDate == null ? null : formatLongDate(documentDate)),
+          if (doc.reportDate case final d?) MetadataRow(label: 'Report date', value: formatLongDate(d)),
+          MetadataRow(
+            label: doc.doctorRole == null || doc.doctorRole == 'Doctor' ? 'Doctor' : 'Doctor (${doc.doctorRole})',
+            value: doc.doctor,
+          ),
+          MetadataRow(label: 'Hospital', value: doc.hospital),
+          if (_hasText(doc.facilityLocation))
+            MetadataRow(label: 'Hospital / Lab location', value: doc.facilityLocation),
+          if (_hasText(doc.department)) MetadataRow(label: 'Department', value: doc.department),
+          if (_hasText(doc.patientName)) MetadataRow(label: 'Patient', value: doc.patientName),
+          if (_hasText(doc.patientAge)) MetadataRow(label: 'Age', value: doc.patientAge),
+          if (_hasText(doc.patientSex)) MetadataRow(label: 'Gender', value: doc.patientSex),
+          if (_hasText(doc.patientIdNumber)) MetadataRow(label: 'UHID / MR number', value: doc.patientIdNumber),
+          if (_hasText(doc.visitId)) MetadataRow(label: 'Visit ID', value: doc.visitId),
+          MetadataRow(label: 'File', value: doc.fileKind.label),
+          MetadataRow(label: 'Added to app (import date)', value: formatLongDate(doc.createdAt)),
+        ]),
+      ),
+    ];
 
     return Scaffold(
       backgroundColor: AppColors.card,
@@ -152,30 +182,9 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
             const SizedBox(height: 16),
             _PersonTile(doc: doc, people: people.watchAll(), onChange: _changePerson),
           ],
-          const SizedBox(height: 32),
-          const SectionHeader('Document information'),
-          _SectionCard(
-            children: _divided([
-              MetadataRow(label: 'Type', value: doc.type.label),
-              MetadataRow(label: 'Date', value: documentDate == null ? null : formatLongDate(documentDate)),
-              if (doc.reportDate case final d?) MetadataRow(label: 'Report date', value: formatLongDate(d)),
-              MetadataRow(
-                label: doc.doctorRole == null || doc.doctorRole == 'Doctor' ? 'Doctor' : 'Doctor (${doc.doctorRole})',
-                value: doc.doctor,
-              ),
-              MetadataRow(label: 'Hospital', value: doc.hospital),
-              if (_hasText(doc.facilityLocation))
-                MetadataRow(label: 'Hospital / Lab location', value: doc.facilityLocation),
-              if (_hasText(doc.department)) MetadataRow(label: 'Department', value: doc.department),
-              if (_hasText(doc.patientName)) MetadataRow(label: 'Patient', value: doc.patientName),
-              if (_hasText(doc.patientAge)) MetadataRow(label: 'Age', value: doc.patientAge),
-              if (_hasText(doc.patientSex)) MetadataRow(label: 'Gender', value: doc.patientSex),
-              if (_hasText(doc.patientIdNumber)) MetadataRow(label: 'UHID / MR number', value: doc.patientIdNumber),
-              if (_hasText(doc.visitId)) MetadataRow(label: 'Visit ID', value: doc.visitId),
-              MetadataRow(label: 'File', value: doc.fileKind.label),
-              MetadataRow(label: 'Added to app (import date)', value: formatLongDate(doc.createdAt)),
-            ]),
-          ),
+          if (medicinesFirst)
+            PrescriptionMedicinesSection(document: doc, showReminders: reminders)
+          else ...[const SizedBox(height: 32), ...documentInfo],
           if (_hasText(doc.diagnosis)) _Section(title: 'Diagnosis', children: [_Paragraph(doc.diagnosis!)]),
           if (doc.labResults.isNotEmpty)
             _Section(
@@ -189,24 +198,8 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
                   ),
               ],
             ),
-          if (doc.medicines.isNotEmpty)
-            _Section(
-              title: 'Medicines',
-              children: _divided([
-                for (final m in doc.medicines)
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _MedicineRow(medicine: m),
-                      if (reminders)
-                        MedicinesWatcher(
-                          builder: (context, plans, _) =>
-                              MedicineReminderAction(document: doc, medicine: m, plans: plans),
-                        ),
-                    ],
-                  ),
-              ]),
-            ),
+          if (doc.medicines.isNotEmpty && !medicinesFirst)
+            PrescriptionMedicinesSection(document: doc, showReminders: reminders),
           if (imaging != null && !imaging.isEmpty)
             _Section(
               title: 'Imaging',
@@ -246,6 +239,7 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
           ),
           if (_hasText(doc.testsOrdered)) _Section(title: 'Tests ordered', children: [_Paragraph(doc.testsOrdered!)]),
           if (_hasText(doc.notes)) _Section(title: 'Notes', children: [_Paragraph(doc.notes!)]),
+          if (medicinesFirst) ...[const SizedBox(height: 24), ...documentInfo],
           if (_hasText(doc.extractedText)) ...[const SizedBox(height: 24), _ExtractedText(text: doc.extractedText!)],
           if (doc.extractionSource != null) ...[
             const SizedBox(height: 24),
@@ -281,6 +275,9 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
 }
 
 bool _hasText(String? s) => s != null && s.trim().isNotEmpty;
+
+/// Records read mainly for their medicines.
+const _medicinesFirstTypes = {DocumentType.prescription, DocumentType.doctorVisit, DocumentType.dischargeSummary};
 
 String _sourceText(ExtractionSource source, ExtractionEngine? engine) {
   final read = switch (source) {
@@ -429,32 +426,6 @@ class _LabelledParagraph extends StatelessWidget {
             Text(label, style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
             const SizedBox(height: 4),
             Text(text, style: theme.textTheme.bodyLarge),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _MedicineRow extends StatelessWidget {
-  const _MedicineRow({required this.medicine});
-
-  final Medicine medicine;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final schedule = [?medicine.dosage, ?medicine.frequency, ?medicine.duration].where(_hasText).join(' · ');
-    return MergeSemantics(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(medicine.name, style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
-            if (schedule.isNotEmpty) Text(schedule, style: theme.textTheme.bodyLarge),
-            if (_hasText(medicine.instructions))
-              Text(medicine.instructions!, style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary)),
           ],
         ),
       ),

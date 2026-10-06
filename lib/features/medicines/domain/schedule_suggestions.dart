@@ -52,6 +52,14 @@ final _dashPattern = RegExp(
   '(?<![\\d.])$_dashPart\\s*-\\s*$_dashPart\\s*-\\s*$_dashPart(?:\\s*-\\s*$_dashPart)?(?![\\d])',
 );
 
+/// The parts of the first dose pattern written in [text] ("1-0-1" ->
+/// ["1", "0", "1"], "½-0-½-1" -> four parts), or null when there is none.
+List<String>? dosePatternParts(String text) {
+  final m = _dashPattern.firstMatch(text);
+  if (m == null) return null;
+  return [for (var i = 1; i <= 4; i++) ?m.group(i)];
+}
+
 final _count4 = RegExp(r'\b(qid|qds|four times|4 times|4\s?x)\b');
 final _count3 = RegExp(r'\b(tds|tid|thrice|three times|3 times|3\s?x)\b');
 final _count2 = RegExp(r'\b(bd|bid|twice|two times|2 times|2\s?x)\b');
@@ -195,6 +203,18 @@ final _medicalNotation = RegExp(r'\b(\d+)\s*/\s*(52|12|7)\b');
   final days = switch (unit) { _Unit.day => n, _Unit.week => n * 7, _Unit.month => n * 31 };
   if (n <= 0 || days > 3660) return null;
   return found.single;
+}
+
+/// Unit of a course length.
+enum CourseUnit { day, week, month }
+
+/// The single course length written in [text] ("x 5 days" -> (5, day),
+/// "2/52" -> (2, week)), or null when there is none or more than one.
+(int, CourseUnit)? coursePeriod(String text) {
+  final p = _parsePeriod(text);
+  if (p == null) return null;
+  final (n, unit) = p;
+  return (n, switch (unit) { _Unit.day => CourseUnit.day, _Unit.week => CourseUnit.week, _Unit.month => CourseUnit.month });
 }
 
 DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);

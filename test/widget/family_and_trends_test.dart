@@ -109,7 +109,7 @@ void main() {
     await pumpApp(tester, _docs, people: FakePersonRepository(List.of(_people)));
     expect(find.text('Creatinine'), findsWidgets); // on each kidney report card
     expect(find.text('0.66 mg/dL'), findsWidgets);
-    expect(find.text('2 medicines'), findsOneWidget);
+    expect(find.text('2 medicines: Test tablet, Test tablet'), findsOneWidget);
     expect(find.textContaining('Dr. Example'), findsOneWidget);
     // Person tag on assigned cards only.
     expect(find.text('Test Parent'), findsNWidgets(3)); // chip + 2 cards
