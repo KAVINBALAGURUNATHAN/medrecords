@@ -25,6 +25,7 @@ import '../domain/document_repository.dart';
 import '../domain/document_type.dart';
 import '../domain/medical_details.dart';
 import '../domain/medical_document.dart';
+import '../../trends/domain/lab_values.dart';
 import 'document_details_screen.dart';
 import 'document_viewer_screen.dart';
 
@@ -1119,25 +1120,11 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     );
   }
 
-  /// Index of an earlier row with the same test (ignoring a ", SERUM"-type
-  /// suffix and punctuation), result and unit. Reports often repeat a test
-  /// in several panels; both rows are kept, and the repeat is labelled.
-  int? _repeatOf(int i) {
-    String key(_LabRowState r) => [
-          r.name.text
-              .toLowerCase()
-              .replaceAll(RegExp(r',?\s*(serum|plasma|blood|urine)\s*$'), '')
-              .replaceAll(RegExp(r'[^a-z0-9]+'), ''),
-          r.value.text.trim(),
-          r.unit.text.trim().toLowerCase(),
-        ].join('|');
-    final k = key(_labs[i]);
-    if (_labs[i].value.text.trim().isEmpty) return null;
-    for (var j = 0; j < i; j++) {
-      if (key(_labs[j]) == k) return j;
-    }
-    return null;
-  }
+  /// Index of an earlier row this one repeats exactly (same test and
+  /// specimen, result, unit, and range/method when both are printed; see
+  /// isSameLabResult). Reports often repeat a test in several panels; both
+  /// rows are kept, and the repeat is labelled.
+  int? _repeatOf(int i) => repeatedRowIndexes([for (final r in _labs) r.toResult()])[i];
 
   Widget _labSection() => _SectionCard(
         title: 'Test results',

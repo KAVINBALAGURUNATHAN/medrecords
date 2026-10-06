@@ -1,3 +1,4 @@
+import '../../documents/domain/document_type.dart';
 import '../../documents/domain/medical_details.dart';
 import 'extracted_record.dart';
 import 'grounding_validator.dart';
@@ -36,7 +37,8 @@ abstract final class RecordChecks {
   }) {
     final today = now ?? DateTime.now();
     var date = r.date;
-    if (date.value case final d? when !date.isUncertain && d.isAfter(today.add(futureSlack))) {
+    if (date.value case final d?
+        when !date.isUncertain && r.type.value != DocumentType.appointment && d.isAfter(today.add(futureSlack))) {
       date = ExtractedField.uncertain(d, reason: futureDateReason);
     }
     var followUp = r.followUpDate;
@@ -65,17 +67,73 @@ abstract final class RecordChecks {
   static DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 
   static final _digit = RegExp(r'\d');
-  static final _rangeForm = RegExp(r'\d\s*(?:-|–|—|to)\s*[<>]?\s*\d|[<>≤≥]|\bupto\b|\bup to\b|\bless than\b|'
-      r'\bmore than\b|\bgreater than\b|\bbelow\b|\babove\b|\bmin\b|\bmax\b', caseSensitive: false);
+  static final _rangeForm = RegExp(
+    r'\d\s*(?:-|–|—|to)\s*[<>]?\s*\d|[<>≤≥]|\bupto\b|\bup to\b|\bless than\b|'
+    r'\bmore than\b|\bgreater than\b|\bbelow\b|\babove\b|\bmin\b|\bmax\b',
+    caseSensitive: false,
+  );
 
   /// Units seen on lab reports, compared without spaces and case.
   static const _knownUnits = {
-    '%', 'g/dl', 'mg/dl', 'mg/l', 'g/l', 'ug/dl', 'µg/dl', 'mcg/dl', 'ng/ml', 'pg/ml', 'ug/l', 'µg/l', 'ng/dl',
-    'mmol/l', 'umol/l', 'µmol/l', 'meq/l', 'mmol/mol', 'u/l', 'iu/l', 'miu/ml', 'uiu/ml', 'µiu/ml', 'iu/ml',
-    'u/ml', 'fl', 'pg', 'mm/hr', 'mm/h', 'mm/1sthr', 'cells/cumm', 'cells/µl', 'cells/ul', '/cumm', '/µl', '/ul',
-    '/hpf', '/lpf', 'x10^3/µl', 'x10^3/ul', '10^3/µl', '10^3/ul', 'x10^6/µl', '10^6/µl', 'lakhs/cumm',
-    'million/cumm', 'mill/cumm', 'thou/cumm', 'ml/min/1.73m2', 'ml/min/1.73m²', 'sec', 'seconds', 'ratio',
-    'mosm/kg', 'mg/24hrs', 'mg/g', 'kg/m2', 'mmhg', 'bpm',
+    '%',
+    'g/dl',
+    'mg/dl',
+    'mg/l',
+    'g/l',
+    'ug/dl',
+    'µg/dl',
+    'mcg/dl',
+    'ng/ml',
+    'pg/ml',
+    'ug/l',
+    'µg/l',
+    'ng/dl',
+    'mmol/l',
+    'umol/l',
+    'µmol/l',
+    'meq/l',
+    'mmol/mol',
+    'u/l',
+    'iu/l',
+    'miu/ml',
+    'uiu/ml',
+    'µiu/ml',
+    'iu/ml',
+    'u/ml',
+    'fl',
+    'pg',
+    'mm/hr',
+    'mm/h',
+    'mm/1sthr',
+    'cells/cumm',
+    'cells/µl',
+    'cells/ul',
+    '/cumm',
+    '/µl',
+    '/ul',
+    '/hpf',
+    '/lpf',
+    'x10^3/µl',
+    'x10^3/ul',
+    '10^3/µl',
+    '10^3/ul',
+    'x10^6/µl',
+    '10^6/µl',
+    'lakhs/cumm',
+    'million/cumm',
+    'mill/cumm',
+    'thou/cumm',
+    'ml/min/1.73m2',
+    'ml/min/1.73m²',
+    'sec',
+    'seconds',
+    'ratio',
+    'mosm/kg',
+    'mg/24hrs',
+    'mg/g',
+    'kg/m2',
+    'mmhg',
+    'bpm',
   };
 
   /// Why a lab row needs checking, or null.
@@ -140,9 +198,7 @@ class PageLocator {
   List<int?> _assign(List<(String, String?)> items) {
     if (!_known) return List.filled(items.length, null);
     final used = <int>{};
-    return [
-      for (final (name, detail) in items) _pick(name, detail, used),
-    ];
+    return [for (final (name, detail) in items) _pick(name, detail, used)];
   }
 
   int? _pick(String name, String? detail, Set<int> used) {
