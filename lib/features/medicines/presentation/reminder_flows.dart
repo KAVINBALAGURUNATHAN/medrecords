@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../app_scope.dart';
 import '../../../core/security/app_logger.dart';
-import '../../../core/utils/date_format.dart';
 import '../../documents/domain/medical_details.dart';
 import '../../documents/domain/medical_document.dart';
 import '../domain/medication_plan.dart';
@@ -101,39 +100,6 @@ Future<void> editPlan(BuildContext context, MedicationPlan plan) async {
   if (context.mounted) {
     await _saved(context, messenger, 'Changes saved.', notifies: !draft.asNeeded && draft.times.isNotEmpty);
   }
-}
-
-/// The follow-up date to suggest for [doc]: the written follow-up date,
-/// or one worked out from instructions such as "review after 2 weeks".
-({DateTime date, bool fromInstructions})? followUpVisitDate(MedicalDocument doc) {
-  if (doc.followUpDate case final d?) return (date: d, fromInstructions: false);
-  final suggested = suggestFollowUpDate(doc.followUpInstructions, doc.documentDate);
-  return suggested == null ? null : (date: suggested, fromInstructions: true);
-}
-
-/// "Remind me" for a follow-up: by default the day before at 9:00.
-Future<void> remindFollowUp(BuildContext context, MedicalDocument doc) async {
-  final repo = AppScope.of(context).medicines;
-  final visit = followUpVisitDate(doc);
-  if (repo == null || visit == null) return;
-  final messenger = ScaffoldMessenger.of(context);
-  final who = doc.doctor?.trim();
-  final note = visit.fromInstructions
-      ? 'Suggested from “${doc.followUpInstructions!.trim()}”: ${formatLongDate(visit.date)}, counted from '
-          'the document date. Check the date with your doctor or hospital.'
-      : 'Follow-up date on the record: ${formatLongDate(visit.date)}. Reminder set for the day before; you can change it.';
-  final draft = await showReminderSheet(
-    context,
-    note: note,
-    initial: ReminderDraft(
-      kind: ReminderKind.followUp,
-      title: who == null || who.isEmpty ? 'Follow-up visit' : 'Follow-up visit with $who',
-      dueAt: reminderDayBefore(visit.date),
-      personId: doc.personId,
-      documentId: doc.id,
-    ),
-  );
-  if (context.mounted) await _saveReminder(context, messenger, draft);
 }
 
 /// "Remind me to repeat this report" with 1 / 3 / 6 month quick picks.

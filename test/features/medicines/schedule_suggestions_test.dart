@@ -89,7 +89,6 @@ void main() {
     });
 
     test('reminder defaults', () {
-      expect(reminderDayBefore(DateTime(2025, 6, 1)), DateTime(2025, 5, 31, 9));
       expect(monthsLaterAtNine(DateTime(2025, 1, 31, 15), 1), DateTime(2025, 2, 28, 9));
     });
   });

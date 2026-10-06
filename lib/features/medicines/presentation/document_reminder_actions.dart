@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../app_scope.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/utils/date_format.dart';
 import '../../documents/domain/medical_details.dart';
 import '../../documents/domain/medical_document.dart';
 import '../domain/medication_plan.dart';
@@ -92,51 +91,6 @@ class MedicineReminderAction extends StatelessWidget {
           child: const Text('Set up reminders'),
         ),
         onPressed: () => setUpRemindersFromPrescription(context, document, medicine),
-      ),
-    );
-  }
-}
-
-/// In the Follow-up section: "Remind me" (or the reminder already set),
-/// with a suggested date when only instructions were written.
-class FollowUpReminderAction extends StatelessWidget {
-  const FollowUpReminderAction({super.key, required this.document, required this.reminders});
-
-  final MedicalDocument document;
-  final List<Reminder> reminders;
-
-  @override
-  Widget build(BuildContext context) {
-    final visit = followUpVisitDate(document);
-    if (visit == null) return const SizedBox.shrink();
-    final existing = reminders
-        .where((r) => r.documentId == document.id && r.kind == ReminderKind.followUp && !r.done)
-        .firstOrNull;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (visit.fromInstructions) ...[
-            SuggestionNote(
-              text: 'Suggested follow-up date: ${formatLongDate(visit.date)} '
-                  '(from “${document.followUpInstructions!.trim()}”, counted from the document date). '
-                  'Check with your doctor.',
-            ),
-            const SizedBox(height: 8),
-          ],
-          if (existing != null)
-            _SetText('Reminder set for ${formatDueAt(context, existing.dueAt)}')
-          else
-            Align(
-              alignment: Alignment.centerLeft,
-              child: OutlinedButton.icon(
-                icon: const Icon(Icons.alarm_add_outlined),
-                label: const Text('Remind me'),
-                onPressed: () => remindFollowUp(context, document),
-              ),
-            ),
-        ],
       ),
     );
   }

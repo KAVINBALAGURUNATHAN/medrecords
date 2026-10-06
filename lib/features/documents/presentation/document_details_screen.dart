@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import '../../../app_scope.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/security/app_logger.dart';
-import '../../../core/utils/clock_time.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../core/widgets/buttons.dart';
+import '../../appointments/presentation/follow_up_section.dart';
 import '../../../core/widgets/confirmation_dialog.dart';
 import '../../../core/widgets/medical_disclaimer.dart';
 import '../../../core/widgets/metadata_row.dart';
@@ -15,7 +15,6 @@ import '../domain/document_type.dart';
 import '../domain/medical_details.dart';
 import '../domain/medical_document.dart';
 import '../../medicines/presentation/document_reminder_actions.dart';
-import '../../medicines/presentation/reminder_flows.dart' show followUpVisitDate;
 import '../../people/domain/person.dart';
 import '../../people/presentation/person_widgets.dart';
 import '../../trends/presentation/trends_screen.dart';
@@ -95,33 +94,6 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
     }
   }
 
-  /// "Add next visit date": a date picker that saves only the follow-up
-  /// date. No appointment or reminder is created here.
-  Future<void> _addNextVisitDate() async {
-    final scope = AppScope.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: today,
-      firstDate: DateTime(today.year - 5),
-      lastDate: DateTime(today.year + 10),
-      helpText: 'Next visit date',
-      confirmText: 'Save',
-    );
-    if (picked == null || !mounted) return;
-    try {
-      await scope.documents.setFollowUpDate(_doc.id, picked);
-      final updated = await scope.documents.findById(_doc.id);
-      if (updated != null && mounted) setState(() => _doc = updated);
-      messenger.showSnackBar(SnackBar(content: Text('Next visit set for ${formatLongDate(picked)}.')));
-    } catch (e) {
-      AppLogger.error('document_follow_up_set', e);
-      messenger.showSnackBar(const SnackBar(content: Text('Unable to save the next visit date. Please try again.')));
-    }
-  }
-
   Future<void> _confirmDelete() async {
     final confirmed = await showConfirmationDialog(
       context,
@@ -158,7 +130,6 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
     final imaging = doc.imaging;
     final bill = doc.bill;
     final documentDate = doc.documentDate;
-    final followUpDate = doc.followUpDate;
     final reminders = AppScope.of(context).medicines != null;
     // A prescription is read for its medicines: they come first, the
     // document information last.
@@ -270,32 +241,9 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
               ]),
             ),
           if (bill != null && !bill.isEmpty) _Section(title: 'Bill', children: _billRows(bill)),
-          // Always shown: most reports print no follow-up date, and the user
-          // still needs a place to add their next visit.
-          _Section(
-            title: 'Next doctor visit',
-            children: _divided([
-              if (followUpDate != null)
-                MetadataRow(label: 'Next visit', value: formatVisitDateTime(followUpDate, doc.followUpTime))
-              else ...[
-                const MetadataRow(label: 'Next visit', value: 'Not set'),
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: SecondaryButton(
-                    label: 'Add next visit date',
-                    icon: Icons.event_outlined,
-                    onPressed: _deleting ? null : _addNextVisitDate,
-                  ),
-                ),
-              ],
-              if (_hasText(doc.followUpInstructions))
-                _LabelledParagraph(label: 'Instructions', text: doc.followUpInstructions!),
-              if (reminders && followUpVisitDate(doc) != null)
-                MedicinesWatcher(
-                  builder: (context, _, list) => FollowUpReminderAction(document: doc, reminders: list),
-                ),
-            ]),
-          ),
+          // Always shown: what the document says about the next visit, and
+          // [Schedule appointment]. Scheduling never changes the record.
+          _Section(title: 'Follow-up', children: [FollowUpSection(document: doc)]),
           if (_hasText(doc.testsOrdered)) _Section(title: 'Tests ordered', children: [_Paragraph(doc.testsOrdered!)]),
           if (_hasText(doc.notes)) _Section(title: 'Notes', children: [_Paragraph(doc.notes!)]),
           if (medicinesFirst) ...[const SizedBox(height: 24), ...documentInfo],

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../app_scope.dart';
+import '../../appointments/presentation/appointment_flows.dart';
+import '../../appointments/presentation/follow_up_section.dart' show followUpLines;
 import '../../../core/security/app_logger.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/date_format.dart';
@@ -24,12 +26,12 @@ class CreatedReminders {
 }
 
 /// After a record is saved: offers the reminders it suggests (medicine
-/// times, the next doctor visit). With "Set reminders automatically" on,
+/// times) and, for a follow-up, [Schedule appointment] (never automatic). With "Set reminders automatically" on,
 /// creates the ticked ones straight away and shows a SnackBar with
 /// "Review" and "Undo" instead.
 ///
 /// [before] is the record as it was before an edit: on edits, only a
-/// changed next visit (date or time) is offered again, never medicines.
+/// changed follow-up is offered again, never medicines.
 /// Does nothing when reminders are not available or nothing was found.
 Future<void> offerRemindersAfterSave(
   BuildContext context,
@@ -45,11 +47,15 @@ Future<void> offerRemindersAfterSave(
   final navigator = Navigator.of(context, rootNavigator: true);
   List<FoundReminder> found;
   try {
+    final appointments = scope.appointments;
     found = remindersFoundIn(
       saved,
       plans: await repo.watchPlans().first,
       reminders: await repo.watchReminders().first,
       now: clock(),
+      canSchedule: appointments != null,
+      hasAppointment: appointments != null &&
+          (await appointments.watchAll().first).any((a) => a.sourceDocumentId == saved.id),
     );
   } catch (e) {
     AppLogger.error('document_reminders_find', e);
@@ -61,7 +67,8 @@ Future<void> offerRemindersAfterSave(
   final List<FoundReminder> chosen;
   final auto = scope.reminderSettings?.autoFromDocuments ?? false;
   if (auto) {
-    // Suggested (unticked) items are never created automatically.
+    // Unticked items (and the follow-up row, which only offers to schedule
+    // an appointment) are never created automatically.
     chosen = [for (final f in found) if (f.ticked && !f.needsTimes) f];
     if (chosen.isEmpty) return;
   } else {
@@ -189,15 +196,10 @@ class _DocumentRemindersSheetState extends State<DocumentRemindersSheet> {
         _items[i] = f.copyWith(plan: draft, needsTimes: draft.times.isEmpty && !draft.asNeeded);
         _ticked[i] = !_items[i].needsTimes;
       });
+    } else if (f.kind == FoundReminderKind.followUp) {
+      await scheduleAppointmentFromDocument(context, widget.document);
     } else if (f.reminder case final r?) {
-      final draft = await showReminderSheet(
-        context,
-        initial: r,
-        note: f.kind == FoundReminderKind.suggestedVisit
-            ? 'Suggested from “${widget.document.followUpInstructions?.trim()}”, counted from the document date. '
-                'Check the date with your doctor or hospital.'
-            : null,
-      );
+      final draft = await showReminderSheet(context, initial: r);
       if (draft == null || !mounted) return;
       setState(() {
         _items[i] = f.copyWith(reminder: draft);
@@ -213,27 +215,21 @@ class _DocumentRemindersSheetState extends State<DocumentRemindersSheet> {
   }
 
   (String, String) _text(FoundReminder f) {
-    final r = f.reminder;
     return switch (f.kind) {
       FoundReminderKind.medicine => (
           [f.plan!.medicineName, if (f.plan!.dosage?.trim().isNotEmpty ?? false) f.plan!.dosage!.trim()].join(' '),
           f.needsTimes ? 'Times are not clear from the prescription. Tap “Set times”.' : _times(f.plan!),
         ),
-      FoundReminderKind.visitDayBefore => ('Day before the visit', formatDueAt(context, r!.dueAt)),
-      FoundReminderKind.visitHoursBefore => ('$visitHoursBefore hours before the visit', formatDueAt(context, r!.dueAt)),
-      FoundReminderKind.suggestedVisit => (
-          'Suggested — check the date',
-          'Visit around ${formatShortDate(DateTime(r!.dueAt.year, r.dueAt.month, r.dueAt.day + 1))} '
-              '(from “${widget.document.followUpInstructions?.trim()}”). Reminder ${formatDueAt(context, r.dueAt)}',
-        ),
+      FoundReminderKind.followUp => ('Follow-up', followUpLines(widget.document).main),
     };
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final when = visitWhen(widget.document);
     final n = _count;
+    // Only the follow-up row: nothing to turn on here.
+    final hasReminders = _items.any((f) => f.kind != FoundReminderKind.followUp);
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SingleChildScrollView(
@@ -241,33 +237,70 @@ class _DocumentRemindersSheetState extends State<DocumentRemindersSheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Semantics(header: true, child: Text('Set reminders', style: theme.textTheme.titleLarge)),
+            Semantics(
+              header: true,
+              child: Text(hasReminders ? 'Set reminders' : 'Follow-up', style: theme.textTheme.titleLarge),
+            ),
             const SizedBox(height: 4),
             Text(
-              'Found in this record. Untick anything you do not want; tap an item to change it.',
+              hasReminders
+                  ? 'Found in this record. Untick anything you do not want; tap an item to change it.'
+                  : 'Found in this record. You can schedule an appointment for it.',
               style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
             ),
-            if (when != null) ...[
-              const SizedBox(height: 8),
-              Text('Next visit: $when', style: theme.textTheme.titleMedium),
-            ],
             const SizedBox(height: 8),
             for (final (i, f) in _items.indexed) _row(i, f),
             const SizedBox(height: 16),
-            PrimaryButton(
-              label: n == 1 ? 'Turn on 1 reminder' : 'Turn on $n reminders',
-              icon: Icons.alarm_on,
-              onPressed: n == 0
-                  ? null
-                  : () => Navigator.of(context).pop([
-                        for (final (i, f) in _items.indexed)
-                          if (_ticked[i]) f,
-                      ]),
+            if (hasReminders) ...[
+              PrimaryButton(
+                label: n == 1 ? 'Turn on 1 reminder' : 'Turn on $n reminders',
+                icon: Icons.alarm_on,
+                onPressed: n == 0
+                    ? null
+                    : () => Navigator.of(context).pop([
+                          for (final (i, f) in _items.indexed)
+                            if (_ticked[i]) f,
+                        ]),
+              ),
+              const SizedBox(height: 8),
+            ],
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(hasReminders ? 'Not now' : 'Done'),
             ),
-            const SizedBox(height: 8),
-            TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Not now')),
           ],
         ),
+      ),
+    );
+  }
+
+  /// "Follow-up" with [Schedule appointment]: no tick box, nothing is
+  /// created unless the user saves an appointment.
+  Widget _followUpRow(String title, String subtitle) {
+    final theme = Theme.of(context);
+    return Container(
+      margin: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.fromLTRB(16, 12, 12, 8),
+      decoration: BoxDecoration(
+        color: AppColors.lightBlue,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: theme.textTheme.titleMedium),
+          const SizedBox(height: 2),
+          Text(subtitle, style: theme.textTheme.bodyMedium),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              icon: const Icon(Icons.event_available_outlined),
+              label: const Text('Schedule appointment'),
+              onPressed: () => scheduleAppointmentFromDocument(context, widget.document),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -275,11 +308,10 @@ class _DocumentRemindersSheetState extends State<DocumentRemindersSheet> {
   Widget _row(int i, FoundReminder f) {
     final theme = Theme.of(context);
     final (title, subtitle) = _text(f);
-    final suggested = f.kind == FoundReminderKind.suggestedVisit;
+    if (f.kind == FoundReminderKind.followUp) return _followUpRow(title, subtitle);
     return Container(
       margin: const EdgeInsets.only(top: 8),
       decoration: BoxDecoration(
-        color: suggested ? AppColors.lightBlue : null,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.border),
       ),

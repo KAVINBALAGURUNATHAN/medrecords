@@ -260,9 +260,6 @@ DateTime? suggestFollowUpDate(String? instructions, DateTime? from) {
   return _addPeriod(from, period);
 }
 
-/// Default reminder for a visit on [visitDate]: the day before at 9:00.
-DateTime reminderDayBefore(DateTime visitDate) => DateTime(visitDate.year, visitDate.month, visitDate.day - 1, 9);
-
 /// [months] after [from] at 9:00 (repeat-test quick picks).
 DateTime monthsLaterAtNine(DateTime from, int months) {
   final d = _addMonths(_dateOnly(from), months);
