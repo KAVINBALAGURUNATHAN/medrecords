@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/clock_time.dart';
 import '../../../../core/utils/date_format.dart';
+import '../../domain/follow_up.dart';
 import '../../domain/doctor_name.dart';
 import '../../domain/document_type.dart';
 import '../../../trends/domain/lab_values.dart';
@@ -60,6 +61,12 @@ String _moreTests(int n) => '+$n more ${n == 1 ? 'test' : 'tests'}';
 List<String> documentSummaryLines(MedicalDocument document) {
   final lines = <String>[];
   final followUp = document.followUpDate;
+  // "Follow-up: Review after 4 weeks": an interval is document information
+  // only, never an appointment on the timeline.
+  final info = document.followUp;
+  final interval = followUp == null && info.kind == FollowUpKind.interval && info.hasInterval
+      ? 'Follow-up: ${intervalSentence(info)}'
+      : null;
 
   if (document.labResults.isNotEmpty) {
     final lab = cardLabRows(document);
@@ -70,6 +77,7 @@ List<String> documentSummaryLines(MedicalDocument document) {
   } else if (document.medicines.isNotEmpty) {
     lines.add(medicinesSummaryLine(document.medicines));
     if (followUp != null) lines.add('Follow-up: ${formatLongDate(followUp)}${_at(document.followUpTime)}');
+    if (interval != null) lines.add(interval);
   } else if (document.imaging != null && !document.imaging!.isEmpty) {
     final imaging = document.imaging!;
     final impression = imaging.impression?.trim();
@@ -83,6 +91,8 @@ List<String> documentSummaryLines(MedicalDocument document) {
     lines.add('Total: ${document.bill!.totalAmount}');
   } else if (followUp != null) {
     lines.add('Follow-up: ${formatLongDate(followUp)}${_at(document.followUpTime)}');
+  } else if (interval != null) {
+    lines.add(interval);
   }
   return lines.take(4).toList();
 }

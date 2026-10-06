@@ -100,7 +100,7 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
       followUpDate: followUp.field,
       followUpTime: _visitTime(lines, type, followUp, check),
       followUpInstructions:
-          check.text(_firstSection(sections, _followUpHeadings) ?? _followUpInterval(lines)),
+          check.text(_firstSection(sections, _followUpHeadings) ?? _followUpInterval(lines) ?? _followUpStatement(lines)),
       testsOrdered: check.text(_firstSection(sections, _testsOrderedHeadings)),
       labResults: [
         for (final (result, line, reason) in _labResults(lines))
@@ -243,6 +243,28 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
     for (final line in lines.where(_followUpLine.hasMatch)) {
       final m = _interval.firstMatch(line);
       if (m != null) return m[0];
+    }
+    return null;
+  }
+
+  /// A line that says to come back only when needed, or not at all:
+  /// "Return if symptoms worsen", "Come back as needed", "SOS review",
+  /// "No follow-up required", "No further review". Kept as written; it is
+  /// never turned into a date (see classifyFollowUp).
+  static final _followUpStatementLine = RegExp(
+    r'^\(?\s*(?:(?:return|come\s+back|come\s+again|revisit|re-visit|review|follow[\s-]*up|visit)\b.*\b(?:if|when|as\s+needed|as\s+required|sos|prn)\b'
+    r'|(?:sos|prn)\s+(?:review|follow[\s-]*up|visit|revisit)\b'
+    r'|no\s+(?:further\s+|more\s+)?(?:follow[\s-]*up|review|revisit|visit)s?\b'
+    r'|(?:follow[\s-]*up|review)\s+(?:is\s+)?not\s+(?:required|needed|necessary)\b)',
+    caseSensitive: false,
+  );
+
+  static String? _followUpStatement(List<String> lines) {
+    for (final line in lines) {
+      final t = line.trim();
+      if (t.length <= 120 && _followUpStatementLine.hasMatch(t)) {
+        return t.replaceAll(RegExp(r'^\(\s*|\s*\)$'), '').trim();
+      }
     }
     return null;
   }
