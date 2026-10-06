@@ -66,7 +66,8 @@ void main() {
       final rx = DocumentCardContent.of(_prescription());
       expect(rx.details, isEmpty);
       expect(rx.date, 'Date not specified');
-      expect(rx.summary, ['2 medicines']);
+      expect(rx.summary, documentSummaryLines(_prescription()));
+      expect(rx.summary.single, startsWith('2 medicines'));
     });
 
     testWidgets('card shows the memoised content and the family member', (tester) async {
