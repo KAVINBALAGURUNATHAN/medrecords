@@ -8,6 +8,7 @@ import '../../documents/domain/medical_details.dart';
 import '../../documents/domain/medical_document.dart';
 import '../domain/cloud_document_reader.dart';
 import '../domain/document_classifier.dart';
+import '../domain/hybrid_medical_extractor.dart';
 import '../domain/extracted_record.dart';
 import '../domain/llm_client.dart';
 import '../domain/llm_medical_extractor.dart';
@@ -260,11 +261,26 @@ class DocumentProcessingService {
       case CloudInput.text:
         final extraction = previous.extraction!;
         result = await reader.readText(extraction.text);
-        x = LlmMedicalExtractor.ground(
+        final cloud = LlmMedicalExtractor.ground(
           StructuredLlmMedicalExtractor.toGroundingShape(result.reply),
           extraction.text,
           context: _context(extraction),
         );
+        // Rules + cloud AI, merged field by field (HybridMedicalExtractor):
+        // agreement is FOUND, a disagreement is decided by the text or left
+        // to the user, and no unwritten AI value is ever shown.
+        if (previous.engine == ExtractionEngine.rules && previous.problem == null) {
+          final merged = HybridMedicalExtractor.merge(
+            extraction.text,
+            previous.record,
+            cloud.record,
+            context: _context(extraction),
+            llmRejected: cloud.rejectedValues,
+          );
+          x = LlmExtraction(record: merged.record, rejectedValues: merged.rejectedValues, truncated: cloud.truncated);
+        } else {
+          x = cloud;
+        }
       case CloudInput.image:
         final Uint8List bytes;
         try {
