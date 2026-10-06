@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:medrecords/app_scope.dart';
 import 'package:medrecords/core/theme/app_theme.dart';
+import 'package:medrecords/features/appointments/presentation/appointment_form_screen.dart';
 import 'package:medrecords/features/documents/data/local_document_search.dart';
 import 'package:medrecords/features/documents/domain/document_type.dart';
 import 'package:medrecords/features/documents/domain/medical_details.dart';
@@ -13,6 +14,7 @@ import 'package:medrecords/features/medicines/domain/reminder.dart';
 import 'package:medrecords/features/medicines/presentation/document_reminders_sheet.dart';
 import 'package:medrecords/features/medicines/presentation/medicines_screen.dart';
 
+import '../helpers/fake_appointments.dart';
 import '../helpers/fake_medicines.dart';
 import '../helpers/memory_secret_store.dart';
 import 'ui_flow_test.dart' show FakeRepository;
@@ -46,10 +48,11 @@ MedicalDocument _rx({
     );
 
 class _Env {
-  _Env(this.medicines, this.scheduler, this.settings);
+  _Env(this.medicines, this.scheduler, this.settings, this.appointments);
   final FakeMedicinesRepository medicines;
   final FakeReminderScheduler scheduler;
   final ReminderSettings settings;
+  final FakeAppointmentRepository appointments;
 }
 
 /// A screen with a "Saved" button that runs the post-save offer for [doc].
@@ -67,12 +70,13 @@ Future<_Env> _pump(
   addTearDown(tester.view.reset);
   final settings = ReminderSettings(MemorySecretStore());
   if (auto) await settings.setAutoFromDocuments(true);
-  final env = _Env(medicines ?? FakeMedicinesRepository(), FakeReminderScheduler(), settings);
+  final env = _Env(medicines ?? FakeMedicinesRepository(), FakeReminderScheduler(), settings, FakeAppointmentRepository());
   final docs = FakeRepository([doc]);
   await tester.pumpWidget(AppScope(
     documents: docs,
     search: LocalDocumentSearch(docs),
     medicines: env.medicines,
+    appointments: env.appointments,
     reminderScheduler: env.scheduler,
     reminderSettings: settings,
     child: MaterialApp(
@@ -106,50 +110,63 @@ bool _ticked(WidgetTester tester, String title) => tester
     .value!;
 
 void main() {
-  testWidgets('lists medicines and visit alerts pre-ticked, unclear schedules unticked; creates the ticked ones',
+  testWidgets('lists medicines (unclear schedules unticked) and a follow-up row; creates only the medicines',
       (tester) async {
     final env = await _pump(tester, _rx(followUpDate: DateTime(2026, 10, 12), followUpTime: '10:30'));
     expect(find.text('Set reminders'), findsOneWidget);
-    expect(find.text('Next visit: 12 Oct 2026, 10:30 AM'), findsOneWidget);
     expect(_ticked(tester, 'Tab Paracetamol 500 mg'), isTrue);
     expect(find.textContaining('until 8 Oct 2026'), findsOneWidget);
     expect(_ticked(tester, 'Syp Cough'), isFalse);
     expect(find.text('Set times'), findsOneWidget);
-    expect(_ticked(tester, 'Day before the visit'), isTrue);
-    expect(_ticked(tester, '2 hours before the visit'), isTrue);
+    // The follow-up is document information: a row with [Schedule
+    // appointment], no tick box, never a visit reminder.
+    expect(find.text('Follow-up'), findsOneWidget);
+    expect(find.text('Next visit: 12 October 2026, 10:30 AM'), findsOneWidget);
+    expect(find.text('Schedule appointment'), findsOneWidget);
+    expect(find.byType(Checkbox), findsNWidgets(2));
 
-    await tester.tap(find.text('Turn on 3 reminders'));
+    await tester.tap(find.text('Turn on 1 reminder'));
     await tester.pumpAndSettle();
     expect(env.medicines.plans.single.medicineName, 'Tab Paracetamol');
     expect(env.medicines.plans.single.times, const [DoseTime(8, 0), DoseTime(21, 0)]);
     expect(env.medicines.plans.single.endDate, DateTime(2026, 10, 8));
-    expect(env.medicines.reminders.map((r) => r.dueAt), [DateTime(2026, 10, 11, 9), DateTime(2026, 10, 12, 8, 30)]);
-    expect(env.medicines.reminders.every((r) => r.documentId == 7), isTrue);
+    expect(env.medicines.reminders, isEmpty, reason: 'no visit reminders any more');
+    expect(env.appointments.appointments, isEmpty, reason: 'never automatic');
     expect(env.scheduler.permissionRequests, 1);
-    expect(find.text('Turned on 3 reminders.'), findsOneWidget);
+    expect(find.text('Turned on 1 reminder.'), findsOneWidget);
   });
 
   testWidgets('unticking changes the count; Not now creates nothing', (tester) async {
     final env = await _pump(tester, _rx(followUpDate: DateTime(2026, 10, 12), followUpTime: '10:30'));
     await tester.tap(find.byType(Checkbox).first);
     await tester.pump();
-    expect(find.text('Turn on 2 reminders'), findsOneWidget);
+    expect(find.text('Turn on 0 reminders'), findsOneWidget);
     await tester.tap(find.text('Not now'));
     await tester.pumpAndSettle();
     expect(env.medicines.plans, isEmpty);
     expect(env.medicines.reminders, isEmpty);
+    expect(env.appointments.appointments, isEmpty);
   });
 
-  testWidgets('"after 2 weeks": a suggested visit, unticked until the user ticks it', (tester) async {
+  testWidgets('"after 2 weeks": a follow-up row; Schedule appointment opens the form with the suggested date',
+      (tester) async {
     final env = await _pump(tester, _rx(instructions: 'after 2 weeks', medicines: const []));
-    expect(find.text('Suggested — check the date'), findsOneWidget);
-    expect(_ticked(tester, 'Suggested — check the date'), isFalse);
-    expect(tester.widget<FilledButton>(find.byType(FilledButton)).onPressed, isNull);
-    await tester.tap(find.byType(Checkbox));
-    await tester.pump();
-    await tester.tap(find.text('Turn on 1 reminder'));
+    expect(find.text('Review after 2 weeks'), findsOneWidget);
+    expect(find.byType(Checkbox), findsNothing);
+    expect(find.text('Done'), findsOneWidget, reason: 'nothing to turn on');
+    expect(env.appointments.appointments, isEmpty);
+
+    await tester.tap(find.text('Schedule appointment'));
     await tester.pumpAndSettle();
-    expect(env.medicines.reminders.single.dueAt, DateTime(2026, 10, 17, 9));
+    expect(find.byType(AppointmentFormScreen), findsOneWidget);
+    expect(find.text('18 October 2026'), findsOneWidget, reason: '2 weeks after the document date (4 Oct)');
+    await tester.scrollUntilVisible(find.text('Save appointment'), 200, scrollable: find.byType(Scrollable).last);
+    await tester.tap(find.text('Save appointment'));
+    await tester.pumpAndSettle();
+    expect(env.appointments.appointments.single.date, DateTime(2026, 10, 18));
+    expect(env.appointments.appointments.single.sourceDocumentId, 7);
+    expect(env.appointments.appointments.single.reminderEnabled, isFalse);
+    expect(env.medicines.reminders, isEmpty);
   });
 
   testWidgets('"Set times" opens the medicine sheet; past alerts are not offered', (tester) async {
@@ -165,22 +182,22 @@ void main() {
   testWidgets('reminders already set for this record are not offered again', (tester) async {
     final doc = _rx(followUpDate: DateTime(2026, 10, 12), followUpTime: '10:30');
     final env = await _pump(tester, doc);
-    await tester.tap(find.text('Turn on 3 reminders'));
+    await tester.tap(find.text('Turn on 1 reminder'));
     await tester.pumpAndSettle();
     // Save again (e.g. a second import of the same record id).
     await tester.tap(find.text('Saved'));
     await tester.pumpAndSettle();
-    expect(find.text('Set reminders'), findsOneWidget, reason: 'only the unclear medicine is left');
+    expect(find.text('Set reminders'), findsOneWidget, reason: 'the unclear medicine is left');
     expect(find.text('Tab Paracetamol 500 mg'), findsNothing);
-    expect(find.text('Day before the visit'), findsNothing);
     expect(find.text('Syp Cough'), findsOneWidget);
     await tester.tap(find.text('Not now'));
     await tester.pumpAndSettle();
     expect(env.medicines.plans, hasLength(1));
-    expect(env.medicines.reminders, hasLength(2));
+    expect(env.medicines.reminders, isEmpty);
   });
 
-  testWidgets('automatic setting: creates the ticked reminders, Undo removes exactly those', (tester) async {
+  testWidgets('automatic setting: creates the ticked medicine reminders only, Undo removes exactly those',
+      (tester) async {
     final other = FakeMedicinesRepository();
     await other.addReminder(ReminderDraft(kind: ReminderKind.custom, title: 'Unrelated', dueAt: DateTime(2026, 12, 1, 9)));
     final env = await _pump(
@@ -190,10 +207,11 @@ void main() {
       medicines: other,
     );
     expect(find.text('Set reminders'), findsNothing, reason: 'no sheet');
-    expect(find.text('3 reminders set from this document.'), findsOneWidget);
+    expect(find.text('1 reminder set from this document.'), findsOneWidget);
     expect(find.text('Review'), findsOneWidget);
     expect(env.medicines.plans.single.medicineName, 'Tab Paracetamol');
-    expect(env.medicines.reminders, hasLength(3), reason: 'the 2 visit alerts + the reminder that was there');
+    expect(env.medicines.reminders.single.title, 'Unrelated', reason: 'no visit reminders');
+    expect(env.appointments.appointments, isEmpty, reason: 'appointments are never automatic');
 
     await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
@@ -208,20 +226,21 @@ void main() {
     expect(find.byType(MedicinesScreen), findsOneWidget);
   });
 
-  testWidgets('automatic setting never creates suggested-only items', (tester) async {
+  testWidgets('automatic setting: a suggested date never creates an appointment or reminder', (tester) async {
     final env = await _pump(tester, _rx(instructions: 'after 2 weeks', medicines: const []), auto: true);
     expect(env.medicines.reminders, isEmpty);
+    expect(env.appointments.appointments, isEmpty);
     expect(find.textContaining('set from this document'), findsNothing);
   });
 
-  testWidgets('edits: nothing offered unless the next visit changed, then only the visit', (tester) async {
+  testWidgets('edits: nothing offered unless the follow-up changed, then only the follow-up row', (tester) async {
     final doc = _rx(followUpDate: DateTime(2026, 10, 12), followUpTime: '10:30');
     await _pump(tester, doc, before: doc);
     expect(find.text('Set reminders'), findsNothing);
+    expect(find.text('Schedule appointment'), findsNothing);
 
     await _pump(tester, doc, before: _rx(followUpDate: DateTime(2026, 10, 12), followUpTime: '09:00'));
-    expect(find.text('Set reminders'), findsOneWidget);
-    expect(find.text('Day before the visit'), findsOneWidget);
+    expect(find.text('Schedule appointment'), findsOneWidget);
     expect(find.text('Tab Paracetamol 500 mg'), findsNothing, reason: 'medicines are not offered on edits');
   });
 
@@ -234,8 +253,8 @@ void main() {
     );
     expect(tester.takeException(), isNull);
     expect(find.text('Set reminders'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Turn on 3 reminders'), 200, scrollable: find.byType(Scrollable).last);
-    await tester.tap(find.text('Turn on 3 reminders'));
+    await tester.scrollUntilVisible(find.text('Turn on 1 reminder'), 200, scrollable: find.byType(Scrollable).last);
+    await tester.tap(find.text('Turn on 1 reminder'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
@@ -250,6 +269,7 @@ void main() {
         documents: repo,
         search: LocalDocumentSearch(repo),
         medicines: meds,
+        appointments: FakeAppointmentRepository(),
         child: MaterialApp(
           theme: AppTheme.light(),
           home: Builder(
@@ -318,7 +338,7 @@ void main() {
       expect(meds.reminders, isEmpty);
     });
 
-    testWidgets('edit save: changing the visit time offers the visit reminders', (tester) async {
+    testWidgets('edit save: changing the visit time offers to schedule an appointment, no reminder', (tester) async {
       final meds = FakeMedicinesRepository();
       await pumpEdit(tester, appointment, meds: meds);
       await tester.tap(find.byTooltip('Clear Visit time'));
@@ -326,11 +346,10 @@ void main() {
       await tester.tap(find.text('Save changes'));
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
-      expect(find.text('Set reminders'), findsOneWidget);
-      expect(find.text('Day before the visit'), findsOneWidget);
-      await tester.tap(find.text('Turn on 1 reminder'));
+      expect(find.text('Schedule appointment'), findsOneWidget);
+      await tester.tap(find.text('Done'));
       await tester.pumpAndSettle();
-      expect(meds.reminders.single.dueAt, DateTime(2030, 3, 11, 9));
+      expect(meds.reminders, isEmpty);
     });
   });
 }
