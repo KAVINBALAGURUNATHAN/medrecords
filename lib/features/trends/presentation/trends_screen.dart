@@ -42,6 +42,21 @@ class _TrendsScreenState extends State<TrendsScreen> {
     _people ??= scope.people?.watchAll();
   }
 
+  // Trends of the last (documents, person) pair: rebuilds without new data
+  // (e.g. a person chip tap that selects the same person) reuse them.
+  List<MedicalDocument>? _trendsDocs;
+  PersonFilter? _trendsFilter;
+  List<LabTrend> _trends = const [];
+
+  List<LabTrend> _trendsFor(List<MedicalDocument> all, PersonFilter filter) {
+    if (!identical(all, _trendsDocs) || filter != _trendsFilter) {
+      _trendsDocs = all;
+      _trendsFilter = filter;
+      _trends = buildLabTrends(all.where(filter.matches).toList());
+    }
+    return _trends;
+  }
+
   /// The person actually shown.
   PersonFilter _effective(List<Person>? people) {
     if (people == null) return PersonFilter.all; // no family members feature
@@ -70,7 +85,7 @@ class _TrendsScreenState extends State<TrendsScreen> {
               }
               final all = snapshot.data;
               if (all == null) return const LoadingState();
-              final trends = buildLabTrends(all.where(filter.matches).toList());
+              final trends = _trendsFor(all, filter);
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -92,15 +107,17 @@ class _TrendsScreenState extends State<TrendsScreen> {
                             message: 'A trend appears when the same test, written as a '
                                 'number, is in two or more dated reports.',
                           )
-                        : ListView(
-                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
-                            children: [
-                              for (final t in trends) ...[
-                                _TrendCard(trend: t),
-                                const SizedBox(height: 16),
-                              ],
-                              const _Footnote(),
-                            ],
+                        // Built lazily: each card draws a chart.
+                        : ListView.builder(
+                            padding: const EdgeInsets.fromLTRB(
+                                AppSpacing.screen, 0, AppSpacing.screen, AppSpacing.xxl),
+                            itemCount: trends.length + 1,
+                            itemBuilder: (context, i) => i == trends.length
+                                ? const _Footnote()
+                                : Padding(
+                                    padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+                                    child: _TrendCard(trend: trends[i]),
+                                  ),
                           ),
                   ),
                   const SafeArea(

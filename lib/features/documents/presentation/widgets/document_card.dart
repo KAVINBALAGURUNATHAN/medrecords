@@ -91,21 +91,28 @@ bool _isRealDoctor(String? doctor) {
   return d != null && d.isNotEmpty && !const {'self', '-', 'na', 'n/a', 'nil', 'none'}.contains(d);
 }
 
-/// One record in a list (timeline or search results). Shows only metadata
-/// that actually exists: no placeholder doctor or hospital.
-class DocumentCard extends StatelessWidget {
-  const DocumentCard({super.key, required this.document, required this.onTap, this.personName});
+/// Everything a [DocumentCard] shows that is derived from the document.
+/// Computed once per document object and reused on every rebuild (scrolling
+/// back, switching person or filter): the lab rows and test names are
+/// regex-heavy. A changed record arrives as a new object from the
+/// repository, so a cached value is never stale.
+@immutable
+class DocumentCardContent {
+  const DocumentCardContent._({
+    required this.title,
+    required this.details,
+    required this.date,
+    required this.lab,
+    required this.summary,
+    required this.semanticLabel,
+  });
 
-  final MedicalDocument document;
-  final VoidCallback onTap;
+  factory DocumentCardContent.of(MedicalDocument document) =>
+      _cache[document] ??= DocumentCardContent._compute(document);
 
-  /// Name of the family member the record belongs to, when assigned.
-  final String? personName;
+  static final _cache = Expando<DocumentCardContent>('DocumentCardContent');
 
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
+  factory DocumentCardContent._compute(MedicalDocument document) {
     final documentDate = document.documentDate;
     final date = documentDate == null ? 'Date not specified' : formatLongDate(documentDate);
     // A generic title ("Lab Report") only repeats the type: lead with the
@@ -117,30 +124,72 @@ class DocumentCard extends StatelessWidget {
     final doctor = _isRealDoctor(document.doctor) ? document.doctor!.trim() : null;
     final details = [if (!genericTitle && hasHospital) hospital, ?doctor].join(' · ');
     final lab = cardLabRows(document);
-    final summary = document.labResults.isEmpty ? documentSummaryLines(document) : const <String>[];
+    final summaryLines = documentSummaryLines(document);
+    return DocumentCardContent._(
+      title: title,
+      details: details,
+      date: date,
+      lab: lab,
+      summary: document.labResults.isEmpty ? summaryLines : const <String>[],
+      semanticLabel: [
+        document.type.label,
+        title,
+        date,
+        if (details.isNotEmpty) details,
+        ...summaryLines,
+      ].join(', '),
+    );
+  }
 
-    final semanticLabel = [
-      document.type.label,
-      title,
-      date,
-      if (details.isNotEmpty) details,
-      ...documentSummaryLines(document),
-      if (personName != null) 'Family member: $personName',
-    ].join(', ');
+  final String title;
 
+  /// Hospital and doctor, when they exist ("" otherwise).
+  final String details;
+  final String date;
+  final ({List<CardLabRow> rows, int more}) lab;
+
+  /// Summary lines for records without lab results.
+  final List<String> summary;
+
+  /// Screen-reader label, without the family member.
+  final String semanticLabel;
+}
+
+/// One record in a list (timeline or search results). Shows only metadata
+/// that actually exists: no placeholder doctor or hospital.
+class DocumentCard extends StatelessWidget {
+  const DocumentCard({super.key, required this.document, required this.onTap, this.personName});
+
+  final MedicalDocument document;
+  final VoidCallback onTap;
+
+  /// Name of the family member the record belongs to, when assigned.
+  final String? personName;
+
+  static final _shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radius));
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final content = DocumentCardContent.of(document);
+    final lab = content.lab;
     final muted = theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary);
+    final personName = this.personName;
 
     return Card(
-      clipBehavior: Clip.antiAlias,
       child: Semantics(
         button: true,
-        label: semanticLabel,
+        label: personName == null ? content.semanticLabel : '${content.semanticLabel}, Family member: $personName',
         hint: 'Opens record details',
         excludeSemantics: true,
         child: InkWell(
           onTap: onTap,
+          // The ripple follows the card's rounded corners without clipping
+          // the whole card into a layer.
+          customBorder: _shape,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 12, 16),
+            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.md, AppSpacing.lg),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -160,43 +209,45 @@ class DocumentCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: Text(
-                        date,
+                        content.date,
                         textAlign: TextAlign.end,
                         overflow: TextOverflow.ellipsis,
-                        style: muted?.copyWith(fontStyle: documentDate == null ? FontStyle.italic : null),
+                        style: muted?.copyWith(fontStyle: document.documentDate == null ? FontStyle.italic : null),
                       ),
                     ),
                     Icon(Icons.chevron_right, color: scheme.primary),
                   ],
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.sm),
                 Text(
-                  title,
+                  content.title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: AppColors.navy),
                 ),
-                if (details.isNotEmpty) ...[
+                if (content.details.isNotEmpty) ...[
                   const SizedBox(height: 2),
-                  Text(details, maxLines: 2, overflow: TextOverflow.ellipsis, style: muted),
+                  Text(content.details, maxLines: 2, overflow: TextOverflow.ellipsis, style: muted),
                 ],
                 if (lab.rows.isNotEmpty) ...[
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpacing.md),
+                  const Divider(height: 1),
+                  const SizedBox(height: AppSpacing.sm),
                   for (final r in lab.rows) _LabLine(row: r),
                   if (lab.more > 0)
                     Padding(
-                      padding: const EdgeInsets.only(top: 4),
+                      padding: const EdgeInsets.only(top: AppSpacing.xs),
                       child: Text(
                         _moreTests(lab.more),
-                        style: theme.textTheme.bodySmall?.copyWith(color: scheme.primary, fontWeight: FontWeight.w600),
+                        style: theme.textTheme.bodyMedium?.copyWith(color: scheme.primary, fontWeight: FontWeight.w600),
                       ),
                     ),
-                ] else if (summary.isNotEmpty) ...[
-                  const SizedBox(height: 10),
-                  for (final line in summary)
+                ] else if (content.summary.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  for (final line in content.summary)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 2),
                       child: Text(
@@ -207,7 +258,10 @@ class DocumentCard extends StatelessWidget {
                       ),
                     ),
                 ],
-                if (personName != null) ...[const SizedBox(height: 10), _Tag(personName!, icon: Icons.person_outline)],
+                if (personName != null) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  _Tag(personName, icon: Icons.person_outline),
+                ],
               ],
             ),
           ),
@@ -267,7 +321,7 @@ class _Tag extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
       decoration: BoxDecoration(
         color: AppColors.background,
         borderRadius: BorderRadius.circular(8),
@@ -277,14 +331,14 @@ class _Tag extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 14, color: theme.colorScheme.onSurfaceVariant),
+            Icon(icon, size: 16, color: theme.colorScheme.onSurfaceVariant),
             const SizedBox(width: 4),
           ],
           Flexible(
             child: Text(
               text,
               overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
           ),
         ],

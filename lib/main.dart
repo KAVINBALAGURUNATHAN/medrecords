@@ -78,11 +78,20 @@ Future<void> main() async {
     );
   }
 
+  // Small settings reads run while the storage opens (they only touch the
+  // OS secure store), instead of one after another before the first frame.
+  final lock = AppLockController(settingsStore: OsSecretStore(), authenticator: LocalAuthAuthenticator());
+  // First-launch introduction; skipped automatically when records exist.
+  final onboarding = OnboardingSettings(OsSecretStore());
+  final reminderSettings = ReminderSettings(OsSecretStore());
+  final settingsLoaded = Future.wait([lock.load(), onboarding.load(), reminderSettings.load()]);
+
   // Encrypted storage: SQLCipher database + AES-256-GCM document files,
   // keys in Android Keystore / iOS Keychain. Data from older versions is
   // encrypted first; on failure nothing is deleted and an error is shown.
   final startup = await openSecureStorage(supportDir: supportDir, secrets: OsSecretStore());
   if (startup case StartupFailure(:final kind)) {
+    settingsLoaded.ignore();
     runApp(StartupErrorApp(kind: kind, onRetry: main));
     return;
   }
@@ -92,13 +101,8 @@ Future<void> main() async {
   final repository = DriftDocumentRepository(database, ready.files);
 
   // Optional app lock (off by default); locked on a cold start when on.
-  final lock = AppLockController(settingsStore: OsSecretStore(), authenticator: LocalAuthAuthenticator());
-  await lock.load();
-  FrameStats.mark('lock_load');
-  // First-launch introduction; skipped automatically when records exist.
-  final onboarding = OnboardingSettings(OsSecretStore());
-  await onboarding.load();
-  FrameStats.mark('onboarding_load');
+  await settingsLoaded;
+  FrameStats.mark('settings_loaded');
   final backup = BackupService(
     database: database,
     fileStore: ready.files,
@@ -110,18 +114,19 @@ Future<void> main() async {
   // and after every change (including a restore); Android reschedules
   // them itself after a reboot (boot receiver in AndroidManifest.xml).
   final medicines = DriftMedicinesRepository(database);
-  final reminderSettings = ReminderSettings(OsSecretStore());
-  await reminderSettings.load();
-  FrameStats.mark('reminder_settings');
   final ReminderScheduler? reminderScheduler =
       Platform.isAndroid || Platform.isIOS ? NotificationReminderScheduler(LocalNotificationsGateway()) : null;
   if (reminderScheduler != null) {
-    ReminderSync(
+    // Started once the first frame is on screen: rescheduling reads the
+    // database and talks to the notification plugin, which the first
+    // frame does not need.
+    final sync = ReminderSync(
       medicines: medicines,
       documents: repository,
       scheduler: reminderScheduler,
       settings: reminderSettings,
-    ).start();
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) => sync.start());
   }
 
   Widget app = AppScope(
