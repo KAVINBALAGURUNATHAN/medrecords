@@ -17,6 +17,7 @@ import 'generated/schema_v9.dart' as v9;
 import 'generated/schema_v10.dart' as v10;
 import 'generated/schema_v11.dart' as v11;
 import 'generated/schema_v12.dart' as v12;
+import 'generated/schema_v13.dart' as v13;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -599,5 +600,68 @@ void main() {
         expect(left.map((r) => r.id), [2, 3, 4]);
       },
     );
+  });
+
+  test('migration from v12 to v13 keeps plans, adds an empty dose log and '
+      'counts doses of existing plans only from the upgrade', () async {
+    const people = <v12.PeopleData>[v12.PeopleData(id: 1, name: 'Asha', createdAt: 1780000000)];
+    const plans = <v12.MedicationPlansData>[
+      v12.MedicationPlansData(
+        id: 1,
+        personId: 1,
+        medicineName: 'Synthetic tablet 5 mg',
+        dosage: '1 tablet',
+        startDate: 1780000000,
+        times: '08:00,21:00',
+        asNeeded: 0,
+        active: 1,
+        createdAt: 1780000000,
+      ),
+    ];
+    await verifier.testWithDataIntegrity(
+      oldVersion: 12,
+      newVersion: 13,
+      createOld: v12.DatabaseAtV12.new,
+      createNew: v13.DatabaseAtV13.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insertAll(oldDb.people, people);
+        batch.insertAll(oldDb.medicationPlans, plans);
+      },
+      validateItems: (newDb) async {
+        final plan = (await newDb.select(newDb.medicationPlans).get()).single;
+        expect(plan.medicineName, 'Synthetic tablet 5 mg');
+        expect(plan.times, '08:00,21:00');
+        expect(plan.createdAt, 1780000000, reason: 'created_at is not changed');
+        // The pinned test clock: 2026-10-02 09:00.
+        expect(plan.doseLogFrom, DateTime(2026, 10, 2, 9).millisecondsSinceEpoch ~/ 1000);
+        expect(await newDb.select(newDb.doseLog).get(), isEmpty);
+      },
+    );
+  });
+
+  test('v13 dose_log: one row per plan and time, checked status, cascades with its plan', () async {
+    final schema = await verifier.schemaAt(13);
+    final db = AppDatabase(schema.newConnection());
+    await db.customStatement('PRAGMA foreign_keys = ON');
+    await db.customStatement("INSERT INTO medication_plans (id, medicine_name, start_date, times, created_at) "
+        "VALUES (1, 'Synthetic', 1780000000, '08:00', 1780000000)");
+    await db.customStatement(
+        "INSERT INTO dose_log (plan_id, scheduled_at, status, acted_at, created_at) VALUES (1, 1790000000, 'taken', 1790000100, 1790000100)");
+    await expectLater(
+      db.customStatement(
+          "INSERT INTO dose_log (plan_id, scheduled_at, status, created_at) VALUES (1, 1790000000, 'skipped', 1790000100)"),
+      throwsA(anything),
+      reason: 'unique (plan_id, scheduled_at)',
+    );
+    await expectLater(
+      db.customStatement(
+          "INSERT INTO dose_log (plan_id, scheduled_at, status, created_at) VALUES (1, 1790003600, 'forgotten', 1790000100)"),
+      throwsA(anything),
+      reason: 'status is taken / skipped / missed',
+    );
+    await db.customStatement('DELETE FROM medication_plans WHERE id = 1');
+    expect((await db.customSelect('SELECT COUNT(*) AS n FROM dose_log').getSingle()).read<int>('n'), 0);
+    await db.close();
   });
 }

@@ -20,7 +20,9 @@ import 'package:medrecords/features/emergency/domain/emergency_details.dart';
 import 'package:medrecords/features/documents/domain/document_type.dart';
 import 'package:medrecords/features/documents/domain/medical_details.dart';
 import 'package:medrecords/features/documents/domain/medical_document.dart';
+import 'package:medrecords/features/medicines/data/drift_dose_log_repository.dart';
 import 'package:medrecords/features/medicines/data/drift_medicines_repository.dart';
+import 'package:medrecords/features/medicines/domain/dose_log.dart';
 import 'package:medrecords/features/medicines/domain/dose_time.dart';
 import 'package:medrecords/features/medicines/domain/medication_plan.dart';
 import 'package:medrecords/features/medicines/domain/reminder.dart';
@@ -193,6 +195,50 @@ void main() {
     expect(restored.kind, ReminderKind.repeatTest);
     expect(restored.done, isTrue);
     expect(restored.dueAt, DateTime(2027, 1, 5, 9));
+  });
+
+  test('the dose log (v13) round-trips through backup and restore', () async {
+    final medicines = DriftMedicinesRepository(db);
+    final doses = DriftDoseLogRepository(db);
+    final asha = await people.add(name: 'Synthetic Asha');
+    final plan = await medicines.addPlan(MedicationPlanDraft(
+      medicineName: 'Synthetic tablet 5 mg',
+      personId: asha.id,
+      startDate: DateTime(2026, 9, 1),
+      times: const [DoseTime(8, 0), DoseTime(21, 0)],
+    ));
+    await doses.record(
+      planId: plan.id,
+      scheduledAt: DateTime(2026, 10, 1, 8),
+      status: DoseStatus.taken,
+      actedAt: DateTime(2026, 10, 1, 8, 5),
+    );
+    await doses.record(
+      planId: plan.id,
+      scheduledAt: DateTime(2026, 10, 1, 21),
+      status: DoseStatus.skipped,
+      actedAt: DateTime(2026, 10, 1, 21, 30),
+    );
+
+    final backup = await service.createBackup(_password, outputDir: outDir);
+
+    // Change after the backup.
+    await doses.undo(planId: plan.id, scheduledAt: DateTime(2026, 10, 1, 8));
+    await doses.record(
+      planId: plan.id,
+      scheduledAt: DateTime(2026, 10, 2, 8),
+      status: DoseStatus.taken,
+      actedAt: DateTime(2026, 10, 2, 8),
+    );
+
+    await service.applyRestore(await service.prepareRestore(backup, _password));
+    final restored = await doses.watchBetween(DateTime(2026, 9, 1), DateTime(2026, 11, 1)).first;
+    expect(restored.map((e) => (e.scheduledAt, e.status, e.actedAt, e.personId)), [
+      (DateTime(2026, 10, 1, 8), DoseStatus.taken, DateTime(2026, 10, 1, 8, 5), asha.id),
+      (DateTime(2026, 10, 1, 21), DoseStatus.skipped, DateTime(2026, 10, 1, 21, 30), asha.id),
+    ]);
+    final restoredPlan = (await medicines.watchPlans().first).single;
+    expect(restoredPlan.doseLogFrom, plan.doseLogFrom);
   });
 
   test('appointments and follow-up information round-trip through backup and restore', () async {
