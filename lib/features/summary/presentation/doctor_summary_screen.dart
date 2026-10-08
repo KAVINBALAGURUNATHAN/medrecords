@@ -11,6 +11,8 @@ import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/states.dart';
 import '../../documents/domain/medical_document.dart';
 import '../../documents/presentation/widgets/lab_results_table.dart';
+import '../../medicines/domain/dose_log.dart';
+import '../../medicines/domain/medication_plan.dart';
 import '../../people/domain/person.dart';
 import '../../trends/domain/lab_values.dart';
 import '../data/doctor_summary_pdf.dart';
@@ -101,6 +103,8 @@ class DoctorSummaryScreen extends StatefulWidget {
 class _DoctorSummaryScreenState extends State<DoctorSummaryScreen> {
   Stream<List<MedicalDocument>>? _documents;
   Stream<List<Person>>? _people;
+  Stream<List<MedicationPlan>>? _plans;
+  Stream<List<DoseEntry>>? _doses;
   bool _sharing = false;
   final _shareButtonKey = GlobalKey();
 
@@ -110,6 +114,25 @@ class _DoctorSummaryScreenState extends State<DoctorSummaryScreen> {
     final scope = AppScope.of(context);
     _documents ??= scope.documents.watchSummaries();
     _people ??= scope.people?.watchAll();
+    // Doses marked in the last 30 days (only when the dose log exists).
+    if (scope.doseLog != null && scope.medicines != null && _doses == null) {
+      final today = dateOnly(widget.clock());
+      _plans = scope.medicines!.watchPlans();
+      _doses = scope.doseLog!.watchBetween(
+        DateTime(today.year, today.month, today.day - (DoctorSummary.doseWindowDays - 1)),
+        DateTime(today.year, today.month, today.day + 1),
+      );
+    }
+  }
+
+  DoseCounts? _doseCounts(List<MedicationPlan>? plans, List<DoseEntry>? entries) {
+    if (plans == null || entries == null) return null;
+    final now = widget.clock();
+    final mine = plans.where((p) => widget.subject.matchesPersonId(p.personId)).toList();
+    return DoseSchedule.countsOf(
+      DoseSchedule.history(mine, entries, now, days: DoctorSummary.doseWindowDays),
+      now,
+    );
   }
 
   Future<void> _share(DoctorSummary summary) async {
@@ -139,6 +162,16 @@ class _DoctorSummaryScreenState extends State<DoctorSummaryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return StreamBuilder<List<MedicationPlan>>(
+      stream: _plans,
+      builder: (context, plansSnap) => StreamBuilder<List<DoseEntry>>(
+        stream: _doses,
+        builder: (context, dosesSnap) => _build(context, _doseCounts(plansSnap.data, dosesSnap.data)),
+      ),
+    );
+  }
+
+  Widget _build(BuildContext context, DoseCounts? doses) {
     return StreamBuilder<List<Person>>(
       stream: _people,
       builder: (context, peopleSnap) {
@@ -162,6 +195,7 @@ class _DoctorSummaryScreenState extends State<DoctorSummaryScreen> {
                 subject: widget.subject,
                 person: person,
                 now: widget.clock(),
+                doses: doses,
               );
               body = summary.isEmpty
                   ? EmptyState(
@@ -320,6 +354,12 @@ class _SummaryPreview extends StatelessWidget {
         if (s.undatedPrescriptions > 0) ...[
           const SizedBox(height: 4),
           Text(undatedPrescriptionNote(s.undatedPrescriptions), style: muted),
+        ],
+        if (s.doses case final d?) ...[
+          const SizedBox(height: 8),
+          Text(summaryDoseLine(d, days: DoctorSummary.doseWindowDays),
+              style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
+          Text(doseSourceNote, style: muted),
         ],
         const SizedBox(height: 20),
 

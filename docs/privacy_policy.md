@@ -5,7 +5,7 @@
      screen (lib/features/about/domain/privacy_policy.dart) for the default
      release build; update both together. -->
 
-Last updated 6 October 2026
+Last updated 8 October 2026
 
 ## In short
 
@@ -13,7 +13,7 @@ MedRecords keeps your family's medical records on this phone. There is no accoun
 
 ## What is stored, and where
 
-Documents you add (photos, PDFs, files shared from other apps), the details you or the app fill in (dates, doctors, tests, medicines), family members, emergency cards and reminders are stored only in this app's private storage on this phone.
+Documents you add (photos, PDFs, files shared from other apps), the details you or the app fill in (dates, doctors, tests, medicines), family members, emergency cards, reminders and the doses you mark as taken or skipped are stored only in this app's private storage on this phone.
 
 The database is encrypted with SQLCipher and every document file with AES-256-GCM. The keys are protected by the phone's secure key storage (Android Keystore, iOS Keychain).
 
@@ -40,6 +40,8 @@ App lock is optional and off by default. It uses the phone's own fingerprint, fa
 ## Notifications
 
 Reminders are shown as phone notifications, which can appear on the lock screen. Medicine names are hidden in notifications by default; you can choose to show them in Settings.
+
+Medicine reminders have Taken and Skip buttons. A tap on them while the app is closed is kept in the phone’s secure storage (only which reminder and when, no names) until the app next opens.
 
 ## Sharing
 
@@ -73,6 +75,7 @@ The app does not ask for camera, storage, location or contacts permissions. Phot
 | Fingerprint unlock (older Android) (`android.permission.USE_FINGERPRINT`) | Added by Android’s biometric library: fingerprint unlock for the optional app lock on older Android versions. The phone checks your fingerprint; the app never sees or stores it. |
 | Notifications (`android.permission.POST_NOTIFICATIONS`) | For medicine and follow-up reminders you set up. You can refuse it; reminders are then only listed in the app. |
 | Run at startup (`android.permission.RECEIVE_BOOT_COMPLETED`) | Puts your reminders back after the phone restarts. Nothing else runs at startup. |
+| Full-screen alerts (`android.permission.USE_FULL_SCREEN_INTENT`) | Only for the optional medicine alarm mode (off by default): a medicine reminder shows on the full screen and rings until you tap Taken or Skip. Asked for only when you turn alarm mode on. Nothing from your records is shown before you unlock the phone. |
 | Vibration (`android.permission.VIBRATE`) | Added by the notifications library so a reminder can vibrate. |
 
 ## Contact

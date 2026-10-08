@@ -6,6 +6,7 @@ import 'package:pdf/widgets.dart' as pw;
 import '../../../core/utils/date_format.dart';
 import '../../trends/domain/lab_values.dart';
 import '../domain/doctor_summary.dart';
+import '../../medicines/domain/dose_log.dart';
 import '../domain/summary_text.dart';
 import 'doctor_summary_pdf_fonts.dart';
 
@@ -216,6 +217,11 @@ pw.Document buildDoctorSummaryDocument(DoctorSummary summary, {SummaryPdfFonts? 
         ),
       ),
     if (s.undatedPrescriptions > 0) text(undatedPrescriptionNote(s.undatedPrescriptions), size: 8, color: _muted),
+    if (s.doses case final d?) ...[
+      pw.SizedBox(height: 4),
+      text(summaryDoseLine(d, days: DoctorSummary.doseWindowDays), bold: true),
+      text(doseSourceNote, size: 8, color: _muted),
+    ],
 
     section('Diagnoses written in documents'),
     if (s.diagnoses.isEmpty) none('No diagnosis is written in the saved documents.'),

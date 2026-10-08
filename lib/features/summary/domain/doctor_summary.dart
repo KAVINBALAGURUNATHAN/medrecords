@@ -5,6 +5,7 @@
 
 import '../../documents/domain/document_type.dart';
 import '../../documents/domain/medical_document.dart';
+import '../../medicines/domain/dose_log.dart';
 import '../../people/domain/person.dart';
 import '../../trends/domain/lab_values.dart';
 
@@ -155,6 +156,7 @@ class DoctorSummary {
     required this.documents,
     required this.undatedLabReports,
     required this.undatedPrescriptions,
+    this.doses,
   });
 
   /// Days back from today that a prescription counts as recent.
@@ -200,6 +202,12 @@ class DoctorSummary {
   /// Prescriptions with no date: it is unknown whether they are recent.
   final int undatedPrescriptions;
 
+  /// Doses marked in the app's medicine reminders in the last
+  /// [doseWindowDays] days; null when there are none to count.
+  final DoseCounts? doses;
+
+  static const doseWindowDays = 30;
+
   bool get isEmpty => documents.isEmpty;
 
   /// "Asha (Mother)" or "Asha".
@@ -215,6 +223,7 @@ class DoctorSummary {
     required PersonFilter subject,
     Person? person,
     required DateTime now,
+    DoseCounts? doses,
   }) {
     final docs = documents.where(subject.matches).toList()..sort(_newestFirst);
     final dated = docs.where((d) => d.documentDate != null).toList();
@@ -257,6 +266,7 @@ class DoctorSummary {
             hospital: _text(d.hospital),
           ),
       ],
+      doses: doses == null || doses.isEmpty ? null : doses,
       undatedLabReports: docs
           .where((d) => d.documentDate == null && d.labResults.any((r) => _text(r.value) != null))
           .length,

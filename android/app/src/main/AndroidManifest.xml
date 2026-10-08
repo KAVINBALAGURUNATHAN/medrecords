@@ -8,6 +8,11 @@
          them after the phone restarts. Inexact timing; no exact-alarm permission. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Optional medicine alarm mode (off by default): the reminder shows as
+         a full-screen alert and rings until Taken / Skip. Asked for only when
+         the user turns alarm mode on (Android 14+). Still inexact timing: no
+         exact-alarm permission. The app is not shown over the lock screen. -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <application
         android:label="Medical Records"
         android:name="${applicationName}"

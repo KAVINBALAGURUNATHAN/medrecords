@@ -51,6 +51,13 @@ const androidPermissions = <AppPermission>[
     'Puts your reminders back after the phone restarts. Nothing else runs at startup.',
   ),
   AppPermission(
+    'android.permission.USE_FULL_SCREEN_INTENT',
+    'Full-screen alerts',
+    'Only for the optional medicine alarm mode (off by default): a medicine reminder shows on the full '
+        'screen and rings until you tap Taken or Skip. Asked for only when you turn alarm mode on. Nothing '
+        'from your records is shown before you unlock the phone.',
+  ),
+  AppPermission(
     'android.permission.VIBRATE',
     'Vibration',
     'Added by the notifications library so a reminder can vibrate.',
@@ -64,7 +71,7 @@ class PolicySection {
   final List<String> paragraphs;
 }
 
-const privacyPolicyUpdated = '6 October 2026';
+const privacyPolicyUpdated = '8 October 2026';
 
 /// The privacy policy, true for this build. Each statement is based on the
 /// code: secure_startup.dart (SQLCipher + AES-256-GCM files, keys in
@@ -83,7 +90,7 @@ List<PolicySection> privacyPolicy({
       ]),
       const PolicySection('What is stored, and where', [
         'Documents you add (photos, PDFs, files shared from other apps), the details you or the app fill in '
-            '(dates, doctors, tests, medicines), family members, emergency cards and reminders are stored only '
+            '(dates, doctors, tests, medicines), family members, emergency cards, reminders and the doses you mark as taken or skipped are stored only '
             'in this app’s private storage on this phone.',
         'The database is encrypted with SQLCipher and every document file with AES-256-GCM. The keys are '
             'protected by the phone’s secure key storage (Android Keystore, iOS Keychain).',
@@ -116,6 +123,8 @@ List<PolicySection> privacyPolicy({
       const PolicySection('Notifications', [
         'Reminders are shown as phone notifications, which can appear on the lock screen. Medicine names are '
             'hidden in notifications by default; you can choose to show them in Settings.',
+        'Medicine reminders have Taken and Skip buttons. A tap on them while the app is closed is kept in the '
+            'phone’s secure storage (only which reminder and when, no names) until the app next opens.',
       ]),
       const PolicySection('Sharing', [
         'The app shares something only when you tap Share: for example a doctor summary PDF, an emergency card '

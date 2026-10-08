@@ -79,3 +79,7 @@ String undatedLabNote(int n) =>
 String undatedPrescriptionNote(int n) =>
     '${n == 1 ? '1 prescription has' : '$n prescriptions have'} no date and '
     '${n == 1 ? 'is' : 'are'} not listed here.';
+
+/// Under the dose line: where the numbers come from.
+const doseSourceNote = 'Counted from doses marked in the app\'s medicine reminders. A dose not marked '
+    'within 2 hours of its time counts as missed.';
