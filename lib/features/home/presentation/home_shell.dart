@@ -52,7 +52,11 @@ class _HomeShellState extends State<HomeShell> {
             if (_built[s.label] case final page?)
               Offstage(
                 offstage: i != _index,
-                child: TickerMode(enabled: i == _index, child: page),
+                child: TickerMode(
+                  enabled: i == _index,
+                  // Only the visible section's buttons take part in page transitions.
+                  child: HeroMode(enabled: i == _index, child: page),
+                ),
               ),
         ],
       ),

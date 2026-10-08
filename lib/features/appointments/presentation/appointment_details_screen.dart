@@ -41,7 +41,7 @@ class _AppointmentDetailsScreenState extends State<AppointmentDetailsScreen> {
     _appointment ??= scope.appointments
         ?.watchAll()
         .map((all) => all.where((a) => a.id == widget.appointmentId).firstOrNull);
-    _people ??= scope.people?.watchAll();
+    _people ??= scope.people?.watchAll().asBroadcastStream();
   }
 
   Future<MedicalDocument?> _sourceFor(int? id) {

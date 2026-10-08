@@ -78,7 +78,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final scope = AppScope.of(context);
-    _people ??= scope.people?.watchAll();
+    _people ??= scope.people?.watchAll().asBroadcastStream();
     if (_source == null && _sourceId != null) {
       _source = widget.sourceDocument;
       if (_source == null) _loadSource(scope);

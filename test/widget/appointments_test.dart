@@ -85,7 +85,7 @@ Future<_Env> _pump(
         data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
         child: child!,
       ),
-      home: home,
+      home: KeyedSubtree(key: UniqueKey(), child: home),
     ),
   ));
   await tester.pumpAndSettle();
@@ -93,6 +93,11 @@ Future<_Env> _pump(
 }
 
 Future<void> _tap(WidgetTester tester, Finder f) async {
+  // Lazily built lists (large text, small phone): scroll to it first.
+  if (f.evaluate().isEmpty) {
+    await tester.scrollUntilVisible(f, 200,
+        scrollable: find.descendant(of: find.byType(ListView).last, matching: find.byType(Scrollable)).first);
+  }
   await tester.ensureVisible(f);
   await tester.pumpAndSettle();
   await tester.tap(f);
@@ -327,7 +332,7 @@ void main() {
         _appt(id: 2, date: DateTime(2030, 1, 5), doctor: 'Dr. Sooner', reminder: true),
         _appt(id: 3, date: DateTime(2020, 1, 5), doctor: 'Dr. Past', time: null),
       ]);
-      double y(String t) => tester.getTopLeft(find.textContaining(t)).dy;
+      double y(String t) => tester.getTopLeft(t.startsWith('Dr.') ? find.textContaining(t) : find.text(t)).dy;
       expect(y('Upcoming'), lessThan(y('Dr. Sooner')));
       expect(y('Dr. Sooner'), lessThan(y('Dr. Later')));
       expect(y('Dr. Later'), lessThan(y('Past')));
@@ -400,6 +405,10 @@ void main() {
       expect(tester.takeException(), isNull);
       await _tap(tester, find.text('Edit'));
       expect(tester.takeException(), isNull);
+      await _tap(tester, find.byType(SwitchListTile));
+      expect(tester.takeException(), isNull);
+      // It was on: now off, then on again with the choices shown.
+      expect(tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value, isFalse);
       await _tap(tester, find.byType(SwitchListTile));
       await _tap(tester, find.text('Custom'));
       expect(tester.takeException(), isNull);
