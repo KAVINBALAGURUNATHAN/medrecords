@@ -1,3 +1,4 @@
+import '../../../core/utils/date_format.dart';
 import '../../documents/domain/document_type.dart';
 import '../../documents/domain/medical_details.dart';
 import 'extracted_record.dart';
@@ -9,8 +10,17 @@ import 'source_locator.dart';
 /// (rules, LLM, hybrid) before the user reviews it. Checks only ever make a
 /// value UNCERTAIN (the user decides); they never invent or remove data.
 ///
-/// - Document date far in the future: UNCERTAIN.
-/// - Follow-up date before the document date: follow-up UNCERTAIN.
+/// Dates (none of these changes a date; they only ask the user to check):
+/// - Document date after today (one day of slack for time zones):
+///   UNCERTAIN, except on an appointment slip, whose date is the visit.
+/// - Any date before 1950: UNCERTAIN (a misread year).
+/// - Report date before the document (collection) date, or more than
+///   90 days after it: report date UNCERTAIN.
+/// - Several DIFFERENT labelled document / visit dates ("Date: ..." on
+///   different pages of a multi-visit scan): document date UNCERTAIN.
+/// - Follow-up date before, or on the same day as, the document date, or
+///   more than 2 years after it: follow-up UNCERTAIN.
+/// Other checks:
 /// - A lab result that should be a number (numeric range on the report)
 ///   but has none: row UNCERTAIN.
 /// - A unit that is neither written in the document nor a known unit: row
@@ -20,11 +30,31 @@ import 'source_locator.dart';
 /// - Each lab row and medicine gets the page of the document it was read
 ///   from, when the page layout is known.
 abstract final class RecordChecks {
-  /// Dates more than this far after today are treated as misreads.
-  static const futureSlack = Duration(days: 31);
+  /// A document date later than today plus this is treated as a misread
+  /// (a day of slack for time zones).
+  static const futureSlack = Duration(days: 1);
 
-  static const futureDateReason = 'This date is in the future. Check the document date.';
+  /// Dates before this year are checked (a misread year).
+  static const earliestYear = 1950;
+
+  /// A report issued more than this after the collection date is unusual.
+  static const reportLag = Duration(days: 90);
+
+  /// A follow-up more than this after the document date is unusual.
+  static const followUpMax = Duration(days: 2 * 365 + 1);
+
+  static const futureDateReason = 'This date is after today. Check the document date.';
+  static const twoDigitFutureYearReason =
+      'The year is written with two digits and reads as a future year. Check the date.';
+  static const earlyDateReason = 'This date is before 1950. Check the year.';
   static const followUpBeforeReason = 'The follow-up date is before the document date. Check both dates.';
+  static const followUpSameDayReason =
+      'The follow-up date is the same day as the document date. Check both dates.';
+  static const followUpFarReason =
+      'The follow-up date is more than 2 years after the document date. Check both dates.';
+  static const reportBeforeReason = 'The report date is before the document (collection) date. Check both dates.';
+  static const reportLateReason =
+      'The report date is more than 90 days after the document (collection) date. Check both dates.';
   static const notANumberReason = 'A number was expected for this test. Check the result against the original.';
   static const unknownUnitReason = 'This unit is not written in the document. Check it against the original.';
   static const oddRangeReason = 'The reference range looks unusual. Check it against the original.';
@@ -35,16 +65,53 @@ abstract final class RecordChecks {
     ExtractionContext context = const ExtractionContext(),
     DateTime? now,
   }) {
-    final today = now ?? DateTime.now();
+    final today = _day(now ?? DateTime.now());
+    final latest = today.add(futureSlack);
+    final appointment = r.type.value == DocumentType.appointment;
     var date = r.date;
-    if (date.value case final d?
-        when !date.isUncertain && r.type.value != DocumentType.appointment && d.isAfter(today.add(futureSlack))) {
-      date = ExtractedField.uncertain(d, reason: futureDateReason);
+    if (date.value case final d? when !date.isUncertain) {
+      final reason = d.year < earliestYear
+          ? earlyDateReason
+          : !appointment && _day(d).isAfter(latest)
+              ? futureDateReason
+              : _severalDates(source);
+      if (reason != null) date = ExtractedField.uncertain(d, reason: reason);
     }
+    final docDay = date.value == null ? null : _day(date.value!);
+
+    var report = r.reportDate;
+    if (report.value case final rd? when !report.isUncertain) {
+      final day = _day(rd);
+      final reason = rd.year < earliestYear
+          ? earlyDateReason
+          : !appointment && day.isAfter(latest)
+              ? futureDateReason
+              : docDay == null
+                  ? null
+                  : day.isBefore(docDay)
+                      ? reportBeforeReason
+                      : _daysBetween(docDay, day) > reportLag.inDays
+                          ? reportLateReason
+                          : null;
+      if (reason != null) report = ExtractedField.uncertain(rd, reason: reason);
+    }
+
     var followUp = r.followUpDate;
-    if ((followUp.value, date.value) case (final f?, final d?)
-        when !followUp.isUncertain && _day(f).isBefore(_day(d))) {
-      followUp = ExtractedField.uncertain(f, reason: followUpBeforeReason);
+    if (followUp.value case final f? when !followUp.isUncertain) {
+      final day = _day(f);
+      final reason = f.year < earliestYear
+          ? earlyDateReason
+          : docDay == null
+              ? null
+              : day.isBefore(docDay)
+                  ? followUpBeforeReason
+                  // An appointment slip's next visit IS its date.
+                  : day == docDay && !appointment
+                      ? followUpSameDayReason
+                      : _daysBetween(docDay, day) > followUpMax.inDays
+                          ? followUpFarReason
+                          : null;
+      if (reason != null) followUp = ExtractedField.uncertain(f, reason: reason);
     }
     final grounding = GroundingValidator(source);
     final pages = PageLocator(source, context.pageStartLines);
@@ -61,10 +128,45 @@ abstract final class RecordChecks {
       for (final (i, item) in r.medicines.indexed)
         ExtractedItem(item.value.withPage(medPages[i]), uncertainReason: item.uncertainReason),
     ];
-    return r.copyWith(date: date, followUpDate: followUp, labResults: labs, medicines: meds);
+    return r.copyWith(date: date, reportDate: report, followUpDate: followUp, labResults: labs, medicines: meds);
   }
 
   static DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
+
+  /// Calendar days from [a] to [b] (exact across daylight-saving changes).
+  static int _daysBetween(DateTime a, DateTime b) =>
+      DateTime.utc(b.year, b.month, b.day).difference(DateTime.utc(a.year, a.month, a.day)).inDays;
+
+  /// "Several different dates are written in this document (12 Mar 2022,
+  /// 4 Jun 2024). Check which one is the document date."
+  static String severalDatesReason(List<DateTime> dates) {
+    final shown = [for (final d in dates.take(3)) formatShortDate(d)].join(', ');
+    final more = dates.length > 3 ? ' and ${dates.length - 3} more' : '';
+    return 'Several different dates are written in this document ($shown$more). '
+        'Check which one is the document date.';
+  }
+
+  /// "Date: 12/03/2022", "Visit date - 4 Jun 2024", "| Dt. 05.06.2024": a
+  /// document / visit date label at the start of a line or after a column
+  /// gap. Not "Date of birth", "Report date" or "Next visit date".
+  static final _visitDateLabel = RegExp(
+    r'(?:^|[|;]|\s{2,})\s*(?:(?:visit|consultation|opd)\s+)?(?:date|dt)\.?\s*[:\-–]\s*',
+    caseSensitive: false,
+  );
+
+  /// For a multi-visit scan: the different dates written right after a
+  /// document-date label (oldest first), when there is more than one.
+  static String? _severalDates(String source) {
+    final dates = <DateTime>{};
+    for (final line in source.split(RegExp(r'\r?\n'))) {
+      for (final m in _visitDateLabel.allMatches(line)) {
+        final d = RuleBasedMedicalExtractor.dateAtStart(line.substring(m.end));
+        if (d != null) dates.add(_day(d));
+      }
+    }
+    if (dates.length < 2) return null;
+    return severalDatesReason(dates.toList()..sort());
+  }
 
   static final _digit = RegExp(r'\d');
   static final _rangeForm = RegExp(

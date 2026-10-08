@@ -63,8 +63,10 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
             : !date.labelled
                 ? ExtractedField.uncertain(date.value,
                     reason: 'This date is not labelled. Check it is the document date.')
-                : check.date(date.value, date.sourceLine);
+                : _twoDigitYearCheck(check.date(date.value, date.sourceLine), date.sourceLine,
+                    futureAllowed: type == DocumentType.appointment);
     var followUp = _followUp(fields, lines, sections, check);
+    followUp = (field: _twoDigitYearCheck(followUp.field, followUp.source, futureAllowed: true), source: followUp.source);
     // On an appointment slip the appointment date IS the next visit. The
     // document date keeps it too (as before).
     if (followUp.field.isMissing && type == DocumentType.appointment && date != null) {
@@ -473,7 +475,7 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
     final d = v == null ? null : _parseDate(v);
     if (d == null) return const ExtractedField.missing();
     if (d.$2) return ExtractedField.uncertain(d.$1, reason: 'Day and month could be swapped. Check the date.');
-    return check.date(d.$1, v!);
+    return _twoDigitYearCheck(check.date(d.$1, v!), v, futureAllowed: false);
   }
 
   static String? _patient(Map<String, String> fields) {
@@ -755,15 +757,50 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
   }
 
   /// Earliest date written in [s], with its ambiguity flag.
-  static (DateTime, bool)? parseFirstDate(String s) {
-    (int, (DateTime, bool))? best;
-    for (final (re, build) in _datePatterns) {
+  static (DateTime, bool)? parseFirstDate(String s) => _firstDate(s)?.date;
+
+  /// Earliest date written in [s]: where it starts, the date with its
+  /// ambiguity flag, and whether its year is written with two digits
+  /// ("18/3/24", "14-Mar-26"; read as 20xx).
+  static ({int start, (DateTime, bool) date, bool twoDigitYear})? _firstDate(String s) {
+    ({int start, (DateTime, bool) date, bool twoDigitYear})? best;
+    for (final (i, (re, build)) in _datePatterns.indexed) {
       for (final m in re.allMatches(s)) {
         final d = build(m);
-        if (d != null && (best == null || m.start < best.$1)) best = (m.start, d);
+        if (d != null && (best == null || m.start < best.start)) {
+          // Patterns 2 (month name) and 4 (numeric) accept a 2-digit year.
+          final twoDigit = i == 2 || (i == 4 && m[3]!.length == 2);
+          best = (start: m.start, date: d, twoDigitYear: twoDigit);
+        }
       }
     }
-    return best?.$2;
+    return best;
+  }
+
+  /// The date [s] starts with (after spaces), or null: "12/03/2022 (2nd
+  /// visit)" gives 12 March 2022; "Dr. Rao 12/03/2022" gives null.
+  static DateTime? dateAtStart(String s) {
+    final t = s.trimLeft();
+    final d = _firstDate(t.length > 40 ? t.substring(0, 40) : t);
+    return d == null || d.start != 0 ? null : d.date.$1;
+  }
+
+  /// [field] (read from [source]) made UNCERTAIN when its year is written
+  /// with two digits and reads as a year that has not come yet: after today
+  /// for a document / report date, more than 2 years ahead for a date that
+  /// may be in the future (an appointment, a follow-up).
+  static ExtractedField<DateTime> _twoDigitYearCheck(
+      ExtractedField<DateTime> field, String? source, {required bool futureAllowed, DateTime? now}) {
+    final d = field.value;
+    if (d == null || field.isUncertain || source == null) return field;
+    final first = _firstDate(source) ?? _firstDate(_Lookalike.digits(source));
+    if (first == null || !first.twoDigitYear) return field;
+    final n = now ?? DateTime.now();
+    final today = DateTime(n.year, n.month, n.day);
+    final limit = futureAllowed ? DateTime(today.year + 2, today.month, today.day) : today.add(const Duration(days: 1));
+    return DateTime(d.year, d.month, d.day).isAfter(limit)
+        ? ExtractedField.uncertain(d, reason: RecordChecks.twoDigitFutureYearReason)
+        : field;
   }
 
   /// Every calendar date written in [text] (birth dates excluded), for

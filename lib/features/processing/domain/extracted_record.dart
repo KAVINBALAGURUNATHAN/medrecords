@@ -158,6 +158,7 @@ class ExtractedRecord {
   /// deterministic checks and page provenance).
   ExtractedRecord copyWith({
     ExtractedField<DateTime>? date,
+    ExtractedField<DateTime>? reportDate,
     ExtractedField<DateTime>? followUpDate,
     List<ExtractedItem<LabResult>>? labResults,
     List<ExtractedItem<Medicine>>? medicines,
@@ -165,7 +166,7 @@ class ExtractedRecord {
     type: type,
     title: title,
     date: date ?? this.date,
-    reportDate: reportDate,
+    reportDate: reportDate ?? this.reportDate,
     patientIdNumber: patientIdNumber,
     visitId: visitId,
     doctor: doctor,
