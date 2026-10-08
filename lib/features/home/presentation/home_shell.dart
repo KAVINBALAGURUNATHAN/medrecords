@@ -3,11 +3,15 @@ import 'package:flutter/material.dart';
 import '../../../app_scope.dart';
 import '../../appointments/presentation/appointments_screen.dart';
 import '../../medicines/presentation/medicines_screen.dart';
+import '../../medicines/application/dose_actions.dart';
 import '../../timeline/presentation/timeline_screen.dart';
+import '../../today/presentation/today_screen.dart';
 import 'more_screen.dart';
 
 /// The app's main sections, switched with a bottom navigation bar:
-/// Records (the timeline), Appointments, Medicines and More. A section is
+/// Today (when medicines and the dose log are available), Records (the
+/// timeline), Appointments, Medicines and More. Tapping a reminder
+/// notification shows Today. A section is
 /// built the first time it is opened and then kept, so switching back
 /// keeps its scroll position and filters.
 class HomeShell extends StatefulWidget {
@@ -29,7 +33,37 @@ class _HomeShellState extends State<HomeShell> {
   int _index = 0;
   final _built = <String, Widget>{};
 
+  DoseActionHandler? _actions;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final actions = AppScope.of(context).doseActions;
+    if (actions != _actions) {
+      _actions?.openTodayRequests.removeListener(_openToday);
+      _actions = actions;
+      actions?.openTodayRequests.addListener(_openToday);
+    }
+  }
+
+  @override
+  void dispose() {
+    _actions?.openTodayRequests.removeListener(_openToday);
+    super.dispose();
+  }
+
+  void _openToday() {
+    if (!mounted) return;
+    final scope = AppScope.of(context);
+    if (!_hasToday(scope)) return;
+    Navigator.of(context).popUntil((r) => r.isFirst);
+    setState(() => _index = 0);
+  }
+
+  static bool _hasToday(AppScope scope) => scope.medicines != null && scope.doseLog != null;
+
   List<_Section> _sections(AppScope scope) => [
+        if (_hasToday(scope)) _Section('Today', Icons.today_outlined, Icons.today, (_) => const TodayScreen()),
         _Section('Records', Icons.description_outlined, Icons.description, (_) => const TimelineScreen()),
         if (scope.appointments != null)
           _Section('Appointments', Icons.event_outlined, Icons.event, (_) => const AppointmentsScreen()),

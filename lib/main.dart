@@ -19,9 +19,11 @@ import 'features/backup/data/backup_service.dart';
 import 'features/documents/data/drift_document_repository.dart';
 import 'features/documents/data/local_document_search.dart';
 import 'features/emergency/data/drift_emergency_repository.dart';
+import 'features/medicines/application/dose_actions.dart';
 import 'features/medicines/application/reminder_scheduler.dart';
 import 'features/medicines/application/reminder_settings.dart';
 import 'features/medicines/application/reminder_sync.dart';
+import 'features/medicines/data/drift_dose_log_repository.dart';
 import 'features/medicines/data/drift_medicines_repository.dart';
 import 'features/medicines/data/local_notifications_gateway.dart';
 import 'features/people/data/drift_person_repository.dart';
@@ -87,8 +89,16 @@ Future<void> main() async {
   // them itself after a reboot (boot receiver in AndroidManifest.xml).
   final medicines = DriftMedicinesRepository(database);
   final appointments = DriftAppointmentRepository(database);
-  final ReminderScheduler? reminderScheduler =
-      Platform.isAndroid || Platform.isIOS ? NotificationReminderScheduler(LocalNotificationsGateway()) : null;
+  // Taken / Skipped doses (Today screen, notification buttons). Taps on
+  // Taken / Skip made while the app was closed are kept in the OS secure
+  // store and applied when the app opens (see PendingDoseActionStore).
+  final doseLog = DriftDoseLogRepository(database);
+  final doseActions = DoseActionHandler(log: doseLog, pending: PendingDoseActionStore(OsSecretStore()));
+  final notificationsAvailable = Platform.isAndroid || Platform.isIOS;
+  final gateway = notificationsAvailable
+      ? LocalNotificationsGateway(onResponse: (actionId, payload) => doseActions.handle(actionId: actionId, payload: payload))
+      : null;
+  final ReminderScheduler? reminderScheduler = gateway == null ? null : NotificationReminderScheduler(gateway);
   if (reminderScheduler != null) {
     // Started once the first frame is on screen: rescheduling reads the
     // database and talks to the notification plugin, which the first
@@ -99,8 +109,16 @@ Future<void> main() async {
       scheduler: reminderScheduler,
       settings: reminderSettings,
       appointments: appointments,
+      doseLog: doseLog,
     );
-    WidgetsBinding.instance.addPostFrameCallback((_) => sync.start());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      sync.start();
+      // Started by tapping a notification: Today is already the first tab;
+      // a Taken / Skip that opened the app is recorded.
+      unawaited(gateway!.launchResponse().then((r) {
+        if (r != null && r.actionId != null) return doseActions.handle(actionId: r.actionId, payload: r.payload);
+      }));
+    });
   }
 
   Widget app = AppScope(
@@ -110,6 +128,8 @@ Future<void> main() async {
     emergency: DriftEmergencyRepository(database),
     medicines: medicines,
     appointments: appointments,
+    doseLog: doseLog,
+    doseActions: doseActions,
     reminderScheduler: reminderScheduler,
     reminderSettings: reminderSettings,
     // On-device only: PDF text via pdfrx, OCR via bundled ML Kit model.

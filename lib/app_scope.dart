@@ -5,8 +5,10 @@ import 'features/documents/data/document_picker.dart';
 import 'features/documents/domain/document_repository.dart';
 import 'features/documents/domain/document_search.dart';
 import 'features/emergency/domain/emergency_repository.dart';
+import 'features/medicines/application/dose_actions.dart';
 import 'features/medicines/application/reminder_scheduler.dart';
 import 'features/medicines/application/reminder_settings.dart';
+import 'features/medicines/domain/dose_log_repository.dart';
 import 'features/medicines/domain/medicines_repository.dart';
 import 'features/people/domain/person_repository.dart';
 import 'features/processing/application/document_processing_service.dart';
@@ -27,6 +29,8 @@ class AppScope extends InheritedWidget {
     this.reminderSettings,
     this.emergency,
     this.appointments,
+    this.doseLog,
+    this.doseActions,
     this.picker = const DocumentPicker(),
     required super.child,
   });
@@ -64,6 +68,13 @@ class AppScope extends InheritedWidget {
   /// "Schedule appointment" buttons.
   final AppointmentRepository? appointments;
 
+  /// Taken / skipped doses. Together with [medicines] it shows the Today
+  /// screen (first tab) and dose history; null hides them.
+  final DoseLogRepository? doseLog;
+
+  /// Notification taps (Taken / Skip, open Today). Null in tests/desktop.
+  final DoseActionHandler? doseActions;
+
   static AppScope of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<AppScope>()!;
 
@@ -79,5 +90,7 @@ class AppScope extends InheritedWidget {
       reminderSettings != oldWidget.reminderSettings ||
       emergency != oldWidget.emergency ||
       appointments != oldWidget.appointments ||
+      doseLog != oldWidget.doseLog ||
+      doseActions != oldWidget.doseActions ||
       picker != oldWidget.picker;
 }

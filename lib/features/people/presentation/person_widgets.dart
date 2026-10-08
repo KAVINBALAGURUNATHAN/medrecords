@@ -9,8 +9,8 @@ import '../domain/person.dart';
 import '../domain/person_repository.dart';
 
 /// Label for a filter chip / picker entry.
-String personFilterLabel(PersonFilter filter, List<Person> people) {
-  if (filter.isAll) return 'All';
+String personFilterLabel(PersonFilter filter, List<Person> people, {String allLabel = 'All'}) {
+  if (filter.isAll) return allLabel;
   if (filter.isUnassigned) return 'Unassigned';
   return people.where((p) => p.id == filter.personId).firstOrNull?.name ?? 'Unknown';
 }
@@ -28,6 +28,7 @@ class PersonSwitcher extends StatelessWidget {
     this.onManage,
     this.includeAll = true,
     this.leading,
+    this.allLabel = 'All',
   });
 
   final List<Person> people;
@@ -36,6 +37,9 @@ class PersonSwitcher extends StatelessWidget {
   final VoidCallback? onAdd;
   final VoidCallback? onManage;
   final bool includeAll;
+
+  /// Label of the "everyone" chip.
+  final String allLabel;
 
   /// Shown first in the row (e.g. the Emergency card button).
   final Widget? leading;
@@ -60,7 +64,7 @@ class PersonSwitcher extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(right: 8),
                 child: OptionChip(
-                  label: personFilterLabel(option, people),
+                  label: personFilterLabel(option, people, allLabel: allLabel),
                   icon: option.isAll
                       ? Icons.groups_outlined
                       : option.isUnassigned
