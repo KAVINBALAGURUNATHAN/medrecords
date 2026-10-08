@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
 import '../security/encryption_keys.dart';
+import '../utils/app_clock.dart';
 import 'database_encryption.dart';
 
 import '../../features/appointments/data/appointments_table.dart';
@@ -19,7 +20,7 @@ part 'app_database.g.dart';
   // (referenced tables first) and deleted in reverse.
   tables: [
     People, Documents, LabResults, Medicines, ImagingReports, MedicalBills, BillItems, //
-    MedicationPlans, Reminders, EmergencyInfo, Appointments,
+    MedicationPlans, Reminders, EmergencyInfo, Appointments, DoseLog,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -51,7 +52,7 @@ class AppDatabase extends _$AppDatabase {
   /// Bump this and add a step in [migration] for every schema change.
   /// Then run: dart run drift_dev make-migrations
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 13;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -157,6 +158,19 @@ class AppDatabase extends _$AppDatabase {
             await m.createIndex(schema.appointmentsPersonIdIdx);
             await m.createIndex(schema.appointmentsSourceDocumentIdIdx);
             await convertVisitRemindersToAppointments(m.database);
+          },
+          from12To13: (m, schema) async {
+            // Dose log: a new, empty table. Nothing is recorded for the
+            // past, and existing plans count doses only from now on, so
+            // days before the upgrade are never shown as "missed".
+            await m.createTable(schema.doseLog);
+            await m.createIndex(schema.doseLogScheduledAtIdx);
+            await m.createIndex(schema.doseLogPersonIdIdx);
+            await m.addColumn(schema.medicationPlans, schema.medicationPlans.doseLogFrom);
+            await m.database.customStatement(
+              'UPDATE medication_plans SET dose_log_from = ?',
+              [appNow().millisecondsSinceEpoch ~/ 1000],
+            );
           },
         ),
         beforeOpen: (details) async {

@@ -38,6 +38,12 @@ class MedicationPlans extends Table {
   /// False while paused or after "Course finished".
   BoolColumn get active => boolean().withDefault(const Constant(true))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+
+  /// Doses planned before this time are never shown as missed (v13): the
+  /// time the plan was added, last resumed after a pause, or (for plans
+  /// that existed before the dose log) the upgrade to v13. Null = use
+  /// [createdAt].
+  DateTimeColumn get doseLogFrom => dateTime().nullable()();
 }
 
 /// One-off reminders: follow-up visits, repeat tests, anything else (v7).
@@ -62,4 +68,43 @@ class Reminders extends Table {
   BoolColumn get notify => boolean().withDefault(const Constant(true))();
   BoolColumn get done => boolean().withDefault(const Constant(false))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+/// What happened to one planned dose (v13): the user marked it taken or
+/// skipped, in the app or from the notification. One row per plan and
+/// planned time. "Missed" is not written by the app: a dose without a row
+/// is shown as missed once its grace window has passed (worked out when
+/// read, see DoseSchedule). The column also accepts 'missed' so a later
+/// version could store it explicitly.
+@DataClassName('DoseLogRow')
+@TableIndex(name: 'dose_log_scheduled_at_idx', columns: {#scheduledAt})
+@TableIndex(name: 'dose_log_person_id_idx', columns: {#personId})
+class DoseLog extends Table {
+  @override
+  String get tableName => 'dose_log';
+
+  IntColumn get id => integer().autoIncrement()();
+
+  /// Deleting the plan deletes its dose history.
+  IntColumn get planId => integer().references(MedicationPlans, #id, onDelete: KeyAction.cascade)();
+
+  /// The plan's person when the dose was marked.
+  IntColumn get personId => integer()
+      .nullable()
+      .references(People, #id, onDelete: KeyAction.setNull)();
+
+  /// The planned date and time of the dose (local wall-clock time).
+  DateTimeColumn get scheduledAt => dateTime()();
+
+  /// 'taken' | 'skipped' | 'missed'.
+  TextColumn get status => text().check(status.isIn(const ['taken', 'skipped', 'missed']))();
+
+  /// When the user marked it.
+  DateTimeColumn get actedAt => dateTime().nullable()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+        {planId, scheduledAt},
+      ];
 }

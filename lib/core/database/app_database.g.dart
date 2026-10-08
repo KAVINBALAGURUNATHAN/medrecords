@@ -4541,6 +4541,17 @@ class $MedicationPlansTable extends MedicationPlans
     requiredDuringInsert: false,
     defaultValue: currentDateAndTime,
   );
+  static const VerificationMeta _doseLogFromMeta = const VerificationMeta(
+    'doseLogFrom',
+  );
+  @override
+  late final GeneratedColumn<DateTime> doseLogFrom = GeneratedColumn<DateTime>(
+    'dose_log_from',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -4555,6 +4566,7 @@ class $MedicationPlansTable extends MedicationPlans
     asNeeded,
     active,
     createdAt,
+    doseLogFrom,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -4647,6 +4659,15 @@ class $MedicationPlansTable extends MedicationPlans
         createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
       );
     }
+    if (data.containsKey('dose_log_from')) {
+      context.handle(
+        _doseLogFromMeta,
+        doseLogFrom.isAcceptableOrUnknown(
+          data['dose_log_from']!,
+          _doseLogFromMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -4704,6 +4725,10 @@ class $MedicationPlansTable extends MedicationPlans
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
       )!,
+      doseLogFrom: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}dose_log_from'],
+      ),
     );
   }
 
@@ -4741,6 +4766,12 @@ class MedicationPlanRow extends DataClass
   /// False while paused or after "Course finished".
   final bool active;
   final DateTime createdAt;
+
+  /// Doses planned before this time are never shown as missed (v13): the
+  /// time the plan was added, last resumed after a pause, or (for plans
+  /// that existed before the dose log) the upgrade to v13. Null = use
+  /// [createdAt].
+  final DateTime? doseLogFrom;
   const MedicationPlanRow({
     required this.id,
     this.personId,
@@ -4754,6 +4785,7 @@ class MedicationPlanRow extends DataClass
     required this.asNeeded,
     required this.active,
     required this.createdAt,
+    this.doseLogFrom,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -4780,6 +4812,9 @@ class MedicationPlanRow extends DataClass
     map['as_needed'] = Variable<bool>(asNeeded);
     map['active'] = Variable<bool>(active);
     map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || doseLogFrom != null) {
+      map['dose_log_from'] = Variable<DateTime>(doseLogFrom);
+    }
     return map;
   }
 
@@ -4807,6 +4842,9 @@ class MedicationPlanRow extends DataClass
       asNeeded: Value(asNeeded),
       active: Value(active),
       createdAt: Value(createdAt),
+      doseLogFrom: doseLogFrom == null && nullToAbsent
+          ? const Value.absent()
+          : Value(doseLogFrom),
     );
   }
 
@@ -4828,6 +4866,7 @@ class MedicationPlanRow extends DataClass
       asNeeded: serializer.fromJson<bool>(json['asNeeded']),
       active: serializer.fromJson<bool>(json['active']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      doseLogFrom: serializer.fromJson<DateTime?>(json['doseLogFrom']),
     );
   }
   @override
@@ -4846,6 +4885,7 @@ class MedicationPlanRow extends DataClass
       'asNeeded': serializer.toJson<bool>(asNeeded),
       'active': serializer.toJson<bool>(active),
       'createdAt': serializer.toJson<DateTime>(createdAt),
+      'doseLogFrom': serializer.toJson<DateTime?>(doseLogFrom),
     };
   }
 
@@ -4862,6 +4902,7 @@ class MedicationPlanRow extends DataClass
     bool? asNeeded,
     bool? active,
     DateTime? createdAt,
+    Value<DateTime?> doseLogFrom = const Value.absent(),
   }) => MedicationPlanRow(
     id: id ?? this.id,
     personId: personId.present ? personId.value : this.personId,
@@ -4875,6 +4916,7 @@ class MedicationPlanRow extends DataClass
     asNeeded: asNeeded ?? this.asNeeded,
     active: active ?? this.active,
     createdAt: createdAt ?? this.createdAt,
+    doseLogFrom: doseLogFrom.present ? doseLogFrom.value : this.doseLogFrom,
   );
   MedicationPlanRow copyWithCompanion(MedicationPlansCompanion data) {
     return MedicationPlanRow(
@@ -4896,6 +4938,9 @@ class MedicationPlanRow extends DataClass
       asNeeded: data.asNeeded.present ? data.asNeeded.value : this.asNeeded,
       active: data.active.present ? data.active.value : this.active,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      doseLogFrom: data.doseLogFrom.present
+          ? data.doseLogFrom.value
+          : this.doseLogFrom,
     );
   }
 
@@ -4913,7 +4958,8 @@ class MedicationPlanRow extends DataClass
           ..write('times: $times, ')
           ..write('asNeeded: $asNeeded, ')
           ..write('active: $active, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('doseLogFrom: $doseLogFrom')
           ..write(')'))
         .toString();
   }
@@ -4932,6 +4978,7 @@ class MedicationPlanRow extends DataClass
     asNeeded,
     active,
     createdAt,
+    doseLogFrom,
   );
   @override
   bool operator ==(Object other) =>
@@ -4948,7 +4995,8 @@ class MedicationPlanRow extends DataClass
           other.times == this.times &&
           other.asNeeded == this.asNeeded &&
           other.active == this.active &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.doseLogFrom == this.doseLogFrom);
 }
 
 class MedicationPlansCompanion extends UpdateCompanion<MedicationPlanRow> {
@@ -4964,6 +5012,7 @@ class MedicationPlansCompanion extends UpdateCompanion<MedicationPlanRow> {
   final Value<bool> asNeeded;
   final Value<bool> active;
   final Value<DateTime> createdAt;
+  final Value<DateTime?> doseLogFrom;
   const MedicationPlansCompanion({
     this.id = const Value.absent(),
     this.personId = const Value.absent(),
@@ -4977,6 +5026,7 @@ class MedicationPlansCompanion extends UpdateCompanion<MedicationPlanRow> {
     this.asNeeded = const Value.absent(),
     this.active = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.doseLogFrom = const Value.absent(),
   });
   MedicationPlansCompanion.insert({
     this.id = const Value.absent(),
@@ -4991,6 +5041,7 @@ class MedicationPlansCompanion extends UpdateCompanion<MedicationPlanRow> {
     this.asNeeded = const Value.absent(),
     this.active = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.doseLogFrom = const Value.absent(),
   }) : medicineName = Value(medicineName),
        startDate = Value(startDate);
   static Insertable<MedicationPlanRow> custom({
@@ -5006,6 +5057,7 @@ class MedicationPlansCompanion extends UpdateCompanion<MedicationPlanRow> {
     Expression<bool>? asNeeded,
     Expression<bool>? active,
     Expression<DateTime>? createdAt,
+    Expression<DateTime>? doseLogFrom,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -5020,6 +5072,7 @@ class MedicationPlansCompanion extends UpdateCompanion<MedicationPlanRow> {
       if (asNeeded != null) 'as_needed': asNeeded,
       if (active != null) 'active': active,
       if (createdAt != null) 'created_at': createdAt,
+      if (doseLogFrom != null) 'dose_log_from': doseLogFrom,
     });
   }
 
@@ -5036,6 +5089,7 @@ class MedicationPlansCompanion extends UpdateCompanion<MedicationPlanRow> {
     Value<bool>? asNeeded,
     Value<bool>? active,
     Value<DateTime>? createdAt,
+    Value<DateTime?>? doseLogFrom,
   }) {
     return MedicationPlansCompanion(
       id: id ?? this.id,
@@ -5050,6 +5104,7 @@ class MedicationPlansCompanion extends UpdateCompanion<MedicationPlanRow> {
       asNeeded: asNeeded ?? this.asNeeded,
       active: active ?? this.active,
       createdAt: createdAt ?? this.createdAt,
+      doseLogFrom: doseLogFrom ?? this.doseLogFrom,
     );
   }
 
@@ -5092,6 +5147,9 @@ class MedicationPlansCompanion extends UpdateCompanion<MedicationPlanRow> {
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
+    if (doseLogFrom.present) {
+      map['dose_log_from'] = Variable<DateTime>(doseLogFrom.value);
+    }
     return map;
   }
 
@@ -5109,7 +5167,8 @@ class MedicationPlansCompanion extends UpdateCompanion<MedicationPlanRow> {
           ..write('times: $times, ')
           ..write('asNeeded: $asNeeded, ')
           ..write('active: $active, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('doseLogFrom: $doseLogFrom')
           ..write(')'))
         .toString();
   }
@@ -7561,6 +7620,481 @@ class AppointmentsCompanion extends UpdateCompanion<AppointmentRow> {
   }
 }
 
+class $DoseLogTable extends DoseLog with TableInfo<$DoseLogTable, DoseLogRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DoseLogTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _planIdMeta = const VerificationMeta('planId');
+  @override
+  late final GeneratedColumn<int> planId = GeneratedColumn<int>(
+    'plan_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES medication_plans (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _personIdMeta = const VerificationMeta(
+    'personId',
+  );
+  @override
+  late final GeneratedColumn<int> personId = GeneratedColumn<int>(
+    'person_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES people (id) ON DELETE SET NULL',
+    ),
+  );
+  static const VerificationMeta _scheduledAtMeta = const VerificationMeta(
+    'scheduledAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> scheduledAt = GeneratedColumn<DateTime>(
+    'scheduled_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    check: () => status.isIn(const ['taken', 'skipped', 'missed']),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _actedAtMeta = const VerificationMeta(
+    'actedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> actedAt = GeneratedColumn<DateTime>(
+    'acted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    planId,
+    personId,
+    scheduledAt,
+    status,
+    actedAt,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'dose_log';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DoseLogRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('plan_id')) {
+      context.handle(
+        _planIdMeta,
+        planId.isAcceptableOrUnknown(data['plan_id']!, _planIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_planIdMeta);
+    }
+    if (data.containsKey('person_id')) {
+      context.handle(
+        _personIdMeta,
+        personId.isAcceptableOrUnknown(data['person_id']!, _personIdMeta),
+      );
+    }
+    if (data.containsKey('scheduled_at')) {
+      context.handle(
+        _scheduledAtMeta,
+        scheduledAt.isAcceptableOrUnknown(
+          data['scheduled_at']!,
+          _scheduledAtMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_scheduledAtMeta);
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    if (data.containsKey('acted_at')) {
+      context.handle(
+        _actedAtMeta,
+        actedAt.isAcceptableOrUnknown(data['acted_at']!, _actedAtMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {planId, scheduledAt},
+  ];
+  @override
+  DoseLogRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DoseLogRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      planId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}plan_id'],
+      )!,
+      personId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}person_id'],
+      ),
+      scheduledAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}scheduled_at'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      actedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}acted_at'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $DoseLogTable createAlias(String alias) {
+    return $DoseLogTable(attachedDatabase, alias);
+  }
+}
+
+class DoseLogRow extends DataClass implements Insertable<DoseLogRow> {
+  final int id;
+
+  /// Deleting the plan deletes its dose history.
+  final int planId;
+
+  /// The plan's person when the dose was marked.
+  final int? personId;
+
+  /// The planned date and time of the dose (local wall-clock time).
+  final DateTime scheduledAt;
+
+  /// 'taken' | 'skipped' | 'missed'.
+  final String status;
+
+  /// When the user marked it.
+  final DateTime? actedAt;
+  final DateTime createdAt;
+  const DoseLogRow({
+    required this.id,
+    required this.planId,
+    this.personId,
+    required this.scheduledAt,
+    required this.status,
+    this.actedAt,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['plan_id'] = Variable<int>(planId);
+    if (!nullToAbsent || personId != null) {
+      map['person_id'] = Variable<int>(personId);
+    }
+    map['scheduled_at'] = Variable<DateTime>(scheduledAt);
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || actedAt != null) {
+      map['acted_at'] = Variable<DateTime>(actedAt);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  DoseLogCompanion toCompanion(bool nullToAbsent) {
+    return DoseLogCompanion(
+      id: Value(id),
+      planId: Value(planId),
+      personId: personId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(personId),
+      scheduledAt: Value(scheduledAt),
+      status: Value(status),
+      actedAt: actedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(actedAt),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory DoseLogRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DoseLogRow(
+      id: serializer.fromJson<int>(json['id']),
+      planId: serializer.fromJson<int>(json['planId']),
+      personId: serializer.fromJson<int?>(json['personId']),
+      scheduledAt: serializer.fromJson<DateTime>(json['scheduledAt']),
+      status: serializer.fromJson<String>(json['status']),
+      actedAt: serializer.fromJson<DateTime?>(json['actedAt']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'planId': serializer.toJson<int>(planId),
+      'personId': serializer.toJson<int?>(personId),
+      'scheduledAt': serializer.toJson<DateTime>(scheduledAt),
+      'status': serializer.toJson<String>(status),
+      'actedAt': serializer.toJson<DateTime?>(actedAt),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  DoseLogRow copyWith({
+    int? id,
+    int? planId,
+    Value<int?> personId = const Value.absent(),
+    DateTime? scheduledAt,
+    String? status,
+    Value<DateTime?> actedAt = const Value.absent(),
+    DateTime? createdAt,
+  }) => DoseLogRow(
+    id: id ?? this.id,
+    planId: planId ?? this.planId,
+    personId: personId.present ? personId.value : this.personId,
+    scheduledAt: scheduledAt ?? this.scheduledAt,
+    status: status ?? this.status,
+    actedAt: actedAt.present ? actedAt.value : this.actedAt,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  DoseLogRow copyWithCompanion(DoseLogCompanion data) {
+    return DoseLogRow(
+      id: data.id.present ? data.id.value : this.id,
+      planId: data.planId.present ? data.planId.value : this.planId,
+      personId: data.personId.present ? data.personId.value : this.personId,
+      scheduledAt: data.scheduledAt.present
+          ? data.scheduledAt.value
+          : this.scheduledAt,
+      status: data.status.present ? data.status.value : this.status,
+      actedAt: data.actedAt.present ? data.actedAt.value : this.actedAt,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DoseLogRow(')
+          ..write('id: $id, ')
+          ..write('planId: $planId, ')
+          ..write('personId: $personId, ')
+          ..write('scheduledAt: $scheduledAt, ')
+          ..write('status: $status, ')
+          ..write('actedAt: $actedAt, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    planId,
+    personId,
+    scheduledAt,
+    status,
+    actedAt,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DoseLogRow &&
+          other.id == this.id &&
+          other.planId == this.planId &&
+          other.personId == this.personId &&
+          other.scheduledAt == this.scheduledAt &&
+          other.status == this.status &&
+          other.actedAt == this.actedAt &&
+          other.createdAt == this.createdAt);
+}
+
+class DoseLogCompanion extends UpdateCompanion<DoseLogRow> {
+  final Value<int> id;
+  final Value<int> planId;
+  final Value<int?> personId;
+  final Value<DateTime> scheduledAt;
+  final Value<String> status;
+  final Value<DateTime?> actedAt;
+  final Value<DateTime> createdAt;
+  const DoseLogCompanion({
+    this.id = const Value.absent(),
+    this.planId = const Value.absent(),
+    this.personId = const Value.absent(),
+    this.scheduledAt = const Value.absent(),
+    this.status = const Value.absent(),
+    this.actedAt = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  DoseLogCompanion.insert({
+    this.id = const Value.absent(),
+    required int planId,
+    this.personId = const Value.absent(),
+    required DateTime scheduledAt,
+    required String status,
+    this.actedAt = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  }) : planId = Value(planId),
+       scheduledAt = Value(scheduledAt),
+       status = Value(status);
+  static Insertable<DoseLogRow> custom({
+    Expression<int>? id,
+    Expression<int>? planId,
+    Expression<int>? personId,
+    Expression<DateTime>? scheduledAt,
+    Expression<String>? status,
+    Expression<DateTime>? actedAt,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (planId != null) 'plan_id': planId,
+      if (personId != null) 'person_id': personId,
+      if (scheduledAt != null) 'scheduled_at': scheduledAt,
+      if (status != null) 'status': status,
+      if (actedAt != null) 'acted_at': actedAt,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  DoseLogCompanion copyWith({
+    Value<int>? id,
+    Value<int>? planId,
+    Value<int?>? personId,
+    Value<DateTime>? scheduledAt,
+    Value<String>? status,
+    Value<DateTime?>? actedAt,
+    Value<DateTime>? createdAt,
+  }) {
+    return DoseLogCompanion(
+      id: id ?? this.id,
+      planId: planId ?? this.planId,
+      personId: personId ?? this.personId,
+      scheduledAt: scheduledAt ?? this.scheduledAt,
+      status: status ?? this.status,
+      actedAt: actedAt ?? this.actedAt,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (planId.present) {
+      map['plan_id'] = Variable<int>(planId.value);
+    }
+    if (personId.present) {
+      map['person_id'] = Variable<int>(personId.value);
+    }
+    if (scheduledAt.present) {
+      map['scheduled_at'] = Variable<DateTime>(scheduledAt.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (actedAt.present) {
+      map['acted_at'] = Variable<DateTime>(actedAt.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DoseLogCompanion(')
+          ..write('id: $id, ')
+          ..write('planId: $planId, ')
+          ..write('personId: $personId, ')
+          ..write('scheduledAt: $scheduledAt, ')
+          ..write('status: $status, ')
+          ..write('actedAt: $actedAt, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -7577,6 +8111,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $RemindersTable reminders = $RemindersTable(this);
   late final $EmergencyInfoTable emergencyInfo = $EmergencyInfoTable(this);
   late final $AppointmentsTable appointments = $AppointmentsTable(this);
+  late final $DoseLogTable doseLog = $DoseLogTable(this);
   late final Index documentsTimelineIdx = Index(
     'documents_timeline_idx',
     'CREATE INDEX documents_timeline_idx ON documents (document_date, created_at)',
@@ -7629,6 +8164,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'appointments_source_document_id_idx',
     'CREATE INDEX appointments_source_document_id_idx ON appointments (source_document_id)',
   );
+  late final Index doseLogScheduledAtIdx = Index(
+    'dose_log_scheduled_at_idx',
+    'CREATE INDEX dose_log_scheduled_at_idx ON dose_log (scheduled_at)',
+  );
+  late final Index doseLogPersonIdIdx = Index(
+    'dose_log_person_id_idx',
+    'CREATE INDEX dose_log_person_id_idx ON dose_log (person_id)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -7645,6 +8188,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     reminders,
     emergencyInfo,
     appointments,
+    doseLog,
     documentsTimelineIdx,
     documentsContentHashIdx,
     documentsPersonIdIdx,
@@ -7658,6 +8202,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     appointmentsDateIdx,
     appointmentsPersonIdIdx,
     appointmentsSourceDocumentIdIdx,
+    doseLogScheduledAtIdx,
+    doseLogPersonIdIdx,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -7751,6 +8297,20 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('appointments', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'medication_plans',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('dose_log', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'people',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('dose_log', kind: UpdateKind.update)],
     ),
   ]);
 }
@@ -7859,6 +8419,25 @@ final class $$PeopleTableReferences
     ).filter((f) => f.personId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_appointmentsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$DoseLogTable, List<DoseLogRow>> _doseLogRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.doseLog,
+    aliasName: 'people__id__dose_log__person_id',
+  );
+
+  $$DoseLogTableProcessedTableManager get doseLogRefs {
+    final manager = $$DoseLogTableTableManager(
+      $_db,
+      $_db.doseLog,
+    ).filter((f) => f.personId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_doseLogRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -8010,6 +8589,31 @@ class $$PeopleTableFilterComposer
           }) => $$AppointmentsTableFilterComposer(
             $db: $db,
             $table: $db.appointments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> doseLogRefs(
+    Expression<bool> Function($$DoseLogTableFilterComposer f) f,
+  ) {
+    final $$DoseLogTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.doseLog,
+      getReferencedColumn: (t) => t.personId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DoseLogTableFilterComposer(
+            $db: $db,
+            $table: $db.doseLog,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -8195,6 +8799,31 @@ class $$PeopleTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> doseLogRefs<T extends Object>(
+    Expression<T> Function($$DoseLogTableAnnotationComposer a) f,
+  ) {
+    final $$DoseLogTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.doseLog,
+      getReferencedColumn: (t) => t.personId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DoseLogTableAnnotationComposer(
+            $db: $db,
+            $table: $db.doseLog,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$PeopleTableTableManager
@@ -8216,6 +8845,7 @@ class $$PeopleTableTableManager
             bool remindersRefs,
             bool emergencyInfoRefs,
             bool appointmentsRefs,
+            bool doseLogRefs,
           })
         > {
   $$PeopleTableTableManager(_$AppDatabase db, $PeopleTable table)
@@ -8268,6 +8898,7 @@ class $$PeopleTableTableManager
                 remindersRefs = false,
                 emergencyInfoRefs = false,
                 appointmentsRefs = false,
+                doseLogRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -8277,6 +8908,7 @@ class $$PeopleTableTableManager
                     if (remindersRefs) db.reminders,
                     if (emergencyInfoRefs) db.emergencyInfo,
                     if (appointmentsRefs) db.appointments,
+                    if (doseLogRefs) db.doseLog,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -8386,6 +9018,27 @@ class $$PeopleTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (doseLogRefs)
+                        await $_getPrefetchedData<
+                          PersonRow,
+                          $PeopleTable,
+                          DoseLogRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$PeopleTableReferences
+                              ._doseLogRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$PeopleTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).doseLogRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.personId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -8412,6 +9065,7 @@ typedef $$PeopleTableProcessedTableManager =
         bool remindersRefs,
         bool emergencyInfoRefs,
         bool appointmentsRefs,
+        bool doseLogRefs,
       })
     >;
 typedef $$DocumentsTableCreateCompanionBuilder = DocumentsCompanion Function({
@@ -11757,6 +12411,7 @@ typedef $$MedicationPlansTableCreateCompanionBuilder =
       Value<bool> asNeeded,
       Value<bool> active,
       Value<DateTime> createdAt,
+      Value<DateTime?> doseLogFrom,
     });
 typedef $$MedicationPlansTableUpdateCompanionBuilder =
     MedicationPlansCompanion Function({
@@ -11772,6 +12427,7 @@ typedef $$MedicationPlansTableUpdateCompanionBuilder =
       Value<bool> asNeeded,
       Value<bool> active,
       Value<DateTime> createdAt,
+      Value<DateTime?> doseLogFrom,
     });
 
 final class $$MedicationPlansTableReferences
@@ -11818,6 +12474,25 @@ final class $$MedicationPlansTableReferences
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$DoseLogTable, List<DoseLogRow>> _doseLogRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.doseLog,
+    aliasName: 'medication_plans__id__dose_log__plan_id',
+  );
+
+  $$DoseLogTableProcessedTableManager get doseLogRefs {
+    final manager = $$DoseLogTableTableManager(
+      $_db,
+      $_db.doseLog,
+    ).filter((f) => f.planId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_doseLogRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
     );
   }
 }
@@ -11881,6 +12556,11 @@ class $$MedicationPlansTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<DateTime> get doseLogFrom => $composableBuilder(
+    column: $table.doseLogFrom,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$PeopleTableFilterComposer get personId {
     final $$PeopleTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -11925,6 +12605,31 @@ class $$MedicationPlansTableFilterComposer
           ),
     );
     return composer;
+  }
+
+  Expression<bool> doseLogRefs(
+    Expression<bool> Function($$DoseLogTableFilterComposer f) f,
+  ) {
+    final $$DoseLogTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.doseLog,
+      getReferencedColumn: (t) => t.planId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DoseLogTableFilterComposer(
+            $db: $db,
+            $table: $db.doseLog,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
   }
 }
 
@@ -11984,6 +12689,11 @@ class $$MedicationPlansTableOrderingComposer
 
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get doseLogFrom => $composableBuilder(
+    column: $table.doseLogFrom,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -12077,6 +12787,11 @@ class $$MedicationPlansTableAnnotationComposer
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
+  GeneratedColumn<DateTime> get doseLogFrom => $composableBuilder(
+    column: $table.doseLogFrom,
+    builder: (column) => column,
+  );
+
   $$PeopleTableAnnotationComposer get personId {
     final $$PeopleTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -12122,6 +12837,31 @@ class $$MedicationPlansTableAnnotationComposer
     );
     return composer;
   }
+
+  Expression<T> doseLogRefs<T extends Object>(
+    Expression<T> Function($$DoseLogTableAnnotationComposer a) f,
+  ) {
+    final $$DoseLogTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.doseLog,
+      getReferencedColumn: (t) => t.planId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DoseLogTableAnnotationComposer(
+            $db: $db,
+            $table: $db.doseLog,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$MedicationPlansTableTableManager
@@ -12137,7 +12877,11 @@ class $$MedicationPlansTableTableManager
           $$MedicationPlansTableUpdateCompanionBuilder,
           (MedicationPlanRow, $$MedicationPlansTableReferences),
           MedicationPlanRow,
-          PrefetchHooks Function({bool personId, bool documentId})
+          PrefetchHooks Function({
+            bool personId,
+            bool documentId,
+            bool doseLogRefs,
+          })
         > {
   $$MedicationPlansTableTableManager(
     _$AppDatabase db,
@@ -12166,6 +12910,7 @@ class $$MedicationPlansTableTableManager
                 Value<bool> asNeeded = const Value.absent(),
                 Value<bool> active = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime?> doseLogFrom = const Value.absent(),
               }) => MedicationPlansCompanion(
                 id: id,
                 personId: personId,
@@ -12179,6 +12924,7 @@ class $$MedicationPlansTableTableManager
                 asNeeded: asNeeded,
                 active: active,
                 createdAt: createdAt,
+                doseLogFrom: doseLogFrom,
               ),
           createCompanionCallback:
               ({
@@ -12194,6 +12940,7 @@ class $$MedicationPlansTableTableManager
                 Value<bool> asNeeded = const Value.absent(),
                 Value<bool> active = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime?> doseLogFrom = const Value.absent(),
               }) => MedicationPlansCompanion.insert(
                 id: id,
                 personId: personId,
@@ -12207,6 +12954,7 @@ class $$MedicationPlansTableTableManager
                 asNeeded: asNeeded,
                 active: active,
                 createdAt: createdAt,
+                doseLogFrom: doseLogFrom,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -12216,56 +12964,79 @@ class $$MedicationPlansTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({personId = false, documentId = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (personId) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.personId,
-                        referencedTable: $$MedicationPlansTableReferences
-                            ._personIdTable(db),
-                        referencedColumn: $$MedicationPlansTableReferences
-                            ._personIdTable(db)
-                            .id,
-                      ) as T;
-                    }
-                    if (documentId) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.documentId,
-                        referencedTable: $$MedicationPlansTableReferences
-                            ._documentIdTable(db),
-                        referencedColumn: $$MedicationPlansTableReferences
-                            ._documentIdTable(db)
-                            .id,
-                      ) as T;
-                    }
+          prefetchHooksCallback:
+              ({personId = false, documentId = false, doseLogRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [if (doseLogRefs) db.doseLog],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (personId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.personId,
+                            referencedTable: $$MedicationPlansTableReferences
+                                ._personIdTable(db),
+                            referencedColumn: $$MedicationPlansTableReferences
+                                ._personIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+                        if (documentId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.documentId,
+                            referencedTable: $$MedicationPlansTableReferences
+                                ._documentIdTable(db),
+                            referencedColumn: $$MedicationPlansTableReferences
+                                ._documentIdTable(db)
+                                .id,
+                          ) as T;
+                        }
 
-                    return state;
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (doseLogRefs)
+                        await $_getPrefetchedData<
+                          MedicationPlanRow,
+                          $MedicationPlansTable,
+                          DoseLogRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$MedicationPlansTableReferences
+                              ._doseLogRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$MedicationPlansTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).doseLogRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.planId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
                   },
-              getPrefetchedDataCallback: (items) async {
-                return [];
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -12282,7 +13053,7 @@ typedef $$MedicationPlansTableProcessedTableManager =
       $$MedicationPlansTableUpdateCompanionBuilder,
       (MedicationPlanRow, $$MedicationPlansTableReferences),
       MedicationPlanRow,
-      PrefetchHooks Function({bool personId, bool documentId})
+      PrefetchHooks Function({bool personId, bool documentId, bool doseLogRefs})
     >;
 typedef $$RemindersTableCreateCompanionBuilder = RemindersCompanion Function({
   Value<int> id,
@@ -13872,6 +14643,438 @@ typedef $$AppointmentsTableProcessedTableManager =
       AppointmentRow,
       PrefetchHooks Function({bool personId, bool sourceDocumentId})
     >;
+typedef $$DoseLogTableCreateCompanionBuilder = DoseLogCompanion Function({
+  Value<int> id,
+  required int planId,
+  Value<int?> personId,
+  required DateTime scheduledAt,
+  required String status,
+  Value<DateTime?> actedAt,
+  Value<DateTime> createdAt,
+});
+typedef $$DoseLogTableUpdateCompanionBuilder = DoseLogCompanion Function({
+  Value<int> id,
+  Value<int> planId,
+  Value<int?> personId,
+  Value<DateTime> scheduledAt,
+  Value<String> status,
+  Value<DateTime?> actedAt,
+  Value<DateTime> createdAt,
+});
+
+final class $$DoseLogTableReferences
+    extends BaseReferences<_$AppDatabase, $DoseLogTable, DoseLogRow> {
+  $$DoseLogTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $MedicationPlansTable _planIdTable(_$AppDatabase db) =>
+      db.medicationPlans.createAlias('dose_log__plan_id__medication_plans__id');
+
+  $$MedicationPlansTableProcessedTableManager get planId {
+    final $_column = $_itemColumn<int>('plan_id')!;
+
+    final manager = $$MedicationPlansTableTableManager(
+      $_db,
+      $_db.medicationPlans,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_planIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $PeopleTable _personIdTable(_$AppDatabase db) =>
+      db.people.createAlias('dose_log__person_id__people__id');
+
+  $$PeopleTableProcessedTableManager? get personId {
+    final $_column = $_itemColumn<int>('person_id');
+    if ($_column == null) return null;
+    final manager = $$PeopleTableTableManager(
+      $_db,
+      $_db.people,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_personIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$DoseLogTableFilterComposer
+    extends Composer<_$AppDatabase, $DoseLogTable> {
+  $$DoseLogTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get scheduledAt => $composableBuilder(
+    column: $table.scheduledAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get actedAt => $composableBuilder(
+    column: $table.actedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$MedicationPlansTableFilterComposer get planId {
+    final $$MedicationPlansTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.planId,
+      referencedTable: $db.medicationPlans,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MedicationPlansTableFilterComposer(
+            $db: $db,
+            $table: $db.medicationPlans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$PeopleTableFilterComposer get personId {
+    final $$PeopleTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.personId,
+      referencedTable: $db.people,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PeopleTableFilterComposer(
+            $db: $db,
+            $table: $db.people,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DoseLogTableOrderingComposer
+    extends Composer<_$AppDatabase, $DoseLogTable> {
+  $$DoseLogTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get scheduledAt => $composableBuilder(
+    column: $table.scheduledAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get actedAt => $composableBuilder(
+    column: $table.actedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$MedicationPlansTableOrderingComposer get planId {
+    final $$MedicationPlansTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.planId,
+      referencedTable: $db.medicationPlans,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MedicationPlansTableOrderingComposer(
+            $db: $db,
+            $table: $db.medicationPlans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$PeopleTableOrderingComposer get personId {
+    final $$PeopleTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.personId,
+      referencedTable: $db.people,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PeopleTableOrderingComposer(
+            $db: $db,
+            $table: $db.people,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DoseLogTableAnnotationComposer
+    extends Composer<_$AppDatabase, $DoseLogTable> {
+  $$DoseLogTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get scheduledAt => $composableBuilder(
+    column: $table.scheduledAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get actedAt =>
+      $composableBuilder(column: $table.actedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$MedicationPlansTableAnnotationComposer get planId {
+    final $$MedicationPlansTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.planId,
+      referencedTable: $db.medicationPlans,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MedicationPlansTableAnnotationComposer(
+            $db: $db,
+            $table: $db.medicationPlans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$PeopleTableAnnotationComposer get personId {
+    final $$PeopleTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.personId,
+      referencedTable: $db.people,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PeopleTableAnnotationComposer(
+            $db: $db,
+            $table: $db.people,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DoseLogTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $DoseLogTable,
+          DoseLogRow,
+          $$DoseLogTableFilterComposer,
+          $$DoseLogTableOrderingComposer,
+          $$DoseLogTableAnnotationComposer,
+          $$DoseLogTableCreateCompanionBuilder,
+          $$DoseLogTableUpdateCompanionBuilder,
+          (DoseLogRow, $$DoseLogTableReferences),
+          DoseLogRow,
+          PrefetchHooks Function({bool planId, bool personId})
+        > {
+  $$DoseLogTableTableManager(_$AppDatabase db, $DoseLogTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DoseLogTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DoseLogTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DoseLogTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> planId = const Value.absent(),
+                Value<int?> personId = const Value.absent(),
+                Value<DateTime> scheduledAt = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<DateTime?> actedAt = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => DoseLogCompanion(
+                id: id,
+                planId: planId,
+                personId: personId,
+                scheduledAt: scheduledAt,
+                status: status,
+                actedAt: actedAt,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int planId,
+                Value<int?> personId = const Value.absent(),
+                required DateTime scheduledAt,
+                required String status,
+                Value<DateTime?> actedAt = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => DoseLogCompanion.insert(
+                id: id,
+                planId: planId,
+                personId: personId,
+                scheduledAt: scheduledAt,
+                status: status,
+                actedAt: actedAt,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$DoseLogTable, DoseLogRow>(table),
+                  $$DoseLogTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({planId = false, personId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (planId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.planId,
+                        referencedTable: $$DoseLogTableReferences._planIdTable(
+                          db,
+                        ),
+                        referencedColumn: $$DoseLogTableReferences
+                            ._planIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+                    if (personId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.personId,
+                        referencedTable: $$DoseLogTableReferences
+                            ._personIdTable(db),
+                        referencedColumn: $$DoseLogTableReferences
+                            ._personIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$DoseLogTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $DoseLogTable,
+      DoseLogRow,
+      $$DoseLogTableFilterComposer,
+      $$DoseLogTableOrderingComposer,
+      $$DoseLogTableAnnotationComposer,
+      $$DoseLogTableCreateCompanionBuilder,
+      $$DoseLogTableUpdateCompanionBuilder,
+      (DoseLogRow, $$DoseLogTableReferences),
+      DoseLogRow,
+      PrefetchHooks Function({bool planId, bool personId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -13898,4 +15101,6 @@ class $AppDatabaseManager {
       $$EmergencyInfoTableTableManager(_db, _db.emergencyInfo);
   $$AppointmentsTableTableManager get appointments =>
       $$AppointmentsTableTableManager(_db, _db.appointments);
+  $$DoseLogTableTableManager get doseLog =>
+      $$DoseLogTableTableManager(_db, _db.doseLog);
 }
