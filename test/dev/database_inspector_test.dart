@@ -52,7 +52,7 @@ void main() {
 
     final tables = await inspector.tables();
     expect(tables.map((t) => t.name), [
-      'appointments', 'bill_items', 'documents', 'emergency_info', 'imaging_reports', 'lab_results', 'medical_bills', 'medication_plans', 'medicines', 'people', 'reminders',
+      'appointments', 'bill_items', 'documents', 'dose_log', 'emergency_info', 'imaging_reports', 'lab_results', 'medical_bills', 'medication_plans', 'medicines', 'people', 'reminders',
     ]);
 
     final docs = tables.firstWhere((t) => t.name == 'documents');
@@ -156,6 +156,8 @@ void main() {
       'appointments.appointments_date_idx',
       'appointments.appointments_person_id_idx',
       'appointments.appointments_source_document_id_idx',
+      'dose_log.dose_log_scheduled_at_idx',
+      'dose_log.dose_log_person_id_idx',
     });
     final appointments = (await inspector.tables()).firstWhere((t) => t.name == 'appointments');
     expect(appointments.rowCount, 0);
@@ -164,6 +166,15 @@ void main() {
       'source_document_label', 'reminder_enabled', 'reminder_offset', 'reminder_time', 'reminder_at',
       'created_at', 'updated_at',
     ]);
+    // v13 dose log.
+    final doseLog = (await inspector.tables()).firstWhere((t) => t.name == 'dose_log');
+    expect(doseLog.rowCount, 0);
+    expect(doseLog.columns.map((c) => c.name), [
+      'id', 'plan_id', 'person_id', 'scheduled_at', 'status', 'acted_at', 'created_at',
+    ]);
+    expect(doseLog.columns.where((c) => c.isDateTime).map((c) => c.name), ['scheduled_at', 'acted_at', 'created_at']);
+    final plans = (await inspector.tables()).firstWhere((t) => t.name == 'medication_plans');
+    expect(plans.columns.map((c) => c.name).last, 'dose_log_from');
     final tableNames = (await inspector.tables()).map((t) => t.name);
     expect(tableNames.where((n) => n.endsWith('_idx')), isEmpty);
   });
