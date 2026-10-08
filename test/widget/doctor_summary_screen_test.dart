@@ -13,6 +13,13 @@ import 'package:medrecords/features/people/domain/person.dart';
 import 'package:medrecords/features/summary/data/summary_sharer.dart';
 import 'package:medrecords/features/summary/presentation/doctor_summary_screen.dart';
 
+import 'package:medrecords/features/medicines/domain/dose_log.dart';
+import 'package:medrecords/features/medicines/domain/dose_time.dart';
+import 'package:medrecords/features/medicines/domain/medication_plan.dart';
+import 'package:medrecords/features/summary/domain/doctor_summary.dart';
+import 'package:medrecords/features/summary/data/doctor_summary_pdf.dart';
+
+import '../helpers/fake_medicines.dart';
 import 'ui_flow_test.dart' show FakePersonRepository, FakeRepository, doc, pumpApp;
 
 /// Synthetic names and values only.
@@ -52,12 +59,16 @@ Future<void> pumpSummary(
   required SummarySharer sharer,
   List<MedicalDocument>? docs,
   double textScale = 1,
+  FakeMedicinesRepository? medicines,
+  FakeDoseLogRepository? doseLog,
 }) async {
   final repo = FakeRepository(List.of(docs ?? _docs));
   await tester.pumpWidget(AppScope(
     documents: repo,
     search: LocalDocumentSearch(repo),
     people: FakePersonRepository(List.of(_people)),
+    medicines: medicines,
+    doseLog: doseLog,
     child: MaterialApp(
       theme: AppTheme.light(),
       builder: (context, child) => MediaQuery(
@@ -171,5 +182,73 @@ void main() {
       expect(find.text('Health summary — Test Self (Me)'), findsOneWidget);
       expect(find.text('Parent kidney panel'), findsNothing);
     });
+  });
+
+  testWidgets('doses marked in the last 30 days: one factual line, per person', (tester) async {
+    tester.view.physicalSize = const Size(1080, 6000);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    final plans = [
+      MedicationPlan(
+        id: 1,
+        personId: 1,
+        medicineName: 'Test tablet 10 mg',
+        startDate: DateTime(2026, 9, 1),
+        times: const [DoseTime(8, 0)],
+        createdAt: DateTime(2026, 10, 1, 7),
+      ),
+      MedicationPlan(
+        id: 2,
+        personId: 2,
+        medicineName: 'Other person tablet',
+        startDate: DateTime(2026, 9, 1),
+        times: const [DoseTime(8, 0)],
+        createdAt: DateTime(2026, 9, 1),
+      ),
+    ];
+    // Clock: 5 Oct 00:00. Plan 1 from 1 Oct: 1, 2, 3, 4 Oct at 8:00.
+    final entries = [
+      for (var day = 1; day <= 3; day++)
+        DoseEntry(id: day, planId: 1, scheduledAt: DateTime(2026, 10, day, 8), status: DoseStatus.taken),
+    ];
+    await pumpSummary(
+      tester,
+      subject: const PersonFilter.person(1),
+      sharer: FakeSharer(),
+      medicines: FakeMedicinesRepository(plans: plans),
+      doseLog: FakeDoseLogRepository(entries),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Doses taken in the last 30 days: 3 of 4'), findsOneWidget);
+
+    final s = DoctorSummary.build(
+      documents: _docs,
+      subject: const PersonFilter.person(1),
+      person: _people.first,
+      now: DateTime(2026, 10, 5),
+      doses: const DoseCounts(taken: 3, missed: 1),
+    );
+    expect(s.doses?.total, 4);
+    final pdf = await buildDoctorSummaryPdf(s);
+    expect(pdf, isNotEmpty);
+    // Nothing to count: no line.
+    expect(
+      DoctorSummary.build(
+        documents: _docs,
+        subject: const PersonFilter.person(1),
+        now: DateTime(2026, 10, 5),
+        doses: const DoseCounts(),
+      ).doses,
+      isNull,
+    );
+  });
+
+  testWidgets('without medicine reminders there is no dose line', (tester) async {
+    tester.view.physicalSize = const Size(1080, 6000);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    await pumpSummary(tester, subject: const PersonFilter.person(1), sharer: FakeSharer());
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Doses taken in the last'), findsNothing);
   });
 }
