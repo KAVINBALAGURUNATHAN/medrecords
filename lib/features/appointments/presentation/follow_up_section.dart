@@ -9,6 +9,10 @@ import '../../documents/domain/medical_document.dart';
 import '../domain/appointment.dart';
 import 'appointment_flows.dart';
 
+/// Shown for an interval follow-up ("Review after 4 weeks") on a document
+/// whose date is not known: no date can be suggested.
+const suggestionUnavailableText = 'Suggested date not available — the document date is not known';
+
 /// The lines that describe a document's follow-up, e.g.
 /// ("Next visit: 10 October 2026, 10:30 AM", null) or
 /// ("Review after 4 weeks", "Suggested: 13 October 2026").
@@ -25,7 +29,12 @@ import 'appointment_flows.dart';
       final s = suggestedFollowUpDate(info, doc.documentDate);
       return (
         main: intervalSentence(info),
-        suggested: s == null ? null : 'Suggested: ${formatLongDate(s)}',
+        // Never counted from the import date.
+        suggested: s != null
+            ? 'Suggested: ${formatLongDate(s)}'
+            : doc.documentDate == null
+                ? suggestionUnavailableText
+                : null,
         basis: s == null ? null : suggestionBasis(info, doc.documentDate!),
         check: false,
         missing: false,

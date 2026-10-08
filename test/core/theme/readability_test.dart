@@ -108,6 +108,16 @@ void main() {
       expect(relativeDay(DateTime(2026, 9, 29), now: now), isNull);
       expect(relativeDay(DateTime(2026, 10, 13), now: now), isNull);
       expect(relativeDay(DateTime(2025, 10, 6), now: now), isNull);
+      // Documents: past only. Appointments: coming days only.
+      expect(relativePastDay(DateTime(2026, 10, 6, 8), now: now), 'Today');
+      expect(relativePastDay(DateTime(2026, 10, 5), now: now), 'Yesterday');
+      expect(relativePastDay(DateTime(2026, 10, 3), now: now), '3 days ago');
+      expect(relativePastDay(DateTime(2026, 10, 7), now: now), isNull);
+      expect(relativeFutureDay(DateTime(2026, 10, 6, 23), now: now), 'Today');
+      expect(relativeFutureDay(DateTime(2026, 10, 7), now: now), 'Tomorrow');
+      expect(relativeFutureDay(DateTime(2026, 10, 9), now: now), 'In 3 days');
+      expect(relativeFutureDay(DateTime(2026, 10, 5), now: now), isNull);
+      expect(relativeFutureDay(DateTime(2026, 10, 13), now: now), isNull);
     });
   });
 }

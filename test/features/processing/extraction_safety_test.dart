@@ -445,7 +445,7 @@ void main() {
       expect(x.rejectedValues, 1);
     });
 
-    test('deterministic checks: far-future date, follow-up before the date', () {
+    test('deterministic checks: future date, follow-up before the date', () {
       final now = DateTime(2026, 10, 6);
       final r = RecordChecks.apply(
         ExtractedRecord(

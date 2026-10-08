@@ -99,18 +99,19 @@ abstract final class RecordChecks {
     var followUp = r.followUpDate;
     if (followUp.value case final f? when !followUp.isUncertain) {
       final day = _day(f);
+      // Same day / far: only against a certain document date (an unlabelled
+      // one may be this very follow-up date). An appointment slip's next
+      // visit IS its date.
+      final sure = docDay != null && !date.isUncertain;
       final reason = f.year < earliestYear
           ? earlyDateReason
-          : docDay == null
-              ? null
-              : day.isBefore(docDay)
-                  ? followUpBeforeReason
-                  // An appointment slip's next visit IS its date.
-                  : day == docDay && !appointment
-                      ? followUpSameDayReason
-                      : _daysBetween(docDay, day) > followUpMax.inDays
-                          ? followUpFarReason
-                          : null;
+          : docDay != null && day.isBefore(docDay)
+              ? followUpBeforeReason
+              : sure && day == docDay && !appointment
+                  ? followUpSameDayReason
+                  : sure && _daysBetween(docDay, day) > followUpMax.inDays
+                      ? followUpFarReason
+                      : null;
       if (reason != null) followUp = ExtractedField.uncertain(f, reason: reason);
     }
     final grounding = GroundingValidator(source);

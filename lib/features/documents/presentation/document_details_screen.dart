@@ -375,7 +375,7 @@ class _Header extends StatelessWidget {
               Text(
                 date == null
                     ? 'Date not specified'
-                    : [?relativeDay(date), formatLongDate(date)].join(' · '),
+                    : [?relativePastDay(date), formatLongDate(date)].join(' · '),
                 style: date == null
                     ? muted?.copyWith(fontStyle: FontStyle.italic)
                     : theme.textTheme.bodyLarge?.copyWith(color: AppColors.text, fontWeight: FontWeight.w600),

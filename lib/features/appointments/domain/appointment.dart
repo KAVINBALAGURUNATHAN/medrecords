@@ -215,3 +215,49 @@ String appointmentNotificationBody(AppointmentDraft a, DateTime at, {required bo
   final who = showNames && names.isNotEmpty ? ' (${names.join(', ')})' : '';
   return 'Appointment $when$atTime$who.';
 }
+
+/// A question asked before saving an appointment whose date looks wrong.
+/// Never changes the date: the user decides.
+typedef AppointmentDateWarning = ({String title, String message, String confirmLabel});
+
+/// Date checks before saving [draft]:
+/// - before [sourceDocumentDate] (the document it was scheduled from):
+///   "This appointment is before the document date (15 Sep 2026). Save
+///   anyway?";
+/// - a day that has passed: "This date has passed. Save as a past
+///   appointment?" (only for a new appointment or a changed date
+///   [previousDate], so an old appointment can be edited without asking).
+/// Empty when nothing needs confirming.
+List<AppointmentDateWarning> appointmentDateWarnings(
+  AppointmentDraft draft, {
+  DateTime? sourceDocumentDate,
+  DateTime? previousDate,
+  DateTime? now,
+}) {
+  final day = dateOnly(draft.date);
+  final today = dateOnly(now ?? DateTime.now());
+  final unchanged = previousDate != null && dateOnly(previousDate) == day;
+  return [
+    if (sourceDocumentDate != null && day.isBefore(dateOnly(sourceDocumentDate)) && !unchanged)
+      (
+        title: 'Before the document date',
+        message: 'This appointment is before the document date (${formatShortDate(sourceDocumentDate)}). Save anyway?',
+        confirmLabel: 'Save anyway',
+      ),
+    if (day.isBefore(today) && !unchanged)
+      (
+        title: 'Date has passed',
+        message: 'This date has passed. Save as a past appointment?',
+        confirmLabel: 'Save as past',
+      ),
+  ];
+}
+
+/// Shown when saving an appointment whose reminder can no longer fire.
+const reminderPassedMessage = 'The reminder time has already passed; no notification will be sent.';
+
+/// True when [draft] has a reminder whose alert time is not after [now].
+bool reminderAlreadyPassed(AppointmentDraft draft, {DateTime? now}) {
+  final at = draft.reminderAlertAt;
+  return at != null && !at.isAfter(now ?? DateTime.now());
+}

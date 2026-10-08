@@ -67,6 +67,29 @@ void main() {
     expect(storeDir.listSync(), hasLength(1));
   });
 
+  test('date-only values keep their calendar day (UTC input, late evening)', () async {
+    final source = await sourceFile('d.pdf');
+    final doc = await repo.importDocument(
+      sourcePath: source.path,
+      metadata: NewDocumentMetadata(
+        type: DocumentType.labReport,
+        title: 'Report',
+        // A UTC midnight (as parsed from "2026-09-15T00:00:00Z") and times
+        // late in the day must not move to the day before or after.
+        documentDate: DateTime.utc(2026, 9, 15),
+        reportDate: DateTime(2026, 9, 16, 23, 59),
+        followUpDate: DateTime.utc(2026, 10, 20, 23, 30),
+      ),
+    );
+    final read = (await repo.watchAll().first).single;
+    for (final d in [doc, read]) {
+      expect(d.documentDate, DateTime(2026, 9, 15));
+      expect(d.documentDate!.isUtc, isFalse);
+      expect(d.reportDate, DateTime(2026, 9, 16));
+      expect(d.followUpDate, DateTime(2026, 10, 20));
+    }
+  });
+
   test('timeline is ordered newest document date first', () async {
     final a = await sourceFile('a.pdf');
     final b = await sourceFile('b.jpg');

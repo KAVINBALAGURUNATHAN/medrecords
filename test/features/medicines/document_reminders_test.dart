@@ -40,6 +40,21 @@ List<FoundReminder> found(MedicalDocument d, {List<MedicationPlan> plans = const
 
 void main() {
   group('medicines', () {
+    test('no prescription date: no "until" end date is worked out', () {
+      final undated = MedicalDocument(
+        id: 8,
+        type: DocumentType.prescription,
+        title: 'Synthetic',
+        fileRef: 'y.pdf',
+        fileKind: DocumentFileKind.pdf,
+        createdAt: _now,
+        medicines: const [Medicine(name: 'Tab Paracetamol', frequency: '1-0-1', duration: 'x 5 days')],
+      );
+      final f = found(undated).single;
+      expect(f.plan!.endDate, isNull, reason: 'never counted from the import date');
+      expect(f.plan!.startDate, DateTime(2026, 10, 5), reason: 'start: today, as before');
+    });
+
     test('1-0-1 x 5 days: ticked, suggested times, end date from the course', () {
       final f = found(doc(medicines: const [
         Medicine(name: 'Tab Paracetamol', dosage: '500 mg', frequency: '1-0-1', duration: 'x 5 days'),

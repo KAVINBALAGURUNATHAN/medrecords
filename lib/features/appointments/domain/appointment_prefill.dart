@@ -40,10 +40,11 @@ class AppointmentPrefill {
   final String? suggestionNote;
 }
 
-/// "Prescription — 15 Sep 2026" (just the type without a document date).
+/// "Prescription — 15 Sep 2026", or "Prescription — date not specified"
+/// when the document date is not known.
 String sourceDocumentLabel(MedicalDocument doc) {
   final d = doc.documentDate;
-  return d == null ? doc.type.label : '${doc.type.label} — ${formatShortDate(d)}';
+  return '${doc.type.label} — ${d == null ? 'date not specified' : formatShortDate(d)}';
 }
 
 /// Pre-fills an appointment from [doc]'s follow-up information.
@@ -78,7 +79,9 @@ AppointmentPrefill appointmentPrefillFrom(MedicalDocument doc) {
     doctor: isRealDoctor(doc.doctor) ? doc.doctor!.trim() : null,
     hospital: _text(doc.hospital),
     personId: doc.personId,
-    notes: 'Follow-up from $label',
+    // "Follow-up from Prescription — 15 Sep 2026" (the type only without
+    // a document date).
+    notes: doc.documentDate == null ? 'Follow-up from ${doc.type.label}' : 'Follow-up from $label',
     sourceDocumentId: doc.id,
     sourceDocumentLabel: label,
     suggestionNote: note,

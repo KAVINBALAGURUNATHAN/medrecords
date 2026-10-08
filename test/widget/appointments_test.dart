@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:medrecords/app_scope.dart';
 import 'package:medrecords/core/theme/app_theme.dart';
+import 'package:medrecords/core/utils/date_format.dart';
 import 'package:medrecords/features/appointments/domain/appointment.dart';
 import 'package:medrecords/features/appointments/presentation/appointment_details_screen.dart';
 import 'package:medrecords/features/appointments/presentation/appointment_form_screen.dart';
@@ -30,6 +31,7 @@ MedicalDocument _rx({
   String? instructions,
   String? doctor = 'Dr. Test Kumar',
   String? hospital = 'Test Clinic',
+  bool undated = false,
 }) =>
     MedicalDocument(
       id: 7,
@@ -38,7 +40,7 @@ MedicalDocument _rx({
       fileRef: '7.pdf',
       fileKind: DocumentFileKind.pdf,
       createdAt: DateTime(2026, 10, 1),
-      documentDate: documentDate ?? DateTime(2026, 9, 15),
+      documentDate: undated ? null : documentDate ?? DateTime(2026, 9, 15),
       followUpDate: followUpDate,
       followUpTime: followUpTime,
       followUpInstructions: instructions,
@@ -489,5 +491,72 @@ void main() {
     await tester.pumpAndSettle();
     await _tap(tester, find.descendant(of: bar, matching: find.text('Records')));
     expect(find.text('Prescription'), findsWidgets, reason: 'the timeline is kept');
+  });
+
+  group('date consistency', () {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+
+    testWidgets('interval follow-up without a document date: no suggested date', (tester) async {
+      final doc = _rx(instructions: 'Review after 4 weeks', undated: true);
+      await _pump(tester, DocumentDetailsScreen(document: doc), docs: [doc]);
+      expect(find.text('Review after 4 weeks'), findsOneWidget);
+      expect(find.text('Suggested date not available — the document date is not known'), findsOneWidget);
+      expect(find.textContaining('Based on'), findsNothing);
+    });
+
+    testWidgets('source document without a date: "date not specified"', (tester) async {
+      final doc = _rx(followUpDate: DateTime(2030, 3, 12), undated: true);
+      final env = await _pump(tester, DocumentDetailsScreen(document: doc), docs: [doc]);
+      await _tap(tester, find.text('Schedule appointment'));
+      expect(find.text('Source: Prescription — date not specified'), findsOneWidget);
+      expect(find.widgetWithText(TextField, 'Follow-up from Prescription'), findsOneWidget);
+      await _save(tester);
+      final a = env.appointments.appointments.single;
+      await _pump(tester, AppointmentDetailsScreen(appointmentId: a.id), docs: [doc], appointments: [a]);
+      expect(find.text('Source: Prescription — date not specified'), findsOneWidget);
+    });
+
+    testWidgets('an appointment before the document date asks first; Cancel saves nothing', (tester) async {
+      final docDate = today.add(const Duration(days: 30));
+      final doc = _rx(documentDate: docDate, followUpDate: today.add(const Duration(days: 20)));
+      final env = await _pump(tester, DocumentDetailsScreen(document: doc), docs: [doc]);
+      await _tap(tester, find.text('Schedule appointment'));
+      await _save(tester);
+      expect(find.text('This appointment is before the document date (${formatShortDate(docDate)}). Save anyway?'),
+          findsOneWidget);
+      await _tap(tester, find.text('Cancel'));
+      expect(env.appointments.appointments, isEmpty);
+      expect(find.byType(AppointmentFormScreen), findsOneWidget);
+
+      await _save(tester);
+      await _tap(tester, find.text('Save anyway'));
+      expect(env.appointments.appointments.single.date, today.add(const Duration(days: 20)));
+    });
+
+    testWidgets('a date that has passed asks to save as a past appointment', (tester) async {
+      final past = today.subtract(const Duration(days: 3));
+      final doc = _rx(documentDate: today.subtract(const Duration(days: 30)), followUpDate: past);
+      final env = await _pump(tester, DocumentDetailsScreen(document: doc), docs: [doc]);
+      await _tap(tester, find.text('Schedule appointment'));
+      await _save(tester);
+      expect(find.text('This date has passed. Save as a past appointment?'), findsOneWidget);
+      await _tap(tester, find.text('Save as past'));
+      expect(env.appointments.appointments.single.date, past, reason: 'the date is never changed');
+    });
+
+    testWidgets('a reminder time that has passed is said before and after saving', (tester) async {
+      // Today, 1 day before: the alert was yesterday.
+      final doc = _rx(documentDate: today.subtract(const Duration(days: 30)), followUpDate: today, followUpTime: '23:59');
+      final env = await _pump(tester, DocumentDetailsScreen(document: doc), docs: [doc]);
+      await _tap(tester, find.text('Schedule appointment'));
+      await _tap(tester, find.byType(SwitchListTile));
+      expect(find.text(reminderPassedMessage), findsOneWidget);
+      await _save(tester);
+      expect(find.text('This date has passed. Save as a past appointment?'), findsNothing);
+      expect(env.appointments.appointments, hasLength(1));
+      expect(find.textContaining(reminderPassedMessage), findsOneWidget);
+      expect(env.scheduler.permissionRequests, 0, reason: 'nothing will be scheduled');
+    });
   });
 }

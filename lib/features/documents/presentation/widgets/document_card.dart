@@ -186,7 +186,7 @@ class DocumentCard extends StatelessWidget {
     final personName = this.personName;
     final documentDate = document.documentDate;
     // "Today", "3 days ago"… next to the full date, for recent records.
-    final relative = documentDate == null ? null : relativeDay(documentDate);
+    final relative = documentDate == null ? null : relativePastDay(documentDate);
     final date = Text(
       relative == null ? content.date : '$relative · ${content.date}',
       maxLines: 2,

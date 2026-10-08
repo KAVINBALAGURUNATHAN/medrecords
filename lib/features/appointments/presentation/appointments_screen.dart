@@ -171,7 +171,8 @@ class AppointmentCard extends StatelessWidget {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        formatLongDate(a.date),
+                        // "Tomorrow · 9 October 2026" for the coming week.
+                        [?relativeFutureDay(a.date), formatLongDate(a.date)].join(' · '),
                         style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600, color: AppColors.navy),
                       ),
                     ),

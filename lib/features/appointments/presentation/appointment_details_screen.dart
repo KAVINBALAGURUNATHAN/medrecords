@@ -14,6 +14,7 @@ import '../../documents/presentation/document_details_screen.dart';
 import '../../documents/presentation/document_viewer_screen.dart';
 import '../../people/domain/person.dart';
 import '../domain/appointment.dart';
+import '../domain/appointment_prefill.dart' show sourceDocumentLabel;
 import 'appointment_form_screen.dart';
 
 /// One appointment: every field, its source document, Edit, reminder and
@@ -132,7 +133,7 @@ class _AppointmentDetailsScreenState extends State<AppointmentDetailsScreen> {
         children: [
           Semantics(
             header: true,
-            child: Text(formatLongDate(a.date), style: theme.textTheme.headlineSmall?.copyWith(color: AppColors.navy)),
+            child: Text([?relativeFutureDay(a.date), formatLongDate(a.date)].join(' · '), style: theme.textTheme.headlineSmall?.copyWith(color: AppColors.navy)),
           ),
           const SizedBox(height: 4),
           Text(
@@ -222,7 +223,10 @@ class _AppointmentDetailsScreenState extends State<AppointmentDetailsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Source: ${a.sourceDocumentLabel ?? doc?.title ?? ''}', style: theme.textTheme.bodyLarge),
+              // The document as it is now ("Prescription — date not
+              // specified" until its date is known).
+              Text('Source: ${doc != null ? sourceDocumentLabel(doc) : a.sourceDocumentLabel ?? ''}',
+                  style: theme.textTheme.bodyLarge),
               if (doc != null)
                 Wrap(
                   spacing: 8,

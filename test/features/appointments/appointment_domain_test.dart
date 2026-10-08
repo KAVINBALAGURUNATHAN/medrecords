@@ -172,10 +172,63 @@ void main() {
           reason: 'no document date: no suggestion, and never the import date');
     });
 
+    test('unknown document date: "date not specified" in the source, not in the note', () {
+      final p = appointmentPrefillFrom(doc(followUpDate: DateTime(2026, 10, 10)));
+      expect(p.sourceDocumentLabel, 'Prescription — date not specified');
+      expect(p.notes, 'Follow-up from Prescription');
+    });
+
     test('missing doctor and hospital stay empty', () {
       final p = appointmentPrefillFrom(doc(doctor: null, hospital: '  ', followUpDate: DateTime(2026, 10, 10)));
       expect(p.doctor, isNull);
       expect(p.hospital, isNull);
+    });
+  });
+
+  group('date checks before saving', () {
+    final docDate = DateTime(2026, 9, 15);
+
+    test('before the source document date: asks, with the document date', () {
+      final w = appointmentDateWarnings(AppointmentDraft(date: DateTime(2026, 9, 10)),
+          sourceDocumentDate: docDate, now: DateTime(2026, 9, 1));
+      expect(w.map((w) => w.message), ['This appointment is before the document date (15 Sep 2026). Save anyway?']);
+    });
+
+    test('a date that has passed: asks to save as a past appointment', () {
+      final w = appointmentDateWarnings(AppointmentDraft(date: DateTime(2026, 10, 4)), now: _now);
+      expect(w.map((w) => w.message), ['This date has passed. Save as a past appointment?']);
+      // Both at once.
+      expect(
+        appointmentDateWarnings(AppointmentDraft(date: DateTime(2026, 9, 1)), sourceDocumentDate: docDate, now: _now),
+        hasLength(2),
+      );
+    });
+
+    test('today, a later date, or an unchanged past date: nothing to ask', () {
+      expect(appointmentDateWarnings(AppointmentDraft(date: DateTime(2026, 10, 5)), sourceDocumentDate: docDate, now: _now),
+          isEmpty);
+      expect(appointmentDateWarnings(AppointmentDraft(date: DateTime(2026, 12, 1)), now: _now), isEmpty);
+      expect(
+        appointmentDateWarnings(AppointmentDraft(date: DateTime(2026, 9, 1)),
+            sourceDocumentDate: docDate, previousDate: DateTime(2026, 9, 1), now: _now),
+        isEmpty,
+        reason: 'editing an old appointment without changing its date',
+      );
+      expect(appointmentDateWarnings(AppointmentDraft(date: DateTime(2026, 10, 4)), now: _now, sourceDocumentDate: null),
+          hasLength(1));
+    });
+
+    test('reminder already passed', () {
+      final draft = AppointmentDraft(
+        date: DateTime(2026, 10, 5),
+        reminderEnabled: true,
+        reminderOffset: ReminderOffset.dayBefore,
+      );
+      expect(reminderAlreadyPassed(draft, now: _now), isTrue, reason: 'the day before at 9:00');
+      expect(reminderAlreadyPassed(draft, now: DateTime(2026, 10, 4, 8)), isFalse);
+      expect(reminderAlreadyPassed(AppointmentDraft(date: DateTime(2026, 10, 5)), now: _now), isFalse,
+          reason: 'reminder off');
+      expect(reminderPassedMessage, 'The reminder time has already passed; no notification will be sent.');
     });
   });
 
@@ -210,6 +263,14 @@ void main() {
 
       await repo.delete(later.id);
       expect((await repo.watchAll().first).map((a) => a.id), [sooner.id]);
+    });
+
+    test('the appointment date keeps its calendar day (UTC input, late evening)', () async {
+      final a = await repo.add(AppointmentDraft(date: DateTime.utc(2026, 10, 15)));
+      final b = await repo.add(AppointmentDraft(date: DateTime(2026, 10, 16, 23, 59)));
+      expect((await repo.findById(a.id))!.date, DateTime(2026, 10, 15));
+      expect((await repo.findById(a.id))!.date.isUtc, isFalse);
+      expect((await repo.findById(b.id))!.date, DateTime(2026, 10, 16));
     });
 
     test('deleting the source document keeps the appointment ("Source document deleted")', () async {

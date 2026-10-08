@@ -6,6 +6,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/clock_time.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../core/widgets/buttons.dart';
+import '../../../core/widgets/confirmation_dialog.dart';
 import '../../documents/domain/medical_document.dart';
 import '../../documents/presentation/document_viewer_screen.dart';
 import '../../people/domain/person.dart';
@@ -208,6 +209,17 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
       setState(() => _showDateError = true);
       return;
     }
+    // Date checks: ask, never change the date.
+    final warnings = appointmentDateWarnings(
+      draft,
+      sourceDocumentDate: _source?.documentDate,
+      previousDate: _existing?.date,
+    );
+    for (final w in warnings) {
+      final ok = await showConfirmationDialog(context, title: w.title, message: w.message, confirmLabel: w.confirmLabel);
+      if (!ok || !mounted) return;
+    }
+    final reminderPassed = reminderAlreadyPassed(draft);
     final scope = AppScope.of(context);
     final repo = scope.appointments;
     if (repo == null) return;
@@ -217,7 +229,9 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
     try {
       final saved = _existing == null ? await repo.add(draft) : await repo.update(_existing.id, draft);
       var message = _existing == null ? 'Appointment saved.' : 'Changes saved.';
-      if (saved.reminderEnabled && scope.reminderScheduler != null) {
+      if (reminderPassed) {
+        message = '$message $reminderPassedMessage';
+      } else if (saved.reminderEnabled && scope.reminderScheduler != null) {
         final allowed = await scope.reminderScheduler!.requestPermission();
         if (!allowed) {
           message = '$message Notifications are off for this app, so the reminder is only listed here.';
@@ -239,7 +253,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
     final date = _date;
     final draft = _draft;
     final alertAt = draft?.reminderAlertAt;
-    final passed = alertAt != null && !alertAt.isAfter(DateTime.now());
+    final passed = draft != null && reminderAlreadyPassed(draft);
     return Scaffold(
       appBar: AppBar(title: Text(_existing == null ? 'New appointment' : 'Edit appointment')),
       body: ListView(
@@ -319,7 +333,11 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
           ),
           if (_sourceLabel != null || _sourceId != null) ...[
             const SizedBox(height: 16),
-            _SourceLine(label: _sourceLabel, document: _source, deleted: _sourceId == null),
+            _SourceLine(
+              label: _source != null ? sourceDocumentLabel(_source!) : _sourceLabel,
+              document: _source,
+              deleted: _sourceId == null,
+            ),
           ],
           const SizedBox(height: 16),
           _reminderSection(theme, alertAt, passed),
@@ -397,7 +415,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                   child: Text(
-                    'This reminder time has already passed, so no notification will be shown.',
+                    reminderPassedMessage,
                     style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.errorStrong),
                   ),
                 ),
