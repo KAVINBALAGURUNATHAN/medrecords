@@ -12,7 +12,8 @@ import '../helpers/fake_medicines.dart';
 import '../helpers/memory_secret_store.dart';
 import 'ui_flow_test.dart' show FakeRepository, sample;
 
-Future<ReminderSettings> pump(WidgetTester tester, Widget home, {MemorySecretStore? store}) async {
+Future<ReminderSettings> pump(WidgetTester tester, Widget home,
+    {MemorySecretStore? store, FakeReminderScheduler? scheduler}) async {
   final settings = ReminderSettings(store ?? MemorySecretStore());
   await settings.load();
   final repo = FakeRepository(List.of(sample));
@@ -20,7 +21,7 @@ Future<ReminderSettings> pump(WidgetTester tester, Widget home, {MemorySecretSto
     documents: repo,
     search: LocalDocumentSearch(repo),
     medicines: FakeMedicinesRepository(),
-    reminderScheduler: FakeReminderScheduler(),
+    reminderScheduler: scheduler ?? FakeReminderScheduler(),
     reminderSettings: settings,
     child: MaterialApp(theme: AppTheme.light(), home: home),
   ));
@@ -76,5 +77,51 @@ void main() {
     await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Medicines')));
     await tester.pumpAndSettle();
     expect(find.byType(MedicinesScreen), findsOneWidget);
+  });
+
+  testWidgets('alarm mode: off by default; permission is asked only when the user turns it on', (tester) async {
+    tester.view.physicalSize = const Size(1080, 4000);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    final store = MemorySecretStore();
+    final scheduler = FakeReminderScheduler();
+    final settings = await pump(tester, const SettingsScreen(), store: store, scheduler: scheduler);
+    expect(settings.alarmMode, isFalse);
+    expect(scheduler.alarmPermissionRequests, 0, reason: 'never at launch');
+    final tile = find.widgetWithText(SwitchListTile, 'Alarm mode for medicines');
+    await tester.ensureVisible(tile);
+    expect(tester.widget<SwitchListTile>(tile).value, isFalse);
+
+    // Explained first; Cancel changes nothing and asks for nothing.
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+    expect(find.text('Turn on alarm mode?'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(settings.alarmMode, isFalse);
+    expect(scheduler.alarmPermissionRequests, 0);
+
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Turn on'));
+    await tester.pumpAndSettle();
+    expect(settings.alarmMode, isTrue);
+    expect(scheduler.alarmPermissionRequests, 1);
+    expect(await store.read('reminders.alarm_mode'), 'true');
+
+    // Turning it off asks for nothing.
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+    expect(settings.alarmMode, isFalse);
+    expect(scheduler.alarmPermissionRequests, 1);
+
+    // Refused: stays on, with a note on how to allow it.
+    scheduler.allow = false;
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Turn on'));
+    await tester.pumpAndSettle();
+    expect(settings.alarmMode, isTrue);
+    expect(find.textContaining('has not allowed full-screen alerts'), findsOneWidget);
   });
 }
