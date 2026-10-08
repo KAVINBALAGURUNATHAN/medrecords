@@ -1,14 +1,32 @@
 import '../../documents/domain/document_type.dart';
 
 class Classification {
-  const Classification(this.type, {required this.confident, required this.scores});
+  const Classification(
+    this.type, {
+    required this.confident,
+    required this.scores,
+    this.documentHeadings = const [],
+  });
 
-  /// [DocumentType.other] whenever the evidence is weak or ambiguous.
+  /// [DocumentType.other] whenever the evidence is weak or ambiguous, except
+  /// when the text holds several documents: then the strongest type, still
+  /// not [confident].
   final DocumentType type;
 
-  /// False means the user must choose the type ("Other / Needs review").
+  /// False means the user must choose (or confirm) the type.
   final bool confident;
   final Map<DocumentType, double> scores;
+
+  /// Printed document headings of DIFFERENT types, lower-cased, in order of
+  /// appearance ("prescription", "consultation record"). Two or more mean
+  /// the file seems to contain more than one document.
+  final List<String> documentHeadings;
+
+  bool get severalDocuments => documentHeadings.length > 1;
+
+  /// Why the type must be checked when [severalDocuments].
+  String get severalDocumentsReason =>
+      'This file seems to contain more than one document (${documentHeadings.join(', ')})';
 }
 
 /// Keyword-based classifier. Deterministic and explainable: it only counts
@@ -76,9 +94,77 @@ class DocumentClassifier {
     'urine routine', 'blood sugar', 'esr', 'wbc', 'platelet', 'cholesterol', 'triglycerides',
   ];
 
+  /// Printed document titles. A line STARTING with one counts as a heading
+  /// wherever it is (a scan of several pages has a heading on each page),
+  /// even when OCR merged it with a logo on the same line ("PRESCRIPTION
+  /// Testville Hospital").
+  static final Map<DocumentType, RegExp> _titles = {
+    DocumentType.prescription: RegExp(r'^(prescription)(?![a-z])(?!\s+(?:on|at|for|given)\b)', caseSensitive: false),
+    DocumentType.doctorVisit: RegExp(
+        r'^(consultation\s+(?:record|note|notes|sheet|summary)|opd\s+(?:record|note|notes|card|sheet)|'
+        r'out-?patient\s+(?:record|card|note)|case\s+sheet)(?![a-z])',
+        caseSensitive: false),
+    DocumentType.labReport: RegExp(
+        r'^(laboratory\s+report|lab\s+report|test\s+report|investigation\s+report)(?![a-z])',
+        caseSensitive: false),
+    DocumentType.scan: RegExp(
+        r'^(radiology\s+report|x-?ray\s+report|ultrasound\s+report|mri\s+report|ct\s+report|imaging\s+report)(?![a-z])',
+        caseSensitive: false),
+    DocumentType.dischargeSummary: RegExp(r'^(discharge\s+summary)(?![a-z])', caseSensitive: false),
+    DocumentType.invoice: RegExp(r'^(tax\s+invoice|invoice|cash\s+bill|final\s+bill|receipt)(?![a-z])',
+        caseSensitive: false),
+  };
+
+  /// Printed prescription-form signals and their weight: the Drug / Dosage
+  /// columns, the Morning / Noon / Evening / Night grid, the "R" (Rx) mark
+  /// on its own line and the form's footer.
+  static final List<(RegExp, double)> _prescriptionForm = [
+    (RegExp(r'\bdrugs?\s*(?:name)?\s*(?:[&/,]|and)?\s*dos(?:age|e)\b', caseSensitive: false), 2),
+    (RegExp(r'\bmorning\s*(?:after)?noon\s*(?:evening|eve)\s*night\b', caseSensitive: false), 2),
+    (RegExp(r'^\s*(?:r|rx|℞)\s*[./:]?\s*$', caseSensitive: false, multiLine: true), 1),
+    (RegExp(r'\bsignature\s+with\s+seal\b', caseSensitive: false), 1),
+    (RegExp(r'\bplease\s+file\s+all\s+(?:the\s+)?reports\b', caseSensitive: false), 1),
+  ];
+
+  /// The heading [line] starts with (lower-cased), when it is printed as a
+  /// title: in capitals, or a short line that is not a sentence.
+  static String? _title(String line, RegExp re) {
+    final t = line.trim();
+    final m = re.firstMatch(t);
+    if (m == null) return null;
+    final phrase = m[1]!;
+    final shout = phrase == phrase.toUpperCase();
+    final short = t.split(RegExp(r'\s+')).length <= 6 && !RegExp(r'[.;]\s+\S').hasMatch(t);
+    if (!shout && !short) return null;
+    return phrase.toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+  }
+
+  /// Printed document headings of different types in [text], first one of
+  /// each type, as (line index, heading) in order of appearance.
+  static List<(int, String)> documentHeadingsIn(String text) {
+    final found = <DocumentType, (int, String)>{};
+    for (final (i, line) in text.split('\n').indexed) {
+      for (final MapEntry(key: type, value: re) in _titles.entries) {
+        if (found.containsKey(type)) continue;
+        final t = _title(line, re);
+        if (t != null) found[type] = (i, t);
+      }
+    }
+    return found.values.toList()..sort((a, b) => a.$1.compareTo(b.$1));
+  }
+
   Classification classify(String text) {
     final lines = text.toLowerCase().split('\n');
-    final heading = lines.take(_headingLines).join('\n');
+    final titles = documentHeadingsIn(text);
+    final titleLines = {for (final (i, _) in titles) i};
+
+    // The first lines are the heading; a printed title lower down (a later
+    // page's heading) counts as heading too.
+    final heading = [
+      ...lines.take(_headingLines),
+      for (final (i, l) in lines.indexed)
+        if (i >= _headingLines && titleLines.contains(i)) l,
+    ].join('\n');
     final body = lines.skip(_headingLines).join('\n');
     final hasNumber = RegExp(r'\d');
     final resultHeading = lines.take(_headingLines).where(hasNumber.hasMatch).join('\n');
@@ -101,10 +187,24 @@ class DocumentClassifier {
     };
     scores[DocumentType.labReport] =
         scores[DocumentType.labReport]! + score(_labTestNames, resultHeading, resultBody);
+    for (final (re, weight) in _prescriptionForm) {
+      if (re.hasMatch(text)) scores[DocumentType.prescription] = scores[DocumentType.prescription]! + weight;
+    }
 
     final ranked = scores.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
     final best = ranked[0];
     final second = ranked[1].value;
+
+    if (titles.length > 1 && best.value > 0) {
+      // Several documents in one file: the strongest type, to be checked.
+      return Classification(
+        best.key,
+        confident: false,
+        scores: scores,
+        documentHeadings: [for (final (_, t) in titles) t],
+      );
+    }
+
     final confident = best.value >= _minScore && best.value >= second * _minMargin;
     return Classification(
       confident ? best.key : DocumentType.other,

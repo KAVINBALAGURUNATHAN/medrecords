@@ -18,8 +18,10 @@ import 'package:medrecords/features/people/domain/person_repository.dart';
 import 'package:medrecords/features/processing/application/document_processing_service.dart';
 import 'package:medrecords/features/processing/domain/cloud_document_reader.dart';
 import 'package:medrecords/features/processing/domain/llm_client.dart';
+import 'package:medrecords/features/processing/domain/medical_info_extractor.dart';
 import 'package:medrecords/features/processing/domain/text_extraction.dart';
 
+import '../fixtures/multi_document_scan.dart';
 import 'ui_flow_test.dart' show FakePersonRepository;
 
 // Synthetic test data only. Never put real patient information in tests.
@@ -124,9 +126,12 @@ class _NoDiscardPicker extends DocumentPicker {
 }
 
 class _FakeExtractor implements DocumentTextExtractor {
-  _FakeExtractor({this.text = '', this.method = ExtractionMethod.pdfText, this.error});
+  _FakeExtractor({this.text = '', this.method = ExtractionMethod.pdfText, this.error, this.pages});
 
   final String text;
+
+  /// Page texts of a multi-page file (joined the way the app joins them).
+  final List<String>? pages;
   final ExtractionMethod method;
   final Object? error;
   int calls = 0;
@@ -139,6 +144,15 @@ class _FakeExtractor implements DocumentTextExtractor {
   }) async {
     calls++;
     if (error != null) throw error!;
+    if (pages case final pages?) {
+      final joined = joinPages(pages);
+      return TextExtractionResult(
+        text: joined.text,
+        method: method,
+        pageCount: pages.length,
+        pageStartLines: joined.pageStartLines,
+      );
+    }
     return TextExtractionResult(text: text, method: method, pageCount: 1);
   }
 }
@@ -244,6 +258,7 @@ Future<_Harness> _pumpReview(
   PersonRepository? people,
   double textScale = 1,
   Size size = const Size(900, 4000),
+  bool settle = true,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -298,7 +313,7 @@ Future<_Harness> _pumpReview(
   // pumpAndSettle would never settle: pump fixed durations instead.
   await tester.pump();
   await tester.pump(const Duration(seconds: 1));
-  if (duplicate == null) await tester.pumpAndSettle();
+  if (duplicate == null && settle) await tester.pumpAndSettle();
   return harness;
 }
 
@@ -862,4 +877,176 @@ void main() {
       expect(find.textContaining('Your current suggestions are unchanged.'), findsOneWidget);
     });
   });
+
+  group('leaving without saving', () {
+    const discardTitle = 'Discard this record?';
+
+    Future<void> tapClose(WidgetTester tester) async {
+      await tester.tap(find.byTooltip('Cancel'));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> systemBack(WidgetTester tester) async {
+      await tester.state<NavigatorState>(find.byType(Navigator).first).maybePop();
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('close (X) after reading asks first; Keep editing stays', (tester) async {
+      final h = await _pumpReview(tester, extractor: _FakeExtractor(text: _labText));
+      await tapClose(tester);
+      expect(find.text(discardTitle), findsOneWidget);
+      await tester.tap(find.text('Keep editing'));
+      await tester.pumpAndSettle();
+      expect(find.text(discardTitle), findsNothing);
+      expect(find.text('Review Medical Record'), findsOneWidget);
+      expect(h.popResult, #notPopped);
+    });
+
+    testWidgets('system Back after reading asks first; Discard closes without saving', (tester) async {
+      final h = await _pumpReview(tester, extractor: _FakeExtractor(text: _labText));
+      await systemBack(tester);
+      expect(find.text(discardTitle), findsOneWidget);
+      await tester.tap(find.text('Discard'));
+      await tester.pumpAndSettle();
+      expect(find.text('Review Medical Record'), findsNothing);
+      expect(h.popResult, isFalse);
+      expect(h.repo.imports, isEmpty);
+    });
+
+    testWidgets('the Cancel button asks the same question', (tester) async {
+      final h = await _pumpReview(tester, extractor: _FakeExtractor(text: _labText));
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Cancel').first.hitTestable());
+      await tester.pumpAndSettle();
+      expect(find.text(discardTitle), findsOneWidget);
+      await tester.tap(find.text('Discard'));
+      await tester.pumpAndSettle();
+      expect(h.popResult, isFalse);
+    });
+
+    testWidgets('nothing read and nothing typed: closes without asking', (tester) async {
+      final h = await _pumpReview(tester, extractor: _FakeExtractor(text: ''));
+      await tapClose(tester);
+      expect(find.text(discardTitle), findsNothing);
+      expect(h.popResult, isFalse);
+    });
+
+    testWidgets('a value typed into an empty form is protected', (tester) async {
+      final h = await _pumpReview(tester, extractor: _FakeExtractor(text: ''));
+      await tester.enterText(find.widgetWithText(TextFormField, 'Doctor'), 'Dr. Test Name');
+      await tester.pumpAndSettle();
+      await systemBack(tester);
+      expect(find.text(discardTitle), findsOneWidget);
+      await tester.tap(find.text('Keep editing'));
+      await tester.pumpAndSettle();
+      expect(h.popResult, #notPopped);
+    });
+
+    testWidgets('while the document is still being read, Cancel stops without asking', (tester) async {
+      final gate = Completer<void>();
+      final h = await _pumpReview(tester, extractor: _GatedExtractor(gate.future), settle: false);
+      expect(find.text('Review Medical Record'), findsOneWidget);
+      await tester.tap(find.byTooltip('Cancel'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text(discardTitle), findsNothing);
+      expect(h.popResult, isFalse);
+      gate.complete();
+      await tester.pumpAndSettle();
+    });
+
+    final saved = MedicalDocument(
+      id: 9,
+      type: DocumentType.labReport,
+      title: 'Synthetic panel',
+      documentDate: DateTime(2026, 9, 1),
+      fileRef: 'saved.pdf',
+      fileKind: DocumentFileKind.pdf,
+      createdAt: DateTime(2026, 9, 1),
+    );
+
+    Future<_Harness> pumpEdit(WidgetTester tester) async {
+      tester.view.physicalSize = const Size(900, 4000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final repo = _CapturingRepository();
+      final h = _Harness(repo, _FakeExtractor());
+      await tester.pumpWidget(AppScope(
+        documents: repo,
+        search: LocalDocumentSearch(repo),
+        picker: const _NoDiscardPicker(),
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          home: Builder(
+            builder: (context) => TextButton(
+              onPressed: () async => h.popResult = await Navigator.of(context)
+                  .push<bool>(MaterialPageRoute(builder: (_) => ReviewDocumentScreen.edit(existing: saved))),
+              child: const Text('Open edit'),
+            ),
+          ),
+        ),
+      ));
+      await tester.tap(find.text('Open edit'));
+      await tester.pumpAndSettle();
+      return h;
+    }
+
+    testWidgets('edit: unchanged record closes without asking', (tester) async {
+      final h = await pumpEdit(tester);
+      await systemBack(tester);
+      expect(find.text(discardTitle), findsNothing);
+      expect(h.popResult, isFalse);
+    });
+
+    testWidgets('edit: a changed field asks first; Discard keeps the saved record unchanged', (tester) async {
+      final h = await pumpEdit(tester);
+      await tester.enterText(find.widgetWithText(TextFormField, 'Doctor'), 'Dr. Test Name');
+      await tester.pumpAndSettle();
+      await tapClose(tester);
+      expect(find.text(discardTitle), findsOneWidget);
+      expect(find.text('Your changes will not be saved.'), findsOneWidget);
+      await tester.tap(find.text('Discard'));
+      await tester.pumpAndSettle();
+      expect(h.popResult, isFalse);
+      expect(h.repo.updates, isEmpty);
+    });
+  });
+
+  group('several documents in one PDF', () {
+    const hint =
+        'This PDF may contain several documents. You can save it as one record, or add the pages separately later.';
+
+    testWidgets('a scan of separate documents shows the hint and asks to check the type', (tester) async {
+      await _pumpReview(tester, extractor: _FakeExtractor(pages: multiDocPages, method: ExtractionMethod.ocr));
+      expect(find.text(hint), findsOneWidget);
+      expect(
+        find.textContaining('This file seems to contain more than one document (prescription, consultation record)',
+            findRichText: true),
+        findsOneWidget,
+      );
+      expect(find.text('Keep as Prescription'), findsOneWidget);
+      expect(find.textContaining(RuleBasedMedicalExtractor.severalHospitalsReason, findRichText: true), findsOneWidget);
+    });
+
+    testWidgets('a single document shows no hint', (tester) async {
+      await _pumpReview(tester, extractor: _FakeExtractor(pages: const [_labText, 'Page two of the same report']));
+      expect(find.text(hint), findsNothing);
+    });
+  });
+}
+
+/// Reading that finishes only when [gate] completes.
+class _GatedExtractor extends _FakeExtractor {
+  _GatedExtractor(this.gate);
+
+  final Future<void> gate;
+
+  @override
+  Future<TextExtractionResult> extract(
+    String path,
+    DocumentFileKind kind, {
+    void Function(String status)? onProgress,
+  }) async {
+    await gate;
+    return const TextExtractionResult(text: _labText, method: ExtractionMethod.pdfText, pageCount: 1);
+  }
 }

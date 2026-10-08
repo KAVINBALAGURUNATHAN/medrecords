@@ -506,6 +506,12 @@ class _Merge {
     final rv = rt.isFound ? rt.value : null;
     final lv = lt.isFound && lt.value != DocumentType.other ? lt.value : null;
     double support(DocumentType t) => cls.scores[t] ?? 0;
+    if (rt.value case final several? when rt.isUncertain && several != DocumentType.other) {
+      // The rules saw several documents in one file: whatever the AI picks,
+      // the user decides.
+      decisions['type'] = const FieldDecision(DecisionSource.rules, DecisionValidation.uncertain, 'several documents');
+      return ExtractedField.uncertain(lv ?? several, reason: rt.reason ?? 'Please check the document type.');
+    }
     if (rv != null && lv != null) {
       if (rv == lv) {
         decisions['type'] = const FieldDecision(DecisionSource.both, DecisionValidation.grounded, 'agree');

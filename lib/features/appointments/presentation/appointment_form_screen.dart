@@ -323,14 +323,26 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
           ],
           const SizedBox(height: 16),
           _reminderSection(theme, alertAt, passed),
-          const SizedBox(height: 24),
-          PrimaryButton(
-            label: 'Save appointment',
-            icon: Icons.check,
-            loading: _saving,
-            onPressed: _saving ? null : _save,
-          ),
         ],
+      ),
+      // Pinned like the record screen's bar, so Save stays visible however
+      // long the form gets (reminder on, large text).
+      bottomNavigationBar: Container(
+        decoration: const BoxDecoration(
+          color: AppColors.card,
+          border: Border(top: BorderSide(color: AppColors.border)),
+        ),
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            child: PrimaryButton(
+              label: 'Save appointment',
+              icon: Icons.check,
+              loading: _saving,
+              onPressed: _saving ? null : _save,
+            ),
+          ),
+        ),
       ),
     );
   }

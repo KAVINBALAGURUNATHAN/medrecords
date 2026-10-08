@@ -415,6 +415,34 @@ void main() {
       await _save(tester);
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets('1.6x text, reminder on: Save appointment stays pinned on screen', (tester) async {
+      final env = await _pump(
+        tester,
+        AppointmentDetailsScreen(appointmentId: 1),
+        appointments: [_appt()],
+        textScale: 1.6,
+        size: const Size(360, 740),
+      );
+      await _tap(tester, find.text('Set reminder'));
+      await _tap(tester, find.text('Custom'));
+      expect(tester.takeException(), isNull);
+      // The form is taller than the screen, yet Save is visible without
+      // scrolling, at least 48dp tall, and inside the screen.
+      final save = find.widgetWithText(FilledButton, 'Save appointment');
+      final rect = tester.getRect(save);
+      expect(rect.height, greaterThanOrEqualTo(48));
+      expect(rect.bottom, lessThanOrEqualTo(740));
+      expect(rect.top, greaterThanOrEqualTo(0));
+      expect(
+        find.ancestor(of: save, matching: find.byWidgetPredicate((w) => w is Scaffold && w.bottomNavigationBar != null)),
+        findsOneWidget,
+        reason: 'pinned in the bottom bar, not in the scrolling form',
+      );
+      await tester.tap(save.hitTestable());
+      await tester.pumpAndSettle();
+      expect(env.appointments.appointments.single.reminderEnabled, isTrue);
+    });
   });
 
   testWidgets('timeline shows appointments as separate entries on their date', (tester) async {
