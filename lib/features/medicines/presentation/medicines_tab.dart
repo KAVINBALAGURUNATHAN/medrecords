@@ -13,6 +13,7 @@ import '../../documents/domain/medical_document.dart';
 import '../../people/domain/person.dart';
 import '../domain/medication_plan.dart';
 import '../domain/prescription_prefill.dart';
+import 'dose_history_screen.dart';
 import 'reminder_flows.dart';
 import 'reminder_widgets.dart';
 
@@ -100,7 +101,6 @@ class MedicinesTab extends StatelessWidget {
   }
 }
 
-
 enum _PlanAction { pause, resume, edit, finish, delete }
 
 /// One medicine plan with its times, dates and actions.
@@ -156,12 +156,14 @@ class PlanCard extends StatelessWidget {
     final schedule = plan.asNeeded
         ? 'As needed — no reminders'
         : plan.times.isEmpty
-            ? 'No reminder times'
-            : plan.times.map((t) => formatDoseTime(context, t)).join(' · ');
+        ? 'No reminder times'
+        : plan.times.map((t) => formatDoseTime(context, t)).join(' · ');
     final dates = plan.endDate == null
         ? 'From ${formatLongDate(plan.startDate)} · no end date'
         : '${formatLongDate(plan.startDate)} to ${formatLongDate(plan.endDate!)}';
     final origin = prescribedByText(source);
+    // Doses can be marked for plans with reminder times.
+    final hasHistory = AppScope.of(context).doseLog != null && !plan.asNeeded && plan.times.isNotEmpty;
     return Card(
       elevation: 0,
       margin: const EdgeInsets.only(bottom: 12),
@@ -171,46 +173,73 @@ class PlanCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: MergeSemantics(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const SizedBox(height: 4),
-                    Text(plan.medicineName, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
-                    if (plan.dosage case final d? when d.isNotEmpty) Text(d, style: theme.textTheme.bodyLarge),
-                    const SizedBox(height: 4),
-                    Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  MergeSemantics(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        ExcludeSemantics(
-                          child: Icon(
-                            plan.asNeeded ? Icons.notifications_off_outlined : Icons.alarm,
-                            size: 18,
-                            color: AppColors.primary,
-                          ),
+                        const SizedBox(height: 4),
+                        Text(
+                          plan.medicineName,
+                          style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
                         ),
-                        const SizedBox(width: 6),
-                        Expanded(child: Text(schedule, style: theme.textTheme.bodyLarge)),
+                        if (plan.dosage case final d? when d.isNotEmpty) Text(d, style: theme.textTheme.bodyLarge),
+                        const SizedBox(height: 4),
+                        Row(
+                          children: [
+                            ExcludeSemantics(
+                              child: Icon(
+                                plan.asNeeded ? Icons.notifications_off_outlined : Icons.alarm,
+                                size: 18,
+                                color: AppColors.primary,
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(child: Text(schedule, style: theme.textTheme.bodyLarge)),
+                          ],
+                        ),
+                        Text(dates, style: muted),
+                        if (plan.instructions case final i? when i.isNotEmpty) Text(i, style: muted),
+                        if (origin != null) Text(origin, style: muted),
+                        if (status == PlanStatus.paused)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 6),
+                            child: Text(
+                              'Paused — no reminders',
+                              style: theme.textTheme.labelLarge?.copyWith(color: AppColors.errorStrong),
+                            ),
+                          ),
                       ],
                     ),
-                    Text(dates, style: muted),
-                    if (plan.instructions case final i? when i.isNotEmpty) Text(i, style: muted),
-                    if (origin != null) Text(origin, style: muted),
-                    if (status == PlanStatus.paused)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 6),
-                        child: Text('Paused — no reminders',
-                            style: theme.textTheme.labelLarge?.copyWith(color: AppColors.errorStrong)),
+                  ),
+                  if (hasHistory)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Semantics(
+                        button: true,
+                        label: 'Dose history for ${plan.medicineName}, last 30 days',
+                        excludeSemantics: true,
+                        child: TextButton.icon(
+                          style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+                          icon: const Icon(Icons.history),
+                          label: const Text('Dose history'),
+                          onPressed: () => openDoseHistory(context, plan),
+                        ),
                       ),
-                  ],
-                ),
+                    ),
+                ],
               ),
             ),
             PopupMenuButton<_PlanAction>(
               tooltip: 'Options for ${plan.medicineName}',
               onSelected: (a) => _act(context, a),
               itemBuilder: (_) => [
-                if (status == PlanStatus.active) const PopupMenuItem(value: _PlanAction.pause, child: Text('Pause reminders')),
-                if (status == PlanStatus.paused) const PopupMenuItem(value: _PlanAction.resume, child: Text('Resume reminders')),
+                if (status == PlanStatus.active)
+                  const PopupMenuItem(value: _PlanAction.pause, child: Text('Pause reminders')),
+                if (status == PlanStatus.paused)
+                  const PopupMenuItem(value: _PlanAction.resume, child: Text('Resume reminders')),
                 const PopupMenuItem(value: _PlanAction.edit, child: Text('Edit')),
                 if (status != PlanStatus.finished)
                   const PopupMenuItem(value: _PlanAction.finish, child: Text('Course finished')),
@@ -248,8 +277,10 @@ class _RecentCard extends StatelessWidget {
                 children: [
                   Text(m.name, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
                   if (written.isNotEmpty) Text(written, style: theme.textTheme.bodyLarge),
-                  Text(prescribedByText(item.document)!,
-                      style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary)),
+                  Text(
+                    prescribedByText(item.document)!,
+                    style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
+                  ),
                 ],
               ),
             ),
@@ -273,4 +304,3 @@ class _RecentCard extends StatelessWidget {
     );
   }
 }
-
