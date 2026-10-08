@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:medrecords/features/appointments/domain/appointment.dart';
 import 'package:medrecords/features/medicines/application/reminder_scheduler.dart';
+import 'package:medrecords/features/medicines/domain/dose_log.dart';
+import 'package:medrecords/features/medicines/domain/dose_log_repository.dart';
 import 'package:medrecords/features/medicines/domain/dose_time.dart';
 import 'package:medrecords/features/medicines/domain/medication_plan.dart';
 import 'package:medrecords/features/medicines/domain/medicines_repository.dart';
@@ -178,5 +180,44 @@ class FakeReminderScheduler implements ReminderScheduler {
   Future<bool> requestAlarmPermission() async {
     alarmPermissionRequests++;
     return allow;
+  }
+}
+
+/// In-memory dose log. Synthetic data only.
+class FakeDoseLogRepository implements DoseLogRepository {
+  FakeDoseLogRepository([List<DoseEntry>? entries]) : entries = entries ?? [];
+
+  final List<DoseEntry> entries;
+  final _changes = StreamController<void>.broadcast();
+  int _nextId = 1;
+
+  @override
+  Stream<List<DoseEntry>> watchBetween(DateTime from, DateTime to) async* {
+    List<DoseEntry> read() => [
+          for (final e in entries)
+            if (!e.scheduledAt.isBefore(from) && e.scheduledAt.isBefore(to)) e,
+        ]..sort((a, b) => a.scheduledAt.compareTo(b.scheduledAt));
+    yield read();
+    await for (final _ in _changes.stream) {
+      yield read();
+    }
+  }
+
+  @override
+  Future<void> record({
+    required int planId,
+    required DateTime scheduledAt,
+    required DoseStatus status,
+    required DateTime actedAt,
+  }) async {
+    entries.removeWhere((e) => e.planId == planId && e.scheduledAt == scheduledAt);
+    entries.add(DoseEntry(id: _nextId++, planId: planId, scheduledAt: scheduledAt, status: status, actedAt: actedAt));
+    _changes.add(null);
+  }
+
+  @override
+  Future<void> undo({required int planId, required DateTime scheduledAt}) async {
+    entries.removeWhere((e) => e.planId == planId && e.scheduledAt == scheduledAt);
+    _changes.add(null);
   }
 }
