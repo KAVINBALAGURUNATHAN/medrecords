@@ -123,6 +123,8 @@ Schema v11 adds a nullable `page` column to `lab_results` and `medicines`: the p
 
 Benchmarks (synthetic only): `EXTRACTORS=rules flutter test test_messy/extractor_comparison_test.dart` (main corpus), add `CORPUS=heldout` for the held-out set; engines `ollama`, `ollama-hybrid` (Ollama on this PC), `gemini`, `gemini-hybrid` (`GEMINI_API_KEY` in the environment).
 
+Schema v12 adds the follow-up as document information (`documents.follow_up_kind`, `follow_up_interval_value`, `follow_up_interval_unit`; NULL for older rows, where the kind is worked out from the written follow-up when read) and the `appointments` table (the one appointment system; person and source document links are `ON DELETE SET NULL`). Open follow-up visit reminders are converted into appointments in the same step (earliest per record, same alert time; any second visit reminder stays as it was).
+
 ### Lists and search with many records
 
 - Lists (timeline, search, trends, medicines, emergency card, doctor summary) use `DocumentRepository.watchSummaries()`: every record with its details but without the extracted PDF/OCR text, which can be large. The details screen loads the complete record (`findById`) when it opens, so it and the edit screen still show the extracted text.
