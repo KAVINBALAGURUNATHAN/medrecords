@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:medrecords/features/medicines/application/reminder_settings.dart';
 import 'package:medrecords/features/medicines/application/reminder_sync.dart';
+import 'package:medrecords/features/medicines/domain/dose_log.dart';
 import 'package:medrecords/features/medicines/domain/medication_plan.dart';
 import 'package:medrecords/features/medicines/domain/reminder.dart';
 
@@ -40,5 +41,42 @@ void main() {
     await settings.setShowNames(true);
     await settle();
     expect(scheduler.reschedules, 4);
+  });
+
+  test('marking a dose and turning on alarm mode reschedule; marked doses are passed on', () async {
+    final medicines = FakeMedicinesRepository();
+    final doses = FakeDoseLogRepository();
+    final scheduler = FakeReminderScheduler();
+    final settings = ReminderSettings(MemorySecretStore());
+    final sync = ReminderSync(
+      medicines: medicines,
+      documents: FakeRepository([]),
+      scheduler: scheduler,
+      settings: settings,
+      doseLog: doses,
+      debounce: const Duration(milliseconds: 1),
+    )..start();
+    addTearDown(() => unawaited(sync.dispose()));
+    Future<void> settle() => Future<void>.delayed(const Duration(milliseconds: 30));
+
+    await settle();
+    expect(scheduler.reschedules, 1);
+    expect(scheduler.lastAlarmMode, isFalse);
+
+    await doses.record(
+      planId: 1,
+      scheduledAt: DateTime(2026, 10, 2, 21),
+      status: DoseStatus.taken,
+      actedAt: DateTime(2026, 10, 2, 20, 50),
+    );
+    await settle();
+    expect(scheduler.reschedules, 2);
+    expect(scheduler.lastMarkedDoses, {(1, DateTime(2026, 10, 2, 21))});
+
+    await settings.setAlarmMode(true);
+    await settle();
+    expect(scheduler.reschedules, 3);
+    expect(scheduler.lastAlarmMode, isTrue);
+    expect(scheduler.alarmPermissionRequests, 0, reason: 'the permission is asked by the settings screen only');
   });
 }
