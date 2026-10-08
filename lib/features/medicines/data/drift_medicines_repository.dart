@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/security/app_logger.dart';
+import '../../../core/utils/app_clock.dart';
 import '../domain/dose_time.dart';
 import '../domain/medication_plan.dart';
 import '../domain/medicines_repository.dart';
@@ -31,6 +32,7 @@ class DriftMedicinesRepository implements MedicinesRepository {
           endDate: Value(draft.endDate == null ? null : dateOnly(draft.endDate!)),
           times: Value(_times(draft)),
           asNeeded: Value(draft.asNeeded),
+          doseLogFrom: Value(appNow()),
         ));
     AppLogger.event('medication_plan_added');
     return _plan(await (_db.select(_db.medicationPlans)..where((p) => p.id.equals(id))).getSingle());
@@ -54,8 +56,13 @@ class DriftMedicinesRepository implements MedicinesRepository {
 
   @override
   Future<void> setPlanActive(int id, bool active) async {
-    await (_db.update(_db.medicationPlans)..where((p) => p.id.equals(id)))
-        .write(MedicationPlansCompanion(active: Value(active)));
+    // Resuming counts doses from now on: the paused days are not "missed".
+    final q = _db.update(_db.medicationPlans)..where((p) => p.id.equals(id));
+    if (active) q.where((p) => p.active.equals(false));
+    await q.write(MedicationPlansCompanion(
+      active: Value(active),
+      doseLogFrom: active ? Value(appNow()) : const Value.absent(),
+    ));
     AppLogger.event(active ? 'medication_plan_resumed' : 'medication_plan_paused');
   }
 
@@ -122,6 +129,7 @@ class DriftMedicinesRepository implements MedicinesRepository {
         asNeeded: r.asNeeded,
         active: r.active,
         createdAt: r.createdAt,
+        doseLogFrom: r.doseLogFrom,
       );
 
   static Reminder _reminder(ReminderRow r) => Reminder(

@@ -1,6 +1,7 @@
 import '../../../core/utils/clock_time.dart';
 import '../../../core/utils/date_format.dart';
 import '../../appointments/domain/appointment.dart';
+import 'dose_time.dart';
 import 'medication_plan.dart';
 import 'reminder.dart';
 
@@ -12,6 +13,7 @@ class PlannedNotification {
     required this.title,
     required this.body,
     this.daily = false,
+    this.payload,
   });
 
   /// Stable for the same plan, time slot and day (or reminder).
@@ -23,8 +25,47 @@ class PlannedNotification {
   final String title;
   final String body;
 
+  /// For a medicine dose: which plan and time (see [DosePayload]); the
+  /// notification then has "Taken" and "Skip" buttons. Null otherwise.
+  final String? payload;
+
+  /// A medicine dose (gets the Taken / Skip buttons and, when on, alarm mode).
+  bool get isDose => payload != null && DosePayload.tryParse(payload!) != null;
+
   @override
   String toString() => 'PlannedNotification($id, $at, daily: $daily)';
+}
+
+/// What a dose notification carries: the plan, the reminder time and, for
+/// a single-day notification, the day. No names, nothing medical.
+/// "dose:12:08:00" (daily) or "dose:12:08:00:2026-10-02".
+class DosePayload {
+  const DosePayload({required this.planId, required this.time, this.day});
+
+  final int planId;
+  final DoseTime time;
+
+  /// Null for a daily repeating notification.
+  final DateTime? day;
+
+  String encode() {
+    final d = day;
+    final date = d == null
+        ? ''
+        : ':${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+    return 'dose:$planId:${time.format()}$date';
+  }
+
+  static DosePayload? tryParse(String text) {
+    final m = RegExp(r'^dose:(\d+):(\d{2}:\d{2})(?::(\d{4})-(\d{2})-(\d{2}))?$').firstMatch(text);
+    if (m == null) return null;
+    final time = DoseTime.tryParse(m.group(2)!);
+    if (time == null) return null;
+    final day = m.group(3) == null
+        ? null
+        : DateTime(int.parse(m.group(3)!), int.parse(m.group(4)!), int.parse(m.group(5)!));
+    return DosePayload(planId: int.parse(m.group(1)!), time: time, day: day);
+  }
 }
 
 /// The prescription a plan came from, for the notification wording.
@@ -140,6 +181,8 @@ abstract final class NotificationText {
 ///   ahead; the window moves forward each time the app opens. This way no
 ///   reminder can ever fire after the course has ended.
 /// - Plans without an end date repeat daily (the user ends them).
+/// - A dose already marked taken or skipped (in [markedDoses]) is not
+///   notified again.
 /// - One-off reminders with notify on, not done and still in the future.
 /// - Appointments whose reminder the user turned on, still in the future.
 abstract final class NotificationPlanner {
@@ -154,6 +197,7 @@ abstract final class NotificationPlanner {
     Map<int, PrescriptionSource> sources = const {},
     Map<int, VisitSource> visits = const {},
     List<Appointment> appointments = const [],
+    Set<(int, DateTime)> markedDoses = const {},
   }) {
     final out = <PlannedNotification>[];
     final today = dateOnly(now);
@@ -170,13 +214,18 @@ abstract final class NotificationPlanner {
       if (p.endDate == null) {
         for (final (slot, t) in times.indexed) {
           var at = DateTime(start.year, start.month, start.day, t.hour, t.minute);
-          if (!at.isAfter(now)) at = DateTime(at.year, at.month, at.day + 1, t.hour, t.minute);
+          // Already marked taken / skipped (e.g. a little early): the daily
+          // repeat starts the next day.
+          while (!at.isAfter(now) || markedDoses.contains((p.id, at))) {
+            at = DateTime(at.year, at.month, at.day + 1, t.hour, t.minute);
+          }
           out.add(PlannedNotification(
             id: NotificationIds.planDaily(p.id, slot),
             at: at,
             daily: true,
             title: NotificationText.medicineTitle,
             body: body,
+            payload: DosePayload(planId: p.id, time: t).encode(),
           ));
         }
         continue;
@@ -186,12 +235,13 @@ abstract final class NotificationPlanner {
       for (var day = start; !day.isAfter(end) && !day.isAfter(lastDay); day = DateTime(day.year, day.month, day.day + 1)) {
         for (final (slot, t) in times.indexed) {
           final at = DateTime(day.year, day.month, day.day, t.hour, t.minute);
-          if (!at.isAfter(now)) continue;
+          if (!at.isAfter(now) || markedDoses.contains((p.id, at))) continue;
           out.add(PlannedNotification(
             id: NotificationIds.planOnDay(p.id, slot, day),
             at: at,
             title: NotificationText.medicineTitle,
             body: body,
+            payload: DosePayload(planId: p.id, time: t, day: day).encode(),
           ));
         }
       }

@@ -1,3 +1,5 @@
+import 'dart:ui' show DartPluginRegistrant;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
@@ -5,7 +7,9 @@ import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../../../core/security/app_logger.dart';
+import '../../../core/security/secret_store.dart';
 import '../../../core/utils/app_clock.dart';
+import '../application/dose_actions.dart';
 import '../application/reminder_scheduler.dart';
 import '../domain/notification_plan.dart';
 
@@ -16,15 +20,33 @@ import '../domain/notification_plan.dart';
 /// - Rescheduled after a reboot by the plugin's boot receiver (manifest).
 /// - Lock-screen visibility "private": the lock screen shows only that
 ///   there is a notification unless the phone is set to show all content.
-/// - No payload and no actions: tapping just opens the app, so the app
-///   lock (if on) is shown first.
+/// - Tapping a notification opens the app (the app lock, if on, is shown
+///   first) on the Today screen.
+/// - Medicine doses have "Taken" and "Skip" buttons. They do not open the
+///   app: the tap is handled by [onBackgroundNotificationResponse] in a
+///   background isolate, which stores it ([PendingDoseActionStore]); the
+///   app applies it when it next opens or comes to the foreground. The
+///   payload holds only the plan id and the dose time, never names.
+/// - Alarm mode (off by default): doses use a separate channel with the
+///   alarm sound, maximum importance, a full-screen intent, category
+///   "alarm" and the insistent flag, so the sound repeats until Taken /
+///   Skip or the notification is dismissed. Still inexact timing (no exact
+///   alarm permission), and the app's screen is not shown over the lock
+///   screen (no showWhenLocked), so nothing medical appears before unlocking.
 class LocalNotificationsGateway implements NotificationGateway {
-  LocalNotificationsGateway([FlutterLocalNotificationsPlugin? plugin])
+  LocalNotificationsGateway({FlutterLocalNotificationsPlugin? plugin, this.onResponse})
       : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
 
   final FlutterLocalNotificationsPlugin _plugin;
 
+  /// A notification (or a button that opens the app) was tapped while the
+  /// app was running.
+  final void Function(String? actionId, String? payload)? onResponse;
+
   static const _channelId = 'reminders';
+  static const _alarmChannelId = 'dose_alarms';
+  static const _doseCategory = 'dose';
+
   static const _details = NotificationDetails(
     android: AndroidNotificationDetails(
       _channelId,
@@ -38,21 +60,81 @@ class LocalNotificationsGateway implements NotificationGateway {
     iOS: DarwinNotificationDetails(),
   );
 
+  static const _doseActions = <AndroidNotificationAction>[
+    AndroidNotificationAction(DoseNotificationActions.taken, DoseNotificationActions.takenLabel),
+    AndroidNotificationAction(DoseNotificationActions.skip, DoseNotificationActions.skipLabel),
+  ];
+
+  static const _doseDetails = NotificationDetails(
+    android: AndroidNotificationDetails(
+      _channelId,
+      'Reminders',
+      channelDescription: 'Medicine, follow-up and repeat-test reminders you set up',
+      importance: Importance.high,
+      priority: Priority.high,
+      category: AndroidNotificationCategory.reminder,
+      visibility: NotificationVisibility.private,
+      actions: _doseActions,
+    ),
+    iOS: DarwinNotificationDetails(categoryIdentifier: _doseCategory),
+  );
+
+  static final _alarmDetails = NotificationDetails(
+    android: AndroidNotificationDetails(
+      _alarmChannelId,
+      'Medicine alarms',
+      channelDescription: 'Medicine reminders in alarm mode: they ring until you tap Taken or Skip',
+      importance: Importance.max,
+      priority: Priority.max,
+      category: AndroidNotificationCategory.alarm,
+      visibility: NotificationVisibility.private,
+      fullScreenIntent: true,
+      audioAttributesUsage: AudioAttributesUsage.alarm,
+      sound: const UriAndroidNotificationSound('content://settings/system/alarm_alert'),
+      // FLAG_INSISTENT: the sound repeats until the notification is
+      // answered or dismissed.
+      additionalFlags: Int32List.fromList([4]),
+      actions: _doseActions,
+    ),
+    iOS: const DarwinNotificationDetails(categoryIdentifier: _doseCategory),
+  );
+
   @override
   Future<void> initialize() async {
     tzdata.initializeTimeZones();
     await _setLocalTimeZone();
     await _plugin.initialize(
-      settings: const InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+      settings: InitializationSettings(
+        android: const AndroidInitializationSettings('@mipmap/ic_launcher'),
         // Permission is asked when the user sets up a reminder, not at launch.
         iOS: DarwinInitializationSettings(
           requestAlertPermission: false,
           requestBadgePermission: false,
           requestSoundPermission: false,
+          notificationCategories: [
+            DarwinNotificationCategory(_doseCategory, actions: [
+              DarwinNotificationAction.plain(DoseNotificationActions.taken, DoseNotificationActions.takenLabel),
+              DarwinNotificationAction.plain(DoseNotificationActions.skip, DoseNotificationActions.skipLabel),
+            ]),
+          ],
         ),
       ),
+      onDidReceiveNotificationResponse: (r) => onResponse?.call(r.actionId, r.payload),
+      onDidReceiveBackgroundNotificationResponse: onBackgroundNotificationResponse,
     );
+  }
+
+  /// The notification tap that started the app, if any.
+  Future<({String? actionId, String? payload})?> launchResponse() async {
+    try {
+      final details = await _plugin.getNotificationAppLaunchDetails();
+      final r = details?.notificationResponse;
+      if (details == null || !details.didNotificationLaunchApp || r == null) return null;
+      return (actionId: r.actionId, payload: r.payload);
+    } catch (e) {
+      AppLogger.error('notification_launch_details', e);
+      return null;
+    }
   }
 
   static Future<void> _setLocalTimeZone() async {
@@ -77,13 +159,18 @@ class LocalNotificationsGateway implements NotificationGateway {
   Future<void> cancel(int id) => _plugin.cancel(id: id);
 
   @override
-  Future<void> schedule(PlannedNotification n) => _plugin.zonedSchedule(
+  Future<void> schedule(PlannedNotification n, {bool alarm = false}) => _plugin.zonedSchedule(
         id: n.id,
         scheduledDate: tz.TZDateTime(tz.local, n.at.year, n.at.month, n.at.day, n.at.hour, n.at.minute),
-        notificationDetails: _details,
+        notificationDetails: alarm
+            ? _alarmDetails
+            : n.isDose
+                ? _doseDetails
+                : _details,
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         title: n.title,
         body: n.body,
+        payload: n.payload,
         matchDateTimeComponents: n.daily ? DateTimeComponents.time : null,
       );
 
@@ -98,5 +185,33 @@ class LocalNotificationsGateway implements NotificationGateway {
       return await ios?.requestPermissions(alert: true, sound: true) ?? false;
     }
     return false;
+  }
+
+  @override
+  Future<bool> requestFullScreenPermission() async {
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+      return await android?.requestFullScreenIntentPermission() ?? false;
+    }
+    // iOS has no full-screen alerts; normal notifications are used there.
+    return true;
+  }
+}
+
+/// Taken / Skip tapped on a dose notification (runs in a background
+/// isolate started by the plugin; the app's UI is not opened). Stores the
+/// tap for the app to apply later; see [PendingDoseActionStore] for why the
+/// encrypted database is not opened here.
+@pragma('vm:entry-point')
+Future<void> onBackgroundNotificationResponse(NotificationResponse response) async {
+  final status = DoseNotificationActions.statusFor(response.actionId);
+  final payload = response.payload;
+  if (status == null || payload == null) return;
+  try {
+    DartPluginRegistrant.ensureInitialized();
+    await PendingDoseActionStore(OsSecretStore())
+        .add(PendingDoseAction(payload: payload, status: status, actedAt: appNow()));
+  } catch (e) {
+    AppLogger.error('dose_action_background', e);
   }
 }

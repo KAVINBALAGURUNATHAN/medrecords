@@ -21,6 +21,7 @@ class MedicationPlan {
     this.times = const [],
     this.asNeeded = false,
     this.active = true,
+    this.doseLogFrom,
   });
 
   final int id;
@@ -43,6 +44,14 @@ class MedicationPlan {
   /// False while paused or after "Course finished".
   final bool active;
   final DateTime createdAt;
+
+  /// Doses planned before this are never counted as missed: when the plan
+  /// was added, last resumed, or the app first kept a dose log. Null =
+  /// [createdAt].
+  final DateTime? doseLogFrom;
+
+  /// See [doseLogFrom].
+  DateTime get countsDosesFrom => doseLogFrom ?? createdAt;
 
   /// Finished when its last day has passed, or it was stopped on or after
   /// its last day ("Course finished" sets the end date to that day).

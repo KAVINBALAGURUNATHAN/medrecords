@@ -97,6 +97,7 @@ class DoseLog extends Table {
   DateTimeColumn get scheduledAt => dateTime()();
 
   /// 'taken' | 'skipped' | 'missed'.
+  // ignore: recursive_getters
   TextColumn get status => text().check(status.isIn(const ['taken', 'skipped', 'missed']))();
 
   /// When the user marked it.

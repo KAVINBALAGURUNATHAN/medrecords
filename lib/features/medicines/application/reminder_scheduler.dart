@@ -18,11 +18,18 @@ abstract interface class ReminderScheduler {
     Map<int, PrescriptionSource> sources = const {},
     Map<int, VisitSource> visits = const {},
     List<Appointment> appointments = const [],
+    Set<(int, DateTime)> markedDoses = const {},
+    bool alarmMode = false,
   });
 
   /// Asks for permission to show notifications (Android 13+, iOS).
   /// True when notifications are allowed.
   Future<bool> requestPermission();
+
+  /// Alarm mode: asks for notifications and, on Android 14+, for showing
+  /// full-screen alerts. Called only when the user turns alarm mode on.
+  /// True when dose alarms can ring.
+  Future<bool> requestAlarmPermission();
 }
 
 /// The platform notification API, reduced to what the scheduler needs.
@@ -30,8 +37,11 @@ abstract interface class NotificationGateway {
   Future<void> initialize();
   Future<Set<int>> pendingIds();
   Future<void> cancel(int id);
-  Future<void> schedule(PlannedNotification n);
+  /// [alarm]: a dose notification in alarm mode (full-screen, alarm
+  /// sound repeating until Taken / Skip).
+  Future<void> schedule(PlannedNotification n, {bool alarm = false});
   Future<bool> requestPermission();
+  Future<bool> requestFullScreenPermission();
 }
 
 /// [ReminderScheduler] on top of a [NotificationGateway]: cancels pending
@@ -55,9 +65,13 @@ class NotificationReminderScheduler implements ReminderScheduler {
     Map<int, PrescriptionSource> sources = const {},
     Map<int, VisitSource> visits = const {},
     List<Appointment> appointments = const [],
+    Set<(int, DateTime)> markedDoses = const {},
+    bool alarmMode = false,
   }) {
     // Runs one after another so two quick changes never interleave.
-    final run = _last.then((_) => _apply(plans, reminders, showNames, sources, visits, appointments));
+    final run = _last.then(
+      (_) => _apply(plans, reminders, showNames, sources, visits, appointments, markedDoses, alarmMode),
+    );
     _last = run.catchError((Object e) => AppLogger.error('reminders_reschedule', e));
     return _last;
   }
@@ -69,6 +83,8 @@ class NotificationReminderScheduler implements ReminderScheduler {
     Map<int, PrescriptionSource> sources,
     Map<int, VisitSource> visits,
     List<Appointment> appointments,
+    Set<(int, DateTime)> markedDoses,
+    bool alarmMode,
   ) async {
     await _ready();
     final wanted = NotificationPlanner.plan(
@@ -79,13 +95,14 @@ class NotificationReminderScheduler implements ReminderScheduler {
       sources: sources,
       visits: visits,
       appointments: appointments,
+      markedDoses: markedDoses,
     );
     final wantedIds = {for (final n in wanted) n.id};
     for (final id in await _gateway.pendingIds()) {
       if (!wantedIds.contains(id)) await _gateway.cancel(id);
     }
     for (final n in wanted) {
-      await _gateway.schedule(n);
+      await _gateway.schedule(n, alarm: alarmMode && n.isDose);
     }
     AppLogger.event('reminders_rescheduled');
   }
@@ -97,6 +114,19 @@ class NotificationReminderScheduler implements ReminderScheduler {
       return await _gateway.requestPermission();
     } catch (e) {
       AppLogger.error('reminders_permission', e);
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> requestAlarmPermission() async {
+    try {
+      await _ready();
+      final notifications = await _gateway.requestPermission();
+      final fullScreen = await _gateway.requestFullScreenPermission();
+      return notifications && fullScreen;
+    } catch (e) {
+      AppLogger.error('alarm_permission', e);
       return false;
     }
   }

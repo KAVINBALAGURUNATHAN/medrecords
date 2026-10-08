@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import '../../../core/security/app_logger.dart';
+import '../../../core/utils/app_clock.dart';
 import '../../appointments/domain/appointment.dart';
 import '../../appointments/domain/appointment_repository.dart';
 import '../../documents/domain/document_repository.dart';
+import '../domain/dose_log_repository.dart';
 import '../domain/medication_plan.dart';
 import '../domain/medicines_repository.dart';
 import '../domain/notification_plan.dart';
@@ -21,8 +23,10 @@ class ReminderSync {
     required this.scheduler,
     required this.settings,
     this.appointments,
+    this.doseLog,
     this.debounce = const Duration(milliseconds: 300),
-  });
+    DateTime Function()? clock,
+  }) : _clock = clock ?? appNow;
 
   final MedicinesRepository medicines;
   final DocumentRepository documents;
@@ -31,11 +35,17 @@ class ReminderSync {
 
   /// Appointment reminders; null when appointments are not available.
   final AppointmentRepository? appointments;
+
+  /// Doses already marked taken / skipped are not notified again; null
+  /// when the dose log is not available.
+  final DoseLogRepository? doseLog;
   final Duration debounce;
+  final DateTime Function() _clock;
 
   List<MedicationPlan>? _plans;
   List<Reminder>? _reminders;
   List<Appointment>? _appointments;
+  Set<(int, DateTime)>? _marked;
   final _subs = <StreamSubscription<Object?>>[];
   Timer? _timer;
 
@@ -56,11 +66,21 @@ class ReminderSync {
     } else {
       _appointments = const [];
     }
+    if (doseLog case final log?) {
+      final today = dateOnly(_clock());
+      final to = DateTime(today.year, today.month, today.day + NotificationPlanner.windowDays + 1);
+      _subs.add(log.watchBetween(today, to).listen((entries) {
+        _marked = {for (final e in entries) (e.planId, e.scheduledAt)};
+        _schedule();
+      }, onError: (Object e) => AppLogger.error('reminders_watch_doses', e)));
+    } else {
+      _marked = const {};
+    }
     settings.addListener(_schedule);
   }
 
   void _schedule() {
-    if (_plans == null || _reminders == null || _appointments == null) return;
+    if (_plans == null || _reminders == null || _appointments == null || _marked == null) return;
     _timer?.cancel();
     _timer = Timer(debounce, () => unawaited(_run()));
   }
@@ -100,6 +120,8 @@ class ReminderSync {
       sources: sources,
       visits: visits,
       appointments: _appointments!,
+      markedDoses: _marked!,
+      alarmMode: settings.alarmMode,
     );
   }
 

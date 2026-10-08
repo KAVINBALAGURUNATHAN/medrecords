@@ -9,7 +9,9 @@ import 'package:medrecords/features/medicines/domain/reminder.dart';
 class FakeGateway implements NotificationGateway {
   final scheduled = <int, PlannedNotification>{};
   final cancelled = <int>[];
+  final alarms = <int>{};
   int inits = 0;
+  int fullScreenRequests = 0;
   bool allow = true;
 
   @override
@@ -23,9 +25,22 @@ class FakeGateway implements NotificationGateway {
   }
 
   @override
-  Future<void> schedule(PlannedNotification n) async => scheduled[n.id] = n;
+  Future<void> schedule(PlannedNotification n, {bool alarm = false}) async {
+    scheduled[n.id] = n;
+    if (alarm) {
+      alarms.add(n.id);
+    } else {
+      alarms.remove(n.id);
+    }
+  }
+
   @override
   Future<bool> requestPermission() async => allow;
+  @override
+  Future<bool> requestFullScreenPermission() async {
+    fullScreenRequests++;
+    return allow;
+  }
 }
 
 final now = DateTime(2026, 10, 5, 10, 0);

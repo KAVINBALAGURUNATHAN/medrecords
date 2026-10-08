@@ -143,7 +143,10 @@ class FakeMedicinesRepository implements MedicinesRepository {
 class FakeReminderScheduler implements ReminderScheduler {
   int reschedules = 0;
   int permissionRequests = 0;
+  int alarmPermissionRequests = 0;
   bool allow = true;
+  bool lastAlarmMode = false;
+  Set<(int, DateTime)> lastMarkedDoses = const {};
   Map<int, VisitSource> lastVisits = const {};
   List<Appointment> lastAppointments = const [];
 
@@ -155,8 +158,12 @@ class FakeReminderScheduler implements ReminderScheduler {
     Map<int, PrescriptionSource> sources = const {},
     Map<int, VisitSource> visits = const {},
     List<Appointment> appointments = const [],
+    Set<(int, DateTime)> markedDoses = const {},
+    bool alarmMode = false,
   }) async {
     reschedules++;
+    lastAlarmMode = alarmMode;
+    lastMarkedDoses = markedDoses;
     lastVisits = visits;
     lastAppointments = appointments;
   }
@@ -164,6 +171,12 @@ class FakeReminderScheduler implements ReminderScheduler {
   @override
   Future<bool> requestPermission() async {
     permissionRequests++;
+    return allow;
+  }
+
+  @override
+  Future<bool> requestAlarmPermission() async {
+    alarmPermissionRequests++;
     return allow;
   }
 }
