@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app_scope.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/app_clock.dart';
 import '../../documents/domain/medical_details.dart';
 import '../../documents/domain/medical_document.dart';
 import '../domain/medication_plan.dart';
@@ -62,7 +63,7 @@ class MedicineReminderAction extends StatelessWidget {
         .where((p) => p.documentId == document.id && sameMedicine(p.medicineName, medicine.name))
         .firstOrNull;
     if (plan != null) {
-      final status = plan.statusOn(DateTime.now());
+      final status = plan.statusOn(appNow());
       final text = switch (status) {
         PlanStatus.finished => 'Course finished',
         PlanStatus.paused => 'Reminders paused',

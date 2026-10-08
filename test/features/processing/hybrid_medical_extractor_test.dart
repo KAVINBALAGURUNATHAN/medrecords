@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:medrecords/core/utils/app_clock.dart';
 import 'package:medrecords/features/documents/domain/document_type.dart';
 import 'package:medrecords/features/documents/domain/medical_details.dart';
 import 'package:medrecords/features/processing/domain/extracted_record.dart';
@@ -150,7 +151,7 @@ Future<ExtractorOutput> _run(
 }) => _hybrid(jsonEncode(reply), rules: rules).extract(text, context: context);
 
 bool _today(DateTime? d) {
-  final n = DateTime.now();
+  final n = appNow();
   return d != null && d.year == n.year && d.month == n.month && d.day == n.day;
 }
 
@@ -370,7 +371,7 @@ void main() {
 
     test('7 missing date: document date null, never today', () async {
       const text = 'Testville Health Clinic\nDoctor: Dr. Lena Mockwell\nPatient: Test Person\nTab Cetirizine 10 mg HS';
-      final now = DateTime.now();
+      final now = appNow();
       final todayWritten = '${now.day.toString().padLeft(2, '0')}/${now.month.toString().padLeft(2, '0')}/${now.year}';
       final out = await _run(
         text,

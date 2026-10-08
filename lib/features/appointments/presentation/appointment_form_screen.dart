@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../app_scope.dart';
 import '../../../core/security/app_logger.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/clock_time.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../core/widgets/buttons.dart';
@@ -123,7 +124,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
   }
 
   Future<void> _pickDate() async {
-    final now = DateTime.now();
+    final now = appNow();
     final picked = await showDatePicker(
       context: context,
       initialDate: _date ?? DateTime(now.year, now.month, now.day),
@@ -180,7 +181,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
 
   /// The day before at 9:00 (or tomorrow at 9:00 without a date).
   DateTime _draftAlertDefault() {
-    final d = _date ?? DateTime.now();
+    final d = _date ?? appNow();
     return DateTime(d.year, d.month, d.day - 1, 9);
   }
 

@@ -1,3 +1,4 @@
+import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/clock_time.dart';
 import '../../../core/utils/date_format.dart';
 import '../../medicines/domain/medication_plan.dart' show dateOnly;
@@ -235,7 +236,7 @@ List<AppointmentDateWarning> appointmentDateWarnings(
   DateTime? now,
 }) {
   final day = dateOnly(draft.date);
-  final today = dateOnly(now ?? DateTime.now());
+  final today = dateOnly(now ?? appNow());
   final unchanged = previousDate != null && dateOnly(previousDate) == day;
   return [
     if (sourceDocumentDate != null && day.isBefore(dateOnly(sourceDocumentDate)) && !unchanged)
@@ -259,5 +260,5 @@ const reminderPassedMessage = 'The reminder time has already passed; no notifica
 /// True when [draft] has a reminder whose alert time is not after [now].
 bool reminderAlreadyPassed(AppointmentDraft draft, {DateTime? now}) {
   final at = draft.reminderAlertAt;
-  return at != null && !at.isAfter(now ?? DateTime.now());
+  return at != null && !at.isAfter(now ?? appNow());
 }

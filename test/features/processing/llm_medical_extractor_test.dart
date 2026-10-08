@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:medrecords/core/utils/app_clock.dart';
 import 'package:medrecords/features/documents/domain/document_type.dart';
 import 'package:medrecords/features/processing/domain/llm_client.dart';
 import 'package:medrecords/features/processing/domain/llm_medical_extractor.dart';
@@ -98,7 +99,7 @@ void main() {
   });
 
   test('a date is never taken from the model alone, and never today', () async {
-    final now = DateTime.now();
+    final now = appNow();
     final today = '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
     final r = (await run('Tab Pantop 40 OD before food', {
       'document_type': 'prescription',

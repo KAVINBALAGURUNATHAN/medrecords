@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../app_scope.dart';
 import '../../../core/security/app_logger.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/medical_disclaimer.dart';
@@ -85,7 +86,7 @@ class DoctorSummaryScreen extends StatefulWidget {
     super.key,
     required this.subject,
     this.sharer = const OsSummarySharer(),
-    this.clock = DateTime.now,
+    this.clock = appNow,
   });
 
   /// One person or Unassigned (All only when there are no family members).

@@ -5,6 +5,7 @@ import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../../../core/security/app_logger.dart';
+import '../../../core/utils/app_clock.dart';
 import '../application/reminder_scheduler.dart';
 import '../domain/notification_plan.dart';
 
@@ -61,7 +62,7 @@ class LocalNotificationsGateway implements NotificationGateway {
     } catch (e) {
       AppLogger.error('timezone_lookup', e);
       // Fall back to any zone with the phone's current UTC offset.
-      final offset = DateTime.now().timeZoneOffset;
+      final offset = appNow().timeZoneOffset;
       final match = tz.timeZoneDatabase.locations.values
           .where((l) => l.currentTimeZone.offset == offset)
           .firstOrNull;

@@ -1,3 +1,4 @@
+import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/date_format.dart';
 import '../../documents/domain/document_type.dart';
 import '../../documents/domain/medical_details.dart';
@@ -65,7 +66,7 @@ abstract final class RecordChecks {
     ExtractionContext context = const ExtractionContext(),
     DateTime? now,
   }) {
-    final today = _day(now ?? DateTime.now());
+    final today = _day(now ?? appNow());
     final latest = today.add(futureSlack);
     final appointment = r.type.value == DocumentType.appointment;
     var date = r.date;

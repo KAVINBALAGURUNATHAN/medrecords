@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app_scope.dart';
+import '../../../core/utils/app_clock.dart';
 import '../../appointments/presentation/appointment_flows.dart';
 import '../../appointments/presentation/follow_up_section.dart' show followUpLines;
 import '../../../core/security/app_logger.dart';
@@ -37,7 +38,7 @@ Future<void> offerRemindersAfterSave(
   BuildContext context,
   MedicalDocument saved, {
   MedicalDocument? before,
-  DateTime Function() clock = DateTime.now,
+  DateTime Function() clock = appNow,
 }) async {
   final scope = AppScope.of(context);
   final repo = scope.medicines;

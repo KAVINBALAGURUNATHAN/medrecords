@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app_scope.dart';
 import '../../../core/security/app_logger.dart';
+import '../../../core/utils/app_clock.dart';
 import '../../documents/domain/medical_details.dart';
 import '../../documents/domain/medical_document.dart';
 import '../domain/medication_plan.dart';
@@ -41,7 +42,7 @@ Future<void> setUpRemindersFromPrescription(BuildContext context, MedicalDocumen
   final repo = AppScope.of(context).medicines;
   if (repo == null) return;
   final messenger = ScaffoldMessenger.of(context);
-  final prefill = prefillFromPrescription(doc, medicine, today: DateTime.now());
+  final prefill = prefillFromPrescription(doc, medicine, today: appNow());
   final draft = await showPlanSetupSheet(
     context,
     initial: prefill.draft,
@@ -71,7 +72,7 @@ Future<void> addMedicineByHand(BuildContext context, {int? personId}) async {
   final messenger = ScaffoldMessenger.of(context);
   final draft = await showPlanSetupSheet(
     context,
-    initial: MedicationPlanDraft(medicineName: '', startDate: dateOnly(DateTime.now()), personId: personId),
+    initial: MedicationPlanDraft(medicineName: '', startDate: dateOnly(appNow()), personId: personId),
   );
   if (draft == null || !context.mounted) return;
   try {
@@ -107,7 +108,7 @@ Future<void> remindRepeatTest(BuildContext context, MedicalDocument doc) async {
   final repo = AppScope.of(context).medicines;
   if (repo == null) return;
   final messenger = ScaffoldMessenger.of(context);
-  final now = DateTime.now();
+  final now = appNow();
   final picks = [
     for (final m in const [1, 3, 6]) ReminderQuickPick(m == 1 ? 'In 1 month' : 'In $m months', monthsLaterAtNine(now, m)),
   ];
@@ -128,7 +129,7 @@ Future<void> remindRepeatTest(BuildContext context, MedicalDocument doc) async {
 
 /// A reminder for anything else, from the Reminders list.
 Future<void> addCustomReminder(BuildContext context, {int? personId}) async {
-  final now = DateTime.now();
+  final now = appNow();
   final messenger = ScaffoldMessenger.of(context);
   final draft = await showReminderSheet(
     context,

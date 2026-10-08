@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../../core/security/app_logger.dart';
 import '../../../core/security/secret_store.dart';
+import '../../../core/utils/app_clock.dart';
 import '../data/device_authenticator.dart';
 import '../data/secure_window.dart';
 
@@ -34,7 +35,7 @@ class AppLockController extends ChangeNotifier {
   })  : _store = settingsStore,
         _auth = authenticator,
         _window = secureWindow,
-        _clock = clock ?? DateTime.now,
+        _clock = clock ?? appNow,
         // Android hides the recents preview with FLAG_SECURE; iOS has no such
         // flag, so the app covers itself while inactive instead.
         _coverWhenInactive = coverWhenInactive ?? defaultTargetPlatform == TargetPlatform.iOS;

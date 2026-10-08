@@ -1,3 +1,5 @@
+import 'app_clock.dart';
+
 const _months = [
   'January', 'February', 'March', 'April', 'May', 'June', 'July', //
   'August', 'September', 'October', 'November', 'December',
@@ -27,7 +29,7 @@ String? relativePastDay(DateTime d, {DateTime? now}) => _relative(d, now: now, p
 String? relativeFutureDay(DateTime d, {DateTime? now}) => _relative(d, now: now, past: false, future: true);
 
 String? _relative(DateTime d, {DateTime? now, required bool past, required bool future}) {
-  final n = now ?? DateTime.now();
+  final n = now ?? appNow();
   // UTC midnights: day differences are exact across daylight-saving changes.
   final days = DateTime.utc(d.year, d.month, d.day).difference(DateTime.utc(n.year, n.month, n.day)).inDays;
   if ((days < 0 && !past) || (days > 0 && !future)) return null;

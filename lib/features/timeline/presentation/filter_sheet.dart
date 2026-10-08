@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/section_header.dart';
@@ -61,7 +62,7 @@ class _FilterSheetState extends State<_FilterSheet> {
       });
 
   Future<void> _pickCustomRange() async {
-    final now = DateTime.now();
+    final now = appNow();
     final start = _query.customStart, end = _query.customEnd;
     final range = await showDateRangePicker(
       context: context,

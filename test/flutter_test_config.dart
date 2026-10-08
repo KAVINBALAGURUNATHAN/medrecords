@@ -1,0 +1,13 @@
+import 'dart:async';
+
+import 'helpers/test_clock.dart';
+
+/// Runs before every test file in `test/`: pins the app clock so date-relative
+/// behaviour ("This date has passed", "after today" record checks, relative
+/// labels, reminder scheduling, ...) never depends on the machine's real date.
+/// See `helpers/test_clock.dart` (anchor 2026-10-02 09:00, overridable via the
+/// `TEST_TODAY` env var; per-test via `setTestToday`).
+Future<void> testExecutable(FutureOr<void> Function() testMain) async {
+  installTestClock();
+  await testMain();
+}

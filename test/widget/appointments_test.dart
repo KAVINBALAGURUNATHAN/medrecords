@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:medrecords/app_scope.dart';
 import 'package:medrecords/core/theme/app_theme.dart';
+import 'package:medrecords/core/utils/app_clock.dart';
 import 'package:medrecords/core/utils/date_format.dart';
 import 'package:medrecords/features/appointments/domain/appointment.dart';
 import 'package:medrecords/features/appointments/presentation/appointment_details_screen.dart';
@@ -19,6 +20,7 @@ import 'package:medrecords/features/timeline/presentation/timeline_screen.dart';
 
 import '../helpers/fake_appointments.dart';
 import '../helpers/fake_medicines.dart';
+import '../helpers/test_clock.dart';
 import 'ui_flow_test.dart' show FakePersonRepository, FakeRepository;
 
 // One appointment system: follow-ups are document information that the
@@ -188,6 +190,9 @@ void main() {
   });
 
   group('schedule appointment', () {
+    // Fixture follow-ups (10, 13, 20 Oct 2026) must stay in the future.
+    setUp(() => setTestToday(defaultTestToday));
+
     testWidgets('from an exact date: pre-filled from this record; the record is not changed', (tester) async {
       final doc = _rx(followUpDate: DateTime(2026, 10, 10), followUpTime: '10:30');
       final env = await _pump(tester, DocumentDetailsScreen(document: doc), docs: [doc]);
@@ -494,7 +499,7 @@ void main() {
   });
 
   group('date consistency', () {
-    final now = DateTime.now();
+    final now = appNow();
     final today = DateTime(now.year, now.month, now.day);
 
     testWidgets('interval follow-up without a document date: no suggested date', (tester) async {

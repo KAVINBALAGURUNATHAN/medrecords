@@ -12,6 +12,7 @@ import '../../../core/database/database_encryption.dart';
 import '../../../core/security/app_logger.dart';
 import '../../../core/security/encryption_keys.dart';
 import '../../../core/storage/encrypted_document_file_store.dart';
+import '../../../core/utils/app_clock.dart';
 import 'backup_container.dart';
 
 /// What a backup holds (shown before a restore).
@@ -150,7 +151,7 @@ class BackupService {
     this.appVersion = AppInfo.version,
   })  : _db = database,
         _files = fileStore,
-        _now = now ?? DateTime.now;
+        _now = now ?? appNow;
 
   final AppDatabase _db;
   final EncryptedDocumentFileStore _files;

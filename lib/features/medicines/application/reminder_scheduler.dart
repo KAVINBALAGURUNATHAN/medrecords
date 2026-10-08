@@ -1,4 +1,5 @@
 import '../../../core/security/app_logger.dart';
+import '../../../core/utils/app_clock.dart';
 import '../../appointments/domain/appointment.dart';
 import '../domain/medication_plan.dart';
 import '../domain/notification_plan.dart';
@@ -37,7 +38,7 @@ abstract interface class NotificationGateway {
 /// notifications that are no longer wanted and (re)schedules the rest.
 /// Scheduling the same id again replaces it, so ids stay stable.
 class NotificationReminderScheduler implements ReminderScheduler {
-  NotificationReminderScheduler(this._gateway, {DateTime Function()? clock}) : _clock = clock ?? DateTime.now;
+  NotificationReminderScheduler(this._gateway, {DateTime Function()? clock}) : _clock = clock ?? appNow;
 
   final NotificationGateway _gateway;
   final DateTime Function() _clock;

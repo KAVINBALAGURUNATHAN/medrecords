@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../app_scope.dart';
 import '../../../core/security/app_logger.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/clock_time.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../core/widgets/buttons.dart';
@@ -64,7 +65,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
             }
             final names = {for (final p in people ?? const <Person>[]) p.id: p.displayName};
             final mine = all.where((a) => _person.matchesPersonId(a.personId)).toList();
-            final now = DateTime.now();
+            final now = appNow();
             final upcoming = mine.where((a) => a.isUpcoming(now)).toList();
             // Most recent past appointment first.
             final past = mine.where((a) => !a.isUpcoming(now)).toList().reversed.toList();

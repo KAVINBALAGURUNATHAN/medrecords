@@ -2,11 +2,12 @@ import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/security/app_logger.dart';
+import '../../../core/utils/app_clock.dart';
 import '../domain/emergency_details.dart';
 import '../domain/emergency_repository.dart';
 
 class DriftEmergencyRepository implements EmergencyRepository {
-  DriftEmergencyRepository(this._db, {DateTime Function()? clock}) : _clock = clock ?? DateTime.now;
+  DriftEmergencyRepository(this._db, {DateTime Function()? clock}) : _clock = clock ?? appNow;
 
   final AppDatabase _db;
   final DateTime Function() _clock;

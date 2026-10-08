@@ -1,3 +1,4 @@
+import '../../../core/utils/app_clock.dart';
 import '../../documents/domain/document_type.dart';
 import '../../documents/domain/medical_details.dart';
 import 'document_classifier.dart';
@@ -930,7 +931,7 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
     if (d == null || field.isUncertain || source == null) return field;
     final first = _firstDate(source) ?? _firstDate(_Lookalike.digits(source));
     if (first == null || !first.twoDigitYear) return field;
-    final n = now ?? DateTime.now();
+    final n = now ?? appNow();
     final today = DateTime(n.year, n.month, n.day);
     final limit = futureAllowed ? DateTime(today.year + 2, today.month, today.day) : today.add(const Duration(days: 1));
     return DateTime(d.year, d.month, d.day).isAfter(limit)

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../core/widgets/buttons.dart';
 import '../domain/dose_time.dart';
@@ -125,7 +126,7 @@ class _PlanSetupSheetState extends State<PlanSetupSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final s = widget.suggestion;
-    final today = dateOnly(DateTime.now());
+    final today = dateOnly(appNow());
     final endPassed = _end != null && _end!.isBefore(today);
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),

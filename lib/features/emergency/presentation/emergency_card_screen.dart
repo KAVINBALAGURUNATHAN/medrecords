@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../app_scope.dart';
 import '../../../core/security/app_logger.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/app_clock.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/option_chip.dart';
 import '../../../core/widgets/states.dart';
@@ -26,7 +27,7 @@ class EmergencyCardScreen extends StatefulWidget {
     this.initialPersonId,
     this.dialer = const UrlLauncherDialer(),
     this.sharer = const OsTextSharer(),
-    this.clock = DateTime.now,
+    this.clock = appNow,
   });
 
   final int? initialPersonId;

@@ -17,6 +17,7 @@ import 'package:medrecords/features/medicines/presentation/medicines_screen.dart
 import '../helpers/fake_appointments.dart';
 import '../helpers/fake_medicines.dart';
 import '../helpers/memory_secret_store.dart';
+import '../helpers/test_clock.dart';
 import 'ui_flow_test.dart' show FakeRepository;
 
 // Reminders offered after a record is saved. Synthetic data only.
@@ -110,6 +111,9 @@ bool _ticked(WidgetTester tester, String title) => tester
     .value!;
 
 void main() {
+  // The fixtures (record of 4 Oct, follow-ups 5-18 Oct 2026) are anchored to _now.
+  setUp(() => setTestToday(_now));
+
   testWidgets('lists medicines (unclear schedules unticked) and a follow-up row; creates only the medicines',
       (tester) async {
     final env = await _pump(tester, _rx(followUpDate: DateTime(2026, 10, 12), followUpTime: '10:30'));

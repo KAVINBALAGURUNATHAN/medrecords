@@ -6,6 +6,7 @@ import 'package:pdfrx/pdfrx.dart';
 import '../../../app_scope.dart';
 import '../../../core/security/app_logger.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/clock_time.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../core/widgets/buttons.dart';
@@ -462,9 +463,9 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
   Future<void> _pickDate(_DateState state, {required String help}) async {
     final picked = await showDatePicker(
       context: context,
-      initialDate: state.value ?? DateTime.now(),
+      initialDate: state.value ?? appNow(),
       firstDate: DateTime(1900),
-      lastDate: DateTime.now().add(const Duration(days: 3650)),
+      lastDate: appNow().add(const Duration(days: 3650)),
       helpText: help,
     );
     if (picked != null) {

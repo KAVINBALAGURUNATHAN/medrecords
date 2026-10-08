@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/security/app_logger.dart';
+import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/clock_time.dart';
 import '../domain/appointment.dart';
 import '../domain/appointment_repository.dart';
@@ -24,7 +25,7 @@ class DriftAppointmentRepository implements AppointmentRepository {
 
   @override
   Future<Appointment> add(AppointmentDraft draft) async {
-    final now = DateTime.now();
+    final now = appNow();
     final id = await _db.into(_db.appointments).insert(_companion(draft).copyWith(
           createdAt: Value(now),
           updatedAt: Value(now),
@@ -36,7 +37,7 @@ class DriftAppointmentRepository implements AppointmentRepository {
   @override
   Future<Appointment> update(int id, AppointmentDraft draft) async {
     await (_db.update(_db.appointments)..where((a) => a.id.equals(id)))
-        .write(_companion(draft).copyWith(updatedAt: Value(DateTime.now())));
+        .write(_companion(draft).copyWith(updatedAt: Value(appNow())));
     AppLogger.event('appointment_updated');
     return (await findById(id))!;
   }

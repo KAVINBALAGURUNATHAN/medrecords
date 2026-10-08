@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../app_scope.dart';
 import '../../../core/security/app_logger.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/app_clock.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/confirmation_dialog.dart';
 import '../../../core/widgets/section_header.dart';
@@ -84,7 +85,7 @@ class ReminderTile extends StatelessWidget {
     final theme = Theme.of(context);
     final repo = AppScope.of(context).medicines;
     final r = reminder;
-    final past = !r.done && r.dueAt.isBefore(DateTime.now());
+    final past = !r.done && r.dueAt.isBefore(appNow());
     final icon = switch (r.kind) {
       ReminderKind.followUp => Icons.event_available_outlined,
       ReminderKind.repeatTest => Icons.science_outlined,

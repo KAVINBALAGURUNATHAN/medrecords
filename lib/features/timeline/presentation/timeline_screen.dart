@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../app_scope.dart';
 import '../../../core/security/app_logger.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/clock_time.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../core/widgets/buttons.dart';
@@ -50,7 +51,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
   _Filtered _filter(List<MedicalDocument> all) {
     final cached = _filtered;
     // Date filters depend on today's date.
-    final now = DateTime.now();
+    final now = appNow();
     final today = DateTime(now.year, now.month, now.day);
     if (cached != null &&
         identical(cached.all, all) &&

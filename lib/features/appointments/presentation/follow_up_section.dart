@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app_scope.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/clock_time.dart';
 import '../../../core/utils/date_format.dart';
 import '../../documents/domain/follow_up.dart';
@@ -126,7 +127,7 @@ class _FollowUpSectionState extends State<FollowUpSection> {
             stream: _appointments,
             builder: (context, snap) {
               final mine = (snap.data ?? const <Appointment>[]).where((a) => a.sourceDocumentId == doc.id).toList();
-              final shown = mine.where((a) => a.isUpcoming(DateTime.now())).firstOrNull ?? mine.lastOrNull;
+              final shown = mine.where((a) => a.isUpcoming(appNow())).firstOrNull ?? mine.lastOrNull;
               if (shown != null) return _Scheduled(appointment: shown);
               return Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),

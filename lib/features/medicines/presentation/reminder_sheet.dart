@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/option_chip.dart';
@@ -22,7 +23,7 @@ Future<ReminderDraft?> showReminderSheet(
   required ReminderDraft initial,
   String? note,
   List<ReminderQuickPick> quickPicks = const [],
-  DateTime Function() clock = DateTime.now,
+  DateTime Function() clock = appNow,
 }) {
   return showModalBottomSheet<ReminderDraft>(
     context: context,
@@ -38,7 +39,7 @@ class ReminderSheet extends StatefulWidget {
     required this.initial,
     this.note,
     this.quickPicks = const [],
-    this.clock = DateTime.now,
+    this.clock = appNow,
   });
 
   final ReminderDraft initial;

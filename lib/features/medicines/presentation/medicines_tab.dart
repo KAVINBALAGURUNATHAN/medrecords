@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../app_scope.dart';
 import '../../../core/security/app_logger.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/confirmation_dialog.dart';
@@ -45,7 +46,7 @@ class MedicinesTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final now = DateTime.now();
+    final now = appNow();
     final byId = {for (final d in documents) d.id: d};
     final current = plans.where((p) => p.statusOn(now) != PlanStatus.finished).toList();
     final finished = plans.where((p) => p.statusOn(now) == PlanStatus.finished).toList();
@@ -130,7 +131,7 @@ class PlanCard extends StatelessWidget {
             message: 'Reminders for ${plan.medicineName} stop. It moves to Finished.',
             confirmLabel: 'Course finished',
           );
-          if (ok) await repo.finishPlan(plan.id, today: DateTime.now());
+          if (ok) await repo.finishPlan(plan.id, today: appNow());
         case _PlanAction.delete:
           final ok = await showConfirmationDialog(
             context,
@@ -150,7 +151,7 @@ class PlanCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final status = plan.statusOn(DateTime.now());
+    final status = plan.statusOn(appNow());
     final muted = theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary);
     final schedule = plan.asNeeded
         ? 'As needed — no reminders'

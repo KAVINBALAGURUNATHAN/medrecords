@@ -1,3 +1,4 @@
+import '../../../core/utils/app_clock.dart';
 import 'document_type.dart';
 import 'medical_document.dart';
 
@@ -71,7 +72,7 @@ class DocumentQuery {
     bool Function(String term)? textElsewhere,
   }) =>
       (type == null || doc.type == type) &&
-      _matchesDate(doc.documentDate, now ?? DateTime.now()) &&
+      _matchesDate(doc.documentDate, now ?? appNow()) &&
       _matchesText(doc, searchableText, textElsewhere);
 
   /// Every word must appear in at least one searchable field, including

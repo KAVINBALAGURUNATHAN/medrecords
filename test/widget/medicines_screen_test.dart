@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:medrecords/app_scope.dart';
 import 'package:medrecords/core/theme/app_theme.dart';
+import 'package:medrecords/core/utils/app_clock.dart';
 import 'package:medrecords/core/utils/date_format.dart';
 import 'package:medrecords/features/documents/data/local_document_search.dart';
 import 'package:medrecords/features/documents/domain/document_type.dart';
@@ -18,7 +19,7 @@ import '../helpers/fake_medicines.dart';
 import 'ui_flow_test.dart' show FakePersonRepository, FakeRepository, doc;
 
 /// Synthetic names and values only.
-final _today = DateTime.now();
+final _today = appNow();
 final _rxDate = DateTime(_today.year, _today.month, _today.day - 10);
 
 final _people = [
@@ -177,7 +178,7 @@ void main() {
     await tapVisible(tester, find.byTooltip('Options for Self capsule 10 mg'));
     await tapVisible(tester, find.text('Course finished'));
     await tapVisible(tester, find.widgetWithText(FilledButton, 'Course finished'));
-    expect(medicines.plans.single.statusOn(DateTime.now()), PlanStatus.finished);
+    expect(medicines.plans.single.statusOn(appNow()), PlanStatus.finished);
     expect(find.text('Finished'), findsOneWidget);
 
     await tapVisible(tester, find.byTooltip('Options for Self capsule 10 mg'));
