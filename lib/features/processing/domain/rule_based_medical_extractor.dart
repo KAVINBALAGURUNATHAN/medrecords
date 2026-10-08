@@ -51,7 +51,8 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
     final sections = _sections(lines);
     final type = classification.type;
     final date = _documentDate(fields, lines, type);
-    final hospital = _hospital(fields, lines);
+    final hospitalPick = _hospitalPick(_hospital(fields, lines), printedHospitals(rawText, context.pageStartLines));
+    final hospital = hospitalPick?.name;
     final doctor = _doctor(fields, lines);
     final imaging = _imaging(lines, sections);
     final bill = _bill(fields, lines);
@@ -74,10 +75,12 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
     }
 
     final record = ExtractedRecord(
-      type: classification.confident
-          ? ExtractedField.found(type)
-          : const ExtractedField.uncertain(DocumentType.other,
-              reason: 'The document type is unclear. Please choose it.'),
+      type: classification.severalDocuments
+          ? ExtractedField.uncertain(type, reason: classification.severalDocumentsReason)
+          : classification.confident
+              ? ExtractedField.found(type)
+              : const ExtractedField.uncertain(DocumentType.other,
+                  reason: 'The document type is unclear. Please choose it.'),
       title: check.text(_title(lines, hospital)),
       date: dateField,
       doctor: doctor == null
@@ -88,7 +91,9 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
               : check.name(doctor.name),
       doctorRole: doctor?.role,
       doctorSourceLabel: doctor?.sourceLabel,
-      hospital: check.name(hospital),
+      hospital: hospitalPick != null && hospitalPick.several
+          ? ExtractedField.uncertain(hospitalPick.name, reason: severalHospitalsReason)
+          : check.name(hospital),
       patientName: check.name(_patient(fields)),
       patientAge: check.text(_ageSex(fields).age),
       patientSex: check.text(_ageSex(fields).sex),
@@ -564,7 +569,8 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
         // "Consultant Pathologist" is a role line, not a name.
         final looksLikeName = RegExp(r'^Dr\.?\s').hasMatch(candidate) ||
             RegExp(r"^[A-Z][A-Za-z.'\-?]+(\s+[A-Z][A-Za-z.'\-?]+)+$").hasMatch(candidate);
-        if (looksLikeName) name = candidate;
+        // "Consultant ENT Surgeon", "Physician Diabetologist": a speciality.
+        if (looksLikeName && !_specialityWord.hasMatch(candidate)) name = candidate;
       }
       if (name != null) return (name: name, role: role, sourceLabel: _asWrittenLabel(label, lines), ambiguous: false);
     }
@@ -578,6 +584,13 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
     if (names.isEmpty) return null;
     return (name: names.values.first, role: null, sourceLabel: null, ambiguous: names.length > 1);
   }
+
+  /// A role or speciality written where a name could be.
+  static final _specialityWord = RegExp(
+    r'\b(?:Surgeon|Specialist|Consultant|Physician|Practitioner|ENT|Paediatrician|Pediatrician|Dentist|'
+    r'Obstetrician|Psychiatrist|Dermatologist|[A-Za-z]+olog(?:ist|y))\b',
+    caseSensitive: false,
+  );
 
   /// The role a doctor label states ("Ref Doctor" -> "Referring doctor");
   /// null for a label that states no known role. Shared with the LLM
@@ -676,6 +689,128 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
 
   static final _performedAt = RegExp(r'\b(?:[Pp]erformed|[Pp]rocessed|[Tt]ested)\s+at\s+([A-Z][^,;|]*?)\s*(?:[,;|]|$)');
   static final _companyWord = RegExp(r'\b(?:Ltd|Limited|Pvt|Private|LLP|LLC|Inc)\b\.?', caseSensitive: false);
+
+  static const severalHospitalsReason = 'Several hospitals are named in this document. Check which one this is.';
+
+  /// The hospital to suggest: the labelled / letterhead one ([top]) or else
+  /// the best printed name (first page, legal name, top of the page).
+  /// [several] when the document prints two different hospitals (often a
+  /// scan of several documents).
+  static ({String name, bool several})? _hospitalPick(String? top, List<PrintedHospital> printed) {
+    if (top == null && printed.isEmpty) return null;
+    final ranked = [...printed]..sort((a, b) {
+        if (a.page != b.page) return a.page.compareTo(b.page);
+        if (a.legalName != b.legalName) return a.legalName ? -1 : 1;
+        return a.lineOnPage.compareTo(b.lineOnPage);
+      });
+    final name = top ?? ranked.first.name;
+    final groups = <List<String>>[if (_distinctiveWords(name).isNotEmpty) _distinctiveWords(name)];
+    for (final p in printed) {
+      final words = _distinctiveWords(p.name);
+      if (!groups.any((g) => _sameOrganisation(g, words))) groups.add(words);
+    }
+    return (name: name, several: groups.length > 1);
+  }
+
+  /// Hospital-type words, with common OCR misreads ("Hostal", "Hospltal",
+  /// "H0SPITAL").
+  static final _hospitalWord = RegExp(
+    r'\b(?:H[o0]sp[il1ı|]?t[ae][l1I|]s?|H[o0]stal|Clinics?|Polyclinic|Medical\s+Cent(?:re|er)|Nursing\s+Home|'
+    r'Diagnostics?|Labs|Healthcare|Health\s+Care|Infirmary)\b',
+    caseSensitive: false,
+  );
+
+  /// A document title OCR merged into the logo line ("PRESCRIPTION X
+  /// Hospital"); written in capitals.
+  static final _leadingTitle = RegExp(
+    r'^(?:PRESCRIPTION|CONSULTATION(?:\s+RECORD)?|OPD(?:\s+(?:CARD|RECORD))?|(?:LAB(?:ORATORY)?\s+)?REPORT|'
+    r'DISCHARGE\s+SUMMARY|RECEIPT|INVOICE|BILL)\s+(?=\S)',
+  );
+
+  static final _notHospitalLine = RegExp(
+    // Contact details and addresses.
+    r'@|www\.|https?:|\.(?:com|in|org|net)\b|\b(?:Ph|Phone|Tel|Mob|Mobile|Fax|Email|E-mail)\b|\d{4,}|'
+    r'\b(?:Road|Rd|Street|Salai|Avenue|Lane|Floor|Opp|Near|Pin|Pincode)\b\.?|'
+    // Instructions, sentences and form labels.
+    r'^(?:please|kindly|consult|bring|visit|for|in case|contact|note|this|the|we|our|all|if|name)\b|'
+    r'\b(?:referring|referred|refer|name of|signature|remarks|regarding|doubt|file all|collected|performed|'
+    r'processed|tested|report(?:s|ed)?|prescription|department|desk|accredited|synthetic|summary|bill|invoice)\b|'
+    r'\b(?:No|ID|Number|Technician|Incharge)\b',
+    caseSensitive: false,
+  );
+
+  static final _functionWord = RegExp(r'\b(?:of|the|in|to|for|and|with|at|by|is|are|all|any|from|on)\b');
+
+  /// The hospital a printed line names (letterhead, logo or footer), as
+  /// written with stray symbols trimmed; null for anything else.
+  static String? hospitalNameOnLine(String line) {
+    var t = line.replaceAll(RegExp(r'\s+'), ' ').trim().replaceFirst(_leadingTitle, '');
+    t = t.replaceFirst(RegExp(r'^[^A-Za-z0-9(]+'), '').replaceFirst(RegExp(r'[^A-Za-z0-9.)]+$'), '');
+    if (t.isEmpty || t.length > 70 || RegExp(r'^\d').hasMatch(t)) return null;
+    if (!_hospitalWord.hasMatch(_ocrLetters(t))) return null;
+    if (_notHospitalLine.hasMatch(t)) return null;
+    final words = t.split(' ');
+    if (words.length > 8 || _functionWord.allMatches(t).length >= 2) return null;
+    // "SPECIALITY HOSPITALS" alone (half of a logo) names no one.
+    if (_distinctiveWords(t).isEmpty) return null;
+    return t;
+  }
+
+  /// Hospital names printed anywhere in [text], with their page.
+  static List<PrintedHospital> printedHospitals(String text, List<int> pageStartLines) {
+    final out = <PrintedHospital>[];
+    final raw = text.split(RegExp(r'\r?\n'));
+    var page = 1, onPage = 0;
+    for (final (i, line) in raw.indexed) {
+      var p = 1;
+      for (final (n, start) in pageStartLines.indexed) {
+        if (start <= i + 1) p = n + 1;
+      }
+      if (p != page) {
+        page = p;
+        onPage = 0;
+      }
+      final cleaned = _clean(line);
+      if (cleaned.isEmpty) continue;
+      final name = hospitalNameOnLine(cleaned.first);
+      if (name != null) {
+        out.add(PrintedHospital(name, page: page, lineOnPage: onPage, legalName: _companyWord.hasMatch(name)));
+      }
+      onPage++;
+    }
+    return out;
+  }
+
+  /// Different hospitals among [printed] (several mean several documents).
+  static int distinctHospitals(List<PrintedHospital> printed) {
+    final groups = <List<String>>[];
+    for (final p in printed) {
+      final words = _distinctiveWords(p.name);
+      if (!groups.any((g) => _sameOrganisation(g, words))) groups.add(words);
+    }
+    return groups.length;
+  }
+
+  static const _genericOrgWords = [
+    'super', 'speciality', 'specialty', 'specialities', 'specialties', 'multi', 'multispeciality',
+    'superspeciality', 'hospital', 'hospitals', 'hostal', 'clinic', 'clinics', 'polyclinic', 'pvt', 'ltd',
+    'private', 'limited', 'the', 'and', 'of', 'medical', 'centre', 'center', 'nursing', 'home', 'healthcare',
+    'health', 'care', 'diagnostics', 'diagnostic', 'labs', 'lab', 'research', 'institute', 'trust', 'co',
+    'inc', 'llp', 'international', 'general', 'infirmary',
+  ];
+
+  /// The words that tell one organisation from another ("Sunrise"), lower
+  /// case, without generic words (also when misread: "Spfcality").
+  static List<String> _distinctiveWords(String name) => [
+        for (final w in name.toLowerCase().split(RegExp(r'[\s.,\-/&]+')))
+          if (w.replaceAll(RegExp('[^a-z]'), '') case final t when t.length >= 2 && !_isGeneric(t)) t,
+      ];
+
+  static bool _isGeneric(String w) => _genericOrgWords.any((g) =>
+      g == w || (g.length >= 6 && (g.length - w.length).abs() <= 2 && _editDistance(g, w) <= 2));
+
+  static bool _sameOrganisation(List<String> a, List<String> b) => a.any((x) => b.any((y) =>
+      x == y || (x.length >= 4 && (x.length - y.length).abs() <= 1 && _editDistance(x, y) <= 1)));
 
   // ------------------------------------------------------------------- title
 
@@ -2012,4 +2147,21 @@ abstract final class _Lookalike {
 
   /// "bef0re" -> "before", for comparing words only.
   static String letters(String s) => s.replaceAll('0', 'o').replaceAll('1', 'l').replaceAll('5', 's');
+}
+
+/// A hospital name printed on a line of a document (letterhead, logo,
+/// footer), as written.
+class PrintedHospital {
+  const PrintedHospital(this.name, {required this.page, required this.lineOnPage, required this.legalName});
+
+  final String name;
+
+  /// 1-based page (1 when the page layout is unknown).
+  final int page;
+
+  /// 0-based line on its page (0 = top).
+  final int lineOnPage;
+
+  /// Written with a legal suffix ("Pvt. Ltd.").
+  final bool legalName;
 }

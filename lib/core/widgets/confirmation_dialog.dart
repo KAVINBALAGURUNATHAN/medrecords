@@ -9,6 +9,7 @@ Future<bool> showConfirmationDialog(
   required String title,
   required String message,
   required String confirmLabel,
+  String cancelLabel = 'Cancel',
   bool destructive = false,
 }) async {
   final confirmed = await showDialog<bool>(
@@ -21,7 +22,7 @@ Future<bool> showConfirmationDialog(
           OutlinedButton(
             style: OutlinedButton.styleFrom(minimumSize: const Size(64, 48)),
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(cancelLabel),
           ),
           FilledButton(
             style: destructive

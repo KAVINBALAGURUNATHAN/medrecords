@@ -17,6 +17,7 @@ import '../../people/presentation/person_widgets.dart';
 import '../../processing/application/document_processing_service.dart';
 import '../../processing/domain/extracted_record.dart';
 import '../../processing/domain/llm_client.dart';
+import '../../processing/domain/multi_document_hint.dart';
 import '../../processing/domain/source_locator.dart';
 import '../../processing/domain/text_extraction.dart';
 import '../../processing/presentation/cloud_consent_dialog.dart';
@@ -71,6 +72,25 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
   /// True only when text was actually read and analysed. Without it, the
   /// screen must not claim a value is "Not found in document".
   bool get _extracted => _outcome != null && _outcome!.problem == null;
+
+  /// The pages of the imported PDF look like separate documents (cached
+  /// per outcome).
+  bool get _severalDocuments {
+    final ex = _outcome?.extraction;
+    if (ex == null) return false;
+    if (!identical(_severalFor, ex)) {
+      _severalFor = ex;
+      _several = looksLikeSeveralDocuments(ex.text, ex.pageStartLines);
+    }
+    return _several;
+  }
+
+  TextExtractionResult? _severalFor;
+  bool _several = false;
+
+  /// Shown, never blocking, when [_severalDocuments].
+  static const severalDocumentsHint =
+      'This PDF may contain several documents. You can save it as one record, or add the pages separately later.';
 
   // ---- editable state, seeded from the raw extraction ----
   DocumentType _type = DocumentType.other;
@@ -350,6 +370,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     _billItems
       ..clear()
       ..addAll((r.bill.value?.items ?? const []).map(_BillItemState.fromItem));
+    _baseline = _snapshot();
   }
 
   // ------------------------------------------------------------ type rules
@@ -605,6 +626,56 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
 
   static String? _blankToNull(String s) => s.trim().isEmpty ? null : s.trim();
 
+  // ------------------------------------------------------- leaving unsaved
+
+  /// Everything the user can change, as one comparable string.
+  String _snapshot() {
+    final m = _buildMetadata();
+    return [
+      m.type, m.title, m.documentDate, m.reportDate, m.doctor, m.hospital, m.facilityLocation,
+      m.patientName, m.patientAge, m.patientSex, m.patientIdNumber, m.visitId, m.department, m.diagnosis,
+      m.notes, m.followUpDate, m.followUpTime, m.followUpInstructions, m.testsOrdered, m.personId,
+      for (final r in m.labResults) [r.testName, r.value, r.unit, r.referenceRange, r.flag],
+      for (final r in m.medicines) [r.name, r.dosage, r.frequency, r.duration, r.instructions],
+      m.imaging?.scanType, m.imaging?.bodyPart, m.imaging?.findings, m.imaging?.impression,
+      m.bill?.billNumber, m.bill?.totalAmount,
+      for (final i in m.bill?.items ?? const <BillItem>[]) [i.description, i.amount],
+      for (final (_, needs) in _reviewOrder) needs,
+    ].join('\u0001');
+  }
+
+  /// [_snapshot] right after the form was filled (from the document or the
+  /// saved record).
+  String? _baseline;
+
+  /// Leaving now would throw away something: details read from the
+  /// document (new import, once reading finished) or the user's changes.
+  /// Nothing is lost while the document is still being read.
+  bool get _wouldLoseWork {
+    if (_saving || _phase == _Phase.processing) return false;
+    if (!_editing && _extracted && _outcome!.record.fieldCount > 0) return true;
+    return _baseline != null && _snapshot() != _baseline;
+  }
+
+  /// Close, Cancel and system Back: asks first when [_wouldLoseWork].
+  Future<void> _cancel() async {
+    if (_saving) return;
+    if (_wouldLoseWork) {
+      final discard = await showConfirmationDialog(
+        context,
+        title: 'Discard this record?',
+        message: _editing
+            ? 'Your changes will not be saved.'
+            : 'The details read from this document and any changes you made will not be saved.',
+        cancelLabel: 'Keep editing',
+        confirmLabel: 'Discard',
+        destructive: true,
+      );
+      if (!discard || !mounted) return;
+    }
+    Navigator.of(context).pop(false);
+  }
+
   /// What "Read with cloud AI" would send, or null when it is not offered.
   /// Offered only for a new import, when this build has cloud reading, and
   /// when it could help: the document is a photo, important details are
@@ -684,14 +755,18 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     final busy = _saving || _phase == _Phase.processing;
     final pending = _phase == _Phase.review ? _pending : 0;
     return PopScope(
-      canPop: !_saving,
+      // Back asks first when something would be lost (see [_cancel]).
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _cancel();
+      },
       child: Scaffold(
         appBar: AppBar(
           title: Text(_editing ? 'Edit Medical Record' : 'Review Medical Record'),
           leading: IconButton(
             tooltip: 'Cancel',
             icon: const Icon(Icons.close),
-            onPressed: _saving ? null : () => Navigator.pop(context, false),
+            onPressed: _saving ? null : _cancel,
           ),
         ),
         body: _phase == _Phase.processing
@@ -715,7 +790,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
                       Expanded(
                         child: SecondaryButton(
                           label: 'Cancel',
-                          onPressed: _saving ? null : () => Navigator.pop(context, false),
+                          onPressed: _saving ? null : _cancel,
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -750,6 +825,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
             const _InfoLine('Editing a saved record. Changes are saved only when you tap Save changes.')
           else
             _VerifyBanner(outcome: _outcome),
+          if (!_editing && _severalDocuments) const _InfoLine(severalDocumentsHint),
           const SizedBox(height: 12),
           _sourceCard(),
           if (cloudOffer != null) ...[
@@ -766,9 +842,9 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
                 target: _typeTarget,
                 status: _typeNeedsReview ? ExtractionStatus.uncertain : null,
                 reason: _typeReason,
-                uncertainTitle: 'Other / Needs review',
+                uncertainTitle: _type == DocumentType.other ? 'Other / Needs review' : 'Check the document type',
                 onConfirm: () => setState(() => _typeNeedsReview = false),
-                confirmLabel: 'Keep as Other',
+                confirmLabel: 'Keep as ${_type.label}',
                 child: DropdownButtonFormField<DocumentType>(
                   initialValue: _type,
                   isExpanded: true,
