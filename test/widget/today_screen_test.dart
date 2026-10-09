@@ -132,7 +132,7 @@ void main() {
     expect(find.text('Morning'), findsNWidgets(2));
     expect(find.text('2 tablets'), findsNWidgets(2));
     expect(find.text('Due at 9:30 PM'), findsOneWidget);
-    expect(find.text('Due at 8:00 AM'), findsNWidgets(2), reason: 'within the 2-hour grace window');
+    expect(find.text('Overdue since 8:00 AM'), findsNWidgets(2), reason: 'within the 2-hour grace window');
 
     // Quick switch: one family member; header names her.
     await _tapText(tester, 'Amma');
@@ -142,6 +142,17 @@ void main() {
     await _tapText(tester, 'Appa');
     expect(find.text('Today — Appa'), findsOneWidget);
     expect(find.textContaining('Placebin'), findsOneWidget);
+  });
+
+  testWidgets('an unmarked dose reads Due at / Due now / Overdue since, in words', (tester) async {
+    // Clock: 9:00 AM.
+    await _pump(tester, docs: sample, plans: [
+      _plan(1, 'Synthetol 500 mg', const [DoseTime(7, 30), DoseTime(8, 50), DoseTime(9, 30)], personId: 1),
+    ]);
+    expect(find.text('Overdue since 7:30 AM'), findsOneWidget);
+    expect(find.text('Due now (8:50 AM)'), findsOneWidget);
+    expect(find.text('Due at 9:30 AM'), findsOneWidget);
+    expect(find.textContaining('Missed'), findsNothing, reason: 'still inside the 2-hour window');
   });
 
   testWidgets('Taken / Skip / Undo, with the state in words and an icon', (tester) async {
@@ -165,7 +176,7 @@ void main() {
     await tester.tap(find.widgetWithText(OutlinedButton, 'Undo'));
     await tester.pumpAndSettle();
     expect(env.doses.entries, isEmpty);
-    expect(find.text('Due at 8:00 AM'), findsOneWidget);
+    expect(find.text('Overdue since 8:00 AM'), findsOneWidget);
 
     await tester.tap(find.widgetWithText(OutlinedButton, 'Skip').last);
     await tester.pumpAndSettle();

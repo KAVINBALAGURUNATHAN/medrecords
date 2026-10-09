@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,6 +9,7 @@ import 'package:medrecords/features/medicines/application/dose_actions.dart';
 import 'package:medrecords/features/medicines/application/reminder_scheduler.dart';
 import 'package:medrecords/features/medicines/data/drift_dose_log_repository.dart';
 import 'package:medrecords/features/medicines/data/drift_medicines_repository.dart';
+import 'package:medrecords/features/medicines/data/local_notifications_gateway.dart';
 import 'package:medrecords/features/medicines/domain/dose_log.dart';
 import 'package:medrecords/features/medicines/domain/dose_time.dart';
 import 'package:medrecords/features/medicines/domain/medication_plan.dart';
@@ -144,6 +148,86 @@ void main() {
       expect(log.entries, hasLength(2), reason: 'applied once');
     });
 
+    test('background handler: stores with the real key and format, the app replays it', () async {
+      final secrets = MemorySecretStore();
+      var woken = 0;
+      Future<bool> tap(String? action, String? payload) => storeBackgroundDoseAction(
+            PendingDoseActionStore(secrets),
+            actionId: action,
+            payload: payload,
+            actedAt: DateTime(2026, 10, 2, 9, 21),
+            notifyApp: () => woken++,
+          );
+
+      expect(await tap(DoseNotificationActions.taken, 'dose:5:09:20:2026-10-02'), isTrue);
+      expect(await tap(DoseNotificationActions.skip, 'dose:6:08:00'), isTrue);
+      expect(await tap(null, 'dose:5:09:20'), isFalse, reason: 'body tap opens the app instead');
+      expect(await tap('other', 'dose:5:09:20'), isFalse);
+      expect(await tap(DoseNotificationActions.taken, null), isFalse);
+      expect(await tap(DoseNotificationActions.taken, 'reminder:3'), isFalse, reason: 'not a dose payload');
+      expect(woken, 2);
+      expect(secrets.values.keys, [PendingDoseActionStore.key]);
+
+      final log = FakeDoseLogRepository();
+      await DoseActionHandler(log: log, pending: PendingDoseActionStore(secrets)).replayPending();
+      expect(log.entries.map((e) => (e.planId, e.scheduledAt, e.status, e.actedAt)), [
+        (5, DateTime(2026, 10, 2, 9, 20), DoseStatus.taken, DateTime(2026, 10, 2, 9, 21)),
+        (6, DateTime(2026, 10, 2, 8), DoseStatus.skipped, DateTime(2026, 10, 2, 9, 21)),
+      ]);
+      expect(secrets.values, isEmpty);
+    });
+
+    test('a running app applies a background tap as soon as it is stored', () async {
+      final secrets = MemorySecretStore();
+      final log = FakeDoseLogRepository();
+      final handler = DoseActionHandler(log: log, pending: PendingDoseActionStore(secrets))..listenForBackgroundTaps();
+      addTearDown(handler.dispose);
+
+      // Default notifyApp: the real IsolateNameServer lookup.
+      await storeBackgroundDoseAction(
+        PendingDoseActionStore(secrets),
+        actionId: DoseNotificationActions.taken,
+        payload: 'dose:5:09:20',
+        actedAt: DateTime(2026, 10, 2, 9, 21),
+      );
+      for (var i = 0; i < 20 && log.entries.isEmpty; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+      expect(log.entries.single.status, DoseStatus.taken);
+      expect(log.entries.single.scheduledAt, DateTime(2026, 10, 2, 9, 20));
+    });
+
+    test('a tap stored while a replay is running is applied by that replay', () async {
+      final secrets = MemorySecretStore();
+      final store = PendingDoseActionStore(secrets);
+      await store.add(PendingDoseAction(payload: 'dose:1:08:00', status: DoseStatus.taken, actedAt: DateTime(2026, 10, 2, 8)));
+      final log = _HookedDoseLog();
+      final handler = DoseActionHandler(log: log, pending: store);
+      log.onRecord = () async {
+        log.onRecord = null;
+        await store.add(PendingDoseAction(payload: 'dose:2:08:00', status: DoseStatus.skipped, actedAt: DateTime(2026, 10, 2, 8)));
+        unawaited(handler.replayPending()); // what the wake-up message does
+      };
+      await handler.replayPending();
+      expect(log.entries.map((e) => e.planId), [1, 2]);
+    });
+
+    test('Taken / Skip buttons remove the notification and do not open the app', () {
+      final actions = LocalNotificationsGateway.doseActions;
+      expect(actions.map((a) => a.id), [DoseNotificationActions.taken, DoseNotificationActions.skip]);
+      expect(actions.map((a) => a.title), ['Taken', 'Skip']);
+      for (final a in actions) {
+        expect(a.cancelNotification, isTrue);
+        expect(a.showsUserInterface, isFalse);
+      }
+    });
+
+    test('AndroidManifest declares the receiver the action buttons need', () {
+      final manifest = File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
+      expect(manifest, contains('android:name="com.dexterous.flutterlocalnotifications.ActionBroadcastReceiver"'));
+      expect(manifest, contains('android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver"'));
+    });
+
     test('a damaged pending store is ignored', () async {
       final secrets = MemorySecretStore()..values[PendingDoseActionStore.key] = '{not json';
       final log = FakeDoseLogRepository();
@@ -173,4 +257,19 @@ void main() {
       expect(gateway.fullScreenRequests, 1);
     });
   });
+}
+
+class _HookedDoseLog extends FakeDoseLogRepository {
+  Future<void> Function()? onRecord;
+
+  @override
+  Future<void> record({
+    required int planId,
+    required DateTime scheduledAt,
+    required DoseStatus status,
+    required DateTime actedAt,
+  }) async {
+    await super.record(planId: planId, scheduledAt: scheduledAt, status: status, actedAt: actedAt);
+    await onRecord?.call();
+  }
 }
