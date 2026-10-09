@@ -181,6 +181,13 @@ void main() {
     for (final MapEntry(key: k, value: s) in rows.entries) {
       if (k.endsWith('raw') && s.errors.isNotEmpty) b.writeln('- $k missing: ${s.errors.join(', ')}');
     }
+    // Hand-written analysis below the marker is kept across re-runs.
+    const marker = '<!-- notes: kept when this report is regenerated -->';
+    final old = File(_reportPath).existsSync() ? File(_reportPath).readAsStringSync() : '';
+    final notes = old.contains(marker) ? old.substring(old.indexOf(marker)) : '$marker\n';
+    b
+      ..writeln()
+      ..write(notes);
     File(_reportPath).writeAsStringSync(b.toString());
     // ignore: avoid_print
     print(b);
