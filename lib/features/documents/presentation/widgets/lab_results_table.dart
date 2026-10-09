@@ -213,7 +213,10 @@ class _WideRow extends StatelessWidget {
   }
 }
 
-class _StackedRow extends StatelessWidget {
+/// One test on a phone: name and result on the first line, the printed
+/// range and High / Low on the second. The checking details (exact
+/// printed name, method, where the result sits in the range) open on tap.
+class _StackedRow extends StatefulWidget {
   const _StackedRow({required this.result, required this.index, required this.note});
 
   final LabResult result;
@@ -221,22 +224,46 @@ class _StackedRow extends StatelessWidget {
   final String? note;
 
   @override
+  State<_StackedRow> createState() => _StackedRowState();
+}
+
+class _StackedRowState extends State<_StackedRow> {
+  bool _open = false;
+
+  @override
   Widget build(BuildContext context) {
+    final result = widget.result;
+    final note = widget.note;
     final theme = Theme.of(context);
-    final small = theme.textTheme.bodySmall?.copyWith(color: AppColors.textSecondary);
+    final small = theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary);
     final readable = displayTestName(result.testName);
     final position = rangePositionOf(result);
     final out = position == RangePosition.high || position == RangePosition.low;
     final value = result.valueWithUnit;
     final range = ReferenceRange.parse(result.referenceRange);
     final number = parseLabNumber(result.value);
-    // Details for checking against the paper, after the result.
+    final bar = number != null && range?.low != null && range?.high != null && range!.high! > range.low!;
+    // Details for checking against the paper, shown on tap.
     final printed = [
       if (readable != result.testName.trim()) 'On report: ${result.testName.trim()}',
       if (_has(result.method)) 'Method: ${result.method!.trim()}',
     ];
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12),
+    final hasDetails = printed.isNotEmpty || bar;
+    final status = out
+        ? RangeBadge(position!)
+        : position == RangePosition.within
+            // In words too, so a value without a badge is not a puzzle.
+            ? Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.check, size: 18, color: AppColors.textSecondary),
+                  const SizedBox(width: 4),
+                  Flexible(child: Text('Within range', style: small)),
+                ],
+              )
+            : null;
+    final content = Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -245,12 +272,13 @@ class _StackedRow extends StatelessWidget {
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,
             spacing: 12,
-            runSpacing: 4,
+            runSpacing: 2,
             children: [
-              Text(readable, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+              Text(readable, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600, color: AppColors.text)),
               Text(
                 value.isEmpty ? '—' : value,
                 style: theme.textTheme.titleMedium?.copyWith(
+                  fontSize: 19,
                   fontWeight: FontWeight.w700,
                   color: out ? AppColors.errorStrong : AppColors.navy,
                   fontFeatures: const [FontFeature.tabularFigures()],
@@ -258,46 +286,44 @@ class _StackedRow extends StatelessWidget {
               ),
             ],
           ),
-          if (out) ...[
-            const SizedBox(height: 6),
-            Align(alignment: Alignment.centerRight, child: RangeBadge(position!)),
-          ] else if (position == RangePosition.within) ...[
+          if (_has(result.referenceRange) || status != null || hasDetails) ...[
             const SizedBox(height: 4),
-            // In words too, so a value without a badge is not a puzzle.
-            Align(
-              alignment: Alignment.centerRight,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.check, size: 18, color: AppColors.textSecondary),
-                  const SizedBox(width: 4),
-                  Flexible(
-                    child: Text(
-                      'Within range',
-                      style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: _has(result.referenceRange)
+                      ? Text(
+                          'Range on report: ${result.referenceRange!.trim()}${_has(result.unit) ? ' ${result.unit!.trim()}' : ''}',
+                          style: small,
+                        )
+                      : const SizedBox.shrink(),
+                ),
+                if (status != null) ...[const SizedBox(width: 8), status],
+                if (hasDetails)
+                  ExcludeSemantics(
+                    child: Icon(
+                      _open ? Icons.expand_less : Icons.expand_more,
+                      color: AppColors.textSecondary,
                     ),
                   ),
-                ],
-              ),
-            ),
-          ],
-          if (number != null && range?.low != null && range?.high != null && range!.high! > range.low!) ...[
-            const SizedBox(height: 8),
-            _RangeBar(value: number, low: range.low!, high: range.high!, out: out),
-          ],
-          if (_has(result.referenceRange)) ...[
-            const SizedBox(height: 6),
-            Text(
-              'Range on report: ${result.referenceRange!.trim()}${_has(result.unit) ? ' ${result.unit!.trim()}' : ''}',
-              style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.text),
+              ],
             ),
           ],
           if (_has(result.flag)) Text('Flag on report: ${result.flag!.trim()}', style: small),
-          if (note != null) Text(note!, style: small),
-          if (printed.isNotEmpty) ...[const SizedBox(height: 4), Text(printed.join(' · '), style: small)],
+          if (note != null) Text(note, style: small),
+          if (_open) ...[
+            if (bar) ...[
+              const SizedBox(height: 10),
+              _RangeBar(value: number, low: range.low!, high: range.high!, out: out),
+            ],
+            if (printed.isNotEmpty) ...[const SizedBox(height: 6), Text(printed.join(' · '), style: small)],
+          ],
         ],
       ),
     );
+    if (!hasDetails) return content;
+    return InkWell(onTap: () => setState(() => _open = !_open), child: content);
   }
 }
 

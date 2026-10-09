@@ -8,6 +8,7 @@ import 'package:medrecords/features/appointments/domain/appointment.dart';
 import 'package:medrecords/features/appointments/presentation/appointment_details_screen.dart';
 import 'package:medrecords/features/appointments/presentation/appointment_form_screen.dart';
 import 'package:medrecords/features/appointments/presentation/appointments_screen.dart';
+import 'package:medrecords/features/appointments/presentation/follow_up_section.dart' show noFollowUpText;
 import 'package:medrecords/features/documents/data/local_document_search.dart';
 import 'package:medrecords/features/documents/domain/document_type.dart';
 import 'package:medrecords/features/documents/domain/medical_document.dart';
@@ -161,7 +162,7 @@ void main() {
 
       final empty = _rx(doctor: 'Dr. Test Kumar');
       await _pump(tester, DocumentDetailsScreen(document: empty), docs: [empty]);
-      expect(find.text('Not specified'), findsOneWidget);
+      expect(find.text(noFollowUpText), findsOneWidget);
       expect(find.text('Schedule appointment'), findsOneWidget);
     });
 
@@ -181,8 +182,7 @@ void main() {
     testWidgets('an appointment already scheduled from the record is shown with View appointment', (tester) async {
       final doc = _rx(followUpDate: DateTime(2030, 3, 12));
       await _pump(tester, DocumentDetailsScreen(document: doc), docs: [doc], appointments: [_appt()]);
-      expect(find.text('Appointment scheduled'), findsOneWidget);
-      expect(find.text('12 March 2030 · 10:00 AM · Dr. Test Kumar'), findsOneWidget);
+      expect(find.text('Appointment scheduled: 12 March 2030, 10:00 AM'), findsOneWidget);
       expect(find.text('Schedule appointment'), findsNothing);
       await _tap(tester, find.text('View appointment'));
       expect(find.byType(AppointmentDetailsScreen), findsOneWidget);
@@ -220,7 +220,7 @@ void main() {
       expect(env.docs.updates, isEmpty, reason: 'scheduling never changes the record');
       expect(env.docs.docs.single.followUpDate, DateTime(2026, 10, 10));
       expect(env.scheduler.permissionRequests, 0, reason: 'no reminder, no permission prompt');
-      expect(find.text('Appointment scheduled'), findsOneWidget, reason: 'the details screen updates');
+      expect(find.textContaining('Appointment scheduled:'), findsOneWidget, reason: 'the details screen updates');
     });
 
     testWidgets('from the suggested date', (tester) async {
@@ -330,7 +330,8 @@ void main() {
       expect(a.sourceDocumentId, isNull);
       expect(a.reminderEnabled, isFalse);
       expect(find.text('Time not set'), findsOneWidget);
-      expect(find.text('Not specified'), findsOneWidget);
+      // No doctor or hospital: the line is left out, not filled with a blank.
+      expect(find.text('Not specified'), findsNothing);
     });
 
     testWidgets('upcoming soonest first, then past; reminder state; person filter', (tester) async {
@@ -358,8 +359,11 @@ void main() {
       await _tap(tester, find.text('View'));
       expect(find.text('12 March 2030'), findsOneWidget);
       expect(find.text('10:00 AM'), findsOneWidget);
-      expect(find.text('Source: Prescription — 15 Sep 2026'), findsOneWidget);
+      expect(find.text('Prescription — 15 Sep 2026'), findsOneWidget);
       expect(find.text('Set reminder'), findsOneWidget);
+      // Each action once: one Edit, and no Delete button on the page.
+      expect(find.text('Edit'), findsOneWidget);
+      expect(find.text('Delete appointment'), findsNothing);
       await _tap(tester, find.text('Edit'));
       await tester.enterText(find.widgetWithText(TextField, 'Dr. Test Kumar'), 'Dr. New Name');
       await _save(tester);
@@ -373,12 +377,15 @@ void main() {
       expect(tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value, isTrue);
       await _save(tester);
       expect(env.appointments.appointments.single.reminderEnabled, isTrue);
-      expect(find.text('Reminder: 1 day before'), findsOneWidget);
+      expect(find.text('Reminder: 1 day before, 9:00 AM'), findsOneWidget);
     });
 
     testWidgets('detail view: delete with confirmation', (tester) async {
       final env = await _pump(tester, const AppointmentsScreen(), appointments: [_appt(reminder: true)]);
       await _tap(tester, find.text('View'));
+      // Delete is in the ⋮ menu, out of the way of everyday actions.
+      expect(find.text('Delete appointment'), findsNothing);
+      await _tap(tester, find.byTooltip('More options'));
       await _tap(tester, find.text('Delete appointment'));
       expect(find.text('Delete this appointment?'), findsOneWidget);
       await _tap(tester, find.text('Delete'));
@@ -519,7 +526,7 @@ void main() {
       await _save(tester);
       final a = env.appointments.appointments.single;
       await _pump(tester, AppointmentDetailsScreen(appointmentId: a.id), docs: [doc], appointments: [a]);
-      expect(find.text('Source: Prescription — date not specified'), findsOneWidget);
+      expect(find.text('Prescription — date not specified'), findsOneWidget);
     });
 
     testWidgets('an appointment before the document date asks first; Cancel saves nothing', (tester) async {

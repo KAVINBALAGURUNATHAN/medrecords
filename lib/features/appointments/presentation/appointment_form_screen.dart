@@ -459,7 +459,6 @@ class _FieldTile extends StatelessWidget {
       subtitle: Text(
         value,
         style: theme.textTheme.titleMedium?.copyWith(
-          fontStyle: missing ? FontStyle.italic : null,
           color: missing ? AppColors.textSecondary : AppColors.text,
         ),
       ),
@@ -493,7 +492,7 @@ class _SourceLine extends StatelessWidget {
         children: [
           Text(
             deleted ? 'Source document deleted' : 'Source: ${label ?? ''}',
-            style: theme.textTheme.bodyLarge?.copyWith(fontStyle: deleted ? FontStyle.italic : null),
+            style: theme.textTheme.bodyLarge?.copyWith(color: deleted ? AppColors.textSecondary : null),
           ),
           if (doc != null && !deleted)
             TextButton.icon(

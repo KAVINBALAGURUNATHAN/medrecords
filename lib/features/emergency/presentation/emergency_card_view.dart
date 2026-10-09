@@ -121,8 +121,8 @@ class EmergencyCardView extends StatelessWidget {
       date == null ? 'As written on an undated document' : 'As written on ${summaryDate(date)}';
 }
 
-TextStyle? _labelStyle(ThemeData theme) =>
-    theme.textTheme.labelLarge?.copyWith(color: AppColors.textSecondary, fontWeight: FontWeight.w600);
+// The label is small and muted; the value below it is what people read.
+TextStyle? _labelStyle(ThemeData theme) => AppTheme.fieldLabel.copyWith(fontSize: 15);
 
 TextStyle? _valueStyle(ThemeData theme, {bool large = false}) => (large
         ? theme.textTheme.headlineSmall

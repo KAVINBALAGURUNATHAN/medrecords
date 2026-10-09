@@ -147,16 +147,17 @@ void main() {
     final repo = await pumpApp(tester, _docs, people: FakePersonRepository(List.of(_people)));
     await tester.tap(find.text('Old unassigned note'));
     await tester.pumpAndSettle();
-    expect(find.text('Family member'), findsOneWidget);
-    expect(find.text('Unassigned'), findsOneWidget);
+    // Unassigned: a small chip asks who the record is for.
+    expect(find.text('Who is this for?'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('Family member: Unassigned')), findsOneWidget);
 
-    await tester.tap(find.text('Change'));
+    await tester.tap(find.text('Who is this for?'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Test Self (Me)'));
     await tester.pumpAndSettle();
 
     expect(repo.assignments, [(4, 2)]);
-    expect(find.text('Test Self (Me)'), findsOneWidget);
+    expect(find.text('For: Test Self (Me)'), findsOneWidget);
   });
 
   testWidgets('details: editing keeps the family member, or saves the new one', (tester) async {
@@ -182,7 +183,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(repo.updates.last.personId, 2);
     expect(repo.assignments, isEmpty, reason: 'saved by the edit itself, not re-assigned afterwards');
-    expect(find.text('Test Self (Me)'), findsOneWidget);
+    expect(find.text('For: Test Self (Me)'), findsOneWidget);
   });
 
   testWidgets('trends list only tests with 2+ points and draw a chart', (tester) async {

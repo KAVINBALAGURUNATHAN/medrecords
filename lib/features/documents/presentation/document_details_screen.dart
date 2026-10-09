@@ -127,40 +127,16 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
     final doc = _doc;
     final imaging = doc.imaging;
     final bill = doc.bill;
-    final documentDate = doc.documentDate;
     final reminders = AppScope.of(context).medicines != null;
-    // Key information first: the header says what, when and where; the
-    // results or medicines follow straight away. Who/where details come
-    // after them, and admin details (file, IDs, import date) are folded
-    // away under "More details" at the bottom.
-    final documentInfo = <Widget>[
-      _Section(
-        title: 'About this record',
-        children: _divided([
-          MetadataRow(label: 'Type', value: doc.type.label),
-          MetadataRow(label: 'Date', value: documentDate == null ? null : formatLongDate(documentDate)),
-          if (doc.reportDate case final d?) MetadataRow(label: 'Report date', value: formatLongDate(d)),
-          MetadataRow(
-            label: doc.doctorRole == null || doc.doctorRole == 'Doctor' ? 'Doctor' : 'Doctor (${doc.doctorRole})',
-            // "Dr.SELF" (a self-referral) is stored as written but not shown.
-            value: isRealDoctor(doc.doctor) ? doc.doctor : null,
-          ),
-          MetadataRow(label: 'Hospital', value: doc.hospital),
-          if (_hasText(doc.facilityLocation))
-            MetadataRow(label: 'Hospital / Lab location', value: doc.facilityLocation),
-          if (_hasText(doc.department)) MetadataRow(label: 'Department', value: doc.department),
-          if (_hasText(doc.patientName)) MetadataRow(label: 'Patient', value: doc.patientName),
-          if (_hasText(doc.patientAge)) MetadataRow(label: 'Age', value: doc.patientAge),
-          if (_hasText(doc.patientSex)) MetadataRow(label: 'Gender', value: doc.patientSex),
-        ]),
-      ),
-    ];
-
+    final medicinesFirst = _medicinesFirstTypes.contains(doc.type);
+    // One plain white page: a summary at the top, the main content (results,
+    // medicines, scan report) straight after it, a one-line follow-up, and
+    // everything else folded under "More details". Sections are separated
+    // by whitespace and a bold heading, not by boxes.
     return Scaffold(
       backgroundColor: AppColors.card,
-      // No app bar title: the header below shows the record's title and
-      // type, so they are not repeated. Edit and Delete are labelled
-      // buttons at the bottom, not bare icons up here.
+      // No app bar title: the summary below shows the record's title. Edit
+      // is a labelled button; Delete sits in the ⋮ menu, out of the way.
       appBar: AppBar(
         backgroundColor: AppColors.card,
         actions: [
@@ -168,18 +144,49 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
             const Padding(
               padding: EdgeInsets.all(14),
               child: SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)),
+            )
+          else ...[
+            Tooltip(
+              message: 'Edit record',
+              excludeFromSemantics: true,
+              child: TextButton.icon(
+                onPressed: _edit,
+                icon: const Icon(Icons.edit_outlined),
+                label: Semantics(label: 'Edit record', excludeSemantics: true, child: const Text('Edit')),
+              ),
             ),
+            PopupMenuButton<String>(
+              tooltip: 'More options',
+              icon: const Icon(Icons.more_vert, color: AppColors.primary),
+              onSelected: (_) => _confirmDelete(),
+              itemBuilder: (context) => [
+                const PopupMenuItem<String>(
+                  value: 'delete',
+                  child: Row(
+                    children: [
+                      Icon(Icons.delete_outline, color: AppColors.errorStrong),
+                      SizedBox(width: AppSpacing.md),
+                      Flexible(child: Text('Delete record', style: TextStyle(color: AppColors.errorStrong))),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ],
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.xs, AppSpacing.screen, AppSpacing.xxl),
         children: [
           _Header(doc: doc),
           if (AppScope.of(context).people case final people?) ...[
-            const SizedBox(height: 16),
-            _PersonTile(doc: doc, people: people.watchAll(), onChange: _changePerson),
+            const SizedBox(height: AppSpacing.md),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: _PersonChip(doc: doc, people: people.watchAll(), onChange: _changePerson),
+            ),
           ],
-          if (doc.medicines.isNotEmpty && _medicinesFirstTypes.contains(doc.type))
+          if (doc.medicines.isNotEmpty && medicinesFirst)
             PrescriptionMedicinesSection(document: doc, showReminders: reminders),
           if (_hasText(doc.diagnosis)) _Section(title: 'Diagnosis', children: [_Paragraph(doc.diagnosis!)]),
           if (doc.labResults.isNotEmpty)
@@ -187,54 +194,56 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
               title: 'Test results',
               children: [
                 LabResultsTable(results: doc.labResults),
+                const Divider(),
                 const MedicalDisclaimer(),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                  child: SecondaryButton(
-                    label: 'See trends over time',
-                    icon: Icons.show_chart,
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => TrendsScreen(initialPerson: PersonFilter.forDocument(doc))),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  children: [
+                    TextButton.icon(
+                      icon: const Icon(Icons.show_chart),
+                      label: const Text('See trends over time'),
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => TrendsScreen(initialPerson: PersonFilter.forDocument(doc))),
+                      ),
                     ),
-                  ),
+                    // For the whole report: one reminder to repeat it.
+                    if (reminders)
+                      MedicinesWatcher(
+                        builder: (context, _, list) => RepeatTestReminderAction(document: doc, reminders: list),
+                      ),
+                  ],
                 ),
               ],
             ),
-          // For the whole report, so it sits apart from the last test.
-          if (doc.labResults.isNotEmpty && reminders)
-            _Section(
-              title: 'Repeat these tests',
-              children: [
-                MedicinesWatcher(
-                  builder: (context, _, list) => RepeatTestReminderAction(document: doc, reminders: list),
-                ),
-              ],
-            ),
-          if (doc.medicines.isNotEmpty && !_medicinesFirstTypes.contains(doc.type))
+          if (doc.medicines.isNotEmpty && !medicinesFirst)
             PrescriptionMedicinesSection(document: doc, showReminders: reminders),
           if (imaging != null && !imaging.isEmpty)
             _Section(
               title: 'Imaging',
-              children: _divided([
+              children: [
+                // The conclusion first: what most people want to know.
+                if (_hasText(imaging.impression)) _LabelledParagraph(label: 'Impression', text: imaging.impression!),
+                if (_hasText(imaging.findings)) _LabelledParagraph(label: 'Findings', text: imaging.findings!),
                 if (_hasText(imaging.scanType)) MetadataRow(label: 'Scan type', value: imaging.scanType),
                 if (_hasText(imaging.bodyPart)) MetadataRow(label: 'Body part', value: imaging.bodyPart),
-                if (_hasText(imaging.findings)) _LabelledParagraph(label: 'Findings', text: imaging.findings!),
-                if (_hasText(imaging.impression)) _LabelledParagraph(label: 'Impression', text: imaging.impression!),
-              ]),
+              ],
             ),
           if (bill != null && !bill.isEmpty) _Section(title: 'Bill', children: _billRows(bill)),
-          // Always shown: what the document says about the next visit, and
-          // [Schedule appointment]. Scheduling never changes the record.
-          _Section(title: 'Follow-up', children: [FollowUpSection(document: doc)]),
           if (_hasText(doc.testsOrdered)) _Section(title: 'Tests ordered', children: [_Paragraph(doc.testsOrdered!)]),
           if (_hasText(doc.notes)) _Section(title: 'Notes', children: [_Paragraph(doc.notes!)]),
-          ...documentInfo,
-          const SizedBox(height: 24),
+          // Always shown, as one compact block: what the document says about
+          // the next visit, and Schedule (never changes the record).
+          const SizedBox(height: AppSpacing.xl),
+          const Divider(),
+          const SizedBox(height: AppSpacing.sm),
+          FollowUpSection(document: doc),
+          const SizedBox(height: AppSpacing.sm),
+          const Divider(),
           _MoreDetails(doc: doc),
         ],
       ),
-      // Pinned so the actions stay visible on short screens and with
-      // large text. The main action is the filled one.
+      // Pinned so the main action stays visible on short screens and with
+      // large text.
       bottomNavigationBar: SafeArea(
         child: Container(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
@@ -242,53 +251,13 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
             color: AppColors.card,
             border: Border(top: BorderSide(color: AppColors.border)),
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Tooltip(
-                      message: 'Edit record',
-                      excludeFromSemantics: true,
-                      child: OutlinedButton.icon(
-                        style: OutlinedButton.styleFrom(minimumSize: const Size(64, 48)),
-                        onPressed: _deleting ? null : _edit,
-                        icon: const Icon(Icons.edit_outlined),
-                        label: const Text('Edit'),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Tooltip(
-                      message: 'Delete record',
-                      excludeFromSemantics: true,
-                      child: OutlinedButton.icon(
-                        style: OutlinedButton.styleFrom(
-                          minimumSize: const Size(64, 48),
-                          foregroundColor: AppColors.errorStrong,
-                          side: const BorderSide(color: AppColors.errorStrong),
-                        ),
-                        onPressed: _deleting ? null : _confirmDelete,
-                        icon: const Icon(Icons.delete_outline),
-                        label: const Text('Delete'),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              PrimaryButton(
-                label: 'View original document',
-                icon: Icons.open_in_new,
-                onPressed: _deleting
-                    ? null
-                    : () => Navigator.of(context)
-                        .push(MaterialPageRoute(builder: (_) => DocumentViewerScreen(document: doc))),
-              ),
-            ],
+          child: PrimaryButton(
+            label: 'View original document',
+            icon: Icons.open_in_new,
+            onPressed: _deleting
+                ? null
+                : () => Navigator.of(context)
+                    .push(MaterialPageRoute(builder: (_) => DocumentViewerScreen(document: doc))),
           ),
         ),
       ),
@@ -328,6 +297,8 @@ List<Widget> _billRows(MedicalBill bill) => _divided([
   if (_hasText(bill.totalAmount)) _AmountRow(label: 'Total', amount: bill.totalAmount, bold: true),
 ]);
 
+/// What, when, where and who: "Lab Report · 2 days ago · 30 Sep 2026",
+/// the title in large type, then the hospital and doctor.
 class _Header extends StatelessWidget {
   const _Header({required this.doc});
 
@@ -336,61 +307,48 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final muted = theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary);
     final date = doc.documentDate;
-    return Row(
+    final secondary = theme.textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary);
+    final showType = doc.title.trim().toLowerCase() != doc.type.label.toLowerCase();
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        ExcludeSemantics(
-          child: Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: theme.colorScheme.primaryContainer,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(doc.type.icon, color: theme.colorScheme.primary),
-          ),
-        ),
-        const SizedBox(width: 16),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        Text.rich(
+          TextSpan(
             children: [
-              if (doc.title.trim().toLowerCase() != doc.type.label.toLowerCase()) ...[
-                Text(
-                  doc.type.label,
-                  style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary),
+              if (showType)
+                TextSpan(
+                  text: '${doc.type.label} · ',
+                  style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600),
                 ),
-                const SizedBox(height: 2),
-              ],
-              Semantics(
-                header: true,
-                child: Text(
-                  doc.title,
-                  style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w600, color: AppColors.navy),
-                ),
+              TextSpan(
+                text: date == null ? 'Date not specified' : [?relativePastDay(date), formatLongDate(date)].join(' · '),
+                style: date == null ? null : const TextStyle(color: AppColors.text, fontWeight: FontWeight.w600),
               ),
-              const SizedBox(height: 8),
-              Text(
-                date == null
-                    ? 'Date not specified'
-                    : [?relativePastDay(date), formatLongDate(date)].join(' · '),
-                style: date == null
-                    ? muted?.copyWith(fontStyle: FontStyle.italic)
-                    : theme.textTheme.bodyLarge?.copyWith(color: AppColors.text, fontWeight: FontWeight.w600),
-              ),
-              if (_hasText(doc.hospital)) Text(doc.hospital!, style: muted),
-              if (isRealDoctor(doc.doctor)) Text(doc.doctor!.trim(), style: muted),
             ],
           ),
+          style: theme.textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary),
         ),
+        const SizedBox(height: AppSpacing.xs),
+        Semantics(
+          header: true,
+          child: Text(
+            doc.title,
+            style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700, color: AppColors.navy),
+          ),
+        ),
+        if (_hasText(doc.hospital)) ...[
+          const SizedBox(height: AppSpacing.xs),
+          Text(doc.hospital!.trim(), style: AppTheme.fieldValue.copyWith(fontWeight: FontWeight.w500, color: AppColors.text)),
+        ],
+        if (isRealDoctor(doc.doctor)) Text(doc.doctor!.trim(), style: secondary),
       ],
     );
   }
 }
 
-/// A titled section card; only built when it has content.
+/// A heading and its content on the page; no box around it. Only built
+/// when it has content.
 class _Section extends StatelessWidget {
   const _Section({required this.title, required this.children});
 
@@ -400,30 +358,10 @@ class _Section extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: 24),
+      padding: const EdgeInsets.only(top: AppSpacing.xxl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SectionHeader(title),
-          _SectionCard(children: children),
-        ],
-      ),
-    );
-  }
-}
-
-class _SectionCard extends StatelessWidget {
-  const _SectionCard({required this.children});
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      elevation: 0,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+        children: [SectionHeader(title), ...children],
       ),
     );
   }
@@ -456,7 +394,7 @@ class _LabelledParagraph extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label, style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            Text(label, style: AppTheme.fieldLabel),
             const SizedBox(height: 4),
             Text(text, style: theme.textTheme.bodyLarge),
           ],
@@ -491,9 +429,10 @@ class _AmountRow extends StatelessWidget {
   }
 }
 
-/// Admin details most people never need, folded away: hospital ID numbers,
-/// file type, the date it was added, how the details were read, and the
-/// full text read from the document.
+/// Everything that is not the main content, folded away: the record's
+/// fields (type, dates, doctor, hospital, patient as printed), hospital ID
+/// numbers, file type, the date it was added, how the details were read,
+/// and the full text read from the document. Empty fields are left out.
 class _MoreDetails extends StatelessWidget {
   const _MoreDetails({required this.doc});
 
@@ -504,20 +443,39 @@ class _MoreDetails extends StatelessWidget {
     final theme = Theme.of(context);
     final text = doc.extractedText;
     final source = doc.extractionSource;
-    return Card(
-      elevation: 0,
-      clipBehavior: Clip.antiAlias,
+    final documentDate = doc.documentDate;
+    return Theme(
+      // No divider lines drawn by the tile itself when it opens.
+      data: theme.copyWith(dividerColor: Colors.transparent),
       child: ExpansionTile(
-        shape: const Border(),
-        collapsedShape: const Border(),
+        tilePadding: EdgeInsets.zero,
         minTileHeight: 64,
-        leading: const Icon(Icons.info_outline, color: AppColors.primary),
-        title: Text('More details', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
-        subtitle: const Text('File, ID numbers and the text read from the document'),
-        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        title: const Text('More details', style: AppTheme.sectionTitle),
+        subtitle: Text(
+          'Record details, ID numbers and the text read from the document',
+          style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
+        ),
+        childrenPadding: const EdgeInsets.only(bottom: AppSpacing.lg),
         expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ..._divided([
+            MetadataRow(label: 'Type', value: doc.type.label),
+            // Kept even when missing: an unknown date matters.
+            MetadataRow(label: 'Date', value: documentDate == null ? null : formatLongDate(documentDate)),
+            if (doc.reportDate case final d?) MetadataRow(label: 'Report date', value: formatLongDate(d)),
+            // "Dr.SELF" (a self-referral) is stored as written but not shown.
+            if (isRealDoctor(doc.doctor))
+              MetadataRow(
+                label: doc.doctorRole == null || doc.doctorRole == 'Doctor' ? 'Doctor' : 'Doctor (${doc.doctorRole})',
+                value: doc.doctor,
+              ),
+            if (_hasText(doc.hospital)) MetadataRow(label: 'Hospital', value: doc.hospital),
+            if (_hasText(doc.facilityLocation))
+              MetadataRow(label: 'Hospital / Lab location', value: doc.facilityLocation),
+            if (_hasText(doc.department)) MetadataRow(label: 'Department', value: doc.department),
+            if (_hasText(doc.patientName)) MetadataRow(label: 'Patient', value: doc.patientName),
+            if (_hasText(doc.patientAge)) MetadataRow(label: 'Age', value: doc.patientAge),
+            if (_hasText(doc.patientSex)) MetadataRow(label: 'Gender', value: doc.patientSex),
             if (_hasText(doc.patientIdNumber))
               MetadataRow(label: 'Hospital patient ID (UHID / MR number)', value: doc.patientIdNumber),
             if (_hasText(doc.visitId)) MetadataRow(label: 'Visit ID', value: doc.visitId),
@@ -526,13 +484,9 @@ class _MoreDetails extends StatelessWidget {
             if (source != null) MetadataRow(label: 'How the details were read', value: _sourceText(source, doc.extractionEngine)),
           ]),
           if (_hasText(text)) ...[
-            const SizedBox(height: AppSpacing.md),
             const Divider(),
             const SizedBox(height: AppSpacing.md),
-            Text(
-              'Text read from the document',
-              style: theme.textTheme.labelLarge?.copyWith(color: AppColors.textSecondary),
-            ),
+            const Text('Text read from the document', style: AppTheme.fieldLabel),
             const SizedBox(height: AppSpacing.xs),
             SelectableText(
               text!,
@@ -545,19 +499,20 @@ class _MoreDetails extends StatelessWidget {
   }
 }
 
-/// Who the record belongs to, with a button to change it.
-class _PersonTile extends StatefulWidget {
-  const _PersonTile({required this.doc, required this.people, required this.onChange});
+/// Who the record belongs to, as a small tappable chip: "For: Amma ▸",
+/// or "Who is this for? ▸" when nobody is chosen yet.
+class _PersonChip extends StatefulWidget {
+  const _PersonChip({required this.doc, required this.people, required this.onChange});
 
   final MedicalDocument doc;
   final Stream<List<Person>> people;
   final VoidCallback onChange;
 
   @override
-  State<_PersonTile> createState() => _PersonTileState();
+  State<_PersonChip> createState() => _PersonChipState();
 }
 
-class _PersonTileState extends State<_PersonTile> {
+class _PersonChipState extends State<_PersonChip> {
   late final Stream<List<Person>> _people = widget.people;
 
   @override
@@ -568,43 +523,39 @@ class _PersonTileState extends State<_PersonTile> {
       builder: (context, snapshot) {
         final id = widget.doc.personId;
         final person = snapshot.data?.where((p) => p.id == id).firstOrNull;
-        final name = id == null ? 'Unassigned' : (person?.displayName ?? '');
-        return Container(
-          padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
-          decoration: BoxDecoration(
-            color: AppColors.background,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.border),
-          ),
-          child: Row(
-            children: [
-              const ExcludeSemantics(child: Icon(Icons.person_outline, color: AppColors.primary)),
-              const SizedBox(width: 12),
-              Expanded(
-                child: MergeSemantics(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+        final name = id == null ? null : (person?.displayName ?? '');
+        final label = name == null ? 'Who is this for?' : 'For: $name';
+        return Semantics(
+          button: true,
+          label: 'Family member: ${name ?? 'Unassigned'}. Change family member',
+          excludeSemantics: true,
+          child: Material(
+            color: AppColors.lightBlue,
+            shape: const StadiumBorder(),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: widget.onChange,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 8, 8, 8),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        'Family member',
-                        style: theme.textTheme.labelMedium?.copyWith(color: AppColors.textSecondary),
-                      ),
-                      Text(
-                        name,
-                        style: theme.textTheme.bodyLarge?.copyWith(
-                          fontWeight: FontWeight.w600,
-                          fontStyle: id == null ? FontStyle.italic : null,
+                      const Icon(Icons.person_outline, size: 20, color: AppColors.primary),
+                      const SizedBox(width: AppSpacing.sm),
+                      Flexible(
+                        child: Text(
+                          label,
+                          style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600, color: AppColors.navy),
                         ),
                       ),
+                      const Icon(Icons.chevron_right, color: AppColors.primary),
                     ],
                   ),
                 ),
               ),
-              TextButton(
-                onPressed: widget.onChange,
-                child: Semantics(label: 'Change family member', excludeSemantics: true, child: const Text('Change')),
-              ),
-            ],
+            ),
           ),
         );
       },

@@ -113,8 +113,7 @@ void main() {
       addTearDown(tester.view.reset);
       final d = rx();
       await pumpScreen(tester, docs: [d], home: DocumentDetailsScreen(document: d));
-      expect(find.text('2 medicines · prescribed 6 Oct 2026 by Dr. Example'), findsOneWidget);
-      final order = ['Medicines (2)', 'Diagnosis', 'Follow-up', 'Tests ordered', 'Notes', 'About this record'];
+      final order = ['Medicines (2)', 'Diagnosis', 'Tests ordered', 'Notes', 'Follow-up', 'More details'];
       for (var i = 1; i < order.length; i++) {
         expect(y(tester, order[i - 1]) < y(tester, order[i]), isTrue, reason: '${order[i - 1]} before ${order[i]}');
       }
@@ -128,7 +127,8 @@ void main() {
       addTearDown(tester.view.reset);
       final d = doc(2, 'Rx', null, type: DocumentType.prescription, doctor: 'Dr. SELF', medicines: const [_dolo]);
       await pumpScreen(tester, docs: [d], home: DocumentDetailsScreen(document: d));
-      expect(find.text('1 medicine'), findsOneWidget);
+      expect(find.text('Medicines (1)'), findsOneWidget);
+      expect(find.textContaining('SELF'), findsNothing);
     });
 
     testWidgets('other record types show results first and record information after them', (tester) async {
@@ -144,7 +144,7 @@ void main() {
       );
       await pumpScreen(tester, docs: [lab], home: DocumentDetailsScreen(document: lab));
       expect(y(tester, 'Test results') < y(tester, 'Medicines (1)'), isTrue);
-      expect(y(tester, 'Medicines (1)') < y(tester, 'About this record'), isTrue);
+      expect(y(tester, 'Medicines (1)') < y(tester, 'More details'), isTrue);
     });
   });
 }

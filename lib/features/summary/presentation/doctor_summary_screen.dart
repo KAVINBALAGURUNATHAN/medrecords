@@ -488,7 +488,7 @@ class _None extends StatelessWidget {
         style: Theme.of(context)
             .textTheme
             .bodyLarge
-            ?.copyWith(color: AppColors.textSecondary, fontStyle: FontStyle.italic),
+            ?.copyWith(color: AppColors.textSecondary),
       );
 }
 

@@ -116,139 +116,173 @@ class _AppointmentDetailsScreenState extends State<AppointmentDetailsScreen> {
   Widget _scaffold(BuildContext context, Appointment a) {
     final theme = Theme.of(context);
     final draft = a.toDraft();
+    final time = a.time;
+    // Each action once: Edit in the app bar, Delete in the ⋮ menu, and the
+    // reminder (the one main action) in its own row.
+    final fields = <Widget>[
+      if (_has(a.doctor)) MetadataRow(label: 'Doctor', value: a.doctor),
+      if (_has(a.hospital)) MetadataRow(label: 'Hospital / clinic', value: a.hospital),
+      if (_people != null)
+        StreamBuilder<List<Person>>(
+          stream: _people,
+          builder: (context, snap) => MetadataRow(
+            label: 'Family member',
+            value: a.personId == null
+                ? 'Unassigned'
+                : snap.data?.where((p) => p.id == a.personId).firstOrNull?.displayName,
+          ),
+        ),
+      if (_has(a.notes)) MetadataRow(label: 'Notes', value: a.notes),
+    ];
     return Scaffold(
+      backgroundColor: AppColors.card,
       appBar: AppBar(
+        backgroundColor: AppColors.card,
         title: const Text('Appointment'),
         actions: [
-          IconButton(
-            tooltip: 'Edit appointment',
-            icon: const Icon(Icons.edit_outlined),
-            color: AppColors.primary,
-            onPressed: _deleting ? null : () => _edit(a),
+          Tooltip(
+            message: 'Edit appointment',
+            excludeFromSemantics: true,
+            child: TextButton.icon(
+              onPressed: _deleting ? null : () => _edit(a),
+              icon: const Icon(Icons.edit_outlined),
+              label: const Text('Edit'),
+            ),
+          ),
+          PopupMenuButton<String>(
+            tooltip: 'More options',
+            enabled: !_deleting,
+            icon: const Icon(Icons.more_vert, color: AppColors.primary),
+            onSelected: (_) => _delete(a),
+            itemBuilder: (context) => const [
+              PopupMenuItem<String>(
+                value: 'delete',
+                child: Row(
+                  children: [
+                    Icon(Icons.delete_outline, color: AppColors.errorStrong),
+                    SizedBox(width: AppSpacing.md),
+                    Flexible(child: Text('Delete appointment', style: TextStyle(color: AppColors.errorStrong))),
+                  ],
+                ),
+              ),
+            ],
           ),
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.sm, AppSpacing.screen, AppSpacing.xxl),
         children: [
+          if (relativeFutureDay(a.date) case final rel?)
+            Text(rel, style: theme.textTheme.bodyLarge?.copyWith(color: AppColors.primary, fontWeight: FontWeight.w600)),
           Semantics(
             header: true,
-            child: Text([?relativeFutureDay(a.date), formatLongDate(a.date)].join(' · '), style: theme.textTheme.headlineSmall?.copyWith(color: AppColors.navy)),
+            child: Text(
+              formatLongDate(a.date),
+              style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700, color: AppColors.navy),
+            ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpacing.xs),
           Text(
-            a.time == null ? 'Time not set' : formatClockTime12(a.time!),
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontStyle: a.time == null ? FontStyle.italic : null,
-              color: a.time == null ? AppColors.textSecondary : AppColors.text,
-            ),
+            time == null ? 'Time not set' : formatClockTime12(time),
+            style: time == null
+                ? theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w400, color: AppColors.textSecondary)
+                : theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600, color: AppColors.text),
           ),
-          const SizedBox(height: 16),
-          Card(
-            elevation: 0,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  MetadataRow(label: 'Doctor', value: a.doctor),
-                  const Divider(),
-                  MetadataRow(label: 'Hospital / clinic', value: a.hospital),
-                  if (_people != null) ...[
-                    const Divider(),
-                    StreamBuilder<List<Person>>(
-                      stream: _people,
-                      builder: (context, snap) => MetadataRow(
-                        label: 'Family member',
-                        value: a.personId == null
-                            ? 'Unassigned'
-                            : snap.data?.where((p) => p.id == a.personId).firstOrNull?.displayName,
-                      ),
-                    ),
-                  ],
-                  const Divider(),
-                  MetadataRow(label: 'Notes', value: a.notes),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          _sourceCard(context, a),
-          const SizedBox(height: 16),
-          Card(
-            elevation: 0,
-            child: ListTile(
-              minTileHeight: 64,
-              leading: Icon(a.reminderEnabled ? Icons.alarm_on : Icons.alarm_off, color: AppColors.primary),
-              title: Text(reminderSummary(draft)),
-              subtitle: a.reminderEnabled ? null : const Text('No notification will be shown.'),
-            ),
-          ),
-          const SizedBox(height: 24),
-          PrimaryButton(
-            label: a.reminderEnabled
-                ? 'Reminder: ${a.reminderOffset == ReminderOffset.custom ? 'custom' : a.reminderOffset!.label.toLowerCase()}'
-                : 'Set reminder',
-            icon: a.reminderEnabled ? Icons.alarm_on : Icons.alarm_add_outlined,
-            onPressed: _deleting ? null : () => _edit(a, reminder: true),
-          ),
-          const SizedBox(height: 12),
-          SecondaryButton(label: 'Edit', icon: Icons.edit_outlined, onPressed: _deleting ? null : () => _edit(a)),
-          const SizedBox(height: 12),
-          SecondaryButton(
-            label: 'Delete appointment',
-            icon: Icons.delete_outline,
-            onPressed: _deleting ? null : () => _delete(a),
-          ),
+          const SizedBox(height: AppSpacing.lg),
+          const Divider(),
+          for (final (i, f) in fields.indexed) ...[if (i > 0) const Divider(), f],
+          if (fields.isNotEmpty) const Divider(),
+          const SizedBox(height: AppSpacing.sm),
+          _reminder(context, a, draft),
+          const SizedBox(height: AppSpacing.sm),
+          const Divider(),
+          const SizedBox(height: AppSpacing.sm),
+          _sourceBlock(context, a),
         ],
       ),
     );
   }
 
-  Widget _sourceCard(BuildContext context, Appointment a) {
+  /// "Reminder: 1 day before, 9:00 AM" with Change, or the main button
+  /// "Set reminder" when there is none.
+  Widget _reminder(BuildContext context, Appointment a, AppointmentDraft draft) {
+    if (!a.reminderEnabled) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('No reminder set', style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary)),
+          const SizedBox(height: AppSpacing.sm),
+          PrimaryButton(
+            label: 'Set reminder',
+            icon: Icons.alarm_add_outlined,
+            onPressed: _deleting ? null : () => _edit(a, reminder: true),
+          ),
+        ],
+      );
+    }
+    return Row(
+      children: [
+        const ExcludeSemantics(child: Icon(Icons.alarm_on, color: AppColors.primary)),
+        const SizedBox(width: AppSpacing.md),
+        Expanded(
+          child: Text(
+            reminderSummary(draft),
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600, color: AppColors.text),
+          ),
+        ),
+        TextButton(
+          onPressed: _deleting ? null : () => _edit(a, reminder: true),
+          child: Semantics(label: 'Change reminder', excludeSemantics: true, child: const Text('Change')),
+        ),
+      ],
+    );
+  }
+
+  Widget _sourceBlock(BuildContext context, Appointment a) {
     final theme = Theme.of(context);
     if (a.sourceDocumentId == null) {
       return Text(
         a.sourceDocumentDeleted ? 'Source document deleted' : 'Added by you (no source document)',
-        style: theme.textTheme.bodyLarge?.copyWith(fontStyle: FontStyle.italic, color: AppColors.textSecondary),
+        style: theme.textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary),
       );
     }
     return FutureBuilder<MedicalDocument?>(
       future: _sourceFor(a.sourceDocumentId),
       builder: (context, snap) {
         final doc = snap.data;
-        return Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // The document as it is now ("Prescription — date not
-              // specified" until its date is known).
-              Text('Source: ${doc != null ? sourceDocumentLabel(doc) : a.sourceDocumentLabel ?? ''}',
-                  style: theme.textTheme.bodyLarge),
-              if (doc != null)
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    TextButton.icon(
-                      icon: const Icon(Icons.description_outlined),
-                      label: const Text('Open record'),
-                      onPressed: () => Navigator.of(context)
-                          .push(MaterialPageRoute<void>(builder: (_) => DocumentDetailsScreen(document: doc))),
-                    ),
-                    TextButton.icon(
-                      icon: const Icon(Icons.open_in_new),
-                      label: const Text('View original document'),
-                      onPressed: () => Navigator.of(context)
-                          .push(MaterialPageRoute<void>(builder: (_) => DocumentViewerScreen(document: doc))),
-                    ),
-                  ],
-                ),
-            ],
-          ),
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Source document', style: AppTheme.fieldLabel),
+            const SizedBox(height: AppSpacing.xs),
+            // The document as it is now ("Prescription — date not
+            // specified" until its date is known).
+            Text(
+              doc != null ? sourceDocumentLabel(doc) : a.sourceDocumentLabel ?? '',
+              style: AppTheme.fieldValue,
+            ),
+            if (doc != null)
+              Wrap(
+                spacing: AppSpacing.sm,
+                children: [
+                  TextButton(
+                    style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4)),
+                    onPressed: () => Navigator.of(context)
+                        .push(MaterialPageRoute<void>(builder: (_) => DocumentDetailsScreen(document: doc))),
+                    child: const Text('Open record'),
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.of(context)
+                        .push(MaterialPageRoute<void>(builder: (_) => DocumentViewerScreen(document: doc))),
+                    child: const Text('View original document'),
+                  ),
+                ],
+              ),
+          ],
         );
       },
     );
   }
 }
+
+bool _has(String? s) => s != null && s.trim().isNotEmpty;

@@ -176,7 +176,7 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver {
     final children = <Widget>[
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-        child: Text(todayDateLine(now), style: Theme.of(context).textTheme.titleMedium),
+        child: Text(todayDateLine(now), style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
       ),
       if (people != null && people.isNotEmpty && !isNew)
         Padding(
@@ -255,15 +255,7 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver {
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
             child: Semantics(
               header: true,
-              child: Row(
-                children: [
-                  const ExcludeSemantics(child: Icon(Icons.person_outline, color: AppColors.primary)),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(name, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
-                  ),
-                ],
-              ),
+              child: Text(name, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: AppColors.primary)),
             ),
           ));
         }
@@ -278,12 +270,21 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver {
                   style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: AppColors.navy)),
             ),
           ));
-          for (final d in inPart) {
-            out.add(Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: DoseCard(dose: d, now: now),
-            ));
-          }
+          // One surface per part of the day; doses divided by lines.
+          out.add(Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Card(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (i, d) in inPart.indexed) ...[
+                    if (i > 0) const Divider(indent: 16, endIndent: 16),
+                    DoseCard(dose: d, now: now),
+                  ],
+                ],
+              ),
+            ),
+          ));
         }
       }
     }
@@ -353,18 +354,22 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Text('No repeat tests due in the next $dueSoonDays days.', style: theme.textTheme.bodyLarge),
         ),
-      for (final r in due)
+      if (due.isNotEmpty)
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Card(
-            elevation: 0,
-            margin: const EdgeInsets.only(bottom: 8),
-            child: MergeSemantics(
-              child: ListTile(
-                leading: const Icon(Icons.science_outlined, color: AppColors.primary),
-                title: Text(r.title),
-                subtitle: Text(_dueText(r.dueAt, today)),
-              ),
+            child: Column(
+              children: [
+                for (final (i, r) in due.indexed) ...[
+                  if (i > 0) const Divider(indent: 16, endIndent: 16),
+                  MergeSemantics(
+                    child: ListTile(
+                      title: Text(r.title, style: const TextStyle(fontWeight: FontWeight.w600)),
+                      subtitle: Text(_dueText(r.dueAt, today)),
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
         ),
@@ -441,72 +446,79 @@ class _DoseCardState extends State<DoseCard> {
     final marked = state == DoseState.taken || state == DoseState.skipped;
     // Undo only on the day of the dose.
     final canUndo = marked && dateOnly(dose.scheduledAt) == dateOnly(widget.now);
-    const buttonSize = Size(120, 56);
-    return Card(
-      elevation: 0,
-      margin: const EdgeInsets.only(bottom: 12),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            MergeSemantics(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(time, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-                  Text(name, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
-                  if (amount != null && amount.isNotEmpty) Text(amount, style: theme.textTheme.bodyLarge),
-                  const SizedBox(height: 6),
-                  DoseStateLine(dose: dose, state: state),
-                ],
-              ),
-            ),
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 12,
-              runSpacing: 8,
+    const buttonSize = Size(128, 56);
+    // No box of its own: the doses of one part of the day share a surface.
+    // Time first and large, then the medicine in bold, then big buttons.
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          MergeSemantics(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (!marked) ...[
-                  Semantics(
-                    button: true,
-                    label: 'Mark $name at $time as taken',
-                    excludeSemantics: true,
-                    child: FilledButton.icon(
-                      style: FilledButton.styleFrom(minimumSize: buttonSize),
-                      onPressed: _busy ? null : () => _mark(DoseStatus.taken),
-                      icon: const Icon(Icons.check),
-                      label: const Text('Taken'),
-                    ),
+                Text(
+                  time,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.navy,
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
-                  Semantics(
-                    button: true,
-                    label: 'Mark $name at $time as skipped',
-                    excludeSemantics: true,
-                    child: OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(minimumSize: buttonSize),
-                      onPressed: _busy ? null : () => _mark(DoseStatus.skipped),
-                      icon: const Icon(Icons.redo),
-                      label: const Text('Skip'),
-                    ),
-                  ),
-                ],
-                if (canUndo)
-                  Semantics(
-                    button: true,
-                    label: 'Undo $name at $time',
-                    excludeSemantics: true,
-                    child: OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(minimumSize: buttonSize),
-                      onPressed: _busy ? null : _undo,
-                      icon: const Icon(Icons.undo),
-                      label: const Text('Undo'),
-                    ),
-                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(name, style: AppTheme.fieldValue.copyWith(fontWeight: FontWeight.w700)),
+                if (amount != null && amount.isNotEmpty)
+                  Text(amount, style: theme.textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary)),
+                const SizedBox(height: 6),
+                DoseStateLine(dose: dose, state: state),
               ],
             ),
-          ],
-        ),
+          ),
+          if (!marked || canUndo) const SizedBox(height: 12),
+          Wrap(
+            spacing: 12,
+            runSpacing: 8,
+            children: [
+              if (!marked) ...[
+                Semantics(
+                  button: true,
+                  label: 'Mark $name at $time as taken',
+                  excludeSemantics: true,
+                  child: FilledButton.icon(
+                    style: FilledButton.styleFrom(minimumSize: buttonSize),
+                    onPressed: _busy ? null : () => _mark(DoseStatus.taken),
+                    icon: const Icon(Icons.check),
+                    label: const Text('Taken'),
+                  ),
+                ),
+                Semantics(
+                  button: true,
+                  label: 'Mark $name at $time as skipped',
+                  excludeSemantics: true,
+                  child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(minimumSize: buttonSize),
+                    onPressed: _busy ? null : () => _mark(DoseStatus.skipped),
+                    icon: const Icon(Icons.redo),
+                    label: const Text('Skip'),
+                  ),
+                ),
+              ],
+              if (canUndo)
+                Semantics(
+                  button: true,
+                  label: 'Undo $name at $time',
+                  excludeSemantics: true,
+                  child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(minimumSize: buttonSize),
+                    onPressed: _busy ? null : _undo,
+                    icon: const Icon(Icons.undo),
+                    label: const Text('Undo'),
+                  ),
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -539,22 +551,20 @@ class _NextAppointmentCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      const ExcludeSemantics(child: Icon(Icons.event, color: AppColors.primary)),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(date, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(time == null ? 'Time not set' : formatClockTime12(time), style: theme.textTheme.bodyLarge),
+                  Text(date, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 2),
                   Text(
-                    doctor == null || doctor.isEmpty ? 'Doctor not set' : doctor,
-                    style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+                    time == null ? 'Time not set' : formatClockTime12(time),
+                    style: time == null
+                        ? theme.textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary)
+                        : theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
                   ),
-                  if (hospital != null && hospital.isNotEmpty) Text(hospital, style: theme.textTheme.bodyLarge),
+                  if (doctor != null && doctor.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(doctor, style: AppTheme.fieldValue),
+                  ],
+                  if (hospital != null && hospital.isNotEmpty)
+                    Text(hospital, style: theme.textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary)),
                   if (personName != null)
                     Text('For $personName',
                         style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary)),

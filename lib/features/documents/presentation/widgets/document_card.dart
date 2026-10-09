@@ -192,7 +192,7 @@ class DocumentCard extends StatelessWidget {
       maxLines: 2,
       overflow: TextOverflow.ellipsis,
       style: documentDate == null
-          ? muted?.copyWith(fontStyle: FontStyle.italic)
+          ? muted
           : theme.textTheme.bodyMedium?.copyWith(
               color: AppColors.text,
               fontWeight: FontWeight.w600,
@@ -220,16 +220,12 @@ class DocumentCard extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: AppColors.lightBlue,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
+                    // A plain icon: the type in words sits next to it.
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
                       child: Icon(document.type.icon, size: 22, color: scheme.primary),
                     ),
-                    const SizedBox(width: AppSpacing.md),
+                    const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -288,7 +284,7 @@ class DocumentCard extends StatelessWidget {
                     ),
                 ],
                 if (personName != null) ...[
-                  const SizedBox(height: AppSpacing.md),
+                  const SizedBox(height: AppSpacing.sm),
                   _Tag(personName, icon: Icons.person_outline),
                 ],
               ],
@@ -349,29 +345,22 @@ class _Tag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
-      decoration: BoxDecoration(
-        color: AppColors.lightBlue,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Row(
+    // Plain text with a small icon: no box, so the card stays calm.
+    return Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 18, color: AppColors.primary),
+            Icon(icon, size: 18, color: AppColors.textSecondary),
             const SizedBox(width: 4),
           ],
           Flexible(
             child: Text(
               text,
               overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.navy, fontWeight: FontWeight.w600),
+              style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary, fontWeight: FontWeight.w600),
             ),
           ),
         ],
-      ),
     );
   }
 }
