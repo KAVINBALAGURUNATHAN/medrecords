@@ -54,6 +54,17 @@ class _Reader implements CloudDocumentReader {
     images.add((bytes.length, mimeType));
     return const CloudReadResult(provider: 'claude', model: 'test-model-2', reply: _cloudReply);
   }
+
+  final pageSets = <List<CloudPage>>[];
+
+  @override
+  Future<CloudReadResult> readImages(List<CloudPage> pages) async {
+    pageSets.add(pages);
+    return const CloudReadResult(provider: 'gemini', model: 'test-model-3', reply: _cloudReply);
+  }
+
+  @override
+  Future<String?> providerName() async => 'gemini';
 }
 
 class _Repo implements DocumentRepository {

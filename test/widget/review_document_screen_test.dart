@@ -237,7 +237,27 @@ class _FakeCloudReader implements CloudDocumentReader {
   Future<CloudReadResult> readImage(Uint8List bytes, String mimeType) async {
     images.add((bytes.length, mimeType));
     if (fail) throw const LlmException('Cloud AI is busy. Please try again in a few minutes');
-    return const CloudReadResult(provider: 'claude', model: 'claude-test-vision', reply: reply);
+    return CloudReadResult(provider: 'claude', model: 'claude-test-vision', reply: imageReply ?? reply);
+  }
+
+  /// Reply for image input (defaults to [reply]).
+  Map<String, Object?>? imageReply;
+
+  /// Provider reported for the consent text (null = unknown).
+  String? provider;
+  int providerCalls = 0;
+
+  @override
+  Future<CloudReadResult> readImages(List<CloudPage> pages) async {
+    images.add((pages.length, 'pages'));
+    if (fail) throw const LlmException('Cloud AI is busy. Please try again in a few minutes');
+    return CloudReadResult(provider: 'gemini', model: 'gemini-test-pages', reply: imageReply ?? reply);
+  }
+
+  @override
+  Future<String?> providerName() async {
+    providerCalls++;
+    return provider;
   }
 }
 

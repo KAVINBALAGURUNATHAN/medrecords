@@ -543,4 +543,10 @@ class _Reader implements CloudDocumentReader {
 
   @override
   Future<CloudReadResult> readImage(Uint8List bytes, String mimeType) => throw UnimplementedError();
+
+  @override
+  Future<CloudReadResult> readImages(List<CloudPage> pages) => throw UnimplementedError();
+
+  @override
+  Future<String?> providerName() async => null;
 }
