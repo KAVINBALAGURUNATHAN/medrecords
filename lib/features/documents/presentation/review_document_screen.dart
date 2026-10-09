@@ -16,12 +16,15 @@ import '../../medicines/presentation/document_reminders_sheet.dart' show offerRe
 import '../../people/domain/person.dart';
 import '../../people/presentation/person_widgets.dart';
 import '../../processing/application/document_processing_service.dart';
+import '../../processing/domain/evidence_box.dart';
 import '../../processing/domain/extracted_record.dart';
 import '../../processing/domain/llm_client.dart';
+import '../../processing/domain/medicine_name_matcher.dart';
 import '../../processing/domain/multi_document_hint.dart';
 import '../../processing/domain/source_locator.dart';
 import '../../processing/domain/text_extraction.dart';
 import '../../processing/presentation/cloud_consent_dialog.dart';
+import '../../processing/presentation/handwriting_consent_sheet.dart';
 import '../data/document_picker.dart';
 import '../domain/document_repository.dart';
 import '../domain/document_type.dart';
@@ -30,6 +33,7 @@ import '../domain/medical_document.dart';
 import '../../trends/domain/lab_values.dart';
 import 'document_details_screen.dart';
 import 'document_viewer_screen.dart';
+import 'evidence_thumbnail.dart';
 
 /// Verification step between extraction and the database.
 ///
@@ -69,6 +73,14 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
   bool _saving = false;
 
   bool _cloudBusy = false;
+
+  /// The person agreed (on the consent sheet) to send this document's page
+  /// images; asked once per document.
+  bool _imagesConsented = false;
+
+  /// Bundled medicine names for "Did you mean ...?" (loaded once).
+  static Future<MedicineNameMatcher>? _matcherLoad;
+  MedicineNameMatcher? _matcher;
 
   /// True only when text was actually read and analysed. Without it, the
   /// screen must not claim a value is "Not found in document".
@@ -144,6 +156,22 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
 
   bool get _editing => widget.existing != null;
 
+  void _loadMatcher() {
+    if (_matcher != null) return;
+    final bundle = DefaultAssetBundle.of(context);
+    _matcherLoad ??= bundle
+        .loadString(MedicineNameMatcher.assetPath)
+        .then(MedicineNameMatcher.fromListText)
+        .catchError((Object e) {
+      AppLogger.error('medicine_names_load', e);
+      _matcherLoad = null;
+      return MedicineNameMatcher(const []);
+    });
+    _matcherLoad!.then((m) {
+      if (mounted && m.length > 0) setState(() => _matcher = m);
+    });
+  }
+
   /// A saved record as the starting point for editing: every saved value,
   /// nothing flagged (the user verified it when saving).
   static ExtractedRecord _recordFrom(MedicalDocument d) => ExtractedRecord(
@@ -181,6 +209,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     _picker = scope.picker;
     _processing = scope.processing;
     _people ??= scope.people?.watchAll();
+    _loadMatcher();
     if (!_started) {
       _started = true;
       WidgetsBinding.instance.addPostFrameCallback((_) => _process());
@@ -368,6 +397,13 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     _meds
       ..clear()
       ..addAll(r.medicines.map(_MedRowState.fromExtracted));
+    final evidence = _evidence;
+    for (final row in _meds) {
+      row.box = evidence.medicine(row.name.text);
+    }
+    for (final row in _labs) {
+      row.box = evidence.lab(row.name.text);
+    }
     _billItems
       ..clear()
       ..addAll((r.bill.value?.items ?? const []).map(_BillItemState.fromItem));
@@ -700,20 +736,49 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     return helps ? input : null;
   }
 
-  /// Per-document, explicit consent every time, naming what is sent (the
-  /// extracted text, or the photo when the text is unusable). Replaces the
+  /// Per-document, explicit consent, naming what is sent. Text: the
+  /// consent dialog every time. Page images (photo / scanned pages,
+  /// handwriting likely): the consent sheet once per document, unless the
+  /// person chose "Don't ask again" (then the tap on "Read handwriting with
+  /// cloud AI" itself is the go-ahead for this document). Replaces the
   /// current suggestions on success; never saves.
   Future<void> _useCloud() async {
     final outcome = _outcome!;
     final picked = widget.document!;
+    final processing = _processing!;
     final input = _cloudOffer;
     if (input == null) return;
-    final consent = await showCloudConsentDialog(
-      context,
-      input: input,
-      characterCount: outcome.extraction?.text.length ?? 0,
-    );
-    if (!consent || !mounted) return;
+    if (input.sendsImages) {
+      if (!_imagesConsented && await processing.cloudConsent.load()) {
+        if (!mounted) return;
+        setState(() => _cloudBusy = true);
+        final provider = await processing.cloudProviderName().timeout(
+          const Duration(seconds: 5),
+          onTimeout: () => null,
+        );
+        if (!mounted) return;
+        setState(() => _cloudBusy = false);
+        final pages = processing.cloudPageCount(outcome);
+        final consent = await showHandwritingConsentSheet(
+          context,
+          input: input,
+          pagesSent: pages.sent,
+          totalPages: pages.total,
+          provider: provider,
+        );
+        if (consent == null || !mounted) return;
+        if (!consent.askEveryTime) await processing.cloudConsent.setAskEveryTime(false);
+        if (!mounted) return;
+      }
+      _imagesConsented = true;
+    } else {
+      final consent = await showCloudConsentDialog(
+        context,
+        input: input,
+        characterCount: outcome.extraction?.text.length ?? 0,
+      );
+      if (!consent || !mounted) return;
+    }
     setState(() => _cloudBusy = true);
     try {
       final updated = await _processing!.analyzeWithCloud(outcome, path: picked.path, kind: picked.kind);
@@ -723,7 +788,12 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
         _seed(updated.record, typeFromRecord: true);
         _cloudBusy = false;
       });
-      _snack('Updated with cloud AI suggestions. Please verify them before saving.');
+      final omitted = updated.cloudInput == CloudInput.pages ? processing.cloudPageCount(outcome) : null;
+      _snack(
+        omitted != null && omitted.total > omitted.sent
+            ? 'Updated from the first ${omitted.sent} of ${omitted.total} pages. Check the other pages yourself, and verify everything before saving.'
+            : 'Updated with cloud AI suggestions. Please verify them before saving.',
+      );
     } on LlmException catch (e) {
       if (!mounted) return;
       setState(() => _cloudBusy = false);
@@ -831,7 +901,12 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
           _sourceCard(),
           if (cloudOffer != null) ...[
             const SizedBox(height: 12),
-            _CloudOfferCard(busy: _cloudBusy, onPressed: _saving ? null : _useCloud),
+            _CloudOfferCard(
+              busy: _cloudBusy,
+              handwriting: cloudOffer.sendsImages,
+              asksFirst: !cloudOffer.sendsImages || !_imagesConsented && (_processing?.cloudConsent.askEveryTime ?? true),
+              onPressed: _saving ? null : _useCloud,
+            ),
           ],
           const SizedBox(height: 16),
           _SectionCard(
@@ -1056,19 +1131,97 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       reason: s.reason,
       confirmed: s.confirmed,
       onConfirm: () => setState(() => s.confirmed = true),
-      child: TextFormField(
-        controller: s.controller,
-        enabled: !_saving,
-        minLines: 1,
-        maxLines: multiline ? 5 : 1,
-        textCapitalization: TextCapitalization.sentences,
-        decoration: InputDecoration(
-          labelText: label,
-          hintText: 'Not specified',
-          suffixIcon: _sourceButton(label, s.controller),
+      child: _withEvidence(
+        TextFormField(
+          controller: s.controller,
+          enabled: !_saving,
+          minLines: 1,
+          maxLines: multiline ? 5 : 1,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: InputDecoration(
+            labelText: label,
+            hintText: 'Not specified',
+            suffixIcon: _sourceButton(label, s.controller),
+          ),
+          onChanged: (_) => setState(() => s.confirmed = true),
         ),
-        onChanged: (_) => setState(() => s.confirmed = true),
+        _evidence.fields[_replyKeys[f]],
+        label,
       ),
+    );
+  }
+
+  // --------------------------------------------- evidence from page images
+
+  /// Reply field of each text field (cloud reply schema).
+  static const _replyKeys = {
+    _F.doctor: 'doctor',
+    _F.hospital: 'hospital',
+    _F.location: 'facility_location',
+    _F.patient: 'patient',
+    _F.age: 'patient_age',
+    _F.sex: 'patient_sex',
+    _F.patientId: 'patient_id_number',
+    _F.visitId: 'visit_id',
+    _F.department: 'department',
+    _F.diagnosis: 'diagnosis',
+    _F.notes: 'advice',
+    _F.followUp: 'follow_up_interval',
+  };
+
+  /// Boxes of values cloud AI read from page images (empty otherwise).
+  EvidenceIndex get _evidence {
+    final o = _outcome;
+    if (_editing || o == null || o.cloudInput?.sendsImages != true || o.cloudPages.isEmpty) {
+      return EvidenceIndex.empty;
+    }
+    return o.evidence;
+  }
+
+  /// [field] with a "From the document:" crop below it when [box] is a
+  /// valid box on a page that was sent; [field] alone otherwise.
+  Widget _withEvidence(Widget field, EvidenceBox? box, String label) {
+    final pages = _outcome?.cloudPages ?? const [];
+    if (box == null || box.page > pages.length) return field;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        field,
+        EvidenceThumbnail(page: pages[box.page - 1], box: box, label: label),
+      ],
+    );
+  }
+
+  /// "Did you mean ...?" under an unconfirmed, uncertain medicine name whose
+  /// spelling is close to (but not) a name in the bundled list. Tapping
+  /// puts that name in the field; the row still has to be confirmed.
+  Widget _medicineSuggestion(_MedRowState row) {
+    final matcher = _matcher;
+    if (matcher == null || row.uncertainReason == null || row.confirmed) return const SizedBox.shrink();
+    return ValueListenableBuilder<TextEditingValue>(
+      valueListenable: row.name,
+      builder: (context, value, _) {
+        final suggestion = matcher.suggest(value.text);
+        if (suggestion == null) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: ActionChip(
+              avatar: const Icon(Icons.spellcheck, size: 18),
+              label: Text('Did you mean ${suggestion.name}?'),
+              tooltip: 'Use the name "${suggestion.name}". You still need to confirm it.',
+              onPressed: _saving
+                  ? null
+                  : () {
+                      row.name.text = suggestion.name;
+                      setState(() => row.suggestionApplied = suggestion.name);
+                    },
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -1107,7 +1260,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       reason: s.reason,
       confirmed: s.confirmed,
       onConfirm: () => setState(() => s.confirmed = true),
-      child: Semantics(
+      child: _withEvidence(Semantics(
         button: true,
         child: InkWell(
           onTap: _saving ? null : () => _pickDate(s, help: help),
@@ -1135,7 +1288,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
             ),
           ),
         ),
-      ),
+      ), _evidence.fields[identical(s, _date) ? 'document_date' : identical(s, _reportDate) ? 'report_date' : 'follow_up_date'], label),
     );
   }
 
@@ -1220,7 +1373,11 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
               onConfirm: () => setState(() => row.confirmed = true),
               onRemove: () => setState(() => _disposeLater(_labs.removeAt(i).dispose)),
               children: [
-                _rowField(row.name, 'Test name', required: true, onEdit: () => row.confirmed = true, showSource: true),
+                _withEvidence(
+                  _rowField(row.name, 'Test name', required: true, onEdit: () => row.confirmed = true, showSource: true),
+                  row.box,
+                  'Test ${i + 1}',
+                ),
                 Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Expanded(child: _rowField(row.value, 'Result', required: true, onEdit: () => row.confirmed = true)),
                   const SizedBox(width: 8),
@@ -1249,6 +1406,8 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
               onRemove: () => setState(() => _disposeLater(_meds.removeAt(i).dispose)),
               children: [
                 _rowField(row.name, 'Medicine name', required: true, onEdit: () => row.confirmed = true),
+                _medicineSuggestion(row),
+                if (row.box case final box?) _withEvidence(const SizedBox.shrink(), box, 'Medicine ${i + 1}'),
                 Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Expanded(child: _rowField(row.dosage, 'Dosage', onEdit: () => row.confirmed = true)),
                   const SizedBox(width: 8),
@@ -1434,6 +1593,9 @@ class _LabRowState {
   bool confirmed = false;
   final target = _Target('test');
 
+  /// Where cloud AI read this row on a page image, if known.
+  EvidenceBox? box;
+
   bool get needsReview => uncertainReason != null && !confirmed;
   bool get isBlank => name.text.trim().isEmpty && value.text.trim().isEmpty;
 
@@ -1474,6 +1636,12 @@ class _MedRowState {
   final String? uncertainReason;
   bool confirmed = false;
   final target = _Target('medicine');
+
+  /// Where cloud AI read this row on a page image, if known.
+  EvidenceBox? box;
+
+  /// The list name the person chose from "Did you mean ...?" (not saved).
+  String? suggestionApplied;
 
   bool get needsReview => uncertainReason != null && !confirmed;
   bool get isBlank => name.text.trim().isEmpty;
@@ -1940,10 +2108,21 @@ class _PendingBar extends StatelessWidget {
 
 /// Offer to read the document with cloud AI (consent is asked on tap).
 class _CloudOfferCard extends StatelessWidget {
-  const _CloudOfferCard({required this.busy, required this.onPressed});
+  const _CloudOfferCard({
+    required this.busy,
+    required this.onPressed,
+    this.handwriting = false,
+    this.asksFirst = true,
+  });
 
   final bool busy;
   final VoidCallback? onPressed;
+
+  /// Page images would be sent (photo or scanned pages).
+  final bool handwriting;
+
+  /// The consent screen will be shown before anything is sent.
+  final bool asksFirst;
 
   @override
   Widget build(BuildContext context) {
@@ -1965,7 +2144,9 @@ class _CloudOfferCard extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  'Some details are missing or unclear. Read with cloud AI?',
+                  handwriting
+                      ? 'This looks handwritten or scanned, and this phone cannot read handwriting. Read it with cloud AI?'
+                      : 'Some details are missing or unclear. Read with cloud AI?',
                   style: theme.textTheme.bodyLarge?.copyWith(color: AppColors.navy),
                 ),
               ),
@@ -1975,7 +2156,9 @@ class _CloudOfferCard extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(left: 36),
             child: Text(
-              'Nothing is sent unless you agree on the next screen.',
+              asksFirst
+                  ? 'Nothing is sent unless you agree on the next screen.'
+                  : 'Tapping the button sends the page pictures (you chose not to be asked each time; change this in Settings).',
               style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
             ),
           ),
@@ -1992,8 +2175,8 @@ class _CloudOfferCard extends StatelessWidget {
                   )
                 : TextButton.icon(
                     onPressed: onPressed,
-                    icon: const Icon(Icons.cloud_outlined),
-                    label: const Text('Read with cloud AI'),
+                    icon: Icon(handwriting ? Icons.draw_outlined : Icons.cloud_outlined),
+                    label: Text(handwriting ? 'Read handwriting with cloud AI' : 'Read with cloud AI'),
                   ),
           ),
         ],

@@ -28,11 +28,13 @@ import 'features/medicines/data/drift_medicines_repository.dart';
 import 'features/medicines/data/local_notifications_gateway.dart';
 import 'features/people/data/drift_person_repository.dart';
 import 'features/onboarding/application/onboarding_settings.dart';
+import 'features/processing/application/cloud_consent_preference.dart';
 import 'features/processing/application/document_processing_service.dart';
 import 'features/processing/data/cloud_document_reader.dart';
 import 'features/processing/data/file_fingerprint.dart';
 import 'features/processing/data/local_document_text_extractor.dart';
 import 'features/processing/data/mlkit_ocr_engine.dart';
+import 'features/processing/data/pdf_page_image_renderer.dart';
 import 'features/share_in/application/incoming_share_service.dart';
 import 'features/summary/data/doctor_summary_pdf_fonts.dart';
 import 'features/security/application/app_lock_controller.dart';
@@ -58,7 +60,14 @@ Future<void> main() async {
   // First-launch introduction; skipped automatically when records exist.
   final onboarding = OnboardingSettings(OsSecretStore());
   final reminderSettings = ReminderSettings(OsSecretStore());
-  final settingsLoaded = Future.wait([lock.load(), onboarding.load(), reminderSettings.load()]);
+  // "Read handwriting with cloud AI": always ask (default) or not.
+  final cloudConsent = CloudConsentPreference(OsSecretStore());
+  final settingsLoaded = Future.wait([
+    lock.load(),
+    onboarding.load(),
+    reminderSettings.load(),
+    cloudConsent.load().then((_) {}),
+  ]);
 
   // Encrypted storage: SQLCipher database + AES-256-GCM document files,
   // keys in Android Keystore / iOS Keychain. Data from older versions is
@@ -96,7 +105,9 @@ Future<void> main() async {
   final doseActions = DoseActionHandler(log: doseLog, pending: PendingDoseActionStore(OsSecretStore()));
   final notificationsAvailable = Platform.isAndroid || Platform.isIOS;
   final gateway = notificationsAvailable
-      ? LocalNotificationsGateway(onResponse: (actionId, payload) => doseActions.handle(actionId: actionId, payload: payload))
+      ? LocalNotificationsGateway(
+          onResponse: (actionId, payload) => doseActions.handle(actionId: actionId, payload: payload),
+        )
       : null;
   final ReminderScheduler? reminderScheduler = gateway == null ? null : NotificationReminderScheduler(gateway);
   if (reminderScheduler != null) {
@@ -115,9 +126,11 @@ Future<void> main() async {
       sync.start();
       // Started by tapping a notification: Today is already the first tab;
       // a Taken / Skip that opened the app is recorded.
-      unawaited(gateway!.launchResponse().then((r) {
-        if (r != null && r.actionId != null) return doseActions.handle(actionId: r.actionId, payload: r.payload);
-      }));
+      unawaited(
+        gateway!.launchResponse().then((r) {
+          if (r != null && r.actionId != null) return doseActions.handle(actionId: r.actionId, payload: r.payload);
+        }),
+      );
     });
   }
 
@@ -143,6 +156,10 @@ Future<void> main() async {
       cloudReader: AppFeatures.cloudReadingAvailable
           ? BackendCloudDocumentReader(baseUrl: AppFeatures.cloudBackendUrl, appToken: AppFeatures.cloudAppToken)
           : null,
+      // Whole pages of scanned PDFs for "Read handwriting with cloud AI"
+      // (only rendered after consent for that document).
+      pageRenderer: AppFeatures.cloudReadingAvailable ? const PdfPageImageRenderer() : null,
+      cloudConsent: cloudConsent,
     ),
     // "Share → Medical Records" from WhatsApp, email, Files. Android only
     // for now (iOS needs a Share Extension). Copies stay in the app cache.

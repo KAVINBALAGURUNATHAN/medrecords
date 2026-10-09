@@ -8,6 +8,7 @@ import '../../documents/domain/medical_details.dart';
 import '../../documents/domain/medical_document.dart';
 import '../../documents/domain/document_type.dart';
 import '../domain/cloud_document_reader.dart';
+import 'cloud_consent_preference.dart';
 import '../domain/document_classifier.dart';
 import '../domain/evidence_box.dart';
 import '../domain/medicine_cross_check.dart';
@@ -165,8 +166,10 @@ class DocumentProcessingService {
     this.infoExtractor = const RuleBasedMedicalExtractor(),
     this.cloudReader,
     this.pageRenderer,
+    CloudConsentPreference? cloudConsent,
     Future<Uint8List> Function(String path)? readFile,
-  }) : _readFile = readFile ?? ((path) => File(path).readAsBytes());
+  }) : _readFile = readFile ?? ((path) => File(path).readAsBytes()),
+       cloudConsent = cloudConsent ?? CloudConsentPreference.memory();
 
   final DocumentTextExtractor textExtractor;
   final DocumentRepository documents;
@@ -182,6 +185,9 @@ class DocumentProcessingService {
   /// Renders PDF pages for [CloudInput.pages]; null = page images are
   /// never sent (scanned PDFs then have nothing to send).
   final PageImageRenderer? pageRenderer;
+
+  /// "Always ask" / "Don't ask again" for sending page images.
+  final CloudConsentPreference cloudConsent;
 
   /// Reads the original file (photo) for [CloudInput.image].
   final Future<Uint8List> Function(String path) _readFile;

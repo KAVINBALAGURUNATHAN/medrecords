@@ -50,7 +50,7 @@ class SettingsScreen extends StatelessWidget {
           if (AppFeatures.cloudReadingAvailable) ...[
             const SizedBox(height: AppSpacing.xxl),
             const SectionHeader('Reading documents with AI', icon: Icons.auto_awesome_outlined),
-            const CloudAiSection(),
+            CloudAiSection(consent: AppScope.of(context).processing?.cloudConsent),
           ],
           const SizedBox(height: AppSpacing.xxl),
           const SectionHeader('About & privacy', icon: Icons.info_outline),
