@@ -35,19 +35,30 @@ content-type: application/json
 
 {"schema_version": 1, "input": {"type": "text", "text": "<document text>"}}
 {"schema_version": 1, "input": {"type": "image", "mime_type": "image/jpeg|image/png|image/webp", "data": "<base64>"}}
+{"schema_version": 1, "input": {"type": "image", "images": [{"mime_type": "image/jpeg", "data": "<base64>"}, ...]}}
 ```
 
 - 200: `{"provider": "gemini"|"claude", "model": "<model id>", "reply": {...}}`
   where `reply` follows the extraction schema (`app/prompt.py`, `app/schema.py`).
   `follow_up_time` (visit time, value `HH:mm`) was added later as an OPTIONAL
   field: `schema_version` stays 1 and replies without it are still valid.
+- Page images (added later, optional, `schema_version` stays 1): `input.images` is a list of 1-6
+  images of ONE document in page order (whole pages; the app renders scanned PDF pages at a 1600 px
+  long edge, JPEG 80). The single `mime_type`/`data` form still works; sending both forms is
+  `bad_request`. All images together count against the 8 MB limit.
+- Evidence boxes (optional, image input only): any F field, medicine or lab result in `reply` may carry
+  `"evidence_box": {"page": <1-based>, "box": [x0, y0, x1, y1]}` (left, top, right, bottom; integers
+  0-1000 of that page image). The server drops a box that is not valid for the images sent (page out
+  of range, coordinates outside 0-1000, inverted, a side under 4, or more than 60% of the page) and
+  every box on text input; values are never changed. The app validates boxes again. The existing
+  `evidence` string (the text as read) is unchanged.
 - Errors are `{"error": "<code>"}`:
 
 | code | status | when |
 |---|---|---|
 | `unauthorized` | 401 | missing/wrong bearer token, or `APP_TOKEN` not set on the server |
-| `bad_request` | 400 | not JSON, `schema_version` != 1, unknown input type, empty text, bad mime type, invalid base64 |
-| `too_large` | 413 | text > 60,000 chars, image > 8 MB decoded, raw body > 12 MB |
+| `bad_request` | 400 | not JSON, `schema_version` != 1, unknown input type, empty text, bad mime type, invalid base64, empty or malformed `images` |
+| `too_large` | 413 | text > 60,000 chars, image(s) > 8 MB decoded in total, more than 6 page images, raw body > 12 MB |
 | `rate_limited` | 429 | the provider returned 429 |
 | `model_unavailable` | 503 | provider 5xx (after one retry for Gemini, `max_retries=1` for the Claude SDK), connection failure, or server misconfiguration (no provider/key) |
 | `model_error` | 502 | other provider 4xx, finish/stop reason not normal (Gemini `finishReason != STOP`; Claude `refusal`/`max_tokens`), or the reply is not a JSON object |
