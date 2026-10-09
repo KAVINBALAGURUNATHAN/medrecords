@@ -78,6 +78,9 @@ def write_status(engine: str, status: dict) -> None:
 
 def run_gemini() -> None:
     key = os.environ.get("GEMINI_API_KEY", "")
+    if not key and os.environ.get("GEMINI_API_KEY_FILE"):
+        # The key file is read into memory only; never printed or logged.
+        key = Path(os.environ["GEMINI_API_KEY_FILE"]).read_text(encoding="utf-8").strip()
     if not key:
         sys.exit("GEMINI_API_KEY not set")
     models = [m.strip() for m in os.environ.get("GEMINI_MODELS", ",".join(DEFAULT_GEMINI)).split(",") if m.strip()]

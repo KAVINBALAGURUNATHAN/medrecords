@@ -29,6 +29,7 @@ void main() {
       'Ecospirn 75': 'Ecosprin 75',
       'Atorvastatn': 'Atorvastatin',
       'Glycomat 500': 'Glycomet 500',
+      'Lucal D3': 'Rucal D3', // cursive R read as L
     };
     for (final MapEntry(key: read, value: meant) in cases.entries) {
       expect(matcher.suggest(read)?.name, meant, reason: read);

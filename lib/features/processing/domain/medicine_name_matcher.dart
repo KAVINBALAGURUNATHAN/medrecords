@@ -178,6 +178,8 @@ class MedicineNameMatcher {
   static const _confusable = {
     'ao', 'oa', 'ec', 'ce', 'ea', 'ae', 'uv', 'vu', 'nh', 'hn', 'mn', 'nm', 'rn', 'nr', 'gq', 'qg', 'tf', 'ft',
     'co', 'oc', 'ur', 'ru', 'kh', 'hk', 'yv', 'vy', 'dl', 'ld',
+    // Cursive capitals: R/L, J/T, S/L.
+    'rl', 'lr', 'jt', 'tj', 'sl', 'ls',
   };
   static const _confusableCost = 0.4;
 
