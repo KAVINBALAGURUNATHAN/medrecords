@@ -1,29 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
-import '../../../../core/utils/date_format.dart';
 import '../../../../core/widgets/section_header.dart';
 import '../../../medicines/presentation/document_reminder_actions.dart';
-import '../../domain/doctor_name.dart';
 import '../../domain/medical_details.dart';
 import '../../domain/medical_document.dart';
 import '../../domain/medicine_readable.dart';
 
-/// "3 medicines · prescribed 6 Oct 2026 by Dr X", from what the record has.
-String prescriptionSummaryLine(MedicalDocument doc) {
-  final n = doc.medicines.length;
-  final date = doc.documentDate;
-  final doctor = isRealDoctor(doc.doctor) ? doc.doctor!.trim() : null;
-  final prescribed = switch ((date, doctor)) {
-    (final d?, final dr?) => 'prescribed ${formatShortDate(d)} by $dr',
-    (final d?, null) => 'prescribed ${formatShortDate(d)}',
-    (null, final dr?) => 'prescribed by $dr',
-    _ => null,
-  };
-  return [n == 1 ? '1 medicine' : '$n medicines', ?prescribed].join(' · ');
-}
-
-/// The "Medicines (N)" section of a record: a summary line and one
+/// The "Medicines (N)" section of a record: one
 /// readable card per medicine, each with its reminder action.
 class PrescriptionMedicinesSection extends StatelessWidget {
   const PrescriptionMedicinesSection({super.key, required this.document, required this.showReminders});
@@ -35,23 +19,19 @@ class PrescriptionMedicinesSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final doc = document;
+    // The date and doctor are already in the record's summary at the top,
+    // so the section goes straight to the medicines, divided by lines
+    // rather than each in its own box.
     return Padding(
-      padding: const EdgeInsets.only(top: 24),
+      padding: const EdgeInsets.only(top: AppSpacing.xxl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SectionHeader('Medicines (${doc.medicines.length})'),
-          Padding(
-            padding: const EdgeInsets.only(left: 4, bottom: 12),
-            child: Text(
-              prescriptionSummaryLine(doc),
-              style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
-            ),
-          ),
+          const SizedBox(height: AppSpacing.xs),
           for (final (i, m) in doc.medicines.indexed) ...[
-            if (i > 0) const SizedBox(height: 12),
+            if (i > 0) const Divider(height: AppSpacing.xl),
             PrescriptionMedicineCard(
               medicine: m,
               prescribedOn: doc.documentDate,
@@ -67,15 +47,6 @@ class PrescriptionMedicinesSection extends StatelessWidget {
     );
   }
 }
-
-IconData _formIcon(MedicineForm? form) => switch (form) {
-  MedicineForm.syrup || MedicineForm.suspension => Icons.medication_liquid,
-  MedicineForm.injection => Icons.vaccines,
-  final f? when f.isDrops => Icons.water_drop_outlined,
-  MedicineForm.inhaler || MedicineForm.nasalSpray => Icons.air,
-  final f? when f.isSkin => Icons.healing_outlined,
-  _ => Icons.medication,
-};
 
 IconData _slotIcon(DoseSlot slot) => switch (slot) {
   DoseSlot.morning => Icons.wb_sunny_outlined,
@@ -113,30 +84,11 @@ class PrescriptionMedicineCard extends StatelessWidget {
     final reading = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(color: AppColors.lightBlue, borderRadius: BorderRadius.circular(12)),
-              child: Icon(_formIcon(form), color: AppColors.primary),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    r.displayName,
-                    style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: AppColors.navy),
-                  ),
-                  if (form != null) ...[const SizedBox(height: 4), _FormChip(label: form.label)],
-                ],
-              ),
-            ),
-          ],
+        Text(
+          r.displayName,
+          style: theme.textTheme.titleLarge?.copyWith(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.navy),
         ),
+        if (form != null) Text(form.label, style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary)),
         if (r.hasSlots) ...[const SizedBox(height: 12), _DoseStrip(doses: r.doses)],
         const SizedBox(height: 12),
         if (r.plainSchedule != null)
@@ -158,39 +110,14 @@ class PrescriptionMedicineCard extends StatelessWidget {
       ],
     );
 
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-      decoration: BoxDecoration(
-        color: AppColors.card,
-        borderRadius: BorderRadius.circular(AppTheme.radius),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Semantics(container: true, label: r.semanticsLabel, child: ExcludeSemantics(child: reading)),
-          if (footer != null) footer! else const SizedBox(height: 8),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(container: true, label: r.semanticsLabel, child: ExcludeSemantics(child: reading)),
+        if (footer != null) Padding(padding: const EdgeInsets.only(top: AppSpacing.xs), child: footer!),
+      ],
     );
   }
-}
-
-class _FormChip extends StatelessWidget {
-  const _FormChip({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(8),
-      border: Border.all(color: AppColors.border),
-      color: AppColors.background,
-    ),
-    child: Text(label, style: Theme.of(context).textTheme.labelMedium?.copyWith(color: AppColors.textSecondary)),
-  );
 }
 
 /// Morning / Afternoon / (Evening /) Night with the amount, or a faint
@@ -215,7 +142,6 @@ class _DoseStrip extends StatelessWidget {
               decoration: BoxDecoration(
                 color: d.taken ? AppColors.lightBlue : AppColors.background,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: d.taken ? AppColors.primary : AppColors.border),
               ),
               child: Column(
                 children: [

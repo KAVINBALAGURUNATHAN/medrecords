@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:medrecords/features/appointments/presentation/follow_up_section.dart' show noFollowUpText;
 import 'package:medrecords/app_scope.dart';
 import 'package:medrecords/core/config/app_features.dart';
 import 'package:medrecords/core/theme/app_theme.dart';
@@ -316,13 +317,18 @@ void main() {
     await tester.tap(find.text('Apollo Hospital'));
     await tester.pumpAndSettle();
 
-    expect(find.text('About this record'), findsOneWidget);
-    expect(find.text('Not specified'), findsNWidgets(2)); // doctor and follow-up
-    expect(find.text('Apollo Hospital'), findsNWidgets(2)); // header + row
-    // header + date row (the import date is folded under More details)
-    expect(find.textContaining('1 October 2026'), findsNWidgets(2));
+    // Empty optional fields are left out on the details screen; the missing
+    // follow-up says so in plain words.
+    expect(find.text('Not specified'), findsNothing);
+    expect(find.text(noFollowUpText), findsOneWidget);
+    expect(find.text('Apollo Hospital'), findsOneWidget); // summary at the top
+    expect(find.textContaining('1 October 2026', findRichText: true), findsOneWidget);
     await tester.scrollUntilVisible(find.text('More details'), 300);
-    expect(find.text('More details'), findsOneWidget);
+    await tester.tap(find.text('More details'));
+    await tester.pumpAndSettle();
+    // The record's fields are folded under More details; no doctor row.
+    expect(find.text('Apollo Hospital'), findsNWidgets(2));
+    expect(find.text('Doctor'), findsNothing);
     expect(find.text('View original document'), findsOneWidget);
   });
 
@@ -332,7 +338,9 @@ void main() {
     await tester.tap(find.text('Apollo Hospital'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Delete record'));
+    await tester.tap(find.byTooltip('More options'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete record'));
     await tester.pumpAndSettle();
     expect(find.text('Delete this record?'), findsOneWidget);
     expect(find.textContaining('not affected'), findsOneWidget);
@@ -340,7 +348,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(repo.deleted, isEmpty);
 
-    await tester.tap(find.byTooltip('Delete record'));
+    await tester.tap(find.byTooltip('More options'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete record'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
     await tester.pumpAndSettle();
@@ -548,7 +558,7 @@ void main() {
     expect(find.text('High'), findsNothing);
     expect(find.text('Low'), findsNothing);
     expect(find.text('Within range'), findsOneWidget); // said in words, not only by colour
-    expect(find.text('Not specified'), findsNWidgets(2)); // doctor and follow-up
+    expect(find.text(noFollowUpText), findsOneWidget);
     expect(find.textContaining('Medicines ('), findsNothing);
     expect(find.text('Imaging'), findsNothing);
     expect(find.text('Bill'), findsNothing);

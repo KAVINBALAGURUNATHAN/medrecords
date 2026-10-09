@@ -2,39 +2,25 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 
-/// Heading above a group of content, e.g. "Test results". Sentence case
-/// and bold: easier to read than small letter-spaced capitals.
+/// Heading above a group of content, e.g. "Test results": 20sp bold navy,
+/// sentence case, no decoration, so it stands clearly apart from content.
 class SectionHeader extends StatelessWidget {
-  const SectionHeader(this.text, {super.key, this.icon});
+  const SectionHeader(this.text, {super.key, this.trailing});
 
   final String text;
 
-  /// Optional small icon before the text (e.g. settings groups).
-  final IconData? icon;
+  /// Optional small action at the end of the line (e.g. a text button).
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      header: true,
-      child: Padding(
-        padding: const EdgeInsets.only(left: AppSpacing.xs, bottom: AppSpacing.sm),
-        child: Row(
-          children: [
-            if (icon != null) ...[
-              ExcludeSemantics(child: Icon(icon, size: 22, color: AppColors.primary)),
-              const SizedBox(width: AppSpacing.sm),
-            ],
-            Flexible(
-              child: Text(
-                text,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: AppColors.navy,
-                      fontWeight: FontWeight.w700,
-                    ),
-              ),
-            ),
-          ],
-        ),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: Row(
+        children: [
+          Expanded(child: Semantics(header: true, child: Text(text, style: AppTheme.sectionTitle))),
+          ?trailing,
+        ],
       ),
     );
   }

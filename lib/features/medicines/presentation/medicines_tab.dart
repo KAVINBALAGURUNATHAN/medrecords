@@ -183,7 +183,7 @@ class PlanCard extends StatelessWidget {
                         const SizedBox(height: 4),
                         Text(
                           plan.medicineName,
-                          style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                          style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: AppColors.navy),
                         ),
                         if (plan.dosage case final d? when d.isNotEmpty) Text(d, style: theme.textTheme.bodyLarge),
                         const SizedBox(height: 4),
@@ -197,7 +197,12 @@ class PlanCard extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(width: 6),
-                            Expanded(child: Text(schedule, style: theme.textTheme.bodyLarge)),
+                            Expanded(
+                              child: Text(
+                                schedule,
+                                style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600, color: AppColors.text),
+                              ),
+                            ),
                           ],
                         ),
                         Text(dates, style: muted),
@@ -275,7 +280,7 @@ class _RecentCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(m.name, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+                  Text(m.name, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: AppColors.navy)),
                   if (written.isNotEmpty) Text(written, style: theme.textTheme.bodyLarge),
                   Text(
                     prescribedByText(item.document)!,
@@ -284,14 +289,15 @@ class _RecentCard extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 4),
             Align(
               alignment: Alignment.centerLeft,
               child: Semantics(
                 label: 'Set up reminders for ${m.name}',
                 button: true,
                 excludeSemantics: true,
-                child: OutlinedButton.icon(
+                child: TextButton.icon(
+                  style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4)),
                   icon: const Icon(Icons.alarm_add_outlined),
                   label: const Text('Set up reminders'),
                   onPressed: () => setUpRemindersFromPrescription(context, item.document, m),

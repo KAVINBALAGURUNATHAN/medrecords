@@ -82,11 +82,11 @@ class MedicineReminderAction extends StatelessWidget {
         ],
       );
     }
-    // Outlined, so it clearly looks like a button and not a link.
-    return Padding(
-      padding: const EdgeInsets.only(top: 4, bottom: 8),
-      child: OutlinedButton.icon(
-        style: OutlinedButton.styleFrom(minimumSize: const Size(64, 48)),
+    // A text button with an icon: clearly an action, without a box.
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: TextButton.icon(
+        style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4)),
         icon: const Icon(Icons.alarm_add_outlined),
         label: Semantics(
           label: 'Set up reminders for ${medicine.name}',
@@ -111,25 +111,19 @@ class RepeatTestReminderAction extends StatelessWidget {
     final existing = reminders
         .where((r) => r.documentId == document.id && r.kind == ReminderKind.repeatTest && !r.done)
         .firstOrNull;
-    return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: existing != null
-          ? _SetText('Repeat-test reminder set for ${formatDueAt(context, existing.dueAt)}')
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  _repeatHint(document.labResults.length),
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
-                ),
-                const SizedBox(height: 8),
-                OutlinedButton.icon(
-                  icon: const Icon(Icons.alarm_add_outlined),
-                  label: const Text('Remind me to repeat this report'),
-                  onPressed: () => remindRepeatTest(context, document),
-                ),
-              ],
-            ),
+    if (existing != null) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+        child: _SetText('Repeat-test reminder set for ${formatDueAt(context, existing.dueAt)}'),
+      );
+    }
+    return Tooltip(
+      message: _repeatHint(document.labResults.length),
+      child: TextButton.icon(
+        icon: const Icon(Icons.alarm_add_outlined),
+        label: const Text('Remind me to repeat this report'),
+        onPressed: () => remindRepeatTest(context, document),
+      ),
     );
   }
 }

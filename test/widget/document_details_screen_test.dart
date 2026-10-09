@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:medrecords/core/widgets/metadata_row.dart';
 import 'package:medrecords/features/documents/domain/document_type.dart';
+import 'package:medrecords/features/documents/domain/medical_details.dart';
 import 'package:medrecords/features/documents/domain/medical_document.dart';
 import 'package:medrecords/features/documents/presentation/document_details_screen.dart';
 import 'package:medrecords/features/documents/presentation/review_document_screen.dart';
@@ -30,14 +31,24 @@ void main() {
     addTearDown(tester.view.reset);
   }
 
-  String? metadataValue(WidgetTester tester, String label) =>
-      tester.widgetList<MetadataRow>(find.byType(MetadataRow)).firstWhere((r) => r.label == label).value;
+  Future<void> openMoreDetails(WidgetTester tester) async {
+    await tester.tap(find.text('More details'));
+    await tester.pumpAndSettle();
+  }
+
+  String? metadataValue(WidgetTester tester, String label) => tester
+      .widgetList<MetadataRow>(find.byType(MetadataRow))
+      .where((r) => r.label == label)
+      .firstOrNull
+      ?.value;
 
   testWidgets('a self referral ("Dr.SELF") is not shown as the doctor', (tester) async {
     await tall(tester);
     final d = doc(1, 'Blood test', DateTime(2026, 10, 1), doctor: 'Dr.SELF', hospital: 'Test Lab');
     await pumpScreen(tester, docs: [d], home: DocumentDetailsScreen(document: d));
+    await openMoreDetails(tester);
     expect(find.textContaining('SELF'), findsNothing);
+    // No doctor row at all: empty rows are left out on the details screen.
     expect(metadataValue(tester, 'Doctor'), isNull);
     expect(find.text('Test Lab'), findsWidgets);
   });
@@ -46,6 +57,8 @@ void main() {
     await tall(tester);
     final d = doc(1, 'Blood test', DateTime(2026, 10, 1), doctor: 'Dr. Example');
     await pumpScreen(tester, docs: [d], home: DocumentDetailsScreen(document: d));
+    expect(find.text('Dr. Example'), findsOneWidget, reason: 'in the summary at the top');
+    await openMoreDetails(tester);
     expect(metadataValue(tester, 'Doctor'), 'Dr. Example');
   });
 
@@ -55,20 +68,19 @@ void main() {
     await pumpScreen(tester, docs: [d], home: DocumentDetailsScreen(document: d));
     expect(find.text('Thyroid panel'), findsOneWidget);
     expect(find.descendant(of: find.byType(AppBar), matching: find.text('Thyroid panel')), findsNothing);
-    expect(find.descendant(of: find.byType(AppBar), matching: find.text('Lab report')), findsNothing);
-    // The type is above the title when they differ, and in Document information.
-    expect(find.text(DocumentType.labReport.label), findsNWidgets(2));
+    // Type and date share one line above the title.
+    expect(find.text('${DocumentType.labReport.label} · Yesterday · 1 October 2026', findRichText: true), findsOneWidget);
   });
 
   testWidgets('a title equal to the type is not repeated above itself', (tester) async {
     await tall(tester);
     final d = doc(1, DocumentType.labReport.label, DateTime(2026, 10, 1));
     await pumpScreen(tester, docs: [d], home: DocumentDetailsScreen(document: d));
-    // Header title + the Type row only.
-    expect(find.text(DocumentType.labReport.label), findsNWidgets(2));
+    expect(find.text(DocumentType.labReport.label), findsOneWidget);
+    expect(find.text('Yesterday · 1 October 2026', findRichText: true), findsOneWidget);
   });
 
-  testWidgets('admin details are folded under More details; Edit and Delete are labelled', (tester) async {
+  testWidgets('everything but the main content is folded under More details; each action once', (tester) async {
     await tall(tester);
     final d = MedicalDocument(
       id: 1,
@@ -82,18 +94,49 @@ void main() {
       patientIdNumber: 'UHID-TEST-1',
     );
     await pumpScreen(tester, docs: [d], home: DocumentDetailsScreen(document: d));
-    expect(find.text('About this record'), findsOneWidget);
+    expect(find.byType(MetadataRow), findsNothing);
     expect(find.text('UHID-TEST-1'), findsNothing);
     expect(find.text('2 October 2026'), findsNothing); // import date
-    await tester.tap(find.text('More details'));
-    await tester.pumpAndSettle();
+    await openMoreDetails(tester);
     expect(find.text('UHID-TEST-1'), findsOneWidget);
     expect(find.text('Hospital patient ID (UHID / MR number)'), findsOneWidget);
     expect(find.text('2 October 2026'), findsOneWidget);
-    // Main actions have words, not only icons.
-    expect(find.widgetWithText(OutlinedButton, 'Edit'), findsOneWidget);
-    expect(find.widgetWithText(OutlinedButton, 'Delete'), findsOneWidget);
+    // Edit is a labelled button in the app bar; Delete sits in the ⋮ menu.
+    expect(find.descendant(of: find.byType(AppBar), matching: find.text('Edit')), findsOneWidget);
+    expect(find.text('Edit'), findsOneWidget);
+    expect(find.text('Delete record'), findsNothing);
+    await tester.tap(find.byTooltip('More options'));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete record'), findsOneWidget);
+    await tester.tapAt(const Offset(5, 500));
+    await tester.pumpAndSettle();
     expect(find.text('View original document'), findsOneWidget);
+    expect(find.byType(FilledButton), findsOneWidget, reason: 'one main action');
+  });
+
+  testWidgets('the family member is a small chip; tapping it opens the picker', (tester) async {
+    await tall(tester);
+    final d = doc(1, 'Blood test', DateTime(2026, 10, 1));
+    await pumpScreen(tester, docs: [d], home: DocumentDetailsScreen(document: d));
+    expect(find.text('Who is this for?'), findsOneWidget);
+    await tester.tap(find.text('Who is this for?'));
+    await tester.pumpAndSettle();
+    expect(find.text('Whose record is this?'), findsOneWidget);
+  });
+
+  testWidgets('lab rows: name, result and range up front; method and printed name on tap', (tester) async {
+    await tall(tester);
+    final d = doc(1, 'Blood test', DateTime(2026, 10, 1), labResults: const [
+      LabResult(testName: 'HB', value: '10.1', unit: 'g/dL', referenceRange: '12 - 16', method: 'Synthetic method'),
+    ]);
+    await pumpScreen(tester, docs: [d], home: DocumentDetailsScreen(document: d));
+    expect(find.text('10.1 g/dL'), findsOneWidget);
+    expect(find.text('Range on report: 12 - 16 g/dL'), findsOneWidget);
+    expect(find.text('Low'), findsOneWidget);
+    expect(find.textContaining('Synthetic method'), findsNothing);
+    await tester.tap(find.text('10.1 g/dL'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Method: Synthetic method'), findsOneWidget);
   });
 
   testWidgets('opened from a list without extracted text, it loads and shows it', (tester) async {

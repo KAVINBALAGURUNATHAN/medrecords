@@ -35,30 +35,30 @@ class SettingsScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.sm, AppSpacing.screen, AppSpacing.xxl),
         children: [
-          const SectionHeader('Privacy', icon: Icons.lock_outline),
+          const SectionHeader('Privacy'),
           const _PrivacyCard(),
           if (AppScope.of(context).reminderSettings case final reminders?) ...[
             const SizedBox(height: AppSpacing.xxl),
-            const SectionHeader('Reminders', icon: Icons.notifications_none),
+            const SectionHeader('Reminders'),
             ReminderSettingsSection(settings: reminders),
           ],
           if (SecurityScope.maybeOf(context) != null) ...[
             const SizedBox(height: AppSpacing.xxl),
-            const SectionHeader('Security', icon: Icons.verified_user_outlined),
+            const SectionHeader('Security'),
             const SecuritySection(),
           ],
           if (AppFeatures.cloudReadingAvailable) ...[
             const SizedBox(height: AppSpacing.xxl),
-            const SectionHeader('Reading documents with AI', icon: Icons.auto_awesome_outlined),
+            const SectionHeader('Reading documents with AI'),
             CloudAiSection(consent: AppScope.of(context).processing?.cloudConsent),
           ],
           const SizedBox(height: AppSpacing.xxl),
-          const SectionHeader('About & privacy', icon: Icons.info_outline),
+          const SectionHeader('About & privacy'),
           const AboutSection(),
           // DEVELOPMENT-ONLY entry point. Never shown in release builds.
           if (kDebugMode && DatabaseViewerScope.maybeOf(context) != null) ...[
             const SizedBox(height: AppSpacing.xxl),
-            const SectionHeader('Developer', icon: Icons.code),
+            const SectionHeader('Developer'),
             Card(
               child: ListTile(
                 leading: const Icon(Icons.storage_outlined, color: AppColors.primary),

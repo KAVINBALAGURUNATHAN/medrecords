@@ -107,18 +107,52 @@ abstract final class AppTheme {
   /// secondary text 14sp, nothing below 12sp, and titles clearly larger
   /// than body text. ThemeData's default text theme has no sizes until it
   /// is localized, so every size is set here explicitly.
+  ///
+  /// Letter spacing is 0 throughout: Material 3's 0.1-0.5 tracking makes
+  /// body text look stretched and harder to read in words.
   static TextTheme appTextTheme(TextTheme t) => t.copyWith(
-        headlineSmall: t.headlineSmall?.copyWith(fontSize: 26, height: 1.25, color: AppColors.navy),
-        titleLarge: t.titleLarge?.copyWith(fontSize: 22, height: 1.3, color: AppColors.navy),
-        titleMedium: t.titleMedium?.copyWith(fontSize: 18, height: 1.35, color: AppColors.navy),
-        titleSmall: t.titleSmall?.copyWith(fontSize: 16, height: 1.35, fontWeight: FontWeight.w600),
-        bodyLarge: t.bodyLarge?.copyWith(fontSize: 17, height: 1.4, letterSpacing: 0.15),
-        bodyMedium: t.bodyMedium?.copyWith(fontSize: 16, height: 1.4, letterSpacing: 0.15),
-        bodySmall: t.bodySmall?.copyWith(fontSize: 14, height: 1.4, letterSpacing: 0.2),
-        labelLarge: t.labelLarge?.copyWith(fontSize: 16, height: 1.3, letterSpacing: 0.1),
-        labelMedium: t.labelMedium?.copyWith(fontSize: 14, height: 1.3, letterSpacing: 0.2),
-        labelSmall: t.labelSmall?.copyWith(fontSize: 12, height: 1.3, letterSpacing: 0.3),
+        headlineSmall: t.headlineSmall?.copyWith(fontSize: 26, height: 1.25, letterSpacing: 0, color: AppColors.navy),
+        titleLarge: t.titleLarge?.copyWith(fontSize: 22, height: 1.25, letterSpacing: 0, color: AppColors.navy),
+        titleMedium: t.titleMedium?.copyWith(fontSize: 18, height: 1.25, letterSpacing: 0, color: AppColors.navy),
+        titleSmall: t.titleSmall?.copyWith(fontSize: 16, height: 1.25, letterSpacing: 0, fontWeight: FontWeight.w600),
+        bodyLarge: t.bodyLarge?.copyWith(fontSize: 17, height: 1.4, letterSpacing: 0),
+        bodyMedium: t.bodyMedium?.copyWith(fontSize: 16, height: 1.4, letterSpacing: 0),
+        bodySmall: t.bodySmall?.copyWith(fontSize: 14, height: 1.4, letterSpacing: 0),
+        labelLarge: t.labelLarge?.copyWith(fontSize: 16, height: 1.3, letterSpacing: 0),
+        labelMedium: t.labelMedium?.copyWith(fontSize: 14, height: 1.3, letterSpacing: 0),
+        labelSmall: t.labelSmall?.copyWith(fontSize: 12, height: 1.3, letterSpacing: 0),
       );
+
+  /// A field's label on detail screens ("Doctor"): small and muted.
+  static const fieldLabel = TextStyle(
+    fontFamily: appFontFamily,
+    fontSize: 14,
+    height: 1.3,
+    letterSpacing: 0,
+    fontWeight: FontWeight.w500,
+    color: AppColors.textSecondary,
+  );
+
+  /// A field's value on detail screens ("Dr. Arun Kumar"): clearly the
+  /// dominant text of the row.
+  static const fieldValue = TextStyle(
+    fontFamily: appFontFamily,
+    fontSize: 18,
+    height: 1.35,
+    letterSpacing: 0,
+    fontWeight: FontWeight.w600,
+    color: AppColors.navy,
+  );
+
+  /// Section headings on screens ("Test results").
+  static const sectionTitle = TextStyle(
+    fontFamily: appFontFamily,
+    fontSize: 20,
+    height: 1.25,
+    letterSpacing: 0,
+    fontWeight: FontWeight.w700,
+    color: AppColors.navy,
+  );
 
   static ThemeData _buildLight() {
     final scheme = ColorScheme.fromSeed(seedColor: AppColors.primary).copyWith(
@@ -155,7 +189,7 @@ abstract final class AppTheme {
       borderRadius: BorderRadius.circular(_controlRadius),
     );
     final buttonText = textTheme.labelLarge
-        ?.copyWith(fontSize: 16, fontWeight: FontWeight.w600);
+        ?.copyWith(fontSize: 16, letterSpacing: 0, fontWeight: FontWeight.w600);
 
     return base.copyWith(
       scaffoldBackgroundColor: AppColors.background,
@@ -179,6 +213,7 @@ abstract final class AppTheme {
         titleTextStyle: textTheme.titleLarge?.copyWith(
           fontSize: 22,
           height: 1.27,
+          letterSpacing: 0,
           fontWeight: FontWeight.w600,
           color: AppColors.navy,
         ),
@@ -203,12 +238,14 @@ abstract final class AppTheme {
         titleTextStyle: textTheme.bodyLarge?.copyWith(
           fontSize: 17,
           height: 1.35,
+          letterSpacing: 0,
           fontWeight: FontWeight.w500,
           color: AppColors.text,
         ),
         subtitleTextStyle: textTheme.bodyMedium?.copyWith(
           fontSize: 15,
           height: 1.4,
+          letterSpacing: 0,
           color: AppColors.textSecondary,
         ),
       ),
@@ -217,8 +254,8 @@ abstract final class AppTheme {
         unselectedLabelColor: AppColors.textSecondary,
         indicatorColor: AppColors.primary,
         indicatorSize: TabBarIndicatorSize.tab,
-        labelStyle: textTheme.titleSmall?.copyWith(fontSize: 16, fontWeight: FontWeight.w700),
-        unselectedLabelStyle: textTheme.titleSmall?.copyWith(fontSize: 16, fontWeight: FontWeight.w500),
+        labelStyle: textTheme.titleSmall?.copyWith(fontSize: 16, letterSpacing: 0, fontWeight: FontWeight.w700),
+        unselectedLabelStyle: textTheme.titleSmall?.copyWith(fontSize: 16, letterSpacing: 0, fontWeight: FontWeight.w500),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
@@ -281,7 +318,7 @@ abstract final class AppTheme {
         selectedColor: AppColors.lightBlue,
         checkmarkColor: AppColors.primary,
         side: const BorderSide(color: AppColors.border),
-        labelStyle: textTheme.labelLarge?.copyWith(fontSize: 16, color: AppColors.text),
+        labelStyle: textTheme.labelLarge?.copyWith(fontSize: 16, letterSpacing: 0, color: AppColors.text),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(_controlRadius),
         ),

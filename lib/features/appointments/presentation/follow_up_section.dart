@@ -87,22 +87,32 @@ class _FollowUpSectionState extends State<FollowUpSection> {
         (info.kind == FollowUpKind.exactDate || info.kind == FollowUpKind.interval) &&
         instructions.toLowerCase() != info.intervalText?.toLowerCase();
     final muted = theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary);
+    // A compact block: small label, the follow-up as the main value, and
+    // one action (Schedule, or the appointment already made from it).
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 8, bottom: 4),
-          child: Text(
-            lines.main,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontStyle: lines.missing ? FontStyle.italic : null,
-              color: lines.missing ? AppColors.textSecondary : AppColors.text,
-            ),
+        MergeSemantics(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Semantics(header: true, child: const Text('Follow-up', style: AppTheme.fieldLabel)),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                lines.missing ? noFollowUpText : lines.main,
+                style: lines.missing
+                    ? AppTheme.fieldValue.copyWith(fontWeight: FontWeight.w400, color: AppColors.textSecondary)
+                    : AppTheme.fieldValue,
+              ),
+              if (lines.suggested != null) Text(lines.suggested!, style: theme.textTheme.bodyLarge),
+              if (lines.basis != null) Text(lines.basis!, style: muted),
+              if (showWritten) Text('As written: “$instructions”', style: muted),
+            ],
           ),
         ),
         if (lines.check)
           Padding(
-            padding: const EdgeInsets.only(bottom: 4),
+            padding: const EdgeInsets.only(top: AppSpacing.xs),
             child: Row(
               children: [
                 const ExcludeSemantics(child: Icon(Icons.help_outline, size: 18, color: AppColors.errorStrong)),
@@ -116,12 +126,6 @@ class _FollowUpSectionState extends State<FollowUpSection> {
               ],
             ),
           ),
-        if (lines.suggested != null) Text(lines.suggested!, style: theme.textTheme.bodyLarge),
-        if (lines.basis != null) Text(lines.basis!, style: muted),
-        if (showWritten) ...[
-          const SizedBox(height: 4),
-          Text('As written: “$instructions”', style: muted),
-        ],
         if (_appointments != null)
           StreamBuilder<List<Appointment>>(
             stream: _appointments,
@@ -129,15 +133,13 @@ class _FollowUpSectionState extends State<FollowUpSection> {
               final mine = (snap.data ?? const <Appointment>[]).where((a) => a.sourceDocumentId == doc.id).toList();
               final shown = mine.where((a) => a.isUpcoming(appNow())).firstOrNull ?? mine.lastOrNull;
               if (shown != null) return _Scheduled(appointment: shown);
-              return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: FilledButton.tonalIcon(
-                    icon: const Icon(Icons.event_available_outlined),
-                    label: const Text('Schedule appointment'),
-                    onPressed: () => scheduleAppointmentFromDocument(context, doc),
-                  ),
+              return Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4)),
+                  icon: const Icon(Icons.event_available_outlined),
+                  label: const Text('Schedule appointment'),
+                  onPressed: () => scheduleAppointmentFromDocument(context, doc),
                 ),
               );
             },
@@ -147,6 +149,10 @@ class _FollowUpSectionState extends State<FollowUpSection> {
   }
 }
 
+/// Shown on the record when the document says nothing about a next visit.
+const noFollowUpText = 'No next visit written on this record';
+
+/// One line for the appointment made from this record, and View.
 class _Scheduled extends StatelessWidget {
   const _Scheduled({required this.appointment});
 
@@ -156,28 +162,33 @@ class _Scheduled extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final a = appointment;
-    final details = [
-      formatLongDate(a.date),
-      a.time == null ? 'Time not set' : formatClockTime12(a.time!),
-      if (a.doctor != null && a.doctor!.trim().isNotEmpty) a.doctor!.trim(),
-    ].join(' · ');
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 8),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: AppColors.lightBlue, borderRadius: BorderRadius.circular(12)),
+    final time = normalizeClockTime(a.time);
+    final when = time == null ? formatLongDate(a.date) : '${formatLongDate(a.date)}, ${formatClockTime12(time)}';
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.sm),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const ExcludeSemantics(child: Icon(Icons.event_available, color: AppColors.primary)),
-              const SizedBox(width: 8),
-              Expanded(child: Text('Appointment scheduled', style: theme.textTheme.titleSmall)),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  'Appointment scheduled: $when',
+                  style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600, color: AppColors.text),
+                ),
+              ),
             ],
           ),
-          const SizedBox(height: 4),
-          Text(details, style: theme.textTheme.bodyLarge),
-          TextButton(onPressed: () => openAppointment(context, a.id), child: const Text('View appointment')),
+          TextButton.icon(
+            style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4)),
+            icon: const Icon(Icons.chevron_right),
+            iconAlignment: IconAlignment.end,
+            label: const Text('View appointment'),
+            onPressed: () => openAppointment(context, a.id),
+          ),
         ],
       ),
     );

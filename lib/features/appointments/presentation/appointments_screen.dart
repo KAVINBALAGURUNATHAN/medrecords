@@ -165,30 +165,21 @@ class AppointmentCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const ExcludeSemantics(child: Icon(Icons.event_outlined, color: AppColors.primary)),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        // "Tomorrow · 9 October 2026" for the coming week.
-                        [?relativeFutureDay(a.date), formatLongDate(a.date)].join(' · '),
-                        style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600, color: AppColors.navy),
-                      ),
-                    ),
-                  ],
+                Text(
+                  // "Tomorrow · 9 October 2026" for the coming week.
+                  [?relativeFutureDay(a.date), formatLongDate(a.date)].join(' · '),
+                  style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: AppColors.navy),
                 ),
-                const SizedBox(height: 4),
                 Text(
                   a.time == null ? 'Time not set' : formatClockTime12(a.time!),
-                  style: a.time == null ? muted?.copyWith(fontStyle: FontStyle.italic) : theme.textTheme.bodyLarge,
+                  style: a.time == null ? muted : theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
                 ),
-                Text(
-                  who.isEmpty ? 'Not specified' : who.join(' · '),
-                  style: who.isEmpty ? muted?.copyWith(fontStyle: FontStyle.italic) : theme.textTheme.bodyLarge,
-                ),
-                if (personName != null) Text(personName!, style: muted),
+                // Empty doctor / hospital are left out, not shown as a blank.
+                if (who.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(who.join(' · '), style: AppTheme.fieldValue.copyWith(fontSize: 17)),
+                ],
+                if (personName != null) Text('For $personName', style: muted),
                 const SizedBox(height: 8),
                 Wrap(
                   crossAxisAlignment: WrapCrossAlignment.center,
