@@ -1,0 +1,928 @@
+# Common medicine names for on-device spelling suggestions ("Did you mean ...?").
+# Curated by hand from general knowledge for this app: Indian brand names and
+# generic (INN) names. NOT an authoritative drug database, not complete, and it
+# holds NO dosing information. Names only, one per line. Numbers are part of
+# some brand names (e.g. "Dolo 650"); the matcher never suggests a name with
+# different numbers. Lines starting with # are ignored.
+
+# ---- Brand names (India) ----
+Dolo
+Dolo 650
+Calpol
+Calpol 500
+Crocin
+Crocin 650
+Crocin Advance
+P 650
+Pacimol
+Pacimol 650
+Sumo
+Combiflam
+Brufen
+Brufen 400
+Ibugesic
+Ibugesic Plus
+Zerodol
+Zerodol P
+Zerodol SP
+Hifenac
+Hifenac P
+Aceclo
+Aceclo Plus
+Dynapar
+Voveran
+Voveran SR
+Meftal
+Meftal Spas
+Meftal Forte
+Cyclopam
+Drotin
+Drotin M
+Spasmonil
+Buscopan
+Ultracet
+Tramazac
+Nise
+Nimulid
+Saridon
+Disprin
+Pan
+Pan 40
+Pan D
+Pantocid
+Pantocid DSR
+Pantop
+Pantop 40
+Pantop D
+Rabeloc
+Razo
+Razo D
+Rablet
+Rablet D
+Rabicip
+Cyra D
+Veloz
+Veloz D
+Nexpro
+Nexpro RD
+Esoz
+Omez
+Omez D
+Ocid
+Aciloc
+Rantac
+Rantac 150
+Zinetac
+Gelusil
+Digene
+Mucaine
+Sucral
+Sucrafil
+Sompraz
+Sompraz D
+Domstal
+Vomistop
+Emeset
+Ondem
+Vomikind
+Perinorm
+Stemetil
+Avomine
+Cinzan
+Vertin
+Vertin 16
+Stugeron
+Lomotil
+Eldoper
+Imodium
+Racecadotril
+Redotil
+Econorm
+Sporlac
+Bifilac
+Vizylac
+Enterogermina
+Darolac
+Electral
+ORS
+Liv 52
+Udiliv
+Ursocol
+Duphalac
+Cremaffin
+Cremaffin Plus
+Looz
+Dulcolax
+Isabgol
+Sat Isabgol
+Softovac
+Proctosedyl
+Anovate
+Pilex
+Smuth
+Montek LC
+Montair
+Montair LC
+Montair FX
+Montelukast LC
+Levocet
+Levocet M
+Xyzal
+Teczine
+Okacet
+Cetzine
+Alerid
+Allegra
+Allegra 120
+Allegra 180
+Allegra M
+Fexova
+Deslor
+Desloratadine
+Avil
+Atarax
+Atarax 10
+Atarax 25
+Sinarest
+Sinarest LP
+Cheston Cold
+Coldact
+Wikoryl
+Febrex Plus
+Solvin Cold
+Nasivion
+Otrivin
+Otrivin Oxy
+Ascoril
+Ascoril LS
+Ascoril D
+Ascoril Plus
+Alex
+Benadryl
+Corex
+Corex DX
+Grilinctus
+Tixylix
+Mucolite
+Mucolite SR
+Mucinac
+Mucinac 600
+Mucodyne
+Ambrodil
+Ambrodil S
+Ambrolite
+Ambrolite S
+Asthalin
+Asthalin Inhaler
+Levolin
+Levolin Inhaler
+Duolin
+Duolin Inhaler
+Budecort
+Budecort Respules
+Foracort
+Foracort Inhaler
+Seroflo
+Seroflo Inhaler
+Flutiflo
+Flutiflo Nasal Spray
+Flomist
+Nasonex
+Azmacort
+Deriphyllin
+Deriphyllin Retard
+Doxofylline
+Doxolin
+Synasma
+Tiova
+Tiova Rotacaps
+Ipravent
+Augmentin
+Augmentin 625
+Augmentin 625 Duo
+Moxikind CV
+Clavam
+Clavam 625
+Mox
+Mox 500
+Novamox
+Amoxyclav
+Azee
+Azee 500
+Azithral
+Azithral 500
+Zithrox
+Taxim O
+Cefix
+Cefix 200
+Zifi
+Zifi 200
+Mahacef
+Cepodem
+Cepodem 200
+Monocef
+Ceftum
+Ceftum 500
+Pulmocef
+Cifran
+Ciplox
+Ciplox 500
+Ciplox TZ
+Norflox
+Norflox TZ
+Oflox
+Oflox 200
+Oflox OZ
+Zenflox
+Levoflox
+Levoflox 500
+Tavanic
+Glevo
+Doxt
+Doxy 1
+Minoz
+Metrogyl
+Metrogyl 400
+Flagyl
+Tinidazole
+Tiniba
+Bactrim
+Septran
+Nitrofurantoin
+Niftran
+Linid
+Lizolid
+Fluka
+Forcan
+Flucos
+Zocon
+Candid
+Candid B
+Clotrimazole
+Itaspor
+Canditral
+Terbicip
+Lamisil
+Valcivir
+Acivir
+Zovirax
+Famtrex
+Tamiflu
+Fluvir
+Hcqs
+Hcqs 200
+Lariago
+Albendazole
+Zentel
+Bandy
+Ivermectin
+Ivecop
+Scabiz
+Permite
+Glycomet
+Glycomet 500
+Glycomet 850
+Glycomet GP
+Glycomet GP 1
+Glycomet GP 2
+Glyciphage
+Gluconorm
+Gluconorm G
+Obimet
+Riomet
+Amaryl
+Amaryl M
+Glimisave
+Glimisave M
+Glimy
+Glizid
+Glizid M
+Diamicron
+Diamicron XR
+Reclide
+Januvia
+Janumet
+Istavel
+Istamet
+Galvus
+Galvus Met
+Zomelis
+Zomelis Met
+Jalra
+Jalra M
+Trajenta
+Trajenta Duo
+Tenepride
+Teneligliptin
+Dynaglipt
+Forxiga
+Jardiance
+Gibtulio
+Oxra
+Voglibose
+Volix
+Basalog
+Lantus
+Huminsulin
+Huminsulin 30/70
+Mixtard
+Actrapid
+Novorapid
+Humalog
+Ryzodeg
+Tresiba
+Telma
+Telma 20
+Telma 40
+Telma 80
+Telma H
+Telma AM
+Telmikind
+Telsartan
+Telsartan H
+Cresar
+Arbitel
+Losar
+Losar H
+Repace
+Covance
+Olmesar
+Olmezest
+Olsar
+Amlong
+Amlong 5
+Amlokind
+Amlopres
+Amlopres AT
+Amlodac
+Stamlo
+Stamlo Beta
+Cilacar
+Cilnidipine
+Nicardia
+Depin
+Aten
+Tenormin
+Concor
+Met XL
+Met XL 25
+Met XL 50
+Metolar
+Metolar XR
+Seloken
+Revelol
+Prolomet
+Nebicard
+Nebistar
+Carvedilol
+Cardivas
+Ciplar LA
+Inderal
+Envas
+Ramistar
+Cardace
+Lasix
+Dytor
+Dytor Plus
+Torsemide
+Aldactone
+Lasilactone
+Metolazone
+Hydrochlorothiazide
+Arkamin
+Prazopress
+Minipress XL
+Atorva
+Atorva 10
+Atorva 20
+Atorva 40
+Atocor
+Lipitor
+Storvas
+Tonact
+Rozavel
+Rozavel 10
+Rosuvas
+Rosuvas 10
+Crestor
+Rosuvastatin
+Fenolip
+Lipicard
+Ezetrol
+Ecosprin
+Ecosprin 75
+Ecosprin 150
+Ecosprin AV
+Ecosprin Gold
+Deplatt
+Deplatt A
+Clopilet
+Clopitab
+Plavix
+Brilinta
+Prasita
+Acitrom
+Warf
+Eliquis
+Xarelto
+Dabigatran
+Pradaxa
+Sorbitrate
+Isordil
+Nikoran
+Ranolaz
+Trimetazidine
+Vastarel
+Flavedon MR
+Monotrate
+Digoxin
+Lanoxin
+Thyronorm
+Thyronorm 25
+Thyronorm 50
+Thyronorm 75
+Thyronorm 100
+Eltroxin
+Thyrox
+Lethyrox
+Neo Mercazole
+Thyrocab
+Shelcal
+Shelcal 500
+Shelcal HD
+Shelcal XT
+Calcimax
+Calcimax P
+Calcimax Forte
+Cipcal
+Cipcal 500
+Ccm
+Rucal D3
+Uprise D3
+Uprise D3 60K
+D Rise
+Calcirol
+Arachitol
+Tayo 60K
+Lumia 60K
+Becosules
+Becosules Z
+Neurobion Forte
+Nurokind
+Nurokind LC
+Nurokind Plus
+Methylcobalamin
+Mecobalamin
+Pregabalin
+Pregalin
+Pregaba
+Pregaba M
+Gabapin
+Gabapin NT
+Maxgalin
+Lyrica
+Folvite
+Folvite 5
+Dexorange
+Livogen
+Orofer XT
+Ferium XT
+Autrin
+Fefol
+Hb Plus
+Zincovit
+Supradyn
+Revital
+A to Z
+Evion
+Evion 400
+Limcee
+Celin
+Ascorbic Acid
+Omnacortil
+Omnacortil 10
+Omnacortil 20
+Wysolone
+Wysolone 10
+Wysolone 20
+Medrol
+Defcort
+Dexona
+Decdan
+Betnesol
+Betnovate
+Betnovate N
+Betnovate C
+Candid Cream
+Quadriderm
+Panderm
+Fourderm
+Soframycin
+Neosporin
+T Bact
+Mupirocin
+Fucidin
+Silverex
+Momate
+Lobate
+Tenovate
+Elocon
+Calamine
+Lacto Calamine
+Moisturex
+Cetaphil
+Ketoconazole
+Nizral
+Kz Lotion
+Sebowash
+Acnestar
+Clindac A
+Faceclin
+Adapalene
+Deriva
+Benzac AC
+Permethrin
+Itrasys
+Zyrtec
+Cetirizine
+Tryptomer
+Tryptomer 10
+Amitriptyline
+Nortriptyline
+Sensival
+Nexito
+Nexito Forte
+Escitalopram
+Rexipra
+Stalopam
+Fluoxetine
+Fludac
+Prodep
+Sertraline
+Serta
+Daxid
+Zoloft
+Paroxetine
+Pexep
+Venlafaxine
+Venlor
+Duloxetine
+Duvanta
+Mirtazapine
+Mirtaz
+Trazodone
+Trazonil
+Alprax
+Alprax 0.25
+Restyl
+Clonazepam
+Clonotril
+Rivotril
+Lonazep
+Petril
+Ativan
+Lorazepam
+Zapiz
+Calmpose
+Valium
+Etizola
+Etilaam
+Zolfresh
+Zolpidem
+Melatonin
+Meloset
+Olanzapine
+Oleanz
+Quetiapine
+Qutipin
+Risperidone
+Sizodon
+Aripiprazole
+Arpizol
+Lithium
+Lithosun
+Divalproex
+Valparin
+Valparin Chrono
+Dilzem
+Encorate
+Encorate Chrono
+Epilex
+Levetiracetam
+Levera
+Levipil
+Keppra
+Eptoin
+Phenytoin
+Tegretol
+Mazetol
+Oxetol
+Lamitor
+Lamotrigine
+Topamax
+Topiramate
+Frisium
+Clobazam
+Syndopa
+Syndopa Plus
+Pacitane
+Donep
+Donepezil
+Admenta
+Memantine
+Rosave
+Flunarizine
+Sibelium
+Vasograin
+Naxdom
+Suminat
+Rizact
+Propranolol
+Ciplar
+Sumatriptan
+Shelcal OS
+Urimax
+Urimax D
+Veltam
+Veltam Plus
+Silodal
+Tamsulosin
+Dutas
+Dutas T
+Finast
+Fincar
+Cystone
+Uriflow
+Flavospas
+Mictorin
+Solifenacin
+Soliten
+Tolterodine
+Roliflo
+Nitrofur
+Alkasol
+Citralka
+Sildenafil
+Tadalafil
+Megalis
+Manforce
+Duphaston
+Deviry
+Meprate
+Primolut N
+Regestrone
+Susten
+Utrogestan
+Folinext
+Ovral L
+Loette
+Yasmin
+Krimson 35
+Letroz
+Fertyl
+Siphene
+Clomid
+Cabgolin
+Lactare
+Thyrogen
+Methergine
+Tranexa
+Pause
+Trapic
+Trapic MF
+Cyclokapron
+Ethamsylate
+Dicynene
+Mefenamic Acid
+Mefkind
+Colchicine
+Zycolchin
+Zyloric
+Febuget
+Feburic
+Allopurinol
+Hcq
+Saaz
+Sazo
+Methotrexate
+Folitrax
+Imuran
+Azoran
+Mycophenolate
+Cellcept
+Tacrolimus
+Pangraf
+Cyclosporine
+Ascoril Flu
+Calpol Plus
+Saridon Plus
+Gabantin
+Gabantin NT
+Clexane
+Fragmin
+Heparin
+Lonopin
+Paracetamol
+Ibuprofen
+Diclofenac
+Aceclofenac
+Nimesulide
+Naproxen
+Etoricoxib
+Etoshine
+Nucoxia
+Tramadol
+Tapentadol
+Tapal
+Drotaverine
+Dicyclomine
+Hyoscine
+Pantoprazole
+Rabeprazole
+Omeprazole
+Esomeprazole
+Lansoprazole
+Famotidine
+Ranitidine
+Domperidone
+Ondansetron
+Metoclopramide
+Prochlorperazine
+Itopride
+Ganaton
+Levosulpiride
+Sulpitac
+Mosapride
+Moza
+Simethicone
+Lactulose
+Bisacodyl
+Loperamide
+Rifaximin
+Rifagut
+Ursodeoxycholic Acid
+Montelukast
+Levocetirizine
+Fexofenadine
+Loratadine
+Chlorpheniramine
+Hydroxyzine
+Phenylephrine
+Ambroxol
+Bromhexine
+Guaifenesin
+Acetylcysteine
+Carbocisteine
+Dextromethorphan
+Salbutamol
+Levosalbutamol
+Ipratropium
+Tiotropium
+Budesonide
+Formoterol
+Fluticasone
+Mometasone
+Salmeterol
+Theophylline
+Amoxicillin
+Amoxicillin Clavulanate
+Azithromycin
+Clarithromycin
+Claribid
+Cefixime
+Cefpodoxime
+Cefuroxime
+Cefadroxil
+Cefalexin
+Sporidex
+Ceftriaxone
+Ciprofloxacin
+Ofloxacin
+Levofloxacin
+Norfloxacin
+Moxifloxacin
+Doxycycline
+Metronidazole
+Ornidazole
+Nitazoxanide
+Nizonide
+Cotrimoxazole
+Linezolid
+Fluconazole
+Itraconazole
+Terbinafine
+Acyclovir
+Valacyclovir
+Oseltamivir
+Hydroxychloroquine
+Chloroquine
+Artesunate
+Mebendazole
+Metformin
+Glimepiride
+Gliclazide
+Glipizide
+Sitagliptin
+Vildagliptin
+Linagliptin
+Dapagliflozin
+Empagliflozin
+Canagliflozin
+Pioglitazone
+Pioz
+Acarbose
+Insulin Glargine
+Insulin Aspart
+Insulin Lispro
+Telmisartan
+Losartan
+Olmesartan
+Valsartan
+Irbesartan
+Amlodipine
+Nifedipine
+Atenolol
+Metoprolol
+Bisoprolol
+Nebivolol
+Ramipril
+Enalapril
+Lisinopril
+Furosemide
+Spironolactone
+Chlorthalidone
+Indapamide
+Atorvastatin
+Simvastatin
+Fenofibrate
+Ezetimibe
+Aspirin
+Clopidogrel
+Ticagrelor
+Prasugrel
+Warfarin
+Acenocoumarol
+Apixaban
+Rivaroxaban
+Isosorbide Mononitrate
+Isosorbide Dinitrate
+Nicorandil
+Ranolazine
+Ivabradine
+Ivabrad
+Levothyroxine
+Carbimazole
+Methimazole
+Calcium Carbonate
+Cholecalciferol
+Calcitriol
+Vitamin D3
+Vitamin B12
+Folic Acid
+Ferrous Sulphate
+Ferrous Ascorbate
+Iron Sucrose
+Multivitamin
+Zinc
+Vitamin C
+Vitamin E
+Prednisolone
+Methylprednisolone
+Deflazacort
+Dexamethasone
+Hydrocortisone
+Betamethasone
+Clobetasol
+Fusidic Acid
+Silver Sulfadiazine
+Alprazolam
+Diazepam
+Etizolam
+Sodium Valproate
+Divalproex Sodium
+Carbamazepine
+Oxcarbazepine
+Levodopa Carbidopa
+Trihexyphenidyl
+Betahistine
+Cinnarizine
+Gabapentin
+Silodosin
+Alfuzosin
+Alfoo
+Dutasteride
+Finasteride
+Potassium Citrate
+Dydrogesterone
+Progesterone
+Norethisterone
+Medroxyprogesterone
+Letrozole
+Clomiphene
+Cabergoline
+Tranexamic Acid
+Febuxostat
+Sulfasalazine
+Azathioprine
+Mycophenolate Mofetil
+Enoxaparin

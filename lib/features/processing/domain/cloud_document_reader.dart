@@ -1,5 +1,9 @@
 import 'dart:typed_data';
 
+import 'evidence_box.dart';
+
+export 'evidence_box.dart' show CloudPage;
+
 /// What the app's cloud AI service returned for one document.
 class CloudReadResult {
   const CloudReadResult({required this.provider, required this.model, required this.reply});
@@ -30,4 +34,20 @@ abstract interface class CloudDocumentReader {
 
   /// Sends the photo itself. [mimeType]: image/jpeg, image/png or image/webp.
   Future<CloudReadResult> readImage(Uint8List bytes, String mimeType);
+
+  /// Sends whole page images of one document, in page order (at most 6).
+  /// Values may come back with an `evidence_box` locating them on a page.
+  Future<CloudReadResult> readImages(List<CloudPage> pages);
+
+  /// The AI provider the service is set up with ("gemini", "claude"), for
+  /// the consent text; null when it cannot be found out. Sends no document
+  /// data.
+  Future<String?> providerName();
 }
+
+/// A provider id as shown to people, e.g. "gemini" -> "Google Gemini".
+String providerDisplayName(String provider) => switch (provider.toLowerCase()) {
+  'gemini' => 'Google Gemini',
+  'claude' => 'Anthropic Claude',
+  final other => other,
+};

@@ -15,6 +15,7 @@ import '../domain/llm_client.dart';
 /// Authorization: Bearer {appToken}
 /// {"schema_version":1,"input":{"type":"text","text":"..."}}
 /// {"schema_version":1,"input":{"type":"image","mime_type":"image/jpeg","data":"<base64>"}}
+/// {"schema_version":1,"input":{"type":"image","images":[{"mime_type":"image/jpeg","data":"<base64>"}, ...]}}
 /// ```
 ///
 /// The service picks the AI provider and model and answers with
@@ -29,6 +30,7 @@ class BackendCloudDocumentReader implements CloudDocumentReader {
     http.Client? httpClient,
     this.timeout = const Duration(seconds: 120),
   })  : _endpoint = Uri.parse('${baseUrl.trim().replaceFirst(RegExp(r'/+$'), '')}/v1/extract'),
+        _health = Uri.parse('${baseUrl.trim().replaceFirst(RegExp(r'/+$'), '')}/healthz'),
         _token = appToken,
         _http = httpClient ?? http.Client();
 
@@ -37,7 +39,11 @@ class BackendCloudDocumentReader implements CloudDocumentReader {
 
   static const supportedImageTypes = {'image/jpeg', 'image/png', 'image/webp'};
 
+  /// Page images of one document per request (the service accepts 6).
+  static const maxPages = 6;
+
   final Uri _endpoint;
+  final Uri _health;
   final String _token;
   final http.Client _http;
   final Duration timeout;
@@ -58,6 +64,41 @@ class BackendCloudDocumentReader implements CloudDocumentReader {
       throw const LlmException('This photo is too large to send (over 8 MB). Try a smaller photo');
     }
     return _send({'type': 'image', 'mime_type': mimeType, 'data': base64Encode(bytes)});
+  }
+
+  @override
+  Future<CloudReadResult> readImages(List<CloudPage> pages) async {
+    if (pages.isEmpty) throw const LlmException('There are no pages to send');
+    if (pages.length > maxPages) throw const LlmException('Too many pages to send at once');
+    var total = 0;
+    for (final p in pages) {
+      if (!supportedImageTypes.contains(p.mimeType)) {
+        throw const LlmException('This kind of image cannot be sent to cloud AI');
+      }
+      if (p.bytes.isEmpty) throw const LlmException('A page image is empty');
+      total += p.bytes.length;
+    }
+    if (total > maxImageBytes) {
+      throw const LlmException('These pages are too large to send (over 8 MB together)');
+    }
+    return _send({
+      'type': 'image',
+      'images': [
+        for (final p in pages) {'mime_type': p.mimeType, 'data': base64Encode(p.bytes)},
+      ],
+    });
+  }
+
+  @override
+  Future<String?> providerName() async {
+    try {
+      final res = await _http.get(_health).timeout(const Duration(seconds: 10));
+      final j = jsonDecode(res.body);
+      final p = j is Map ? j['provider'] : null;
+      return p is String && RegExp(r'^[a-z][a-z0-9_-]{0,31}$').hasMatch(p) ? p : null;
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<CloudReadResult> _send(Map<String, Object?> input) async {

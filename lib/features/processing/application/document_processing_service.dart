@@ -6,8 +6,12 @@ import '../../../core/security/app_logger.dart';
 import '../../documents/domain/document_repository.dart';
 import '../../documents/domain/medical_details.dart';
 import '../../documents/domain/medical_document.dart';
+import '../../documents/domain/document_type.dart';
 import '../domain/cloud_document_reader.dart';
 import '../domain/document_classifier.dart';
+import '../domain/evidence_box.dart';
+import '../domain/medicine_cross_check.dart';
+import '../domain/page_image_renderer.dart';
 import '../domain/hybrid_medical_extractor.dart';
 import '../domain/extracted_record.dart';
 import '../domain/llm_client.dart';
@@ -55,6 +59,14 @@ enum CloudInput {
   /// The photo itself (the text was missing or too poor to use); every
   /// value comes back UNCERTAIN for the user to check.
   image,
+
+  /// Whole rendered pages of a scanned (image-only) PDF, or of a PDF whose
+  /// text misses most details (handwriting likely); at most
+  /// [maxCloudPages]. Every value comes back UNCERTAIN.
+  pages;
+
+  /// Page images are sent (photo or rendered pages), not text.
+  bool get sendsImages => this != text;
 }
 
 class ProcessingOutcome {
@@ -69,6 +81,8 @@ class ProcessingOutcome {
     this.decisions = const {},
     this.cloudModel,
     this.cloudInput,
+    this.cloudPages = const [],
+    this.evidence = EvidenceIndex.empty,
   });
 
   /// Raw, unverified extraction. Empty when [problem] is set.
@@ -97,14 +111,23 @@ class ProcessingOutcome {
   /// it (e.g. "gemini-3.8-flash"). Shown in the review banner; not saved.
   final String? cloudModel;
 
-  /// Cloud only: what was sent (the extracted text or the photo).
+  /// Cloud only: what was sent (the extracted text, the photo or pages).
   final CloudInput? cloudInput;
+
+  /// Cloud image input only: the images that were sent, in page order. In
+  /// memory only, for the review screen's "From the document" crops.
+  final List<CloudPage> cloudPages;
+
+  /// Cloud image input only: where values were read on [cloudPages].
+  final EvidenceIndex evidence;
 
   ProcessingOutcome withAi(
     LlmExtraction x,
     ExtractionEngine engine, {
     String? cloudModel,
     CloudInput? cloudInput,
+    List<CloudPage> cloudPages = const [],
+    EvidenceIndex evidence = EvidenceIndex.empty,
   }) => ProcessingOutcome(
     record: x.record,
     extraction: extraction,
@@ -113,6 +136,8 @@ class ProcessingOutcome {
     truncated: x.truncated,
     cloudModel: cloudModel,
     cloudInput: cloudInput,
+    cloudPages: cloudPages,
+    evidence: evidence,
   );
 
   /// How the information will be labelled once verified and saved.
@@ -139,6 +164,7 @@ class DocumentProcessingService {
     this.classifier = const DocumentClassifier(),
     this.infoExtractor = const RuleBasedMedicalExtractor(),
     this.cloudReader,
+    this.pageRenderer,
     Future<Uint8List> Function(String path)? readFile,
   }) : _readFile = readFile ?? ((path) => File(path).readAsBytes());
 
@@ -153,23 +179,68 @@ class DocumentProcessingService {
   /// document. Null when the build has no cloud reading.
   final CloudDocumentReader? cloudReader;
 
+  /// Renders PDF pages for [CloudInput.pages]; null = page images are
+  /// never sent (scanned PDFs then have nothing to send).
+  final PageImageRenderer? pageRenderer;
+
   /// Reads the original file (photo) for [CloudInput.image].
   final Future<Uint8List> Function(String path) _readFile;
 
   bool get cloudAvailable => cloudReader != null;
 
   /// What [analyzeWithCloud] would send for [previous], or null when there
-  /// is nothing it can send (e.g. a PDF without any text). Usable text is
-  /// preferred because every value can then be checked against it; the
-  /// photo is sent only when the text is missing or too poor to use.
+  /// is nothing it can send. Usable printed text is preferred because every
+  /// value can then be checked against it. Images are sent when the text
+  /// cannot be trusted to hold the details: a photo always; a PDF when it
+  /// is a scan (OCR text or no text) or its text misses most details
+  /// ([handwritingLikely]): then its whole pages, rendered.
   CloudInput? cloudInputFor(ProcessingOutcome previous, DocumentFileKind kind) {
     // A photo is always sent as the photo: on-phone OCR reads the printed
     // form but not handwriting, so its text can look fine while missing the
     // part that matters (doctor's notes, medicines).
     if (kind == DocumentFileKind.image) return CloudInput.image;
+    if (previous.problem == ProcessingProblem.unreadable || previous.problem == ProcessingProblem.empty) return null;
+    if (pageRenderer != null && handwritingLikely(previous, kind)) return CloudInput.pages;
     final extraction = previous.extraction;
     final hasText = extraction != null && !extraction.isEmpty;
     return hasText ? CloudInput.text : null;
+  }
+
+  /// The document is probably (partly) handwritten or a scan, so its text
+  /// on this phone misses details: a photo; a PDF whose text came from OCR
+  /// or that has no text; or a PDF text layer that is poor or yields few
+  /// details (no medicines on a prescription, or most key fields missing).
+  static bool handwritingLikely(ProcessingOutcome o, DocumentFileKind kind) {
+    if (kind == DocumentFileKind.image) return true;
+    final e = o.extraction;
+    if (o.problem == ProcessingProblem.ocrFailed || o.problem == ProcessingProblem.noText) return true;
+    if (e == null) return false;
+    if (e.isEmpty || e.method == ExtractionMethod.ocr || e.quality < 0.6) return true;
+    final r = o.record;
+    final type = r.type.value;
+    final rx = type == DocumentType.prescription || type == DocumentType.doctorVisit;
+    if (rx && r.medicines.isEmpty) return true;
+    final missingKeys = [r.date, r.doctor, r.hospital, r.patientName].where((f) => f.isMissing).length;
+    return missingKeys >= 3;
+  }
+
+  /// How many pages [CloudInput.pages] sends for [previous] (at most
+  /// [maxCloudPages]) and how many the document has.
+  ({int sent, int total}) cloudPageCount(ProcessingOutcome previous) {
+    final total = previous.extraction?.pageCount ?? 1;
+    return (sent: total < maxCloudPages ? total : maxCloudPages, total: total);
+  }
+
+  /// The AI provider the cloud service uses, for the consent text; null
+  /// when unknown. Sends no document data.
+  Future<String?> cloudProviderName() async {
+    final reader = cloudReader;
+    if (reader == null) return null;
+    try {
+      return await reader.providerName();
+    } catch (_) {
+      return null;
+    }
   }
 
   /// SHA-256 of the file's bytes.
@@ -253,8 +324,10 @@ class DocumentProcessingService {
     final reader = cloudReader;
     if (reader == null) throw const LlmUnavailableException('Cloud AI is not available in this version of the app');
     final input = cloudInputFor(previous, kind);
-    final LlmExtraction x;
+    LlmExtraction x;
     final CloudReadResult result;
+    var pages = const <CloudPage>[];
+    var evidence = EvidenceIndex.empty;
     switch (input) {
       case null:
         throw const LlmException('This document has no text or photo that can be sent');
@@ -281,6 +354,12 @@ class DocumentProcessingService {
         } else {
           x = cloud;
         }
+        // The same medicine on two pages (e.g. a table and the notes).
+        x = LlmExtraction(
+          record: x.record.copyWith(medicines: MedicineCrossCheck.apply(x.record.medicines)),
+          rejectedValues: x.rejectedValues,
+          truncated: x.truncated,
+        );
       case CloudInput.image:
         final Uint8List bytes;
         try {
@@ -289,15 +368,58 @@ class DocumentProcessingService {
           AppLogger.error('cloud_read_photo', e);
           throw const LlmException('The photo could not be opened');
         }
-        result = await reader.readImage(bytes, _mimeType(path));
-        x = LlmMedicalExtractor.groundUnverified(StructuredLlmMedicalExtractor.toGroundingShape(result.reply));
+        pages = [CloudPage(bytes, _mimeType(path))];
+        result = await reader.readImage(bytes, pages.single.mimeType);
+        evidence = EvidenceIndex.fromReply(result.reply, pageCount: 1);
+        x = fromImages(result.reply, evidence);
+      case CloudInput.pages:
+        final List<Uint8List> rendered;
+        try {
+          rendered = await pageRenderer!.renderJpegPages(path);
+        } catch (e) {
+          AppLogger.error('cloud_render_pages', e);
+          throw const LlmException('The pages of this PDF could not be prepared');
+        }
+        if (rendered.isEmpty) throw const LlmException('The pages of this PDF could not be prepared');
+        pages = [for (final r in rendered) CloudPage(r, 'image/jpeg')];
+        result = await reader.readImages(pages);
+        evidence = EvidenceIndex.fromReply(result.reply, pageCount: pages.length);
+        x = fromImages(result.reply, evidence);
     }
     // Counts only; never the text, photo or values.
     AppLogger.event(
-      'document_analyzed engine=cloudAi input=${input.name} fields=${x.record.fieldCount} '
-      'uncertain=${x.record.uncertainCount} rejected=${x.rejectedValues}',
+      'document_analyzed engine=cloudAi input=${input.name} pages=${pages.length} fields=${x.record.fieldCount} '
+      'uncertain=${x.record.uncertainCount} rejected=${x.rejectedValues} boxes=${evidence.fields.length}',
     );
-    return previous.withAi(x, ExtractionEngine.cloudAi, cloudModel: result.model, cloudInput: input);
+    return previous.withAi(
+      x,
+      ExtractionEngine.cloudAi,
+      cloudModel: result.model,
+      cloudInput: input,
+      cloudPages: pages,
+      evidence: evidence,
+    );
+  }
+
+  /// A reply read from page images: every value UNCERTAIN (there is no
+  /// text to check against), medicines tagged with the page their box is
+  /// on, and a medicine written on two pages cross-checked.
+  static LlmExtraction fromImages(Map<String, Object?> reply, EvidenceIndex evidence) {
+    final x = LlmMedicalExtractor.groundUnverified(StructuredLlmMedicalExtractor.toGroundingShape(reply));
+    final used = <String, int>{};
+    final meds = <ExtractedItem<Medicine>>[];
+    for (final item in x.record.medicines) {
+      final key = EvidenceIndex.nameKey(item.value.name);
+      final boxes = evidence.medicines[key];
+      final n = used[key] = (used[key] ?? 0) + 1;
+      final box = boxes == null || boxes.isEmpty ? null : boxes[(n - 1).clamp(0, boxes.length - 1)];
+      meds.add(box == null ? item : ExtractedItem(item.value.withPage(box.page), uncertainReason: item.uncertainReason));
+    }
+    return LlmExtraction(
+      record: x.record.copyWith(medicines: MedicineCrossCheck.apply(meds)),
+      rejectedValues: x.rejectedValues,
+      truncated: x.truncated,
+    );
   }
 
   static String _mimeType(String path) {
