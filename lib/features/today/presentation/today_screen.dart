@@ -471,7 +471,7 @@ class _DoseCardState extends State<DoseCard> {
                 if (amount != null && amount.isNotEmpty)
                   Text(amount, style: theme.textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary)),
                 const SizedBox(height: 6),
-                DoseStateLine(dose: dose, state: state),
+                DoseStateLine(dose: dose, state: state, now: widget.now),
               ],
             ),
           ),

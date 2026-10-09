@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:isolate';
+import 'dart:ui' show IsolateNameServer;
 
 import 'package:flutter/foundation.dart';
 
@@ -81,14 +83,26 @@ class PendingDoseActionStore {
   }
 
   /// Every stored tap, oldest first; the store is emptied.
+  ///
+  /// The background handler may add a tap at the same moment (it runs in
+  /// another isolate): the entry is only deleted if it did not change
+  /// while it was being read, otherwise it is read again.
   Future<List<PendingDoseAction>> takeAll() async {
+    for (var attempt = 0; attempt < 3; attempt++) {
+      final raw = await _store.read(key);
+      if (raw == null || raw.isEmpty) return [];
+      if (await _store.read(key) != raw) continue;
+      await _store.delete(key);
+      return _parse(raw);
+    }
     final all = await _readAll();
     if (all.isNotEmpty) await _store.delete(key);
     return all;
   }
 
-  Future<List<PendingDoseAction>> _readAll() async {
-    final raw = await _store.read(key);
+  Future<List<PendingDoseAction>> _readAll() async => _parse(await _store.read(key));
+
+  static List<PendingDoseAction> _parse(String? raw) {
     if (raw == null || raw.isEmpty) return [];
     try {
       final list = jsonDecode(raw);
@@ -99,6 +113,33 @@ class PendingDoseActionStore {
     }
   }
 }
+
+/// Name under which the running app listens for taps stored by the
+/// background handler ([IsolateNameServer]; same process, other isolate).
+const doseActionsPortName = 'medrecords.dose_actions';
+
+/// Taken / Skip tapped on a dose notification, handled in the plugin's
+/// background isolate (also used while the app is open: buttons that do
+/// not open the app always go to the background isolate). Stores the tap
+/// in [store], then asks the running app, if any, to apply it now
+/// ([DoseActionHandler.listenForBackgroundTaps]); otherwise the app applies
+/// it when it next opens. Returns whether a tap was stored.
+Future<bool> storeBackgroundDoseAction(
+  PendingDoseActionStore store, {
+  required String? actionId,
+  required String? payload,
+  required DateTime actedAt,
+  void Function()? notifyApp,
+}) async {
+  final status = DoseNotificationActions.statusFor(actionId);
+  if (status == null || payload == null || DosePayload.tryParse(payload) == null) return false;
+  await store.add(PendingDoseAction(payload: payload, status: status, actedAt: actedAt));
+  (notifyApp ?? notifyRunningApp)();
+  return true;
+}
+
+/// Wakes the running app's [DoseActionHandler], if the app is running.
+void notifyRunningApp() => IsolateNameServer.lookupPortByName(doseActionsPortName)?.send(null);
 
 /// Records a dose from a notification payload and button.
 Future<bool> recordDoseFromNotification(
@@ -136,6 +177,8 @@ class DoseActionHandler {
   final ValueNotifier<int> openTodayRequests = ValueNotifier(0);
 
   Future<void>? _replaying;
+  bool _replayAgain = false;
+  ReceivePort? _port;
 
   Future<void> handle({String? actionId, String? payload}) async {
     final status = DoseNotificationActions.statusFor(actionId);
@@ -153,7 +196,28 @@ class DoseActionHandler {
 
   /// Applies Taken / Skip taps made while the app was closed. Safe to call
   /// often; calls never overlap.
-  Future<void> replayPending() => _replaying ??= _replay().whenComplete(() => _replaying = null);
+  ///
+  /// A call made while a replay is running runs it once more afterwards, so
+  /// a tap stored meanwhile is not left waiting.
+  Future<void> replayPending() {
+    final running = _replaying;
+    if (running != null) {
+      _replayAgain = true;
+      return running;
+    }
+    return _replaying = _replayLoop();
+  }
+
+  Future<void> _replayLoop() async {
+    try {
+      do {
+        _replayAgain = false;
+        await _replay();
+      } while (_replayAgain);
+    } finally {
+      _replaying = null;
+    }
+  }
 
   Future<void> _replay() async {
     try {
@@ -167,5 +231,25 @@ class DoseActionHandler {
     }
   }
 
-  void dispose() => openTodayRequests.dispose();
+  /// Applies taps stored by the background handler as soon as they are
+  /// stored, while the app is running (e.g. Taken tapped in the shade with
+  /// Today on screen). Without this they wait for the next resume or the
+  /// Today screen's one-minute refresh.
+  void listenForBackgroundTaps() {
+    if (_port != null) return;
+    final port = _port = ReceivePort();
+    IsolateNameServer.removePortNameMapping(doseActionsPortName);
+    IsolateNameServer.registerPortWithName(port.sendPort, doseActionsPortName);
+    port.listen((_) => replayPending());
+  }
+
+  void dispose() {
+    final port = _port;
+    if (port != null) {
+      IsolateNameServer.removePortNameMapping(doseActionsPortName);
+      port.close();
+      _port = null;
+    }
+    openTodayRequests.dispose();
+  }
 }

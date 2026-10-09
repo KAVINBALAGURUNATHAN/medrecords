@@ -127,7 +127,7 @@ class _HistoryList extends StatelessWidget {
                         child: Text(formatTimeOf(context, d.scheduledAt),
                             style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w700)),
                       ),
-                      Expanded(child: DoseStateLine(dose: d, state: d.stateAt(now))),
+                      Expanded(child: DoseStateLine(dose: d, state: d.stateAt(now), now: now)),
                     ],
                   ),
                 ),

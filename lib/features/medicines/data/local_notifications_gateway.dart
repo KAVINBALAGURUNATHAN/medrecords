@@ -24,9 +24,10 @@ import '../domain/notification_plan.dart';
 ///   first) on the Today screen.
 /// - Medicine doses have "Taken" and "Skip" buttons. They do not open the
 ///   app: the tap is handled by [onBackgroundNotificationResponse] in a
-///   background isolate, which stores it ([PendingDoseActionStore]); the
-///   app applies it when it next opens or comes to the foreground. The
-///   payload holds only the plan id and the dose time, never names.
+///   background isolate, which stores it ([PendingDoseActionStore]) and
+///   removes the notification; a running app applies it at once, otherwise
+///   when it next opens or comes to the foreground. The payload holds only
+///   the plan id and the dose time, never names.
 /// - Alarm mode (off by default): doses use a separate channel with the
 ///   alarm sound, maximum importance, a full-screen intent, category
 ///   "alarm" and the insistent flag, so the sound repeats until Taken /
@@ -60,9 +61,24 @@ class LocalNotificationsGateway implements NotificationGateway {
     iOS: DarwinNotificationDetails(),
   );
 
-  static const _doseActions = <AndroidNotificationAction>[
-    AndroidNotificationAction(DoseNotificationActions.taken, DoseNotificationActions.takenLabel),
-    AndroidNotificationAction(DoseNotificationActions.skip, DoseNotificationActions.skipLabel),
+  /// Taken / Skip: handled without opening the app
+  /// ([onBackgroundNotificationResponse]) and the notification is removed.
+  /// Needs the plugin's ActionBroadcastReceiver in AndroidManifest.xml;
+  /// without it Android drops the button tap silently.
+  @visibleForTesting
+  static const doseActions = <AndroidNotificationAction>[
+    AndroidNotificationAction(
+      DoseNotificationActions.taken,
+      DoseNotificationActions.takenLabel,
+      showsUserInterface: false,
+      cancelNotification: true,
+    ),
+    AndroidNotificationAction(
+      DoseNotificationActions.skip,
+      DoseNotificationActions.skipLabel,
+      showsUserInterface: false,
+      cancelNotification: true,
+    ),
   ];
 
   static const _doseDetails = NotificationDetails(
@@ -74,7 +90,7 @@ class LocalNotificationsGateway implements NotificationGateway {
       priority: Priority.high,
       category: AndroidNotificationCategory.reminder,
       visibility: NotificationVisibility.private,
-      actions: _doseActions,
+      actions: doseActions,
     ),
     iOS: DarwinNotificationDetails(categoryIdentifier: _doseCategory),
   );
@@ -94,7 +110,7 @@ class LocalNotificationsGateway implements NotificationGateway {
       // FLAG_INSISTENT: the sound repeats until the notification is
       // answered or dismissed.
       additionalFlags: Int32List.fromList([4]),
-      actions: _doseActions,
+      actions: doseActions,
     ),
     iOS: const DarwinNotificationDetails(categoryIdentifier: _doseCategory),
   );
@@ -199,18 +215,22 @@ class LocalNotificationsGateway implements NotificationGateway {
 }
 
 /// Taken / Skip tapped on a dose notification (runs in a background
-/// isolate started by the plugin; the app's UI is not opened). Stores the
-/// tap for the app to apply later; see [PendingDoseActionStore] for why the
-/// encrypted database is not opened here.
+/// isolate started by the plugin's ActionBroadcastReceiver, also while the
+/// app is open; the app's UI is not opened). Stores the tap and wakes the
+/// running app, if any; see [PendingDoseActionStore] for why the encrypted
+/// database is not opened here.
 @pragma('vm:entry-point')
 Future<void> onBackgroundNotificationResponse(NotificationResponse response) async {
-  final status = DoseNotificationActions.statusFor(response.actionId);
-  final payload = response.payload;
-  if (status == null || payload == null) return;
+  if (DoseNotificationActions.statusFor(response.actionId) == null) return;
   try {
+    // flutter_secure_storage in this isolate.
     DartPluginRegistrant.ensureInitialized();
-    await PendingDoseActionStore(OsSecretStore())
-        .add(PendingDoseAction(payload: payload, status: status, actedAt: appNow()));
+    await storeBackgroundDoseAction(
+      PendingDoseActionStore(OsSecretStore()),
+      actionId: response.actionId,
+      payload: response.payload,
+      actedAt: appNow(),
+    );
   } catch (e) {
     AppLogger.error('dose_action_background', e);
   }

@@ -103,6 +103,9 @@ Future<void> main() async {
   // store and applied when the app opens (see PendingDoseActionStore).
   final doseLog = DriftDoseLogRepository(database);
   final doseActions = DoseActionHandler(log: doseLog, pending: PendingDoseActionStore(OsSecretStore()));
+  // Taken / Skip tapped in the notification shade while the app is running
+  // is applied straight away (the tap is handled in another isolate).
+  if (Platform.isAndroid || Platform.isIOS) doseActions.listenForBackgroundTaps();
   final notificationsAvailable = Platform.isAndroid || Platform.isIOS;
   final gateway = notificationsAvailable
       ? LocalNotificationsGateway(
