@@ -1,6 +1,9 @@
 """Cloud model providers behind one interface.
 
-    Provider.extract(system, user_text, image | None) -> dict
+    Provider.extract(system, user_text, images | None) -> dict
+
+`images` is a list of page images in order (one photo is a list of one). For
+backward compatibility a single ImageInput is accepted too.
 
 Errors are raised as ProviderError subclasses that carry ONLY an error code.
 Never attach document text, model output or provider error bodies to them,
@@ -14,7 +17,7 @@ import logging
 import os
 import threading
 from dataclasses import dataclass
-from typing import Any, Optional
+from typing import Any, Optional, Sequence, Union
 
 from .schema import REPLY_JSON_SCHEMA, InvalidReply, validate_reply
 
@@ -58,11 +61,23 @@ class ImageInput:
     b64: str  # the original base64 string (avoids re-encoding)
 
 
+Images = Union[None, ImageInput, Sequence[ImageInput]]
+
+
+def image_list(images: Images) -> list[ImageInput]:
+    """None -> [], one ImageInput -> [it], a sequence -> list."""
+    if images is None:
+        return []
+    if isinstance(images, ImageInput):
+        return [images]
+    return list(images)
+
+
 class Provider:
     name: str = ""
     model: str = ""
 
-    def extract(self, system: str, user_text: str, image: Optional[ImageInput]) -> dict:
+    def extract(self, system: str, user_text: str, images: Images) -> dict:
         raise NotImplementedError
 
 
@@ -140,9 +155,9 @@ class GeminiProvider(Provider):
                 raise ModelUnavailable("adc: " + type(e).__name__) from None
 
     # -- request
-    def _body(self, system: str, user_text: str, image: Optional[ImageInput], with_schema: bool) -> dict:
+    def _body(self, system: str, user_text: str, images: Images, with_schema: bool) -> dict:
         parts: list[dict] = []
-        if image is not None:
+        for image in image_list(images):
             parts.append({"inline_data": {"mime_type": image.mime_type, "data": image.b64}})
         parts.append({"text": user_text})
         gen: dict[str, Any] = {
@@ -166,11 +181,11 @@ class GeminiProvider(Provider):
         except requests.RequestException as e:
             raise ModelUnavailable("connection: " + type(e).__name__) from None
 
-    def extract(self, system: str, user_text: str, image: Optional[ImageInput]) -> dict:
+    def extract(self, system: str, user_text: str, images: Images) -> dict:
         with_schema = True
         retried_5xx = False
         while True:
-            resp = self._post(self._body(system, user_text, image, with_schema))
+            resp = self._post(self._body(system, user_text, images, with_schema))
             status = resp.status_code
             if status == 200:
                 break
@@ -232,11 +247,11 @@ class ClaudeProvider(Provider):
         else:
             raise ModelUnavailable("CLAUDE_PLATFORM must be anthropic or vertex")
 
-    def extract(self, system: str, user_text: str, image: Optional[ImageInput]) -> dict:
+    def extract(self, system: str, user_text: str, images: Images) -> dict:
         import anthropic
 
         content: list[dict] = []
-        if image is not None:
+        for image in image_list(images):
             content.append({
                 "type": "image",
                 "source": {"type": "base64", "media_type": image.mime_type, "data": image.b64},

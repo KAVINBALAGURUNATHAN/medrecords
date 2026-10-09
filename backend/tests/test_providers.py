@@ -274,3 +274,48 @@ def test_follow_up_kind_is_an_optional_field_in_schema_version_1():
         "follow_up_kind": {"status": "FOUND", "value": "conditional", "evidence": "Return if symptoms worsen"},
     }
     assert validate_reply(with_kind) == with_kind
+
+
+def test_gemini_sends_every_page_image_before_the_text():
+    p, s = gemini([ok([{"text": json.dumps(REPLY)}])])
+    pages = [ImageInput("image/jpeg", b"a", "YQ=="), ImageInput("image/jpeg", b"b", "Yg==")]
+    assert p.extract("SYS", "USER", pages) == REPLY
+    assert s.posts[0]["json"]["contents"][0]["parts"] == [
+        {"inline_data": {"mime_type": "image/jpeg", "data": "YQ=="}},
+        {"inline_data": {"mime_type": "image/jpeg", "data": "Yg=="}},
+        {"text": "USER"},
+    ]
+
+
+def test_claude_sends_every_page_image_before_the_text():
+    p, m = claude(message(json.dumps(REPLY)))
+    pages = [ImageInput("image/jpeg", b"a", "YQ=="), ImageInput("image/png", b"b", "Yg==")]
+    assert p.extract("SYS", "USER", pages) == REPLY
+    content = m.kwargs["messages"][0]["content"]
+    assert [c["type"] for c in content] == ["image", "image", "text"]
+    assert content[1]["source"]["media_type"] == "image/png"
+
+
+def test_evidence_box_is_optional_and_nullable_in_schema_version_1():
+    from app.schema import EVIDENCE_BOX_SCHEMA, validate_reply
+
+    props = REPLY_JSON_SCHEMA["properties"]
+    assert props["doctor"]["properties"]["evidence_box"] == EVIDENCE_BOX_SCHEMA
+    assert "evidence_box" not in props["doctor"]["required"]
+    med = props["medicines"]["items"]
+    assert "evidence_box" in med["properties"] and "evidence_box" not in med["required"]
+    lab = props["lab_results"]["items"]
+    assert "evidence_box" in lab["properties"] and "evidence_box" not in lab["required"]
+    assert {"type": "null"} in EVIDENCE_BOX_SCHEMA["anyOf"]
+    assert validate_reply(REPLY) == REPLY
+
+
+def test_valid_box_rules():
+    from app.schema import valid_box
+
+    assert valid_box({"page": 1, "box": [10, 10, 300, 60]}, 1)
+    assert valid_box({"page": 1, "box": [10.5, 10, 300, 60.2]}, 1)
+    assert not valid_box({"page": 2, "box": [10, 10, 300, 60]}, 1)
+    assert not valid_box({"page": 1, "box": [10, 10, 300, 60]}, 0)
+    assert not valid_box({"page": 1, "box": [0, 0, 900, 900]}, 1)
+    assert not valid_box(None, 1)

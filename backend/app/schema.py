@@ -67,7 +67,25 @@ def _obj(props: dict[str, Any], optional: tuple[str, ...] = ()) -> dict[str, Any
     }
 
 
-_FIELD = _obj({"status": _STATUS, "value": _NSTR, "evidence": _NSTR})
+# Where on the page image a value was read (image input only). Optional and
+# nullable: added after schema_version 1 shipped, so old replies stay valid.
+# "page" is 1-based (the order of the images sent); "box" is [x0, y0, x1, y1]
+# = left, top, right, bottom as integers 0-1000 relative to the page image.
+_BOX_COORD = {"type": "integer", "minimum": 0, "maximum": 1000}
+EVIDENCE_BOX_SCHEMA: dict[str, Any] = {
+    "anyOf": [
+        {"type": "null"},
+        _obj(
+            {
+                "page": {"type": "integer", "minimum": 1},
+                "box": {"type": "array", "items": _BOX_COORD, "minItems": 4, "maxItems": 4},
+            }
+        ),
+    ]
+}
+_OPT_BOX = {"evidence_box": EVIDENCE_BOX_SCHEMA}
+
+_FIELD = _obj({"status": _STATUS, "value": _NSTR, "evidence": _NSTR, **_OPT_BOX}, optional=("evidence_box",))
 
 REPLY_JSON_SCHEMA: dict[str, Any] = _obj(
     {
@@ -91,7 +109,9 @@ REPLY_JSON_SCHEMA: dict[str, Any] = _obj(
                     "instructions": _NSTR,
                     "evidence": _STR,
                     "status": _ITEM_STATUS,
-                }
+                    **_OPT_BOX,
+                },
+                optional=("evidence_box",),
             ),
         },
         "lab_results": {
@@ -105,7 +125,9 @@ REPLY_JSON_SCHEMA: dict[str, Any] = _obj(
                     "method": _NSTR,
                     "evidence": _STR,
                     "status": _ITEM_STATUS,
-                }
+                    **_OPT_BOX,
+                },
+                optional=("evidence_box",),
             ),
         },
         "imaging": {
@@ -141,4 +163,52 @@ def validate_reply(reply: Any) -> dict[str, Any]:
     """
     if not isinstance(reply, dict):
         raise InvalidReply("reply is not a JSON object")
+    return reply
+
+
+# --------------------------------------------------------------------------- evidence boxes
+
+MAX_BOX_AREA = 0.6  # share of the page; a box over most of the page shows nothing useful
+MIN_BOX_SIDE = 4  # of 1000 (0.4% of the page width/height)
+
+
+def valid_box(raw: Any, page_count: int) -> bool:
+    """True when `raw` is {"page": 1..page_count, "box": [x0, y0, x1, y1]} with
+    numbers in 0..1000, x0 < x1, y0 < y1, each side at least MIN_BOX_SIDE and
+    the area at most MAX_BOX_AREA of the page."""
+    if not isinstance(raw, dict):
+        return False
+    page = raw.get("page")
+    if type(page) is not int or not 1 <= page <= page_count:
+        return False
+    box = raw.get("box")
+    if not isinstance(box, list) or len(box) != 4:
+        return False
+    if any(type(v) not in (int, float) or not 0 <= v <= 1000 for v in box):
+        return False
+    x0, y0, x1, y1 = box
+    w, h = x1 - x0, y1 - y0
+    if w < MIN_BOX_SIDE or h < MIN_BOX_SIDE:
+        return False
+    return w * h <= MAX_BOX_AREA * 1_000_000
+
+
+def sanitize_boxes(reply: dict[str, Any], page_count: int) -> dict[str, Any]:
+    """Removes every evidence_box that is not valid for `page_count` images.
+
+    Text input has no page images (page_count 0), so all boxes are removed.
+    Values are never changed; only the optional box is dropped. The app
+    validates boxes again on its side.
+    """
+
+    def clean(obj: Any) -> None:
+        if isinstance(obj, dict) and "evidence_box" in obj and not valid_box(obj["evidence_box"], page_count):
+            del obj["evidence_box"]
+
+    for value in reply.values():
+        if isinstance(value, list):
+            for item in value:
+                clean(item)
+        else:
+            clean(value)
     return reply

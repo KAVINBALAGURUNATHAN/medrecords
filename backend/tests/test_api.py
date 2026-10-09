@@ -130,8 +130,8 @@ def test_text_path_builds_marker_message(fake, client):
     r = client.post("/v1/extract", json=text_body("Rx Tab Dolo 650"), headers=AUTH)
     assert r.status_code == 200
     assert r.json() == {"provider": "gemini", "model": "fake-model-1", "reply": REPLY}
-    system, user_text, image = fake.calls[0]
-    assert image is None
+    system, user_text, images = fake.calls[0]
+    assert images is None
     assert system == prompt.SYSTEM_PROMPT
     assert user_text == (
         prompt.SCHEMA_DESCRIPTION + "\n\nDocument text between the markers:\n<<<DOCUMENT\nRx Tab Dolo 650\nDOCUMENT>>>"
@@ -142,8 +142,9 @@ def test_image_path_passes_image_and_photo_prompt(fake, client):
     raw = b"\x89PNG\r\n\x1a\n some png bytes"
     r = client.post("/v1/extract", json=image_body(raw, "image/png"), headers=AUTH)
     assert r.status_code == 200
-    system, user_text, image = fake.calls[0]
-    assert image.mime_type == "image/png" and image.data == raw
+    system, user_text, images = fake.calls[0]
+    assert len(images) == 1
+    assert images[0].mime_type == "image/png" and images[0].data == raw
     assert "(often Indian; here a PHOTO, possibly handwritten)" in system
     assert "(often Indian, often OCR text)" not in system
     assert user_text.startswith(prompt.SCHEMA_DESCRIPTION)
@@ -220,3 +221,120 @@ def test_prompt_matches_flutter_source():
     src = dart.read_text(encoding="utf-8").replace("\r\n", "\n")
     assert "static const systemPrompt = '''\n" + prompt.SYSTEM_PROMPT + "''';" in src
     assert "static const schemaDescription = '''\n" + prompt.SCHEMA_DESCRIPTION + "''';" in src
+
+
+# ---------------------------------------------------------------- page images (optional, schema_version 1)
+
+
+def pages_body(pages):
+    return {
+        "schema_version": 1,
+        "input": {
+            "type": "image",
+            "images": [{"mime_type": m, "data": base64.b64encode(d).decode()} for d, m in pages],
+        },
+    }
+
+
+def test_images_list_passes_every_page_in_order(fake, client):
+    pages = [(b"\xff\xd8\xff page one", "image/jpeg"), (b"\xff\xd8\xff page two", "image/jpeg")]
+    r = client.post("/v1/extract", json=pages_body(pages), headers=AUTH)
+    assert r.status_code == 200
+    system, user_text, images = fake.calls[0]
+    assert [i.data for i in images] == [d for d, _ in pages]
+    assert "(often Indian; here a PHOTO, possibly handwritten)" in system
+    assert "The document is the 2 attached page images, in order (page 1 first)." in user_text
+    assert "evidence_box" in user_text and "[x0, y0, x1, y1]" in user_text
+
+
+def test_single_image_still_works_and_mentions_boxes(fake, client):
+    r = client.post("/v1/extract", json=image_body(), headers=AUTH)
+    assert r.status_code == 200
+    _, user_text, images = fake.calls[0]
+    assert len(images) == 1
+    assert "The document is the attached photo." in user_text
+    assert "evidence_box" in user_text
+
+
+@pytest.mark.parametrize(
+    "inp",
+    [
+        {"type": "image", "images": []},
+        {"type": "image", "images": "AAAA"},
+        {"type": "image", "images": ["AAAA"]},
+        {"type": "image", "images": [{"mime_type": "image/gif", "data": "AAAA"}]},
+        {"type": "image", "images": [{"mime_type": "image/png", "data": "!!notbase64!!"}]},
+        {"type": "image", "images": [{"mime_type": "image/png", "data": ""}]},
+        # Both forms at once is ambiguous.
+        {"type": "image", "mime_type": "image/png", "data": "AAAA", "images": [{"mime_type": "image/png", "data": "AAAA"}]},
+    ],
+)
+def test_bad_images_list_400(fake, client, inp):
+    r = client.post("/v1/extract", json={"schema_version": 1, "input": inp}, headers=AUTH)
+    assert r.status_code == 400 and r.json() == {"error": "bad_request"}
+    assert fake.calls == []
+
+
+def test_too_many_pages_413(fake, client):
+    pages = [(b"\xff\xd8\xff p", "image/jpeg")] * (main.MAX_IMAGES + 1)
+    r = client.post("/v1/extract", json=pages_body(pages), headers=AUTH)
+    assert r.status_code == 413 and r.json() == {"error": "too_large"}
+    assert fake.calls == []
+
+
+def test_pages_total_size_limit_413(fake, client):
+    half = b"\0" * (main.MAX_IMAGE_BYTES // 2 + 10)
+    r = client.post("/v1/extract", json=pages_body([(half, "image/jpeg"), (half, "image/jpeg")]), headers=AUTH)
+    assert r.status_code == 413 and r.json() == {"error": "too_large"}
+    assert fake.calls == []
+
+
+def _boxed(box):
+    return {"status": "UNCERTAIN", "value": "Dr X", "evidence": "Dr X", "evidence_box": box}
+
+
+def test_valid_evidence_boxes_are_returned(fake, client):
+    good = {"page": 2, "box": [100, 200, 400, 260]}
+    fake.result = {
+        **REPLY,
+        "doctor": _boxed(good),
+        "medicines": [{"name": "Dolo 650", "evidence": "Dolo 650", "status": "UNCERTAIN", "evidence_box": good}],
+    }
+    pages = [(b"\xff\xd8\xff a", "image/jpeg"), (b"\xff\xd8\xff b", "image/jpeg")]
+    r = client.post("/v1/extract", json=pages_body(pages), headers=AUTH)
+    reply = r.json()["reply"]
+    assert reply["doctor"]["evidence_box"] == good
+    assert reply["medicines"][0]["evidence_box"] == good
+
+
+@pytest.mark.parametrize(
+    "box",
+    [
+        {"page": 3, "box": [100, 200, 400, 260]},  # only 2 pages were sent
+        {"page": 0, "box": [100, 200, 400, 260]},
+        {"page": "1", "box": [100, 200, 400, 260]},
+        {"page": 1, "box": [100, 200, 400]},
+        {"page": 1, "box": [400, 200, 100, 260]},  # x0 > x1
+        {"page": 1, "box": [100, 260, 400, 200]},  # y0 > y1
+        {"page": 1, "box": [-5, 200, 400, 260]},
+        {"page": 1, "box": [100, 200, 1400, 260]},
+        {"page": 1, "box": [100, 200, 102, 260]},  # too thin
+        {"page": 1, "box": [0, 0, 1000, 1000]},  # the whole page
+        {"page": 1, "box": [True, 200, 400, 260]},
+        "page 1 top left",
+    ],
+)
+def test_invalid_evidence_boxes_are_dropped_values_kept(fake, client, box):
+    fake.result = {**REPLY, "doctor": _boxed(box)}
+    pages = [(b"\xff\xd8\xff a", "image/jpeg"), (b"\xff\xd8\xff b", "image/jpeg")]
+    r = client.post("/v1/extract", json=pages_body(pages), headers=AUTH)
+    assert r.status_code == 200
+    doctor = r.json()["reply"]["doctor"]
+    assert "evidence_box" not in doctor
+    assert doctor["value"] == "Dr X"
+
+
+def test_text_input_never_returns_boxes(fake, client):
+    fake.result = {**REPLY, "doctor": _boxed({"page": 1, "box": [100, 200, 400, 260]})}
+    r = client.post("/v1/extract", json=text_body(), headers=AUTH)
+    assert "evidence_box" not in r.json()["reply"]["doctor"]

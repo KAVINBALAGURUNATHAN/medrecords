@@ -1,6 +1,6 @@
 """Medical-records extraction backend.
 
-POST /v1/extract  -> one document (text or photo) in, structured fields out.
+POST /v1/extract  -> one document (text, a photo or its page images) in, structured fields out.
 GET  /healthz     -> {"ok": true, "provider": ..., "model": ...}
 
 Privacy: request bodies are held in memory only for the duration of the request,
@@ -27,13 +27,15 @@ from starlette.concurrency import run_in_threadpool
 
 from . import prompt
 from .providers import ImageInput, Provider, ProviderError, build_provider, configured
+from .schema import sanitize_boxes
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 log = logging.getLogger("backend")
 
 SCHEMA_VERSION = 1
 MAX_TEXT_CHARS = 60_000
-MAX_IMAGE_BYTES = 8 * 1024 * 1024
+MAX_IMAGE_BYTES = 8 * 1024 * 1024  # one photo, or all pages of one document together
+MAX_IMAGES = 6  # pages of one document in a single request
 ALLOWED_MIME = {"image/jpeg", "image/png", "image/webp"}
 # Hard cap on the raw request body: 8 MB as base64 (~10.7 MB) plus JSON overhead.
 MAX_BODY_BYTES = 12 * 1024 * 1024
@@ -107,8 +109,8 @@ async def _read_body(request: Request) -> bytes:
     return b"".join(chunks)
 
 
-def _parse(raw: bytes, request: Request) -> tuple[str, str, Optional[ImageInput]]:
-    """Validate the body. Returns (system, user_text, image|None)."""
+def _parse(raw: bytes, request: Request) -> tuple[str, str, Optional[list[ImageInput]]]:
+    """Validate the body. Returns (system, user_text, images|None)."""
     try:
         body = json.loads(raw)
     except ValueError:
@@ -134,26 +136,43 @@ def _parse(raw: bytes, request: Request) -> tuple[str, str, Optional[ImageInput]
         return prompt.SYSTEM_PROMPT, prompt.text_user_message(text), None
 
     if kind == "image":
-        mime = inp.get("mime_type")
-        data = inp.get("data")
-        if mime not in ALLOWED_MIME or not isinstance(data, str) or not data:
-            raise ApiError(400, "bad_request")
-        request.state.input_type = "image"
-        # Cheap pre-check before decoding: base64 is 4 chars per 3 bytes.
-        if (len(data) // 4) * 3 > MAX_IMAGE_BYTES + 3:
-            request.state.size_bucket = ">8MB"
-            raise ApiError(413, "too_large")
-        try:
-            decoded = base64.b64decode(data, validate=True)
-        except (binascii.Error, ValueError):
-            raise ApiError(400, "bad_request") from None
-        request.state.size_bucket = _bucket(len(decoded), "image")
-        if not decoded:
-            raise ApiError(400, "bad_request")
-        if len(decoded) > MAX_IMAGE_BYTES:
-            raise ApiError(413, "too_large")
-        image = ImageInput(mime_type=mime, data=decoded, b64=data)
-        return prompt.IMAGE_SYSTEM_PROMPT, prompt.image_user_message(), image
+        # Either one image ({"mime_type", "data"}, the original contract) or
+        # the pages of one document ({"images": [{"mime_type", "data"}, ...]},
+        # added later as an optional form; schema_version stays 1).
+        if "images" in inp:
+            pages = inp.get("images")
+            if "data" in inp or not isinstance(pages, list) or not pages:
+                raise ApiError(400, "bad_request")
+            if len(pages) > MAX_IMAGES:
+                raise ApiError(413, "too_large")
+        else:
+            pages = [inp]
+        request.state.input_type = "image" if len(pages) == 1 else f"images{len(pages)}"
+        images: list[ImageInput] = []
+        total = 0
+        for page in pages:
+            if not isinstance(page, dict):
+                raise ApiError(400, "bad_request")
+            mime = page.get("mime_type")
+            data = page.get("data")
+            if mime not in ALLOWED_MIME or not isinstance(data, str) or not data:
+                raise ApiError(400, "bad_request")
+            # Cheap pre-check before decoding: base64 is 4 chars per 3 bytes.
+            if total + (len(data) // 4) * 3 > MAX_IMAGE_BYTES + 3:
+                request.state.size_bucket = ">8MB"
+                raise ApiError(413, "too_large")
+            try:
+                decoded = base64.b64decode(data, validate=True)
+            except (binascii.Error, ValueError):
+                raise ApiError(400, "bad_request") from None
+            if not decoded:
+                raise ApiError(400, "bad_request")
+            total += len(decoded)
+            request.state.size_bucket = _bucket(total, "image")
+            if total > MAX_IMAGE_BYTES:
+                raise ApiError(413, "too_large")
+            images.append(ImageInput(mime_type=mime, data=decoded, b64=data))
+        return prompt.IMAGE_SYSTEM_PROMPT, prompt.image_user_message(len(images)), images
 
     raise ApiError(400, "bad_request")
 
@@ -200,7 +219,7 @@ async def extract(request: Request) -> JSONResponse:
         return _err(401, "unauthorized")
     try:
         raw = await _read_body(request)
-        system, user_text, image = _parse(raw, request)
+        system, user_text, images = _parse(raw, request)
         del raw
         try:
             provider = get_provider()
@@ -210,7 +229,7 @@ async def extract(request: Request) -> JSONResponse:
         request.state.provider = provider.name
         request.state.model = provider.model
         try:
-            reply: Any = await run_in_threadpool(provider.extract, system, user_text, image)
+            reply: Any = await run_in_threadpool(provider.extract, system, user_text, images)
         except ProviderError as e:
             raise ApiError(e.status, e.code) from None
         except Exception as e:  # noqa: BLE001 - unknown failure; log the class name only
@@ -218,6 +237,8 @@ async def extract(request: Request) -> JSONResponse:
             raise ApiError(502, "model_error") from None
         if not isinstance(reply, dict):
             raise ApiError(502, "model_error")
+        # Boxes are only meaningful for the images sent; anything else is dropped.
+        reply = sanitize_boxes(reply, len(images) if images else 0)
         return JSONResponse({"provider": provider.name, "model": provider.model, "reply": reply})
     except ApiError as e:
         return _err(e.status, e.code)

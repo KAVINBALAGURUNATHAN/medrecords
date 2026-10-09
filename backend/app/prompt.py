@@ -51,9 +51,27 @@ def text_user_message(text: str) -> str:
     return SCHEMA_DESCRIPTION + "\n\nDocument text between the markers:\n<<<DOCUMENT\n" + text + "\nDOCUMENT>>>"
 
 
-def image_user_message() -> str:
+EVIDENCE_BOX_INSTRUCTIONS = (
+    'Every F field, medicine and lab result may also have "evidence_box": {"page": <page number, 1 = first image>, '
+    '"box": [x0, y0, x1, y1]} = the LEFT, TOP, RIGHT and BOTTOM edges of the written text the value was read from, '
+    "as integers from 0 to 1000 relative to that page image's width (x) and height (y). "
+    "Box the whole line or words, not a single letter. Use null when you are not sure where it is."
+)
+
+
+def image_user_message(page_count: int = 1) -> str:
+    if page_count <= 1:
+        source = "The document is the attached photo."
+    else:
+        source = (
+            f"The document is the {page_count} attached page images, in order (page 1 first). "
+            "Read every page; list a medicine once per place it is written."
+        )
     return (
         SCHEMA_DESCRIPTION
-        + "\n\nThe document is the attached photo. Handwriting you cannot read with confidence must be "
-        "UNCERTAIN with the value as you read it, or MISSING if illegible. 'evidence' = the text as you read it."
+        + "\n\n"
+        + source
+        + " Handwriting you cannot read with confidence must be "
+        "UNCERTAIN with the value as you read it, or MISSING if illegible. 'evidence' = the text as you read it.\n"
+        + EVIDENCE_BOX_INSTRUCTIONS
     )
