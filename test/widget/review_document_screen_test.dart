@@ -730,7 +730,7 @@ void main() {
         extractor: _FakeExtractor(text: '', method: ExtractionMethod.ocr),
         cloudReader: _FakeCloudReader(),
       );
-      await tester.tap(find.text('Read with cloud AI'));
+      await tester.tap(find.text('Read handwriting with cloud AI'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Send photo'));
       await tester.pumpAndSettle();
@@ -799,14 +799,14 @@ void main() {
 
   group('Read with cloud AI', () {
     Future<void> tapReadWithCloud(WidgetTester tester) async {
-      await tester.ensureVisible(find.text('Read with cloud AI'));
-      await tester.tap(find.text('Read with cloud AI'));
+      await tester.ensureVisible(find.text('Read handwriting with cloud AI'));
+      await tester.tap(find.text('Read handwriting with cloud AI'));
       await tester.pumpAndSettle();
     }
 
     testWidgets('not offered when this build has no cloud service', (tester) async {
       await _pumpReview(tester, extractor: _FakeExtractor(text: _labText));
-      expect(find.text('Read with cloud AI'), findsNothing);
+      expect(find.text('Read handwriting with cloud AI'), findsNothing);
       expect(find.textContaining('Read with cloud AI?'), findsNothing);
       expect(find.textContaining('Try cloud AI'), findsNothing);
     });
@@ -818,14 +818,14 @@ void main() {
         extractor: _FakeExtractor(text: _labText),
         cloudReader: cloud,
       );
-      expect(find.text('Read with cloud AI'), findsOneWidget, reason: 'a photo, and the hospital is missing');
-      expect(find.text('Some details are missing or unclear. Read with cloud AI?'), findsOneWidget);
+      expect(find.text('Read handwriting with cloud AI'), findsOneWidget, reason: 'a photo, and the hospital is missing');
+      expect(find.textContaining('This looks handwritten or scanned'), findsOneWidget);
 
       await tapReadWithCloud(tester);
       // A photo is always sent as the photo (OCR misses handwriting).
       expect(find.text('Send this photo to cloud AI?'), findsOneWidget);
       expect(find.textContaining('AI provider chosen by the app owner'), findsOneWidget);
-      await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Cancel')));
+      await tester.tap(find.descendant(of: find.byType(BottomSheet), matching: find.text('Cancel')));
       await tester.pumpAndSettle();
 
       expect(cloud.texts, isEmpty);

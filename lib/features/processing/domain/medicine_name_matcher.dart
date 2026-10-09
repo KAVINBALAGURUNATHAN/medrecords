@@ -25,7 +25,8 @@ class MedicineSuggestion {
 /// value itself. Safety rules:
 /// - the numbers in a name (strength such as "650") must be identical, so a
 ///   suggestion can never change a dose;
-/// - short or number-only words are never matched;
+/// - short or number-only words are never matched, and a different first
+///   letter needs a very close match;
 /// - a name that is already in the list (ignoring case, spacing,
 ///   punctuation and a "Tab"/"Cap" prefix) gets no suggestion;
 /// - when two different list names are about equally close, nothing is
@@ -52,6 +53,9 @@ class MedicineNameMatcher {
 
   /// Suggest only at or above this similarity.
   static const threshold = 0.8;
+
+  /// Needed when the first letter differs.
+  static const firstLetterThreshold = 0.9;
 
   /// Two candidates closer than this are ambiguous: no suggestion.
   static const ambiguityMargin = 0.03;
@@ -92,6 +96,9 @@ class MedicineNameMatcher {
       }
     }
     if (best == null || bestScore < threshold) return null;
+    // A different first letter is rare in a misreading ("Tablet" is not
+    // "Rablet"): only a very close name is suggested then.
+    if (best.folded[0] != folded[0] && bestScore < firstLetterThreshold) return null;
     if (secondScore >= bestScore - ambiguityMargin) return null;
     return MedicineSuggestion(best.name, bestScore);
   }
@@ -180,14 +187,19 @@ class MedicineNameMatcher {
     if (b.isEmpty) return a.length.toDouble();
     var prev = List<double>.generate(b.length + 1, (j) => j.toDouble());
     var cur = List<double>.filled(b.length + 1, 0);
+    var before = List<double>.filled(b.length + 1, 0);
     for (var i = 1; i <= a.length; i++) {
       cur[0] = i.toDouble();
       for (var j = 1; j <= b.length; j++) {
         final ca = a[i - 1], cb = b[j - 1];
         final sub = ca == cb ? 0.0 : (_confusable.contains('$ca$cb') ? _confusableCost : 1.0);
-        cur[j] = min(min(prev[j] + 1, cur[j - 1] + 1), prev[j - 1] + sub);
+        var d = min(min(prev[j] + 1, cur[j - 1] + 1), prev[j - 1] + sub);
+        // Two neighbouring letters swapped ("Sinarset") is one edit.
+        if (i > 1 && j > 1 && ca == b[j - 2] && a[i - 2] == cb) d = min(d, before[j - 2] + 1);
+        cur[j] = d;
       }
-      final t = prev;
+      final t = before;
+      before = prev;
       prev = cur;
       cur = t;
     }
