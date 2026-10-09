@@ -53,6 +53,10 @@ class ReviewDocumentScreen extends StatefulWidget {
   final PickedDocument? document;
   final MedicalDocument? existing;
 
+  /// Tests only: the medicine-name list to use instead of the bundled asset.
+  @visibleForTesting
+  static MedicineNameMatcher? debugMedicineNames;
+
   @override
   State<ReviewDocumentScreen> createState() => _ReviewDocumentScreenState();
 }
@@ -158,6 +162,10 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
 
   void _loadMatcher() {
     if (_matcher != null) return;
+    if (ReviewDocumentScreen.debugMedicineNames case final m?) {
+      _matcher = m;
+      return;
+    }
     final bundle = DefaultAssetBundle.of(context);
     _matcherLoad ??= bundle
         .loadString(MedicineNameMatcher.assetPath)

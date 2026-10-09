@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
@@ -15,10 +16,12 @@ import 'package:medrecords/features/documents/domain/medical_document.dart';
 import 'package:medrecords/features/documents/presentation/review_document_screen.dart';
 import 'package:medrecords/features/people/domain/person.dart';
 import 'package:medrecords/features/people/domain/person_repository.dart';
+import 'package:medrecords/features/processing/application/cloud_consent_preference.dart';
 import 'package:medrecords/features/processing/application/document_processing_service.dart';
 import 'package:medrecords/features/processing/domain/cloud_document_reader.dart';
 import 'package:medrecords/features/processing/domain/llm_client.dart';
 import 'package:medrecords/features/processing/domain/medical_info_extractor.dart';
+import 'package:medrecords/features/processing/domain/medicine_name_matcher.dart';
 import 'package:medrecords/features/processing/domain/text_extraction.dart';
 
 import '../fixtures/multi_document_scan.dart';
@@ -279,6 +282,7 @@ Future<_Harness> _pumpReview(
   double textScale = 1,
   Size size = const Size(900, 4000),
   bool settle = true,
+  CloudConsentPreference? cloudConsent,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -295,6 +299,7 @@ Future<_Harness> _pumpReview(
     documents: repo,
     fingerprinter: (_) async => _hash,
     cloudReader: cloudReader,
+    cloudConsent: cloudConsent,
     readFile: (_) async => Uint8List.fromList(const [9, 9, 9]),
   );
 
@@ -895,6 +900,132 @@ void main() {
       expect(find.text('Cloud AI could not read this document.'), findsOneWidget);
       expect(find.textContaining('busy'), findsOneWidget);
       expect(find.textContaining('Your current suggestions are unchanged.'), findsOneWidget);
+    });
+  });
+
+  group('Read handwriting with cloud AI', () {
+    const button = 'Read handwriting with cloud AI';
+    Future<void> tapRead(WidgetTester tester) async {
+      await tester.ensureVisible(find.text(button));
+      await tester.tap(find.text(button));
+      await tester.pumpAndSettle();
+    }
+
+    Map<String, Object?> rx({Object? doctorBox, List<Map<String, Object?>> medicines = const []}) => {
+          'document_type': {'status': 'FOUND', 'value': 'prescription'},
+          'doctor': {
+            'status': 'FOUND',
+            'value': 'Dr. Test Name',
+            'evidence': 'Dr. Test Name',
+            'evidence_box': ?doctorBox,
+          },
+          'medicines': medicines,
+        };
+
+    testWidgets('consent sheet names what is sent and to whom; asked again each time by default', (tester) async {
+      final cloud = _FakeCloudReader()..provider = 'gemini';
+      final consent = CloudConsentPreference.memory();
+      await _pumpReview(tester, extractor: _FakeExtractor(text: _labText), cloudReader: cloud, cloudConsent: consent);
+      expect(find.text(button), findsOneWidget);
+      expect(find.text('Nothing is sent unless you agree on the next screen.'), findsOneWidget);
+
+      await tapRead(tester);
+      expect(find.text('Send this photo to cloud AI?'), findsOneWidget);
+      expect(find.textContaining('the photo of this document itself'), findsOneWidget);
+      expect(find.textContaining("your app's server"), findsOneWidget);
+      expect(find.textContaining('Google Gemini'), findsOneWidget);
+      expect(find.textContaining('The server does not store it.'), findsOneWidget);
+      expect(find.text('Always ask'), findsOneWidget);
+      await tester.tap(find.descendant(of: find.byType(BottomSheet), matching: find.text('Cancel')));
+      await tester.pumpAndSettle();
+      expect(cloud.images, isEmpty, reason: 'Cancel sends nothing');
+
+      await tapRead(tester);
+      expect(find.text('Send this photo to cloud AI?'), findsOneWidget, reason: 'asked again');
+      await tester.tap(find.text('Send photo'));
+      await tester.pumpAndSettle();
+      expect(cloud.images, hasLength(1));
+      expect(consent.askEveryTime, isTrue, reason: 'default stays "Always ask"');
+    });
+
+    testWidgets('"Don\'t ask again" is remembered: the next document is sent on the button tap', (tester) async {
+      final consent = CloudConsentPreference.memory();
+      final cloud = _FakeCloudReader();
+      await _pumpReview(tester, extractor: _FakeExtractor(text: _labText), cloudReader: cloud, cloudConsent: consent);
+      await tapRead(tester);
+      expect(find.textContaining('AI provider chosen by the app owner'), findsOneWidget, reason: 'provider unknown');
+      await tester.tap(find.text("Don't ask again on this phone"));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Send photo'));
+      await tester.pumpAndSettle();
+      expect(cloud.images, hasLength(1));
+      expect(consent.askEveryTime, isFalse);
+
+      // Another document, same phone.
+      await tester.pumpWidget(const SizedBox.shrink());
+      final cloud2 = _FakeCloudReader();
+      await _pumpReview(tester, extractor: _FakeExtractor(text: _labText), cloudReader: cloud2, cloudConsent: consent);
+      expect(find.textContaining('Tapping the button sends the page pictures'), findsOneWidget);
+      await tapRead(tester);
+      expect(find.byType(BottomSheet), findsNothing);
+      expect(cloud2.images, hasLength(1), reason: 'sent on the explicit button tap');
+    });
+
+    testWidgets('"From the document" crop only for a value with a valid box', (tester) async {
+      final cloud = _FakeCloudReader()
+        ..imageReply = rx(doctorBox: {'page': 1, 'box': [100, 50, 500, 100]});
+      await _pumpReview(tester, extractor: _FakeExtractor(text: _labText), cloudReader: cloud);
+      expect(find.text('From the document:'), findsNothing, reason: 'nothing read from images yet');
+      await tapRead(tester);
+      await tester.tap(find.text('Send photo'));
+      await tester.pumpAndSettle();
+      expect(find.text('Dr. Test Name'), findsOneWidget);
+      expect(find.text('From the document:'), findsOneWidget);
+      expect(find.text('Found in document'), findsNothing, reason: 'still UNCERTAIN until confirmed');
+
+      for (final bad in [
+        {'page': 2, 'box': [100, 50, 500, 100]},
+        {'page': 1, 'box': [0, 0, 1000, 1000]},
+        {'page': 1, 'box': [500, 50, 100, 100]},
+        null,
+      ]) {
+        await tester.pumpWidget(const SizedBox.shrink());
+        final c = _FakeCloudReader()..imageReply = rx(doctorBox: bad);
+        await _pumpReview(tester, extractor: _FakeExtractor(text: _labText), cloudReader: c);
+        await tapRead(tester);
+        await tester.tap(find.text('Send photo'));
+        await tester.pumpAndSettle();
+        expect(find.text('Dr. Test Name'), findsOneWidget);
+        expect(find.text('From the document:'), findsNothing, reason: '$bad');
+      }
+    });
+
+    testWidgets('"Did you mean ...?" under an uncertain medicine name; tapping fills it but does not confirm', (tester) async {
+      final cloud = _FakeCloudReader()
+        ..imageReply = rx(medicines: [
+          {'name': 'Mucolile SR', 'frequency': '1-0-1', 'evidence': 'Mucolile SR 1-0-1', 'status': 'UNCERTAIN'},
+          {'name': 'Paracetamol', 'frequency': '1-0-1', 'evidence': 'Paracetamol 1-0-1', 'status': 'UNCERTAIN'},
+        ]);
+      // The bundled list (read from the asset file directly in tests).
+      ReviewDocumentScreen.debugMedicineNames =
+          MedicineNameMatcher.fromListText(File(MedicineNameMatcher.assetPath).readAsStringSync());
+      addTearDown(() => ReviewDocumentScreen.debugMedicineNames = null);
+      await _pumpReview(tester, extractor: _FakeExtractor(text: _labText), cloudReader: cloud);
+      await tapRead(tester);
+      await tester.tap(find.text('Send photo'));
+      await tester.pumpAndSettle();
+
+      final chip = find.text('Did you mean Mucolite SR?');
+      expect(chip, findsOneWidget);
+      expect(find.textContaining('Did you mean'), findsOneWidget, reason: 'nothing for a listed name');
+      final pendingBefore = find.textContaining('items to check').evaluate().single.widget as Text;
+      await tester.ensureVisible(chip);
+      await tester.tap(chip);
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(TextFormField, 'Mucolite SR'), findsOneWidget);
+      expect(find.textContaining('Did you mean'), findsNothing);
+      final pendingAfter = find.textContaining('items to check').evaluate().single.widget as Text;
+      expect(pendingAfter.data, pendingBefore.data, reason: 'applying a suggestion does not confirm the row');
     });
   });
 
