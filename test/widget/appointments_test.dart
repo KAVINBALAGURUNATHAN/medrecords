@@ -476,13 +476,13 @@ void main() {
     final doc = _rx();
     await _pump(tester, const HomeShell(), docs: [doc]);
     final bar = find.byType(NavigationBar);
-    for (final label in ['Records', 'Appointments', 'Medicines', 'More']) {
+    for (final label in ['Records', 'Visits', 'Medicines', 'More']) {
       expect(find.descendant(of: bar, matching: find.text(label)), findsOneWidget);
     }
     expect(find.byType(TimelineScreen), findsOneWidget);
     expect(tester.getSize(find.byType(NavigationDestination).first).height, greaterThanOrEqualTo(48));
 
-    await _tap(tester, find.descendant(of: bar, matching: find.text('Appointments')));
+    await _tap(tester, find.descendant(of: bar, matching: find.text('Visits')));
     expect(find.byType(AppointmentsScreen), findsOneWidget);
     await _tap(tester, find.descendant(of: bar, matching: find.text('Medicines')));
     expect(find.byType(MedicinesScreen), findsOneWidget);

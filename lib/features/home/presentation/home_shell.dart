@@ -66,7 +66,7 @@ class _HomeShellState extends State<HomeShell> {
         if (_hasToday(scope)) _Section('Today', Icons.today_outlined, Icons.today, (_) => const TodayScreen()),
         _Section('Records', Icons.description_outlined, Icons.description, (_) => const TimelineScreen()),
         if (scope.appointments != null)
-          _Section('Appointments', Icons.event_outlined, Icons.event, (_) => const AppointmentsScreen()),
+          _Section('Visits', Icons.event_outlined, Icons.event, (_) => const AppointmentsScreen()),
         if (scope.medicines != null)
           _Section('Medicines', Icons.medication_outlined, Icons.medication, (_) => const MedicinesScreen()),
         _Section('More', Icons.menu, Icons.menu_open, (_) => const MoreScreen()),
@@ -108,7 +108,14 @@ class _HomeShellState extends State<HomeShell> {
           onDestinationSelected: (i) => setState(() => _index = i),
           destinations: [
             for (final s in sections)
-              NavigationDestination(icon: Icon(s.icon), selectedIcon: Icon(s.selectedIcon), label: s.label),
+              NavigationDestination(
+                icon: Icon(s.icon),
+                selectedIcon: Icon(s.selectedIcon),
+                label: s.label,
+                // "Appointments" does not fit five tabs; the tab says
+                // "Visits" and screen readers hear the full name.
+                tooltip: s.label == 'Visits' ? 'Appointments' : null,
+              ),
           ],
         ),
       ),

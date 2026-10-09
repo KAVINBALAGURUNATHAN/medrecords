@@ -310,7 +310,7 @@ void main() {
       for (final d in tester.widgetList<NavigationDestination>(find.descendant(of: bar, matching: find.byType(NavigationDestination))))
         d.label,
     ];
-    expect(labels, ['Today', 'Records', 'Appointments', 'Medicines', 'More']);
+    expect(labels, ['Today', 'Records', 'Visits', 'Medicines', 'More']);
     expect(find.byType(TodayScreen), findsOneWidget);
 
     await tester.tap(find.descendant(of: bar, matching: find.text('Records')));
