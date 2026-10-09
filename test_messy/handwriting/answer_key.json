@@ -1,0 +1,1047 @@
+{
+ "about": "SYNTHETIC handwritten-style prescriptions (generate.py). Not real patients. Boxes are [x0, y0, x1, y1] 0-1000 of the page image, around the medicine name.",
+ "seed": 20261009,
+ "documents": [
+  {
+   "id": "rx01",
+   "font": "Caveat",
+   "pages": [
+    "rx01_p1.jpg"
+   ],
+   "medicines": [
+    {
+     "name": "Levocet",
+     "frequency": "TDS",
+     "duration": null,
+     "instructions": "before food",
+     "page": 1,
+     "name_box": [
+      115,
+      281,
+      234,
+      308
+     ]
+    },
+    {
+     "name": "Ondem",
+     "frequency": "TDS",
+     "duration": "for 10 days",
+     "instructions": "at night",
+     "page": 1,
+     "name_box": [
+      115,
+      349,
+      296,
+      376
+     ]
+    }
+   ],
+   "distinct_medicines": [
+    "Levocet",
+    "Ondem"
+   ]
+  },
+  {
+   "id": "rx02",
+   "font": "HomemadeApple",
+   "pages": [
+    "rx02_p1.jpg"
+   ],
+   "medicines": [
+    {
+     "name": "Rucal D3",
+     "frequency": "OD",
+     "duration": "for 10 days",
+     "instructions": null,
+     "page": 1,
+     "name_box": [
+      100,
+      281,
+      362,
+      330
+     ]
+    },
+    {
+     "name": "Limcee",
+     "frequency": "TDS",
+     "duration": null,
+     "instructions": null,
+     "page": 1,
+     "name_box": [
+      106,
+      328,
+      365,
+      359
+     ]
+    }
+   ],
+   "distinct_medicines": [
+    "Limcee",
+    "Rucal D3"
+   ]
+  },
+  {
+   "id": "rx03",
+   "font": "NanumPenScript",
+   "pages": [
+    "rx03_p1.jpg"
+   ],
+   "medicines": [
+    {
+     "name": "Rucal D3",
+     "frequency": "1-0-1",
+     "duration": "for 2 weeks",
+     "instructions": null,
+     "page": 1,
+     "name_box": [
+      111,
+      274,
+      356,
+      306
+     ]
+    },
+    {
+     "name": "Zerodol SP",
+     "frequency": "TDS",
+     "duration": "for 10 days",
+     "instructions": null,
+     "page": 1,
+     "name_box": [
+      111,
+      358,
+      393,
+      385
+     ]
+    }
+   ],
+   "distinct_medicines": [
+    "Rucal D3",
+    "Zerodol SP"
+   ]
+  },
+  {
+   "id": "rx04",
+   "font": "ReenieBeanie",
+   "pages": [
+    "rx04_p1.jpg"
+   ],
+   "medicines": [
+    {
+     "name": "Rozavel 10",
+     "frequency": "1-0-0",
+     "duration": "x 7 days",
+     "instructions": "at night",
+     "page": 1,
+     "name_box": [
+      111,
+      272,
+      355,
+      306
+     ]
+    },
+    {
+     "name": "Montek LC",
+     "frequency": "1-0-0",
+     "duration": "for 2 weeks",
+     "instructions": null,
+     "page": 1,
+     "name_box": [
+      106,
+      347,
+      362,
+      378
+     ]
+    },
+    {
+     "name": "Mucolite SR",
+     "frequency": "1/2-0-1/2",
+     "duration": "x 3d",
+     "instructions": "after food",
+     "page": 1,
+     "name_box": [
+      113,
+      434,
+      308,
+      462
+     ]
+    },
+    {
+     "name": "Ondem",
+     "frequency": "1-0-1",
+     "duration": "x 3d",
+     "instructions": "at night",
+     "page": 1,
+     "name_box": [
+      111,
+      504,
+      279,
+      539
+     ]
+    }
+   ],
+   "distinct_medicines": [
+    "Montek LC",
+    "Mucolite SR",
+    "Ondem",
+    "Rozavel 10"
+   ]
+  },
+  {
+   "id": "rx05",
+   "font": "Caveat",
+   "pages": [
+    "rx05_p1.jpg"
+   ],
+   "medicines": [
+    {
+     "name": "Thyronorm 50",
+     "frequency": "1-1-1",
+     "duration": "x 7 days",
+     "instructions": "at night",
+     "page": 1,
+     "name_box": [
+      116,
+      278,
+      411,
+      308
+     ]
+    },
+    {
+     "name": "Glycomet 500",
+     "frequency": "HS",
+     "duration": "x 3d",
+     "instructions": "at night",
+     "page": 1,
+     "name_box": [
+      117,
+      351,
+      420,
+      389
+     ]
+    },
+    {
+     "name": "Shelcal 500",
+     "frequency": "0-0-1",
+     "duration": "x 1 month",
+     "instructions": "after food",
+     "page": 1,
+     "name_box": [
+      115,
+      423,
+      312,
+      452
+     ]
+    }
+   ],
+   "distinct_medicines": [
+    "Glycomet 500",
+    "Shelcal 500",
+    "Thyronorm 50"
+   ]
+  },
+  {
+   "id": "rx06",
+   "font": "HomemadeApple",
+   "pages": [
+    "rx06_p1.jpg",
+    "rx06_p2.jpg"
+   ],
+   "medicines": [
+    {
+     "name": "Augmentin 625",
+     "frequency": "SOS",
+     "duration": "x 7 days",
+     "instructions": null,
+     "page": 1,
+     "name_box": [
+      100,
+      281,
+      474,
+      330
+     ]
+    },
+    {
+     "name": "Rantac 150",
+     "frequency": "TDS",
+     "duration": "for 10 days",
+     "instructions": null,
+     "page": 1,
+     "name_box": [
+      107,
+      332,
+      371,
+      359
+     ]
+    },
+    {
+     "name": "Augmentin 625",
+     "frequency": "SOS",
+     "duration": null,
+     "instructions": null,
+     "page": 2,
+     "name_box": [
+      106,
+      205,
+      396,
+      253
+     ],
+     "repeat_of": 0
+    }
+   ],
+   "distinct_medicines": [
+    "Augmentin 625",
+    "Rantac 150"
+   ]
+  },
+  {
+   "id": "rx07",
+   "font": "NanumPenScript",
+   "pages": [
+    "rx07_p1.jpg"
+   ],
+   "medicines": [
+    {
+     "name": "Montek LC",
+     "frequency": "SOS",
+     "duration": "x 7 days",
+     "instructions": "at night",
+     "page": 1,
+     "name_box": [
+      111,
+      278,
+      315,
+      301
+     ]
+    },
+    {
+     "name": "Omez",
+     "frequency": "1-1-1",
+     "duration": null,
+     "instructions": "after food",
+     "page": 1,
+     "name_box": [
+      112,
+      356,
+      303,
+      389
+     ]
+    },
+    {
+     "name": "Rozavel 10",
+     "frequency": "1/2-0-1/2",
+     "duration": "x 5d",
+     "instructions": "at night",
+     "page": 1,
+     "name_box": [
+      108,
+      436,
+      307,
+      464
+     ]
+    }
+   ],
+   "distinct_medicines": [
+    "Montek LC",
+    "Omez",
+    "Rozavel 10"
+   ]
+  },
+  {
+   "id": "rx08",
+   "font": "ReenieBeanie",
+   "pages": [
+    "rx08_p1.jpg"
+   ],
+   "medicines": [
+    {
+     "name": "Allegra 120",
+     "frequency": "1/2-0-1/2",
+     "duration": "x 3d",
+     "instructions": "at night",
+     "page": 1,
+     "name_box": [
+      112,
+      275,
+      375,
+      312
+     ]
+    },
+    {
+     "name": "Thyronorm 50",
+     "frequency": "OD",
+     "duration": "for 2 weeks",
+     "instructions": "after food",
+     "page": 1,
+     "name_box": [
+      105,
+      344,
+      414,
+      380
+     ]
+    },
+    {
+     "name": "Deslor",
+     "frequency": "SOS",
+     "duration": "x 7 days",
+     "instructions": "at night",
+     "page": 1,
+     "name_box": [
+      102,
+      434,
+      202,
+      462
+     ]
+    }
+   ],
+   "distinct_medicines": [
+    "Allegra 120",
+    "Deslor",
+    "Thyronorm 50"
+   ]
+  },
+  {
+   "id": "rx09",
+   "font": "Caveat",
+   "pages": [
+    "rx09_p1.jpg"
+   ],
+   "medicines": [
+    {
+     "name": "Neurobion Forte",
+     "frequency": "0-0-1",
+     "duration": "for 2 weeks",
+     "instructions": "before food",
+     "page": 1,
+     "name_box": [
+      114,
+      277,
+      374,
+      306
+     ]
+    },
+    {
+     "name": "Rantac 150",
+     "frequency": "BD",
+     "duration": null,
+     "instructions": "before food",
+     "page": 1,
+     "name_box": [
+      115,
+      352,
+      399,
+      389
+     ]
+    },
+    {
+     "name": "Sinarest",
+     "frequency": "TDS",
+     "duration": "for 2 weeks",
+     "instructions": "before food",
+     "page": 1,
+     "name_box": [
+      115,
+      426,
+      239,
+      452
+     ]
+    },
+    {
+     "name": "Ecosprin 75",
+     "frequency": "HS",
+     "duration": "for 2 weeks",
+     "instructions": null,
+     "page": 1,
+     "name_box": [
+      114,
+      491,
+      401,
+      527
+     ]
+    }
+   ],
+   "distinct_medicines": [
+    "Ecosprin 75",
+    "Neurobion Forte",
+    "Rantac 150",
+    "Sinarest"
+   ]
+  },
+  {
+   "id": "rx10",
+   "font": "HomemadeApple",
+   "pages": [
+    "rx10_p1.jpg"
+   ],
+   "medicines": [
+    {
+     "name": "Azee 500",
+     "frequency": "1-1-1",
+     "duration": "x 7 days",
+     "instructions": null,
+     "page": 1,
+     "name_box": [
+      107,
+      283,
+      260,
+      325
+     ]
+    },
+    {
+     "name": "Flutiflo",
+     "frequency": "1-1-1",
+     "duration": "x 5d",
+     "instructions": "before food",
+     "page": 1,
+     "name_box": [
+      107,
+      332,
+      344,
+      380
+     ]
+    },
+    {
+     "name": "Dolo 650",
+     "frequency": "BD",
+     "duration": "x 7 days",
+     "instructions": "after food",
+     "page": 1,
+     "name_box": [
+      102,
+      384,
+      268,
+      411
+     ]
+    },
+    {
+     "name": "Deslor",
+     "frequency": "1-0-0",
+     "duration": "for 2 weeks",
+     "instructions": null,
+     "page": 1,
+     "name_box": [
+      101,
+      440,
+      243,
+      467
+     ]
+    }
+   ],
+   "distinct_medicines": [
+    "Azee 500",
+    "Deslor",
+    "Dolo 650",
+    "Flutiflo"
+   ]
+  },
+  {
+   "id": "rx11",
+   "font": "NanumPenScript",
+   "pages": [
+    "rx11_p1.jpg"
+   ],
+   "medicines": [
+    {
+     "name": "Azee 500",
+     "frequency": "1-0-0",
+     "duration": "x 7 days",
+     "instructions": "before food",
+     "page": 1,
+     "name_box": [
+      110,
+      272,
+      358,
+      308
+     ]
+    },
+    {
+     "name": "Pan 40",
+     "frequency": "HS",
+     "duration": "for 10 days",
+     "instructions": null,
+     "page": 1,
+     "name_box": [
+      112,
+      361,
+      316,
+      389
+     ]
+    },
+    {
+     "name": "Neurobion Forte",
+     "frequency": "HS",
+     "duration": "x 5d",
+     "instructions": null,
+     "page": 1,
+     "name_box": [
+      109,
+      431,
+      484,
+      461
+     ]
+    },
+    {
+     "name": "Augmentin 625",
+     "frequency": "1-1-1",
+     "duration": "x 1 month",
+     "instructions": null,
+     "page": 1,
+     "name_box": [
+      109,
+      516,
+      479,
+      552
+     ]
+    }
+   ],
+   "distinct_medicines": [
+    "Augmentin 625",
+    "Azee 500",
+    "Neurobion Forte",
+    "Pan 40"
+   ]
+  },
+  {
+   "id": "rx12",
+   "font": "ReenieBeanie",
+   "pages": [
+    "rx12_p1.jpg",
+    "rx12_p2.jpg"
+   ],
+   "medicines": [
+    {
+     "name": "Rantac 150",
+     "frequency": "1-0-1",
+     "duration": "for 2 weeks",
+     "instructions": null,
+     "page": 1,
+     "name_box": [
+      111,
+      270,
+      398,
+      305
+     ]
+    },
+    {
+     "name": "Meftal Spas",
+     "frequency": "1-0-1",
+     "duration": "for 10 days",
+     "instructions": "after food",
+     "page": 1,
+     "name_box": [
+      111,
+      347,
+      391,
+      390
+     ]
+    },
+    {
+     "name": "Telma 40",
+     "frequency": "1-1-1",
+     "duration": "x 7 days",
+     "instructions": "at night",
+     "page": 1,
+     "name_box": [
+      112,
+      435,
+      352,
+      467
+     ]
+    },
+    {
+     "name": "Ondem",
+     "frequency": "SOS",
+     "duration": "x 7 days",
+     "instructions": null,
+     "page": 1,
+     "name_box": [
+      110,
+      506,
+      284,
+      541
+     ]
+    },
+    {
+     "name": "Rantac 150",
+     "frequency": "1-0-1",
+     "duration": null,
+     "instructions": null,
+     "page": 2,
+     "name_box": [
+      110,
+      196,
+      306,
+      222
+     ],
+     "repeat_of": 0
+    }
+   ],
+   "distinct_medicines": [
+    "Meftal Spas",
+    "Ondem",
+    "Rantac 150",
+    "Telma 40"
+   ]
+  },
+  {
+   "id": "rx13",
+   "font": "Caveat",
+   "pages": [
+    "rx13_p1.jpg"
+   ],
+   "medicines": [
+    {
+     "name": "Atorva 10",
+     "frequency": "1-1-1",
+     "duration": "x 7 days",
+     "instructions": "after food",
+     "page": 1,
+     "name_box": [
+      114,
+      281,
+      355,
+      313
+     ]
+    },
+    {
+     "name": "Omez",
+     "frequency": "1-0-0",
+     "duration": "for 10 days",
+     "instructions": null,
+     "page": 1,
+     "name_box": [
+      114,
+      348,
+      263,
+      380
+     ]
+    }
+   ],
+   "distinct_medicines": [
+    "Atorva 10",
+    "Omez"
+   ]
+  },
+  {
+   "id": "rx14",
+   "font": "HomemadeApple",
+   "pages": [
+    "rx14_p1.jpg"
+   ],
+   "medicines": [
+    {
+     "name": "Augmentin 625",
+     "frequency": "BD",
+     "duration": "x 3d",
+     "instructions": "after food",
+     "page": 1,
+     "name_box": [
+      106,
+      271,
+      502,
+      324
+     ]
+    },
+    {
+     "name": "Pan 40",
+     "frequency": "1-0-0",
+     "duration": "x 1 month",
+     "instructions": "at night",
+     "page": 1,
+     "name_box": [
+      107,
+      333,
+      228,
+      359
+     ]
+    },
+    {
+     "name": "Omez",
+     "frequency": "0-0-1",
+     "duration": "for 2 weeks",
+     "instructions": "after food",
+     "page": 1,
+     "name_box": [
+      107,
+      383,
+      304,
+      431
+     ]
+    },
+    {
+     "name": "Deslor",
+     "frequency": "SOS",
+     "duration": "x 7 days",
+     "instructions": "after food",
+     "page": 1,
+     "name_box": [
+      106,
+      438,
+      353,
+      469
+     ]
+    }
+   ],
+   "distinct_medicines": [
+    "Augmentin 625",
+    "Deslor",
+    "Omez",
+    "Pan 40"
+   ]
+  },
+  {
+   "id": "rx15",
+   "font": "NanumPenScript",
+   "pages": [
+    "rx15_p1.jpg"
+   ],
+   "medicines": [
+    {
+     "name": "Becosules",
+     "frequency": "OD",
+     "duration": "x 3d",
+     "instructions": null,
+     "page": 1,
+     "name_box": [
+      106,
+      270,
+      281,
+      296
+     ]
+    },
+    {
+     "name": "Pan 40",
+     "frequency": "1-0-0",
+     "duration": "for 10 days",
+     "instructions": null,
+     "page": 1,
+     "name_box": [
+      111,
+      356,
+      324,
+      382
+     ]
+    },
+    {
+     "name": "Amlong 5",
+     "frequency": "SOS",
+     "duration": "x 5d",
+     "instructions": "before food",
+     "page": 1,
+     "name_box": [
+      110,
+      440,
+      368,
+      473
+     ]
+    },
+    {
+     "name": "Deslor",
+     "frequency": "1/2-0-1/2",
+     "duration": "x 5d",
+     "instructions": "at night",
+     "page": 1,
+     "name_box": [
+      110,
+      516,
+      291,
+      554
+     ]
+    }
+   ],
+   "distinct_medicines": [
+    "Amlong 5",
+    "Becosules",
+    "Deslor",
+    "Pan 40"
+   ]
+  },
+  {
+   "id": "rx16",
+   "font": "ReenieBeanie",
+   "pages": [
+    "rx16_p1.jpg"
+   ],
+   "medicines": [
+    {
+     "name": "Glycomet 500",
+     "frequency": "SOS",
+     "duration": "x 1 month",
+     "instructions": "after food",
+     "page": 1,
+     "name_box": [
+      112,
+      275,
+      308,
+      306
+     ]
+    },
+    {
+     "name": "Rantac 150",
+     "frequency": "1-0-1",
+     "duration": "for 10 days",
+     "instructions": null,
+     "page": 1,
+     "name_box": [
+      110,
+      356,
+      316,
+      384
+     ]
+    },
+    {
+     "name": "Atorva 10",
+     "frequency": "1/2-0-1/2",
+     "duration": "x 1 month",
+     "instructions": null,
+     "page": 1,
+     "name_box": [
+      106,
+      429,
+      348,
+      461
+     ]
+    },
+    {
+     "name": "Pan 40",
+     "frequency": "1-0-0",
+     "duration": "for 2 weeks",
+     "instructions": null,
+     "page": 1,
+     "name_box": [
+      108,
+      515,
+      232,
+      541
+     ]
+    }
+   ],
+   "distinct_medicines": [
+    "Atorva 10",
+    "Glycomet 500",
+    "Pan 40",
+    "Rantac 150"
+   ]
+  },
+  {
+   "id": "rx17",
+   "font": "Caveat",
+   "pages": [
+    "rx17_p1.jpg"
+   ],
+   "medicines": [
+    {
+     "name": "Ascoril LS",
+     "frequency": "1-1-1",
+     "duration": "x 7 days",
+     "instructions": null,
+     "page": 1,
+     "name_box": [
+      116,
+      276,
+      359,
+      306
+     ]
+    },
+    {
+     "name": "Dolo 650",
+     "frequency": "OD",
+     "duration": "x 7 days",
+     "instructions": null,
+     "page": 1,
+     "name_box": [
+      112,
+      350,
+      267,
+      382
+     ]
+    },
+    {
+     "name": "Meftal Spas",
+     "frequency": "1/2-0-1/2",
+     "duration": "x 1 month",
+     "instructions": null,
+     "page": 1,
+     "name_box": [
+      115,
+      414,
+      393,
+      459
+     ]
+    },
+    {
+     "name": "Shelcal 500",
+     "frequency": "BD",
+     "duration": "x 3d",
+     "instructions": null,
+     "page": 1,
+     "name_box": [
+      116,
+      488,
+      393,
+      518
+     ]
+    }
+   ],
+   "distinct_medicines": [
+    "Ascoril LS",
+    "Dolo 650",
+    "Meftal Spas",
+    "Shelcal 500"
+   ]
+  },
+  {
+   "id": "rx18",
+   "font": "HomemadeApple",
+   "pages": [
+    "rx18_p1.jpg",
+    "rx18_p2.jpg"
+   ],
+   "medicines": [
+    {
+     "name": "Amlong 5",
+     "frequency": "HS",
+     "duration": "x 1 month",
+     "instructions": "after food",
+     "page": 1,
+     "name_box": [
+      100,
+      275,
+      358,
+      323
+     ]
+    },
+    {
+     "name": "Pan 40",
+     "frequency": "OD",
+     "duration": null,
+     "instructions": "after food",
+     "page": 1,
+     "name_box": [
+      106,
+      327,
+      321,
+      358
+     ]
+    },
+    {
+     "name": "Amlong 5",
+     "frequency": "HS",
+     "duration": null,
+     "instructions": null,
+     "page": 2,
+     "name_box": [
+      107,
+      206,
+      307,
+      256
+     ],
+     "repeat_of": 0
+    }
+   ],
+   "distinct_medicines": [
+    "Amlong 5",
+    "Pan 40"
+   ]
+  }
+ ]
+}
