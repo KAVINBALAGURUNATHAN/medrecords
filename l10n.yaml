@@ -1,0 +1,10 @@
+# AppLocalizations: lib/l10n/app_en.arb (template) + lib/l10n/app_ta.arb.
+# Those two files are BUILT from the per-area fragments l10n_parts/<area>_en.arb
+# and l10n_parts/<area>_ta.arb by `dart run tool/build_arb.dart`; then
+# `flutter gen-l10n` (also run by flutter pub get / run / test) generates
+# lib/l10n/app_localizations*.dart. Never edit lib/l10n/app_*.arb by hand.
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+nullable-getter: true

@@ -9,31 +9,40 @@ import '../../people/domain/person.dart';
 import '../../security/application/app_lock_controller.dart';
 import '../../security/presentation/security_scope.dart';
 import '../../security/presentation/security_section.dart';
+import '../../settings/presentation/language_picker.dart';
+import '../../../l10n/l10n.dart';
 
-/// Onboarding copy. Kept here so tests and the privacy policy stay in step.
+/// Onboarding copy in the app's language ([currentL10n] by default, which
+/// is English in tests). Kept here so tests and the privacy policy stay in
+/// step.
 abstract final class OnboardingText {
-  static const welcomeTitle = 'Welcome to ${AppInfo.name}';
-  static const welcomeBody = 'Keep all your family’s medical records in one place: reports, prescriptions, '
-      'bills and scans, sorted by person and date.';
+  static AppLocalizations _l(AppLocalizations? l) => l ?? currentL10n;
 
-  static const privateTitle = 'Private by design';
+  static String get welcomeTitle => welcomeTitleOf();
+  static String welcomeTitleOf([AppLocalizations? l]) => _l(l).onboardingWelcomeTitle(AppInfo.name);
+  static String get welcomeBody => welcomeBodyOf();
+  static String welcomeBodyOf([AppLocalizations? l]) => _l(l).onboardingWelcomeBody;
+
+  static String get privateTitle => privateTitleOf();
+  static String privateTitleOf([AppLocalizations? l]) => _l(l).onboardingPrivateTitle;
 
   /// True for this build: cloud reading exists only when the build enables
   /// it, and even then only per document, after the user chooses it.
-  static String get privateBody => AppFeatures.cloudReadingAvailable
-      ? 'Your records are stored only on this phone, encrypted. There is no account. '
-          'Documents are read on the phone. A document is sent away for reading only '
-          'when you choose “Read with cloud AI” for it.'
-      : 'Your records are stored only on this phone, encrypted. There is no account '
-          'and nothing is uploaded. Documents are read on the phone.';
+  static String get privateBody => privateBodyOf();
+  static String privateBodyOf([AppLocalizations? l]) =>
+      AppFeatures.cloudReadingAvailable ? _l(l).onboardingPrivateBodyCloud : _l(l).onboardingPrivateBodyLocal;
 
-  static const adviceTitle = 'Not medical advice';
-  static const adviceBody = '${AppInfo.name} stores and organises what your documents say. It does not '
-      'diagnose or give medical advice. Always check with your doctor.';
+  static String get adviceTitle => adviceTitleOf();
+  static String adviceTitleOf([AppLocalizations? l]) => _l(l).onboardingAdviceTitle;
+  static String get adviceBody => adviceBodyOf();
+  static String adviceBodyOf([AppLocalizations? l]) => _l(l).onboardingAdviceBody(AppInfo.name);
 
-  static const setupTitle = 'Who is this for?';
-  static const setupBody = 'Add yourself to start. You can add family members later.';
-  static const setupDoneBody = 'You can add family members any time.';
+  static String get setupTitle => setupTitleOf();
+  static String setupTitleOf([AppLocalizations? l]) => _l(l).onboardingSetupTitle;
+  static String get setupBody => setupBodyOf();
+  static String setupBodyOf([AppLocalizations? l]) => _l(l).onboardingSetupBody;
+  static String get setupDoneBody => setupDoneBodyOf();
+  static String setupDoneBodyOf([AppLocalizations? l]) => _l(l).onboardingSetupDoneBody;
 }
 
 /// A person the user added as themselves.
@@ -110,12 +119,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     setState(() => _addingMe = true);
     try {
       final typed = _name.text.trim();
-      final me = await people.add(name: typed.isEmpty ? 'Me' : typed, relation: 'Me');
+      // "Me" is the stored relation (isMe); the default name follows the
+      // language.
+      final me = await people.add(name: typed.isEmpty ? context.l10n.onboardingDefaultMeName : typed, relation: 'Me');
       if (mounted) setState(() => _addedMe = me);
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.maybeOf(context)
-            ?.showSnackBar(const SnackBar(content: Text('Could not add you. You can do this later.')));
+            ?.showSnackBar(SnackBar(content: Text(context.l10n.onboardingAddMeFailed)));
       }
     } finally {
       if (mounted) setState(() => _addingMe = false);
@@ -124,6 +135,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
+    final language = AppScope.of(context).language;
     return PopScope(
       // System back goes to the previous page; on the first page it leaves
       // the app as usual.
@@ -142,18 +155,23 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   children: [
                     if (_page > 0)
                       IconButton(
-                        tooltip: 'Back',
+                        tooltip: l.back,
                         style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
                         icon: const Icon(Icons.arrow_back),
                         onPressed: () => _goTo(_page - 1),
                       )
                     else
                       const SizedBox(width: 48, height: 48),
-                    const Spacer(),
+                    // English | தமிழ் on the first page, before any text
+                    // needs reading.
+                    if (_page == 0 && language != null)
+                      Expanded(child: Center(child: LanguageToggle(settings: language)))
+                    else
+                      const Spacer(),
                     TextButton(
                       style: TextButton.styleFrom(minimumSize: const Size(64, 48)),
                       onPressed: _finish,
-                      child: const Text('Skip'),
+                      child: Text(l.skip),
                     ),
                   ],
                 ),
@@ -163,20 +181,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   controller: _pages,
                   onPageChanged: (p) => setState(() => _page = p),
                   children: [
-                    const _InfoPage(
+                    _InfoPage(
                       icon: Icons.folder_shared_outlined,
-                      title: OnboardingText.welcomeTitle,
-                      body: OnboardingText.welcomeBody,
+                      title: OnboardingText.welcomeTitleOf(l),
+                      body: OnboardingText.welcomeBodyOf(l),
                     ),
                     _InfoPage(
                       icon: Icons.lock_outline,
-                      title: OnboardingText.privateTitle,
-                      body: OnboardingText.privateBody,
+                      title: OnboardingText.privateTitleOf(l),
+                      body: OnboardingText.privateBodyOf(l),
                     ),
-                    const _InfoPage(
+                    _InfoPage(
                       icon: Icons.medical_information_outlined,
-                      title: OnboardingText.adviceTitle,
-                      body: OnboardingText.adviceBody,
+                      title: OnboardingText.adviceTitleOf(l),
+                      body: OnboardingText.adviceBodyOf(l),
                     ),
                     _SetupPage(
                       name: _name,
@@ -189,14 +207,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 ),
               ),
               Semantics(
-                label: 'Page ${_page + 1} of $_pageCount',
+                label: l.onboardingPageOf(_page + 1, _pageCount),
                 excludeSemantics: true,
                 child: _Dots(count: _pageCount, current: _page),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
                 child: PrimaryButton(
-                  label: _last ? 'Get started' : 'Next',
+                  label: _last ? l.onboardingGetStarted : l.next,
                   loading: _finishing,
                   onPressed: _last ? _finish : () => _goTo(_page + 1),
                 ),
@@ -290,28 +308,29 @@ class _SetupPage extends StatelessWidget {
     final theme = Theme.of(context);
     final lock = SecurityScope.maybeOf(context)?.lock;
     final me = addedMe;
+    final l = context.l10n;
     return _PageBody(
       icon: Icons.person_add_alt_1_outlined,
-      title: OnboardingText.setupTitle,
+      title: OnboardingText.setupTitleOf(l),
       children: [
         Text(
-          offerMe || me != null ? OnboardingText.setupBody : OnboardingText.setupDoneBody,
+          offerMe || me != null ? OnboardingText.setupBodyOf(l) : OnboardingText.setupDoneBodyOf(l),
           style: theme.textTheme.bodyLarge?.copyWith(height: 1.4),
         ),
         const SizedBox(height: 20),
         if (me != null)
-          _Done(text: 'Added ${me.displayName}')
+          _Done(text: l.onboardingAdded(me.displayName))
         else if (offerMe) ...[
           TextField(
             controller: name,
             textCapitalization: TextCapitalization.words,
             textInputAction: TextInputAction.done,
-            decoration: const InputDecoration(labelText: 'Your name (optional)', hintText: 'e.g. Priya'),
+            decoration: InputDecoration(labelText: l.onboardingNameLabel, hintText: l.onboardingNameHint),
             onSubmitted: (_) => onAddMe(),
           ),
           const SizedBox(height: 12),
           SecondaryButton(
-            label: addingMe ? 'Adding…' : 'Add me',
+            label: addingMe ? l.onboardingAdding : l.onboardingAddMe,
             icon: Icons.person_add_alt_1_outlined,
             onPressed: addingMe ? null : onAddMe,
           ),
@@ -351,17 +370,17 @@ class _LockSetupState extends State<_LockSetup> {
     return ListenableBuilder(
       listenable: widget.controller,
       builder: (context, _) {
-        if (widget.controller.enabled) return const _Done(text: 'App lock is on');
+        if (widget.controller.enabled) return _Done(text: context.l10n.onboardingLockOn);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Optional: ask for your fingerprint, face or phone PIN each time the app opens.',
+              context.l10n.onboardingLockBody,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
             ),
             const SizedBox(height: 12),
             SecondaryButton(
-              label: 'Turn on app lock',
+              label: context.l10n.onboardingLockTurnOn,
               icon: Icons.lock_outline,
               onPressed: _busy || widget.controller.authenticating ? null : _turnOn,
             ),
@@ -405,7 +424,7 @@ class _Dots extends StatelessWidget {
       children: [
         Flexible(
           child: Text(
-            'Step ${current + 1} of $count',
+            context.l10n.onboardingStepOf(current + 1, count),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../l10n/l10n.dart';
 
 /// A selectable filter option. Selection is shown with a checkmark as well
 /// as colour, so it does not rely on colour alone.
@@ -41,7 +42,7 @@ class ActiveFilterChip extends StatelessWidget {
     return InputChip(
       label: Text(label),
       onDeleted: onRemove,
-      deleteButtonTooltipMessage: 'Remove filter: $label',
+      deleteButtonTooltipMessage: context.l10n.removeFilter(label),
       materialTapTargetSize: MaterialTapTargetSize.padded,
     );
   }

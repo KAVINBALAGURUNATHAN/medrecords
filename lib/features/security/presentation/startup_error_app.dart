@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/security/secure_startup.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/buttons.dart';
+import '../../../l10n/l10n.dart';
 
 /// Shown instead of the app when the encrypted records cannot be opened.
 /// Nothing was deleted; the message says so.
@@ -12,26 +13,23 @@ class StartupErrorApp extends StatelessWidget {
   final StartupFailureKind kind;
   final VoidCallback onRetry;
 
-  String get _message => switch (kind) {
-        StartupFailureKind.migrationFailed =>
-          'Your records could not be converted to the new encrypted format. '
-              'They were kept exactly as they were. Make sure the phone has free storage space, then try again.',
-        StartupFailureKind.keyStoreUnavailable =>
-          'The phone’s secure key storage could not be read. Unlock the phone and try again; '
-              'restarting the phone can also help.',
-        StartupFailureKind.keyMissing =>
-          'The key that protects your records is no longer available on this phone, so they cannot be opened. '
-              'They have not been deleted. If you have a backup, you can restore it after reinstalling the app.',
-        StartupFailureKind.openFailed =>
-          'Your records could not be opened. They have not been deleted. Please try again.',
+  String _message(AppLocalizations l) => switch (kind) {
+        StartupFailureKind.migrationFailed => l.startupMigrationFailed,
+        StartupFailureKind.keyStoreUnavailable => l.startupKeyStoreUnavailable,
+        StartupFailureKind.keyMissing => l.startupKeyMissing,
+        StartupFailureKind.openFailed => l.startupOpenFailed,
       };
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Medical Records',
+      onGenerateTitle: (context) => context.l10n.appTitle,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
+      // The language setting may not be loaded yet; English until it is.
+      locale: Locale(currentL10n.localeName),
+      supportedLocales: AppLanguages.supported,
+      localizationsDelegates: appLocalizationsDelegates,
       home: Builder(
         builder: (context) {
           final theme = Theme.of(context);
@@ -52,13 +50,13 @@ class StartupErrorApp extends StatelessWidget {
                         ),
                         const SizedBox(height: 24),
                         Text(
-                          'Records could not be opened',
+                          context.l10n.startupErrorTitle,
                           textAlign: TextAlign.center,
                           style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          _message,
+                          _message(context.l10n),
                           textAlign: TextAlign.center,
                           style: theme.textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary),
                         ),
@@ -66,7 +64,7 @@ class StartupErrorApp extends StatelessWidget {
                         if (kind != StartupFailureKind.keyMissing)
                           SizedBox(
                             width: double.infinity,
-                            child: PrimaryButton(label: 'Try again', icon: Icons.refresh, onPressed: onRetry),
+                            child: PrimaryButton(label: context.l10n.tryAgainLower, icon: Icons.refresh, onPressed: onRetry),
                           ),
                       ],
                     ),

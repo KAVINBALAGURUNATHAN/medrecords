@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+
 import '../../../core/security/app_logger.dart';
 import '../../../core/utils/app_clock.dart';
 import '../../appointments/domain/appointment.dart';
@@ -15,7 +17,8 @@ import 'reminder_settings.dart';
 
 /// Reschedules notifications on app start and after every change to plans,
 /// reminders, appointments (including a backup restore) or the
-/// notification setting.
+/// notification setting, or the app's language (notification texts are
+/// written in the language chosen when they are scheduled).
 class ReminderSync {
   ReminderSync({
     required this.medicines,
@@ -24,6 +27,7 @@ class ReminderSync {
     required this.settings,
     this.appointments,
     this.doseLog,
+    this.language,
     this.debounce = const Duration(milliseconds: 300),
     DateTime Function()? clock,
   }) : _clock = clock ?? appNow;
@@ -39,6 +43,10 @@ class ReminderSync {
   /// Doses already marked taken / skipped are not notified again; null
   /// when the dose log is not available.
   final DoseLogRepository? doseLog;
+
+  /// The language setting; a change reschedules everything in the new
+  /// language. Null keeps the texts in the current language.
+  final Listenable? language;
   final Duration debounce;
   final DateTime Function() _clock;
 
@@ -77,6 +85,7 @@ class ReminderSync {
       _marked = const {};
     }
     settings.addListener(_schedule);
+    language?.addListener(_schedule);
   }
 
   void _schedule() {
@@ -129,6 +138,7 @@ class ReminderSync {
   Future<void> dispose() async {
     _timer?.cancel();
     settings.removeListener(_schedule);
+    language?.removeListener(_schedule);
     for (final s in _subs) {
       await s.cancel();
     }

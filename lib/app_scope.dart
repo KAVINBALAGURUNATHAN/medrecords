@@ -11,6 +11,7 @@ import 'features/medicines/application/reminder_settings.dart';
 import 'features/medicines/domain/dose_log_repository.dart';
 import 'features/medicines/domain/medicines_repository.dart';
 import 'features/people/domain/person_repository.dart';
+import 'features/settings/application/language_settings.dart';
 import 'features/processing/application/document_processing_service.dart';
 import 'features/share_in/application/incoming_share_service.dart';
 
@@ -31,6 +32,7 @@ class AppScope extends InheritedWidget {
     this.appointments,
     this.doseLog,
     this.doseActions,
+    this.language,
     this.picker = const DocumentPicker(),
     required super.child,
   });
@@ -75,6 +77,9 @@ class AppScope extends InheritedWidget {
   /// Notification taps (Taken / Skip, open Today). Null in tests/desktop.
   final DoseActionHandler? doseActions;
 
+  /// English / Tamil. Null (tests) keeps English and hides the language rows.
+  final LanguageSettings? language;
+
   static AppScope of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<AppScope>()!;
 
@@ -92,5 +97,6 @@ class AppScope extends InheritedWidget {
       appointments != oldWidget.appointments ||
       doseLog != oldWidget.doseLog ||
       doseActions != oldWidget.doseActions ||
+      language != oldWidget.language ||
       picker != oldWidget.picker;
 }

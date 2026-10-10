@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../processing/application/cloud_consent_preference.dart';
+import '../../../l10n/l10n.dart';
 
 /// Explanation of the optional "Read with cloud AI" step. Shown only in
 /// builds where cloud reading is available. No API key is entered or
@@ -33,6 +34,7 @@ class _CloudAiSectionState extends State<CloudAiSection> {
     final theme = Theme.of(context);
     final secondary = theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant);
 
+    final l = context.l10n;
     Widget line(String text) => Padding(
           padding: const EdgeInsets.only(top: 8),
           child: Text(text, style: secondary),
@@ -41,7 +43,7 @@ class _CloudAiSectionState extends State<CloudAiSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SectionHeader('Cloud AI'),
+        SectionHeader(l.cloudAiHeader),
         Card(
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -55,36 +57,21 @@ class _CloudAiSectionState extends State<CloudAiSection> {
                     const SizedBox(width: 14),
                     Expanded(
                       child: Text(
-                        'Read with cloud AI (optional)',
+                        l.cloudAiTitle,
                         style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
                       ),
                     ),
                   ],
                 ),
-                line(
-                  'When the built-in reading misses details or a photo is hard to read, '
-                  'you can ask a cloud AI to read that one document and suggest the details. '
-                  'You still review and confirm everything before it is saved.',
-                ),
-                line(
-                  'It is used only when you tap “Read with cloud AI” (or “Read handwriting with '
-                  'cloud AI”) on a document. Nothing is sent automatically.',
-                ),
-                line(
-                  'What is sent: only the text read from the document on this phone, or, when '
-                  'that text is unusable or the document looks handwritten or scanned, the photo '
-                  'or pictures of its pages (up to 6). It goes to this app’s cloud AI '
-                  'service, which passes it to an AI provider chosen by the app owner. '
-                  'The app does not store it.',
-                ),
+                line(l.cloudAiWhat),
+                line(l.cloudAiWhen),
+                line(l.cloudAiSent),
                 if (consent != null)
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
                     value: consent.askEveryTime,
-                    title: const Text('Ask before sending handwriting'),
-                    subtitle: const Text(
-                      'Show what will be sent and to whom before page pictures leave this phone (recommended).',
-                    ),
+                    title: Text(l.cloudAiAskTitle),
+                    subtitle: Text(l.cloudAiAskSubtitle),
                     onChanged: (v) async {
                       await consent.setAskEveryTime(v);
                       if (mounted) setState(() {});

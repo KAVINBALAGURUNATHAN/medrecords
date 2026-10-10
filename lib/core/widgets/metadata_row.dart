@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import '../../l10n/l10n.dart';
 
 /// A label with its value underneath. Stacked rather than side by side so
 /// long values and large text sizes never get squeezed. The value is the
@@ -13,6 +14,7 @@ import '../theme/app_theme.dart';
 class MetadataRow extends StatelessWidget {
   const MetadataRow({super.key, required this.label, required this.value});
 
+  /// The English text (tests); shown in the app's language.
   static const notSpecified = 'Not specified';
 
   final String label;
@@ -31,7 +33,7 @@ class MetadataRow extends StatelessWidget {
             Text(label, style: AppTheme.fieldLabel),
             const SizedBox(height: AppSpacing.xs),
             Text(
-              missing ? notSpecified : text,
+              missing ? context.l10n.notSpecified : text,
               style: missing
                   ? AppTheme.fieldValue.copyWith(fontWeight: FontWeight.w400, color: AppColors.textSecondary)
                   : AppTheme.fieldValue,

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import '../../l10n/l10n.dart';
 
+/// The English text (tests); the widget shows it in the app's language.
 const medicalDisclaimerText = 'Not medical advice — check with your doctor.';
 
 /// A quiet one-line reminder that the app only shows what documents say.
@@ -22,7 +24,7 @@ class MedicalDisclaimer extends StatelessWidget {
           const SizedBox(width: 6),
           Expanded(
             child: Text(
-              medicalDisclaimerText,
+              context.l10n.medicalDisclaimer,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
             ),
           ),

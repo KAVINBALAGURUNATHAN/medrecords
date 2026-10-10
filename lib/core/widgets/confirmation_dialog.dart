@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import '../../l10n/l10n.dart';
 
 /// Asks the user to confirm an action. Resolves to true only when the
 /// confirm button is tapped; dismissing the dialog counts as cancel.
@@ -9,7 +10,7 @@ Future<bool> showConfirmationDialog(
   required String title,
   required String message,
   required String confirmLabel,
-  String cancelLabel = 'Cancel',
+  String? cancelLabel,
   bool destructive = false,
 }) async {
   final confirmed = await showDialog<bool>(
@@ -22,7 +23,7 @@ Future<bool> showConfirmationDialog(
           OutlinedButton(
             style: OutlinedButton.styleFrom(minimumSize: const Size(64, 48)),
             onPressed: () => Navigator.pop(context, false),
-            child: Text(cancelLabel),
+            child: Text(cancelLabel ?? context.l10n.cancel),
           ),
           FilledButton(
             style: destructive
@@ -60,13 +61,13 @@ Future<bool> showErrorDialog(
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
-          child: Text(canRetry ? 'Cancel' : 'OK'),
+          child: Text(canRetry ? context.l10n.cancel : context.l10n.ok),
         ),
         if (canRetry)
           FilledButton(
             style: FilledButton.styleFrom(minimumSize: const Size(64, 48)),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Try Again'),
+            child: Text(context.l10n.tryAgain),
           ),
       ],
     ),

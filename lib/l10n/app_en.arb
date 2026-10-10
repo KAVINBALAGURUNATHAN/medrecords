@@ -1,0 +1,202 @@
+{
+  "@@locale": "en",
+  "appTitle": "Medical Records",
+  "@appTitle": {
+    "description": "App name (task switcher)."
+  },
+  "cancel": "Cancel",
+  "ok": "OK",
+  "save": "Save",
+  "delete": "Delete",
+  "edit": "Edit",
+  "close": "Close",
+  "done": "Done",
+  "add": "Add",
+  "remove": "Remove",
+  "change": "Change",
+  "back": "Back",
+  "next": "Next",
+  "skip": "Skip",
+  "yes": "Yes",
+  "no": "No",
+  "notNow": "Not now",
+  "tryAgain": "Try Again",
+  "@tryAgain": {
+    "description": "Retry button (title case)."
+  },
+  "tryAgainLower": "Try again",
+  "@tryAgainLower": {
+    "description": "Retry button (sentence case)."
+  },
+  "relToday": "Today",
+  "relYesterday": "Yesterday",
+  "relTomorrow": "Tomorrow",
+  "relDaysAgo": "{days} days ago",
+  "@relDaysAgo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "relInDays": "In {days} days",
+  "@relInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "clockAm": "{time} AM",
+  "@clockAm": {
+    "description": "12-hour time before noon, e.g. 9:05 AM.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "9:05"
+      }
+    }
+  },
+  "clockPm": "{time} PM",
+  "@clockPm": {
+    "description": "12-hour time from noon, e.g. 4:30 PM.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "4:30"
+      }
+    }
+  },
+  "searchRecordsHint": "Search medical records…",
+  "searchLabel": "Search",
+  "clearSearch": "Clear search",
+  "medicalDisclaimer": "Not medical advice — check with your doctor.",
+  "notSpecified": "Not specified",
+  "removeFilter": "Remove filter: {label}",
+  "@removeFilter": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "errorLabel": "Error",
+  "loadingRecords": "Loading your records",
+  "startupErrorTitle": "Records could not be opened",
+  "startupMigrationFailed": "Your records could not be converted to the new encrypted format. They were kept exactly as they were. Make sure the phone has free storage space, then try again.",
+  "startupKeyStoreUnavailable": "The phone’s secure key storage could not be read. Unlock the phone and try again; restarting the phone can also help.",
+  "startupKeyMissing": "The key that protects your records is no longer available on this phone, so they cannot be opened. They have not been deleted. If you have a backup, you can restore it after reinstalling the app.",
+  "startupOpenFailed": "Your records could not be opened. They have not been deleted. Please try again.",
+  "navToday": "Today",
+  "@navToday": {
+    "description": "Bottom tab. Must fit 5 tabs at 360dp: keep very short."
+  },
+  "navRecords": "Records",
+  "navVisits": "Visits",
+  "@navVisits": {
+    "description": "Bottom tab for appointments (short)."
+  },
+  "navVisitsTooltip": "Appointments",
+  "navMedicines": "Medicines",
+  "navMore": "More",
+  "moreTitle": "More",
+  "moreTrends": "Trends",
+  "moreMedicineHistory": "Medicine history",
+  "moreEmergencyCard": "Emergency card",
+  "moreShareWithDoctor": "Share with doctor",
+  "onboardingWelcomeTitle": "Welcome to {appName}",
+  "@onboardingWelcomeTitle": {
+    "placeholders": {
+      "appName": {
+        "type": "String",
+        "example": "MedRecords"
+      }
+    }
+  },
+  "onboardingWelcomeBody": "Keep all your family’s medical records in one place: reports, prescriptions, bills and scans, sorted by person and date.",
+  "onboardingPrivateTitle": "Private by design",
+  "onboardingPrivateBodyCloud": "Your records are stored only on this phone, encrypted. There is no account. Documents are read on the phone. A document is sent away for reading only when you choose “Read with cloud AI” for it.",
+  "onboardingPrivateBodyLocal": "Your records are stored only on this phone, encrypted. There is no account and nothing is uploaded. Documents are read on the phone.",
+  "onboardingAdviceTitle": "Not medical advice",
+  "onboardingAdviceBody": "{appName} stores and organises what your documents say. It does not diagnose or give medical advice. Always check with your doctor.",
+  "@onboardingAdviceBody": {
+    "placeholders": {
+      "appName": {
+        "type": "String",
+        "example": "MedRecords"
+      }
+    }
+  },
+  "onboardingSetupTitle": "Who is this for?",
+  "onboardingSetupBody": "Add yourself to start. You can add family members later.",
+  "onboardingSetupDoneBody": "You can add family members any time.",
+  "onboardingDefaultMeName": "Me",
+  "@onboardingDefaultMeName": {
+    "description": "Name saved for the user when they leave the name field empty."
+  },
+  "onboardingAddMeFailed": "Could not add you. You can do this later.",
+  "onboardingPageOf": "Page {page} of {count}",
+  "@onboardingPageOf": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingStepOf": "Step {step} of {count}",
+  "@onboardingStepOf": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingGetStarted": "Get started",
+  "onboardingAdded": "Added {name}",
+  "@onboardingAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingNameLabel": "Your name (optional)",
+  "onboardingNameHint": "e.g. Priya",
+  "onboardingAdding": "Adding…",
+  "onboardingAddMe": "Add me",
+  "onboardingLockOn": "App lock is on",
+  "onboardingLockBody": "Optional: ask for your fingerprint, face or phone PIN each time the app opens.",
+  "onboardingLockTurnOn": "Turn on app lock",
+  "settingsTitle": "Settings",
+  "settingsLanguageHeader": "Language",
+  "languageRowTitle": "Language / மொழி",
+  "@languageRowTitle": {
+    "description": "Kept in both languages in every locale so it can always be found."
+  },
+  "settingsPrivacyHeader": "Privacy",
+  "settingsRemindersHeader": "Reminders",
+  "settingsSecurityHeader": "Security",
+  "settingsCloudHeader": "Reading documents with AI",
+  "settingsAboutHeader": "About & privacy",
+  "privacyCardTitle": "Your records stay on this phone.",
+  "privacyPointEncrypted": "Records and document files are kept in this app’s private storage and are encrypted (locked) on this phone. The keys are kept in the phone’s secure key storage.",
+  "privacyPointNoBackups": "They are not included in phone or cloud backups. There is no account.",
+  "privacyPointUploadCloud": "Nothing is uploaded unless you tap “Read with cloud AI” for a document and agree. Then only that document’s text (or its photo, if the text cannot be read) is sent to this app’s cloud AI service to be read. The app does not store it.",
+  "privacyPointUploadNone": "Nothing is uploaded: reading and organising documents happens only on this phone.",
+  "privacyPointBackupPassword": "Backups you make are locked with your password. Anyone who knows the password can open them.",
+  "privacyPointRooted": "Encryption cannot protect records on a rooted, jailbroken or otherwise compromised phone.",
+  "privacyTechnical": "Technical details: database encrypted with SQLCipher, each document file with AES-256; keys protected by Android Keystore / iOS Keychain.",
+  "cloudAiHeader": "Cloud AI",
+  "cloudAiTitle": "Read with cloud AI (optional)",
+  "cloudAiWhat": "When the built-in reading misses details or a photo is hard to read, you can ask a cloud AI to read that one document and suggest the details. You still review and confirm everything before it is saved.",
+  "cloudAiWhen": "It is used only when you tap “Read with cloud AI” (or “Read handwriting with cloud AI”) on a document. Nothing is sent automatically.",
+  "cloudAiSent": "What is sent: only the text read from the document on this phone, or, when that text is unusable or the document looks handwritten or scanned, the photo or pictures of its pages (up to 6). It goes to this app’s cloud AI service, which passes it to an AI provider chosen by the app owner. The app does not store it.",
+  "cloudAiAskTitle": "Ask before sending handwriting",
+  "cloudAiAskSubtitle": "Show what will be sent and to whom before page pictures leave this phone (recommended)."
+}

@@ -6,6 +6,11 @@ import 'package:flutter/material.dart';
 /// The app font, bundled in assets/fonts (see pubspec.yaml).
 const appFontFamily = 'AppRoboto';
 
+/// AppRoboto has no Tamil letters; Tamil text is drawn with the bundled
+/// Noto Sans Tamil (pubspec "NotoSansTamil") so it looks the same on
+/// every phone instead of depending on the phone's own Tamil font.
+const appFontFallback = ['NotoSansTamil'];
+
 abstract final class AppColors {
   static const background = Color(0xFFF8FAFC);
   static const card = Color(0xFFFFFFFF);
@@ -126,6 +131,7 @@ abstract final class AppTheme {
   /// A field's label on detail screens ("Doctor"): small and muted.
   static const fieldLabel = TextStyle(
     fontFamily: appFontFamily,
+    fontFamilyFallback: appFontFallback,
     fontSize: 14,
     height: 1.3,
     letterSpacing: 0,
@@ -137,6 +143,7 @@ abstract final class AppTheme {
   /// dominant text of the row.
   static const fieldValue = TextStyle(
     fontFamily: appFontFamily,
+    fontFamilyFallback: appFontFallback,
     fontSize: 18,
     height: 1.35,
     letterSpacing: 0,
@@ -147,6 +154,7 @@ abstract final class AppTheme {
   /// Section headings on screens ("Test results").
   static const sectionTitle = TextStyle(
     fontFamily: appFontFamily,
+    fontFamilyFallback: appFontFallback,
     fontSize: 20,
     height: 1.25,
     letterSpacing: 0,
@@ -180,7 +188,12 @@ abstract final class AppTheme {
     );
     // Bundled static Roboto (pubspec "AppRoboto"): the system Roboto on
     // Android 15 is a variable font that Flutter draws condensed.
-    final base = ThemeData(colorScheme: scheme, useMaterial3: true, fontFamily: appFontFamily);
+    final base = ThemeData(
+      colorScheme: scheme,
+      useMaterial3: true,
+      fontFamily: appFontFamily,
+      fontFamilyFallback: appFontFallback,
+    );
     final textTheme = base.textTheme.apply(
       bodyColor: AppColors.text,
       displayColor: AppColors.navy,

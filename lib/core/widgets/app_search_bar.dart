@@ -1,19 +1,21 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import '../../l10n/l10n.dart';
 
 class AppSearchBar extends StatelessWidget {
   const AppSearchBar({
     super.key,
     required this.controller,
     required this.onChanged,
-    this.hintText = 'Search medical records…',
+    this.hintText,
     this.autofocus = false,
   });
 
   final TextEditingController controller;
   final ValueChanged<String> onChanged;
-  final String hintText;
+  /// Defaults to "Search medical records…".
+  final String? hintText;
   final bool autofocus;
 
   @override
@@ -26,8 +28,8 @@ class AppSearchBar extends StatelessWidget {
         onChanged: onChanged,
         textInputAction: TextInputAction.search,
         decoration: InputDecoration(
-          hintText: hintText,
-          prefixIcon: const Icon(Icons.search, semanticLabel: 'Search'),
+          hintText: hintText ?? context.l10n.searchRecordsHint,
+          prefixIcon: Icon(Icons.search, semanticLabel: context.l10n.searchLabel),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(AppTheme.radius),
           ),
@@ -42,7 +44,7 @@ class AppSearchBar extends StatelessWidget {
           suffixIcon: value.text.isEmpty
               ? null
               : IconButton(
-                  tooltip: 'Clear search',
+                  tooltip: context.l10n.clearSearch,
                   icon: const Icon(Icons.close),
                   onPressed: () {
                     controller.clear();

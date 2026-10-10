@@ -12,6 +12,8 @@ import '../../medicines/presentation/reminder_settings_section.dart';
 import '../../security/presentation/security_scope.dart';
 import '../../security/presentation/security_section.dart';
 import 'cloud_ai_section.dart';
+import 'language_picker.dart';
+import '../../../l10n/l10n.dart';
 
 /// Only states what the current implementation actually does: records live
 /// in app-private storage, backups are disabled (Android: allowBackup=false
@@ -30,40 +32,48 @@ class SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
+    final language = AppScope.of(context).language;
     return Scaffold(
-      appBar: AppBar(title: const Text('Settings')),
+      appBar: AppBar(title: Text(l.settingsTitle)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.sm, AppSpacing.screen, AppSpacing.xxl),
         children: [
-          const SectionHeader('Privacy'),
+          // First, so someone who cannot read the current language finds it.
+          if (language != null) ...[
+            SectionHeader(l.settingsLanguageHeader),
+            LanguageTile(settings: language),
+            const SizedBox(height: AppSpacing.xxl),
+          ],
+          SectionHeader(l.settingsPrivacyHeader),
           const _PrivacyCard(),
           if (AppScope.of(context).reminderSettings case final reminders?) ...[
             const SizedBox(height: AppSpacing.xxl),
-            const SectionHeader('Reminders'),
+            SectionHeader(l.settingsRemindersHeader),
             ReminderSettingsSection(settings: reminders),
           ],
           if (SecurityScope.maybeOf(context) != null) ...[
             const SizedBox(height: AppSpacing.xxl),
-            const SectionHeader('Security'),
+            SectionHeader(l.settingsSecurityHeader),
             const SecuritySection(),
           ],
           if (AppFeatures.cloudReadingAvailable) ...[
             const SizedBox(height: AppSpacing.xxl),
-            const SectionHeader('Reading documents with AI'),
+            SectionHeader(l.settingsCloudHeader),
             CloudAiSection(consent: AppScope.of(context).processing?.cloudConsent),
           ],
           const SizedBox(height: AppSpacing.xxl),
-          const SectionHeader('About & privacy'),
+          SectionHeader(l.settingsAboutHeader),
           const AboutSection(),
           // DEVELOPMENT-ONLY entry point. Never shown in release builds.
           if (kDebugMode && DatabaseViewerScope.maybeOf(context) != null) ...[
             const SizedBox(height: AppSpacing.xxl),
-            const SectionHeader('Developer'),
+            const SectionHeader('Developer'), // l10n-ignore: debug builds only
             Card(
               child: ListTile(
                 leading: const Icon(Icons.storage_outlined, color: AppColors.primary),
-                title: const Text('Database Viewer'),
-                subtitle: const Text('Debug builds only'),
+                title: const Text('Database Viewer'), // l10n-ignore: debug builds only
+                subtitle: const Text('Debug builds only'), // l10n-ignore: debug builds only
                 trailing: const Icon(Icons.chevron_right, color: AppColors.primary),
                 onTap: () =>
                     Navigator.of(context).push(MaterialPageRoute(builder: (_) => const DatabaseViewerScreen())),
@@ -83,34 +93,16 @@ class _PrivacyCard extends StatelessWidget {
 
   // Short, plain statements; the technical names are in one small line
   // below for anyone who wants them.
-  static List<(IconData, String)> get _points => [
-        (
-          Icons.enhanced_encryption_outlined,
-          'Records and document files are kept in this app’s private storage and are '
-              'encrypted (locked) on this phone. The keys are kept in the phone’s secure key storage.',
-        ),
-        (Icons.cloud_off_outlined, 'They are not included in phone or cloud backups. There is no account.'),
+  static List<(IconData, String)> _points(AppLocalizations l) => [
+        (Icons.enhanced_encryption_outlined, l.privacyPointEncrypted),
+        (Icons.cloud_off_outlined, l.privacyPointNoBackups),
         (
           Icons.upload_outlined,
-          AppFeatures.cloudReadingAvailable
-              ? 'Nothing is uploaded unless you tap “Read with cloud AI” '
-                  'for a document and agree. Then only that document’s text '
-                  '(or its photo, if the text cannot be read) is sent to this app’s '
-                  'cloud AI service to be read. The app does not store it.'
-              : 'Nothing is uploaded: reading and organising documents happens only on this phone.',
+          AppFeatures.cloudReadingAvailable ? l.privacyPointUploadCloud : l.privacyPointUploadNone,
         ),
-        (
-          Icons.key_outlined,
-          'Backups you make are locked with your password. Anyone who knows the password can open them.',
-        ),
-        (
-          Icons.warning_amber_outlined,
-          'Encryption cannot protect records on a rooted, jailbroken or otherwise compromised phone.',
-        ),
+        (Icons.key_outlined, l.privacyPointBackupPassword),
+        (Icons.warning_amber_outlined, l.privacyPointRooted),
       ];
-
-  static const _technical = 'Technical details: database encrypted with SQLCipher, each document file with '
-      'AES-256; keys protected by Android Keystore / iOS Keychain.';
 
   @override
   Widget build(BuildContext context) {
@@ -129,13 +121,13 @@ class _PrivacyCard extends StatelessWidget {
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Text(
-                    'Your records stay on this phone.',
+                    context.l10n.privacyCardTitle,
                     style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
                   ),
                 ),
               ],
             ),
-            for (final (icon, text) in _points)
+            for (final (icon, text) in _points(context.l10n))
               Padding(
                 padding: const EdgeInsets.only(top: AppSpacing.md),
                 child: Row(
@@ -148,7 +140,7 @@ class _PrivacyCard extends StatelessWidget {
                 ),
               ),
             const SizedBox(height: AppSpacing.md),
-            Text(_technical, style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textSecondary)),
+            Text(context.l10n.privacyTechnical, style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textSecondary)),
           ],
         ),
       ),

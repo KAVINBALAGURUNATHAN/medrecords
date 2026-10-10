@@ -28,6 +28,8 @@ import 'features/medicines/data/drift_medicines_repository.dart';
 import 'features/medicines/data/local_notifications_gateway.dart';
 import 'features/people/data/drift_person_repository.dart';
 import 'features/onboarding/application/onboarding_settings.dart';
+import 'features/settings/application/language_settings.dart';
+import 'l10n/l10n.dart';
 import 'features/processing/application/cloud_consent_preference.dart';
 import 'features/processing/application/document_processing_service.dart';
 import 'features/processing/data/cloud_document_reader.dart';
@@ -62,7 +64,10 @@ Future<void> main() async {
   final reminderSettings = ReminderSettings(OsSecretStore());
   // "Read handwriting with cloud AI": always ask (default) or not.
   final cloudConsent = CloudConsentPreference(OsSecretStore());
+  // English (default) or Tamil; Tamil month names for dates.
+  final language = LanguageSettings(OsSecretStore());
   final settingsLoaded = Future.wait([
+    initAppDateFormatting().then((_) => language.load()),
     lock.load(),
     onboarding.load(),
     reminderSettings.load(),
@@ -124,6 +129,7 @@ Future<void> main() async {
       settings: reminderSettings,
       appointments: appointments,
       doseLog: doseLog,
+      language: language,
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       sync.start();
@@ -146,6 +152,7 @@ Future<void> main() async {
     appointments: appointments,
     doseLog: doseLog,
     doseActions: doseActions,
+    language: language,
     reminderScheduler: reminderScheduler,
     reminderSettings: reminderSettings,
     // On-device only: PDF text via pdfrx, OCR via bundled ML Kit model.

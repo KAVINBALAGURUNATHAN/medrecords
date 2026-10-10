@@ -6,9 +6,11 @@ import '../../../core/theme/app_theme.dart';
 import '../../emergency/presentation/emergency_card_screen.dart';
 import '../../medicines/presentation/missed_doses_screen.dart';
 import '../../people/domain/person.dart';
+import '../../settings/presentation/language_picker.dart';
 import '../../settings/presentation/settings_screen.dart';
 import '../../summary/presentation/doctor_summary_screen.dart';
 import '../../trends/presentation/trends_screen.dart';
+import '../../../l10n/l10n.dart';
 
 /// "More": the other sections in one simple list.
 class MoreScreen extends StatelessWidget {
@@ -39,6 +41,7 @@ class MoreScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final scope = AppScope.of(context);
     final emergency = scope.people != null && scope.emergency != null;
+    final l = context.l10n;
     Widget item(IconData icon, String label, VoidCallback onTap, {Color color = AppColors.primary}) => Card(
           elevation: 0,
           margin: const EdgeInsets.only(bottom: 12),
@@ -51,18 +54,24 @@ class MoreScreen extends StatelessWidget {
           ),
         );
     return Scaffold(
-      appBar: AppBar(title: const Text('More')),
+      appBar: AppBar(title: Text(l.moreTitle)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
-          item(Icons.show_chart, 'Trends', () => _push(context, const TrendsScreen())),
+          item(Icons.show_chart, l.moreTrends, () => _push(context, const TrendsScreen())),
           if (scope.doseLog != null && scope.medicines != null)
-            item(Icons.event_busy_outlined, 'Medicine history', () => _push(context, const MissedDosesScreen())),
+            item(Icons.event_busy_outlined, l.moreMedicineHistory, () => _push(context, const MissedDosesScreen())),
           if (emergency)
-            item(Icons.emergency_outlined, 'Emergency card', () => _push(context, const EmergencyCardScreen()),
+            item(Icons.emergency_outlined, l.moreEmergencyCard, () => _push(context, const EmergencyCardScreen()),
                 color: AppColors.errorStrong),
-          item(Icons.ios_share, 'Share with doctor', () => _shareWithDoctor(context)),
-          item(Icons.settings_outlined, 'Settings', () => _push(context, const SettingsScreen())),
+          item(Icons.ios_share, l.moreShareWithDoctor, () => _shareWithDoctor(context)),
+          item(Icons.settings_outlined, l.settingsTitle, () => _push(context, const SettingsScreen())),
+          if (scope.language case final language?)
+            Card(
+              elevation: 0,
+              margin: const EdgeInsets.only(bottom: 12),
+              child: LanguageTile(settings: language, card: false),
+            ),
         ],
       ),
     );

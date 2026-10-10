@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 import 'buttons.dart';
+import '../../l10n/l10n.dart';
 
 /// "Nothing here yet" inside a list section: an icon, a short title and
 /// one line on what to do next. The action button sits below it.
@@ -138,7 +139,7 @@ class ErrorState extends StatelessWidget {
             Icon(Icons.error_outline,
                 size: 40,
                 color: theme.colorScheme.error,
-                semanticLabel: 'Error'),
+                semanticLabel: context.l10n.errorLabel),
             const SizedBox(height: 16),
             Text(
               message,
@@ -148,7 +149,7 @@ class ErrorState extends StatelessWidget {
             if (onRetry != null) ...[
               const SizedBox(height: 24),
               SecondaryButton(
-                label: 'Try Again',
+                label: context.l10n.tryAgain,
                 icon: Icons.refresh,
                 onPressed: onRetry,
               ),
@@ -187,17 +188,17 @@ class LoadingState extends StatelessWidget {
 /// loads, so the screen keeps its layout instead of jumping from a spinner.
 /// Static (no shimmer): calm, and costs no frames.
 class CardListSkeleton extends StatelessWidget {
-  const CardListSkeleton({super.key, this.count = 4, this.message = 'Loading your records'});
+  const CardListSkeleton({super.key, this.count = 4, this.message});
 
   final int count;
 
-  /// Read by screen readers.
-  final String message;
+  /// Read by screen readers. Defaults to "Loading your records".
+  final String? message;
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: message,
+      label: message ?? context.l10n.loadingRecords,
       liveRegion: true,
       container: true,
       child: ExcludeSemantics(

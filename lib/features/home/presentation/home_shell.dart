@@ -7,6 +7,7 @@ import '../../medicines/application/dose_actions.dart';
 import '../../timeline/presentation/timeline_screen.dart';
 import '../../today/presentation/today_screen.dart';
 import 'more_screen.dart';
+import '../../../l10n/l10n.dart';
 
 /// The app's main sections, switched with a bottom navigation bar:
 /// Today (when medicines and the dose log are available), Records (the
@@ -22,8 +23,14 @@ class HomeShell extends StatefulWidget {
 }
 
 class _Section {
-  const _Section(this.label, this.icon, this.selectedIcon, this.build);
+  const _Section(this.id, this.label, this.icon, this.selectedIcon, this.build, {this.tooltip});
+
+  /// Stable key for the built-page cache (labels change with the language).
+  final String id;
   final String label;
+
+  /// Full name for screen readers when [label] is shortened.
+  final String? tooltip;
   final IconData icon;
   final IconData selectedIcon;
   final WidgetBuilder build;
@@ -62,28 +69,33 @@ class _HomeShellState extends State<HomeShell> {
 
   static bool _hasToday(AppScope scope) => scope.medicines != null && scope.doseLog != null;
 
-  List<_Section> _sections(AppScope scope) => [
-        if (_hasToday(scope)) _Section('Today', Icons.today_outlined, Icons.today, (_) => const TodayScreen()),
-        _Section('Records', Icons.description_outlined, Icons.description, (_) => const TimelineScreen()),
+  List<_Section> _sections(AppScope scope, AppLocalizations l) => [
+        if (_hasToday(scope))
+          _Section('today', l.navToday, Icons.today_outlined, Icons.today, (_) => const TodayScreen()),
+        _Section('records', l.navRecords, Icons.description_outlined, Icons.description, (_) => const TimelineScreen()),
+        // "Appointments" does not fit five tabs; the tab says "Visits" and
+        // screen readers hear the full name.
         if (scope.appointments != null)
-          _Section('Visits', Icons.event_outlined, Icons.event, (_) => const AppointmentsScreen()),
+          _Section('visits', l.navVisits, Icons.event_outlined, Icons.event, (_) => const AppointmentsScreen(),
+              tooltip: l.navVisitsTooltip),
         if (scope.medicines != null)
-          _Section('Medicines', Icons.medication_outlined, Icons.medication, (_) => const MedicinesScreen()),
-        _Section('More', Icons.menu, Icons.menu_open, (_) => const MoreScreen()),
+          _Section('medicines', l.navMedicines, Icons.medication_outlined, Icons.medication,
+              (_) => const MedicinesScreen()),
+        _Section('more', l.navMore, Icons.menu, Icons.menu_open, (_) => const MoreScreen()),
       ];
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final sections = _sections(AppScope.of(context));
+    final sections = _sections(AppScope.of(context), context.l10n);
     if (_index >= sections.length) _index = 0;
     final current = sections[_index];
-    _built.putIfAbsent(current.label, () => current.build(context));
+    _built.putIfAbsent(current.id, () => current.build(context));
     return Scaffold(
       body: Stack(
         children: [
           for (final (i, s) in sections.indexed)
-            if (_built[s.label] case final page?)
+            if (_built[s.id] case final page?)
               Offstage(
                 offstage: i != _index,
                 child: TickerMode(
@@ -112,9 +124,7 @@ class _HomeShellState extends State<HomeShell> {
                 icon: Icon(s.icon),
                 selectedIcon: Icon(s.selectedIcon),
                 label: s.label,
-                // "Appointments" does not fit five tabs; the tab says
-                // "Visits" and screen readers hear the full name.
-                tooltip: s.label == 'Visits' ? 'Appointments' : null,
+                tooltip: s.tooltip,
               ),
           ],
         ),

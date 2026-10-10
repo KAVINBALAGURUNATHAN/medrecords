@@ -1,0 +1,28 @@
+{
+  "settingsTitle": "Settings",
+  "settingsLanguageHeader": "Language",
+  "languageRowTitle": "Language / மொழி",
+  "@languageRowTitle": {"description": "Kept in both languages in every locale so it can always be found."},
+  "settingsPrivacyHeader": "Privacy",
+  "settingsRemindersHeader": "Reminders",
+  "settingsSecurityHeader": "Security",
+  "settingsCloudHeader": "Reading documents with AI",
+  "settingsAboutHeader": "About & privacy",
+
+  "privacyCardTitle": "Your records stay on this phone.",
+  "privacyPointEncrypted": "Records and document files are kept in this app’s private storage and are encrypted (locked) on this phone. The keys are kept in the phone’s secure key storage.",
+  "privacyPointNoBackups": "They are not included in phone or cloud backups. There is no account.",
+  "privacyPointUploadCloud": "Nothing is uploaded unless you tap “Read with cloud AI” for a document and agree. Then only that document’s text (or its photo, if the text cannot be read) is sent to this app’s cloud AI service to be read. The app does not store it.",
+  "privacyPointUploadNone": "Nothing is uploaded: reading and organising documents happens only on this phone.",
+  "privacyPointBackupPassword": "Backups you make are locked with your password. Anyone who knows the password can open them.",
+  "privacyPointRooted": "Encryption cannot protect records on a rooted, jailbroken or otherwise compromised phone.",
+  "privacyTechnical": "Technical details: database encrypted with SQLCipher, each document file with AES-256; keys protected by Android Keystore / iOS Keychain.",
+
+  "cloudAiHeader": "Cloud AI",
+  "cloudAiTitle": "Read with cloud AI (optional)",
+  "cloudAiWhat": "When the built-in reading misses details or a photo is hard to read, you can ask a cloud AI to read that one document and suggest the details. You still review and confirm everything before it is saved.",
+  "cloudAiWhen": "It is used only when you tap “Read with cloud AI” (or “Read handwriting with cloud AI”) on a document. Nothing is sent automatically.",
+  "cloudAiSent": "What is sent: only the text read from the document on this phone, or, when that text is unusable or the document looks handwritten or scanned, the photo or pictures of its pages (up to 6). It goes to this app’s cloud AI service, which passes it to an AI provider chosen by the app owner. The app does not store it.",
+  "cloudAiAskTitle": "Ask before sending handwriting",
+  "cloudAiAskSubtitle": "Show what will be sent and to whom before page pictures leave this phone (recommended)."
+}
