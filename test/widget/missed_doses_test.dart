@@ -198,12 +198,11 @@ void main() {
   });
 
   group('Medicines tab', () {
-    testWidgets('a 7-day dot row and "3 missed in the last 7 days" under each medicine; opens Missed doses for it',
+    testWidgets('"3 missed in the last 7 days" under each medicine; opens Missed doses for it',
         (tester) async {
       await _pump(tester, const MedicinesScreen(), plans: [_amma, _appa], entries: _ammaEntries);
       expect(find.text('3 missed in the last 7 days'), findsOneWidget);
       expect(find.text('6 missed in the last 7 days'), findsOneWidget);
-      expect(find.bySemanticsLabel('Monday, 28 September 2026: All missed: 2 missed'), findsOneWidget);
       expect(find.text('Dose history'), findsNWidgets(2), reason: 'kept');
       expect(find.widgetWithText(TextButton, 'Missed doses'), findsOneWidget, reason: 'header link');
 

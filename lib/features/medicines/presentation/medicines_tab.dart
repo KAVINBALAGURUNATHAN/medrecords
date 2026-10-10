@@ -16,7 +16,6 @@ import '../domain/dose_trends.dart';
 import '../domain/medication_plan.dart';
 import '../domain/prescription_prefill.dart';
 import 'dose_history_screen.dart';
-import 'dose_trend_widgets.dart';
 import 'missed_doses_screen.dart';
 import 'reminder_flows.dart';
 import 'reminder_widgets.dart';
@@ -183,9 +182,17 @@ class PlanCard extends StatelessWidget {
         ? 'As needed — no reminders'
         : plan.times.isEmpty
         ? 'No reminder times'
-        : plan.times.map((t) => formatDoseTime(context, t)).join(' · ');
+        : null;
+    // Times grouped by part of the day; a time never breaks across lines.
+    final byPart = <DayPart, List<String>>{};
+    if (!plan.asNeeded) {
+      for (final t in [...plan.times]..sort()) {
+        byPart.putIfAbsent(DayPart.of(t.hour), () => []).add(formatDoseTime(context, t).replaceAll(' ', ' '));
+      }
+    }
+    final perDay = plan.times.length == 1 ? 'Once a day' : '${plan.times.length} times a day';
     final dates = plan.endDate == null
-        ? 'From ${formatLongDate(plan.startDate)} · no end date'
+        ? 'Since ${formatLongDate(plan.startDate)}'
         : '${formatLongDate(plan.startDate)} to ${formatLongDate(plan.endDate!)}';
     final origin = prescribedByText(source);
     // Doses can be marked for plans with reminder times.
@@ -213,25 +220,38 @@ class PlanCard extends StatelessWidget {
                         ),
                         if (plan.dosage case final d? when d.isNotEmpty) Text(d, style: theme.textTheme.bodyLarge),
                         const SizedBox(height: 4),
-                        Row(
-                          children: [
-                            ExcludeSemantics(
-                              child: Icon(
-                                plan.asNeeded ? Icons.notifications_off_outlined : Icons.alarm,
-                                size: 18,
-                                color: AppColors.primary,
+                        if (schedule != null)
+                          Text(
+                            schedule,
+                            style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600, color: AppColors.text),
+                          )
+                        else ...[
+                          for (final MapEntry(key: part, value: times) in byPart.entries)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 4),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  SizedBox(
+                                    width: 96,
+                                    child: Text(part.label, style: muted),
+                                  ),
+                                  Expanded(
+                                    child: Text(
+                                      times.join(', '),
+                                      style: theme.textTheme.bodyLarge?.copyWith(
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColors.text,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                            const SizedBox(width: 6),
-                            Expanded(
-                              child: Text(
-                                schedule,
-                                style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600, color: AppColors.text),
-                              ),
-                            ),
-                          ],
-                        ),
-                        Text(dates, style: muted),
+                          const SizedBox(height: 4),
+                          Text('$perDay · $dates', style: muted),
+                        ],
+                        if (schedule != null) Text(dates, style: muted),
                         if (plan.instructions case final i? when i.isNotEmpty) Text(i, style: muted),
                         if (origin != null) Text(origin, style: muted),
                         if (status == PlanStatus.paused)
@@ -246,11 +266,7 @@ class PlanCard extends StatelessWidget {
                     ),
                   ),
                   if (week case final days?) ...[
-                    const SizedBox(height: 10),
-                    Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: DayDotsRow(days: days, now: appNow(), iconSize: 26),
-                    ),
+                    const SizedBox(height: 6),
                     Semantics(
                       button: true,
                       label: '${plan.medicineName}: ${missedInLastDaysLine(DoseTrends.total(days).missed)}. Open missed doses',
