@@ -201,6 +201,13 @@ Timeline overflow menu → **Emergency card**, or the small red **Emergency** ch
 - **Share card** shows the exact plain text first, then hands it to the OS share sheet (`share_plus`). **Copy to phone's emergency info** copies the same text to the clipboard with steps to paste it into the phone's emergency information (Settings → Safety & emergency → Medical information on Android; Medical ID on iPhone). The app does **not** and cannot set that information itself.
 - The card is behind the app lock like the rest of the app. **Possible future addition:** a lock-screen-accessible card. Android shows "medical info" from system settings on the lock screen; as far as we know there is no public API for an app to write it, so the copy helper is the route today. A lock-screen widget or a separate unlocked card would need its own privacy review.
 
+### Language (English / தமிழ்)
+
+- English (default) and Tamil. Switch in Settings → Language, in More → "Language / மொழி", or with the "English | தமிழ்" toggle on the first onboarding page. Applies at once; saved in the OS secure store (`app.language`); reminders are rescheduled with texts in the new language.
+- Strings: per-area fragments in `l10n_parts/<area>_en.arb` / `<area>_ta.arb`, merged by `dart run tool/build_arb.dart` into `lib/l10n/app_en.arb` / `app_ta.arb`, then `flutter gen-l10n`. Widgets use `context.l10n`; code without a context uses `currentL10n`.
+- Tamil text is drawn with the bundled Noto Sans Tamil (theme `fontFamilyFallback`).
+- **Tamil strings need native-speaker review before release.** Term choices: `docs/tamil_glossary.md`.
+
 ### Onboarding, privacy policy, disclaimers
 
 - The app's public name is the single constant `AppInfo.name` (`lib/core/config/app_info.dart`); the privacy contact `AppInfo.privacyContact` is a placeholder (TODO before release).
