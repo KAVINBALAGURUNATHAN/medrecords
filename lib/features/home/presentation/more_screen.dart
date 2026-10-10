@@ -4,6 +4,7 @@ import '../../../app_scope.dart';
 import '../../../core/security/app_logger.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../emergency/presentation/emergency_card_screen.dart';
+import '../../medicines/presentation/missed_doses_screen.dart';
 import '../../people/domain/person.dart';
 import '../../settings/presentation/settings_screen.dart';
 import '../../summary/presentation/doctor_summary_screen.dart';
@@ -55,6 +56,8 @@ class MoreScreen extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
           item(Icons.show_chart, 'Trends', () => _push(context, const TrendsScreen())),
+          if (scope.doseLog != null && scope.medicines != null)
+            item(Icons.event_busy_outlined, 'Medicine history', () => _push(context, const MissedDosesScreen())),
           if (emergency)
             item(Icons.emergency_outlined, 'Emergency card', () => _push(context, const EmergencyCardScreen()),
                 color: AppColors.errorStrong),

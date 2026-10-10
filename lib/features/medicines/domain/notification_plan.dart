@@ -2,6 +2,7 @@ import '../../../core/utils/clock_time.dart';
 import '../../../core/utils/date_format.dart';
 import '../../appointments/domain/appointment.dart';
 import 'dose_time.dart';
+import 'dose_trends.dart';
 import 'medication_plan.dart';
 import 'reminder.dart';
 
@@ -97,6 +98,9 @@ abstract final class NotificationIds {
   static const maxReminderId = appointmentBase - 1;
   static const maxAppointmentId = planBase - appointmentBase - 1;
 
+  /// The end-of-day "Missed doses today" notification (above every plan id).
+  static const missedNudge = 2140000000;
+
   static int reminder(int reminderId) => reminderId;
 
   static int appointment(int appointmentId) => appointmentBase + appointmentId;
@@ -119,6 +123,17 @@ abstract final class NotificationText {
   static const reminderTitle = 'Health reminder';
   static const hiddenReminderBody = 'You have a reminder. Open the app to see it.';
   static const appointmentTitle = 'Appointment reminder';
+  static const missedTitle = 'Missed doses today';
+
+  /// "2 doses today were not marked as taken. Open the app to see which."
+  /// Medicine names only with [showNames]; never the person's name.
+  static String missedBody(List<String> names, {required bool showNames}) {
+    final n = names.length;
+    final doses = n == 1 ? '1 dose today was' : '$n doses today were';
+    if (!showNames) return '$doses not marked as taken. Open the app to see which.';
+    final unique = <String>{for (final x in names) x}.join(', ');
+    return '$doses not marked as taken: $unique.';
+  }
 
   /// "Reminder: Metformin 500 mg, 1 tablet (as prescribed by Dr X on 16 May 2025)"
   static String medicineBody(MedicationPlan plan, PrescriptionSource? source, {required bool showNames}) {
@@ -185,8 +200,12 @@ abstract final class NotificationText {
 ///   notified again.
 /// - One-off reminders with notify on, not done and still in the future.
 /// - Appointments whose reminder the user turned on, still in the future.
+/// - With [missedNudge] (off by default): one notification today at
+///   [missedNudgeTime] when doses of today were not marked and will count
+///   as missed by then. Marking them reschedules, which drops it.
 abstract final class NotificationPlanner {
   static const windowDays = 14;
+  static const missedNudgeTime = DoseTime(21, 0);
   static const maxPlanId = 200000;
 
   static List<PlannedNotification> plan({
@@ -198,6 +217,7 @@ abstract final class NotificationPlanner {
     Map<int, VisitSource> visits = const {},
     List<Appointment> appointments = const [],
     Set<(int, DateTime)> markedDoses = const {},
+    bool missedNudge = false,
   }) {
     final out = <PlannedNotification>[];
     final today = dateOnly(now);
@@ -268,6 +288,20 @@ abstract final class NotificationPlanner {
         title: NotificationText.appointmentTitle,
         body: appointmentNotificationBody(a.toDraft(), at, showNames: showNames),
       ));
+    }
+    if (missedNudge) {
+      final at = DateTime(today.year, today.month, today.day, missedNudgeTime.hour, missedNudgeTime.minute);
+      final missed = at.isAfter(now)
+          ? DoseTrends.unmarkedToday(plans.where((p) => p.id <= maxPlanId).toList(), markedDoses, now, at: at)
+          : const [];
+      if (missed.isNotEmpty) {
+        out.add(PlannedNotification(
+          id: NotificationIds.missedNudge,
+          at: at,
+          title: NotificationText.missedTitle,
+          body: NotificationText.missedBody([for (final d in missed) d.plan.medicineName], showNames: showNames),
+        ));
+      }
     }
     out.sort((a, b) => a.at.compareTo(b.at));
     return out;

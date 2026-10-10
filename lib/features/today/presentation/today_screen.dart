@@ -16,9 +16,12 @@ import '../../appointments/presentation/appointment_flows.dart';
 import '../../documents/domain/medical_document.dart';
 import '../../documents/presentation/add_record_flow.dart';
 import '../../medicines/domain/dose_log.dart';
+import '../../medicines/domain/dose_trends.dart';
 import '../../medicines/domain/medication_plan.dart';
 import '../../medicines/domain/reminder.dart';
+import '../../medicines/presentation/dose_trend_widgets.dart';
 import '../../medicines/presentation/dose_widgets.dart';
+import '../../medicines/presentation/missed_doses_screen.dart';
 import '../../medicines/presentation/reminder_flows.dart';
 import '../../people/domain/person.dart';
 import '../../people/presentation/person_widgets.dart';
@@ -193,6 +196,9 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver {
       children.add(_GettingStarted(scope: scope, personId: _person.personId));
     } else {
       final mine = plans.where((p) => _person.matchesPersonId(p.personId)).toList();
+      if (scope.medicines != null && scope.doseLog != null) {
+        children.addAll(_weekSection(context, mine, people ?? const [], now));
+      }
       if (scope.medicines != null) {
         children.addAll(_medicineSection(context, scope, mine, people ?? const [], now));
       }
@@ -307,6 +313,48 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver {
     return out;
   }
 
+  /// "This week": a 7-day strip per person with an active plan, and how
+  /// many doses were missed. Tapping the sentence opens Missed doses.
+  List<Widget> _weekSection(BuildContext context, List<MedicationPlan> plans, List<Person> people, DateTime now) {
+    final active = plans.where((p) => p.remindsOn(now)).toList();
+    if (active.isEmpty) return const [];
+    final entries = _doses ?? const <DoseEntry>[];
+    final groups = <(String?, PersonFilter, List<MedicationPlan>)>[];
+    if (_person.isAll && people.isNotEmpty) {
+      for (final p in people) {
+        final list = plans.where((x) => x.personId == p.id).toList();
+        if (list.any((x) => x.remindsOn(now))) groups.add((p.name, PersonFilter.person(p.id), list));
+      }
+      final rest = plans.where((x) => !people.any((p) => p.id == x.personId)).toList();
+      if (rest.any((x) => x.remindsOn(now))) groups.add(('Not assigned', PersonFilter.unassigned, rest));
+    } else {
+      groups.add((null, _person, plans));
+    }
+    return [
+      const Padding(padding: EdgeInsets.fromLTRB(16, 16, 16, 0), child: SectionHeader('This week')),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Card(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (i, (name, filter, list)) in groups.indexed) ...[
+                if (i > 0) const Divider(indent: 16, endIndent: 16),
+                WeekStrip(
+                  name: name,
+                  days: DoseTrends.days(list, entries, now, days: adherenceDays),
+                  now: now,
+                  compact: groups.length > 1,
+                  onOpen: () => openMissedDoses(context, person: filter),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    ];
+  }
+
   List<Widget> _appointmentSection(
     BuildContext context,
     List<Appointment> appointments,
@@ -381,6 +429,76 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver {
     if (d.isBefore(today)) return 'Repeat test · was due on ${formatShortDate(d)}';
     final rel = relativeFutureDay(d, now: today);
     return 'Repeat test · due ${rel == null ? 'on ${formatShortDate(d)}' : '${rel.toLowerCase()} (${formatShortDate(d)})'}';
+  }
+}
+
+/// Seven day columns (status icon + words for screen readers) and one
+/// tappable sentence: "2 doses missed this week".
+class WeekStrip extends StatelessWidget {
+  const WeekStrip({
+    super.key,
+    required this.days,
+    required this.now,
+    required this.onOpen,
+    this.name,
+    this.compact = false,
+  });
+
+  final List<DayDoses> days;
+  final DateTime now;
+  final VoidCallback onOpen;
+
+  /// The person's name in "Everyone" mode.
+  final String? name;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final missed = DoseTrends.total(days).missed;
+    final line = missedThisWeekLine(missed);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(12, compact ? 8 : 12, 12, 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (name != null)
+            Padding(
+              padding: const EdgeInsets.only(left: 4, bottom: 4),
+              child: Semantics(
+                header: true,
+                child: Text(name!, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: AppColors.primary)),
+              ),
+            ),
+          DayDotsRow(days: days, now: now, iconSize: compact ? 26 : 30),
+          const SizedBox(height: 4),
+          Semantics(
+            button: true,
+            label: name == null ? '$line. Open missed doses' : '$name: $line. Open missed doses',
+            excludeSemantics: true,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(8),
+              onTap: onOpen,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Row(
+                  children: [
+                    const SizedBox(width: 4),
+                    Icon(missed > 0 ? Icons.error_outline : Icons.check_circle_outline,
+                        color: missed > 0 ? AppColors.errorStrong : AppColors.primary),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(line, style: AppTheme.fieldValue.copyWith(fontSize: 17)),
+                    ),
+                    const Icon(Icons.chevron_right, color: AppColors.primary),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 

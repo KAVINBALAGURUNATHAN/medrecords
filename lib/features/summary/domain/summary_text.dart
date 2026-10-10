@@ -80,6 +80,12 @@ String undatedPrescriptionNote(int n) =>
     '${n == 1 ? '1 prescription has' : '$n prescriptions have'} no date and '
     '${n == 1 ? 'is' : 'are'} not listed here.';
 
+/// "Metformin 500 mg: 3 of 30 doses missed".
+String summaryMissedLine(String name, int missed, int total) => '$name: $missed of $total doses missed';
+
+/// Heading above the per-medicine missed counts.
+const summaryMissedHeading = 'Missed doses by medicine';
+
 /// Under the dose line: where the numbers come from.
 const doseSourceNote = 'Counted from doses marked in the app\'s medicine reminders. A dose not marked '
     'within 2 hours of its time counts as missed.';

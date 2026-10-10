@@ -122,6 +122,7 @@ class ReminderSync {
       appointments: _appointments!,
       markedDoses: _marked!,
       alarmMode: settings.alarmMode,
+      missedNudge: settings.missedNudge,
     );
   }
 

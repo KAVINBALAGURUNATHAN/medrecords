@@ -89,6 +89,18 @@ class ReminderSettingsSection extends StatelessWidget {
               value: settings.alarmMode,
               onChanged: (on) => on ? turnOnAlarmMode(context, settings) : settings.setAlarmMode(false),
             ),
+            SwitchListTile(
+              secondary: const Icon(Icons.event_busy_outlined, color: AppColors.primary),
+              title: const Text('Missed doses today, at 9 PM'),
+              subtitle: Text(
+                settings.missedNudge
+                    ? 'On: at 9 PM, if a dose of the day was not marked, a notification says how many. '
+                        '${settings.showNames ? 'It names the medicines.' : 'It does not name the medicines.'}'
+                    : 'Off: no end-of-day notification.',
+              ),
+              value: settings.missedNudge,
+              onChanged: settings.setMissedNudge,
+            ),
             if (scheduler != null)
               ListTile(
                 minTileHeight: 56,

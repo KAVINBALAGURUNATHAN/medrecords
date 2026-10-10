@@ -148,6 +148,7 @@ class FakeReminderScheduler implements ReminderScheduler {
   int alarmPermissionRequests = 0;
   bool allow = true;
   bool lastAlarmMode = false;
+  bool lastMissedNudge = false;
   Set<(int, DateTime)> lastMarkedDoses = const {};
   Map<int, VisitSource> lastVisits = const {};
   List<Appointment> lastAppointments = const [];
@@ -162,9 +163,11 @@ class FakeReminderScheduler implements ReminderScheduler {
     List<Appointment> appointments = const [],
     Set<(int, DateTime)> markedDoses = const {},
     bool alarmMode = false,
+    bool missedNudge = false,
   }) async {
     reschedules++;
     lastAlarmMode = alarmMode;
+    lastMissedNudge = missedNudge;
     lastMarkedDoses = markedDoses;
     lastVisits = visits;
     lastAppointments = appointments;

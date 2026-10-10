@@ -200,15 +200,23 @@ abstract final class DoseSchedule {
 
   /// Every planned dose of [plans] on the [days] days up to and including
   /// [now]'s day, oldest first. Doses still due are included (see
-  /// [countsOf] for what is counted).
-  static List<PlannedDose> history(List<MedicationPlan> plans, List<DoseEntry> entries, DateTime now, {int days = 7}) {
+  /// [countsOf] for what is counted); doses later today that are not
+  /// marked yet only with [includeUpcoming].
+  static List<PlannedDose> history(
+    List<MedicationPlan> plans,
+    List<DoseEntry> entries,
+    DateTime now, {
+    int days = 7,
+    bool includeUpcoming = false,
+  }) {
     final byKey = index(entries);
     final today = dateOnly(now);
     final out = <PlannedDose>[];
     for (var i = days - 1; i >= 0; i--) {
       final day = DateTime(today.year, today.month, today.day - i);
       for (final p in plans) {
-        out.addAll(forPlanOn(p, day, byKey, now: now).where((d) => !d.scheduledAt.isAfter(now) || d.entry != null));
+        out.addAll(forPlanOn(p, day, byKey, now: now)
+            .where((d) => includeUpcoming || !d.scheduledAt.isAfter(now) || d.entry != null));
       }
     }
     out.sort((a, b) => a.scheduledAt.compareTo(b.scheduledAt));

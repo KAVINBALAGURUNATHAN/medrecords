@@ -220,6 +220,10 @@ pw.Document buildDoctorSummaryDocument(DoctorSummary summary, {SummaryPdfFonts? 
     if (s.doses case final d?) ...[
       pw.SizedBox(height: 4),
       text(summaryDoseLine(d, days: DoctorSummary.doseWindowDays), bold: true),
+      if (s.missedDoses.isNotEmpty) ...[
+        text(summaryMissedHeading, size: 9, color: _muted),
+        for (final m in s.missedDoses) text(summaryMissedLine(m.name, m.missed, m.total), size: 9),
+      ],
       text(doseSourceNote, size: 8, color: _muted),
     ],
 

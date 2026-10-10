@@ -12,6 +12,7 @@ import '../../../core/widgets/states.dart';
 import '../../documents/domain/medical_document.dart';
 import '../../documents/presentation/widgets/lab_results_table.dart';
 import '../../medicines/domain/dose_log.dart';
+import '../../medicines/domain/dose_trends.dart';
 import '../../medicines/domain/medication_plan.dart';
 import '../../people/domain/person.dart';
 import '../../trends/domain/lab_values.dart';
@@ -125,14 +126,20 @@ class _DoctorSummaryScreenState extends State<DoctorSummaryScreen> {
     }
   }
 
-  DoseCounts? _doseCounts(List<MedicationPlan>? plans, List<DoseEntry>? entries) {
-    if (plans == null || entries == null) return null;
+  (DoseCounts?, List<SummaryMissedDoses>) _doseCounts(List<MedicationPlan>? plans, List<DoseEntry>? entries) {
+    if (plans == null || entries == null) return (null, const []);
     final now = widget.clock();
     final mine = plans.where((p) => widget.subject.matchesPersonId(p.personId)).toList();
-    return DoseSchedule.countsOf(
+    final counts = DoseSchedule.countsOf(
       DoseSchedule.history(mine, entries, now, days: DoctorSummary.doseWindowDays),
       now,
     );
+    final missed = [
+      for (final row in DoseTrends.perPlan(mine, entries, now, days: DoctorSummary.doseWindowDays))
+        if (row.counts.missed > 0)
+          SummaryMissedDoses(name: row.plan.medicineName, missed: row.counts.missed, total: row.counts.total),
+    ];
+    return (counts, missed);
   }
 
   Future<void> _share(DoctorSummary summary) async {
@@ -166,12 +173,15 @@ class _DoctorSummaryScreenState extends State<DoctorSummaryScreen> {
       stream: _plans,
       builder: (context, plansSnap) => StreamBuilder<List<DoseEntry>>(
         stream: _doses,
-        builder: (context, dosesSnap) => _build(context, _doseCounts(plansSnap.data, dosesSnap.data)),
+        builder: (context, dosesSnap) {
+          final (counts, missed) = _doseCounts(plansSnap.data, dosesSnap.data);
+          return _build(context, counts, missed);
+        },
       ),
     );
   }
 
-  Widget _build(BuildContext context, DoseCounts? doses) {
+  Widget _build(BuildContext context, DoseCounts? doses, List<SummaryMissedDoses> missedDoses) {
     return StreamBuilder<List<Person>>(
       stream: _people,
       builder: (context, peopleSnap) {
@@ -196,6 +206,7 @@ class _DoctorSummaryScreenState extends State<DoctorSummaryScreen> {
                 person: person,
                 now: widget.clock(),
                 doses: doses,
+                missedDoses: missedDoses,
               );
               body = summary.isEmpty
                   ? EmptyState(
@@ -359,6 +370,12 @@ class _SummaryPreview extends StatelessWidget {
           const SizedBox(height: 8),
           Text(summaryDoseLine(d, days: DoctorSummary.doseWindowDays),
               style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
+          if (s.missedDoses.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(summaryMissedHeading, style: AppTheme.fieldLabel),
+            for (final m in s.missedDoses)
+              Text(summaryMissedLine(m.name, m.missed, m.total), style: theme.textTheme.bodyLarge),
+          ],
           Text(doseSourceNote, style: muted),
         ],
         const SizedBox(height: 20),

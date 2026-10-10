@@ -11,9 +11,13 @@ import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/states.dart';
 import '../../documents/domain/medical_document.dart';
 import '../../people/domain/person.dart';
+import '../domain/dose_log.dart';
+import '../domain/dose_trends.dart';
 import '../domain/medication_plan.dart';
 import '../domain/prescription_prefill.dart';
 import 'dose_history_screen.dart';
+import 'dose_trend_widgets.dart';
+import 'missed_doses_screen.dart';
 import 'reminder_flows.dart';
 import 'reminder_widgets.dart';
 
@@ -33,9 +37,13 @@ class MedicinesTab extends StatelessWidget {
     required this.documents,
     required this.plans,
     required this.allPlans,
+    this.doses,
   });
 
   final PersonFilter person;
+
+  /// Dose log of the last 7 days; null while loading or without a log.
+  final List<DoseEntry>? doses;
   final List<MedicalDocument> documents;
 
   /// Plans for [person].
@@ -63,6 +71,16 @@ class MedicinesTab extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         const SectionHeader('Current medicines'),
+        if (doses != null && current.any((p) => !p.asNeeded && p.times.isNotEmpty))
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+              icon: const Icon(Icons.event_busy_outlined),
+              label: const Text('Missed doses'),
+              onPressed: () => openMissedDoses(context, person: person),
+            ),
+          ),
         if (current.isEmpty)
           EmptyNote(
             icon: Icons.medication_outlined,
@@ -71,7 +89,12 @@ class MedicinesTab extends StatelessWidget {
                 ? 'Add a medicine to get a reminder when it is time to take it.'
                 : 'Tap “Set up reminders” on a recently prescribed medicine below, or add one yourself.',
           ),
-        for (final p in current) PlanCard(plan: p, source: byId[p.documentId]),
+        for (final p in current)
+          PlanCard(
+            plan: p,
+            source: byId[p.documentId],
+            week: doses == null || p.asNeeded || p.times.isEmpty ? null : DoseTrends.days([p], doses!, now),
+          ),
         const SizedBox(height: 8),
         // The main action when there is nothing yet.
         if (current.isEmpty && recent.isEmpty)
@@ -105,10 +128,13 @@ enum _PlanAction { pause, resume, edit, finish, delete }
 
 /// One medicine plan with its times, dates and actions.
 class PlanCard extends StatelessWidget {
-  const PlanCard({super.key, required this.plan, this.source});
+  const PlanCard({super.key, required this.plan, this.source, this.week});
 
   final MedicationPlan plan;
   final MedicalDocument? source;
+
+  /// The last 7 days of this medicine, for the dot row; null = not shown.
+  final List<DayDoses>? week;
 
   Future<void> _act(BuildContext context, _PlanAction action) async {
     final repo = AppScope.of(context).medicines;
@@ -219,6 +245,36 @@ class PlanCard extends StatelessWidget {
                       ],
                     ),
                   ),
+                  if (week case final days?) ...[
+                    const SizedBox(height: 10),
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: DayDotsRow(days: days, now: appNow(), iconSize: 26),
+                    ),
+                    Semantics(
+                      button: true,
+                      label: '${plan.medicineName}: ${missedInLastDaysLine(DoseTrends.total(days).missed)}. Open missed doses',
+                      excludeSemantics: true,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(8),
+                        onTap: () => openMissedDoses(context, person: PersonFilter.all, planId: plan.id),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: 48),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  missedInLastDaysLine(DoseTrends.total(days).missed),
+                                  style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600, color: AppColors.text),
+                                ),
+                              ),
+                              const Icon(Icons.chevron_right, color: AppColors.primary),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                   if (hasHistory)
                     Padding(
                       padding: const EdgeInsets.only(top: 4),

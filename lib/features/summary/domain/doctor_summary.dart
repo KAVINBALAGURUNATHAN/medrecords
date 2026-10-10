@@ -75,6 +75,17 @@ class SummaryLabTest {
 
 /// A medicine from a recent prescription. This says what was prescribed on
 /// a date, never that the patient still takes it.
+/// One medicine with doses missed in the dose window: facts only.
+class SummaryMissedDoses {
+  const SummaryMissedDoses({required this.name, required this.missed, required this.total});
+
+  final String name;
+  final int missed;
+
+  /// Doses counted (taken, skipped or missed).
+  final int total;
+}
+
 class SummaryMedicine {
   const SummaryMedicine({
     required this.name,
@@ -157,6 +168,7 @@ class DoctorSummary {
     required this.undatedLabReports,
     required this.undatedPrescriptions,
     this.doses,
+    this.missedDoses = const [],
   });
 
   /// Days back from today that a prescription counts as recent.
@@ -206,6 +218,9 @@ class DoctorSummary {
   /// [doseWindowDays] days; null when there are none to count.
   final DoseCounts? doses;
 
+  /// Medicines with missed doses in the same window (only those with any).
+  final List<SummaryMissedDoses> missedDoses;
+
   static const doseWindowDays = 30;
 
   bool get isEmpty => documents.isEmpty;
@@ -224,6 +239,7 @@ class DoctorSummary {
     Person? person,
     required DateTime now,
     DoseCounts? doses,
+    List<SummaryMissedDoses> missedDoses = const [],
   }) {
     final docs = documents.where(subject.matches).toList()..sort(_newestFirst);
     final dated = docs.where((d) => d.documentDate != null).toList();
@@ -267,6 +283,10 @@ class DoctorSummary {
           ),
       ],
       doses: doses == null || doses.isEmpty ? null : doses,
+      missedDoses: doses == null || doses.isEmpty ? const [] : [
+        for (final m in missedDoses)
+          if (m.missed > 0) m,
+      ],
       undatedLabReports: docs
           .where((d) => d.documentDate == null && d.labResults.any((r) => _text(r.value) != null))
           .length,

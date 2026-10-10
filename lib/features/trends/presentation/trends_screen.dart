@@ -14,6 +14,7 @@ import '../../people/domain/person.dart';
 import '../../people/presentation/person_widgets.dart';
 import '../domain/lab_trends.dart';
 import '../domain/lab_values.dart';
+import 'medicines_taken_view.dart';
 import 'trend_chart.dart';
 
 const discussWithDoctor = 'Discuss results with your doctor.';
@@ -70,9 +71,29 @@ class _TrendsScreenState extends State<TrendsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Trends')),
-      body: StreamBuilder<List<Person>>(
+    final scope = AppScope.of(context);
+    if (scope.doseLog == null || scope.medicines == null) {
+      return Scaffold(appBar: AppBar(title: const Text('Trends')), body: _labBody(context));
+    }
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Trends'),
+          bottom: const TabBar(
+            tabs: [
+              Tab(icon: Icon(Icons.show_chart), text: 'Test results', iconMargin: EdgeInsets.only(bottom: 2)),
+              Tab(icon: Icon(Icons.medication_outlined), text: 'Medicines taken', iconMargin: EdgeInsets.only(bottom: 2)),
+            ],
+          ),
+        ),
+        body: TabBarView(children: [_labBody(context), const MedicinesTakenView()]),
+      ),
+    );
+  }
+
+  Widget _labBody(BuildContext context) {
+    return StreamBuilder<List<Person>>(
         stream: _people,
         builder: (context, peopleSnap) {
           final people = _people == null ? null : peopleSnap.data;
@@ -136,8 +157,7 @@ class _TrendsScreenState extends State<TrendsScreen> {
             },
           );
         },
-      ),
-    );
+      );
   }
 }
 

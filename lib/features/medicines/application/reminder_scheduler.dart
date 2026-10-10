@@ -11,6 +11,7 @@ abstract interface class ReminderScheduler {
   /// Replaces all scheduled notifications with those for [plans],
   /// [reminders] and [appointments] (called on app start and after every
   /// change). A deleted appointment's notification is cancelled here.
+  /// [missedNudge]: the 9 PM "Missed doses today" notification.
   Future<void> reschedule({
     required List<MedicationPlan> plans,
     required List<Reminder> reminders,
@@ -20,6 +21,7 @@ abstract interface class ReminderScheduler {
     List<Appointment> appointments = const [],
     Set<(int, DateTime)> markedDoses = const {},
     bool alarmMode = false,
+    bool missedNudge = false,
   });
 
   /// Asks for permission to show notifications (Android 13+, iOS).
@@ -67,10 +69,11 @@ class NotificationReminderScheduler implements ReminderScheduler {
     List<Appointment> appointments = const [],
     Set<(int, DateTime)> markedDoses = const {},
     bool alarmMode = false,
+    bool missedNudge = false,
   }) {
     // Runs one after another so two quick changes never interleave.
     final run = _last.then(
-      (_) => _apply(plans, reminders, showNames, sources, visits, appointments, markedDoses, alarmMode),
+      (_) => _apply(plans, reminders, showNames, sources, visits, appointments, markedDoses, alarmMode, missedNudge),
     );
     _last = run.catchError((Object e) => AppLogger.error('reminders_reschedule', e));
     return _last;
@@ -85,6 +88,7 @@ class NotificationReminderScheduler implements ReminderScheduler {
     List<Appointment> appointments,
     Set<(int, DateTime)> markedDoses,
     bool alarmMode,
+    bool missedNudge,
   ) async {
     await _ready();
     final wanted = NotificationPlanner.plan(
@@ -96,6 +100,7 @@ class NotificationReminderScheduler implements ReminderScheduler {
       visits: visits,
       appointments: appointments,
       markedDoses: markedDoses,
+      missedNudge: missedNudge,
     );
     final wantedIds = {for (final n in wanted) n.id};
     for (final id in await _gateway.pendingIds()) {

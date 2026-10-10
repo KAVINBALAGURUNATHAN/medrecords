@@ -15,6 +15,9 @@ String formatMonthYear(DateTime d) => '${_months[d.month - 1]} ${d.year}';
 String formatShortDate(DateTime d) =>
     '${d.day} ${_months[d.month - 1].substring(0, 3)} ${d.year}';
 
+/// e.g. "28 Sep"
+String formatDayMonth(DateTime d) => '${d.day} ${_months[d.month - 1].substring(0, 3)}';
+
 /// "Today", "Yesterday", "3 days ago", "Tomorrow", "In 3 days" for dates
 /// within a week of [now]; null for anything further away, where the full
 /// date alone is clearer. Compares calendar days, not hours.

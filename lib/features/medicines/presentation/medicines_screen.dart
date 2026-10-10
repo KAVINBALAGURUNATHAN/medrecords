@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../../app_scope.dart';
+import '../../../core/utils/app_clock.dart';
 import '../../../core/widgets/states.dart';
 import '../../documents/domain/medical_document.dart';
 import '../../people/domain/person.dart';
 import '../../people/presentation/person_widgets.dart';
+import '../domain/dose_log.dart';
 import '../domain/medication_plan.dart';
 import '../domain/reminder.dart';
 import 'medicines_tab.dart';
@@ -37,6 +39,7 @@ class _MedicinesScreenState extends State<MedicinesScreen> {
   Stream<List<Person>>? _people;
   Stream<List<MedicationPlan>>? _plans;
   Stream<List<Reminder>>? _reminders;
+  Stream<List<DoseEntry>>? _doses;
 
   @override
   void didChangeDependencies() {
@@ -46,6 +49,14 @@ class _MedicinesScreenState extends State<MedicinesScreen> {
     _people ??= scope.people?.watchAll();
     _plans ??= scope.medicines?.watchPlans();
     _reminders ??= scope.medicines?.watchReminders();
+    if (_doses == null && scope.doseLog != null) {
+      // The last 7 days, for the dot row under each medicine.
+      final today = dateOnly(appNow());
+      _doses = scope.doseLog!.watchBetween(
+        DateTime(today.year, today.month, today.day - 6),
+        DateTime(today.year, today.month, today.day + 1),
+      );
+    }
   }
 
   @override
@@ -86,36 +97,40 @@ class _MedicinesScreenState extends State<MedicinesScreen> {
                       !people.any((p) => p.id == _person.personId)) {
                     _person = PersonFilter.all;
                   }
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (people != null)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 8),
-                          child: PersonSwitcher(
-                            people: people,
-                            selected: _person,
-                            onSelected: (p) => setState(() => _person = p),
+                  return StreamBuilder<List<DoseEntry>>(
+                    stream: _doses,
+                    builder: (context, dosesSnap) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (people != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 8),
+                            child: PersonSwitcher(
+                              people: people,
+                              selected: _person,
+                              onSelected: (p) => setState(() => _person = p),
+                            ),
+                          ),
+                        Expanded(
+                          child: TabBarView(
+                            children: [
+                              MedicinesTab(
+                                person: _person,
+                                documents: docs,
+                                plans: plans.where((p) => personFilterMatches(_person, p.personId)).toList(),
+                                allPlans: plans,
+                                doses: dosesSnap.data,
+                              ),
+                              RemindersTab(
+                                person: _person,
+                                people: people ?? const [],
+                                reminders: reminders.where((r) => personFilterMatches(_person, r.personId)).toList(),
+                              ),
+                            ],
                           ),
                         ),
-                      Expanded(
-                        child: TabBarView(
-                          children: [
-                            MedicinesTab(
-                              person: _person,
-                              documents: docs,
-                              plans: plans.where((p) => personFilterMatches(_person, p.personId)).toList(),
-                              allPlans: plans,
-                            ),
-                            RemindersTab(
-                              person: _person,
-                              people: people ?? const [],
-                              reminders: reminders.where((r) => personFilterMatches(_person, r.personId)).toList(),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   );
                 },
               ),
