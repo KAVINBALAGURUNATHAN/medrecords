@@ -92,16 +92,18 @@ pw.ThemeData summaryPdfTheme(SummaryPdfFonts? fonts) => pw.ThemeData.withFont(
 /// shaped_pdf_text.dart); if that is unavailable they are drawn glyph by
 /// glyph with the bundled Noto fonts. Without [fonts] they become "?".
 Future<Uint8List> buildDoctorSummaryPdf(DoctorSummary summary, {SummaryPdfFonts? fonts}) async {
-  if (fonts == null || !await loadShapingFonts()) {
-    return buildDoctorSummaryDocument(summary, fonts: fonts).save();
-  }
+  if (fonts == null) return buildDoctorSummaryDocument(summary).save();
   final shaped = ShapedTextCache();
   // Pass 1 records each complex-script run with the width layout gives it;
-  // the runs are rasterised; pass 2 finds them all. Widths never depend on
-  // the runs' heights, so a third pass is only a safety net.
-  for (var pass = 0;; pass++) {
+  // the runs are rasterised; pass 2 finds them all (column and page widths
+  // never depend on how a run is drawn). Later passes are a safety net; a
+  // run still missing after them is drawn glyph by glyph.
+  for (var pass = 1;; pass++) {
     final bytes = await buildDoctorSummaryDocument(summary, fonts: fonts, shaped: shaped).save();
-    if (!shaped.hasPending || pass == 2) return bytes;
+    if (!shaped.hasPending || pass == 3) return bytes;
+    // Fonts are only registered with the text engine when there is
+    // something to shape (an all-English summary is a single pass).
+    if (!await loadShapingFonts()) return buildDoctorSummaryDocument(summary, fonts: fonts).save();
     await shaped.rasterisePending();
   }
 }
@@ -335,8 +337,13 @@ pw.Document buildDoctorSummaryDocument(DoctorSummary summary, {SummaryPdfFonts? 
         mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
         children: [
           pw.Expanded(child: text(summaryDisclaimer, size: 8, color: _muted)),
-          pw.SizedBox(width: 12),
-          text(l.sumPage(context.pageNumber, context.pagesCount), size: 8, color: _muted),
+          // Fixed width, so the disclaimer's width never depends on how the
+          // page number is drawn (shaped runs are cached per width).
+          pw.Container(
+            width: 72,
+            alignment: pw.Alignment.centerRight,
+            child: text(l.sumPage(context.pageNumber, context.pagesCount), size: 8, color: _muted),
+          ),
         ],
       ),
     ),

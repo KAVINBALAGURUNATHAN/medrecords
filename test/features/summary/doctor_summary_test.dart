@@ -10,12 +10,21 @@ import 'package:medrecords/features/documents/domain/medical_document.dart';
 import 'package:medrecords/features/people/domain/person.dart';
 import 'package:medrecords/features/summary/data/doctor_summary_pdf.dart';
 import 'package:medrecords/features/summary/data/doctor_summary_pdf_fonts.dart';
+import 'package:medrecords/features/summary/data/shaped_pdf_text.dart';
 import 'package:medrecords/features/summary/data/summary_sharer.dart';
 import 'package:medrecords/features/summary/domain/doctor_summary.dart';
 import 'package:medrecords/features/summary/domain/summary_text.dart';
 import 'package:medrecords/features/trends/domain/lab_values.dart';
+import 'package:medrecords/l10n/l10n.dart';
+import 'package:pdf/pdf.dart';
+import 'package:pdfrx/pdfrx.dart' hide PdfDocument;
+import 'package:pdfrx/pdfrx.dart' as pdfrx show PdfDocument;
 
 // Synthetic people and values only.
+
+/// Number of image XObjects in a saved PDF (object dictionaries are not
+/// compressed by the pdf package).
+int _imageCount(Uint8List pdf) => RegExp(r'/Subtype\s*/Image').allMatches(latin1.decode(pdf)).length;
 
 MedicalDocument _doc(
   int id,
@@ -333,13 +342,102 @@ void main() {
         // The pdf package prints this (debug) for each character no font has.
         expect(printed.where((l) => l.contains('Unable to find a font')), isEmpty);
         // Tamil and Devanagari fonts are embedded (font names are not compressed).
-        final raw = latin1.decode(bytes);
-        expect(raw, contains('NotoSansTamil'));
-        expect(raw, contains('NotoSansDevanagari'));
+        // Tamil / Devanagari runs are shaped images.
+        expect(_imageCount(bytes), greaterThan(0));
         // Kept for manual inspection.
         final out = File('build/test_out/doctor_summary_tamil.pdf');
         out.parent.createSync(recursive: true);
         out.writeAsBytesSync(bytes);
+      });
+
+      group('complex-script shaping', () {
+        setUpAll(() async => expect(await loadShapingFonts(rootBundle), isTrue));
+        tearDown(() => setCurrentLocale(AppLanguages.english));
+
+        DoctorSummary tamilSummary() => _build([
+              _doc(1, DateTime(2026, 9, 1), hospital: 'சென்னை மருத்துவமனை', diagnosis: 'கை வலி / $hindi', labs: [
+                _lab('Creatinine', '1.4', range: '0.6 - 1.1'),
+                _lab(tamilTest, '13.1', unit: 'g/dL', range: '12 - 16'),
+              ]),
+              _doc(2, DateTime(2026, 9, 20), type: DocumentType.prescription,
+                  medicines: const [Medicine(name: 'Test tablet', dosage: '1', frequency: '1-0-1')]),
+            ]);
+
+        test('Tamil summary: complex-script runs become images, Latin stays text', () async {
+          setCurrentLocale(AppLanguages.tamil);
+          final sw = Stopwatch()..start();
+          final bytes = await buildDoctorSummaryPdf(tamilSummary(), fonts: fonts);
+          sw.stop();
+          expect(ascii.decode(bytes.sublist(0, 4)), '%PDF');
+          expect(_imageCount(bytes), greaterThan(10)); // headings, labels, Tamil cells
+          // Build time and file size stay reasonable.
+          expect(sw.elapsed, lessThan(const Duration(seconds: 15)));
+          expect(bytes.length, lessThan(600 * 1024));
+
+          await pdfrxInitialize();
+          final doc = await pdfrx.PdfDocument.openData(bytes);
+          addTearDown(doc.dispose);
+          final text = (await doc.pages.first.loadText())!.fullText;
+          // Latin-only runs are real (searchable) PDF text...
+          expect(text, contains('Creatinine'));
+          expect(text, contains('Test tablet'));
+          expect(text, contains('0.6 - 1.1'));
+          // ...and no Tamil / Devanagari is left as unshaped glyphs.
+          expect(needsShaping(text), isFalse, reason: text);
+        });
+
+        test('English summary is all text, no images', () async {
+          final s = _build([
+            _doc(1, DateTime(2026, 9, 1), hospital: 'Test Lab', labs: [_lab('Creatinine', '1.4', range: '0.6 - 1.1')]),
+          ]);
+          final bytes = await buildDoctorSummaryPdf(s, fonts: fonts);
+          expect(_imageCount(bytes), 0);
+        });
+
+        test('each run is laid out at the width the PDF gives it (wrapping)', () async {
+          setCurrentLocale(AppLanguages.tamil);
+          final cache = ShapedTextCache();
+          final s = tamilSummary();
+          await buildDoctorSummaryDocument(s, fonts: fonts, shaped: cache).save();
+          expect(cache.hasPending, isTrue);
+          await cache.rasterisePending();
+          await buildDoctorSummaryDocument(s, fonts: fonts, shaped: cache).save();
+          expect(cache.hasPending, isFalse); // second pass finds every run
+          expect(cache.length, greaterThan(10));
+
+          // A long run wraps to several lines within the given width.
+          final long = [ShapedSpan(List.filled(12, 'சென்னை மருத்துவமனை').join(' '), color: PdfColors.black)];
+          expect(cache.lookup(long, 10, 120), isNull);
+          final oneLine = [const ShapedSpan('சென்னை', color: PdfColors.black)];
+          expect(cache.lookup(oneLine, 10, 120), isNull);
+          await cache.rasterisePending();
+          final wrapped = cache.lookup(long, 10, 120)!;
+          final single = cache.lookup(oneLine, 10, 120)!;
+          expect(wrapped.width, lessThanOrEqualTo(120));
+          expect(wrapped.height, greaterThan(single.height * 5));
+          expect(single.width, lessThan(60));
+          expect(single.pixelWidth, (single.width * cache.scale).round());
+        });
+
+        test('multi-page Tamil summary: two passes find every run', () async {
+          setCurrentLocale(AppLanguages.tamil);
+          final s = _build([
+            for (var i = 1; i <= 60; i++) _doc(i, DateTime(2026, 1 + i % 9, 1 + i % 27), hospital: 'சென்னை மருத்துவமனை $i'),
+          ]);
+          final cache = ShapedTextCache();
+          await buildDoctorSummaryDocument(s, fonts: fonts, shaped: cache).save();
+          await cache.rasterisePending();
+          final doc = buildDoctorSummaryDocument(s, fonts: fonts, shaped: cache);
+          await doc.save();
+          expect(cache.hasPending, isFalse);
+          expect(doc.document.pdfPageList.pages.length, greaterThan(1));
+        });
+
+        test('needsShaping: Tamil and Devanagari only', () {
+          expect(needsShaping('சென்னை'), isTrue);
+          expect(needsShaping('Hb $hindi'), isTrue);
+          expect(needsShaping('Café — 5 µg/dL ≤ 5.6'), isFalse);
+        });
       });
     });
   });
