@@ -136,7 +136,7 @@ pw.Document buildDoctorSummaryDocument(DoctorSummary summary, {SummaryPdfFonts? 
           text: pw.TextSpan(
             style: const pw.TextStyle(fontSize: 10, color: _navy),
             children: [
-              pw.TextSpan(text: t('$label: '), style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontFallback: boldFallback)),
+              pw.TextSpan(text: t('$label: '), style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontFallback: boldFallback)), // l10n-ignore: label is already localized
               pw.TextSpan(text: t(value)),
             ],
           ),

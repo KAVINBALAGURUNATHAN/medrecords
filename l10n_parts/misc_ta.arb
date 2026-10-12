@@ -193,17 +193,5 @@
   "lockTitle": "Medical Records பூட்டப்பட்டுள்ளது",
   "lockBody": "உங்கள் பதிவுகளைத் திறக்க கைரேகை, முகம், அல்லது ஃபோன் PIN, pattern, கடவுச்சொல்லைப் பயன்படுத்துங்கள்.",
   "lockUnlock": "திற",
-  "lockUnlocking": "திறக்கிறது…",
-  "shareUnsupported": "Medical Records-இல் PDF-களையும் புகைப்படங்களையும் (JPG, PNG, WebP) மட்டுமே சேர்க்க முடியும்.",
-  "shareFailed": "பகிர்ந்த கோப்பைத் திறக்க முடியவில்லை. மீண்டும் பகிர்ந்து பாருங்கள்.",
-  "shareSavedCount": "{n, plural, =1{பதிவு சேமிக்கப்பட்டது} other{{n} பதிவுகள் சேமிக்கப்பட்டன}}",
-  "shareAddDocuments": "{n} ஆவணங்களைச் சேர்",
-  "shareNext": "அடுத்தது: {total}-இல் {n}-வது ஆவணம்.",
-  "shareCheckEach": "ஒவ்வொன்றையும் சேமிக்கும் முன் நீங்கள் சரிபார்ப்பீர்கள்.",
-  "sharePdfN": "PDF {n}",
-  "sharePhotoN": "புகைப்படம் {n}",
-  "shareReviewNext": "அடுத்ததைச் சரிபார்",
-  "shareReviewOneByOne": "ஒவ்வொன்றாகச் சரிபார்",
-  "shareStop": "நிறுத்து",
-  "shareFilesStay": "கோப்புகள் இந்தச் சாதனத்திலேயே இருக்கும்."
+  "lockUnlocking": "திறக்கிறது…"
 }

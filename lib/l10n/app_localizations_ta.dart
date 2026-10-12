@@ -1654,61 +1654,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get lockUnlocking => 'திறக்கிறது…';
 
   @override
-  String get shareUnsupported =>
-      'Medical Records-இல் PDF-களையும் புகைப்படங்களையும் (JPG, PNG, WebP) மட்டுமே சேர்க்க முடியும்.';
-
-  @override
-  String get shareFailed =>
-      'பகிர்ந்த கோப்பைத் திறக்க முடியவில்லை. மீண்டும் பகிர்ந்து பாருங்கள்.';
-
-  @override
-  String shareSavedCount(int n) {
-    String _temp0 = intl.Intl.pluralLogic(
-      n,
-      locale: localeName,
-      other: '$n பதிவுகள் சேமிக்கப்பட்டன',
-      one: 'பதிவு சேமிக்கப்பட்டது',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String shareAddDocuments(int n) {
-    return '$n ஆவணங்களைச் சேர்';
-  }
-
-  @override
-  String shareNext(int n, int total) {
-    return 'அடுத்தது: $total-இல் $n-வது ஆவணம்.';
-  }
-
-  @override
-  String get shareCheckEach =>
-      'ஒவ்வொன்றையும் சேமிக்கும் முன் நீங்கள் சரிபார்ப்பீர்கள்.';
-
-  @override
-  String sharePdfN(int n) {
-    return 'PDF $n';
-  }
-
-  @override
-  String sharePhotoN(int n) {
-    return 'புகைப்படம் $n';
-  }
-
-  @override
-  String get shareReviewNext => 'அடுத்ததைச் சரிபார்';
-
-  @override
-  String get shareReviewOneByOne => 'ஒவ்வொன்றாகச் சரிபார்';
-
-  @override
-  String get shareStop => 'நிறுத்து';
-
-  @override
-  String get shareFilesStay => 'கோப்புகள் இந்தச் சாதனத்திலேயே இருக்கும்.';
-
-  @override
   String onboardingWelcomeTitle(String appName) {
     return '$appName-க்கு வரவேற்கிறோம்';
   }

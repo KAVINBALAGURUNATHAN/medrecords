@@ -1644,60 +1644,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lockUnlocking => 'Unlocking…';
 
   @override
-  String get shareUnsupported =>
-      'Medical Records can import PDFs and photos (JPG, PNG, WebP).';
-
-  @override
-  String get shareFailed =>
-      'Unable to open a shared file. Please try sharing it again.';
-
-  @override
-  String shareSavedCount(int n) {
-    String _temp0 = intl.Intl.pluralLogic(
-      n,
-      locale: localeName,
-      other: '$n records saved',
-      one: 'Record saved',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String shareAddDocuments(int n) {
-    return 'Add $n documents';
-  }
-
-  @override
-  String shareNext(int n, int total) {
-    return 'Next: document $n of $total.';
-  }
-
-  @override
-  String get shareCheckEach => 'You will check each one before it is saved.';
-
-  @override
-  String sharePdfN(int n) {
-    return 'PDF $n';
-  }
-
-  @override
-  String sharePhotoN(int n) {
-    return 'Photo $n';
-  }
-
-  @override
-  String get shareReviewNext => 'Review next';
-
-  @override
-  String get shareReviewOneByOne => 'Review one by one';
-
-  @override
-  String get shareStop => 'Stop';
-
-  @override
-  String get shareFilesStay => 'Files stay on this device.';
-
-  @override
   String onboardingWelcomeTitle(String appName) {
     return 'Welcome to $appName';
   }

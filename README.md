@@ -206,6 +206,7 @@ Timeline overflow menu → **Emergency card**, or the small red **Emergency** ch
 - English (default) and Tamil. Switch in Settings → Language, in More → "Language / மொழி", or with the "English | தமிழ்" toggle on the first onboarding page. Applies at once; saved in the OS secure store (`app.language`); reminders are rescheduled with texts in the new language.
 - Strings: per-area fragments in `l10n_parts/<area>_en.arb` / `<area>_ta.arb`, merged by `dart run tool/build_arb.dart` into `lib/l10n/app_en.arb` / `app_ta.arb`, then `flutter gen-l10n`. Widgets use `context.l10n`; code without a context uses `currentL10n`.
 - Tamil text is drawn with the bundled Noto Sans Tamil (theme `fontFamilyFallback`).
+- The doctor-summary PDF, notifications, the shared emergency-card text and the in-app privacy policy follow the chosen language (`docs/privacy_policy.md` stays English). In the PDF, Tamil uses the bundled Noto Sans Tamil fallback; the pdf package does not shape complex scripts, so some Tamil vowel signs and conjuncts can look different from the app (still readable).
 - **Tamil strings need native-speaker review before release.** Term choices: `docs/tamil_glossary.md`.
 
 ### Onboarding, privacy policy, disclaimers

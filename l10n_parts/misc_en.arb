@@ -482,55 +482,5 @@
   "lockTitle": "Medical Records is locked",
   "lockBody": "Use your fingerprint, face, or phone PIN, pattern or password to open your records.",
   "lockUnlock": "Unlock",
-  "lockUnlocking": "Unlocking…",
-  "shareUnsupported": "Medical Records can import PDFs and photos (JPG, PNG, WebP).",
-  "shareFailed": "Unable to open a shared file. Please try sharing it again.",
-  "shareSavedCount": "{n, plural, =1{Record saved} other{{n} records saved}}",
-  "@shareSavedCount": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "shareAddDocuments": "Add {n} documents",
-  "@shareAddDocuments": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "shareNext": "Next: document {n} of {total}.",
-  "@shareNext": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "shareCheckEach": "You will check each one before it is saved.",
-  "sharePdfN": "PDF {n}",
-  "@sharePdfN": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "sharePhotoN": "Photo {n}",
-  "@sharePhotoN": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "shareReviewNext": "Review next",
-  "shareReviewOneByOne": "Review one by one",
-  "shareStop": "Stop",
-  "shareFilesStay": "Files stay on this device."
+  "lockUnlocking": "Unlocking…"
 }

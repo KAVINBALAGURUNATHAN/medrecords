@@ -146,7 +146,7 @@ class _Field extends StatelessWidget {
       padding: const EdgeInsets.only(top: 16),
       child: MergeSemantics(
         child: Semantics(
-          label: '$label: $value${source == null ? '' : '. $source'}',
+          label: '$label: $value${source == null ? '' : '. $source'}', // l10n-ignore: joins localized label and value
           excludeSemantics: true,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
