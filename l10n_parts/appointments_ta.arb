@@ -20,7 +20,7 @@
   "apptReminderPassed": "நினைவூட்டல் நேரம் ஏற்கெனவே கடந்துவிட்டது; அறிவிப்பு எதுவும் வராது.",
   "apptDateNotSpecified": "தேதி குறிப்பிடப்படவில்லை",
   "apptFollowUpFrom": "மறு வருகை — {source}",
-  "apptSuggestionNote": "பரிந்துரைக்கப்பட்ட தேதி. {basis}. உங்கள் டாக்டரிடம் சரிபாருங்கள்.",
+  "apptSuggestionNote": "பரிந்துரைக்கப்பட்ட தேதி. {basis}. உங்கள் டாக்டரிடம் கேட்டு உறுதிசெய்யுங்கள்.",
   "apptNextVisit": "அடுத்த வருகை: {when}",
   "apptSuggestedDate": "பரிந்துரைக்கப்பட்ட தேதி: {date}",
   "apptSuggestionUnavailable": "பரிந்துரைக்கப்பட்ட தேதி இல்லை — ஆவணத்தின் தேதி தெரியவில்லை",

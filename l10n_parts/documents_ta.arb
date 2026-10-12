@@ -86,7 +86,7 @@
   "docIntervalWeeks": "{n, plural, =1{1 வாரம்} other{{n} வாரங்கள்}}",
   "docIntervalMonths": "{n, plural, =1{1 மாதம்} other{{n} மாதங்கள்}}",
   "docReviewAfter": "{interval} கழித்து மறு வருகை",
-  "docSuggestionBasis": "{date} முதல் {interval} கணக்கிட்டு",
+  "docSuggestionBasis": "{date}-இலிருந்து {interval} கணக்கிடப்பட்டது",
   "docTypePrescription": "மருந்துச் சீட்டு",
   "docTypeLabReport": "லேப் ரிப்போர்ட்",
   "docTypeDoctorVisit": "டாக்டர் வருகை",

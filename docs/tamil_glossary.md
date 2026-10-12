@@ -1,153 +1,164 @@
 # Tamil glossary (தமிழ் சொற்பட்டியல்)
 
-**Status: machine-drafted. A native Tamil speaker must review all Tamil strings
-(`l10n_parts/*_ta.arb`) before release.**
+**Status: machine-drafted, then reviewed once for consistency (October 2026,
+see `docs/tamil_review_notes.md`). A native Tamil speaker should still review
+the strings in `l10n_parts/*_ta.arb` before release.**
 
-Style used for the Tamil strings:
+`test/l10n/tamil_glossary_consistency_test.dart` checks the key terms below,
+rejects the variants listed under "Do not use", and fails when the same
+English text gets two different Tamil texts without a stated reason.
 
-- Simple, spoken-friendly formal Tamil for older readers; polite imperative
-  ("…செய்யுங்கள்") in sentences, short verb forms on buttons ("சேமி", "நீக்கு").
-- Avoid heavy Sanskritised words. Where Tamil speakers normally use the
-  English medical word, the transliteration is used (டாக்டர், ரிப்போர்ட், ஸ்கேன், டோஸ்).
-- Numbers and times in Western digits (10, 9:30). Times: "முற்பகல் 9:30" / "பிற்பகல் 4:30".
-- Not translated: anything read from documents (medicine and test names, values,
-  units, doctor and hospital names, extracted text), text the user typed, the
-  medicine-name list, and prescription abbreviations such as "BD", "1-0-1".
-- The app name "MedRecords" stays in English.
-- Technical names (SQLCipher, AES-256, Android Keystore, PIN, AI, PDF) stay in English.
+## Audience and tone
+
+Tamil Nadu families: adult children (30–45) and their parents (60+). Use
+simple, everyday written Tamil, the way a careful clinic notice or a bank SMS
+is written. Avoid archaic or heavily Sanskritised words. Use an English
+loanword only where Tamil speakers really say it in a health setting
+(டாக்டர், ரிப்போர்ட், லேப், ஸ்கேன், டோஸ், பில், போன், ஆப், பேக்கப்).
+
+## Style conventions
+
+| Where | Convention | Example |
+|---|---|---|
+| Buttons, menu items, tab labels | Short verb stem (singular imperative), no politeness suffix | சேமி, நீக்கு, திருத்து, பகிர், நினைவூட்டல் அமை |
+| Sentences, instructions, hints | Polite plural imperative "-ங்கள்" (never "-கவும்") | தட்டுங்கள், சேருங்கள், திறங்கள், மீண்டும் முயற்சி செய்யுங்கள் |
+| Questions in dialogs | Verb + "-வா?" | இந்தப் பதிவை நீக்கவா? |
+| Status labels | Past passive participle-nouns | எடுக்கப்பட்டது, தவிர்க்கப்பட்டது, தவறியது, சேமிக்கப்பட்டது |
+| "Unable to …" errors | "… முடியவில்லை." then "மீண்டும் முயற்சி செய்யுங்கள்." | சேமிக்க முடியவில்லை. மீண்டும் முயற்சி செய்யுங்கள். |
+| "Unable to load …" | "… காட்ட முடியவில்லை." | உங்கள் பதிவுகளைக் காட்ட முடியவில்லை. |
+| On / Off descriptions of a switch | "இயக்கப்பட்டது: …" / "அணைக்கப்பட்டது: …" | |
+| Case ending after a placeholder | Hyphen + full suffix | {name}-க்கு, {name}-ஐ, {total}-இல், {page}-இலும், {app}-இன் |
+| People in sentences | "{name} அவர்களை / அவர்களுக்கு" where a suffix would join a Tamil name awkwardly | {name} அவர்களை நீக்கவா? |
+| Times | "முற்பகல் 9:30" / "பிற்பகல் 4:30"; with "at" → "… மணிக்கு" | முற்பகல் 9:00 மணிக்கு எடுக்க வேண்டும் |
+| Last N days | கடந்த N நாட்கள் (not கடைசி) | கடந்த 30 நாட்களில் |
+| Counts | ICU plural with `=1{}` where Tamil needs a different noun form, always `other{}` | 1 முடிவு / 5 முடிவுகள் |
+| Quoted button names | Quote the exact Tamil button text in “…” | “கிளவுட் AI மூலம் படி” என்பதைத் தட்டுங்கள் |
+| Optional fields | "(விருப்பப்பட்டால்)" | உங்கள் பெயர் (விருப்பப்பட்டால்) |
+| Examples | "எ.கா." in short hints, "உதாரணமாக" inside sentences | |
+
+Not translated: anything read from documents (medicine and test names, values,
+units, doctor and hospital names, extracted text), text the user typed, the
+medicine-name list, prescription abbreviations ("BD", "1-0-1"), "SOS". The app
+name "MedRecords" / "Medical Records" stays in English. Technical names stay in
+English: SQLCipher, AES-256, Android Keystore, iOS Keychain, PIN, AI, PDF, OCR,
+UHID / MR, root / jailbreak, ML Kit. Menu names of the phone's own Settings app
+stay in English ("Settings → Safety & emergency …"), because that is what most
+phones show; the phone's settings are "போனின் Settings". The app's own
+settings screen is "அமைப்புகள்".
 
 ## Key terms
 
-| English | Tamil | Notes |
-|---|---|---|
-| Medical records | மருத்துவப் பதிவுகள் | |
-| Record | பதிவு (pl. பதிவுகள்) | bottom tab "பதிவுகள்" |
-| Document | ஆவணம் | |
-| Appointment | டாக்டர் சந்திப்பு / சந்திப்பு | |
-| Visit (tab) | வருகைகள் | short tab label |
-| Reminder | நினைவூட்டல் | |
-| Notification | அறிவிப்பு | |
-| Medicine | மருந்து (pl. மருந்துகள்) | |
-| Dose | டோஸ் | "மருந்து அளவு" for strength/amount |
-| Taken | எடுத்தேன் (button) / எடுக்கப்பட்டது (status) | |
-| Skip / Skipped | தவிர் (button) / தவிர்க்கப்பட்டது (status) | |
-| Missed | தவறியது; missed dose = தவறிய டோஸ் | |
-| Lab report | லேப் ரிப்போர்ட் | clearer than "ஆய்வக அறிக்கை" |
-| Report | ரிப்போர்ட் | |
-| Test (lab test) | பரிசோதனை | |
-| Prescription | மருந்துச் சீட்டு | |
-| Bill | பில் | |
-| Scan | ஸ்கேன் | |
-| Discharge summary | டிஸ்சார்ஜ் சுருக்கம் | |
-| Follow-up (visit) | மறு வருகை | |
-| Doctor | டாக்டர் | |
-| Hospital | மருத்துவமனை | |
-| Emergency card | அவசர அட்டை | |
-| Blood group | இரத்த வகை | |
-| Allergy | ஒவ்வாமை (அலர்ஜி) | |
-| Family member | குடும்ப உறுப்பினர் | |
-| Settings | அமைப்புகள் | |
-| Backup | பேக்கப் | |
-| Restore | மீட்டெடு | |
-| Password | கடவுச்சொல் | |
-| App lock | ஆப் பூட்டு | |
-| Encrypted | பூட்டப்பட்டது (encrypted) | |
-| Today | இன்று | bottom tab |
-| More | மேலும் | bottom tab |
-| Trends | மாற்றங்கள் | |
-| Share with doctor | டாக்டரிடம் பகிர் | |
-| Search | தேடு | |
-| Save / Delete / Edit / Cancel | சேமி / நீக்கு / திருத்து / ரத்து செய் | |
-| Morning / Afternoon / Evening / Night | காலை / மதியம் / மாலை / இரவு | parts of the day |
-| Before food / After food | சாப்பாட்டுக்கு முன் / சாப்பாட்டுக்குப் பின் | |
-| Tablet / Capsule / Syrup | மாத்திரை / கேப்ஸ்யூல் / சிரப் | |
-| Check (verify) | சரிபார் | |
-| Language | மொழி | the row title is "Language / மொழி" in both languages |
+| English | Tamil (chosen) | Variants removed | Notes |
+|---|---|---|---|
+| Medical records | மருத்துவப் பதிவுகள் | | app title |
+| Record | பதிவு, pl. பதிவுகள் | | tab "பதிவுகள்" |
+| Document | ஆவணம் | | |
+| Report | ரிப்போர்ட், pl. ரிப்போர்ட்டுகள் | ரிப்போர்ட்கள் | |
+| Lab report | லேப் ரிப்போர்ட் | (ஆய்வக அறிக்கை) | |
+| Lab | லேப் | ஆய்வகம் | "லேபுக்கு லேப் மாறலாம்" |
+| Prescription | மருந்துச் சீட்டு | | |
+| Bill / Invoice | பில் | | |
+| Scan / Imaging | ஸ்கேன் | | |
+| Discharge summary | டிஸ்சார்ஜ் சுருக்கம் | | |
+| Doctor | டாக்டர் | மருத்துவர் | |
+| Hospital / clinic | மருத்துவமனை / கிளினிக் | | |
+| Patient | நோயாளி | | |
+| Appointment | சந்திப்பு; out of the appointments screen, in notifications and as a title: டாக்டர் சந்திப்பு | | |
+| Schedule appointment | சந்திப்பை அமை | சந்திப்பை ஏற்பாடு செய், சந்திப்பைத் திட்டமிடு, டாக்டர் சந்திப்பை அமை | "Appointment scheduled" = சந்திப்பு அமைக்கப்பட்டது |
+| Visits (tab) | வருகைகள் | | |
+| Visit / next visit | வருகை / அடுத்த வருகை | அடுத்த டாக்டர் வருகை | "டாக்டர் வருகை" reads as "the doctor came" |
+| Follow-up (visit) | மறு வருகை | | follow-up date = மறு வருகைத் தேதி |
+| Doctor visit (document type) | டாக்டர் வருகை | | kept; see review notes |
+| Upcoming / Past (list headers) | வரவிருப்பவை / முடிந்தவை | | "upcoming appointments" = வரவிருக்கும் சந்திப்புகள் |
+| Reminder | நினைவூட்டல், pl. நினைவூட்டல்கள் | | |
+| Set up reminders / Set reminders | நினைவூட்டல் அமை | நினைவூட்டல்கள் அமை | |
+| Set (time) / Not set | அமை / அமைக்கவில்லை | நேரம் குறி, குறிக்கவில்லை | emergency details: குறிப்பிடவில்லை |
+| Notification | அறிவிப்பு | | |
+| Full-screen alerts | முழுத் திரை எச்சரிக்கைகள் | முழுத் திரை அலர்ட் | |
+| Medicine | மருந்து, pl. மருந்துகள் | | |
+| Dose | டோஸ் (no -கள் after a number: "3 டோஸ்") | டோஸ்கள் after numbers | |
+| Dose amount / strength / dosage | மருந்து அளவு | | |
+| Taken (button / status) | எடுத்தேன் / எடுக்கப்பட்டது | | |
+| Skip / Skipped | தவிர் / தவிர்க்கப்பட்டது | | |
+| Missed | தவறியது; missed doses = தவறிய டோஸ் | | plural verb: "3 டோஸ் தவறின" |
+| Due at / Due now / Overdue since | {time} மணிக்கு எடுக்க வேண்டும் / இப்போது எடுக்க வேண்டும் / {time} முதல் தாமதம் | {time}-க்கு | |
+| Once a day / N times a day | தினமும் ஒரு முறை / தினமும் N முறை | நாளுக்கு ஒரு முறை | |
+| Once a week / Every other day | வாரம் ஒரு முறை / ஒரு நாள் விட்டு ஒரு நாள் | | |
+| Only when needed (SOS) | தேவைப்படும்போது மட்டும் (SOS) | | |
+| Before / after / with food | சாப்பாட்டுக்கு முன் / சாப்பாட்டுக்குப் பின் / சாப்பாட்டுடன் | | |
+| On an empty stomach / at bedtime | வெறும் வயிற்றில் / தூங்கும் முன் | | |
+| Morning / Afternoon / Evening / Night | காலை / மதியம் / மாலை / இரவு | | phrases: காலையில் / மதியம் / மாலையில் / இரவில் |
+| Course finished | மருந்து முடிந்தது ("Course finished?" = மருந்து முடிந்ததா?) | மருந்து காலம் முடிந்தது | |
+| Pause / Resume reminders | நினைவூட்டல்களை நிறுத்திவை / மீண்டும் தொடங்கு | | |
+| Dose history | டோஸ் வரலாறு | | |
+| Instructions | அறிவுரைகள் | குறிப்புகள் (for instructions) | "Notes" stays குறிப்புகள் |
+| As prescribed (by Dr X on date) | (date அன்று) (Dr X) எழுதியபடி | எழுதப்பட்டது, எழுதியது | |
+| Test (lab) / Test result | பரிசோதனை / பரிசோதனை முடிவு | | |
+| Repeat test | மீண்டும் பரிசோதனை | | |
+| Result / Unit / Method / Specimen | முடிவு / அலகு / முறை / மாதிரி | | |
+| Reference range / range on report | வரம்பு; ரிப்போர்ட்டில் உள்ள வரம்பு | சாதாரண அளவு, ரேஞ்ச், ரிப்போர்ட்டில் உள்ள அளவு | the app must not say what is "normal" |
+| Within range / High / Low | வரம்புக்குள் உள்ளது / அதிகம் / குறைவு | | |
+| Diagnosis | நோயறிதல், pl. நோயறிதல்கள் | நோய் கண்டறிதல் | |
+| Sample (collection) date | மாதிரி எடுத்த தேதி | | |
+| Trends | மாற்றங்கள் | மாற்றங்கள் (Trends) | |
+| Family member | குடும்ப உறுப்பினர் | | |
+| Me / Mother / Father | நான் / அம்மா / அப்பா | | stored as typed; "Me" and "நான்" both mark the user |
+| Grandmother / Grandfather | பாட்டி / தாத்தா | | |
+| Spouse / Son / Daughter / Brother / Sister | கணவன் / மனைவி, மகன், மகள், சகோதரன், சகோதரி | | |
+| Unassigned | ஒதுக்கப்படாதவை (chip); யாருக்கும் ஒதுக்கப்படவில்லை (status) | | |
+| Everyone / All (people) | அனைவரும் | | record types: எல்லாம் |
+| Emergency card | அவசர அட்டை | | |
+| Emergency contact / information | அவசரத் தொடர்பு / அவசரத் தகவல் | | |
+| Blood group / Allergy | இரத்த வகை / ஒவ்வாமை (அலர்ஜி) | | |
+| Conditions / Implants | உடல்நலப் பிரச்சினைகள் / உடலில் பொருத்திய கருவிகள் | | |
+| Health summary | உடல்நலச் சுருக்கம் | | doctor-summary PDF title |
+| Share with doctor | டாக்டரிடம் பகிர் | | |
+| Settings (this app) | அமைப்புகள் | | phone's settings: போனின் Settings |
+| Backup / Restore | பேக்கப் / மீட்டெடு | | "Backup & restore" = பேக்கப் & மீட்டெடுப்பு |
+| Restore replaces all records | … எல்லாப் பதிவுகளுக்கும் பதிலாகப் பேக்கப்பில் உள்ளவை வைக்கப்படும் | எல்லாப் பதிவுகளும் மாற்றப்படும் | "மாற்று" alone reads as "change" |
+| Password | கடவுச்சொல் | | |
+| App lock / Screen lock / Unlock | ஆப் பூட்டு / திரைப் பூட்டு / திற | | lock screen (where notifications show) = பூட்டுத் திரை |
+| Fingerprint / face / pattern | கைரேகை / முகம் / பேட்டர்ன் | pattern | |
+| Encrypted | பூட்டப்பட்ட (encrypted) | | |
+| Database | டேட்டாபேஸ் | தரவுத்தளம் | |
+| Phone / device | போன் | ஃபோன், சாதனம் | |
+| Photo / image / picture | புகைப்படம் / படம் | போட்டோ | |
+| File | கோப்பு | | |
+| Upload / send | (வெளியே) அனுப்பு | பதிவேற்று | "Nothing is uploaded" = எதுவும் வெளியே அனுப்பப்படாது |
+| Enter / type (a value) | எழுது | உள்ளிடு, தட்டச்சு செய் | "may have been typed in" = டைப் செய்து சேர்க்கப்பட்டிருக்கலாம் (not "கையால் எழுதி", which means handwritten) |
+| Button | பட்டன் | பொத்தான் | |
+| Tap | தட்டு / தட்டுங்கள் | தட்டவும் | |
+| Choose / select | தேர்ந்தெடு | தேர்வு செய் | |
+| Optional | (விருப்பப்பட்டால்) | (விருப்பம்), (விருப்பத்திற்கு) | adjective in privacy text: விருப்பமான |
+| Not medical advice | இது மருத்துவ ஆலோசனை அல்ல | மருத்துவ ஆலோசனை அல்ல (title) | |
+| Check with your doctor | உங்கள் டாக்டரிடம் கேளுங்கள் / கேட்டு உறுதிசெய்யுங்கள் | | |
+| Check (verify) / Check this (chip) / Confirm | சரிபார் / சரிபாருங்கள் / உறுதிசெய் | | |
+| Compare with the original | அசல் ஆவணத்துடன் ஒப்பிட்டுப் பாருங்கள் | அசல் ஆவணத்துடன் இதைச் சரிபாருங்கள் | |
+| Suggested (date) | பரிந்துரைக்கப்பட்ட (தேதி) | பரிந்துரைத் தேதி | |
+| Cloud AI / Read with cloud AI | கிளவுட் AI / கிளவுட் AI மூலம் படி | | cloud reading (privacy text) = கிளவுட் வாசிப்பு |
+| Built-in rules / reading | ஆப்பின் சொந்த முறை | | |
+| Handwriting | கையெழுத்து | | |
+| Save / Delete / Edit / Cancel | சேமி / நீக்கு / திருத்து / ரத்து செய் | | |
+| Remove (a time, filter, end date) | அகற்று | | removing a person or reminder: நீக்கு |
+| Share / Copy / Clear / Clear all | பகிர் / நகலெடு / அழி / எல்லாம் அழி | எல்லாவற்றையும் அழி (too wide at 1.6x) | |
+| Undo | செயல்தவிர் | | Android's own Tamil word; see review notes |
+| Discard / Keep editing | விட்டுவிடு / தொடர்ந்து திருத்து | | |
+| Try again (button / sentence) | மீண்டும் முயற்சி செய் / மீண்டும் முயற்சி செய்யுங்கள் | மீண்டும் முயற்சிக்கவும் | |
+| Today / Tomorrow / Yesterday | இன்று / நாளை / நேற்று | | |
+| In N days / N days ago / in N months | இன்னும் N நாட்களில் / N நாட்களுக்கு முன் / N மாதம் கழித்து | N மாதங்களில் | |
+| Week of {date} | {date} தொடங்கும் வாரம் | {date} முதல் ஒரு வாரம், {date} வாரம் | |
+| Weekday / month names | from intl (`ta` locale) | | e.g. "வெள்ளி, 2 அக்டோபர் 2026" |
+| Privacy policy | தனியுரிமைக் கொள்கை | | docs/privacy_policy.md stays English |
+| Open-source licences | ஓப்பன்-சோர்ஸ் உரிமங்கள் | | |
 
-## Records, review and processing terms
+## Sentences built from parts
 
-| English | Tamil | Notes |
-|---|---|---|
-| Check this (chip) | சரிபாருங்கள் | review screen; the handwriting consent text quotes it |
-| Confirm (button) | உறுதிசெய் | |
-| Found in document / Not found in document | ஆவணத்தில் உள்ளது / ஆவணத்தில் இல்லை | |
-| Original (document) | அசல் ஆவணம் | "compare with the original" = அசல் ஆவணத்துடன் ஒப்பிட்டுப் பாருங்கள் |
-| Cloud AI | கிளவுட் AI | |
-| Built-in rules | ஆப்பின் சொந்த முறை | the on-phone reader, not "rules" literally |
-| Handwriting | கையெழுத்து | |
-| Page | பக்கம் | |
-| Photo / Image | புகைப்படம் / படம் | |
-| File | கோப்பு | |
-| Result / Unit / Method | முடிவு / அலகு / முறை | lab table columns |
-| Reference range (on report) | ரிப்போர்ட்டில் உள்ள அளவு; short: ரேஞ்ச் | |
-| High / Low | அதிகம் / குறைவு | |
-| Within range | அளவுக்குள் உள்ளது | |
-| Diagnosis | நோய் கண்டறிதல் | |
-| Sample (collection) date | மாதிரி எடுத்த தேதி | |
-| Follow-up instructions | மறு வருகை அறிவுரைகள் | |
-| Dosage / Frequency / Duration | மருந்து அளவு / எத்தனை முறை / எத்தனை நாள் | |
-| Once / Twice / 3 times a day | தினமும் ஒரு முறை / 2 முறை / 3 முறை | |
-| Every other day | ஒரு நாள் விட்டு ஒரு நாள் | |
-| Only when needed | தேவைப்படும்போது மட்டும் | "(SOS)" kept |
-| At bedtime | தூங்கும் முன் | |
-| On an empty stomach | வெறும் வயிற்றில் | |
-| Injection / Ointment / Eye drops | ஊசி / களிம்பு / கண் சொட்டு மருந்து | other forms transliterated: கிரீம், ஜெல், லோஷன், இன்ஹேலர், சாஷே |
-| Vaccination / Referral | தடுப்பூசி / பரிந்துரைக் கடிதம் | document types |
-| Filter (records) | வடிகட்டு | |
-| Discard | விட்டுவிடு | |
-| Unassigned | யாருக்கும் ஒதுக்கப்படவில்லை | |
+Medicine schedules use Tamil word order: the time of day comes before the
+amount ("காலையில் 1 மாத்திரை, இரவில் 1"), and "for N days" is
+"N நாட்களுக்கு". A stored default title that only repeats the English type
+name ("Lab Report") is shown as the Tamil type name; typed or extracted titles
+are shown as written.
 
-Sentences built from parts (medicine schedules) use Tamil word order: the time
-of day comes before the amount ("காலையில் 1 மாத்திரை, இரவில் 1"). A stored
-default title that only repeats the English type name ("Lab Report") is shown
-as the Tamil type name; typed or extracted titles are shown as written.
-
-## Appointments, people, emergency card, summary, backup and security
-
-| English | Tamil | Notes |
-|---|---|---|
-| Unassigned (records of no one) | ஒதுக்கப்படாதவை | "Unassigned records" = ஒதுக்கப்படாத பதிவுகள் |
-| Upcoming / Past | வரவிருப்பவை / முடிந்தவை | appointment list headers |
-| Schedule appointment | சந்திப்பை ஏற்பாடு செய் | |
-| Source document | மூல ஆவணம் | |
-| Me / Mother / Father | நான் / அம்மா / அப்பா | relation suggestions; the tapped label is stored as typed. "Me" and "நான்" both mark the user |
-| Grandmother / Grandfather | பாட்டி / தாத்தா | |
-| Spouse / Son / Daughter | கணவன் / மனைவி / மகன் / மகள் | |
-| Brother / Sister | சகோதரன் / சகோதரி | |
-| Emergency contact | அவசரத் தொடர்பு | |
-| Conditions | உடல்நலப் பிரச்சினைகள் | emergency card |
-| Implants / devices | உடலில் பொருத்திய கருவிகள் | |
-| Age / Sex / Gender | வயது / பாலினம் | |
-| Diagnosis | நோயறிதல் (pl. நோயறிதல்கள்) | |
-| Health summary | உடல்நலச் சுருக்கம் | doctor-summary PDF title |
-| Flag High / Low | அதிகம் / குறைவு | |
-| Range (reference) | வரம்பு | |
-| Privacy policy | தனியுரிமைக் கொள்கை | in-app only; docs/privacy_policy.md stays English |
-| Open-source licences | ஓப்பன்-சோர்ஸ் உரிமங்கள் | |
-| Screen lock | திரைப் பூட்டு | |
-| Unlock | திற | |
-| Hide in recent apps | சமீபத்திய ஆப்ஸ் பட்டியலில் மறை | |
-| Share / Copy | பகிர் / நகலெடு | |
-| Clear | அழி | |
-
-Notification wording: "நாளை முற்பகல் 10:30 மணிக்கு டாக்டர் சந்திப்பு உள்ளது." Phone menu names
-(Settings → Safety & emergency …) and buttons of other apps stay in English.
-
-| Due (dose) | எடுக்க வேண்டும் | "Due at 9:00 AM" = "முற்பகல் 9:00-க்கு எடுக்க வேண்டும்" |
-| Overdue | தாமதம் | "Overdue since …" = "… முதல் தாமதம்" |
-| As needed (SOS) | தேவைப்படும்போது | "SOS" itself is not translated |
-| Once a day / 3 times a day | நாளுக்கு ஒரு முறை / நாளுக்கு 3 முறை | |
-| Dose history | டோஸ் வரலாறு | |
-| Pause / Resume reminders | நினைவூட்டல்களை நிறுத்திவை / மீண்டும் தொடங்கு | |
-| Course finished | மருந்து காலம் முடிந்தது | |
-| Alarm mode | அலாரம் முறை | |
-| On: … / Off: … (setting descriptions) | இயக்கப்பட்டது: … / அணைக்கப்பட்டது: … | |
-| Turn on | இயக்கு | |
-| Undo | செயல்தவிர் | |
-| Repeat test | மீண்டும் பரிசோதனை | |
-| Reference range | சாதாரண அளவு | |
-| Result (test) | முடிவு (pl. முடிவுகள்) | |
-| Upcoming | வரவிருப்பவை | |
-| Everyone (person filter) | அனைவரும் | |
-| Prescribed (as prescribed by Dr X) | எழுதியபடி ("Dr X எழுதியபடி") | |
-| Weekday / month names | from intl (`ta` locale) | e.g. "வெள்ளி, 2 அக்டோபர் 2026" |
+Notification wording: "நாளை முற்பகல் 10:30 மணிக்கு டாக்டர் சந்திப்பு உள்ளது."
+Hidden-name notifications: "மருந்து எடுக்கும் நேரம். எந்த மருந்து என்று பார்க்க
+ஆப்பைத் திறங்கள்."

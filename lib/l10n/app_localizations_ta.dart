@@ -92,7 +92,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String apptSuggestionNote(String basis) {
-    return 'பரிந்துரைக்கப்பட்ட தேதி. $basis. உங்கள் டாக்டரிடம் சரிபாருங்கள்.';
+    return 'பரிந்துரைக்கப்பட்ட தேதி. $basis. உங்கள் டாக்டரிடம் கேட்டு உறுதிசெய்யுங்கள்.';
   }
 
   @override
@@ -1250,7 +1250,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String docSuggestionBasis(String interval, String date) {
-    return '$date முதல் $interval கணக்கிட்டு';
+    return '$date-இலிருந்து $interval கணக்கிடப்பட்டது';
   }
 
   @override
@@ -2180,12 +2180,12 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String medTakenAt(String time) {
-    return '$time-க்கு எடுக்கப்பட்டது';
+    return '$time மணிக்கு எடுக்கப்பட்டது';
   }
 
   @override
   String medDueAt(String time) {
-    return '$time-க்கு எடுக்க வேண்டும்';
+    return '$time மணிக்கு எடுக்க வேண்டும்';
   }
 
   @override
@@ -3503,7 +3503,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String bkContains(String date) {
-    return '$date பேக்கப்பில் இருப்பவை:';
+    return '$date அன்று எடுத்த பேக்கப்பில் இருப்பவை:';
   }
 
   @override
@@ -4561,7 +4561,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get rvNotInDocumentText =>
-      'இந்த எழுத்துகள் ஆவணத்தில் அப்படியே இல்லை. இது தட்டச்சு செய்யப்பட்டிருக்கலாம், பல வரிகளிலிருந்து படிக்கப்பட்டிருக்கலாம், அல்லது ஸ்கேனில் வேறுவிதமாகப் படிக்கப்பட்டிருக்கலாம். அசல் ஆவணத்துடன் ஒப்பிட்டுப் பாருங்கள்.';
+      'இந்த எழுத்துகள் ஆவணத்தில் அப்படியே இல்லை. இது டைப் செய்து சேர்க்கப்பட்டிருக்கலாம், பல வரிகளிலிருந்து படிக்கப்பட்டிருக்கலாம், அல்லது ஸ்கேனில் வேறுவிதமாகப் படிக்கப்பட்டிருக்கலாம். அசல் ஆவணத்துடன் ஒப்பிட்டுப் பாருங்கள்.';
 
   @override
   String rvLineOfText(int n) {
