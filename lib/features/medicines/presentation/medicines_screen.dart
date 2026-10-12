@@ -11,6 +11,7 @@ import '../domain/medication_plan.dart';
 import '../domain/reminder.dart';
 import 'medicines_tab.dart';
 import 'reminders_tab.dart';
+import '../../../l10n/l10n.dart';
 
 /// True when a plan / reminder owned by [personId] is shown for [filter].
 bool personFilterMatches(PersonFilter filter, int? personId) {
@@ -66,11 +67,11 @@ class _MedicinesScreenState extends State<MedicinesScreen> {
       initialIndex: widget.initialTab,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Medicines'),
-          bottom: const TabBar(
+          title: Text(context.l10n.medMedicinesTitle),
+          bottom: TabBar(
             tabs: [
-              Tab(icon: Icon(Icons.medication_outlined), text: 'Medicines', iconMargin: EdgeInsets.only(bottom: 2)),
-              Tab(icon: Icon(Icons.alarm_outlined), text: 'Reminders', iconMargin: EdgeInsets.only(bottom: 2)),
+              Tab(icon: const Icon(Icons.medication_outlined), text: context.l10n.medMedicinesTitle, iconMargin: const EdgeInsets.only(bottom: 2)),
+              Tab(icon: const Icon(Icons.alarm_outlined), text: context.l10n.medRemindersTab, iconMargin: const EdgeInsets.only(bottom: 2)),
             ],
           ),
         ),
@@ -84,7 +85,7 @@ class _MedicinesScreenState extends State<MedicinesScreen> {
                 stream: _reminders,
                 builder: (context, remindersSnap) {
                   if (docsSnap.hasError || plansSnap.hasError || remindersSnap.hasError) {
-                    return const ErrorState(message: 'Unable to load your medicines.');
+                    return ErrorState(message: context.l10n.medLoadError);
                   }
                   final docs = docsSnap.data;
                   final plans = plansSnap.data;

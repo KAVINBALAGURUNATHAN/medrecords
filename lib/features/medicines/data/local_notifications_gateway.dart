@@ -9,6 +9,7 @@ import 'package:timezone/timezone.dart' as tz;
 import '../../../core/security/app_logger.dart';
 import '../../../core/security/secret_store.dart';
 import '../../../core/utils/app_clock.dart';
+import '../../../l10n/l10n.dart';
 import '../application/dose_actions.dart';
 import '../application/reminder_scheduler.dart';
 import '../domain/notification_plan.dart';
@@ -48,17 +49,19 @@ class LocalNotificationsGateway implements NotificationGateway {
   static const _alarmChannelId = 'dose_alarms';
   static const _doseCategory = 'dose';
 
-  static const _details = NotificationDetails(
+  // Getters: channel names and button texts follow the app's language
+  // (currentL10n) each time a notification is scheduled.
+  static NotificationDetails get _details => NotificationDetails(
     android: AndroidNotificationDetails(
       _channelId,
-      'Reminders',
-      channelDescription: 'Medicine, follow-up and repeat-test reminders you set up',
+      currentL10n.medNotifChannelReminders,
+      channelDescription: currentL10n.medNotifChannelRemindersDescription,
       importance: Importance.high,
       priority: Priority.high,
       category: AndroidNotificationCategory.reminder,
       visibility: NotificationVisibility.private,
     ),
-    iOS: DarwinNotificationDetails(),
+    iOS: const DarwinNotificationDetails(),
   );
 
   /// Taken / Skip: handled without opening the app
@@ -66,7 +69,7 @@ class LocalNotificationsGateway implements NotificationGateway {
   /// Needs the plugin's ActionBroadcastReceiver in AndroidManifest.xml;
   /// without it Android drops the button tap silently.
   @visibleForTesting
-  static const doseActions = <AndroidNotificationAction>[
+  static List<AndroidNotificationAction> get doseActions => [
     AndroidNotificationAction(
       DoseNotificationActions.taken,
       DoseNotificationActions.takenLabel,
@@ -81,25 +84,25 @@ class LocalNotificationsGateway implements NotificationGateway {
     ),
   ];
 
-  static const _doseDetails = NotificationDetails(
+  static NotificationDetails get _doseDetails => NotificationDetails(
     android: AndroidNotificationDetails(
       _channelId,
-      'Reminders',
-      channelDescription: 'Medicine, follow-up and repeat-test reminders you set up',
+      currentL10n.medNotifChannelReminders,
+      channelDescription: currentL10n.medNotifChannelRemindersDescription,
       importance: Importance.high,
       priority: Priority.high,
       category: AndroidNotificationCategory.reminder,
       visibility: NotificationVisibility.private,
       actions: doseActions,
     ),
-    iOS: DarwinNotificationDetails(categoryIdentifier: _doseCategory),
+    iOS: const DarwinNotificationDetails(categoryIdentifier: _doseCategory),
   );
 
-  static final _alarmDetails = NotificationDetails(
+  static NotificationDetails get _alarmDetails => NotificationDetails(
     android: AndroidNotificationDetails(
       _alarmChannelId,
-      'Medicine alarms',
-      channelDescription: 'Medicine reminders in alarm mode: they ring until you tap Taken or Skip',
+      currentL10n.medNotifChannelAlarms,
+      channelDescription: currentL10n.medNotifChannelAlarmsDescription,
       importance: Importance.max,
       priority: Priority.max,
       category: AndroidNotificationCategory.alarm,

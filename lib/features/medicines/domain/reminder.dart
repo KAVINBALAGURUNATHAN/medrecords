@@ -1,13 +1,23 @@
+import '../../../l10n/l10n.dart';
+
 /// What a one-off reminder is for. Persisted by [dbValue].
 enum ReminderKind {
-  followUp('follow_up', 'Follow-up visit'),
-  repeatTest('repeat_test', 'Repeat test'),
-  custom('custom', 'Reminder');
+  followUp('follow_up'),
+  repeatTest('repeat_test'),
+  custom('custom');
 
-  const ReminderKind(this.dbValue, this.label);
+  const ReminderKind(this.dbValue);
 
   final String dbValue;
-  final String label;
+
+  /// "Follow-up visit" / "Repeat test" / "Reminder" in the app's language.
+  String get label => labelIn(currentL10n);
+
+  String labelIn(AppLocalizations l) => switch (this) {
+        followUp => l.medReminderKindFollowUp,
+        repeatTest => l.medReminderKindRepeatTest,
+        custom => l.medReminderKindCustom,
+      };
 
   static ReminderKind fromDb(String value) =>
       ReminderKind.values.firstWhere((k) => k.dbValue == value, orElse: () => ReminderKind.custom);

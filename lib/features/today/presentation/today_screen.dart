@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart' show DateFormat;
 
 import '../../../app_scope.dart';
 import '../../../core/security/app_logger.dart';
@@ -25,11 +26,13 @@ import '../../medicines/presentation/missed_doses_screen.dart';
 import '../../medicines/presentation/reminder_flows.dart';
 import '../../people/domain/person.dart';
 import '../../people/presentation/person_widgets.dart';
+import '../../../l10n/l10n.dart';
 
-const _weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-
-/// "Friday, 2 October 2026"
-String todayDateLine(DateTime now) => '${_weekdays[now.weekday - 1]}, ${formatLongDate(now)}';
+/// "Friday, 2 October 2026" (Tamil day and month names in Tamil).
+String todayDateLine(DateTime now, {String? locale}) {
+  final loc = locale ?? currentLocaleName;
+  return '${DateFormat('EEEE', loc).format(now)}, ${formatLongDate(now, locale: loc)}';
+}
 
 /// Days counted in the adherence line.
 const adherenceDays = 7;
@@ -153,7 +156,7 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final scope = AppScope.of(context);
     final person = _selectedPerson;
-    final title = person == null ? 'Today' : 'Today — ${person.name}';
+    final title = person == null ? context.l10n.todayTitle : context.l10n.todayTitleFor(person.name);
     return Scaffold(
       appBar: AppBar(title: Text(title)),
       body: _body(context, scope),
@@ -161,7 +164,8 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver {
   }
 
   Widget _body(BuildContext context, AppScope scope) {
-    if (_error != null) return const ErrorState(message: 'Unable to load today’s plan.');
+    final l = context.l10n;
+    if (_error != null) return ErrorState(message: l.todayLoadError);
     final loading = _documents == null ||
         (scope.medicines != null && (_plans == null || _reminders == null)) ||
         (scope.appointments != null && _appointments == null) ||
@@ -179,7 +183,7 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver {
     final children = <Widget>[
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-        child: Text(todayDateLine(now), style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+        child: Text(todayDateLine(now, locale: l.localeName), style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
       ),
       if (people != null && people.isNotEmpty && !isNew)
         Padding(
@@ -187,7 +191,7 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver {
           child: PersonSwitcher(
             people: people,
             selected: _person,
-            allLabel: 'Everyone',
+            allLabel: l.todayEveryone,
             onSelected: (p) => setState(() => _person = p),
           ),
         ),
@@ -216,10 +220,11 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver {
     DateTime now,
   ) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     final entries = _doses ?? const <DoseEntry>[];
     final doses = DoseSchedule.today(plans, entries, now);
     final out = <Widget>[
-      const Padding(padding: EdgeInsets.fromLTRB(16, 16, 16, 0), child: SectionHeader('Medicines today')),
+      Padding(padding: const EdgeInsets.fromLTRB(16, 16, 16, 0), child: SectionHeader(l.todayMedicinesToday)),
     ];
     if (doses.isEmpty) {
       out.add(Padding(
@@ -227,15 +232,15 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const EmptyNote(
+            EmptyNote(
               icon: Icons.medication_outlined,
-              title: 'No medicine reminders today',
-              message: 'Medicines with reminder times show here, with buttons to mark them taken.',
+              title: l.todayNoMedicineReminders,
+              message: l.todayNoMedicineRemindersMessage,
             ),
             const SizedBox(height: 8),
             OutlinedButton.icon(
               icon: const Icon(Icons.alarm_add_outlined),
-              label: const Text('Set medicine reminders'),
+              label: Text(l.todaySetMedicineReminders),
               onPressed: () => addMedicineByHand(context, personId: _person.personId),
             ),
           ],
@@ -251,7 +256,7 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver {
           if (list.isNotEmpty) groups.add((p.displayName, list));
         }
         final rest = doses.where((d) => !people.any((p) => p.id == d.plan.personId)).toList();
-        if (rest.isNotEmpty) groups.add(('Not assigned to anyone', rest));
+        if (rest.isNotEmpty) groups.add((l.todayNotAssignedToAnyone, rest));
       } else {
         groups.add((null, doses));
       }
@@ -272,7 +277,7 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver {
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
             child: Semantics(
               header: true,
-              child: Text(part.label,
+              child: Text(part.labelIn(l),
                   style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: AppColors.navy)),
             ),
           ));
@@ -304,7 +309,7 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver {
             children: [
               const ExcludeSemantics(child: Icon(Icons.insights_outlined, color: AppColors.primary)),
               const SizedBox(width: 8),
-              Expanded(child: Text(adherenceLine(counts, days: adherenceDays), style: theme.textTheme.bodyLarge)),
+              Expanded(child: Text(adherenceLine(counts, days: adherenceDays, l10n: l), style: theme.textTheme.bodyLarge)),
             ],
           ),
         ));
@@ -318,6 +323,7 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver {
   List<Widget> _weekSection(BuildContext context, List<MedicationPlan> plans, List<Person> people, DateTime now) {
     final active = plans.where((p) => p.remindsOn(now)).toList();
     if (active.isEmpty) return const [];
+    final l = context.l10n;
     final entries = _doses ?? const <DoseEntry>[];
     final groups = <(String?, PersonFilter, List<MedicationPlan>)>[];
     if (_person.isAll && people.isNotEmpty) {
@@ -326,12 +332,12 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver {
         if (list.any((x) => x.remindsOn(now))) groups.add((p.name, PersonFilter.person(p.id), list));
       }
       final rest = plans.where((x) => !people.any((p) => p.id == x.personId)).toList();
-      if (rest.any((x) => x.remindsOn(now))) groups.add(('Not assigned', PersonFilter.unassigned, rest));
+      if (rest.any((x) => x.remindsOn(now))) groups.add((l.todayNotAssigned, PersonFilter.unassigned, rest));
     } else {
       groups.add((null, _person, plans));
     }
     return [
-      const Padding(padding: EdgeInsets.fromLTRB(16, 16, 16, 0), child: SectionHeader('This week')),
+      Padding(padding: const EdgeInsets.fromLTRB(16, 16, 16, 0), child: SectionHeader(l.todayThisWeek)),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Card(
@@ -367,7 +373,10 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver {
       ..sort(compareAppointments);
     final next = upcoming.firstOrNull;
     return [
-      const Padding(padding: EdgeInsets.fromLTRB(16, 24, 16, 0), child: SectionHeader('Next appointment')),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
+        child: SectionHeader(context.l10n.todayNextAppointment),
+      ),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: next == null
@@ -395,12 +404,13 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver {
         .toList()
       ..sort((a, b) => a.dueAt.compareTo(b.dueAt));
     final theme = Theme.of(context);
+    final l = context.l10n;
     return [
-      const Padding(padding: EdgeInsets.fromLTRB(16, 24, 16, 0), child: SectionHeader('Due soon')),
+      Padding(padding: const EdgeInsets.fromLTRB(16, 24, 16, 0), child: SectionHeader(l.todayDueSoon)),
       if (due.isEmpty)
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Text('No repeat tests due in the next $dueSoonDays days.', style: theme.textTheme.bodyLarge),
+          child: Text(l.todayNoRepeatTestsDue(dueSoonDays), style: theme.textTheme.bodyLarge),
         ),
       if (due.isNotEmpty)
         Padding(
@@ -413,7 +423,7 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver {
                   MergeSemantics(
                     child: ListTile(
                       title: Text(r.title, style: const TextStyle(fontWeight: FontWeight.w600)),
-                      subtitle: Text(_dueText(r.dueAt, today)),
+                      subtitle: Text(_dueText(r.dueAt, today, l)),
                     ),
                   ),
                 ],
@@ -424,11 +434,12 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver {
     ];
   }
 
-  static String _dueText(DateTime due, DateTime today) {
+  static String _dueText(DateTime due, DateTime today, AppLocalizations l) {
     final d = dateOnly(due);
-    if (d.isBefore(today)) return 'Repeat test · was due on ${formatShortDate(d)}';
-    final rel = relativeFutureDay(d, now: today);
-    return 'Repeat test · due ${rel == null ? 'on ${formatShortDate(d)}' : '${rel.toLowerCase()} (${formatShortDate(d)})'}';
+    final date = formatShortDate(d, locale: l.localeName);
+    if (d.isBefore(today)) return l.todayRepeatTestWasDue(date);
+    final rel = relativeFutureDay(d, now: today, l10n: l);
+    return rel == null ? l.todayRepeatTestDueOn(date) : l.todayRepeatTestDueRelative(rel.toLowerCase(), date);
   }
 }
 
@@ -456,7 +467,8 @@ class WeekStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final missed = DoseTrends.total(days).missed;
-    final line = missedThisWeekLine(missed);
+    final l = context.l10n;
+    final line = missedThisWeekLine(missed, l10n: l);
     return Padding(
       padding: EdgeInsets.fromLTRB(12, compact ? 8 : 12, 12, 4),
       child: Column(
@@ -474,7 +486,7 @@ class WeekStrip extends StatelessWidget {
           const SizedBox(height: 4),
           Semantics(
             button: true,
-            label: name == null ? '$line. Open missed doses' : '$name: $line. Open missed doses',
+            label: name == null ? l.todayOpenMissedSemantics(line) : l.todayOpenMissedSemanticsFor(name!, line),
             excludeSemantics: true,
             child: InkWell(
               borderRadius: BorderRadius.circular(8),
@@ -540,7 +552,7 @@ class _DoseCardState extends State<DoseCard> {
         status: status,
         actedAt: appNow(),
       ),
-      'Unable to save. Please try again.',
+      context.l10n.todaySaveError,
     );
   }
 
@@ -549,7 +561,7 @@ class _DoseCardState extends State<DoseCard> {
     if (log == null) return;
     await _run(
       () => log.undo(planId: widget.dose.plan.id, scheduledAt: widget.dose.scheduledAt),
-      'Unable to undo. Please try again.',
+      context.l10n.todayUndoError,
     );
   }
 
@@ -565,6 +577,7 @@ class _DoseCardState extends State<DoseCard> {
     // Undo only on the day of the dose.
     final canUndo = marked && dateOnly(dose.scheduledAt) == dateOnly(widget.now);
     const buttonSize = Size(128, 56);
+    final l = context.l10n;
     // No box of its own: the doses of one part of the day share a surface.
     // Time first and large, then the medicine in bold, then big buttons.
     return Padding(
@@ -601,37 +614,37 @@ class _DoseCardState extends State<DoseCard> {
               if (!marked) ...[
                 Semantics(
                   button: true,
-                  label: 'Mark $name at $time as taken',
+                  label: l.todayMarkTaken(name, time),
                   excludeSemantics: true,
                   child: FilledButton.icon(
                     style: FilledButton.styleFrom(minimumSize: buttonSize),
                     onPressed: _busy ? null : () => _mark(DoseStatus.taken),
                     icon: const Icon(Icons.check),
-                    label: const Text('Taken'),
+                    label: Text(l.todayTakenButton),
                   ),
                 ),
                 Semantics(
                   button: true,
-                  label: 'Mark $name at $time as skipped',
+                  label: l.todayMarkSkipped(name, time),
                   excludeSemantics: true,
                   child: OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(minimumSize: buttonSize),
                     onPressed: _busy ? null : () => _mark(DoseStatus.skipped),
                     icon: const Icon(Icons.redo),
-                    label: const Text('Skip'),
+                    label: Text(l.todaySkipButton),
                   ),
                 ),
               ],
               if (canUndo)
                 Semantics(
                   button: true,
-                  label: 'Undo $name at $time',
+                  label: l.todayUndoDose(name, time),
                   excludeSemantics: true,
                   child: OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(minimumSize: buttonSize),
                     onPressed: _busy ? null : _undo,
                     icon: const Icon(Icons.undo),
-                    label: const Text('Undo'),
+                    label: Text(l.todayUndoButton),
                   ),
                 ),
             ],
@@ -653,8 +666,10 @@ class _NextAppointmentCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final a = appointment;
-    final rel = relativeFutureDay(a.date, now: now);
-    final date = rel == null ? formatLongDate(a.date) : '$rel, ${formatLongDate(a.date)}';
+    final l = context.l10n;
+    final rel = relativeFutureDay(a.date, now: now, l10n: l);
+    final long = formatLongDate(a.date, locale: l.localeName);
+    final date = rel == null ? long : '$rel, $long';
     final time = normalizeClockTime(a.time);
     final doctor = a.doctor?.trim();
     final hospital = a.hospital?.trim();
@@ -672,7 +687,7 @@ class _NextAppointmentCard extends StatelessWidget {
                   Text(date, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
                   const SizedBox(height: 2),
                   Text(
-                    time == null ? 'Time not set' : formatClockTime12(time),
+                    time == null ? l.todayTimeNotSet : formatClockTime12(time, l10n: l),
                     style: time == null
                         ? theme.textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary)
                         : theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
@@ -684,7 +699,7 @@ class _NextAppointmentCard extends StatelessWidget {
                   if (hospital != null && hospital.isNotEmpty)
                     Text(hospital, style: theme.textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary)),
                   if (personName != null)
-                    Text('For $personName',
+                    Text(l.todayForPerson(personName!),
                         style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary)),
                 ],
               ),
@@ -695,7 +710,7 @@ class _NextAppointmentCard extends StatelessWidget {
               child: OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(minimumSize: const Size(120, 56)),
                 icon: const Icon(Icons.open_in_new),
-                label: const Text('View'),
+                label: Text(l.todayView),
                 onPressed: () => openAppointment(context, a.id),
               ),
             ),
@@ -720,12 +735,12 @@ class _NoAppointment extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('No upcoming appointments', style: Theme.of(context).textTheme.bodyLarge),
+            Text(context.l10n.todayNoUpcomingAppointments, style: Theme.of(context).textTheme.bodyLarge),
             const SizedBox(height: 8),
             OutlinedButton.icon(
               style: OutlinedButton.styleFrom(minimumSize: const Size(120, 56)),
               icon: const Icon(Icons.add),
-              label: const Text('Add'),
+              label: Text(context.l10n.add),
               onPressed: () => createManualAppointment(context, personId: personId),
             ),
           ],
@@ -745,28 +760,29 @@ class _GettingStarted extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     final steps = <(IconData, String, String, String, VoidCallback)>[
       (
         Icons.description_outlined,
-        'Add a report',
-        'Take a photo of a prescription or lab report, or pick a PDF.',
-        'Add a report',
+        l.todayAddReport,
+        l.todayAddReportText,
+        l.todayAddReport,
         () => startAddRecordFlow(context),
       ),
       if (scope.medicines != null)
         (
           Icons.alarm_add_outlined,
-          'Set medicine reminders',
-          'Get a reminder at each time, and mark doses taken here.',
-          'Set medicine reminders',
+          l.todaySetMedicineReminders,
+          l.todaySetRemindersText,
+          l.todaySetMedicineReminders,
           () => addMedicineByHand(context, personId: personId),
         ),
       if (scope.appointments != null)
         (
           Icons.event_outlined,
-          'Add an appointment',
-          'Keep the next doctor visit in one place.',
-          'Add an appointment',
+          l.todayAddAppointment,
+          l.todayAddAppointmentText,
+          l.todayAddAppointment,
           () => createManualAppointment(context, personId: personId),
         ),
     ];
@@ -775,9 +791,9 @@ class _GettingStarted extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Welcome! Let’s get started', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+          Text(l.todayWelcome, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
           const SizedBox(height: 4),
-          Text('Three simple steps. You can do them in any order.', style: theme.textTheme.bodyLarge),
+          Text(l.todayThreeSteps, style: theme.textTheme.bodyLarge),
           const SizedBox(height: 12),
           for (final (i, (icon, title, text, button, onPressed)) in steps.indexed)
             Card(
@@ -804,7 +820,7 @@ class _GettingStarted extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('Step ${i + 1}: $title',
+                                Text(l.todayStep(i + 1, title),
                                     style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
                                 Text(text, style: theme.textTheme.bodyLarge),
                               ],

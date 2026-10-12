@@ -17,6 +17,7 @@ import 'medicines_screen.dart';
 import 'plan_setup_sheet.dart';
 import 'reminder_sheet.dart';
 import 'reminder_widgets.dart';
+import '../../../l10n/l10n.dart';
 
 /// What was created from a document, so it can be undone exactly.
 class CreatedReminders {
@@ -83,38 +84,38 @@ Future<void> offerRemindersAfterSave(
     created = await createFoundReminders(repo, chosen);
   } catch (e) {
     AppLogger.error('document_reminders_add', e);
-    messenger.showSnackBar(const SnackBar(content: Text('Unable to set reminders. Please try again.')));
+    messenger.showSnackBar(SnackBar(content: Text(currentL10n.medSetRemindersError)));
     return;
   }
   final scheduler = scope.reminderScheduler;
   final allowed = scheduler == null || await scheduler.requestPermission();
   final n = created.count;
-  final what = n == 1 ? '1 reminder' : '$n reminders';
-  final off = allowed ? '' : ' Notifications are off for this app, so they are only listed.';
+  final l = currentL10n;
+  final off = allowed ? '' : l.medNotificationsOffListed;
   if (!auto) {
-    messenger.showSnackBar(SnackBar(content: Text('Turned on $what.$off')));
+    messenger.showSnackBar(SnackBar(content: Text(l.medTurnedOnReminders(n) + off)));
     return;
   }
   messenger.showSnackBar(SnackBar(
     duration: const Duration(seconds: 8),
     content: Row(
       children: [
-        Expanded(child: Text('$what set from this document.$off')),
+        Expanded(child: Text(l.medRemindersSetFromDocument(n) + off)),
         TextButton(
           onPressed: () {
             messenger.hideCurrentSnackBar();
             navigator.push(MaterialPageRoute<void>(builder: (_) => const MedicinesScreen(initialTab: 1)));
           },
-          child: const Text('Review'),
+          child: Text(l.medReview),
         ),
       ],
     ),
     action: SnackBarAction(
-      label: 'Undo',
+      label: l.medUndo,
       onPressed: () async {
         try {
           await undoCreatedReminders(repo, created);
-          messenger.showSnackBar(SnackBar(content: Text(n == 1 ? 'Reminder removed.' : 'Reminders removed.')));
+          messenger.showSnackBar(SnackBar(content: Text(l.medRemindersRemoved(n))));
         } catch (e) {
           AppLogger.error('document_reminders_undo', e);
         }
@@ -211,17 +212,18 @@ class _DocumentRemindersSheetState extends State<DocumentRemindersSheet> {
 
   String _times(MedicationPlanDraft p) {
     final times = DoseTime.normalize(p.times).map((t) => formatDoseTime(context, t)).join(', ');
-    final until = p.endDate == null ? '' : ' · until ${formatShortDate(p.endDate!)}';
-    return '$times$until';
+    if (p.endDate == null) return times;
+    final l = context.l10n;
+    return '$times · ${l.medUntilDate(formatShortDate(p.endDate!, locale: l.localeName))}';
   }
 
   (String, String) _text(FoundReminder f) {
     return switch (f.kind) {
       FoundReminderKind.medicine => (
           [f.plan!.medicineName, if (f.plan!.dosage?.trim().isNotEmpty ?? false) f.plan!.dosage!.trim()].join(' '),
-          f.needsTimes ? 'Times are not clear from the prescription. Tap “Set times”.' : _times(f.plan!),
+          f.needsTimes ? context.l10n.medTimesNotClear : _times(f.plan!),
         ),
-      FoundReminderKind.followUp => ('Follow-up', followUpLines(widget.document).main),
+      FoundReminderKind.followUp => (context.l10n.medFollowUp, followUpLines(widget.document).main),
     };
   }
 
@@ -229,6 +231,7 @@ class _DocumentRemindersSheetState extends State<DocumentRemindersSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final n = _count;
+    final l = context.l10n;
     // Only the follow-up row: nothing to turn on here.
     final hasReminders = _items.any((f) => f.kind != FoundReminderKind.followUp);
     return Padding(
@@ -240,13 +243,13 @@ class _DocumentRemindersSheetState extends State<DocumentRemindersSheet> {
           children: [
             Semantics(
               header: true,
-              child: Text(hasReminders ? 'Set reminders' : 'Follow-up', style: theme.textTheme.titleLarge),
+              child: Text(hasReminders ? l.medSetRemindersTitle : l.medFollowUp, style: theme.textTheme.titleLarge),
             ),
             const SizedBox(height: 4),
             Text(
               hasReminders
-                  ? 'Found in this record. Untick anything you do not want; tap an item to change it.'
-                  : 'Found in this record. You can schedule an appointment for it.',
+                  ? l.medFoundInRecordReminders
+                  : l.medFoundInRecordFollowUp,
               style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
             ),
             const SizedBox(height: 8),
@@ -254,7 +257,7 @@ class _DocumentRemindersSheetState extends State<DocumentRemindersSheet> {
             const SizedBox(height: 16),
             if (hasReminders) ...[
               PrimaryButton(
-                label: n == 1 ? 'Turn on 1 reminder' : 'Turn on $n reminders',
+                label: l.medTurnOnReminders(n),
                 icon: Icons.alarm_on,
                 onPressed: n == 0
                     ? null
@@ -267,7 +270,7 @@ class _DocumentRemindersSheetState extends State<DocumentRemindersSheet> {
             ],
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: Text(hasReminders ? 'Not now' : 'Done'),
+              child: Text(hasReminders ? l.notNow : l.done),
             ),
           ],
         ),
@@ -297,7 +300,7 @@ class _DocumentRemindersSheetState extends State<DocumentRemindersSheet> {
             alignment: Alignment.centerLeft,
             child: TextButton.icon(
               icon: const Icon(Icons.event_available_outlined),
-              label: const Text('Schedule appointment'),
+              label: Text(context.l10n.medScheduleAppointment),
               onPressed: () => scheduleAppointmentFromDocument(context, widget.document),
             ),
           ),
@@ -344,7 +347,7 @@ class _DocumentRemindersSheetState extends State<DocumentRemindersSheet> {
                         alignment: Alignment.centerLeft,
                         child: TextButton.icon(
                           icon: const Icon(Icons.schedule_outlined),
-                          label: const Text('Set times'),
+                          label: Text(context.l10n.medSetTimes),
                           onPressed: () => _edit(i),
                         ),
                       ),

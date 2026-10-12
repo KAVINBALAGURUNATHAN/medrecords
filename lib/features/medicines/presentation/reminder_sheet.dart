@@ -8,6 +8,7 @@ import '../../../core/widgets/option_chip.dart';
 import '../domain/dose_time.dart';
 import '../domain/reminder.dart';
 import 'reminder_widgets.dart';
+import '../../../l10n/l10n.dart';
 
 /// A one-tap date choice ("In 3 months").
 class ReminderQuickPick {
@@ -69,7 +70,7 @@ class _ReminderSheetState extends State<ReminderSheet> {
       initialDate: _dueAt,
       firstDate: DateTime(2000),
       lastDate: DateTime(2100),
-      helpText: 'Reminder date',
+      helpText: context.l10n.medReminderDate,
     );
     if (picked == null || !mounted) return;
     setState(() {
@@ -82,7 +83,7 @@ class _ReminderSheetState extends State<ReminderSheet> {
     final picked = await showTimePicker(
       context: context,
       initialTime: TimeOfDay(hour: _dueAt.hour, minute: _dueAt.minute),
-      helpText: 'Reminder time',
+      helpText: context.l10n.medReminderTime,
     );
     if (picked == null || !mounted) return;
     setState(() {
@@ -94,11 +95,11 @@ class _ReminderSheetState extends State<ReminderSheet> {
   void _save() {
     final title = _title.text.trim();
     if (title.isEmpty) {
-      setState(() => _error = 'Enter what the reminder is for.');
+      setState(() => _error = context.l10n.medReminderTitleMissing);
       return;
     }
     if (!_dueAt.isAfter(widget.clock())) {
-      setState(() => _error = 'Choose a date and time in the future.');
+      setState(() => _error = context.l10n.medReminderPastError);
       return;
     }
     Navigator.pop(
@@ -117,6 +118,7 @@ class _ReminderSheetState extends State<ReminderSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: ListView(
@@ -124,7 +126,7 @@ class _ReminderSheetState extends State<ReminderSheet> {
         // Clear of the phone's navigation bar, so Cancel is never hidden.
         padding: EdgeInsets.fromLTRB(16, 8, 16, 24 + MediaQuery.viewPaddingOf(context).bottom),
         children: [
-          Semantics(header: true, child: Text('Remind me', style: theme.textTheme.titleLarge)),
+          Semantics(header: true, child: Text(l.medRemindMe, style: theme.textTheme.titleLarge)),
           const SizedBox(height: 8),
           if (widget.note case final note?) ...[
             SuggestionNote(text: note),
@@ -134,9 +136,9 @@ class _ReminderSheetState extends State<ReminderSheet> {
             controller: _title,
             maxLength: 200,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(
-              labelText: 'Reminder',
-              helperText: 'What to remember, for example “Blood test”.',
+            decoration: InputDecoration(
+              labelText: l.medReminderField,
+              helperText: l.medReminderFieldHelp,
             ),
           ),
           if (widget.quickPicks.isNotEmpty) ...[
@@ -156,21 +158,21 @@ class _ReminderSheetState extends State<ReminderSheet> {
             ),
             const SizedBox(height: 4),
           ],
-          DateRow(label: 'Date', value: formatLongDate(_dueAt), onTap: _pickDate),
+          DateRow(label: l.medDate, value: formatLongDate(_dueAt, locale: l.localeName), onTap: _pickDate),
           DateRow(
-            label: 'Time',
+            label: l.medTime,
             icon: Icons.schedule,
             value: formatDoseTime(context, DoseTime(_dueAt.hour, _dueAt.minute)),
             onTap: _pickTime,
           ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Phone notification'),
+            title: Text(l.medPhoneNotification),
             // Describes the current setting, not the opposite one.
             subtitle: Text(
               _notify
-                  ? 'On: your phone shows a notification at this time.'
-                  : 'Off: the reminder is only listed in the app.',
+                  ? l.medPhoneNotificationOn
+                  : l.medPhoneNotificationOff,
             ),
             value: _notify,
             onChanged: (v) => setState(() => _notify = v),
@@ -181,9 +183,9 @@ class _ReminderSheetState extends State<ReminderSheet> {
               child: Text(e, style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.errorStrong)),
             ),
           const SizedBox(height: 16),
-          PrimaryButton(label: 'Save reminder', icon: Icons.check, onPressed: _save),
+          PrimaryButton(label: l.medSaveReminder, icon: Icons.check, onPressed: _save),
           const SizedBox(height: 8),
-          SecondaryButton(label: 'Cancel', onPressed: () => Navigator.pop(context)),
+          SecondaryButton(label: l.cancel, onPressed: () => Navigator.pop(context)),
         ],
       ),
     );

@@ -8,6 +8,7 @@ import '../domain/dose_log.dart';
 import '../domain/dose_time.dart';
 import '../domain/medication_plan.dart';
 import 'reminder_widgets.dart';
+import '../../../l10n/l10n.dart';
 
 /// "Dolo 650 tablet" from "Tab. Dolo 650": the plan's medicine as it is
 /// easiest to read. The user's own name is used when nothing is gained.
@@ -29,20 +30,23 @@ String formatTimeOf(BuildContext context, DateTime d) => formatDoseTime(context,
 /// "Due now (9:00 PM)" for [dueNowFor] after it, then "Overdue since
 /// 9:00 PM" until it counts as missed.
 String doseStateText(BuildContext context, PlannedDose dose, DoseState state, {DateTime? now}) {
+  final l = context.l10n;
   switch (state) {
     case DoseState.taken:
-      return dose.entry?.actedAt == null ? 'Taken' : 'Taken ${formatTimeOf(context, dose.entry!.actedAt!)}';
+      return dose.entry?.actedAt == null
+          ? l.medDoseStatusTaken
+          : l.medTakenAt(formatTimeOf(context, dose.entry!.actedAt!));
     case DoseState.skipped:
-      return 'Skipped';
+      return l.medDoseStatusSkipped;
     case DoseState.missed:
-      return 'Missed';
+      return l.medDoseStatusMissed;
     case DoseState.due:
       final at = dose.scheduledAt;
       final time = formatTimeOf(context, at);
       final t = now ?? appNow();
-      if (t.isBefore(at)) return 'Due at $time';
-      if (t.isBefore(at.add(dueNowFor))) return 'Due now ($time)';
-      return 'Overdue since $time';
+      if (t.isBefore(at)) return l.medDueAt(time);
+      if (t.isBefore(at.add(dueNowFor))) return l.medDueNow(time);
+      return l.medOverdueSince(time);
   }
 }
 

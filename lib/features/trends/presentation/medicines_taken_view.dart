@@ -12,6 +12,7 @@ import '../../medicines/presentation/dose_widgets.dart';
 import '../../medicines/presentation/medicines_screen.dart' show personFilterMatches;
 import '../../people/domain/person.dart';
 import '../../people/presentation/person_widgets.dart';
+import '../../../l10n/l10n.dart';
 
 /// Weeks shown per medicine.
 const medicineTrendWeeks = 8;
@@ -57,7 +58,7 @@ class _MedicinesTakenViewState extends State<MedicinesTakenView> {
           stream: _entries,
           builder: (context, entriesSnap) {
             if (plansSnap.hasError || entriesSnap.hasError) {
-              return const ErrorState(message: 'Unable to load the dose history.');
+              return ErrorState(message: context.l10n.trendsDoseHistoryLoadError);
             }
             final plans = plansSnap.data;
             final entries = entriesSnap.data;
@@ -85,17 +86,16 @@ class _MedicinesTakenViewState extends State<MedicinesTakenView> {
                     child: PersonSwitcher(
                       people: people,
                       selected: _person,
-                      allLabel: 'Everyone',
+                      allLabel: context.l10n.trendsEveryone,
                       onSelected: (f) => setState(() => _person = f),
                     ),
                   ),
                 Expanded(
                   child: rows.isEmpty
-                      ? const EmptyState(
+                      ? EmptyState(
                           icon: Icons.medication_outlined,
-                          title: 'No doses to show yet',
-                          message: 'Each medicine with reminder times shows here, '
-                              'with how many doses were taken each week.',
+                          title: context.l10n.trendsNoDosesTitle,
+                          message: context.l10n.trendsNoDosesMessage,
                         )
                       : ListView(
                           padding: const EdgeInsets.fromLTRB(AppSpacing.screen, 8, AppSpacing.screen, AppSpacing.xxl),
@@ -113,17 +113,16 @@ class _MedicinesTakenViewState extends State<MedicinesTakenView> {
                                         child: Text(readablePlanName(plan), style: AppTheme.fieldValue),
                                       ),
                                       if (_person.isAll && names[plan.personId] != null)
-                                        Text('For ${names[plan.personId]}', style: AppTheme.fieldLabel),
+                                        Text(context.l10n.trendsForPerson(names[plan.personId]!), style: AppTheme.fieldLabel),
                                       const SizedBox(height: 4),
-                                      const Text('Doses taken each week (Monday to Sunday)', style: AppTheme.fieldLabel),
+                                      Text(context.l10n.trendsDosesEachWeek, style: AppTheme.fieldLabel),
                                       WeeklyTakenList(weeks: weeks),
                                     ],
                                   ),
                                 ),
                               ),
                             Text(
-                              'Weeks with no doses due are left out. A dose not marked within '
-                              '${DoseSchedule.graceWindow.inHours} hours of its time counts as missed.',
+                              context.l10n.trendsWeeksFootnote(DoseSchedule.graceWindow.inHours),
                               style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
                             ),
                           ],

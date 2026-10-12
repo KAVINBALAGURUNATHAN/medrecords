@@ -6,6 +6,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/date_format.dart';
 import '../domain/lab_trends.dart';
 import '../domain/lab_values.dart';
+import '../../../l10n/l10n.dart';
 
 /// Line chart of one test across report dates, drawn with a
 /// CustomPainter. Axis labels are only real values: the lowest and
@@ -24,9 +25,12 @@ class TrendChart extends StatelessWidget {
     final last = trend.points.last.date;
     final unit = trend.unit == null ? '' : ' ${trend.unit}';
     return Semantics(
-      label: 'Chart of ${trend.name}: ${trend.points.length} results '
-          'from ${formatLongDate(first)} to ${formatLongDate(last)}. '
-          'Values are listed below.',
+      label: context.l10n.trendsChartSemantics(
+        trend.name,
+        trend.points.length,
+        formatLongDate(first, locale: context.l10n.localeName),
+        formatLongDate(last, locale: context.l10n.localeName),
+      ),
       image: true,
       excludeSemantics: true,
       child: SizedBox(

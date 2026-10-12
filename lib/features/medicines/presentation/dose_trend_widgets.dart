@@ -1,14 +1,15 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart' show DateFormat;
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/date_format.dart';
 import '../domain/dose_log.dart';
 import '../domain/dose_trends.dart';
 import '../domain/medication_plan.dart';
+import '../../../l10n/l10n.dart';
 
-const _weekdayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
 /// Icon per day status: a different shape for each, so colour is never
 /// the only signal.
@@ -29,9 +30,11 @@ Color dayStatusColor(DayDoseStatus s) => switch (s) {
     };
 
 /// "Friday, 2 October 2026: All taken: 2 taken" (screen readers, one per day).
-String daySemantics(DayDoses d, {required DateTime now}) {
-  final today = dateOnly(now) == d.day ? 'Today, ' : '';
-  return '$today${_weekdayNames[d.day.weekday - 1]}, ${formatLongDate(d.day)}: ${d.description}';
+String daySemantics(DayDoses d, {required DateTime now, AppLocalizations? l10n}) {
+  final l = l10n ?? currentL10n;
+  final date = '${DateFormat('EEEE', l.localeName).format(d.day)}, ${formatLongDate(d.day, locale: l.localeName)}';
+  final day = dateOnly(now) == d.day ? l.medTodayPrefix(date) : date;
+  return l.medLabelWithDetails(day, d.describe(l));
 }
 
 /// Seven (or more) day columns: day initial, date and a status icon.
@@ -45,6 +48,7 @@ class DayDotsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     final today = dateOnly(now);
     return Row(
       children: [
@@ -52,7 +56,7 @@ class DayDotsRow extends StatelessWidget {
           Expanded(
             child: Semantics(
               container: true,
-              label: daySemantics(d, now: now),
+              label: daySemantics(d, now: now, l10n: l),
               excludeSemantics: true,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -60,7 +64,7 @@ class DayDotsRow extends StatelessWidget {
                   FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Text(
-                      _weekdayNames[d.day.weekday - 1][0],
+                      DateFormat('EEEEE', l.localeName).format(d.day),
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: AppColors.textSecondary,
                         fontWeight: d.day == today ? FontWeight.w700 : FontWeight.w500,
@@ -130,11 +134,12 @@ class DoseBarChart extends StatelessWidget {
     final scale = (scaler.scale(14) / 14).clamp(1.0, 2.0);
     final total = DoseTrends.total(days);
     final theme = Theme.of(context);
+    final l = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Semantics(
-          label: '${doseChartSummary(total, days: days.length)}.',
+          label: '${doseChartSummary(total, days: days.length, l10n: l)}.',
           image: true,
           excludeSemantics: true,
           child: SizedBox(
@@ -150,14 +155,14 @@ class DoseBarChart extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        const ExcludeSemantics(
+        ExcludeSemantics(
           child: Wrap(
             spacing: 16,
             runSpacing: 4,
             children: [
-              _LegendItem(kind: _BarKind.taken, label: 'Taken'),
-              _LegendItem(kind: _BarKind.missed, label: 'Missed'),
-              _LegendItem(kind: _BarKind.skipped, label: 'Skipped'),
+              _LegendItem(kind: _BarKind.taken, label: l.medDoseStatusTaken),
+              _LegendItem(kind: _BarKind.missed, label: l.medDoseStatusMissed),
+              _LegendItem(kind: _BarKind.skipped, label: l.medDoseStatusSkipped),
             ],
           ),
         ),
@@ -180,7 +185,10 @@ class _LegendItem extends StatelessWidget {
         children: [
           CustomPaint(size: const Size(18, 18), painter: _SwatchPainter(kind)),
           const SizedBox(width: 6),
-          Text(label, style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+          // Long words (Tamil at large text sizes) wrap instead of overflowing.
+          Flexible(
+            child: Text(label, style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+          ),
         ],
       );
 }
@@ -307,6 +315,7 @@ class WeeklyTakenList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -314,18 +323,23 @@ class WeeklyTakenList extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 6),
             child: Semantics(
-              label: '${weekCountsLine(w)} taken'
-                  '${w.counts.missed > 0 ? ', ${w.counts.missed} missed' : ''}'
-                  '${w.counts.skipped > 0 ? ', ${w.counts.skipped} skipped' : ''}',
+              label: [
+                l.medWeekTakenSemantics(weekCountsLine(w, l10n: l)),
+                if (w.counts.missed > 0) l.medCountMissed(w.counts.missed),
+                if (w.counts.skipped > 0) l.medCountSkipped(w.counts.skipped),
+              ].join(', '),
               excludeSemantics: true,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text.rich(
                     TextSpan(children: [
-                      TextSpan(text: 'Week of ${formatDayMonth(w.weekStart)}: ', style: AppTheme.fieldLabel),
                       TextSpan(
-                        text: '${w.counts.taken} of ${w.counts.total}',
+                        text: l.medWeekOf(formatDayMonth(w.weekStart, locale: l.localeName)),
+                        style: AppTheme.fieldLabel,
+                      ),
+                      TextSpan(
+                        text: l.medCountOfTotal(w.counts.taken, w.counts.total),
                         style: AppTheme.fieldValue,
                       ),
                     ]),
@@ -352,4 +366,5 @@ class WeeklyTakenList extends StatelessWidget {
 }
 
 /// [DoseCounts] text for a plan row: "Name — 12 of 14 taken (2 missed)".
-String planSummaryLine(String name, DoseCounts c) => '$name — ${planCountsText(c)}';
+String planSummaryLine(String name, DoseCounts c, {AppLocalizations? l10n}) =>
+    '$name — ${planCountsText(c, l10n: l10n)}';

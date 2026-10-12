@@ -132,3 +132,22 @@ as the Tamil type name; typed or extracted titles are shown as written.
 
 Notification wording: "நாளை முற்பகல் 10:30 மணிக்கு டாக்டர் சந்திப்பு உள்ளது." Phone menu names
 (Settings → Safety & emergency …) and buttons of other apps stay in English.
+
+| Due (dose) | எடுக்க வேண்டும் | "Due at 9:00 AM" = "முற்பகல் 9:00-க்கு எடுக்க வேண்டும்" |
+| Overdue | தாமதம் | "Overdue since …" = "… முதல் தாமதம்" |
+| As needed (SOS) | தேவைப்படும்போது | "SOS" itself is not translated |
+| Once a day / 3 times a day | நாளுக்கு ஒரு முறை / நாளுக்கு 3 முறை | |
+| Dose history | டோஸ் வரலாறு | |
+| Pause / Resume reminders | நினைவூட்டல்களை நிறுத்திவை / மீண்டும் தொடங்கு | |
+| Course finished | மருந்து காலம் முடிந்தது | |
+| Alarm mode | அலாரம் முறை | |
+| On: … / Off: … (setting descriptions) | இயக்கப்பட்டது: … / அணைக்கப்பட்டது: … | |
+| Turn on | இயக்கு | |
+| Undo | செயல்தவிர் | |
+| Repeat test | மீண்டும் பரிசோதனை | |
+| Reference range | சாதாரண அளவு | |
+| Result (test) | முடிவு (pl. முடிவுகள்) | |
+| Upcoming | வரவிருப்பவை | |
+| Everyone (person filter) | அனைவரும் | |
+| Prescribed (as prescribed by Dr X) | எழுதியபடி ("Dr X எழுதியபடி") | |
+| Weekday / month names | from intl (`ta` locale) | e.g. "வெள்ளி, 2 அக்டோபர் 2026" |

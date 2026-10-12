@@ -1,5 +1,6 @@
 import '../../../core/utils/clock_time.dart';
 import '../../../core/utils/date_format.dart';
+import '../../../l10n/l10n.dart';
 import '../../appointments/domain/appointment.dart';
 import 'dose_time.dart';
 import 'dose_trends.dart';
@@ -118,73 +119,81 @@ abstract final class NotificationIds {
 /// reminder titles) appear only when the user turned that on in Settings.
 /// The patient's name and diagnoses are never included.
 abstract final class NotificationText {
-  static const medicineTitle = 'Medicine reminder';
-  static const hiddenMedicineBody = 'Time for a medicine. Open the app to see which.';
-  static const reminderTitle = 'Health reminder';
-  static const hiddenReminderBody = 'You have a reminder. Open the app to see it.';
-  static const appointmentTitle = 'Appointment reminder';
-  static const missedTitle = 'Missed doses today';
+  // Getters, not constants: the texts follow the language the user picked
+  // ([currentL10n]) when the reminders are (re)scheduled.
+  static String get medicineTitle => currentL10n.medNotifMedicineTitle;
+  static String get hiddenMedicineBody => currentL10n.medNotifHiddenMedicineBody;
+  static String get reminderTitle => currentL10n.medNotifReminderTitle;
+  static String get hiddenReminderBody => currentL10n.medNotifHiddenReminderBody;
+  static String get appointmentTitle => currentL10n.medNotifAppointmentTitle;
+  static String get missedTitle => currentL10n.medNotifMissedTitle;
 
   /// "2 doses today were not marked as taken. Open the app to see which."
   /// Medicine names only with [showNames]; never the person's name.
   static String missedBody(List<String> names, {required bool showNames}) {
     final n = names.length;
-    final doses = n == 1 ? '1 dose today was' : '$n doses today were';
-    if (!showNames) return '$doses not marked as taken. Open the app to see which.';
+    if (!showNames) return currentL10n.medNotifMissedBodyHidden(n);
     final unique = <String>{for (final x in names) x}.join(', ');
-    return '$doses not marked as taken: $unique.';
+    return currentL10n.medNotifMissedBodyNames(n, unique);
   }
 
   /// "Reminder: Metformin 500 mg, 1 tablet (as prescribed by Dr X on 16 May 2025)"
   static String medicineBody(MedicationPlan plan, PrescriptionSource? source, {required bool showNames}) {
     if (!showNames) return hiddenMedicineBody;
+    final l = currentL10n;
     final dose = plan.dosage == null || plan.dosage!.trim().isEmpty ? '' : ', ${plan.dosage!.trim()}';
+    final medicine = '${plan.medicineName}$dose';
     final doctor = source?.doctor?.trim();
     final date = source?.date;
-    final by = doctor == null || doctor.isEmpty ? '' : ' by $doctor';
-    final on = date == null ? '' : ' on ${formatLongDate(date)}';
-    final origin = by.isEmpty && on.isEmpty ? '' : ' (as prescribed$by$on)';
-    return 'Reminder: ${plan.medicineName}$dose$origin';
+    final hasDoctor = doctor != null && doctor.isNotEmpty;
+    final origin = switch ((hasDoctor, date)) {
+      (true, final DateTime d) => l.medNotifPrescribedByOn(doctor!, formatLongDate(d)),
+      (true, null) => l.medNotifPrescribedBy(doctor!),
+      (false, final DateTime d) => l.medNotifPrescribedOn(formatLongDate(d)),
+      (false, null) => null,
+    };
+    return origin == null ? l.medNotifMedicineBody(medicine) : l.medNotifMedicineBodyWithOrigin(medicine, origin);
   }
 
   static String reminderBody(Reminder r, {required bool showNames}) =>
-      showNames ? '${r.kind.label}: ${r.title}' : hiddenReminderBody;
+      showNames ? currentL10n.medLabelWithDetails(r.kind.label, r.title) : hiddenReminderBody;
 
   /// "Doctor visit tomorrow at 10:30 AM" / "Doctor visit in 2 hours",
   /// worked out from when the reminder fires ([at]) and the visit. Says
   /// nothing more by default; the doctor and hospital are added only with
   /// [showNames].
   static String visitBody(VisitSource v, DateTime at, {required bool showNames}) {
+    final l = currentL10n;
     final time = normalizeClockTime(v.time);
     final visitAt = atClockTime(v.date, time);
     final days = DateTime.utc(v.date.year, v.date.month, v.date.day)
         .difference(DateTime.utc(at.year, at.month, at.day))
         .inDays;
-    final atTime = time == null ? '' : ' at ${formatClockTime12(time)}';
+    final clock = time == null ? null : formatClockTime12(time);
     final String when;
     if (days == 0 && time != null) {
       final minutes = visitAt.difference(at).inMinutes;
       if (minutes > 0 && minutes < 60) {
-        when = 'in $minutes minutes';
+        when = l.medVisitInMinutes(minutes);
       } else if (minutes >= 60 && minutes % 60 == 0) {
-        final h = minutes ~/ 60;
-        when = h == 1 ? 'in 1 hour' : 'in $h hours';
+        when = l.medVisitInHours(minutes ~/ 60);
       } else {
-        when = 'today$atTime';
+        when = l.medVisitTodayAt(clock!);
       }
     } else {
+      final date = formatShortDate(v.date);
       when = switch (days) {
-        0 => 'today',
-        1 => 'tomorrow$atTime',
-        _ => 'on ${formatShortDate(v.date)}$atTime',
+        0 => l.medVisitToday,
+        1 => clock == null ? l.medVisitTomorrow : l.medVisitTomorrowAt(clock),
+        _ => clock == null ? l.medVisitOnDate(date) : l.medVisitOnDateAt(date, clock),
       };
     }
     final names = [
       for (final n in [v.doctor, v.hospital])
         if (n != null && n.trim().isNotEmpty) n.trim(),
     ];
-    final who = showNames && names.isNotEmpty ? ' (${names.join(', ')})' : '';
-    return 'Doctor visit $when$who';
+    final body = l.medNotifVisitBody(when);
+    return showNames && names.isNotEmpty ? l.medWithBrackets(body, names.join(', ')) : body;
   }
 }
 

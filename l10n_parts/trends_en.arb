@@ -1,0 +1,118 @@
+{
+  "@@locale": "en",
+  "trendsTitle": "Trends",
+  "trendsTestResultsTab": "Test results",
+  "trendsMedicinesTakenTab": "Medicines taken",
+  "trendsLoadError": "Unable to load your records.",
+  "trendsEmptyTitle": "No trends yet",
+  "trendsEmptyMessage": "You will see a chart here when the same test, with a number result, is in two or more reports that have a date.",
+  "trendsAddRecord": "Add record",
+  "trendsFootnote": "Only results written as plain numbers in dated reports are shown. Reference ranges can differ between labs.",
+  "trendsDiscussWithDoctor": "Discuss results with your doctor.",
+  "trendsResultsCount": "{count, plural, =1{1 result} other{{count} results}}",
+  "@trendsResultsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trendsShadedRange": "Shaded: reference range on the latest report ({range})",
+  "@trendsShadedRange": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "trendsLatestRange": "Latest reference range: {range}",
+  "@trendsLatestRange": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "trendsChartSemantics": "{count, plural, =1{Chart of {name}: 1 result from {from} to {to}. Values are listed below.} other{Chart of {name}: {count} results from {from} to {to}. Values are listed below.}}",
+  "@trendsChartSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "trendsDoseHistoryLoadError": "Unable to load the dose history.",
+  "trendsEveryone": "Everyone",
+  "trendsNoDosesTitle": "No doses to show yet",
+  "trendsNoDosesMessage": "Each medicine with reminder times shows here, with how many doses were taken each week.",
+  "trendsForPerson": "For {name}",
+  "@trendsForPerson": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "trendsDosesEachWeek": "Doses taken each week (Monday to Sunday)",
+  "trendsWeeksFootnote": "Weeks with no doses due are left out. A dose not marked within {hours} hours of its time counts as missed.",
+  "@trendsWeeksFootnote": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "trendsPage": "Page {page}",
+  "@trendsPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "trendsSpecimen": "Specimen: {specimen}",
+  "@trendsSpecimen": {
+    "placeholders": {
+      "specimen": {
+        "type": "String"
+      }
+    }
+  },
+  "trendsMethod": "Method: {method}",
+  "@trendsMethod": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "trendsAnotherResult": "Another result for this test is listed too",
+  "trendsAlsoPrintedOn": "{count, plural, =1{Also printed on page {pages}} other{Also printed on pages {pages}}}",
+  "@trendsAlsoPrintedOn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "pages": {
+        "type": "String"
+      }
+    }
+  },
+  "trendsPrintedTimes": "{count, plural, =2{Printed twice in this report} other{Printed {count} times in this report}}",
+  "@trendsPrintedTimes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
+}

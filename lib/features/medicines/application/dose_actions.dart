@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import '../../../core/security/app_logger.dart';
 import '../../../core/security/secret_store.dart';
 import '../../../core/utils/app_clock.dart';
+import '../../../l10n/l10n.dart';
 import '../domain/dose_log.dart';
 import '../domain/dose_log_repository.dart';
 import '../domain/notification_plan.dart';
@@ -17,8 +18,9 @@ abstract final class DoseNotificationActions {
   static const taken = 'dose_taken';
   static const skip = 'dose_skip';
 
-  static const takenLabel = 'Taken';
-  static const skipLabel = 'Skip';
+  /// Button texts in the app's language when the notifications are set up.
+  static String get takenLabel => currentL10n.medNotifActionTaken;
+  static String get skipLabel => currentL10n.medNotifActionSkip;
 
   static DoseStatus? statusFor(String? actionId) => switch (actionId) {
         taken => DoseStatus.taken,

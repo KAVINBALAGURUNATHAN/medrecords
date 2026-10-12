@@ -1,0 +1,144 @@
+{
+  "@@locale": "en",
+  "todayTitle": "Today",
+  "todayTitleFor": "Today — {name}",
+  "@todayTitleFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "todayLoadError": "Unable to load today’s plan.",
+  "todayEveryone": "Everyone",
+  "todayMedicinesToday": "Medicines today",
+  "todayNoMedicineReminders": "No medicine reminders today",
+  "todayNoMedicineRemindersMessage": "Medicines with reminder times show here, with buttons to mark them taken.",
+  "todaySetMedicineReminders": "Set medicine reminders",
+  "todayNotAssignedToAnyone": "Not assigned to anyone",
+  "todayNotAssigned": "Not assigned",
+  "todayThisWeek": "This week",
+  "todayNextAppointment": "Next appointment",
+  "todayDueSoon": "Due soon",
+  "todayNoRepeatTestsDue": "No repeat tests due in the next {days} days.",
+  "@todayNoRepeatTestsDue": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "todayRepeatTestWasDue": "Repeat test · was due on {date}",
+  "@todayRepeatTestWasDue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "todayRepeatTestDueOn": "Repeat test · due on {date}",
+  "@todayRepeatTestDueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "todayRepeatTestDueRelative": "Repeat test · due {when} ({date})",
+  "@todayRepeatTestDueRelative": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "todayOpenMissedSemantics": "{line}. Open missed doses",
+  "@todayOpenMissedSemantics": {
+    "placeholders": {
+      "line": {
+        "type": "String"
+      }
+    }
+  },
+  "todayOpenMissedSemanticsFor": "{name}: {line}. Open missed doses",
+  "@todayOpenMissedSemanticsFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "line": {
+        "type": "String"
+      }
+    }
+  },
+  "todaySaveError": "Unable to save. Please try again.",
+  "todayUndoError": "Unable to undo. Please try again.",
+  "todayMarkTaken": "Mark {name} at {time} as taken",
+  "@todayMarkTaken": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "todayTakenButton": "Taken",
+  "todayMarkSkipped": "Mark {name} at {time} as skipped",
+  "@todayMarkSkipped": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "todaySkipButton": "Skip",
+  "todayUndoDose": "Undo {name} at {time}",
+  "@todayUndoDose": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "todayUndoButton": "Undo",
+  "todayTimeNotSet": "Time not set",
+  "todayForPerson": "For {name}",
+  "@todayForPerson": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "todayView": "View",
+  "todayNoUpcomingAppointments": "No upcoming appointments",
+  "todayAddReport": "Add a report",
+  "todayAddReportText": "Take a photo of a prescription or lab report, or pick a PDF.",
+  "todaySetRemindersText": "Get a reminder at each time, and mark doses taken here.",
+  "todayAddAppointment": "Add an appointment",
+  "todayAddAppointmentText": "Keep the next doctor visit in one place.",
+  "todayWelcome": "Welcome! Let’s get started",
+  "todayThreeSteps": "Three simple steps. You can do them in any order.",
+  "todayStep": "Step {step}: {title}",
+  "@todayStep": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  }
+}

@@ -11,6 +11,7 @@ import '../domain/reminder.dart';
 import '../domain/schedule_suggestions.dart';
 import 'plan_setup_sheet.dart';
 import 'reminder_sheet.dart';
+import '../../../l10n/l10n.dart';
 
 // User flows shared by the Medicines screen and the record details screen.
 // Each opens a sheet, saves what the user confirmed and shows the result.
@@ -23,8 +24,7 @@ Future<void> _saved(BuildContext context, ScaffoldMessengerState messenger, Stri
     final allowed = await scheduler.requestPermission();
     if (!allowed) {
       messenger.showSnackBar(SnackBar(
-        content: Text('$message Notifications are off for this app, so it is only listed here. '
-            'You can allow notifications in the phone’s settings.'),
+        content: Text(currentL10n.medSavedNotificationsOff(message)),
       ));
       return;
     }
@@ -34,7 +34,7 @@ Future<void> _saved(BuildContext context, ScaffoldMessengerState messenger, Stri
 
 void _failed(ScaffoldMessengerState messenger, String what, Object e) {
   AppLogger.error(what, e);
-  messenger.showSnackBar(const SnackBar(content: Text('Unable to save. Please try again.')));
+  messenger.showSnackBar(SnackBar(content: Text(currentL10n.medSaveError)));
 }
 
 /// "Set up reminders" for a medicine on a prescription.
@@ -61,7 +61,7 @@ Future<void> setUpRemindersFromPrescription(BuildContext context, MedicalDocumen
     return;
   }
   if (context.mounted) {
-    await _saved(context, messenger, 'Reminders saved.', notifies: !draft.asNeeded && draft.times.isNotEmpty);
+    await _saved(context, messenger, currentL10n.medRemindersSaved, notifies: !draft.asNeeded && draft.times.isNotEmpty);
   }
 }
 
@@ -82,7 +82,7 @@ Future<void> addMedicineByHand(BuildContext context, {int? personId}) async {
     return;
   }
   if (context.mounted) {
-    await _saved(context, messenger, 'Medicine saved.', notifies: !draft.asNeeded && draft.times.isNotEmpty);
+    await _saved(context, messenger, currentL10n.medMedicineSaved, notifies: !draft.asNeeded && draft.times.isNotEmpty);
   }
 }
 
@@ -99,7 +99,7 @@ Future<void> editPlan(BuildContext context, MedicationPlan plan) async {
     return;
   }
   if (context.mounted) {
-    await _saved(context, messenger, 'Changes saved.', notifies: !draft.asNeeded && draft.times.isNotEmpty);
+    await _saved(context, messenger, currentL10n.medChangesSaved, notifies: !draft.asNeeded && draft.times.isNotEmpty);
   }
 }
 
@@ -110,15 +110,15 @@ Future<void> remindRepeatTest(BuildContext context, MedicalDocument doc) async {
   final messenger = ScaffoldMessenger.of(context);
   final now = appNow();
   final picks = [
-    for (final m in const [1, 3, 6]) ReminderQuickPick(m == 1 ? 'In 1 month' : 'In $m months', monthsLaterAtNine(now, m)),
+    for (final m in const [1, 3, 6]) ReminderQuickPick(context.l10n.medInMonths(m), monthsLaterAtNine(now, m)),
   ];
   final draft = await showReminderSheet(
     context,
     quickPicks: picks,
-    note: 'Choose when to be reminded. Ask your doctor when this test should be repeated.',
+    note: context.l10n.medRepeatTestNote,
     initial: ReminderDraft(
       kind: ReminderKind.repeatTest,
-      title: 'Repeat: ${doc.title}',
+      title: context.l10n.medRepeatTitle(doc.title),
       dueAt: picks[1].dueAt,
       personId: doc.personId,
       documentId: doc.id,
@@ -152,5 +152,5 @@ Future<void> _saveReminder(BuildContext context, ScaffoldMessengerState messenge
     _failed(messenger, 'reminder_add', e);
     return;
   }
-  if (context.mounted) await _saved(context, messenger, 'Reminder saved.', notifies: draft.notify);
+  if (context.mounted) await _saved(context, messenger, currentL10n.medReminderSaved, notifies: draft.notify);
 }

@@ -15,6 +15,7 @@ import '../domain/medication_plan.dart';
 import 'dose_trend_widgets.dart';
 import 'dose_widgets.dart';
 import 'medicines_screen.dart' show personFilterMatches;
+import '../../../l10n/l10n.dart';
 
 /// The longest range the screen shows.
 const missedDosesMaxDays = 30;
@@ -62,7 +63,7 @@ class _MissedDosesScreenState extends State<MissedDosesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Missed doses')),
+      appBar: AppBar(title: Text(context.l10n.medMissedDoses)),
       body: StreamBuilder<List<Person>>(
         stream: _people,
         builder: (context, peopleSnap) => StreamBuilder<List<MedicationPlan>>(
@@ -71,15 +72,15 @@ class _MissedDosesScreenState extends State<MissedDosesScreen> {
             stream: _entries,
             builder: (context, entriesSnap) {
               if (plansSnap.hasError || entriesSnap.hasError) {
-                return const ErrorState(message: 'Unable to load the dose history.');
+                return ErrorState(message: context.l10n.medDoseHistoryLoadError);
               }
               final plans = plansSnap.data;
               final entries = entriesSnap.data;
               if (_plans == null || _entries == null) {
-                return const EmptyState(
+                return EmptyState(
                   icon: Icons.history,
-                  title: 'No dose history',
-                  message: 'Doses marked in medicine reminders appear here.',
+                  title: context.l10n.medNoDoseHistory,
+                  message: context.l10n.medNoDoseHistoryMessage,
                 );
               }
               if (plans == null || entries == null || (_people != null && !peopleSnap.hasData)) {
@@ -109,6 +110,7 @@ class _MissedDosesScreenState extends State<MissedDosesScreen> {
     MedicationPlan? onlyPlan,
   ) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     final now = appNow();
     final days = DoseTrends.days(plans, entries, now, days: _days);
     final total = DoseTrends.total(days);
@@ -125,39 +127,39 @@ class _MissedDosesScreenState extends State<MissedDosesScreen> {
           PersonSwitcher(
             people: people,
             selected: _person,
-            allLabel: 'Everyone',
+            allLabel: l.medEveryone,
             onSelected: (p) => setState(() => _person = p),
           ),
         if (onlyPlan != null)
           Align(
             alignment: Alignment.centerLeft,
             child: ActiveFilterChip(
-              label: 'Only ${readablePlanName(onlyPlan)}',
+              label: l.medOnlyPlan(readablePlanName(onlyPlan)),
               onRemove: () => setState(() => _planId = null),
             ),
           ),
         const SizedBox(height: 8),
         SegmentedButton<int>(
           style: SegmentedButton.styleFrom(minimumSize: const Size(48, 48)),
-          segments: const [
-            ButtonSegment(value: 7, label: Text('7 days')),
-            ButtonSegment(value: 30, label: Text('30 days')),
+          segments: [
+            ButtonSegment(value: 7, label: Text(l.medDaysCount(7))),
+            ButtonSegment(value: 30, label: Text(l.medDaysCount(30))),
           ],
           selected: {_days},
           onSelectionChanged: (s) => setState(() => _days = s.first),
         ),
         const SizedBox(height: 16),
-        SectionHeader('Taken and missed, last $_days days'),
+        SectionHeader(l.medTakenAndMissedLastDays(_days)),
         if (total.isEmpty)
-          Text('No doses to count in the last $_days days yet.', style: theme.textTheme.bodyLarge)
+          Text(l.medAdherenceNoneYet(_days), style: theme.textTheme.bodyLarge)
         else ...[
           DoseBarChart(days: days),
           const SizedBox(height: 8),
-          Text(doseChartSummary(total, days: _days), style: AppTheme.fieldValue),
+          Text(doseChartSummary(total, days: _days, l10n: l), style: AppTheme.fieldValue),
         ],
         if (perPlan.isNotEmpty) ...[
           const SizedBox(height: 20),
-          const SectionHeader('By medicine'),
+          SectionHeader(l.medByMedicine),
           for (final row in perPlan)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 6),
@@ -166,19 +168,19 @@ class _MissedDosesScreenState extends State<MissedDosesScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(readablePlanName(row.plan), style: AppTheme.fieldValue),
-                    Text(planCountsText(row.counts), style: theme.textTheme.bodyLarge),
+                    Text(planCountsText(row.counts, l10n: l), style: theme.textTheme.bodyLarge),
                   ],
                 ),
               ),
             ),
         ],
         const SizedBox(height: 20),
-        const SectionHeader('Missed and skipped'),
+        SectionHeader(l.medMissedAndSkipped),
         if (notTaken.isEmpty)
           EmptyNote(
             icon: Icons.check_circle_outline,
-            title: noMissedLine(_days),
-            message: 'Doses that were missed or skipped will be listed here by day.',
+            title: noMissedLine(_days, l10n: l),
+            message: l.medMissedListEmpty,
           ),
         for (final MapEntry(key: day, value: list) in byDay.entries) ...[
           Padding(
@@ -186,7 +188,7 @@ class _MissedDosesScreenState extends State<MissedDosesScreen> {
             child: Semantics(
               header: true,
               child: Text(
-                [?relativePastDay(day, now: now), formatLongDate(day)].join(', '),
+                [?relativePastDay(day, now: now, l10n: l), formatLongDate(day, locale: l.localeName)].join(', '),
                 style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
               ),
             ),
@@ -206,8 +208,7 @@ class _MissedDosesScreenState extends State<MissedDosesScreen> {
         ],
         const SizedBox(height: 16),
         Text(
-          'Missed means the dose was not marked within ${DoseSchedule.graceWindow.inHours} hours of its time. '
-          'Days before reminders were set up or while they were paused are not counted.',
+          l.medMissedExplanation(DoseSchedule.graceWindow.inHours),
           style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
         ),
       ],

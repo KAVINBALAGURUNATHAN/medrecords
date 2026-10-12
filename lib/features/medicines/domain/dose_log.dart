@@ -1,3 +1,4 @@
+import '../../../l10n/l10n.dart';
 import 'dose_time.dart';
 import 'medication_plan.dart';
 
@@ -5,14 +6,22 @@ import 'medication_plan.dart';
 /// [missed] is never written by this version (see [DoseSchedule]); it is
 /// read back if a row has it.
 enum DoseStatus {
-  taken('taken', 'Taken'),
-  skipped('skipped', 'Skipped'),
-  missed('missed', 'Missed');
+  taken('taken'),
+  skipped('skipped'),
+  missed('missed');
 
-  const DoseStatus(this.dbValue, this.label);
+  const DoseStatus(this.dbValue);
 
   final String dbValue;
-  final String label;
+
+  /// "Taken" / "Skipped" / "Missed" in the app's language.
+  String get label => labelIn(currentL10n);
+
+  String labelIn(AppLocalizations l) => switch (this) {
+        taken => l.medDoseStatusTaken,
+        skipped => l.medDoseStatusSkipped,
+        missed => l.medDoseStatusMissed,
+      };
 
   static DoseStatus fromDb(String value) =>
       values.firstWhere((s) => s.dbValue == value, orElse: () => DoseStatus.missed);
@@ -83,13 +92,20 @@ class PlannedDose {
 
 /// Morning / Afternoon / Evening / Night.
 enum DayPart {
-  morning('Morning'),
-  afternoon('Afternoon'),
-  evening('Evening'),
-  night('Night');
+  morning,
+  afternoon,
+  evening,
+  night;
 
-  const DayPart(this.label);
-  final String label;
+  /// "Morning" / "காலை" in the app's language.
+  String get label => labelIn(currentL10n);
+
+  String labelIn(AppLocalizations l) => switch (this) {
+        morning => l.medDayPartMorning,
+        afternoon => l.medDayPartAfternoon,
+        evening => l.medDayPartEvening,
+        night => l.medDayPartNight,
+      };
 
   /// Morning 4:00–11:59, afternoon 12:00–16:59, evening 17:00–20:59,
   /// night 21:00–3:59.
@@ -247,14 +263,15 @@ abstract final class DoseSchedule {
 }
 
 /// "12 of 14 doses taken in the last 7 days". Only facts; no judgement.
-String adherenceLine(DoseCounts c, {required int days}) {
-  if (c.isEmpty) return 'No doses to count in the last $days days yet.';
-  final doses = c.total == 1 ? 'dose' : 'doses';
-  return '${c.taken} of ${c.total} $doses taken in the last $days days';
+String adherenceLine(DoseCounts c, {required int days, AppLocalizations? l10n}) {
+  final l = l10n ?? currentL10n;
+  if (c.isEmpty) return l.medAdherenceNoneYet(days);
+  return l.medAdherenceLine(c.taken, c.total, days);
 }
 
 /// "Doses taken in the last 30 days: 52 of 56" (doctor summary).
-String summaryDoseLine(DoseCounts c, {int days = 30}) => 'Doses taken in the last $days days: ${c.taken} of ${c.total}';
+String summaryDoseLine(DoseCounts c, {int days = 30, AppLocalizations? l10n}) =>
+    (l10n ?? currentL10n).medSummaryDoseLine(c.taken, c.total, days);
 
 /// The [DateTime] a notification action refers to.
 ///
