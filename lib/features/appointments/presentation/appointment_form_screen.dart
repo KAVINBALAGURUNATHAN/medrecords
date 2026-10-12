@@ -11,6 +11,7 @@ import '../../../core/widgets/confirmation_dialog.dart';
 import '../../documents/domain/medical_document.dart';
 import '../../documents/presentation/document_viewer_screen.dart';
 import '../../people/domain/person.dart';
+import '../../../l10n/l10n.dart';
 import '../../people/presentation/person_widgets.dart';
 import '../domain/appointment.dart';
 import '../domain/appointment_prefill.dart';
@@ -130,7 +131,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
       initialDate: _date ?? DateTime(now.year, now.month, now.day),
       firstDate: DateTime(2000),
       lastDate: DateTime(2100),
-      helpText: 'Appointment date',
+      helpText: context.l10n.apptDateHelp,
     );
     if (picked != null && mounted) {
       setState(() {
@@ -145,7 +146,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
     final picked = await showTimePicker(
       context: context,
       initialTime: _timeOfDay(_time) ?? const TimeOfDay(hour: 10, minute: 0),
-      helpText: 'Appointment time',
+      helpText: context.l10n.apptTimeHelp,
     );
     if (picked != null && mounted) setState(() => _time = _hhmm(picked));
   }
@@ -155,7 +156,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
     final picked = await showTimePicker(
       context: context,
       initialTime: _timeOfDay(current) ?? const TimeOfDay(hour: 9, minute: 0),
-      helpText: 'Reminder time',
+      helpText: context.l10n.apptReminderTimeHelp,
     );
     if (picked != null && mounted) setState(() => _reminderTime = _hhmm(picked));
   }
@@ -167,13 +168,13 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
       initialDate: DateTime(base.year, base.month, base.day),
       firstDate: DateTime(2000),
       lastDate: DateTime(2100),
-      helpText: 'Reminder date',
+      helpText: context.l10n.apptReminderDateHelp,
     );
     if (day == null || !mounted) return;
     final time = await showTimePicker(
       context: context,
       initialTime: TimeOfDay(hour: base.hour, minute: base.minute),
-      helpText: 'Reminder time',
+      helpText: context.l10n.apptReminderTimeHelp,
     );
     if (time == null || !mounted) return;
     setState(() => _reminderAt = DateTime(day.year, day.month, day.day, time.hour, time.minute));
@@ -211,10 +212,12 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
       return;
     }
     // Date checks: ask, never change the date.
+    final l = context.l10n;
     final warnings = appointmentDateWarnings(
       draft,
       sourceDocumentDate: _source?.documentDate,
       previousDate: _existing?.date,
+      l10n: l,
     );
     for (final w in warnings) {
       final ok = await showConfirmationDialog(context, title: w.title, message: w.message, confirmLabel: w.confirmLabel);
@@ -229,13 +232,13 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
     setState(() => _saving = true);
     try {
       final saved = _existing == null ? await repo.add(draft) : await repo.update(_existing.id, draft);
-      var message = _existing == null ? 'Appointment saved.' : 'Changes saved.';
+      var message = _existing == null ? l.apptSaved : l.apptChangesSaved;
       if (reminderPassed) {
-        message = '$message $reminderPassedMessage';
+        message = '$message ${l.apptReminderPassed}';
       } else if (saved.reminderEnabled && scope.reminderScheduler != null) {
         final allowed = await scope.reminderScheduler!.requestPermission();
         if (!allowed) {
-          message = '$message Notifications are off for this app, so the reminder is only listed here.';
+          message = '$message ${l.apptNotificationsOff}';
         }
       }
       messenger.showSnackBar(SnackBar(content: Text(message)));
@@ -244,7 +247,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
       AppLogger.error('appointment_save', e);
       if (!mounted) return;
       setState(() => _saving = false);
-      messenger.showSnackBar(const SnackBar(content: Text('Unable to save. Please try again.')));
+      messenger.showSnackBar(SnackBar(content: Text(l.apptSaveFailed)));
     }
   }
 
@@ -255,23 +258,24 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
     final draft = _draft;
     final alertAt = draft?.reminderAlertAt;
     final passed = draft != null && reminderAlreadyPassed(draft);
+    final l = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text(_existing == null ? 'New appointment' : 'Edit appointment')),
+      appBar: AppBar(title: Text(_existing == null ? l.apptNew : l.apptEdit)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
           _FieldTile(
             icon: Icons.event_outlined,
-            label: 'Date',
-            value: date == null ? 'Choose a date' : formatLongDate(date),
+            label: l.apptDate,
+            value: date == null ? l.apptChooseADate : formatLongDate(date),
             missing: date == null,
-            actionLabel: date == null ? 'Choose date' : 'Change date',
+            actionLabel: date == null ? l.apptChooseDate : l.apptChangeDate,
             onTap: _pickDate,
           ),
           if (_showDateError)
             Padding(
               padding: const EdgeInsets.only(left: 16, bottom: 8),
-              child: Text('Choose the appointment date.', style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.errorStrong)),
+              child: Text(l.apptDateError, style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.errorStrong)),
             ),
           if (_dateSuggested && _prefill?.suggestionNote != null)
             Padding(
@@ -284,26 +288,26 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
             ),
           _FieldTile(
             icon: Icons.schedule_outlined,
-            label: 'Time',
-            value: _time == null ? 'Not set' : formatClockTime12(_time!),
+            label: l.apptTime,
+            value: _time == null ? l.apptNotSet : formatClockTime12(_time!),
             missing: _time == null,
-            actionLabel: _time == null ? 'Set time' : 'Change time',
+            actionLabel: _time == null ? l.apptSetTime : l.apptChangeTime,
             onTap: _pickTime,
             trailing: _time == null
                 ? null
-                : TextButton(onPressed: () => setState(() => _time = null), child: const Text('Clear')),
+                : TextButton(onPressed: () => setState(() => _time = null), child: Text(l.apptClear)),
           ),
           const SizedBox(height: 12),
           TextField(
             controller: _doctor,
             textCapitalization: TextCapitalization.words,
-            decoration: const InputDecoration(labelText: 'Doctor', hintText: 'Not specified'),
+            decoration: InputDecoration(labelText: l.apptDoctor, hintText: l.notSpecified),
           ),
           const SizedBox(height: 12),
           TextField(
             controller: _hospital,
             textCapitalization: TextCapitalization.words,
-            decoration: const InputDecoration(labelText: 'Hospital / clinic', hintText: 'Not specified'),
+            decoration: InputDecoration(labelText: l.apptHospital, hintText: l.notSpecified),
           ),
           if (_people != null) ...[
             const SizedBox(height: 12),
@@ -311,14 +315,14 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
               stream: _people,
               builder: (context, snap) {
                 final name = _personId == null
-                    ? 'Unassigned'
+                    ? l.peopleUnassigned
                     : snap.data?.where((p) => p.id == _personId).firstOrNull?.displayName ?? '';
                 return _FieldTile(
                   icon: Icons.person_outline,
-                  label: 'Family member',
+                  label: l.peopleFamilyMember,
                   value: name,
                   missing: _personId == null,
-                  actionLabel: 'Change family member',
+                  actionLabel: l.apptChangePerson,
                   onTap: _choosePerson,
                 );
               },
@@ -330,7 +334,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
             minLines: 2,
             maxLines: 5,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(labelText: 'Notes', hintText: 'Not specified'),
+            decoration: InputDecoration(labelText: l.apptNotes, hintText: l.notSpecified),
           ),
           if (_sourceLabel != null || _sourceId != null) ...[
             const SizedBox(height: 16),
@@ -355,7 +359,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
             child: PrimaryButton(
-              label: 'Save appointment',
+              label: l.apptSave,
               icon: Icons.check,
               loading: _saving,
               onPressed: _saving ? null : _save,
@@ -367,6 +371,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
   }
 
   Widget _reminderSection(ThemeData theme, DateTime? alertAt, bool passed) {
+    final l = context.l10n;
     final timeText = formatClockTime12(_reminderTime ?? defaultReminderTime(_offset, _time));
     return Card(
       elevation: 0,
@@ -377,8 +382,8 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
           children: [
             SwitchListTile(
               secondary: Icon(_reminderOn ? Icons.alarm_on : Icons.alarm_off, color: AppColors.primary),
-              title: const Text('Reminder'),
-              subtitle: Text(_reminderOn ? 'A notification before the appointment' : 'Off'),
+              title: Text(l.apptReminder),
+              subtitle: Text(_reminderOn ? l.apptReminderOnSubtitle : l.apptOff),
               value: _reminderOn,
               onChanged: (v) => setState(() => _reminderOn = v),
             ),
@@ -391,7 +396,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
                 child: Column(
                   children: [
                     for (final o in ReminderOffset.values)
-                      RadioListTile<ReminderOffset>(value: o, title: Text(o.label)),
+                      RadioListTile<ReminderOffset>(value: o, title: Text(o.labelIn(l))),
                   ],
                 ),
               ),
@@ -399,24 +404,24 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
                 ListTile(
                   minTileHeight: 56,
                   title: Text(_reminderAt == null
-                      ? 'Choose date and time'
+                      ? l.apptChooseDateTime
                       : '${formatLongDate(_reminderAt!)}, ${formatClockTime12(_hhmm(TimeOfDay.fromDateTime(_reminderAt!)))}'),
-                  trailing: TextButton(onPressed: _pickCustomReminder, child: const Text('Change')),
+                  trailing: TextButton(onPressed: _pickCustomReminder, child: Text(l.change)),
                   onTap: _pickCustomReminder,
                 )
               else
                 ListTile(
                   minTileHeight: 56,
-                  title: Text('Reminder time: $timeText'),
-                  subtitle: Text(_offset == ReminderOffset.sameDay ? 'On the day of the appointment' : 'The day before'),
-                  trailing: TextButton(onPressed: _pickReminderTime, child: const Text('Change')),
+                  title: Text(l.apptReminderTimeIs(timeText)),
+                  subtitle: Text(_offset == ReminderOffset.sameDay ? l.apptOnTheDay : l.apptTheDayBefore),
+                  trailing: TextButton(onPressed: _pickReminderTime, child: Text(l.change)),
                   onTap: _pickReminderTime,
                 ),
               if (passed)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                   child: Text(
-                    reminderPassedMessage,
+                    l.apptReminderPassed,
                     style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.errorStrong),
                   ),
                 ),
@@ -491,13 +496,13 @@ class _SourceLine extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            deleted ? 'Source document deleted' : 'Source: ${label ?? ''}',
+            deleted ? context.l10n.apptSourceDeleted : context.l10n.apptSourceLine(label ?? ''),
             style: theme.textTheme.bodyLarge?.copyWith(color: deleted ? AppColors.textSecondary : null),
           ),
           if (doc != null && !deleted)
             TextButton.icon(
               icon: const Icon(Icons.open_in_new),
-              label: const Text('View original document'),
+              label: Text(context.l10n.apptViewOriginal),
               onPressed: () =>
                   Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => DocumentViewerScreen(document: doc))),
             ),

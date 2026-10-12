@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../../core/config/app_info.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/date_format.dart';
 import '../domain/privacy_policy.dart';
+import '../../../l10n/l10n.dart';
 
 /// The privacy policy in plain language, true for this build.
 class PrivacyPolicyScreen extends StatelessWidget {
@@ -11,6 +13,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     final body = theme.textTheme.bodyLarge?.copyWith(height: 1.4);
     final muted = theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary);
     Widget heading(String text) => Padding(
@@ -21,24 +24,22 @@ class PrivacyPolicyScreen extends StatelessWidget {
           ),
         );
     return Scaffold(
-      appBar: AppBar(title: const Text('Privacy policy')),
+      appBar: AppBar(title: Text(l.aboutPrivacyPolicy)),
       body: SafeArea(
         top: false,
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
           children: [
-            Text('${AppInfo.name} privacy policy', style: theme.textTheme.headlineSmall),
+            Text(l.ppTitle(AppInfo.name), style: theme.textTheme.headlineSmall),
             const SizedBox(height: 4),
-            Text('Last updated $privacyPolicyUpdated', style: muted),
-            for (final section in privacyPolicy()) ...[
+            Text(l.ppLastUpdated(formatLongDate(privacyPolicyUpdatedDate, locale: l.localeName)), style: muted),
+            for (final section in privacyPolicy(l10n: l)) ...[
               heading(section.title),
               for (final p in section.paragraphs)
                 Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(p, style: body)),
             ],
-            heading('Permissions (Android)'),
-            Text('The app does not ask for camera, storage, location or contacts permissions. Photos and files '
-                'come from the phone’s own camera and file pickers, which give the app only what you choose.',
-                style: body),
+            heading(l.ppPermissionsHeading),
+            Text(l.ppPermissionsIntro, style: body),
             const SizedBox(height: 8),
             for (final p in androidPermissions)
               Padding(

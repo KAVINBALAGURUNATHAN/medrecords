@@ -4,6 +4,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../summary/domain/summary_text.dart';
 import '../domain/emergency_card.dart';
 import '../domain/emergency_text.dart';
+import '../../../l10n/l10n.dart';
 
 /// The card itself: a red "Emergency" header, then only the fields that
 /// have a value. User-entered values are shown as entered; app-derived
@@ -17,6 +18,7 @@ class EmergencyCardView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     final d = card.details;
     final person = card.person;
     final relation = person.relation?.trim();
@@ -44,7 +46,7 @@ class EmergencyCardView extends StatelessWidget {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      'Emergency',
+                      l.emergHeader,
                       style: theme.textTheme.titleLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.w800),
                     ),
                   ),
@@ -64,35 +66,35 @@ class EmergencyCardView extends StatelessWidget {
                 if (showRelation)
                   Text(relation, style: theme.textTheme.titleMedium?.copyWith(color: AppColors.textSecondary)),
                 if (card.age case final age?)
-                  _Field(label: 'Age', value: age.text, source: _writtenSource(age.date)),
+                  _Field(label: l.emergAge, value: age.text, source: _writtenSource(l, age.date)),
                 if (card.sex case final sex?)
-                  _Field(label: 'Sex', value: sex.text, source: _writtenSource(sex.date)),
-                if (d.bloodGroup case final g?) _Field(label: 'Blood group', value: g.label, large: true),
+                  _Field(label: l.emergSex, value: sex.text, source: _writtenSource(l, sex.date)),
+                if (d.bloodGroup case final g?) _Field(label: l.emergBloodGroup, value: g.displayLabel, large: true),
                 if (d.allergies case final a?) _Allergies(text: a),
-                if (d.conditions case final c?) _Field(label: 'Conditions', value: c),
+                if (d.conditions case final c?) _Field(label: l.emergConditions, value: c),
                 if (card.currentMedicines.isNotEmpty)
                   _ListField(
-                    label: 'Current medicines',
+                    label: l.emergCurrentMedicines,
                     source: currentMedicinesSource,
                     items: [for (final m in card.currentMedicines) currentMedicineLine(m)],
                   ),
                 if (card.recentlyPrescribed.isNotEmpty)
                   _ListField(
-                    label: 'Recently prescribed',
-                    source: 'From saved prescriptions (last ${EmergencyCard.recentDays} days)',
+                    label: l.emergRecentlyPrescribed,
+                    source: l.emergRecentSource(EmergencyCard.recentDays),
                     items: [for (final m in card.recentlyPrescribed) recentMedicineLine(m)],
                   ),
-                if (d.implantsDevices case final i?) _Field(label: 'Implants / devices', value: i),
+                if (d.implantsDevices case final i?) _Field(label: l.emergImplants, value: i),
                 for (final (n, c) in d.contacts.indexed)
                   _PhoneField(
-                    label: d.contacts.length > 1 ? 'Emergency contact ${n + 1}' : 'Emergency contact',
+                    label: d.contacts.length > 1 ? l.emergContactN(n + 1) : l.emergContact,
                     title: c.title,
                     phone: c.phone,
                     onCall: onCall,
                   ),
                 if (d.doctorName != null || d.doctorPhone != null)
-                  _PhoneField(label: 'Doctor', title: d.doctorName, phone: d.doctorPhone, onCall: onCall),
-                if (d.notes case final n?) _Field(label: 'Notes', value: n),
+                  _PhoneField(label: l.emergDoctor, title: d.doctorName, phone: d.doctorPhone, onCall: onCall),
+                if (d.notes case final n?) _Field(label: l.emergNotes, value: n),
                 if (d.updatedAt case final u?)
                   Padding(
                     padding: const EdgeInsets.only(top: 16),
@@ -105,7 +107,7 @@ class EmergencyCardView extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(top: 16),
                     child: Text(
-                      'No emergency information entered yet.',
+                      l.emergEmpty,
                       style: theme.textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary),
                     ),
                   ),
@@ -117,8 +119,8 @@ class EmergencyCardView extends StatelessWidget {
     );
   }
 
-  static String _writtenSource(DateTime? date) =>
-      date == null ? 'As written on an undated document' : 'As written on ${summaryDate(date)}';
+  static String _writtenSource(AppLocalizations l, DateTime? date) =>
+      date == null ? l.emergAsWrittenUndated : l.emergAsWrittenOn(summaryDate(date));
 }
 
 // The label is small and muted; the value below it is what people read.
@@ -144,7 +146,7 @@ class _Field extends StatelessWidget {
       padding: const EdgeInsets.only(top: 16),
       child: MergeSemantics(
         child: Semantics(
-          label: '$label: $value${source == null ? '' : '. $source'}',
+          label: '$label: $value${source == null ? '' : '. $source'}', // l10n-ignore: joins localized label and value
           excludeSemantics: true,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -175,7 +177,7 @@ class _Allergies extends StatelessWidget {
       padding: const EdgeInsets.only(top: 16),
       child: Semantics(
         container: true,
-        label: 'Allergy: $text',
+        label: context.l10n.emergAllergy(text),
         excludeSemantics: true,
         child: Container(
           key: const ValueKey('emergency-allergies'),
@@ -194,7 +196,7 @@ class _Allergies extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Allergies',
+                      context.l10n.emergAllergies,
                       style: theme.textTheme.titleMedium?.copyWith(
                         color: AppColors.errorStrong,
                         fontWeight: FontWeight.w800,
@@ -282,7 +284,7 @@ class _PhoneField extends StatelessWidget {
           if (title case final t?) Text(t, style: _valueStyle(theme)),
           if (phone case final p?) ...[
             Semantics(
-              label: 'Phone number of $who: $p',
+              label: context.l10n.emergPhoneOf(who, p),
               child: SelectableText(
                 p,
                 style: theme.textTheme.headlineSmall?.copyWith(
@@ -296,7 +298,7 @@ class _PhoneField extends StatelessWidget {
               style: FilledButton.styleFrom(minimumSize: const Size(120, 48)),
               onPressed: () => onCall(p),
               icon: const Icon(Icons.call),
-              label: Text('Call', semanticsLabel: 'Call $who, $p'),
+              label: Text(context.l10n.emergCall, semanticsLabel: context.l10n.emergCallWho(who, p)),
             ),
           ],
         ],

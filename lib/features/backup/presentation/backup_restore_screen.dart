@@ -10,6 +10,7 @@ import '../../../core/widgets/section_header.dart';
 import '../application/backup_actions.dart';
 import '../data/backup_container.dart';
 import '../data/backup_service.dart';
+import '../../../l10n/l10n.dart';
 
 /// Settings → Backup & restore.
 class BackupRestoreScreen extends StatefulWidget {
@@ -66,12 +67,12 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
     if (password == null || !mounted) return;
     setState(() => _backupMessage = null);
     try {
-      final file = await _run('Encrypting backup…', () => _actions.createBackup(password));
+      final file = await _run(context.l10n.bkEncrypting, () => _actions.createBackup(password));
       if (!mounted) return;
       setState(() => _backup = file);
     } catch (e) {
       AppLogger.error('backup_ui', e);
-      if (mounted) setState(() => _backupMessage = 'The backup could not be created. Please try again.');
+      if (mounted) setState(() => _backupMessage = context.l10n.bkCreateFailed);
     }
   }
 
@@ -84,7 +85,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
       await _actions.share(file, origin: origin);
     } catch (e) {
       AppLogger.error('backup_share', e);
-      if (mounted) setState(() => _backupMessage = 'Sharing failed. Try “Save to device” instead.');
+      if (mounted) setState(() => _backupMessage = context.l10n.bkShareFailed);
     }
   }
 
@@ -93,10 +94,10 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
     if (file == null) return;
     try {
       final saved = await _actions.saveToDevice(file);
-      if (mounted && saved) setState(() => _backupMessage = 'Backup saved.');
+      if (mounted && saved) setState(() => _backupMessage = context.l10n.bkSaved);
     } catch (e) {
       AppLogger.error('backup_save', e);
-      if (mounted) setState(() => _backupMessage = 'Saving failed. Try “Share” instead.');
+      if (mounted) setState(() => _backupMessage = context.l10n.bkSaveFailed);
     }
   }
 
@@ -121,7 +122,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
       file = await _actions.pickBackupFile();
     } catch (e) {
       AppLogger.error('backup_pick', e);
-      setState(() => _restoreMessage = 'The file could not be opened.');
+      setState(() => _restoreMessage = context.l10n.bkFileOpenFailed);
       return;
     }
     if (file == null || !mounted) return;
@@ -136,12 +137,12 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
       );
       if (password == null || !mounted) return;
       try {
-        preview = await _run('Checking backup…', () => _actions.prepareRestore(file!, password));
+        preview = await _run(context.l10n.bkChecking, () => _actions.prepareRestore(file!, password));
       } on WrongBackupPasswordException {
         if (!mounted) return;
-        await _showMessage('Wrong password', 'That password does not open this backup. Check it and try again.');
+        await _showMessage(context.l10n.bkWrongPasswordTitle, context.l10n.bkWrongPasswordBody);
       } catch (e) {
-        if (mounted) setState(() => _restoreMessage = restoreErrorMessage(e));
+        if (mounted) setState(() => _restoreMessage = restoreErrorMessage(e, l10n: context.l10n));
         return;
       }
     }
@@ -159,16 +160,16 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
       return;
     }
     try {
-      final counts = await _run('Restoring…', () => _actions.applyRestore(preview!));
+      final counts = await _run(context.l10n.bkRestoring, () => _actions.applyRestore(preview!));
       if (!mounted || counts == null) return;
       setState(() {
         _restoreSucceeded = true;
-        _restoreMessage = 'Restore complete: ${_countsText(counts)}.';
+        _restoreMessage = context.l10n.bkRestoreComplete(_countsText(context.l10n, counts));
       });
     } catch (e) {
       AppLogger.error('backup_restore_ui', e);
       await _actions.discardRestore(preview);
-      if (mounted) setState(() => _restoreMessage = 'Restore failed. Your current records were not changed.');
+      if (mounted) setState(() => _restoreMessage = context.l10n.bkRestoreFailed);
     }
   }
 
@@ -177,7 +178,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
         builder: (context) => AlertDialog(
           title: Text(title),
           content: Text(text),
-          actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('OK'))],
+          actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(context.l10n.ok))],
         ),
       );
 
@@ -188,11 +189,11 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
     return PopScope(
       canPop: !_working,
       child: Scaffold(
-        appBar: AppBar(title: const Text('Backup & restore')),
+        appBar: AppBar(title: Text(context.l10n.bkTitle)),
         body: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
           children: [
-            const SectionHeader('Backup'),
+            SectionHeader(context.l10n.bkBackupHeader),
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(16),
@@ -200,18 +201,16 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      'Saves all records, family members and document files into one file, '
-                      'encrypted with a password you choose. Keep it somewhere safe, for example '
-                      'on a computer or a USB drive. The app does not upload it anywhere.',
+                      context.l10n.bkBackupIntro,
                       style: muted,
                     ),
                     const SizedBox(height: 16),
                     if (_backup == null)
                       PrimaryButton(
-                        label: 'Create backup',
+                        label: context.l10n.bkCreate,
                         icon: Icons.backup_outlined,
-                        loading: _working && _workingLabel == 'Encrypting backup…',
-                        loadingLabel: 'Encrypting backup…',
+                        loading: _working && _workingLabel == context.l10n.bkEncrypting,
+                        loadingLabel: context.l10n.bkEncrypting,
                         onPressed: _working ? null : _createBackup,
                       )
                     else ...[
@@ -221,7 +220,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              'Backup ready: ${_backup!.uri.pathSegments.last}',
+                              context.l10n.bkReady(_backup!.uri.pathSegments.last),
                               style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
                             ),
                           ),
@@ -230,15 +229,15 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
                       const SizedBox(height: 12),
                       Builder(
                         builder: (buttonContext) => PrimaryButton(
-                          label: 'Share…',
+                          label: context.l10n.bkShare,
                           icon: Icons.ios_share,
                           onPressed: () => _share(buttonContext),
                         ),
                       ),
                       const SizedBox(height: 8),
-                      SecondaryButton(label: 'Save to device…', icon: Icons.save_alt, onPressed: _save),
+                      SecondaryButton(label: context.l10n.bkSaveToDevice, icon: Icons.save_alt, onPressed: _save),
                       const SizedBox(height: 8),
-                      TextButton(onPressed: _doneWithBackup, child: const Text('Done')),
+                      TextButton(onPressed: _doneWithBackup, child: Text(context.l10n.done)),
                     ],
                     if (_backupMessage != null) ...[
                       const SizedBox(height: 12),
@@ -249,7 +248,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
               ),
             ),
             const SizedBox(height: 32),
-            const SectionHeader('Restore'),
+            SectionHeader(context.l10n.bkRestoreHeader),
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(16),
@@ -257,17 +256,16 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      'Opens a .mrbak backup file. You will see what it contains before anything '
-                      'is changed. Restoring replaces all records on this phone.',
+                      context.l10n.bkRestoreIntro,
                       style: muted,
                     ),
                     const SizedBox(height: 16),
                     SecondaryButton(
-                      label: 'Restore from backup…',
+                      label: context.l10n.bkRestoreButton,
                       icon: Icons.restore,
                       onPressed: _working ? null : _restore,
                     ),
-                    if (_working && _workingLabel != 'Encrypting backup…') ...[
+                    if (_working && _workingLabel != context.l10n.bkEncrypting) ...[
                       const SizedBox(height: 16),
                       Row(
                         children: [
@@ -297,21 +295,20 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
   }
 }
 
-String _countsText(BackupCounts c) =>
-    '${c.documents} ${c.documents == 1 ? 'record' : 'records'}, '
-    '${c.people} ${c.people == 1 ? 'family member' : 'family members'}, '
-    '${c.files} ${c.files == 1 ? 'document file' : 'document files'}';
+String _countsText(AppLocalizations l, BackupCounts c) =>
+    [l.sumCountRecords(c.documents), l.bkCountPeople(c.people), l.bkCountFiles(c.files)].join(', ');
 
 /// User-facing text for a failed restore preparation.
-String restoreErrorMessage(Object e) => switch (e) {
-      WrongBackupPasswordException() => 'Wrong password. Check it and try again.',
-      DamagedBackupException() => 'This backup file is damaged or was changed, so it cannot be restored. '
-          'Your current records were not changed.',
-      NewerBackupException() => 'This backup was made by a newer version of Medical Records. '
-          'Update the app, then restore it.',
-      InvalidBackupFileException() => 'This is not a Medical Records backup file.',
-      _ => 'The backup could not be read. Your current records were not changed.',
-    };
+String restoreErrorMessage(Object e, {AppLocalizations? l10n}) {
+  final l = l10n ?? currentL10n;
+  return switch (e) {
+    WrongBackupPasswordException() => l.bkErrWrongPassword,
+    DamagedBackupException() => l.bkErrDamaged,
+    NewerBackupException() => l.bkErrNewer,
+    InvalidBackupFileException() => l.bkErrInvalid,
+    _ => l.bkErrUnreadable,
+  };
+}
 
 class _ConfirmRestoreDialog extends StatelessWidget {
   const _ConfirmRestoreDialog({required this.preview});
@@ -321,30 +318,31 @@ class _ConfirmRestoreDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = preview.counts;
+    final l = context.l10n;
     return AlertDialog(
-      title: const Text('Replace all records?'),
+      title: Text(l.bkReplaceTitle),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Backup from ${formatLongDate(preview.createdAt.toLocal())} contains:'),
+          Text(l.bkContains(formatLongDate(preview.createdAt.toLocal()))),
           const SizedBox(height: 8),
-          Text('• ${c.documents} ${c.documents == 1 ? 'record' : 'records'}'),
-          Text('• ${c.people} ${c.people == 1 ? 'family member' : 'family members'}'),
-          Text('• ${c.files} ${c.files == 1 ? 'document file' : 'document files'}'),
+          Text('• ${l.sumCountRecords(c.documents)}'),
+          Text('• ${l.bkCountPeople(c.people)}'),
+          Text('• ${l.bkCountFiles(c.files)}'),
           const SizedBox(height: 12),
-          const Text(
-            'This replaces all records on this phone. Records added since the backup will be removed.',
-            style: TextStyle(fontWeight: FontWeight.w600),
+          Text(
+            l.bkReplaceWarning,
+            style: const TextStyle(fontWeight: FontWeight.w600),
           ),
         ],
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l.cancel)),
         FilledButton(
           style: FilledButton.styleFrom(backgroundColor: AppColors.errorStrong, foregroundColor: Colors.white),
           onPressed: () => Navigator.of(context).pop(true),
-          child: const Text('Replace'),
+          child: Text(l.bkReplace),
         ),
       ],
     );
@@ -380,8 +378,9 @@ class _BackupPasswordDialogState extends State<BackupPasswordDialog> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     return AlertDialog(
-      title: const Text('Choose a backup password'),
+      title: Text(l.bkChoosePassword),
       content: SingleChildScrollView(
         child: Form(
           key: _form,
@@ -396,8 +395,7 @@ class _BackupPasswordDialogState extends State<BackupPasswordDialog> {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
-                  'This password cannot be recovered. Without it the backup cannot be opened, '
-                  'by you or by anyone else. Anyone who knows it can open the backup.',
+                  l.bkPasswordWarning,
                   style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.navy),
                 ),
               ),
@@ -409,15 +407,15 @@ class _BackupPasswordDialogState extends State<BackupPasswordDialog> {
                 autocorrect: false,
                 enableSuggestions: false,
                 decoration: InputDecoration(
-                  labelText: 'Password (at least 8 characters)',
+                  labelText: l.bkPasswordLabel,
                   suffixIcon: IconButton(
-                    tooltip: _obscure ? 'Show password' : 'Hide password',
+                    tooltip: _obscure ? l.bkShowPassword : l.bkHidePassword,
                     icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
                     onPressed: () => setState(() => _obscure = !_obscure),
                   ),
                 ),
                 validator: (v) => (v ?? '').length < BackupFormat.minPasswordLength
-                    ? 'Use at least ${BackupFormat.minPasswordLength} characters'
+                    ? l.bkPasswordTooShort(BackupFormat.minPasswordLength)
                     : null,
               ),
               const SizedBox(height: 12),
@@ -427,8 +425,8 @@ class _BackupPasswordDialogState extends State<BackupPasswordDialog> {
                 obscureText: _obscure,
                 autocorrect: false,
                 enableSuggestions: false,
-                decoration: const InputDecoration(labelText: 'Enter the password again'),
-                validator: (v) => v != _password.text ? 'The passwords do not match' : null,
+                decoration: InputDecoration(labelText: l.bkPasswordRepeat),
+                validator: (v) => v != _password.text ? l.bkPasswordMismatch : null,
                 onFieldSubmitted: (_) => _submit(),
               ),
             ],
@@ -436,8 +434,8 @@ class _BackupPasswordDialogState extends State<BackupPasswordDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
-        FilledButton(onPressed: _submit, child: const Text('Create backup')),
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.cancel)),
+        FilledButton(onPressed: _submit, child: Text(l.bkCreate)),
       ],
     );
   }
@@ -465,8 +463,9 @@ class _RestorePasswordDialogState extends State<RestorePasswordDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return AlertDialog(
-      title: const Text('Backup password'),
+      title: Text(l.bkPasswordTitle),
       content: TextField(
         key: const Key('restore_password'),
         controller: _password,
@@ -474,12 +473,12 @@ class _RestorePasswordDialogState extends State<RestorePasswordDialog> {
         autocorrect: false,
         enableSuggestions: false,
         autofocus: true,
-        decoration: const InputDecoration(labelText: 'Password used for this backup'),
+        decoration: InputDecoration(labelText: l.bkPasswordUsed),
         onSubmitted: (_) => _submit(),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
-        FilledButton(onPressed: _submit, child: const Text('Open backup')),
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.cancel)),
+        FilledButton(onPressed: _submit, child: Text(l.bkOpen)),
       ],
     );
   }

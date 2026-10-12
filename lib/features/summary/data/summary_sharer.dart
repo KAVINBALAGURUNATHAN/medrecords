@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../l10n/l10n.dart';
+
 /// Hands a generated summary PDF to the operating system's share sheet.
 /// Nothing is uploaded by the app: the user picks where it goes.
 abstract interface class SummarySharer {
@@ -35,7 +37,7 @@ class OsSummarySharer implements SummarySharer {
     final file = await writeSummaryFile(dir, pdf, fileName);
     await SharePlus.instance.share(ShareParams(
       files: [XFile(file.path, mimeType: 'application/pdf')],
-      title: 'Health summary',
+      title: currentL10n.sumHealthSummary,
       sharePositionOrigin: origin,
     ));
   }

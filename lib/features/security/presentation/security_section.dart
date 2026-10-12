@@ -5,6 +5,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../backup/presentation/backup_restore_screen.dart';
 import '../application/app_lock_controller.dart';
 import 'security_scope.dart';
+import '../../../l10n/l10n.dart';
 
 /// Settings → Security: app lock and Backup & restore.
 class SecuritySection extends StatelessWidget {
@@ -24,8 +25,8 @@ class SecuritySection extends StatelessWidget {
           Card(
             child: ListTile(
               leading: const Icon(Icons.settings_backup_restore_outlined, color: AppColors.primary),
-              title: const Text('Backup & restore'),
-              subtitle: const Text('Encrypted with a password you choose'),
+              title: Text(context.l10n.secBackupTitle),
+              subtitle: Text(context.l10n.secBackupSubtitle),
               trailing: const Icon(Icons.chevron_right, color: AppColors.primary),
               onTap: () => Navigator.of(context)
                   .push(MaterialPageRoute(builder: (_) => BackupRestoreScreen(actions: backup))),
@@ -42,6 +43,7 @@ class SecuritySection extends StatelessWidget {
 Future<EnableLockResult> turnOnAppLock(BuildContext context, AppLockController controller) async {
   final result = await controller.enable();
   if (!context.mounted) return result;
+  final l = context.l10n;
   void snack(String text) => ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(text)));
   switch (result) {
     case EnableLockResult.enabled:
@@ -51,19 +53,15 @@ Future<EnableLockResult> turnOnAppLock(BuildContext context, AppLockController c
       await showDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('Set up a screen lock first'),
-          content: const Text(
-            'App lock uses your phone’s own fingerprint, face unlock, PIN, pattern or password. '
-            'This phone has none set up, so app lock was not turned on.\n\n'
-            'Add a screen lock in your phone’s Settings, then try again.',
-          ),
-          actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('OK'))],
+          title: Text(l.secNoScreenLockTitle),
+          content: Text(l.secNoScreenLockBody),
+          actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.ok))],
         ),
       );
     case EnableLockResult.lockedOut:
-      snack('Too many attempts. Try again in a moment.');
+      snack(l.secTooManyAttempts);
     case EnableLockResult.error:
-      snack('App lock could not be turned on. Please try again.');
+      snack(l.secEnableFailed);
   }
   return result;
 }
@@ -96,6 +94,7 @@ class _AppLockCardState extends State<_AppLockCard> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     return ListenableBuilder(
       listenable: widget.controller,
       builder: (context, _) {
@@ -108,8 +107,8 @@ class _AppLockCardState extends State<_AppLockCard> {
               children: [
                 SwitchListTile(
                   secondary: const Icon(Icons.lock_outline, color: AppColors.primary),
-                  title: const Text('App lock'),
-                  subtitle: const Text('Unlock with your fingerprint, face, or phone PIN / pattern'),
+                  title: Text(l.secAppLock),
+                  subtitle: Text(l.secAppLockSubtitle),
                   value: c.enabled,
                   onChanged: _busy || c.authenticating ? null : _toggle,
                 ),
@@ -117,7 +116,7 @@ class _AppLockCardState extends State<_AppLockCard> {
                   const Divider(height: 1),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-                    child: Text('Lock again after leaving the app', style: theme.textTheme.titleSmall),
+                    child: Text(l.secLockAgain, style: theme.textTheme.titleSmall),
                   ),
                   RadioGroup<LockDelay>(
                     groupValue: c.delay,
@@ -127,17 +126,15 @@ class _AppLockCardState extends State<_AppLockCard> {
                     child: Column(
                       children: [
                         for (final d in LockDelay.values)
-                          RadioListTile<LockDelay>(value: d, title: Text(d.label), dense: true),
+                          RadioListTile<LockDelay>(value: d, title: Text(d.labelIn(l)), dense: true),
                       ],
                     ),
                   ),
                   const Divider(height: 1),
                   SwitchListTile(
-                    title: const Text('Hide in recent apps'),
+                    title: Text(l.secHideRecents),
                     subtitle: Text(
-                      defaultTargetPlatform == TargetPlatform.iOS
-                          ? 'Covers the app in the app switcher. Screenshots are not blocked on iPhone.'
-                          : 'Shows a blank preview in recent apps and blocks screenshots.',
+                      defaultTargetPlatform == TargetPlatform.iOS ? l.secHideRecentsIos : l.secHideRecentsAndroid,
                     ),
                     value: c.hideInRecents,
                     onChanged: c.setHideInRecents,

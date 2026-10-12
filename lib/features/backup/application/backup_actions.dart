@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../data/backup_service.dart';
+import '../../../l10n/l10n.dart';
 
 /// Everything the Backup & restore screen does, behind one interface so
 /// the screen can be tested without plugins or real encryption.
@@ -49,7 +50,7 @@ class DeviceBackupActions implements BackupActions {
   Future<void> share(File backup, {Rect? origin}) async {
     await SharePlus.instance.share(ShareParams(
       files: [XFile(backup.path, mimeType: 'application/octet-stream')],
-      title: 'MedRecords backup',
+      title: currentL10n.bkShareTitle,
       sharePositionOrigin: origin,
     ));
   }
@@ -59,7 +60,7 @@ class DeviceBackupActions implements BackupActions {
     final uri = await FilePicker.saveFile(
       fileName: backup.uri.pathSegments.last,
       bytes: await backup.readAsBytes(),
-      dialogTitle: 'Save backup',
+      dialogTitle: currentL10n.bkSaveDialogTitle,
     );
     return uri != null;
   }

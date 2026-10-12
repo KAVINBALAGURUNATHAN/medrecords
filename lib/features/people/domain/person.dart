@@ -1,4 +1,12 @@
 import '../../documents/domain/medical_document.dart';
+import '../../../l10n/l10n.dart';
+
+/// True for the user themself: relation "Me" (stored by onboarding and the
+/// English suggestion) or the Tamil suggestion "நான்".
+bool isMeRelation(String? relation) {
+  final r = relation?.trim().toLowerCase();
+  return r == 'me' || r == 'நான்'; // l10n-ignore: stored relation values, not UI text
+}
 
 /// A family member whose records are kept in the app. Only what the user
 /// typed: a name and an optional relation ("Me", "Mother").
@@ -18,13 +26,17 @@ class Person {
   final DateTime createdAt;
 
   /// "Asha (Mother)", or just the name when there is no distinct relation.
+  /// The app's own "Me" is shown in the app's language ("நான்").
   String get displayName {
     final r = relation?.trim();
     if (r == null || r.isEmpty || r.toLowerCase() == name.toLowerCase()) {
       return name;
     }
-    return '$name ($r)';
+    return '$name (${isMe ? currentL10n.relationMe : r})';
   }
+
+  /// The user themself (relation "Me" / "நான்").
+  bool get isMe => isMeRelation(relation);
 }
 
 /// Whose records to show: everyone, one person, or records not yet

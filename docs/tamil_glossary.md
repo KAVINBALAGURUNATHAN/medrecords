@@ -101,3 +101,34 @@ Sentences built from parts (medicine schedules) use Tamil word order: the time
 of day comes before the amount ("காலையில் 1 மாத்திரை, இரவில் 1"). A stored
 default title that only repeats the English type name ("Lab Report") is shown
 as the Tamil type name; typed or extracted titles are shown as written.
+
+## Appointments, people, emergency card, summary, backup and security
+
+| English | Tamil | Notes |
+|---|---|---|
+| Unassigned (records of no one) | ஒதுக்கப்படாதவை | "Unassigned records" = ஒதுக்கப்படாத பதிவுகள் |
+| Upcoming / Past | வரவிருப்பவை / முடிந்தவை | appointment list headers |
+| Schedule appointment | சந்திப்பை ஏற்பாடு செய் | |
+| Source document | மூல ஆவணம் | |
+| Me / Mother / Father | நான் / அம்மா / அப்பா | relation suggestions; the tapped label is stored as typed. "Me" and "நான்" both mark the user |
+| Grandmother / Grandfather | பாட்டி / தாத்தா | |
+| Spouse / Son / Daughter | கணவன் / மனைவி / மகன் / மகள் | |
+| Brother / Sister | சகோதரன் / சகோதரி | |
+| Emergency contact | அவசரத் தொடர்பு | |
+| Conditions | உடல்நலப் பிரச்சினைகள் | emergency card |
+| Implants / devices | உடலில் பொருத்திய கருவிகள் | |
+| Age / Sex / Gender | வயது / பாலினம் | |
+| Diagnosis | நோயறிதல் (pl. நோயறிதல்கள்) | |
+| Health summary | உடல்நலச் சுருக்கம் | doctor-summary PDF title |
+| Flag High / Low | அதிகம் / குறைவு | |
+| Range (reference) | வரம்பு | |
+| Privacy policy | தனியுரிமைக் கொள்கை | in-app only; docs/privacy_policy.md stays English |
+| Open-source licences | ஓப்பன்-சோர்ஸ் உரிமங்கள் | |
+| Screen lock | திரைப் பூட்டு | |
+| Unlock | திற | |
+| Hide in recent apps | சமீபத்திய ஆப்ஸ் பட்டியலில் மறை | |
+| Share / Copy | பகிர் / நகலெடு | |
+| Clear | அழி | |
+
+Notification wording: "நாளை முற்பகல் 10:30 மணிக்கு டாக்டர் சந்திப்பு உள்ளது." Phone menu names
+(Settings → Safety & emergency …) and buttons of other apps stay in English.

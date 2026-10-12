@@ -4,6 +4,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/buttons.dart';
 import '../application/app_lock_controller.dart';
 import '../data/device_authenticator.dart';
+import '../../../l10n/l10n.dart';
 
 /// Wraps the whole app (MaterialApp.builder), so the lock sits above every
 /// route — including screens opened by an incoming share — and dialogs.
@@ -78,14 +79,14 @@ class _LockScreenState extends State<LockScreen> {
     setState(() => _message = null);
     final result = await widget.controller.unlock();
     if (!mounted) return;
+    final l = context.l10n;
     setState(() {
       _message = switch (result) {
         DeviceAuthResult.success => null,
         DeviceAuthResult.failed => null,
-        DeviceAuthResult.lockedOut => 'Too many attempts. Wait a moment, or unlock your phone first, then try again.',
-        DeviceAuthResult.notAvailable =>
-          'This phone no longer has a screen lock. Set a PIN, pattern or password in the phone’s settings to unlock.',
-        DeviceAuthResult.error => 'Could not check your identity. Please try again.',
+        DeviceAuthResult.lockedOut => l.lockTooManyAttempts,
+        DeviceAuthResult.notAvailable => l.lockNoScreenLock,
+        DeviceAuthResult.error => l.lockCheckFailed,
       };
     });
   }
@@ -93,6 +94,7 @@ class _LockScreenState extends State<LockScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     return Material(
       color: AppColors.background,
       child: SafeArea(
@@ -113,14 +115,14 @@ class _LockScreenState extends State<LockScreen> {
                   Semantics(
                     header: true,
                     child: Text(
-                      'Medical Records is locked',
+                      l.lockTitle,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600, color: AppColors.navy),
                     ),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Use your fingerprint, face, or phone PIN, pattern or password to open your records.',
+                    l.lockBody,
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary),
                   ),
@@ -128,10 +130,10 @@ class _LockScreenState extends State<LockScreen> {
                   SizedBox(
                     width: double.infinity,
                     child: PrimaryButton(
-                      label: 'Unlock',
+                      label: l.lockUnlock,
                       icon: Icons.lock_open_outlined,
                       loading: widget.controller.authenticating,
-                      loadingLabel: 'Unlocking…',
+                      loadingLabel: l.lockUnlocking,
                       onPressed: _unlock,
                     ),
                   ),

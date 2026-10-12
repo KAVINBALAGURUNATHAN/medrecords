@@ -46,7 +46,7 @@ abstract final class OnboardingText {
 }
 
 /// A person the user added as themselves.
-bool isMe(Person p) => p.relation?.trim().toLowerCase() == 'me';
+bool isMe(Person p) => p.isMe;
 
 /// First-launch introduction: welcome, privacy, not medical advice, and a
 /// short optional setup. Every page can be skipped.

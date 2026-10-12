@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/security/app_logger.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/buttons.dart';
+import '../../../l10n/l10n.dart';
 
 /// Shows exactly the text that will be shared or copied, before anything
 /// leaves the app, with one action button.
@@ -42,6 +43,7 @@ class _TextPreviewScreenState extends State<TextPreviewScreen> {
 
   Future<void> _run() async {
     final messenger = ScaffoldMessenger.of(context);
+    final failed = context.l10n.emergActionFailed;
     final box = _buttonKey.currentContext?.findRenderObject() as RenderBox?;
     final origin = box == null ? null : box.localToGlobal(Offset.zero) & box.size;
     setState(() => _busy = true);
@@ -50,7 +52,7 @@ class _TextPreviewScreenState extends State<TextPreviewScreen> {
       if (widget.doneMessage case final m?) messenger.showSnackBar(SnackBar(content: Text(m)));
     } catch (e) {
       AppLogger.error('emergency_text_action', e);
-      messenger.showSnackBar(const SnackBar(content: Text('That did not work. Please try again.')));
+      messenger.showSnackBar(SnackBar(content: Text(failed)));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
