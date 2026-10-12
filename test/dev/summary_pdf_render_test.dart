@@ -92,7 +92,7 @@ void main() {
       if (n == 1) {
         final crop = img.copyCrop(image, x: 0, y: image.height * 7 ~/ 10, width: image.width, height: image.height ~/ 5);
         File('${dir.path}/page1_table_closeup.png').writeAsBytesSync(img.encodePng(crop));
-        final rows = img.copyCrop(image, x: image.width ~/ 15, y: image.height * 73 ~/ 100, width: image.width * 4 ~/ 10, height: image.height ~/ 12);
+        final rows = img.copyCrop(image, x: image.width ~/ 15, y: image.height * 73 ~/ 100, width: image.width * 3 ~/ 10, height: image.height ~/ 30);
         File('${dir.path}/page1_rows_zoom.png').writeAsBytesSync(img.encodePng(rows));
       }
       r.dispose();
