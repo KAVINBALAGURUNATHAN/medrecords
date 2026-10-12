@@ -178,7 +178,7 @@ void main() {
     test('IMAGE: values kept but every field and row is UNCERTAIN, never FOUND', () {
       final x = LlmMedicalExtractor.groundUnverified(shape);
       final r = x.record;
-      const reason = LlmMedicalExtractor.unverifiedReason;
+      final reason = LlmMedicalExtractor.unverifiedReason;
       expect(reason, 'Read from the photo by cloud AI. Check it against the original.');
 
       expect(r.type.value, DocumentType.prescription);

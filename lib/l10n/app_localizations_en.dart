@@ -142,6 +142,369 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your records could not be opened. They have not been deleted. Please try again.';
 
   @override
+  String get addRecordImportFailed => 'Unable to import this file.';
+
+  @override
+  String get addRecordUnsupportedFormat =>
+      'Only PDF files and images (JPG, PNG or WebP) are supported.';
+
+  @override
+  String get addRecordCameraFailed => 'Unable to open the camera.';
+
+  @override
+  String get addRecordCameraPermission =>
+      'Check that camera access is allowed for this app in your device settings.';
+
+  @override
+  String get addRecordPreparing => 'Preparing document…';
+
+  @override
+  String get addRecordTitle => 'Add Medical Record';
+
+  @override
+  String get addRecordWhere => 'Where is the report?';
+
+  @override
+  String get addRecordScanCamera => 'Scan with camera';
+
+  @override
+  String get addRecordScanCameraHint => 'Take a photo of a paper report.';
+
+  @override
+  String get addRecordChoosePdf => 'Choose PDF';
+
+  @override
+  String get addRecordChoosePdfHint => 'A report saved as a PDF file.';
+
+  @override
+  String get addRecordChoosePhoto => 'Choose photo from gallery';
+
+  @override
+  String get addRecordChoosePhotoHint =>
+      'A photo already on this phone (JPG, PNG or WebP).';
+
+  @override
+  String get addRecordPrivateCopy =>
+      'A copy is saved in this app’s private storage on this device.';
+
+  @override
+  String get medFormTablet => 'Tablet';
+
+  @override
+  String get medFormCapsule => 'Capsule';
+
+  @override
+  String get medFormSyrup => 'Syrup';
+
+  @override
+  String get medFormSuspension => 'Suspension';
+
+  @override
+  String get medFormInjection => 'Injection';
+
+  @override
+  String get medFormEyeDrops => 'Eye drops';
+
+  @override
+  String get medFormEarDrops => 'Ear drops';
+
+  @override
+  String get medFormNasalDrops => 'Nose drops';
+
+  @override
+  String get medFormDrops => 'Drops';
+
+  @override
+  String get medFormOintment => 'Ointment';
+
+  @override
+  String get medFormCream => 'Cream';
+
+  @override
+  String get medFormGel => 'Gel';
+
+  @override
+  String get medFormLotion => 'Lotion';
+
+  @override
+  String get medFormInhaler => 'Inhaler';
+
+  @override
+  String get medFormNasalSpray => 'Nasal spray';
+
+  @override
+  String get medFormSachet => 'Sachet';
+
+  @override
+  String get medFormPowder => 'Powder';
+
+  @override
+  String get medSlotMorning => 'Morning';
+
+  @override
+  String get medSlotAfternoon => 'Afternoon';
+
+  @override
+  String get medSlotEvening => 'Evening';
+
+  @override
+  String get medSlotNight => 'Night';
+
+  @override
+  String get medSlotMorningPhrase => 'in the morning';
+
+  @override
+  String get medSlotAfternoonPhrase => 'in the afternoon';
+
+  @override
+  String get medSlotEveningPhrase => 'in the evening';
+
+  @override
+  String get medSlotNightPhrase => 'at night';
+
+  @override
+  String medUnitTablet(String n) {
+    return '$n tablet';
+  }
+
+  @override
+  String medUnitTablets(String n) {
+    return '$n tablets';
+  }
+
+  @override
+  String medUnitCapsule(String n) {
+    return '$n capsule';
+  }
+
+  @override
+  String medUnitCapsules(String n) {
+    return '$n capsules';
+  }
+
+  @override
+  String medUnitPuff(String n) {
+    return '$n puff';
+  }
+
+  @override
+  String medUnitPuffs(String n) {
+    return '$n puffs';
+  }
+
+  @override
+  String medUnitDrop(String n) {
+    return '$n drop';
+  }
+
+  @override
+  String medUnitDrops(String n) {
+    return '$n drops';
+  }
+
+  @override
+  String medUnitSpray(String n) {
+    return '$n spray';
+  }
+
+  @override
+  String medUnitSprays(String n) {
+    return '$n sprays';
+  }
+
+  @override
+  String medUnitSachet(String n) {
+    return '$n sachet';
+  }
+
+  @override
+  String medUnitSachets(String n) {
+    return '$n sachets';
+  }
+
+  @override
+  String medUnitUnits(String n) {
+    return '$n units';
+  }
+
+  @override
+  String medSlotDose(String amount, String slot) {
+    return '$amount $slot';
+  }
+
+  @override
+  String medListAnd(String first, String last) {
+    return '$first and $last';
+  }
+
+  @override
+  String medWithAmount(String amount, String schedule) {
+    return '$amount $schedule';
+  }
+
+  @override
+  String medOnlyWhenNeeded(String tag) {
+    return 'Only when needed$tag';
+  }
+
+  @override
+  String medStat(String tag) {
+    return 'One dose straight away$tag';
+  }
+
+  @override
+  String medEveryHours(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Every $n hours',
+      one: 'Every hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get medOnceAWeek => 'Once a week';
+
+  @override
+  String get medEveryOtherDay => 'Every other day';
+
+  @override
+  String get medBedtimeOnce => 'Once a day at bedtime';
+
+  @override
+  String medBedtimeAmount(String amount) {
+    return '$amount at bedtime, once a day';
+  }
+
+  @override
+  String medTimesADay(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n times a day',
+      two: 'Twice a day',
+      one: 'Once a day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get medBeforeFood => 'Before food';
+
+  @override
+  String get medAfterFood => 'After food';
+
+  @override
+  String get medWithFood => 'With food';
+
+  @override
+  String get medEmptyStomach => 'On an empty stomach';
+
+  @override
+  String medFoodBefore(String what) {
+    String _temp0 = intl.Intl.selectLogic(what, {
+      'breakfast': 'Before breakfast',
+      'lunch': 'Before lunch',
+      'dinner': 'Before dinner',
+      'other': 'Before $what',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String medFoodAfter(String what) {
+    String _temp0 = intl.Intl.selectLogic(what, {
+      'breakfast': 'After breakfast',
+      'lunch': 'After lunch',
+      'dinner': 'After dinner',
+      'other': 'After $what',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String medFoodWith(String what) {
+    String _temp0 = intl.Intl.selectLogic(what, {
+      'milk': 'With milk',
+      'other': 'With $what',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String medForDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'For $n days',
+      one: 'For 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String medForWeeks(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'For $n weeks',
+      one: 'For 1 week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String medForMonths(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'For $n months',
+      one: 'For 1 month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get medTillNextVisit => 'Till your next doctor visit';
+
+  @override
+  String get medContinueUntilDoctor => 'Continue until your doctor says';
+
+  @override
+  String medUntilDate(String duration, String date) {
+    return '$duration, until $date';
+  }
+
+  @override
+  String get medRouteEye => 'Put in the eye';
+
+  @override
+  String get medRouteEar => 'Put in the ear';
+
+  @override
+  String get medRouteNose => 'Use in the nose';
+
+  @override
+  String get medRouteSkin => 'Apply on the skin';
+
+  @override
+  String medOnPrescription(String original) {
+    return 'On prescription: $original';
+  }
+
+  @override
+  String medCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n medicines',
+      one: '1 medicine',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get navToday => 'Today';
 
   @override
@@ -258,6 +621,458 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingLockTurnOn => 'Turn on app lock';
+
+  @override
+  String get rvReasonFutureDate =>
+      'This date is after today. Check the document date.';
+
+  @override
+  String get rvReasonTwoDigitFutureYear =>
+      'The year is written with two digits and reads as a future year. Check the date.';
+
+  @override
+  String get rvReasonEarlyDate => 'This date is before 1950. Check the year.';
+
+  @override
+  String get rvReasonFollowUpBefore =>
+      'The follow-up date is before the document date. Check both dates.';
+
+  @override
+  String get rvReasonFollowUpSameDay =>
+      'The follow-up date is the same day as the document date. Check both dates.';
+
+  @override
+  String get rvReasonFollowUpFar =>
+      'The follow-up date is more than 2 years after the document date. Check both dates.';
+
+  @override
+  String get rvReasonReportBefore =>
+      'The report date is before the document (collection) date. Check both dates.';
+
+  @override
+  String get rvReasonReportLate =>
+      'The report date is more than 90 days after the document (collection) date. Check both dates.';
+
+  @override
+  String get rvReasonNotANumber =>
+      'A number was expected for this test. Check the result against the original.';
+
+  @override
+  String get rvReasonUnknownUnit =>
+      'This unit is not written in the document. Check it against the original.';
+
+  @override
+  String get rvReasonOddRange =>
+      'The reference range looks unusual. Check it against the original.';
+
+  @override
+  String rvReasonSeveralDates(String dates) {
+    return 'Several different dates are written in this document ($dates). Check which one is the document date.';
+  }
+
+  @override
+  String rvAndMore(String shown, int count) {
+    return '$shown and $count more';
+  }
+
+  @override
+  String rvAlsoOnPage(int page) {
+    return 'Also written on page $page.';
+  }
+
+  @override
+  String rvAlsoOnPageDifferentDose(int page) {
+    return 'Also written on page $page with a different dose. Check which one is right.';
+  }
+
+  @override
+  String rvSeveralDocuments(String headings) {
+    return 'This file seems to contain more than one document ($headings)';
+  }
+
+  @override
+  String get rvReasonUnknownType => 'Could not determine the document type';
+
+  @override
+  String get rvAiEmpty =>
+      'The AI returned nothing usable, so built-in rules were used.';
+
+  @override
+  String get rvAiTimeout =>
+      'The AI took too long, so built-in rules were used.';
+
+  @override
+  String get rvAiSkipped =>
+      'You chose not to wait for the AI, so built-in rules were used.';
+
+  @override
+  String get rvAiFailed =>
+      'The AI could not read this document, so built-in rules were used.';
+
+  @override
+  String get rvExtractionFailed =>
+      'Automatic extraction failed. Please enter the details.';
+
+  @override
+  String get rvReasonConflict =>
+      'The built-in rules and the AI read this differently. Check it against the original.';
+
+  @override
+  String get rvReasonNotInText =>
+      'Not found word for word in the document. Check it against the original.';
+
+  @override
+  String get rvReasonMaybeFollowUpDate =>
+      'This may be the follow-up date. Check the document date.';
+
+  @override
+  String get rvReasonMaybePharmacy =>
+      'This may be a pharmacy or lab, not the hospital. Please check.';
+
+  @override
+  String rvReasonAiAlternative(String other) {
+    return 'The built-in rules and the AI read this differently. The AI read \"$other\". Check it against the original.';
+  }
+
+  @override
+  String get rvReasonDaySwap =>
+      'Day and month could be swapped. Check the date.';
+
+  @override
+  String rvReasonDatesDifferAi(String date) {
+    return 'The built-in rules and the AI found different dates. The AI read $date. Check the date.';
+  }
+
+  @override
+  String get rvReasonDatesDiffer =>
+      'The built-in rules and the AI found different dates. Check the date.';
+
+  @override
+  String get rvReasonCheckType => 'Please check the document type.';
+
+  @override
+  String get rvReasonTypesDiffer =>
+      'The built-in rules and the AI suggest different types. Please choose.';
+
+  @override
+  String get rvReasonTypeSuggested =>
+      'Suggested from the content. Please confirm the type.';
+
+  @override
+  String get rvReasonTypeUnclear =>
+      'The document type is unclear. Please choose it.';
+
+  @override
+  String get rvReasonOcrUnclear =>
+      'The scan is unclear here. Check it against the original.';
+
+  @override
+  String rvReasonListConflict(String notes) {
+    return 'The built-in rules and the AI read this differently ($notes). Check it against the original.';
+  }
+
+  @override
+  String rvNoteAiRead(String field, String value) {
+    return '$field: the AI read \"$value\"';
+  }
+
+  @override
+  String rvNoteDiffers(String field) {
+    return '$field differs';
+  }
+
+  @override
+  String get rvFieldResult => 'result';
+
+  @override
+  String get rvFieldUnit => 'unit';
+
+  @override
+  String get rvFieldRange => 'range';
+
+  @override
+  String get rvFieldMethod => 'method';
+
+  @override
+  String get rvFieldStrength => 'strength';
+
+  @override
+  String get rvFieldFrequency => 'frequency';
+
+  @override
+  String get rvFieldDuration => 'duration';
+
+  @override
+  String get rvFieldInstructions => 'instructions';
+
+  @override
+  String get rvReasonUnverified =>
+      'Read from the photo by cloud AI. Check it against the original.';
+
+  @override
+  String get rvReasonAiUnsure =>
+      'The AI was not sure how to read this. Check it against the original.';
+
+  @override
+  String get rvReasonGarbled =>
+      'Some characters were unclear. Check this against the original.';
+
+  @override
+  String get rvReasonLowConfidence =>
+      'The text recognition was not confident here.';
+
+  @override
+  String get rvReasonPoorScan =>
+      'The scan is hard to read. Check this against the original.';
+
+  @override
+  String get rvReasonOcrDigits =>
+      'The scan is unclear here (letters and digits look alike). Check it against the original.';
+
+  @override
+  String rvReasonOcrSuggested(String suggested) {
+    return 'The scan is unclear here (the AI read it as \"$suggested\"). Check it against the original.';
+  }
+
+  @override
+  String get rvReasonCheckDate => 'Check this date against the original.';
+
+  @override
+  String get rvReasonCheckTime => 'Check this time against the original.';
+
+  @override
+  String get rvReasonNoMeridiemCheckTime =>
+      'AM or PM is not written. Check this time against the original.';
+
+  @override
+  String get rvReasonNoMeridiem => 'AM or PM is not written. Check the time.';
+
+  @override
+  String get rvReasonUnlabelledDate =>
+      'This date is not labelled. Check it is the document date.';
+
+  @override
+  String get rvReasonSeveralDoctors =>
+      'Several doctors are named in this document. Check which one this is.';
+
+  @override
+  String get rvReasonImpression =>
+      'Taken from the impression, not a labelled diagnosis. Check it.';
+
+  @override
+  String get rvReasonSeveralHospitals =>
+      'Several hospitals are named in this document. Check which one this is.';
+
+  @override
+  String get rvReasonGapInNumber =>
+      'The number has a gap in it. Check the value against the original.';
+
+  @override
+  String get rvReasonColumns =>
+      'Rebuilt from separate columns of names and values. Check each value belongs to its test.';
+
+  @override
+  String get rvReasonMisreadInstruction =>
+      'The instruction looks misread in the scan. Check it against the original.';
+
+  @override
+  String get rvReasonLookalike =>
+      'Letters and digits look mixed up (e.g. O for 0, l for 1). Check this against the original.';
+
+  @override
+  String get rvStageImporting => 'Importing…';
+
+  @override
+  String get rvStageExtractingText => 'Extracting text…';
+
+  @override
+  String get rvStageAnalyzing => 'Analyzing document…';
+
+  @override
+  String get rvStagePreparing => 'Preparing record…';
+
+  @override
+  String get rvStageReady => 'Ready for review';
+
+  @override
+  String get rvReadingImageText => 'Reading text from image…';
+
+  @override
+  String get rvCloudNoContent =>
+      'This document has no text or photo that can be sent';
+
+  @override
+  String get rvCloudPhotoNotOpened => 'The photo could not be opened';
+
+  @override
+  String get rvCloudPdfNotPrepared =>
+      'The pages of this PDF could not be prepared';
+
+  @override
+  String get rvCloudNoText => 'There is no text to send';
+
+  @override
+  String get rvCloudImageKind =>
+      'This kind of image cannot be sent to cloud AI';
+
+  @override
+  String get rvCloudPhotoEmpty => 'The photo is empty';
+
+  @override
+  String get rvCloudPhotoTooLarge =>
+      'This photo is too large to send (over 8 MB). Try a smaller photo';
+
+  @override
+  String get rvCloudNoPages => 'There are no pages to send';
+
+  @override
+  String get rvCloudTooManyPages => 'Too many pages to send at once';
+
+  @override
+  String get rvCloudPagesTooLarge =>
+      'These pages are too large to send (over 8 MB together)';
+
+  @override
+  String get rvCloudUnreachable =>
+      'Could not reach the cloud AI service. Check your internet connection';
+
+  @override
+  String get rvCloudUnexpectedReply =>
+      'The cloud AI service sent an unexpected reply';
+
+  @override
+  String get rvCloudNotAccepted =>
+      'The cloud AI service did not accept this app';
+
+  @override
+  String get rvCloudCannotUse =>
+      'The cloud AI service could not use this document';
+
+  @override
+  String get rvCloudDocTooLarge => 'This document is too large for cloud AI';
+
+  @override
+  String get rvCloudBusy =>
+      'Cloud AI is busy. Please try again in a few minutes';
+
+  @override
+  String get rvCloudProblem =>
+      'The cloud AI service had a problem reading this document';
+
+  @override
+  String get cloudConsentTitlePhoto => 'Send this photo to cloud AI?';
+
+  @override
+  String get cloudConsentTitleText => 'Send this document\'s text to cloud AI?';
+
+  @override
+  String get cloudConsentWhatPhoto =>
+      'What is sent: the photo of this document itself, because its text could not be read well on this phone.';
+
+  @override
+  String cloudConsentWhatText(String count) {
+    return 'What is sent: only the text extracted from this document (about $count characters). The original file is not sent.';
+  }
+
+  @override
+  String get cloudConsentWho =>
+      'Who receives it: this app\'s cloud AI service, which passes it to an AI provider chosen by the app owner to read it. The app does not store it.';
+
+  @override
+  String get cloudConsentCheckPhoto =>
+      'The AI only suggests details, and each one must be checked against the original. You review and confirm everything before it is saved.';
+
+  @override
+  String get cloudConsentCheckText =>
+      'The AI only suggests details, and only details written in the text are kept. You review and confirm everything before it is saved.';
+
+  @override
+  String get cloudConsentOnlyThis =>
+      'This choice applies to this document only. You will be asked again for any other document.';
+
+  @override
+  String get cloudConsentCancelHint =>
+      'If you don\'t want this document to leave your phone, tap Cancel.';
+
+  @override
+  String get cloudConsentSendPhotoTooltip =>
+      'Send this document\'s photo to the app\'s cloud AI service';
+
+  @override
+  String get cloudConsentSendTextTooltip =>
+      'Send this document\'s extracted text to the app\'s cloud AI service';
+
+  @override
+  String get cloudConsentSendPhoto => 'Send photo';
+
+  @override
+  String get cloudConsentSendText => 'Send text';
+
+  @override
+  String get handwritingWhatPhoto =>
+      'What is sent: the photo of this document itself, so the handwriting can be read. Nothing else from your records.';
+
+  @override
+  String handwritingWhatPages(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other:
+          'What is sent: pictures of the $n pages of this document, so the handwriting can be read. Nothing else from your records.',
+      one: 'What is sent: a picture of the page of this document, so the handwriting can be read. Nothing else from your records.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String handwritingOnlyFirstPages(int n, int total) {
+    return 'Only the first $n of $total pages are sent; check the rest yourself.';
+  }
+
+  @override
+  String get handwritingWhoUnknown =>
+      'Who receives it: your app\'s server, which passes it to an AI provider chosen by the app owner to read it. The server does not store it.';
+
+  @override
+  String handwritingWhoProvider(String provider) {
+    return 'Who receives it: your app\'s server, which passes it to the AI provider it is set up with ($provider) to read it. The server does not store it.';
+  }
+
+  @override
+  String handwritingSendPages(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Send $n pages',
+      one: 'Send page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get handwritingTitlePages => 'Send these pages to cloud AI?';
+
+  @override
+  String get handwritingCheckEach =>
+      'The AI only suggests what it reads. Each value stays marked \"Check this\" until you compare it with the original and confirm it. Nothing is saved until you do.';
+
+  @override
+  String get handwritingAlwaysAsk => 'Always ask';
+
+  @override
+  String get handwritingAlwaysAskHint =>
+      'Show this before sending each document (recommended)';
+
+  @override
+  String get handwritingDontAsk => 'Don\'t ask again on this phone';
+
+  @override
+  String handwritingDontAskHint(String button) {
+    return 'Send when you tap \"$button\"';
+  }
+
+  @override
+  String get rvReadHandwriting => 'Read handwriting with cloud AI';
 
   @override
   String get settingsTitle => 'Settings';

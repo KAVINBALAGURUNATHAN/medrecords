@@ -20,16 +20,23 @@ import '../domain/llm_medical_extractor.dart';
 import '../domain/medical_info_extractor.dart';
 import '../domain/structured_llm_medical_extractor.dart';
 import '../domain/text_extraction.dart';
+import '../../../l10n/l10n.dart';
 
 enum ProcessingStage {
-  importing('Importing…'),
-  extractingText('Extracting text…'),
-  analyzing('Analyzing document…'),
-  preparing('Preparing record…'),
-  ready('Ready for review');
+  importing,
+  extractingText,
+  analyzing,
+  preparing,
+  ready;
 
-  const ProcessingStage(this.label);
-  final String label;
+  /// "Importing…" in the user's language.
+  String get label => switch (this) {
+        importing => currentL10n.rvStageImporting,
+        extractingText => currentL10n.rvStageExtractingText,
+        analyzing => currentL10n.rvStageAnalyzing,
+        preparing => currentL10n.rvStagePreparing,
+        ready => currentL10n.rvStageReady,
+      };
 }
 
 /// Why automatic extraction did not (fully) work. The user can always
@@ -336,7 +343,7 @@ class DocumentProcessingService {
     var evidence = EvidenceIndex.empty;
     switch (input) {
       case null:
-        throw const LlmException('This document has no text or photo that can be sent');
+        throw LlmException(currentL10n.rvCloudNoContent);
       case CloudInput.text:
         final extraction = previous.extraction!;
         result = await reader.readText(extraction.text);
@@ -372,7 +379,7 @@ class DocumentProcessingService {
           bytes = await _readFile(path);
         } catch (e) {
           AppLogger.error('cloud_read_photo', e);
-          throw const LlmException('The photo could not be opened');
+          throw LlmException(currentL10n.rvCloudPhotoNotOpened);
         }
         pages = [CloudPage(bytes, _mimeType(path))];
         result = await reader.readImage(bytes, pages.single.mimeType);
@@ -384,9 +391,9 @@ class DocumentProcessingService {
           rendered = await pageRenderer!.renderJpegPages(path);
         } catch (e) {
           AppLogger.error('cloud_render_pages', e);
-          throw const LlmException('The pages of this PDF could not be prepared');
+          throw LlmException(currentL10n.rvCloudPdfNotPrepared);
         }
-        if (rendered.isEmpty) throw const LlmException('The pages of this PDF could not be prepared');
+        if (rendered.isEmpty) throw LlmException(currentL10n.rvCloudPdfNotPrepared);
         pages = [for (final r in rendered) CloudPage(r, 'image/jpeg')];
         result = await reader.readImages(pages);
         evidence = EvidenceIndex.fromReply(result.reply, pageCount: pages.length);

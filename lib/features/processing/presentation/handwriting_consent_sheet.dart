@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../l10n/l10n.dart';
 import '../application/document_processing_service.dart';
 import '../domain/cloud_document_reader.dart' show providerDisplayName;
 
@@ -64,26 +65,17 @@ class _HandwritingConsentSheetState extends State<_HandwritingConsentSheet> {
   bool get _photo => widget.input == CloudInput.image;
 
   String get _what {
-    if (_photo) {
-      return 'What is sent: the photo of this document itself, so the handwriting '
-          'can be read. Nothing else from your records.';
-    }
+    final l = context.l10n;
+    if (_photo) return l.handwritingWhatPhoto;
     final n = widget.pagesSent;
-    final pages = n == 1 ? 'a picture of the page' : 'pictures of the $n pages';
-    final more = widget.totalPages > n
-        ? ' Only the first $n of ${widget.totalPages} pages are sent; check the rest yourself.'
-        : '';
-    return 'What is sent: $pages of this document, so the handwriting can be read. '
-        'Nothing else from your records.$more';
+    final more = widget.totalPages > n ? ' ${l.handwritingOnlyFirstPages(n, widget.totalPages)}' : '';
+    return '${l.handwritingWhatPages(n)}$more';
   }
 
   String get _who {
     final p = widget.provider;
-    final provider = p == null
-        ? 'an AI provider chosen by the app owner'
-        : 'the AI provider it is set up with (${providerDisplayName(p)})';
-    return "Who receives it: your app's server, which passes it to $provider to read it. "
-        'The server does not store it.';
+    final l = context.l10n;
+    return p == null ? l.handwritingWhoUnknown : l.handwritingWhoProvider(providerDisplayName(p));
   }
 
   @override
@@ -103,11 +95,8 @@ class _HandwritingConsentSheetState extends State<_HandwritingConsentSheet> {
           ),
         );
 
-    final sendLabel = _photo
-        ? 'Send photo'
-        : widget.pagesSent == 1
-            ? 'Send page'
-            : 'Send ${widget.pagesSent} pages';
+    final l = context.l10n;
+    final sendLabel = _photo ? l.cloudConsentSendPhoto : l.handwritingSendPages(widget.pagesSent);
 
     return SafeArea(
       child: SingleChildScrollView(
@@ -119,7 +108,7 @@ class _HandwritingConsentSheetState extends State<_HandwritingConsentSheet> {
             Semantics(
               header: true,
               child: Text(
-                _photo ? 'Send this photo to cloud AI?' : 'Send these pages to cloud AI?',
+                _photo ? l.cloudConsentTitlePhoto : l.handwritingTitlePages,
                 style: theme.textTheme.titleLarge,
               ),
             ),
@@ -128,30 +117,29 @@ class _HandwritingConsentSheetState extends State<_HandwritingConsentSheet> {
             point(Icons.business_outlined, _who),
             point(
               Icons.fact_check_outlined,
-              'The AI only suggests what it reads. Each value stays marked "Check this" '
-              'until you compare it with the original and confirm it. Nothing is saved until you do.',
+              l.handwritingCheckEach,
             ),
             Text(
-              "If you don't want this document to leave your phone, tap Cancel.",
+              l.cloudConsentCancelHint,
               style: body?.copyWith(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 12),
             RadioGroup<bool>(
               groupValue: _askEveryTime,
               onChanged: (v) => setState(() => _askEveryTime = v ?? true),
-              child: const Column(
+              child: Column(
                 children: [
                   RadioListTile<bool>(
                     value: true,
                     contentPadding: EdgeInsets.zero,
-                    title: Text('Always ask'),
-                    subtitle: Text('Show this before sending each document (recommended)'),
+                    title: Text(l.handwritingAlwaysAsk),
+                    subtitle: Text(l.handwritingAlwaysAskHint),
                   ),
                   RadioListTile<bool>(
                     value: false,
                     contentPadding: EdgeInsets.zero,
-                    title: Text("Don't ask again on this phone"),
-                    subtitle: Text('Send when you tap "Read handwriting with cloud AI"'),
+                    title: Text(l.handwritingDontAsk),
+                    subtitle: Text(l.handwritingDontAskHint(l.rvReadHandwriting)),
                   ),
                 ],
               ),
@@ -164,7 +152,7 @@ class _HandwritingConsentSheetState extends State<_HandwritingConsentSheet> {
                     autofocus: true,
                     style: OutlinedButton.styleFrom(minimumSize: const Size(64, 48)),
                     onPressed: () => Navigator.pop(context),
-                    child: const Text('Cancel'),
+                    child: Text(l.cancel),
                   ),
                 ),
                 const SizedBox(width: 12),

@@ -7,6 +7,7 @@ import 'package:pdfrx/pdfrx.dart';
 import '../../../core/security/app_logger.dart';
 import '../../documents/domain/medical_document.dart';
 import '../domain/text_extraction.dart';
+import '../../../l10n/l10n.dart';
 
 /// Text-based PDFs: reads the embedded text (fast, exact).
 /// Scanned PDFs: renders each page to an image and runs OCR.
@@ -36,7 +37,7 @@ class LocalDocumentTextExtractor implements DocumentTextExtractor {
     void Function(String status)? onProgress,
   }) async {
     if (kind == DocumentFileKind.image) {
-      onProgress?.call('Reading text from image…');
+      onProgress?.call(currentL10n.rvReadingImageText);
       final ocr = await _ocr.recognizeImageFile(path);
       return TextExtractionResult(
         text: ocr.text,

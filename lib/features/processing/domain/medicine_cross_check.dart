@@ -1,6 +1,7 @@
 import '../../documents/domain/medical_details.dart';
 import 'extracted_record.dart';
 import 'medicine_name_matcher.dart';
+import '../../../l10n/l10n.dart';
 
 /// Cross-checks medicines that are written more than once in a document
 /// (e.g. in a table on page 1 and again in the notes on page 2).
@@ -15,9 +16,9 @@ import 'medicine_name_matcher.dart';
 abstract final class MedicineCrossCheck {
   static const sameNameThreshold = 0.85;
 
-  static String alsoOnPage(int page) => 'Also written on page $page.';
+  static String alsoOnPage(int page) => currentL10n.rvAlsoOnPage(page);
   static String alsoOnPageDifferentDose(int page) =>
-      'Also written on page $page with a different dose. Check which one is right.';
+      currentL10n.rvAlsoOnPageDifferentDose(page);
 
   static List<ExtractedItem<Medicine>> apply(List<ExtractedItem<Medicine>> items) {
     final out = <ExtractedItem<Medicine>>[];
@@ -51,7 +52,10 @@ abstract final class MedicineCrossCheck {
 
   /// Every note only says the medicine is also written elsewhere with the
   /// same dose (no conflict).
-  static bool consistentNotes(List<String> notes) => notes.every((n) => !n.contains('different dose'));
+  static bool consistentNotes(List<String> notes) => notes.every((n) {
+        final page = int.tryParse(RegExp(r'\d+').firstMatch(n)?[0] ?? '');
+        return page == null || n != alsoOnPageDifferentDose(page);
+      });
 
   static bool _sameMedicine(Medicine a, Medicine b) =>
       MedicineNameMatcher.similarity(a.name, b.name) >= sameNameThreshold &&

@@ -8,6 +8,7 @@ import 'grounding_validator.dart';
 import 'llm_client.dart';
 import 'medical_info_extractor.dart';
 import 'record_checks.dart';
+import '../../../l10n/l10n.dart';
 
 /// Result of an LLM extraction after grounding.
 class LlmExtraction {
@@ -101,7 +102,7 @@ JSON shape (F means {"value": string or null, "evidence": string or null, "uncle
   }
 
   /// Reason shown on every value from [groundUnverified].
-  static const unverifiedReason = 'Read from the photo by cloud AI. Check it against the original.';
+  static String get unverifiedReason => currentL10n.rvReasonUnverified;
 
   /// DELIBERATE exception to the grounding rule, for a reply read from a
   /// PHOTO by cloud AI: there is no document text to check the values
@@ -145,10 +146,10 @@ class _Grounder {
   final List<String> _lines;
   int rejected = 0;
 
-  static const _aiUnsure = 'The AI was not sure how to read this. Check it against the original.';
-  static const _garbledReason = 'Some characters were unclear. Check this against the original.';
-  static const _lowConfReason = 'The text recognition was not confident here.';
-  static const _poorScan = 'The scan is hard to read. Check this against the original.';
+  static String get _aiUnsure => currentL10n.rvReasonAiUnsure;
+  static String get _garbledReason => currentL10n.rvReasonGarbled;
+  static String get _lowConfReason => currentL10n.rvReasonLowConfidence;
+  static String get _poorScan => currentL10n.rvReasonPoorScan;
 
   static final _garbled = RegExp(r'[?¿|\\{}\[\]~^_@#$¥§¶�]');
   static final _digitInName = RegExp(r'[A-Za-z]\d|\d[A-Za-z]');
@@ -173,11 +174,11 @@ class _Grounder {
   /// Set by [_sub] when a sub-value matched only with digit look-alikes.
   bool _subOcr = false;
 
-  static const _ocrDigitsReason =
-      'The scan is unclear here (letters and digits look alike). Check it against the original.';
+  static String get _ocrDigitsReason =>
+      currentL10n.rvReasonOcrDigits;
 
   static String _ocrReason(String suggested) =>
-      'The scan is unclear here (the AI read it as "$suggested"). Check it against the original.';
+      currentL10n.rvReasonOcrSuggested(suggested);
 
   bool get _poor => ctx.fromOcr && ctx.ocrQuality < 0.6;
 
@@ -289,15 +290,15 @@ class _Grounder {
       if (value == null) return const ExtractedField.missing();
       return ExtractedField.uncertain(
         DateTime(value.year, value.month, value.day),
-        reason: 'Check this date against the original.',
+        reason: currentL10n.rvReasonCheckDate,
       );
     }
     final (parsed, ambiguous) = written;
     if (value != null && !_sameDay(parsed, value)) {
-      return ExtractedField.uncertain(parsed, reason: 'Check this date against the original.');
+      return ExtractedField.uncertain(parsed, reason: currentL10n.rvReasonCheckDate);
     }
     if (ambiguous) {
-      return ExtractedField.uncertain(parsed, reason: 'Day and month could be swapped. Check the date.');
+      return ExtractedField.uncertain(parsed, reason: currentL10n.rvReasonDaySwap);
     }
     final reason = _reason(evidence, aiUnclear: f['unclear'] == true);
     return reason == null ? ExtractedField.found(parsed) : ExtractedField.uncertain(parsed, reason: reason);
@@ -329,7 +330,7 @@ class _Grounder {
       if (t == null) return const ExtractedField.missing();
       return ExtractedField.uncertain(t, reason: LlmMedicalExtractor.unverifiedReason);
     }
-    const check = 'Check this time against the original.';
+    final check = currentL10n.rvReasonCheckTime;
     if (evidence != null && inSource(evidence) && fromEvidence != null && !_notVisitTime.hasMatch(evidence)) {
       final t = fromEvidence.time;
       if (value != null && value != t) return ExtractedField.uncertain(t, reason: check);
@@ -491,9 +492,9 @@ class _Grounder {
   ExtractedField<DocumentType> type(Map<String, Object?> json) {
     final t = _types[_str(json['document_type'])?.toLowerCase()];
     if (t == null || json['type_unclear'] == true) {
-      return const ExtractedField.uncertain(
+      return ExtractedField.uncertain(
         DocumentType.other,
-        reason: 'The document type is unclear. Please choose it.',
+        reason: currentL10n.rvReasonTypeUnclear,
       );
     }
     if (unverified) return ExtractedField.uncertain(t, reason: LlmMedicalExtractor.unverifiedReason);

@@ -332,6 +332,498 @@ abstract class AppLocalizations {
   /// **'Your records could not be opened. They have not been deleted. Please try again.'**
   String get startupOpenFailed;
 
+  /// No description provided for @addRecordImportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to import this file.'**
+  String get addRecordImportFailed;
+
+  /// No description provided for @addRecordUnsupportedFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Only PDF files and images (JPG, PNG or WebP) are supported.'**
+  String get addRecordUnsupportedFormat;
+
+  /// No description provided for @addRecordCameraFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to open the camera.'**
+  String get addRecordCameraFailed;
+
+  /// No description provided for @addRecordCameraPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Check that camera access is allowed for this app in your device settings.'**
+  String get addRecordCameraPermission;
+
+  /// No description provided for @addRecordPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing document…'**
+  String get addRecordPreparing;
+
+  /// No description provided for @addRecordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Medical Record'**
+  String get addRecordTitle;
+
+  /// No description provided for @addRecordWhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Where is the report?'**
+  String get addRecordWhere;
+
+  /// No description provided for @addRecordScanCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan with camera'**
+  String get addRecordScanCamera;
+
+  /// No description provided for @addRecordScanCameraHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo of a paper report.'**
+  String get addRecordScanCameraHint;
+
+  /// No description provided for @addRecordChoosePdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose PDF'**
+  String get addRecordChoosePdf;
+
+  /// No description provided for @addRecordChoosePdfHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A report saved as a PDF file.'**
+  String get addRecordChoosePdfHint;
+
+  /// No description provided for @addRecordChoosePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose photo from gallery'**
+  String get addRecordChoosePhoto;
+
+  /// No description provided for @addRecordChoosePhotoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A photo already on this phone (JPG, PNG or WebP).'**
+  String get addRecordChoosePhotoHint;
+
+  /// No description provided for @addRecordPrivateCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'A copy is saved in this app’s private storage on this device.'**
+  String get addRecordPrivateCopy;
+
+  /// No description provided for @medFormTablet.
+  ///
+  /// In en, this message translates to:
+  /// **'Tablet'**
+  String get medFormTablet;
+
+  /// No description provided for @medFormCapsule.
+  ///
+  /// In en, this message translates to:
+  /// **'Capsule'**
+  String get medFormCapsule;
+
+  /// No description provided for @medFormSyrup.
+  ///
+  /// In en, this message translates to:
+  /// **'Syrup'**
+  String get medFormSyrup;
+
+  /// No description provided for @medFormSuspension.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspension'**
+  String get medFormSuspension;
+
+  /// No description provided for @medFormInjection.
+  ///
+  /// In en, this message translates to:
+  /// **'Injection'**
+  String get medFormInjection;
+
+  /// No description provided for @medFormEyeDrops.
+  ///
+  /// In en, this message translates to:
+  /// **'Eye drops'**
+  String get medFormEyeDrops;
+
+  /// No description provided for @medFormEarDrops.
+  ///
+  /// In en, this message translates to:
+  /// **'Ear drops'**
+  String get medFormEarDrops;
+
+  /// No description provided for @medFormNasalDrops.
+  ///
+  /// In en, this message translates to:
+  /// **'Nose drops'**
+  String get medFormNasalDrops;
+
+  /// No description provided for @medFormDrops.
+  ///
+  /// In en, this message translates to:
+  /// **'Drops'**
+  String get medFormDrops;
+
+  /// No description provided for @medFormOintment.
+  ///
+  /// In en, this message translates to:
+  /// **'Ointment'**
+  String get medFormOintment;
+
+  /// No description provided for @medFormCream.
+  ///
+  /// In en, this message translates to:
+  /// **'Cream'**
+  String get medFormCream;
+
+  /// No description provided for @medFormGel.
+  ///
+  /// In en, this message translates to:
+  /// **'Gel'**
+  String get medFormGel;
+
+  /// No description provided for @medFormLotion.
+  ///
+  /// In en, this message translates to:
+  /// **'Lotion'**
+  String get medFormLotion;
+
+  /// No description provided for @medFormInhaler.
+  ///
+  /// In en, this message translates to:
+  /// **'Inhaler'**
+  String get medFormInhaler;
+
+  /// No description provided for @medFormNasalSpray.
+  ///
+  /// In en, this message translates to:
+  /// **'Nasal spray'**
+  String get medFormNasalSpray;
+
+  /// No description provided for @medFormSachet.
+  ///
+  /// In en, this message translates to:
+  /// **'Sachet'**
+  String get medFormSachet;
+
+  /// No description provided for @medFormPowder.
+  ///
+  /// In en, this message translates to:
+  /// **'Powder'**
+  String get medFormPowder;
+
+  /// No description provided for @medSlotMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning'**
+  String get medSlotMorning;
+
+  /// No description provided for @medSlotAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Afternoon'**
+  String get medSlotAfternoon;
+
+  /// No description provided for @medSlotEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening'**
+  String get medSlotEvening;
+
+  /// No description provided for @medSlotNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Night'**
+  String get medSlotNight;
+
+  /// No description provided for @medSlotMorningPhrase.
+  ///
+  /// In en, this message translates to:
+  /// **'in the morning'**
+  String get medSlotMorningPhrase;
+
+  /// No description provided for @medSlotAfternoonPhrase.
+  ///
+  /// In en, this message translates to:
+  /// **'in the afternoon'**
+  String get medSlotAfternoonPhrase;
+
+  /// No description provided for @medSlotEveningPhrase.
+  ///
+  /// In en, this message translates to:
+  /// **'in the evening'**
+  String get medSlotEveningPhrase;
+
+  /// No description provided for @medSlotNightPhrase.
+  ///
+  /// In en, this message translates to:
+  /// **'at night'**
+  String get medSlotNightPhrase;
+
+  /// No description provided for @medUnitTablet.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} tablet'**
+  String medUnitTablet(String n);
+
+  /// No description provided for @medUnitTablets.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} tablets'**
+  String medUnitTablets(String n);
+
+  /// No description provided for @medUnitCapsule.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} capsule'**
+  String medUnitCapsule(String n);
+
+  /// No description provided for @medUnitCapsules.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} capsules'**
+  String medUnitCapsules(String n);
+
+  /// No description provided for @medUnitPuff.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} puff'**
+  String medUnitPuff(String n);
+
+  /// No description provided for @medUnitPuffs.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} puffs'**
+  String medUnitPuffs(String n);
+
+  /// No description provided for @medUnitDrop.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} drop'**
+  String medUnitDrop(String n);
+
+  /// No description provided for @medUnitDrops.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} drops'**
+  String medUnitDrops(String n);
+
+  /// No description provided for @medUnitSpray.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} spray'**
+  String medUnitSpray(String n);
+
+  /// No description provided for @medUnitSprays.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} sprays'**
+  String medUnitSprays(String n);
+
+  /// No description provided for @medUnitSachet.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} sachet'**
+  String medUnitSachet(String n);
+
+  /// No description provided for @medUnitSachets.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} sachets'**
+  String medUnitSachets(String n);
+
+  /// No description provided for @medUnitUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} units'**
+  String medUnitUnits(String n);
+
+  /// No description provided for @medSlotDose.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} {slot}'**
+  String medSlotDose(String amount, String slot);
+
+  /// No description provided for @medListAnd.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {last}'**
+  String medListAnd(String first, String last);
+
+  /// No description provided for @medWithAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} {schedule}'**
+  String medWithAmount(String amount, String schedule);
+
+  /// No description provided for @medOnlyWhenNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Only when needed{tag}'**
+  String medOnlyWhenNeeded(String tag);
+
+  /// No description provided for @medStat.
+  ///
+  /// In en, this message translates to:
+  /// **'One dose straight away{tag}'**
+  String medStat(String tag);
+
+  /// No description provided for @medEveryHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{Every hour} other{Every {n} hours}}'**
+  String medEveryHours(int n);
+
+  /// No description provided for @medOnceAWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Once a week'**
+  String get medOnceAWeek;
+
+  /// No description provided for @medEveryOtherDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Every other day'**
+  String get medEveryOtherDay;
+
+  /// No description provided for @medBedtimeOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'Once a day at bedtime'**
+  String get medBedtimeOnce;
+
+  /// No description provided for @medBedtimeAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} at bedtime, once a day'**
+  String medBedtimeAmount(String amount);
+
+  /// No description provided for @medTimesADay.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{Once a day} =2{Twice a day} other{{n} times a day}}'**
+  String medTimesADay(int n);
+
+  /// No description provided for @medBeforeFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Before food'**
+  String get medBeforeFood;
+
+  /// No description provided for @medAfterFood.
+  ///
+  /// In en, this message translates to:
+  /// **'After food'**
+  String get medAfterFood;
+
+  /// No description provided for @medWithFood.
+  ///
+  /// In en, this message translates to:
+  /// **'With food'**
+  String get medWithFood;
+
+  /// No description provided for @medEmptyStomach.
+  ///
+  /// In en, this message translates to:
+  /// **'On an empty stomach'**
+  String get medEmptyStomach;
+
+  /// No description provided for @medFoodBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'{what, select, breakfast{Before breakfast} lunch{Before lunch} dinner{Before dinner} other{Before {what}}}'**
+  String medFoodBefore(String what);
+
+  /// No description provided for @medFoodAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'{what, select, breakfast{After breakfast} lunch{After lunch} dinner{After dinner} other{After {what}}}'**
+  String medFoodAfter(String what);
+
+  /// No description provided for @medFoodWith.
+  ///
+  /// In en, this message translates to:
+  /// **'{what, select, milk{With milk} other{With {what}}}'**
+  String medFoodWith(String what);
+
+  /// No description provided for @medForDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{For 1 day} other{For {n} days}}'**
+  String medForDays(int n);
+
+  /// No description provided for @medForWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{For 1 week} other{For {n} weeks}}'**
+  String medForWeeks(int n);
+
+  /// No description provided for @medForMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{For 1 month} other{For {n} months}}'**
+  String medForMonths(int n);
+
+  /// No description provided for @medTillNextVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Till your next doctor visit'**
+  String get medTillNextVisit;
+
+  /// No description provided for @medContinueUntilDoctor.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue until your doctor says'**
+  String get medContinueUntilDoctor;
+
+  /// No description provided for @medUntilDate.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration}, until {date}'**
+  String medUntilDate(String duration, String date);
+
+  /// No description provided for @medRouteEye.
+  ///
+  /// In en, this message translates to:
+  /// **'Put in the eye'**
+  String get medRouteEye;
+
+  /// No description provided for @medRouteEar.
+  ///
+  /// In en, this message translates to:
+  /// **'Put in the ear'**
+  String get medRouteEar;
+
+  /// No description provided for @medRouteNose.
+  ///
+  /// In en, this message translates to:
+  /// **'Use in the nose'**
+  String get medRouteNose;
+
+  /// No description provided for @medRouteSkin.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply on the skin'**
+  String get medRouteSkin;
+
+  /// No description provided for @medOnPrescription.
+  ///
+  /// In en, this message translates to:
+  /// **'On prescription: {original}'**
+  String medOnPrescription(String original);
+
+  /// No description provided for @medCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 medicine} other{{n} medicines}}'**
+  String medCount(int n);
+
   /// Bottom tab. Must fit 5 tabs at 360dp: keep very short.
   ///
   /// In en, this message translates to:
@@ -535,6 +1027,690 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Turn on app lock'**
   String get onboardingLockTurnOn;
+
+  /// No description provided for @rvReasonFutureDate.
+  ///
+  /// In en, this message translates to:
+  /// **'This date is after today. Check the document date.'**
+  String get rvReasonFutureDate;
+
+  /// No description provided for @rvReasonTwoDigitFutureYear.
+  ///
+  /// In en, this message translates to:
+  /// **'The year is written with two digits and reads as a future year. Check the date.'**
+  String get rvReasonTwoDigitFutureYear;
+
+  /// No description provided for @rvReasonEarlyDate.
+  ///
+  /// In en, this message translates to:
+  /// **'This date is before 1950. Check the year.'**
+  String get rvReasonEarlyDate;
+
+  /// No description provided for @rvReasonFollowUpBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'The follow-up date is before the document date. Check both dates.'**
+  String get rvReasonFollowUpBefore;
+
+  /// No description provided for @rvReasonFollowUpSameDay.
+  ///
+  /// In en, this message translates to:
+  /// **'The follow-up date is the same day as the document date. Check both dates.'**
+  String get rvReasonFollowUpSameDay;
+
+  /// No description provided for @rvReasonFollowUpFar.
+  ///
+  /// In en, this message translates to:
+  /// **'The follow-up date is more than 2 years after the document date. Check both dates.'**
+  String get rvReasonFollowUpFar;
+
+  /// No description provided for @rvReasonReportBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'The report date is before the document (collection) date. Check both dates.'**
+  String get rvReasonReportBefore;
+
+  /// No description provided for @rvReasonReportLate.
+  ///
+  /// In en, this message translates to:
+  /// **'The report date is more than 90 days after the document (collection) date. Check both dates.'**
+  String get rvReasonReportLate;
+
+  /// No description provided for @rvReasonNotANumber.
+  ///
+  /// In en, this message translates to:
+  /// **'A number was expected for this test. Check the result against the original.'**
+  String get rvReasonNotANumber;
+
+  /// No description provided for @rvReasonUnknownUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'This unit is not written in the document. Check it against the original.'**
+  String get rvReasonUnknownUnit;
+
+  /// No description provided for @rvReasonOddRange.
+  ///
+  /// In en, this message translates to:
+  /// **'The reference range looks unusual. Check it against the original.'**
+  String get rvReasonOddRange;
+
+  /// No description provided for @rvReasonSeveralDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Several different dates are written in this document ({dates}). Check which one is the document date.'**
+  String rvReasonSeveralDates(String dates);
+
+  /// No description provided for @rvAndMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{shown} and {count} more'**
+  String rvAndMore(String shown, int count);
+
+  /// No description provided for @rvAlsoOnPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Also written on page {page}.'**
+  String rvAlsoOnPage(int page);
+
+  /// No description provided for @rvAlsoOnPageDifferentDose.
+  ///
+  /// In en, this message translates to:
+  /// **'Also written on page {page} with a different dose. Check which one is right.'**
+  String rvAlsoOnPageDifferentDose(int page);
+
+  /// No description provided for @rvSeveralDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'This file seems to contain more than one document ({headings})'**
+  String rvSeveralDocuments(String headings);
+
+  /// No description provided for @rvReasonUnknownType.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not determine the document type'**
+  String get rvReasonUnknownType;
+
+  /// No description provided for @rvAiEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI returned nothing usable, so built-in rules were used.'**
+  String get rvAiEmpty;
+
+  /// No description provided for @rvAiTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI took too long, so built-in rules were used.'**
+  String get rvAiTimeout;
+
+  /// No description provided for @rvAiSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'You chose not to wait for the AI, so built-in rules were used.'**
+  String get rvAiSkipped;
+
+  /// No description provided for @rvAiFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI could not read this document, so built-in rules were used.'**
+  String get rvAiFailed;
+
+  /// No description provided for @rvExtractionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic extraction failed. Please enter the details.'**
+  String get rvExtractionFailed;
+
+  /// No description provided for @rvReasonConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'The built-in rules and the AI read this differently. Check it against the original.'**
+  String get rvReasonConflict;
+
+  /// No description provided for @rvReasonNotInText.
+  ///
+  /// In en, this message translates to:
+  /// **'Not found word for word in the document. Check it against the original.'**
+  String get rvReasonNotInText;
+
+  /// No description provided for @rvReasonMaybeFollowUpDate.
+  ///
+  /// In en, this message translates to:
+  /// **'This may be the follow-up date. Check the document date.'**
+  String get rvReasonMaybeFollowUpDate;
+
+  /// No description provided for @rvReasonMaybePharmacy.
+  ///
+  /// In en, this message translates to:
+  /// **'This may be a pharmacy or lab, not the hospital. Please check.'**
+  String get rvReasonMaybePharmacy;
+
+  /// No description provided for @rvReasonAiAlternative.
+  ///
+  /// In en, this message translates to:
+  /// **'The built-in rules and the AI read this differently. The AI read \"{other}\". Check it against the original.'**
+  String rvReasonAiAlternative(String other);
+
+  /// No description provided for @rvReasonDaySwap.
+  ///
+  /// In en, this message translates to:
+  /// **'Day and month could be swapped. Check the date.'**
+  String get rvReasonDaySwap;
+
+  /// No description provided for @rvReasonDatesDifferAi.
+  ///
+  /// In en, this message translates to:
+  /// **'The built-in rules and the AI found different dates. The AI read {date}. Check the date.'**
+  String rvReasonDatesDifferAi(String date);
+
+  /// No description provided for @rvReasonDatesDiffer.
+  ///
+  /// In en, this message translates to:
+  /// **'The built-in rules and the AI found different dates. Check the date.'**
+  String get rvReasonDatesDiffer;
+
+  /// No description provided for @rvReasonCheckType.
+  ///
+  /// In en, this message translates to:
+  /// **'Please check the document type.'**
+  String get rvReasonCheckType;
+
+  /// No description provided for @rvReasonTypesDiffer.
+  ///
+  /// In en, this message translates to:
+  /// **'The built-in rules and the AI suggest different types. Please choose.'**
+  String get rvReasonTypesDiffer;
+
+  /// No description provided for @rvReasonTypeSuggested.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested from the content. Please confirm the type.'**
+  String get rvReasonTypeSuggested;
+
+  /// No description provided for @rvReasonTypeUnclear.
+  ///
+  /// In en, this message translates to:
+  /// **'The document type is unclear. Please choose it.'**
+  String get rvReasonTypeUnclear;
+
+  /// No description provided for @rvReasonOcrUnclear.
+  ///
+  /// In en, this message translates to:
+  /// **'The scan is unclear here. Check it against the original.'**
+  String get rvReasonOcrUnclear;
+
+  /// No description provided for @rvReasonListConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'The built-in rules and the AI read this differently ({notes}). Check it against the original.'**
+  String rvReasonListConflict(String notes);
+
+  /// No description provided for @rvNoteAiRead.
+  ///
+  /// In en, this message translates to:
+  /// **'{field}: the AI read \"{value}\"'**
+  String rvNoteAiRead(String field, String value);
+
+  /// No description provided for @rvNoteDiffers.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} differs'**
+  String rvNoteDiffers(String field);
+
+  /// No description provided for @rvFieldResult.
+  ///
+  /// In en, this message translates to:
+  /// **'result'**
+  String get rvFieldResult;
+
+  /// No description provided for @rvFieldUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'unit'**
+  String get rvFieldUnit;
+
+  /// No description provided for @rvFieldRange.
+  ///
+  /// In en, this message translates to:
+  /// **'range'**
+  String get rvFieldRange;
+
+  /// No description provided for @rvFieldMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'method'**
+  String get rvFieldMethod;
+
+  /// No description provided for @rvFieldStrength.
+  ///
+  /// In en, this message translates to:
+  /// **'strength'**
+  String get rvFieldStrength;
+
+  /// No description provided for @rvFieldFrequency.
+  ///
+  /// In en, this message translates to:
+  /// **'frequency'**
+  String get rvFieldFrequency;
+
+  /// No description provided for @rvFieldDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'duration'**
+  String get rvFieldDuration;
+
+  /// No description provided for @rvFieldInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'instructions'**
+  String get rvFieldInstructions;
+
+  /// No description provided for @rvReasonUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'Read from the photo by cloud AI. Check it against the original.'**
+  String get rvReasonUnverified;
+
+  /// No description provided for @rvReasonAiUnsure.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI was not sure how to read this. Check it against the original.'**
+  String get rvReasonAiUnsure;
+
+  /// No description provided for @rvReasonGarbled.
+  ///
+  /// In en, this message translates to:
+  /// **'Some characters were unclear. Check this against the original.'**
+  String get rvReasonGarbled;
+
+  /// No description provided for @rvReasonLowConfidence.
+  ///
+  /// In en, this message translates to:
+  /// **'The text recognition was not confident here.'**
+  String get rvReasonLowConfidence;
+
+  /// No description provided for @rvReasonPoorScan.
+  ///
+  /// In en, this message translates to:
+  /// **'The scan is hard to read. Check this against the original.'**
+  String get rvReasonPoorScan;
+
+  /// No description provided for @rvReasonOcrDigits.
+  ///
+  /// In en, this message translates to:
+  /// **'The scan is unclear here (letters and digits look alike). Check it against the original.'**
+  String get rvReasonOcrDigits;
+
+  /// No description provided for @rvReasonOcrSuggested.
+  ///
+  /// In en, this message translates to:
+  /// **'The scan is unclear here (the AI read it as \"{suggested}\"). Check it against the original.'**
+  String rvReasonOcrSuggested(String suggested);
+
+  /// No description provided for @rvReasonCheckDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Check this date against the original.'**
+  String get rvReasonCheckDate;
+
+  /// No description provided for @rvReasonCheckTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Check this time against the original.'**
+  String get rvReasonCheckTime;
+
+  /// No description provided for @rvReasonNoMeridiemCheckTime.
+  ///
+  /// In en, this message translates to:
+  /// **'AM or PM is not written. Check this time against the original.'**
+  String get rvReasonNoMeridiemCheckTime;
+
+  /// No description provided for @rvReasonNoMeridiem.
+  ///
+  /// In en, this message translates to:
+  /// **'AM or PM is not written. Check the time.'**
+  String get rvReasonNoMeridiem;
+
+  /// No description provided for @rvReasonUnlabelledDate.
+  ///
+  /// In en, this message translates to:
+  /// **'This date is not labelled. Check it is the document date.'**
+  String get rvReasonUnlabelledDate;
+
+  /// No description provided for @rvReasonSeveralDoctors.
+  ///
+  /// In en, this message translates to:
+  /// **'Several doctors are named in this document. Check which one this is.'**
+  String get rvReasonSeveralDoctors;
+
+  /// No description provided for @rvReasonImpression.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken from the impression, not a labelled diagnosis. Check it.'**
+  String get rvReasonImpression;
+
+  /// No description provided for @rvReasonSeveralHospitals.
+  ///
+  /// In en, this message translates to:
+  /// **'Several hospitals are named in this document. Check which one this is.'**
+  String get rvReasonSeveralHospitals;
+
+  /// No description provided for @rvReasonGapInNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'The number has a gap in it. Check the value against the original.'**
+  String get rvReasonGapInNumber;
+
+  /// No description provided for @rvReasonColumns.
+  ///
+  /// In en, this message translates to:
+  /// **'Rebuilt from separate columns of names and values. Check each value belongs to its test.'**
+  String get rvReasonColumns;
+
+  /// No description provided for @rvReasonMisreadInstruction.
+  ///
+  /// In en, this message translates to:
+  /// **'The instruction looks misread in the scan. Check it against the original.'**
+  String get rvReasonMisreadInstruction;
+
+  /// No description provided for @rvReasonLookalike.
+  ///
+  /// In en, this message translates to:
+  /// **'Letters and digits look mixed up (e.g. O for 0, l for 1). Check this against the original.'**
+  String get rvReasonLookalike;
+
+  /// No description provided for @rvStageImporting.
+  ///
+  /// In en, this message translates to:
+  /// **'Importing…'**
+  String get rvStageImporting;
+
+  /// No description provided for @rvStageExtractingText.
+  ///
+  /// In en, this message translates to:
+  /// **'Extracting text…'**
+  String get rvStageExtractingText;
+
+  /// No description provided for @rvStageAnalyzing.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyzing document…'**
+  String get rvStageAnalyzing;
+
+  /// No description provided for @rvStagePreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing record…'**
+  String get rvStagePreparing;
+
+  /// No description provided for @rvStageReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready for review'**
+  String get rvStageReady;
+
+  /// No description provided for @rvReadingImageText.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading text from image…'**
+  String get rvReadingImageText;
+
+  /// No description provided for @rvCloudNoContent.
+  ///
+  /// In en, this message translates to:
+  /// **'This document has no text or photo that can be sent'**
+  String get rvCloudNoContent;
+
+  /// No description provided for @rvCloudPhotoNotOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo could not be opened'**
+  String get rvCloudPhotoNotOpened;
+
+  /// No description provided for @rvCloudPdfNotPrepared.
+  ///
+  /// In en, this message translates to:
+  /// **'The pages of this PDF could not be prepared'**
+  String get rvCloudPdfNotPrepared;
+
+  /// No description provided for @rvCloudNoText.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no text to send'**
+  String get rvCloudNoText;
+
+  /// No description provided for @rvCloudImageKind.
+  ///
+  /// In en, this message translates to:
+  /// **'This kind of image cannot be sent to cloud AI'**
+  String get rvCloudImageKind;
+
+  /// No description provided for @rvCloudPhotoEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo is empty'**
+  String get rvCloudPhotoEmpty;
+
+  /// No description provided for @rvCloudPhotoTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'This photo is too large to send (over 8 MB). Try a smaller photo'**
+  String get rvCloudPhotoTooLarge;
+
+  /// No description provided for @rvCloudNoPages.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no pages to send'**
+  String get rvCloudNoPages;
+
+  /// No description provided for @rvCloudTooManyPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many pages to send at once'**
+  String get rvCloudTooManyPages;
+
+  /// No description provided for @rvCloudPagesTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'These pages are too large to send (over 8 MB together)'**
+  String get rvCloudPagesTooLarge;
+
+  /// No description provided for @rvCloudUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach the cloud AI service. Check your internet connection'**
+  String get rvCloudUnreachable;
+
+  /// No description provided for @rvCloudUnexpectedReply.
+  ///
+  /// In en, this message translates to:
+  /// **'The cloud AI service sent an unexpected reply'**
+  String get rvCloudUnexpectedReply;
+
+  /// No description provided for @rvCloudNotAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'The cloud AI service did not accept this app'**
+  String get rvCloudNotAccepted;
+
+  /// No description provided for @rvCloudCannotUse.
+  ///
+  /// In en, this message translates to:
+  /// **'The cloud AI service could not use this document'**
+  String get rvCloudCannotUse;
+
+  /// No description provided for @rvCloudDocTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'This document is too large for cloud AI'**
+  String get rvCloudDocTooLarge;
+
+  /// No description provided for @rvCloudBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud AI is busy. Please try again in a few minutes'**
+  String get rvCloudBusy;
+
+  /// No description provided for @rvCloudProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'The cloud AI service had a problem reading this document'**
+  String get rvCloudProblem;
+
+  /// No description provided for @cloudConsentTitlePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Send this photo to cloud AI?'**
+  String get cloudConsentTitlePhoto;
+
+  /// No description provided for @cloudConsentTitleText.
+  ///
+  /// In en, this message translates to:
+  /// **'Send this document\'s text to cloud AI?'**
+  String get cloudConsentTitleText;
+
+  /// No description provided for @cloudConsentWhatPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'What is sent: the photo of this document itself, because its text could not be read well on this phone.'**
+  String get cloudConsentWhatPhoto;
+
+  /// No description provided for @cloudConsentWhatText.
+  ///
+  /// In en, this message translates to:
+  /// **'What is sent: only the text extracted from this document (about {count} characters). The original file is not sent.'**
+  String cloudConsentWhatText(String count);
+
+  /// No description provided for @cloudConsentWho.
+  ///
+  /// In en, this message translates to:
+  /// **'Who receives it: this app\'s cloud AI service, which passes it to an AI provider chosen by the app owner to read it. The app does not store it.'**
+  String get cloudConsentWho;
+
+  /// No description provided for @cloudConsentCheckPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI only suggests details, and each one must be checked against the original. You review and confirm everything before it is saved.'**
+  String get cloudConsentCheckPhoto;
+
+  /// No description provided for @cloudConsentCheckText.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI only suggests details, and only details written in the text are kept. You review and confirm everything before it is saved.'**
+  String get cloudConsentCheckText;
+
+  /// No description provided for @cloudConsentOnlyThis.
+  ///
+  /// In en, this message translates to:
+  /// **'This choice applies to this document only. You will be asked again for any other document.'**
+  String get cloudConsentOnlyThis;
+
+  /// No description provided for @cloudConsentCancelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'If you don\'t want this document to leave your phone, tap Cancel.'**
+  String get cloudConsentCancelHint;
+
+  /// No description provided for @cloudConsentSendPhotoTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Send this document\'s photo to the app\'s cloud AI service'**
+  String get cloudConsentSendPhotoTooltip;
+
+  /// No description provided for @cloudConsentSendTextTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Send this document\'s extracted text to the app\'s cloud AI service'**
+  String get cloudConsentSendTextTooltip;
+
+  /// No description provided for @cloudConsentSendPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Send photo'**
+  String get cloudConsentSendPhoto;
+
+  /// No description provided for @cloudConsentSendText.
+  ///
+  /// In en, this message translates to:
+  /// **'Send text'**
+  String get cloudConsentSendText;
+
+  /// No description provided for @handwritingWhatPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'What is sent: the photo of this document itself, so the handwriting can be read. Nothing else from your records.'**
+  String get handwritingWhatPhoto;
+
+  /// No description provided for @handwritingWhatPages.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{What is sent: a picture of the page of this document, so the handwriting can be read. Nothing else from your records.} other{What is sent: pictures of the {n} pages of this document, so the handwriting can be read. Nothing else from your records.}}'**
+  String handwritingWhatPages(int n);
+
+  /// No description provided for @handwritingOnlyFirstPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the first {n} of {total} pages are sent; check the rest yourself.'**
+  String handwritingOnlyFirstPages(int n, int total);
+
+  /// No description provided for @handwritingWhoUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Who receives it: your app\'s server, which passes it to an AI provider chosen by the app owner to read it. The server does not store it.'**
+  String get handwritingWhoUnknown;
+
+  /// No description provided for @handwritingWhoProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'Who receives it: your app\'s server, which passes it to the AI provider it is set up with ({provider}) to read it. The server does not store it.'**
+  String handwritingWhoProvider(String provider);
+
+  /// No description provided for @handwritingSendPages.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{Send page} other{Send {n} pages}}'**
+  String handwritingSendPages(int n);
+
+  /// No description provided for @handwritingTitlePages.
+  ///
+  /// In en, this message translates to:
+  /// **'Send these pages to cloud AI?'**
+  String get handwritingTitlePages;
+
+  /// No description provided for @handwritingCheckEach.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI only suggests what it reads. Each value stays marked \"Check this\" until you compare it with the original and confirm it. Nothing is saved until you do.'**
+  String get handwritingCheckEach;
+
+  /// No description provided for @handwritingAlwaysAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Always ask'**
+  String get handwritingAlwaysAsk;
+
+  /// No description provided for @handwritingAlwaysAskHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Show this before sending each document (recommended)'**
+  String get handwritingAlwaysAskHint;
+
+  /// No description provided for @handwritingDontAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t ask again on this phone'**
+  String get handwritingDontAsk;
+
+  /// No description provided for @handwritingDontAskHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Send when you tap \"{button}\"'**
+  String handwritingDontAskHint(String button);
+
+  /// No description provided for @rvReadHandwriting.
+  ///
+  /// In en, this message translates to:
+  /// **'Read handwriting with cloud AI'**
+  String get rvReadHandwriting;
 
   /// No description provided for @settingsTitle.
   ///

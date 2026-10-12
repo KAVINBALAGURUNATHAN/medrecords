@@ -87,6 +87,310 @@
   "startupKeyStoreUnavailable": "The phone’s secure key storage could not be read. Unlock the phone and try again; restarting the phone can also help.",
   "startupKeyMissing": "The key that protects your records is no longer available on this phone, so they cannot be opened. They have not been deleted. If you have a backup, you can restore it after reinstalling the app.",
   "startupOpenFailed": "Your records could not be opened. They have not been deleted. Please try again.",
+  "addRecordImportFailed": "Unable to import this file.",
+  "addRecordUnsupportedFormat": "Only PDF files and images (JPG, PNG or WebP) are supported.",
+  "addRecordCameraFailed": "Unable to open the camera.",
+  "addRecordCameraPermission": "Check that camera access is allowed for this app in your device settings.",
+  "addRecordPreparing": "Preparing document…",
+  "addRecordTitle": "Add Medical Record",
+  "addRecordWhere": "Where is the report?",
+  "addRecordScanCamera": "Scan with camera",
+  "addRecordScanCameraHint": "Take a photo of a paper report.",
+  "addRecordChoosePdf": "Choose PDF",
+  "addRecordChoosePdfHint": "A report saved as a PDF file.",
+  "addRecordChoosePhoto": "Choose photo from gallery",
+  "addRecordChoosePhotoHint": "A photo already on this phone (JPG, PNG or WebP).",
+  "addRecordPrivateCopy": "A copy is saved in this app’s private storage on this device.",
+  "medFormTablet": "Tablet",
+  "medFormCapsule": "Capsule",
+  "medFormSyrup": "Syrup",
+  "medFormSuspension": "Suspension",
+  "medFormInjection": "Injection",
+  "medFormEyeDrops": "Eye drops",
+  "medFormEarDrops": "Ear drops",
+  "medFormNasalDrops": "Nose drops",
+  "medFormDrops": "Drops",
+  "medFormOintment": "Ointment",
+  "medFormCream": "Cream",
+  "medFormGel": "Gel",
+  "medFormLotion": "Lotion",
+  "medFormInhaler": "Inhaler",
+  "medFormNasalSpray": "Nasal spray",
+  "medFormSachet": "Sachet",
+  "medFormPowder": "Powder",
+  "medSlotMorning": "Morning",
+  "medSlotAfternoon": "Afternoon",
+  "medSlotEvening": "Evening",
+  "medSlotNight": "Night",
+  "medSlotMorningPhrase": "in the morning",
+  "medSlotAfternoonPhrase": "in the afternoon",
+  "medSlotEveningPhrase": "in the evening",
+  "medSlotNightPhrase": "at night",
+  "medUnitTablet": "{n} tablet",
+  "@medUnitTablet": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "medUnitTablets": "{n} tablets",
+  "@medUnitTablets": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "medUnitCapsule": "{n} capsule",
+  "@medUnitCapsule": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "medUnitCapsules": "{n} capsules",
+  "@medUnitCapsules": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "medUnitPuff": "{n} puff",
+  "@medUnitPuff": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "medUnitPuffs": "{n} puffs",
+  "@medUnitPuffs": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "medUnitDrop": "{n} drop",
+  "@medUnitDrop": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "medUnitDrops": "{n} drops",
+  "@medUnitDrops": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "medUnitSpray": "{n} spray",
+  "@medUnitSpray": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "medUnitSprays": "{n} sprays",
+  "@medUnitSprays": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "medUnitSachet": "{n} sachet",
+  "@medUnitSachet": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "medUnitSachets": "{n} sachets",
+  "@medUnitSachets": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "medUnitUnits": "{n} units",
+  "@medUnitUnits": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "medSlotDose": "{amount} {slot}",
+  "@medSlotDose": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "medListAnd": "{first} and {last}",
+  "@medListAnd": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "medWithAmount": "{amount} {schedule}",
+  "@medWithAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "schedule": {
+        "type": "String"
+      }
+    }
+  },
+  "medOnlyWhenNeeded": "Only when needed{tag}",
+  "medStat": "One dose straight away{tag}",
+  "medEveryHours": "{n, plural, =1{Every hour} other{Every {n} hours}}",
+  "@medEveryHours": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "medOnceAWeek": "Once a week",
+  "medEveryOtherDay": "Every other day",
+  "medBedtimeOnce": "Once a day at bedtime",
+  "medBedtimeAmount": "{amount} at bedtime, once a day",
+  "@medBedtimeAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "medTimesADay": "{n, plural, =1{Once a day} =2{Twice a day} other{{n} times a day}}",
+  "@medTimesADay": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "medBeforeFood": "Before food",
+  "medAfterFood": "After food",
+  "medWithFood": "With food",
+  "medEmptyStomach": "On an empty stomach",
+  "medFoodBefore": "{what, select, breakfast{Before breakfast} lunch{Before lunch} dinner{Before dinner} other{Before {what}}}",
+  "@medFoodBefore": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "medFoodAfter": "{what, select, breakfast{After breakfast} lunch{After lunch} dinner{After dinner} other{After {what}}}",
+  "@medFoodAfter": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "medFoodWith": "{what, select, milk{With milk} other{With {what}}}",
+  "@medFoodWith": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "medForDays": "{n, plural, =1{For 1 day} other{For {n} days}}",
+  "@medForDays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "medForWeeks": "{n, plural, =1{For 1 week} other{For {n} weeks}}",
+  "@medForWeeks": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "medForMonths": "{n, plural, =1{For 1 month} other{For {n} months}}",
+  "@medForMonths": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "medTillNextVisit": "Till your next doctor visit",
+  "medContinueUntilDoctor": "Continue until your doctor says",
+  "medUntilDate": "{duration}, until {date}",
+  "@medUntilDate": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "medRouteEye": "Put in the eye",
+  "medRouteEar": "Put in the ear",
+  "medRouteNose": "Use in the nose",
+  "medRouteSkin": "Apply on the skin",
+  "medOnPrescription": "On prescription: {original}",
+  "@medOnPrescription": {
+    "placeholders": {
+      "original": {
+        "type": "String"
+      }
+    }
+  },
+  "medCount": "{n, plural, =1{1 medicine} other{{n} medicines}}",
+  "@medCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@medOnlyWhenNeeded": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "@medStat": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
   "navToday": "Today",
   "@navToday": {
     "description": "Bottom tab. Must fit 5 tabs at 360dp: keep very short."
@@ -173,6 +477,248 @@
   "onboardingLockOn": "App lock is on",
   "onboardingLockBody": "Optional: ask for your fingerprint, face or phone PIN each time the app opens.",
   "onboardingLockTurnOn": "Turn on app lock",
+  "rvReasonFutureDate": "This date is after today. Check the document date.",
+  "rvReasonTwoDigitFutureYear": "The year is written with two digits and reads as a future year. Check the date.",
+  "rvReasonEarlyDate": "This date is before 1950. Check the year.",
+  "rvReasonFollowUpBefore": "The follow-up date is before the document date. Check both dates.",
+  "rvReasonFollowUpSameDay": "The follow-up date is the same day as the document date. Check both dates.",
+  "rvReasonFollowUpFar": "The follow-up date is more than 2 years after the document date. Check both dates.",
+  "rvReasonReportBefore": "The report date is before the document (collection) date. Check both dates.",
+  "rvReasonReportLate": "The report date is more than 90 days after the document (collection) date. Check both dates.",
+  "rvReasonNotANumber": "A number was expected for this test. Check the result against the original.",
+  "rvReasonUnknownUnit": "This unit is not written in the document. Check it against the original.",
+  "rvReasonOddRange": "The reference range looks unusual. Check it against the original.",
+  "rvReasonSeveralDates": "Several different dates are written in this document ({dates}). Check which one is the document date.",
+  "@rvReasonSeveralDates": {
+    "placeholders": {
+      "dates": {
+        "type": "String"
+      }
+    }
+  },
+  "rvAndMore": "{shown} and {count} more",
+  "@rvAndMore": {
+    "placeholders": {
+      "shown": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rvAlsoOnPage": "Also written on page {page}.",
+  "@rvAlsoOnPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "rvAlsoOnPageDifferentDose": "Also written on page {page} with a different dose. Check which one is right.",
+  "@rvAlsoOnPageDifferentDose": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "rvSeveralDocuments": "This file seems to contain more than one document ({headings})",
+  "@rvSeveralDocuments": {
+    "placeholders": {
+      "headings": {
+        "type": "String"
+      }
+    }
+  },
+  "rvReasonUnknownType": "Could not determine the document type",
+  "rvAiEmpty": "The AI returned nothing usable, so built-in rules were used.",
+  "rvAiTimeout": "The AI took too long, so built-in rules were used.",
+  "rvAiSkipped": "You chose not to wait for the AI, so built-in rules were used.",
+  "rvAiFailed": "The AI could not read this document, so built-in rules were used.",
+  "rvExtractionFailed": "Automatic extraction failed. Please enter the details.",
+  "rvReasonConflict": "The built-in rules and the AI read this differently. Check it against the original.",
+  "rvReasonNotInText": "Not found word for word in the document. Check it against the original.",
+  "rvReasonMaybeFollowUpDate": "This may be the follow-up date. Check the document date.",
+  "rvReasonMaybePharmacy": "This may be a pharmacy or lab, not the hospital. Please check.",
+  "rvReasonAiAlternative": "The built-in rules and the AI read this differently. The AI read \"{other}\". Check it against the original.",
+  "@rvReasonAiAlternative": {
+    "placeholders": {
+      "other": {
+        "type": "String"
+      }
+    }
+  },
+  "rvReasonDaySwap": "Day and month could be swapped. Check the date.",
+  "rvReasonDatesDifferAi": "The built-in rules and the AI found different dates. The AI read {date}. Check the date.",
+  "@rvReasonDatesDifferAi": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "rvReasonDatesDiffer": "The built-in rules and the AI found different dates. Check the date.",
+  "rvReasonCheckType": "Please check the document type.",
+  "rvReasonTypesDiffer": "The built-in rules and the AI suggest different types. Please choose.",
+  "rvReasonTypeSuggested": "Suggested from the content. Please confirm the type.",
+  "rvReasonTypeUnclear": "The document type is unclear. Please choose it.",
+  "rvReasonOcrUnclear": "The scan is unclear here. Check it against the original.",
+  "rvReasonListConflict": "The built-in rules and the AI read this differently ({notes}). Check it against the original.",
+  "@rvReasonListConflict": {
+    "placeholders": {
+      "notes": {
+        "type": "String"
+      }
+    }
+  },
+  "rvNoteAiRead": "{field}: the AI read \"{value}\"",
+  "@rvNoteAiRead": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "rvNoteDiffers": "{field} differs",
+  "@rvNoteDiffers": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "rvFieldResult": "result",
+  "rvFieldUnit": "unit",
+  "rvFieldRange": "range",
+  "rvFieldMethod": "method",
+  "rvFieldStrength": "strength",
+  "rvFieldFrequency": "frequency",
+  "rvFieldDuration": "duration",
+  "rvFieldInstructions": "instructions",
+  "rvReasonUnverified": "Read from the photo by cloud AI. Check it against the original.",
+  "rvReasonAiUnsure": "The AI was not sure how to read this. Check it against the original.",
+  "rvReasonGarbled": "Some characters were unclear. Check this against the original.",
+  "rvReasonLowConfidence": "The text recognition was not confident here.",
+  "rvReasonPoorScan": "The scan is hard to read. Check this against the original.",
+  "rvReasonOcrDigits": "The scan is unclear here (letters and digits look alike). Check it against the original.",
+  "rvReasonOcrSuggested": "The scan is unclear here (the AI read it as \"{suggested}\"). Check it against the original.",
+  "@rvReasonOcrSuggested": {
+    "placeholders": {
+      "suggested": {
+        "type": "String"
+      }
+    }
+  },
+  "rvReasonCheckDate": "Check this date against the original.",
+  "rvReasonCheckTime": "Check this time against the original.",
+  "rvReasonNoMeridiemCheckTime": "AM or PM is not written. Check this time against the original.",
+  "rvReasonNoMeridiem": "AM or PM is not written. Check the time.",
+  "rvReasonUnlabelledDate": "This date is not labelled. Check it is the document date.",
+  "rvReasonSeveralDoctors": "Several doctors are named in this document. Check which one this is.",
+  "rvReasonImpression": "Taken from the impression, not a labelled diagnosis. Check it.",
+  "rvReasonSeveralHospitals": "Several hospitals are named in this document. Check which one this is.",
+  "rvReasonGapInNumber": "The number has a gap in it. Check the value against the original.",
+  "rvReasonColumns": "Rebuilt from separate columns of names and values. Check each value belongs to its test.",
+  "rvReasonMisreadInstruction": "The instruction looks misread in the scan. Check it against the original.",
+  "rvReasonLookalike": "Letters and digits look mixed up (e.g. O for 0, l for 1). Check this against the original.",
+  "rvStageImporting": "Importing…",
+  "rvStageExtractingText": "Extracting text…",
+  "rvStageAnalyzing": "Analyzing document…",
+  "rvStagePreparing": "Preparing record…",
+  "rvStageReady": "Ready for review",
+  "rvReadingImageText": "Reading text from image…",
+  "rvCloudNoContent": "This document has no text or photo that can be sent",
+  "rvCloudPhotoNotOpened": "The photo could not be opened",
+  "rvCloudPdfNotPrepared": "The pages of this PDF could not be prepared",
+  "rvCloudNoText": "There is no text to send",
+  "rvCloudImageKind": "This kind of image cannot be sent to cloud AI",
+  "rvCloudPhotoEmpty": "The photo is empty",
+  "rvCloudPhotoTooLarge": "This photo is too large to send (over 8 MB). Try a smaller photo",
+  "rvCloudNoPages": "There are no pages to send",
+  "rvCloudTooManyPages": "Too many pages to send at once",
+  "rvCloudPagesTooLarge": "These pages are too large to send (over 8 MB together)",
+  "rvCloudUnreachable": "Could not reach the cloud AI service. Check your internet connection",
+  "rvCloudUnexpectedReply": "The cloud AI service sent an unexpected reply",
+  "rvCloudNotAccepted": "The cloud AI service did not accept this app",
+  "rvCloudCannotUse": "The cloud AI service could not use this document",
+  "rvCloudDocTooLarge": "This document is too large for cloud AI",
+  "rvCloudBusy": "Cloud AI is busy. Please try again in a few minutes",
+  "rvCloudProblem": "The cloud AI service had a problem reading this document",
+  "cloudConsentTitlePhoto": "Send this photo to cloud AI?",
+  "cloudConsentTitleText": "Send this document's text to cloud AI?",
+  "cloudConsentWhatPhoto": "What is sent: the photo of this document itself, because its text could not be read well on this phone.",
+  "cloudConsentWhatText": "What is sent: only the text extracted from this document (about {count} characters). The original file is not sent.",
+  "@cloudConsentWhatText": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudConsentWho": "Who receives it: this app's cloud AI service, which passes it to an AI provider chosen by the app owner to read it. The app does not store it.",
+  "cloudConsentCheckPhoto": "The AI only suggests details, and each one must be checked against the original. You review and confirm everything before it is saved.",
+  "cloudConsentCheckText": "The AI only suggests details, and only details written in the text are kept. You review and confirm everything before it is saved.",
+  "cloudConsentOnlyThis": "This choice applies to this document only. You will be asked again for any other document.",
+  "cloudConsentCancelHint": "If you don't want this document to leave your phone, tap Cancel.",
+  "cloudConsentSendPhotoTooltip": "Send this document's photo to the app's cloud AI service",
+  "cloudConsentSendTextTooltip": "Send this document's extracted text to the app's cloud AI service",
+  "cloudConsentSendPhoto": "Send photo",
+  "cloudConsentSendText": "Send text",
+  "handwritingWhatPhoto": "What is sent: the photo of this document itself, so the handwriting can be read. Nothing else from your records.",
+  "handwritingWhatPages": "{n, plural, =1{What is sent: a picture of the page of this document, so the handwriting can be read. Nothing else from your records.} other{What is sent: pictures of the {n} pages of this document, so the handwriting can be read. Nothing else from your records.}}",
+  "@handwritingWhatPages": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "handwritingOnlyFirstPages": "Only the first {n} of {total} pages are sent; check the rest yourself.",
+  "@handwritingOnlyFirstPages": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "handwritingWhoUnknown": "Who receives it: your app's server, which passes it to an AI provider chosen by the app owner to read it. The server does not store it.",
+  "handwritingWhoProvider": "Who receives it: your app's server, which passes it to the AI provider it is set up with ({provider}) to read it. The server does not store it.",
+  "@handwritingWhoProvider": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "handwritingSendPages": "{n, plural, =1{Send page} other{Send {n} pages}}",
+  "@handwritingSendPages": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "handwritingTitlePages": "Send these pages to cloud AI?",
+  "handwritingCheckEach": "The AI only suggests what it reads. Each value stays marked \"Check this\" until you compare it with the original and confirm it. Nothing is saved until you do.",
+  "handwritingAlwaysAsk": "Always ask",
+  "handwritingAlwaysAskHint": "Show this before sending each document (recommended)",
+  "handwritingDontAsk": "Don't ask again on this phone",
+  "handwritingDontAskHint": "Send when you tap \"{button}\"",
+  "@handwritingDontAskHint": {
+    "placeholders": {
+      "button": {
+        "type": "String"
+      }
+    }
+  },
+  "rvReadHandwriting": "Read handwriting with cloud AI",
   "settingsTitle": "Settings",
   "settingsLanguageHeader": "Language",
   "languageRowTitle": "Language / மொழி",

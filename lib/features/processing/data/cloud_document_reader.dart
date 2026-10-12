@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import '../../../core/security/app_logger.dart';
 import '../domain/cloud_document_reader.dart';
 import '../domain/llm_client.dart';
+import '../../../l10n/l10n.dart';
 
 /// [CloudDocumentReader] over the app's own cloud AI service:
 ///
@@ -50,36 +51,36 @@ class BackendCloudDocumentReader implements CloudDocumentReader {
 
   @override
   Future<CloudReadResult> readText(String text) async {
-    if (text.trim().isEmpty) throw const LlmException('There is no text to send');
+    if (text.trim().isEmpty) throw LlmException(currentL10n.rvCloudNoText);
     return _send({'type': 'text', 'text': text});
   }
 
   @override
   Future<CloudReadResult> readImage(Uint8List bytes, String mimeType) async {
     if (!supportedImageTypes.contains(mimeType)) {
-      throw const LlmException('This kind of image cannot be sent to cloud AI');
+      throw LlmException(currentL10n.rvCloudImageKind);
     }
-    if (bytes.isEmpty) throw const LlmException('The photo is empty');
+    if (bytes.isEmpty) throw LlmException(currentL10n.rvCloudPhotoEmpty);
     if (bytes.length > maxImageBytes) {
-      throw const LlmException('This photo is too large to send (over 8 MB). Try a smaller photo');
+      throw LlmException(currentL10n.rvCloudPhotoTooLarge);
     }
     return _send({'type': 'image', 'mime_type': mimeType, 'data': base64Encode(bytes)});
   }
 
   @override
   Future<CloudReadResult> readImages(List<CloudPage> pages) async {
-    if (pages.isEmpty) throw const LlmException('There are no pages to send');
-    if (pages.length > maxPages) throw const LlmException('Too many pages to send at once');
+    if (pages.isEmpty) throw LlmException(currentL10n.rvCloudNoPages);
+    if (pages.length > maxPages) throw LlmException(currentL10n.rvCloudTooManyPages);
     var total = 0;
     for (final p in pages) {
       if (!supportedImageTypes.contains(p.mimeType)) {
-        throw const LlmException('This kind of image cannot be sent to cloud AI');
+        throw LlmException(currentL10n.rvCloudImageKind);
       }
       if (p.bytes.isEmpty) throw const LlmException('A page image is empty');
       total += p.bytes.length;
     }
     if (total > maxImageBytes) {
-      throw const LlmException('These pages are too large to send (over 8 MB together)');
+      throw LlmException(currentL10n.rvCloudPagesTooLarge);
     }
     return _send({
       'type': 'image',
@@ -118,7 +119,7 @@ class BackendCloudDocumentReader implements CloudDocumentReader {
       throw const LlmException('Cloud AI took too long to answer. Please try again later');
     } catch (e) {
       AppLogger.error('cloud_reader.request', e);
-      throw const LlmException('Could not reach the cloud AI service. Check your internet connection');
+      throw LlmException(currentL10n.rvCloudUnreachable);
     }
 
     if (response.statusCode != 200) {
@@ -131,13 +132,13 @@ class BackendCloudDocumentReader implements CloudDocumentReader {
     try {
       decoded = jsonDecode(utf8.decode(response.bodyBytes));
     } on FormatException {
-      throw const LlmException('The cloud AI service sent an unexpected reply');
+      throw LlmException(currentL10n.rvCloudUnexpectedReply);
     }
     if (decoded is! Map ||
         decoded['reply'] is! Map ||
         decoded['provider'] is! String ||
         decoded['model'] is! String) {
-      throw const LlmException('The cloud AI service sent an unexpected reply');
+      throw LlmException(currentL10n.rvCloudUnexpectedReply);
     }
     return CloudReadResult(
       provider: decoded['provider'] as String,
@@ -167,12 +168,12 @@ class BackendCloudDocumentReader implements CloudDocumentReader {
   }
 
   static LlmException _errorFor(int status, String? code) => switch (code ?? _codeForStatus(status)) {
-        'unauthorized' => const LlmUnavailableException('The cloud AI service did not accept this app'),
-        'bad_request' => const LlmException('The cloud AI service could not use this document'),
-        'too_large' => const LlmException('This document is too large for cloud AI'),
-        'rate_limited' => const LlmException('Cloud AI is busy. Please try again in a few minutes'),
+        'unauthorized' => LlmUnavailableException(currentL10n.rvCloudNotAccepted),
+        'bad_request' => LlmException(currentL10n.rvCloudCannotUse),
+        'too_large' => LlmException(currentL10n.rvCloudDocTooLarge),
+        'rate_limited' => LlmException(currentL10n.rvCloudBusy),
         'model_unavailable' => const LlmUnavailableException('Cloud AI is not available right now. Please try again later'),
-        _ => const LlmException('The cloud AI service had a problem reading this document'),
+        _ => LlmException(currentL10n.rvCloudProblem),
       };
 
   static String? _codeForStatus(int status) => switch (status) {

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../l10n/l10n.dart';
 import '../application/document_processing_service.dart';
 
 /// Explicit, per-document consent before anything leaves the device.
@@ -34,6 +35,7 @@ class _CloudConsentDialog extends StatelessWidget {
     final theme = Theme.of(context);
     final bodyStyle = theme.textTheme.bodyMedium;
     final count = _formatCount(characterCount);
+    final l = context.l10n;
 
     Widget point(IconData icon, String text) => Padding(
           padding: const EdgeInsets.only(bottom: 12),
@@ -53,48 +55,21 @@ class _CloudConsentDialog extends StatelessWidget {
       icon: const ExcludeSemantics(
         child: Icon(Icons.cloud_upload_outlined, color: AppColors.primary),
       ),
-      title: Text(_photo ? 'Send this photo to cloud AI?' : "Send this document's text to cloud AI?"),
+      title: Text(_photo ? l.cloudConsentTitlePhoto : l.cloudConsentTitleText),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (_photo)
-              point(
-                Icons.image_outlined,
-                'What is sent: the photo of this document itself, because its '
-                'text could not be read well on this phone.',
-              )
+              point(Icons.image_outlined, l.cloudConsentWhatPhoto)
             else
-              point(
-                Icons.notes_outlined,
-                'What is sent: only the text extracted from this document '
-                '(about $count characters). The original file is not sent.',
-              ),
-            point(
-              Icons.business_outlined,
-              "Who receives it: this app's cloud AI service, which passes it "
-              'to an AI provider chosen by the app owner to read it. The app '
-              'does not store it.',
-            ),
-            point(
-              Icons.fact_check_outlined,
-              _photo
-                  ? 'The AI only suggests details, and each one must be checked '
-                      'against the original. You review and confirm everything '
-                      'before it is saved.'
-                  : 'The AI only suggests details, and only details written in '
-                      'the text are kept. You review and confirm everything '
-                      'before it is saved.',
-            ),
-            point(
-              Icons.description_outlined,
-              'This choice applies to this document only. You will be asked '
-              'again for any other document.',
-            ),
+              point(Icons.notes_outlined, l.cloudConsentWhatText(count)),
+            point(Icons.business_outlined, l.cloudConsentWho),
+            point(Icons.fact_check_outlined, _photo ? l.cloudConsentCheckPhoto : l.cloudConsentCheckText),
+            point(Icons.description_outlined, l.cloudConsentOnlyThis),
             Text(
-              "If you don't want this document to leave your phone, "
-              'tap Cancel.',
+              l.cloudConsentCancelHint,
               style: bodyStyle?.copyWith(fontWeight: FontWeight.w600),
             ),
           ],
@@ -105,16 +80,14 @@ class _CloudConsentDialog extends StatelessWidget {
           autofocus: true,
           style: TextButton.styleFrom(minimumSize: const Size(64, 48)),
           onPressed: () => Navigator.pop(context, false),
-          child: const Text('Cancel'),
+          child: Text(l.cancel),
         ),
         Tooltip(
-          message: _photo
-              ? "Send this document's photo to the app's cloud AI service"
-              : "Send this document's extracted text to the app's cloud AI service",
+          message: _photo ? l.cloudConsentSendPhotoTooltip : l.cloudConsentSendTextTooltip,
           child: FilledButton(
             style: FilledButton.styleFrom(minimumSize: const Size(64, 48)),
             onPressed: () => Navigator.pop(context, true),
-            child: Text(_photo ? 'Send photo' : 'Send text'),
+            child: Text(_photo ? l.cloudConsentSendPhoto : l.cloudConsentSendText),
           ),
         ),
       ],

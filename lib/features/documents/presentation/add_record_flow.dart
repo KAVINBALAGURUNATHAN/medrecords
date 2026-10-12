@@ -138,7 +138,7 @@ class _AddRecordSheet extends StatelessWidget {
               context.l10n.addRecordWhere,
               style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
             ),
-            const const SizedBox(height: 16),
+            const SizedBox(height: 16),
             if (canScan)
               _SourceOption(
                 source: DocumentSource.camera,
@@ -184,7 +184,7 @@ class _AddRecordSheet extends StatelessWidget {
 
 /// One large, easy-to-hit choice: icon, title and a one-line hint.
 class _SourceOption extends StatelessWidget {
-  _SourceOption({
+  const _SourceOption({
     required this.source,
     required this.icon,
     required this.title,

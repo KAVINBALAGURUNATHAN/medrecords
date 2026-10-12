@@ -6,6 +6,7 @@ import 'extracted_record.dart';
 import 'grounding_validator.dart';
 import 'medical_info_extractor.dart';
 import 'source_locator.dart';
+import '../../../l10n/l10n.dart';
 
 /// Deterministic checks and page provenance applied to every extraction
 /// (rules, LLM, hybrid) before the user reviews it. Checks only ever make a
@@ -44,21 +45,21 @@ abstract final class RecordChecks {
   /// A follow-up more than this after the document date is unusual.
   static const followUpMax = Duration(days: 2 * 365 + 1);
 
-  static const futureDateReason = 'This date is after today. Check the document date.';
-  static const twoDigitFutureYearReason =
-      'The year is written with two digits and reads as a future year. Check the date.';
-  static const earlyDateReason = 'This date is before 1950. Check the year.';
-  static const followUpBeforeReason = 'The follow-up date is before the document date. Check both dates.';
-  static const followUpSameDayReason =
-      'The follow-up date is the same day as the document date. Check both dates.';
-  static const followUpFarReason =
-      'The follow-up date is more than 2 years after the document date. Check both dates.';
-  static const reportBeforeReason = 'The report date is before the document (collection) date. Check both dates.';
-  static const reportLateReason =
-      'The report date is more than 90 days after the document (collection) date. Check both dates.';
-  static const notANumberReason = 'A number was expected for this test. Check the result against the original.';
-  static const unknownUnitReason = 'This unit is not written in the document. Check it against the original.';
-  static const oddRangeReason = 'The reference range looks unusual. Check it against the original.';
+  static String get futureDateReason => currentL10n.rvReasonFutureDate;
+  static String get twoDigitFutureYearReason =>
+      currentL10n.rvReasonTwoDigitFutureYear;
+  static String get earlyDateReason => currentL10n.rvReasonEarlyDate;
+  static String get followUpBeforeReason => currentL10n.rvReasonFollowUpBefore;
+  static String get followUpSameDayReason =>
+      currentL10n.rvReasonFollowUpSameDay;
+  static String get followUpFarReason =>
+      currentL10n.rvReasonFollowUpFar;
+  static String get reportBeforeReason => currentL10n.rvReasonReportBefore;
+  static String get reportLateReason =>
+      currentL10n.rvReasonReportLate;
+  static String get notANumberReason => currentL10n.rvReasonNotANumber;
+  static String get unknownUnitReason => currentL10n.rvReasonUnknownUnit;
+  static String get oddRangeReason => currentL10n.rvReasonOddRange;
 
   static ExtractedRecord apply(
     ExtractedRecord r,
@@ -143,9 +144,8 @@ abstract final class RecordChecks {
   /// 4 Jun 2024). Check which one is the document date."
   static String severalDatesReason(List<DateTime> dates) {
     final shown = [for (final d in dates.take(3)) formatShortDate(d)].join(', ');
-    final more = dates.length > 3 ? ' and ${dates.length - 3} more' : '';
-    return 'Several different dates are written in this document ($shown$more). '
-        'Check which one is the document date.';
+    final l = currentL10n;
+    return l.rvReasonSeveralDates(dates.length > 3 ? l.rvAndMore(shown, dates.length - 3) : shown);
   }
 
   /// "Date: 12/03/2022", "Visit date - 4 Jun 2024", "| Dt. 05.06.2024": a

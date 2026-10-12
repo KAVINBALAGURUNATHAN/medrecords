@@ -1,4 +1,5 @@
 import '../../documents/domain/document_type.dart';
+import '../../../l10n/l10n.dart';
 
 class Classification {
   const Classification(
@@ -26,7 +27,7 @@ class Classification {
 
   /// Why the type must be checked when [severalDocuments].
   String get severalDocumentsReason =>
-      'This file seems to contain more than one document (${documentHeadings.join(', ')})';
+      currentL10n.rvSeveralDocuments(documentHeadings.join(', '));
 }
 
 /// Keyword-based classifier. Deterministic and explainable: it only counts

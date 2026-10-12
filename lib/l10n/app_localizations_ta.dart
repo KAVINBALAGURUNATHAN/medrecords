@@ -142,6 +142,371 @@ class AppLocalizationsTa extends AppLocalizations {
       'உங்கள் பதிவுகளைத் திறக்க முடியவில்லை. அவை நீக்கப்படவில்லை. மீண்டும் முயற்சி செய்யுங்கள்.';
 
   @override
+  String get addRecordImportFailed => 'இந்தக் கோப்பைச் சேர்க்க முடியவில்லை.';
+
+  @override
+  String get addRecordUnsupportedFormat =>
+      'PDF கோப்புகளும் படங்களும் (JPG, PNG அல்லது WebP) மட்டுமே சேர்க்க முடியும்.';
+
+  @override
+  String get addRecordCameraFailed => 'கேமராவைத் திறக்க முடியவில்லை.';
+
+  @override
+  String get addRecordCameraPermission =>
+      'போனின் அமைப்புகளில் இந்த ஆப்புக்கு கேமரா அனுமதி உள்ளதா எனப் பாருங்கள்.';
+
+  @override
+  String get addRecordPreparing => 'ஆவணம் தயாராகிறது…';
+
+  @override
+  String get addRecordTitle => 'மருத்துவப் பதிவைச் சேர்';
+
+  @override
+  String get addRecordWhere => 'ரிப்போர்ட் எங்கே உள்ளது?';
+
+  @override
+  String get addRecordScanCamera => 'கேமராவால் ஸ்கேன் செய்';
+
+  @override
+  String get addRecordScanCameraHint =>
+      'காகித ரிப்போர்ட்டைப் புகைப்படம் எடுங்கள்.';
+
+  @override
+  String get addRecordChoosePdf => 'PDF-ஐத் தேர்ந்தெடு';
+
+  @override
+  String get addRecordChoosePdfHint => 'PDF கோப்பாகச் சேமித்த ரிப்போர்ட்.';
+
+  @override
+  String get addRecordChoosePhoto =>
+      'கேலரியிலிருந்து புகைப்படத்தைத் தேர்ந்தெடு';
+
+  @override
+  String get addRecordChoosePhotoHint =>
+      'இந்த போனில் ஏற்கெனவே உள்ள புகைப்படம் (JPG, PNG அல்லது WebP).';
+
+  @override
+  String get addRecordPrivateCopy =>
+      'ஒரு நகல் இந்த போனில், இந்த ஆப்பின் தனிப்பட்ட சேமிப்பில் வைக்கப்படும்.';
+
+  @override
+  String get medFormTablet => 'மாத்திரை';
+
+  @override
+  String get medFormCapsule => 'கேப்ஸ்யூல்';
+
+  @override
+  String get medFormSyrup => 'சிரப்';
+
+  @override
+  String get medFormSuspension => 'திரவ மருந்து (சஸ்பென்ஷன்)';
+
+  @override
+  String get medFormInjection => 'ஊசி';
+
+  @override
+  String get medFormEyeDrops => 'கண் சொட்டு மருந்து';
+
+  @override
+  String get medFormEarDrops => 'காது சொட்டு மருந்து';
+
+  @override
+  String get medFormNasalDrops => 'மூக்கு சொட்டு மருந்து';
+
+  @override
+  String get medFormDrops => 'சொட்டு மருந்து';
+
+  @override
+  String get medFormOintment => 'களிம்பு';
+
+  @override
+  String get medFormCream => 'கிரீம்';
+
+  @override
+  String get medFormGel => 'ஜெல்';
+
+  @override
+  String get medFormLotion => 'லோஷன்';
+
+  @override
+  String get medFormInhaler => 'இன்ஹேலர்';
+
+  @override
+  String get medFormNasalSpray => 'மூக்கு ஸ்ப்ரே';
+
+  @override
+  String get medFormSachet => 'சாஷே';
+
+  @override
+  String get medFormPowder => 'பவுடர்';
+
+  @override
+  String get medSlotMorning => 'காலை';
+
+  @override
+  String get medSlotAfternoon => 'மதியம்';
+
+  @override
+  String get medSlotEvening => 'மாலை';
+
+  @override
+  String get medSlotNight => 'இரவு';
+
+  @override
+  String get medSlotMorningPhrase => 'காலையில்';
+
+  @override
+  String get medSlotAfternoonPhrase => 'மதியம்';
+
+  @override
+  String get medSlotEveningPhrase => 'மாலையில்';
+
+  @override
+  String get medSlotNightPhrase => 'இரவில்';
+
+  @override
+  String medUnitTablet(String n) {
+    return '$n மாத்திரை';
+  }
+
+  @override
+  String medUnitTablets(String n) {
+    return '$n மாத்திரை';
+  }
+
+  @override
+  String medUnitCapsule(String n) {
+    return '$n கேப்ஸ்யூல்';
+  }
+
+  @override
+  String medUnitCapsules(String n) {
+    return '$n கேப்ஸ்யூல்';
+  }
+
+  @override
+  String medUnitPuff(String n) {
+    return '$n பஃப்';
+  }
+
+  @override
+  String medUnitPuffs(String n) {
+    return '$n பஃப்';
+  }
+
+  @override
+  String medUnitDrop(String n) {
+    return '$n சொட்டு';
+  }
+
+  @override
+  String medUnitDrops(String n) {
+    return '$n சொட்டு';
+  }
+
+  @override
+  String medUnitSpray(String n) {
+    return '$n ஸ்ப்ரே';
+  }
+
+  @override
+  String medUnitSprays(String n) {
+    return '$n ஸ்ப்ரே';
+  }
+
+  @override
+  String medUnitSachet(String n) {
+    return '$n சாஷே';
+  }
+
+  @override
+  String medUnitSachets(String n) {
+    return '$n சாஷே';
+  }
+
+  @override
+  String medUnitUnits(String n) {
+    return '$n யூனிட்';
+  }
+
+  @override
+  String medSlotDose(String amount, String slot) {
+    return '$slot $amount';
+  }
+
+  @override
+  String medListAnd(String first, String last) {
+    return '$first, $last';
+  }
+
+  @override
+  String medWithAmount(String amount, String schedule) {
+    return '$amount, $schedule';
+  }
+
+  @override
+  String medOnlyWhenNeeded(String tag) {
+    return 'தேவைப்படும்போது மட்டும்$tag';
+  }
+
+  @override
+  String medStat(String tag) {
+    return 'உடனே ஒரு டோஸ்$tag';
+  }
+
+  @override
+  String medEveryHours(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'ஒவ்வொரு $n மணி நேரத்துக்கும்',
+      one: 'ஒவ்வொரு மணி நேரமும்',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get medOnceAWeek => 'வாரம் ஒரு முறை';
+
+  @override
+  String get medEveryOtherDay => 'ஒரு நாள் விட்டு ஒரு நாள்';
+
+  @override
+  String get medBedtimeOnce => 'தினமும் ஒரு முறை, தூங்கும் முன்';
+
+  @override
+  String medBedtimeAmount(String amount) {
+    return 'தூங்கும் முன் $amount, தினமும் ஒரு முறை';
+  }
+
+  @override
+  String medTimesADay(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'தினமும் $n முறை',
+      two: 'தினமும் 2 முறை',
+      one: 'தினமும் ஒரு முறை',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get medBeforeFood => 'சாப்பாட்டுக்கு முன்';
+
+  @override
+  String get medAfterFood => 'சாப்பாட்டுக்குப் பின்';
+
+  @override
+  String get medWithFood => 'சாப்பாட்டுடன்';
+
+  @override
+  String get medEmptyStomach => 'வெறும் வயிற்றில்';
+
+  @override
+  String medFoodBefore(String what) {
+    String _temp0 = intl.Intl.selectLogic(what, {
+      'breakfast': 'காலை உணவுக்கு முன்',
+      'lunch': 'மதிய உணவுக்கு முன்',
+      'dinner': 'இரவு உணவுக்கு முன்',
+      'other': 'சாப்பாட்டுக்கு முன்',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String medFoodAfter(String what) {
+    String _temp0 = intl.Intl.selectLogic(what, {
+      'breakfast': 'காலை உணவுக்குப் பின்',
+      'lunch': 'மதிய உணவுக்குப் பின்',
+      'dinner': 'இரவு உணவுக்குப் பின்',
+      'other': 'சாப்பாட்டுக்குப் பின்',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String medFoodWith(String what) {
+    String _temp0 = intl.Intl.selectLogic(what, {
+      'milk': 'பாலுடன்',
+      'other': 'சாப்பாட்டுடன்',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String medForDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n நாட்களுக்கு',
+      one: '1 நாளுக்கு',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String medForWeeks(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n வாரங்களுக்கு',
+      one: '1 வாரத்துக்கு',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String medForMonths(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n மாதங்களுக்கு',
+      one: '1 மாதத்துக்கு',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get medTillNextVisit => 'அடுத்த டாக்டர் வருகை வரை';
+
+  @override
+  String get medContinueUntilDoctor => 'டாக்டர் சொல்லும் வரை தொடருங்கள்';
+
+  @override
+  String medUntilDate(String duration, String date) {
+    return '$duration, $date வரை';
+  }
+
+  @override
+  String get medRouteEye => 'கண்ணில் விடுங்கள்';
+
+  @override
+  String get medRouteEar => 'காதில் விடுங்கள்';
+
+  @override
+  String get medRouteNose => 'மூக்கில் பயன்படுத்துங்கள்';
+
+  @override
+  String get medRouteSkin => 'தோலில் தடவுங்கள்';
+
+  @override
+  String medOnPrescription(String original) {
+    return 'மருந்துச் சீட்டில்: $original';
+  }
+
+  @override
+  String medCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n மருந்துகள்',
+      one: '1 மருந்து',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get navToday => 'இன்று';
 
   @override
@@ -259,6 +624,465 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get onboardingLockTurnOn => 'ஆப் பூட்டை இயக்கு';
+
+  @override
+  String get rvReasonFutureDate =>
+      'இந்தத் தேதி இன்றைக்குப் பிறகு வருகிறது. ஆவணத் தேதியைச் சரிபாருங்கள்.';
+
+  @override
+  String get rvReasonTwoDigitFutureYear =>
+      'ஆண்டு இரண்டு இலக்கங்களில் எழுதப்பட்டுள்ளது; அது வரப்போகும் ஆண்டாகத் தெரிகிறது. தேதியைச் சரிபாருங்கள்.';
+
+  @override
+  String get rvReasonEarlyDate =>
+      'இந்தத் தேதி 1950-க்கு முன் உள்ளது. ஆண்டைச் சரிபாருங்கள்.';
+
+  @override
+  String get rvReasonFollowUpBefore =>
+      'மறு வருகைத் தேதி ஆவணத் தேதிக்கு முன் உள்ளது. இரண்டு தேதிகளையும் சரிபாருங்கள்.';
+
+  @override
+  String get rvReasonFollowUpSameDay =>
+      'மறு வருகைத் தேதியும் ஆவணத் தேதியும் ஒரே நாள். இரண்டு தேதிகளையும் சரிபாருங்கள்.';
+
+  @override
+  String get rvReasonFollowUpFar =>
+      'மறு வருகைத் தேதி ஆவணத் தேதியிலிருந்து 2 ஆண்டுகளுக்கு மேல் தள்ளி உள்ளது. இரண்டு தேதிகளையும் சரிபாருங்கள்.';
+
+  @override
+  String get rvReasonReportBefore =>
+      'ரிப்போர்ட் தேதி, மாதிரி எடுத்த தேதிக்கு முன் உள்ளது. இரண்டு தேதிகளையும் சரிபாருங்கள்.';
+
+  @override
+  String get rvReasonReportLate =>
+      'ரிப்போர்ட் தேதி, மாதிரி எடுத்த தேதியிலிருந்து 90 நாட்களுக்கு மேல் தள்ளி உள்ளது. இரண்டு தேதிகளையும் சரிபாருங்கள்.';
+
+  @override
+  String get rvReasonNotANumber =>
+      'இந்தப் பரிசோதனைக்கு ஒரு எண் இருக்க வேண்டும். முடிவை அசல் ஆவணத்துடன் ஒப்பிட்டுப் பாருங்கள்.';
+
+  @override
+  String get rvReasonUnknownUnit =>
+      'இந்த அலகு ஆவணத்தில் எழுதப்படவில்லை. அசல் ஆவணத்துடன் ஒப்பிட்டுப் பாருங்கள்.';
+
+  @override
+  String get rvReasonOddRange =>
+      'சாதாரண அளவு (ரேஞ்ச்) வழக்கத்துக்கு மாறாகத் தெரிகிறது. அசல் ஆவணத்துடன் ஒப்பிட்டுப் பாருங்கள்.';
+
+  @override
+  String rvReasonSeveralDates(String dates) {
+    return 'இந்த ஆவணத்தில் பல தேதிகள் எழுதப்பட்டுள்ளன ($dates). ஆவணத் தேதி எது எனச் சரிபாருங்கள்.';
+  }
+
+  @override
+  String rvAndMore(String shown, int count) {
+    return '$shown மற்றும் இன்னும் $count';
+  }
+
+  @override
+  String rvAlsoOnPage(int page) {
+    return 'பக்கம் $page-லும் எழுதப்பட்டுள்ளது.';
+  }
+
+  @override
+  String rvAlsoOnPageDifferentDose(int page) {
+    return 'பக்கம் $page-ல் வேறு டோஸுடன் எழுதப்பட்டுள்ளது. எது சரி எனச் சரிபாருங்கள்.';
+  }
+
+  @override
+  String rvSeveralDocuments(String headings) {
+    return 'இந்தக் கோப்பில் ஒன்றுக்கு மேற்பட்ட ஆவணங்கள் இருப்பது போல் தெரிகிறது ($headings)';
+  }
+
+  @override
+  String get rvReasonUnknownType => 'ஆவண வகையைக் கண்டறிய முடியவில்லை';
+
+  @override
+  String get rvAiEmpty =>
+      'AI பயனுள்ள எதையும் தரவில்லை; அதனால் ஆப்பின் சொந்த முறையில் படிக்கப்பட்டது.';
+
+  @override
+  String get rvAiTimeout =>
+      'AI அதிக நேரம் எடுத்தது; அதனால் ஆப்பின் சொந்த முறையில் படிக்கப்பட்டது.';
+
+  @override
+  String get rvAiSkipped =>
+      'AI-க்காகக் காத்திருக்க வேண்டாம் என்று நீங்கள் தேர்ந்தெடுத்தீர்கள்; அதனால் ஆப்பின் சொந்த முறையில் படிக்கப்பட்டது.';
+
+  @override
+  String get rvAiFailed =>
+      'AI-ஆல் இந்த ஆவணத்தைப் படிக்க முடியவில்லை; அதனால் ஆப்பின் சொந்த முறையில் படிக்கப்பட்டது.';
+
+  @override
+  String get rvExtractionFailed =>
+      'தானாகப் படிக்க முடியவில்லை. விவரங்களை நீங்களே நிரப்புங்கள்.';
+
+  @override
+  String get rvReasonConflict =>
+      'ஆப்பின் சொந்த முறையும் AI-யும் இதை வேறு வேறாகப் படித்தன. அசல் ஆவணத்துடன் ஒப்பிட்டுப் பாருங்கள்.';
+
+  @override
+  String get rvReasonNotInText =>
+      'இது ஆவணத்தில் அப்படியே காணப்படவில்லை. அசல் ஆவணத்துடன் ஒப்பிட்டுப் பாருங்கள்.';
+
+  @override
+  String get rvReasonMaybeFollowUpDate =>
+      'இது மறு வருகைத் தேதியாக இருக்கலாம். ஆவணத் தேதியைச் சரிபாருங்கள்.';
+
+  @override
+  String get rvReasonMaybePharmacy =>
+      'இது மருத்துவமனை அல்ல, மருந்தகம் அல்லது லேப் ஆக இருக்கலாம். சரிபாருங்கள்.';
+
+  @override
+  String rvReasonAiAlternative(String other) {
+    return 'ஆப்பின் சொந்த முறையும் AI-யும் இதை வேறு வேறாகப் படித்தன. AI \"$other\" எனப் படித்தது. அசல் ஆவணத்துடன் ஒப்பிட்டுப் பாருங்கள்.';
+  }
+
+  @override
+  String get rvReasonDaySwap =>
+      'நாளும் மாதமும் இடம் மாறியிருக்கலாம். தேதியைச் சரிபாருங்கள்.';
+
+  @override
+  String rvReasonDatesDifferAi(String date) {
+    return 'ஆப்பின் சொந்த முறையும் AI-யும் வேறு வேறு தேதிகளைக் கண்டன. AI $date எனப் படித்தது. தேதியைச் சரிபாருங்கள்.';
+  }
+
+  @override
+  String get rvReasonDatesDiffer =>
+      'ஆப்பின் சொந்த முறையும் AI-யும் வேறு வேறு தேதிகளைக் கண்டன. தேதியைச் சரிபாருங்கள்.';
+
+  @override
+  String get rvReasonCheckType => 'ஆவண வகையைச் சரிபாருங்கள்.';
+
+  @override
+  String get rvReasonTypesDiffer =>
+      'ஆப்பின் சொந்த முறையும் AI-யும் வேறு வேறு வகைகளைச் சொல்கின்றன. ஒன்றைத் தேர்ந்தெடுங்கள்.';
+
+  @override
+  String get rvReasonTypeSuggested =>
+      'உள்ளடக்கத்தை வைத்துச் சொல்லப்பட்டது. வகையை உறுதிசெய்யுங்கள்.';
+
+  @override
+  String get rvReasonTypeUnclear =>
+      'ஆவண வகை தெளிவாக இல்லை. அதைத் தேர்ந்தெடுங்கள்.';
+
+  @override
+  String get rvReasonOcrUnclear =>
+      'இங்கே ஸ்கேன் தெளிவாக இல்லை. அசல் ஆவணத்துடன் ஒப்பிட்டுப் பாருங்கள்.';
+
+  @override
+  String rvReasonListConflict(String notes) {
+    return 'ஆப்பின் சொந்த முறையும் AI-யும் இதை வேறு வேறாகப் படித்தன ($notes). அசல் ஆவணத்துடன் ஒப்பிட்டுப் பாருங்கள்.';
+  }
+
+  @override
+  String rvNoteAiRead(String field, String value) {
+    return '$field: AI \"$value\" எனப் படித்தது';
+  }
+
+  @override
+  String rvNoteDiffers(String field) {
+    return '$field வேறுபடுகிறது';
+  }
+
+  @override
+  String get rvFieldResult => 'முடிவு';
+
+  @override
+  String get rvFieldUnit => 'அலகு';
+
+  @override
+  String get rvFieldRange => 'ரேஞ்ச்';
+
+  @override
+  String get rvFieldMethod => 'முறை';
+
+  @override
+  String get rvFieldStrength => 'மருந்து அளவு';
+
+  @override
+  String get rvFieldFrequency => 'எத்தனை முறை';
+
+  @override
+  String get rvFieldDuration => 'எத்தனை நாள்';
+
+  @override
+  String get rvFieldInstructions => 'அறிவுரைகள்';
+
+  @override
+  String get rvReasonUnverified =>
+      'கிளவுட் AI புகைப்படத்திலிருந்து படித்தது. அசல் ஆவணத்துடன் ஒப்பிட்டுப் பாருங்கள்.';
+
+  @override
+  String get rvReasonAiUnsure =>
+      'இதை எப்படிப் படிப்பது என்று AI-க்கு உறுதியாகத் தெரியவில்லை. அசல் ஆவணத்துடன் ஒப்பிட்டுப் பாருங்கள்.';
+
+  @override
+  String get rvReasonGarbled =>
+      'சில எழுத்துகள் தெளிவாக இல்லை. அசல் ஆவணத்துடன் ஒப்பிட்டுப் பாருங்கள்.';
+
+  @override
+  String get rvReasonLowConfidence =>
+      'இங்கே எழுத்துகளை உறுதியாகப் படிக்க முடியவில்லை.';
+
+  @override
+  String get rvReasonPoorScan =>
+      'ஸ்கேன் படிக்கக் கடினமாக உள்ளது. அசல் ஆவணத்துடன் ஒப்பிட்டுப் பாருங்கள்.';
+
+  @override
+  String get rvReasonOcrDigits =>
+      'இங்கே ஸ்கேன் தெளிவாக இல்லை (எழுத்துகளும் எண்களும் ஒன்றுபோல் தெரிகின்றன). அசல் ஆவணத்துடன் ஒப்பிட்டுப் பாருங்கள்.';
+
+  @override
+  String rvReasonOcrSuggested(String suggested) {
+    return 'இங்கே ஸ்கேன் தெளிவாக இல்லை (AI இதை \"$suggested\" எனப் படித்தது). அசல் ஆவணத்துடன் ஒப்பிட்டுப் பாருங்கள்.';
+  }
+
+  @override
+  String get rvReasonCheckDate =>
+      'இந்தத் தேதியை அசல் ஆவணத்துடன் ஒப்பிட்டுப் பாருங்கள்.';
+
+  @override
+  String get rvReasonCheckTime =>
+      'இந்த நேரத்தை அசல் ஆவணத்துடன் ஒப்பிட்டுப் பாருங்கள்.';
+
+  @override
+  String get rvReasonNoMeridiemCheckTime =>
+      'முற்பகலா பிற்பகலா என்று எழுதப்படவில்லை. இந்த நேரத்தை அசல் ஆவணத்துடன் ஒப்பிட்டுப் பாருங்கள்.';
+
+  @override
+  String get rvReasonNoMeridiem =>
+      'முற்பகலா பிற்பகலா என்று எழுதப்படவில்லை. நேரத்தைச் சரிபாருங்கள்.';
+
+  @override
+  String get rvReasonUnlabelledDate =>
+      'இந்தத் தேதிக்குப் பெயர் இல்லை. இதுதான் ஆவணத் தேதியா எனச் சரிபாருங்கள்.';
+
+  @override
+  String get rvReasonSeveralDoctors =>
+      'இந்த ஆவணத்தில் பல டாக்டர்களின் பெயர்கள் உள்ளன. இது யார் எனச் சரிபாருங்கள்.';
+
+  @override
+  String get rvReasonImpression =>
+      'இது \"impression\" பகுதியிலிருந்து எடுக்கப்பட்டது, நோய் கண்டறிதல் என்று குறிக்கப்படவில்லை. சரிபாருங்கள்.';
+
+  @override
+  String get rvReasonSeveralHospitals =>
+      'இந்த ஆவணத்தில் பல மருத்துவமனைகளின் பெயர்கள் உள்ளன. இது எது எனச் சரிபாருங்கள்.';
+
+  @override
+  String get rvReasonGapInNumber =>
+      'எண்ணின் நடுவே இடைவெளி உள்ளது. மதிப்பை அசல் ஆவணத்துடன் ஒப்பிட்டுப் பாருங்கள்.';
+
+  @override
+  String get rvReasonColumns =>
+      'பெயர்களும் மதிப்புகளும் தனித்தனி நெடுவரிசைகளிலிருந்து சேர்க்கப்பட்டன. ஒவ்வொரு மதிப்பும் சரியான பரிசோதனைக்கு உரியதா எனச் சரிபாருங்கள்.';
+
+  @override
+  String get rvReasonMisreadInstruction =>
+      'ஸ்கேனில் அறிவுரை தவறாகப் படிக்கப்பட்டது போல் தெரிகிறது. அசல் ஆவணத்துடன் ஒப்பிட்டுப் பாருங்கள்.';
+
+  @override
+  String get rvReasonLookalike =>
+      'எழுத்துகளும் எண்களும் கலந்து தெரிகின்றன (எ.கா. 0-க்கு O, 1-க்கு l). அசல் ஆவணத்துடன் ஒப்பிட்டுப் பாருங்கள்.';
+
+  @override
+  String get rvStageImporting => 'சேர்க்கப்படுகிறது…';
+
+  @override
+  String get rvStageExtractingText => 'எழுத்துகள் படிக்கப்படுகின்றன…';
+
+  @override
+  String get rvStageAnalyzing => 'ஆவணம் ஆராயப்படுகிறது…';
+
+  @override
+  String get rvStagePreparing => 'பதிவு தயாராகிறது…';
+
+  @override
+  String get rvStageReady => 'சரிபார்க்கத் தயார்';
+
+  @override
+  String get rvReadingImageText =>
+      'படத்திலிருந்து எழுத்துகள் படிக்கப்படுகின்றன…';
+
+  @override
+  String get rvCloudNoContent =>
+      'இந்த ஆவணத்தில் அனுப்பக்கூடிய எழுத்தோ புகைப்படமோ இல்லை';
+
+  @override
+  String get rvCloudPhotoNotOpened => 'புகைப்படத்தைத் திறக்க முடியவில்லை';
+
+  @override
+  String get rvCloudPdfNotPrepared =>
+      'இந்த PDF-இன் பக்கங்களைத் தயார் செய்ய முடியவில்லை';
+
+  @override
+  String get rvCloudNoText => 'அனுப்ப எழுத்துகள் எதுவும் இல்லை';
+
+  @override
+  String get rvCloudImageKind =>
+      'இந்த வகைப் படத்தை கிளவுட் AI-க்கு அனுப்ப முடியாது';
+
+  @override
+  String get rvCloudPhotoEmpty => 'புகைப்படம் காலியாக உள்ளது';
+
+  @override
+  String get rvCloudPhotoTooLarge =>
+      'இந்தப் புகைப்படம் அனுப்ப மிகப் பெரியது (8 MB-க்கு மேல்). சிறிய புகைப்படத்தை முயற்சி செய்யுங்கள்';
+
+  @override
+  String get rvCloudNoPages => 'அனுப்ப பக்கங்கள் எதுவும் இல்லை';
+
+  @override
+  String get rvCloudTooManyPages => 'ஒரே நேரத்தில் அனுப்ப பக்கங்கள் மிக அதிகம்';
+
+  @override
+  String get rvCloudPagesTooLarge =>
+      'இந்தப் பக்கங்கள் அனுப்ப மிகப் பெரியவை (மொத்தம் 8 MB-க்கு மேல்)';
+
+  @override
+  String get rvCloudUnreachable =>
+      'கிளவுட் AI சேவையை அடைய முடியவில்லை. இணைய இணைப்பைச் சரிபாருங்கள்';
+
+  @override
+  String get rvCloudUnexpectedReply =>
+      'கிளவுட் AI சேவை எதிர்பாராத பதிலை அனுப்பியது';
+
+  @override
+  String get rvCloudNotAccepted => 'கிளவுட் AI சேவை இந்த ஆப்பை ஏற்கவில்லை';
+
+  @override
+  String get rvCloudCannotUse =>
+      'கிளவுட் AI சேவையால் இந்த ஆவணத்தைப் பயன்படுத்த முடியவில்லை';
+
+  @override
+  String get rvCloudDocTooLarge => 'இந்த ஆவணம் கிளவுட் AI-க்கு மிகப் பெரியது';
+
+  @override
+  String get rvCloudBusy =>
+      'கிளவுட் AI இப்போது பிஸியாக உள்ளது. சில நிமிடங்கள் கழித்து மீண்டும் முயற்சி செய்யுங்கள்';
+
+  @override
+  String get rvCloudProblem =>
+      'இந்த ஆவணத்தைப் படிப்பதில் கிளவுட் AI சேவைக்குச் சிக்கல் ஏற்பட்டது';
+
+  @override
+  String get cloudConsentTitlePhoto =>
+      'இந்தப் புகைப்படத்தை கிளவுட் AI-க்கு அனுப்பவா?';
+
+  @override
+  String get cloudConsentTitleText =>
+      'இந்த ஆவணத்தின் எழுத்துகளை கிளவுட் AI-க்கு அனுப்பவா?';
+
+  @override
+  String get cloudConsentWhatPhoto =>
+      'என்ன அனுப்பப்படும்: இந்த ஆவணத்தின் புகைப்படமே. இந்த போனில் அதன் எழுத்துகளைச் சரியாகப் படிக்க முடியவில்லை.';
+
+  @override
+  String cloudConsentWhatText(String count) {
+    return 'என்ன அனுப்பப்படும்: இந்த ஆவணத்திலிருந்து படித்த எழுத்துகள் மட்டும் (சுமார் $count எழுத்துகள்). அசல் கோப்பு அனுப்பப்படாது.';
+  }
+
+  @override
+  String get cloudConsentWho =>
+      'யாருக்குப் போகும்: இந்த ஆப்பின் கிளவுட் AI சேவைக்கு. அது படிப்பதற்காக ஆப் உரிமையாளர் தேர்ந்தெடுத்த AI நிறுவனத்துக்கு அனுப்பும். ஆப் அதைச் சேமித்து வைக்காது.';
+
+  @override
+  String get cloudConsentCheckPhoto =>
+      'AI விவரங்களைப் பரிந்துரைக்க மட்டுமே செய்யும்; ஒவ்வொன்றையும் அசல் ஆவணத்துடன் ஒப்பிட வேண்டும். சேமிக்கும் முன் எல்லாவற்றையும் நீங்களே சரிபார்த்து உறுதிசெய்வீர்கள்.';
+
+  @override
+  String get cloudConsentCheckText =>
+      'AI விவரங்களைப் பரிந்துரைக்க மட்டுமே செய்யும்; ஆவணத்தில் எழுதியுள்ள விவரங்கள் மட்டுமே வைக்கப்படும். சேமிக்கும் முன் எல்லாவற்றையும் நீங்களே சரிபார்த்து உறுதிசெய்வீர்கள்.';
+
+  @override
+  String get cloudConsentOnlyThis =>
+      'இந்தத் தேர்வு இந்த ஆவணத்துக்கு மட்டுமே. வேறு ஆவணங்களுக்கு மீண்டும் கேட்கப்படும்.';
+
+  @override
+  String get cloudConsentCancelHint =>
+      'இந்த ஆவணம் உங்கள் போனை விட்டு வெளியே போக வேண்டாம் என்றால், \"ரத்து செய்\" என்பதைத் தட்டுங்கள்.';
+
+  @override
+  String get cloudConsentSendPhotoTooltip =>
+      'இந்த ஆவணத்தின் புகைப்படத்தை ஆப்பின் கிளவுட் AI சேவைக்கு அனுப்பு';
+
+  @override
+  String get cloudConsentSendTextTooltip =>
+      'இந்த ஆவணத்திலிருந்து படித்த எழுத்துகளை ஆப்பின் கிளவுட் AI சேவைக்கு அனுப்பு';
+
+  @override
+  String get cloudConsentSendPhoto => 'புகைப்படத்தை அனுப்பு';
+
+  @override
+  String get cloudConsentSendText => 'எழுத்துகளை அனுப்பு';
+
+  @override
+  String get handwritingWhatPhoto =>
+      'என்ன அனுப்பப்படும்: கையெழுத்தைப் படிப்பதற்காக இந்த ஆவணத்தின் புகைப்படம் மட்டும். உங்கள் பதிவுகளிலிருந்து வேறு எதுவும் அனுப்பப்படாது.';
+
+  @override
+  String handwritingWhatPages(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other:
+          'என்ன அனுப்பப்படும்: கையெழுத்தைப் படிப்பதற்காக இந்த ஆவணத்தின் $n பக்கங்களின் படங்கள் மட்டும். உங்கள் பதிவுகளிலிருந்து வேறு எதுவும் அனுப்பப்படாது.',
+      one: 'என்ன அனுப்பப்படும்: கையெழுத்தைப் படிப்பதற்காக இந்த ஆவணப் பக்கத்தின் படம் மட்டும். உங்கள் பதிவுகளிலிருந்து வேறு எதுவும் அனுப்பப்படாது.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String handwritingOnlyFirstPages(int n, int total) {
+    return '$total பக்கங்களில் முதல் $n மட்டுமே அனுப்பப்படும்; மீதியை நீங்களே சரிபாருங்கள்.';
+  }
+
+  @override
+  String get handwritingWhoUnknown =>
+      'யாருக்குப் போகும்: உங்கள் ஆப்பின் சர்வருக்கு. அது படிப்பதற்காக ஆப் உரிமையாளர் தேர்ந்தெடுத்த AI நிறுவனத்துக்கு அனுப்பும். சர்வர் அதைச் சேமித்து வைக்காது.';
+
+  @override
+  String handwritingWhoProvider(String provider) {
+    return 'யாருக்குப் போகும்: உங்கள் ஆப்பின் சர்வருக்கு. அது படிப்பதற்காக அமைக்கப்பட்டுள்ள AI நிறுவனத்துக்கு ($provider) அனுப்பும். சர்வர் அதைச் சேமித்து வைக்காது.';
+  }
+
+  @override
+  String handwritingSendPages(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n பக்கங்களை அனுப்பு',
+      one: 'பக்கத்தை அனுப்பு',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get handwritingTitlePages =>
+      'இந்தப் பக்கங்களை கிளவுட் AI-க்கு அனுப்பவா?';
+
+  @override
+  String get handwritingCheckEach =>
+      'AI தான் படித்ததைப் பரிந்துரைக்க மட்டுமே செய்யும். அசல் ஆவணத்துடன் ஒப்பிட்டு நீங்கள் உறுதிசெய்யும் வரை ஒவ்வொரு மதிப்பும் \"சரிபாருங்கள்\" எனக் குறிக்கப்பட்டிருக்கும். நீங்கள் உறுதிசெய்யும் வரை எதுவும் சேமிக்கப்படாது.';
+
+  @override
+  String get handwritingAlwaysAsk => 'எப்போதும் கேள்';
+
+  @override
+  String get handwritingAlwaysAskHint =>
+      'ஒவ்வொரு ஆவணத்தையும் அனுப்பும் முன் இதைக் காட்டு (பரிந்துரைக்கப்படுகிறது)';
+
+  @override
+  String get handwritingDontAsk => 'இந்த போனில் மீண்டும் கேட்க வேண்டாம்';
+
+  @override
+  String handwritingDontAskHint(String button) {
+    return '\"$button\" என்பதைத் தட்டும்போது அனுப்பு';
+  }
+
+  @override
+  String get rvReadHandwriting => 'கிளவுட் AI மூலம் கையெழுத்தைப் படி';
 
   @override
   String get settingsTitle => 'அமைப்புகள்';

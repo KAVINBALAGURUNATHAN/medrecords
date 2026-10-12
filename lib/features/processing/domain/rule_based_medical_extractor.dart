@@ -5,6 +5,7 @@ import 'document_classifier.dart';
 import 'extracted_record.dart';
 import 'medical_info_extractor.dart';
 import 'record_checks.dart';
+import '../../../l10n/l10n.dart';
 
 /// Rule-based extraction of explicitly written information.
 ///
@@ -61,10 +62,10 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
         ? const ExtractedField.missing()
         : date.ambiguous
             ? ExtractedField.uncertain(date.value,
-                reason: 'Day and month could be swapped. Check the date.')
+                reason: currentL10n.rvReasonDaySwap)
             : !date.labelled
                 ? ExtractedField.uncertain(date.value,
-                    reason: 'This date is not labelled. Check it is the document date.')
+                    reason: currentL10n.rvReasonUnlabelledDate)
                 : _twoDigitYearCheck(check.date(date.value, date.sourceLine), date.sourceLine,
                     futureAllowed: type == DocumentType.appointment);
     var followUp = _followUp(fields, lines, sections, check);
@@ -80,15 +81,15 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
           ? ExtractedField.uncertain(type, reason: classification.severalDocumentsReason)
           : classification.confident
               ? ExtractedField.found(type)
-              : const ExtractedField.uncertain(DocumentType.other,
-                  reason: 'The document type is unclear. Please choose it.'),
+              : ExtractedField.uncertain(DocumentType.other,
+                  reason: currentL10n.rvReasonTypeUnclear),
       title: check.text(_title(lines, hospital)),
       date: dateField,
       doctor: doctor == null
           ? const ExtractedField.missing()
           : doctor.ambiguous
               ? ExtractedField.uncertain(doctor.name,
-                  reason: 'Several doctors are named in this document. Check which one this is.')
+                  reason: currentL10n.rvReasonSeveralDoctors)
               : check.name(doctor.name),
       doctorRole: doctor?.role,
       doctorSourceLabel: doctor?.sourceLabel,
@@ -146,7 +147,7 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
       if (d == null) continue;
       if (d.$2) {
         return (
-          field: ExtractedField.uncertain(d.$1, reason: 'Day and month could be swapped. Check the date.'),
+          field: ExtractedField.uncertain(d.$1, reason: currentL10n.rvReasonDaySwap),
           source: v,
         );
       }
@@ -169,7 +170,7 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
     caseSensitive: false,
   );
 
-  static const _noMeridiemReason = 'AM or PM is not written. Check the time.';
+  static String get _noMeridiemReason => currentL10n.rvReasonNoMeridiem;
 
   /// The time of the next visit: only a time written on the follow-up /
   /// appointment date itself, or on a line labelled as the visit time.
@@ -319,7 +320,7 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
         .trim();
     if (positive.isEmpty) return const ExtractedField.missing();
     return ExtractedField.uncertain(positive,
-        reason: 'Taken from the impression, not a labelled diagnosis. Check it.');
+        reason: currentL10n.rvReasonImpression);
   }
 
   // ------------------------------------------------------------- certainty
@@ -480,7 +481,7 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
     final v = _firstField(fields, ['Reported', 'Reported on', 'Report date']);
     final d = v == null ? null : _parseDate(v);
     if (d == null) return const ExtractedField.missing();
-    if (d.$2) return ExtractedField.uncertain(d.$1, reason: 'Day and month could be swapped. Check the date.');
+    if (d.$2) return ExtractedField.uncertain(d.$1, reason: currentL10n.rvReasonDaySwap);
     return _twoDigitYearCheck(check.date(d.$1, v!), v, futureAllowed: false);
   }
 
@@ -691,7 +692,7 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
   static final _performedAt = RegExp(r'\b(?:[Pp]erformed|[Pp]rocessed|[Tt]ested)\s+at\s+([A-Z][^,;|]*?)\s*(?:[,;|]|$)');
   static final _companyWord = RegExp(r'\b(?:Ltd|Limited|Pvt|Private|LLP|LLC|Inc)\b\.?', caseSensitive: false);
 
-  static const severalHospitalsReason = 'Several hospitals are named in this document. Check which one this is.';
+  static String get severalHospitalsReason => currentL10n.rvReasonSeveralHospitals;
 
   /// The hospital to suggest: the labelled / letterhead one ([top]) or else
   /// the best printed name (first page, legal name, top of the page).
@@ -1241,9 +1242,9 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
     caseSensitive: false,
   );
 
-  static const _gapInNumberReason = 'The number has a gap in it. Check the value against the original.';
-  static const _columnsReason =
-      'Rebuilt from separate columns of names and values. Check each value belongs to its test.';
+  static String get _gapInNumberReason => currentL10n.rvReasonGapInNumber;
+  static String get _columnsReason =>
+      currentL10n.rvReasonColumns;
 
   /// Column order of the current table, from its header row.
   static _LabColumns? _labHeader(String line) {
@@ -1732,8 +1733,8 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
   /// "after food (உணவுக்குப் பின்)".
   static final _trailingGloss = RegExp(r'^\s*\([^)]*[^\x00-\x7F][^)]*\)');
 
-  static const _misreadInstructionReason =
-      'The instruction looks misread in the scan. Check it against the original.';
+  static String get _misreadInstructionReason =>
+      currentL10n.rvReasonMisreadInstruction;
 
   static (Medicine, String?)? _parseMedicine(String line, {bool daysColumn = false}) {
     // Structure is recognised on a copy with OCR look-alikes read as digits
@@ -1961,11 +1962,11 @@ class _Checker {
   /// The whole OCR result looks unreliable: nothing from it is "found".
   final bool poorScan;
 
-  static const poorScanReason = 'The scan is hard to read. Check this against the original.';
-  static const _unclearChars = 'Some characters were unclear. Check this against the original.';
-  static const _lowConfidenceReason = 'The text recognition was not confident here.';
-  static const lookalikeReason =
-      'Letters and digits look mixed up (e.g. O for 0, l for 1). Check this against the original.';
+  static String get poorScanReason => currentL10n.rvReasonPoorScan;
+  static String get _unclearChars => currentL10n.rvReasonGarbled;
+  static String get _lowConfidenceReason => currentL10n.rvReasonLowConfidence;
+  static String get lookalikeReason =>
+      currentL10n.rvReasonLookalike;
 
   /// Characters that ordinary printed values do not contain; OCR produces
   /// them when it cannot read a character ("Dr. Aru?").

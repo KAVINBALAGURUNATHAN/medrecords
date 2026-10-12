@@ -94,11 +94,15 @@ class ExtractedRecord {
     this.bill = const ExtractedField.missing(),
   });
 
+  /// Marker reason of [ExtractedRecord.empty] (a const record). The review
+  /// screen shows it in the user's language (reviewReasonUnknownType).
+  static const unknownTypeReason = 'Could not determine the document type'; // l10n-ignore: marker, translated on display
+
   /// Nothing extracted; the user fills in everything.
   const ExtractedRecord.empty()
       : this(
           type: const ExtractedField.uncertain(DocumentType.other,
-              reason: 'Could not determine the document type'),
+              reason: unknownTypeReason),
         );
 
   /// Uncertain (with value Other) when classification was not confident:

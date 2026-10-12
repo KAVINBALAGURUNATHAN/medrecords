@@ -10,6 +10,7 @@ import 'grounding_validator.dart';
 import 'llm_client.dart';
 import 'medical_info_extractor.dart';
 import 'record_checks.dart';
+import '../../../l10n/l10n.dart';
 
 /// Rules + LLM + deterministic validation.
 ///
@@ -78,25 +79,25 @@ class HybridMedicalExtractor implements MedicalInfoExtractor {
       if (l.record.fieldCount == 0) {
         l = null;
         failureKind = LlmFailure.empty;
-        llmFailure = 'The AI returned nothing usable, so built-in rules were used.';
+        llmFailure = currentL10n.rvAiEmpty;
       }
     } on TimeoutException {
       failureKind = LlmFailure.timeout;
-      llmFailure = 'The AI took too long, so built-in rules were used.';
+      llmFailure = currentL10n.rvAiTimeout;
     } on _Skipped {
       failureKind = LlmFailure.skipped;
-      llmFailure = 'You chose not to wait for the AI, so built-in rules were used.';
+      llmFailure = currentL10n.rvAiSkipped;
     } on LlmException catch (e) {
       AppLogger.error('hybrid_llm', e);
       // parseJsonObject's messages: the reply was not (valid) JSON.
       failureKind = e.message.contains('JSON') ? LlmFailure.malformed : LlmFailure.error;
       llmError = e.message;
-      llmFailure = 'The AI could not read this document, so built-in rules were used.';
+      llmFailure = currentL10n.rvAiFailed;
     } catch (e) {
       AppLogger.error('hybrid_llm', e);
       // A reply in an unexpected shape (wrong types) is malformed output.
       failureKind = e is TypeError || e is FormatException ? LlmFailure.malformed : LlmFailure.error;
-      llmFailure = 'The AI could not read this document, so built-in rules were used.';
+      llmFailure = currentL10n.rvAiFailed;
     }
 
     if (l == null) {
@@ -104,7 +105,7 @@ class HybridMedicalExtractor implements MedicalInfoExtractor {
       return ExtractorOutput(
         record: record,
         rejectedValues: r?.rejectedValues ?? 0,
-        fallbackReason: r == null ? 'Automatic extraction failed. Please enter the details.' : llmFailure,
+        fallbackReason: r == null ? currentL10n.rvExtractionFailed : llmFailure,
         llmFailure: failureKind,
         llmError: llmError,
         decisions: {for (final f in _fieldNames) f: _soloDecision(_present(record, f), DecisionSource.rules)},
@@ -203,8 +204,8 @@ class _Merge {
   final decisions = <String, FieldDecision>{};
   int rejected = 0;
 
-  static const _conflict = 'The built-in rules and the AI read this differently. Check it against the original.';
-  static const _notInText = 'Not found word for word in the document. Check it against the original.';
+  static String get _conflict => currentL10n.rvReasonConflict;
+  static String get _notInText => currentL10n.rvReasonNotInText;
 
   ({ExtractedRecord record, Map<String, FieldDecision> decisions, int rejected}) run() {
     final type = _type();
@@ -219,14 +220,14 @@ class _Merge {
         date.value != null &&
         followUpDate.value != null &&
         _sameDay(date.value!, followUpDate.value!)) {
-      date = ExtractedField.uncertain(date.value!, reason: 'This may be the follow-up date. Check the document date.');
+      date = ExtractedField.uncertain(date.value!, reason: currentL10n.rvReasonMaybeFollowUpDate);
     }
     var hospital = _text('hospital', r.hospital, l.hospital);
     // A lab or scan centre is the right facility for a lab or imaging
     // report; elsewhere it may be a pharmacy/lab printed on the page.
     final labOrScan = type.isFound && const {DocumentType.labReport, DocumentType.scan}.contains(type.value);
     if (hospital.value case final h? when !labOrScan && _notAHospital.hasMatch(h)) {
-      hospital = ExtractedField.uncertain(h, reason: 'This may be a pharmacy or lab, not the hospital. Please check.');
+      hospital = ExtractedField.uncertain(h, reason: currentL10n.rvReasonMaybePharmacy);
     }
     final labs = _labs();
     final meds = _medicines(labs);
@@ -365,7 +366,7 @@ class _Merge {
   }
 
   static String _alternative(String other) =>
-      'The built-in rules and the AI read this differently. The AI read "$other". Check it against the original.';
+      currentL10n.rvReasonAiAlternative(other);
 
   /// B / C: one extractor only. Kept when supported by the text.
   ExtractedField<String> _single(String field, ExtractedField<String> f, DecisionSource s) {
@@ -441,7 +442,7 @@ class _Merge {
       }
       if (written && !b.isUncertain) {
         decisions[field] = const FieldDecision(DecisionSource.llm, DecisionValidation.uncertain, 'date may be misread');
-        return ExtractedField.uncertain(y, reason: 'Day and month could be swapped. Check the date.');
+        return ExtractedField.uncertain(y, reason: currentL10n.rvReasonDaySwap);
       }
       decisions[field] = FieldDecision(
         DecisionSource.llm,
@@ -484,8 +485,8 @@ class _Merge {
     return ExtractedField.uncertain(
       x,
       reason: gy
-          ? 'The built-in rules and the AI found different dates. The AI read ${_ymd(y)}. Check the date.'
-          : 'The built-in rules and the AI found different dates. Check the date.',
+          ? currentL10n.rvReasonDatesDifferAi(_ymd(y))
+          : currentL10n.rvReasonDatesDiffer,
     );
   }
 
@@ -510,7 +511,7 @@ class _Merge {
       // The rules saw several documents in one file: whatever the AI picks,
       // the user decides.
       decisions['type'] = const FieldDecision(DecisionSource.rules, DecisionValidation.uncertain, 'several documents');
-      return ExtractedField.uncertain(lv ?? several, reason: rt.reason ?? 'Please check the document type.');
+      return ExtractedField.uncertain(lv ?? several, reason: rt.reason ?? currentL10n.rvReasonCheckType);
     }
     if (rv != null && lv != null) {
       if (rv == lv) {
@@ -520,7 +521,7 @@ class _Merge {
       decisions['type'] = const FieldDecision(DecisionSource.both, DecisionValidation.uncertain, 'conflict');
       return ExtractedField.uncertain(
         support(lv) > support(rv) ? lv : rv,
-        reason: 'The built-in rules and the AI suggest different types. Please choose.',
+        reason: currentL10n.rvReasonTypesDiffer,
       );
     }
     if (rv != null) {
@@ -535,12 +536,12 @@ class _Merge {
         return ExtractedField.found(lv);
       }
       decisions['type'] = const FieldDecision(DecisionSource.llm, DecisionValidation.uncertain, 'no keyword support');
-      return ExtractedField.uncertain(lv, reason: 'Suggested from the content. Please confirm the type.');
+      return ExtractedField.uncertain(lv, reason: currentL10n.rvReasonTypeSuggested);
     }
     decisions['type'] = const FieldDecision(DecisionSource.none, DecisionValidation.uncertain);
-    return const ExtractedField.uncertain(
+    return ExtractedField.uncertain(
       DocumentType.other,
-      reason: 'The document type is unclear. Please choose it.',
+      reason: currentL10n.rvReasonTypeUnclear,
     );
   }
 
@@ -596,10 +597,10 @@ class _Merge {
   /// Supported by the text: written, or written with OCR look-alikes.
   bool _supported(String? s) => s != null && v.check(s) != GroundingMatch.none;
 
-  static const _ocrReason = 'The scan is unclear here. Check it against the original.';
+  static String get _ocrReason => currentL10n.rvReasonOcrUnclear;
 
   static String _listConflict(List<String> notes) =>
-      'The built-in rules and the AI read this differently (${notes.join('; ')}). Check it against the original.';
+      currentL10n.rvReasonListConflict(notes.join('; '));
 
   List<ExtractedItem<LabResult>> _labs() {
     final out = <ExtractedItem<LabResult>>[];
@@ -627,16 +628,16 @@ class _Merge {
       used.add(i);
       final b = l.labResults[i];
       final notes = <String>[];
-      final value = _pick(a.value.value, b.value.value, preferFirst: true, label: 'result', notes: notes);
-      final unit = _pick(a.value.unit, b.value.unit, preferFirst: true, label: 'unit', notes: notes);
+      final value = _pick(a.value.value, b.value.value, preferFirst: true, label: currentL10n.rvFieldResult, notes: notes);
+      final unit = _pick(a.value.unit, b.value.unit, preferFirst: true, label: currentL10n.rvFieldUnit, notes: notes);
       final range = _pick(
         a.value.referenceRange,
         b.value.referenceRange,
         preferFirst: true,
-        label: 'range',
+        label: currentL10n.rvFieldRange,
         notes: notes,
       );
-      final method = _pick(a.value.method, b.value.method, preferFirst: true, label: 'method', notes: notes);
+      final method = _pick(a.value.method, b.value.method, preferFirst: true, label: currentL10n.rvFieldMethod, notes: notes);
       out.add(
         ExtractedItem(
           LabResult(
@@ -713,20 +714,20 @@ class _Merge {
       final b = l.medicines[i];
       // Sub-values: the AI separates them better; the rules keep line text.
       final notes = <String>[];
-      final dosage = _pick(a.value.dosage, b.value.dosage, preferFirst: false, label: 'strength', notes: notes);
+      final dosage = _pick(a.value.dosage, b.value.dosage, preferFirst: false, label: currentL10n.rvFieldStrength, notes: notes);
       final frequency = _pick(
         a.value.frequency,
         b.value.frequency,
         preferFirst: false,
-        label: 'frequency',
+        label: currentL10n.rvFieldFrequency,
         notes: notes,
       );
-      final duration = _pick(a.value.duration, b.value.duration, preferFirst: false, label: 'duration', notes: notes);
+      final duration = _pick(a.value.duration, b.value.duration, preferFirst: false, label: currentL10n.rvFieldDuration, notes: notes);
       final instructions = _pick(
         a.value.instructions,
         b.value.instructions,
         preferFirst: false,
-        label: 'instructions',
+        label: currentL10n.rvFieldInstructions,
         notes: notes,
       );
       out.add(
@@ -815,11 +816,11 @@ class _Merge {
     if (ga) {
       // Both written: never picked silently. The rules' value is kept (it
       // was read from its own line) and the AI's reading is named.
-      notes.add('$label: the AI read "$b"');
+      notes.add(currentL10n.rvNoteAiRead(label, b));
       return a;
     }
     rejected++;
-    notes.add('$label differs');
+    notes.add(currentL10n.rvNoteDiffers(label));
     return a;
   }
 
