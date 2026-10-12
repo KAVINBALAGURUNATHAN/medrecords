@@ -1030,5 +1030,261 @@
   "cloudAiWhen": "It is used only when you tap “Read with cloud AI” (or “Read handwriting with cloud AI”) on a document. Nothing is sent automatically.",
   "cloudAiSent": "What is sent: only the text read from the document on this phone, or, when that text is unusable or the document looks handwritten or scanned, the photo or pictures of its pages (up to 6). It goes to this app’s cloud AI service, which passes it to an AI provider chosen by the app owner. The app does not store it.",
   "cloudAiAskTitle": "Ask before sending handwriting",
-  "cloudAiAskSubtitle": "Show what will be sent and to whom before page pictures leave this phone (recommended)."
+  "cloudAiAskSubtitle": "Show what will be sent and to whom before page pictures leave this phone (recommended).",
+  "todayTitle": "Today",
+  "todayTitleFor": "Today — {name}",
+  "@todayTitleFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "todayLoadError": "Unable to load today’s plan.",
+  "todayEveryone": "Everyone",
+  "todayMedicinesToday": "Medicines today",
+  "todayNoMedicineReminders": "No medicine reminders today",
+  "todayNoMedicineRemindersMessage": "Medicines with reminder times show here, with buttons to mark them taken.",
+  "todaySetMedicineReminders": "Set medicine reminders",
+  "todayNotAssignedToAnyone": "Not assigned to anyone",
+  "todayNotAssigned": "Not assigned",
+  "todayThisWeek": "This week",
+  "todayNextAppointment": "Next appointment",
+  "todayDueSoon": "Due soon",
+  "todayNoRepeatTestsDue": "No repeat tests due in the next {days} days.",
+  "@todayNoRepeatTestsDue": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "todayRepeatTestWasDue": "Repeat test · was due on {date}",
+  "@todayRepeatTestWasDue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "todayRepeatTestDueOn": "Repeat test · due on {date}",
+  "@todayRepeatTestDueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "todayRepeatTestDueRelative": "Repeat test · due {when} ({date})",
+  "@todayRepeatTestDueRelative": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "todayOpenMissedSemantics": "{line}. Open missed doses",
+  "@todayOpenMissedSemantics": {
+    "placeholders": {
+      "line": {
+        "type": "String"
+      }
+    }
+  },
+  "todayOpenMissedSemanticsFor": "{name}: {line}. Open missed doses",
+  "@todayOpenMissedSemanticsFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "line": {
+        "type": "String"
+      }
+    }
+  },
+  "todaySaveError": "Unable to save. Please try again.",
+  "todayUndoError": "Unable to undo. Please try again.",
+  "todayMarkTaken": "Mark {name} at {time} as taken",
+  "@todayMarkTaken": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "todayTakenButton": "Taken",
+  "todayMarkSkipped": "Mark {name} at {time} as skipped",
+  "@todayMarkSkipped": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "todaySkipButton": "Skip",
+  "todayUndoDose": "Undo {name} at {time}",
+  "@todayUndoDose": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "todayUndoButton": "Undo",
+  "todayTimeNotSet": "Time not set",
+  "todayForPerson": "For {name}",
+  "@todayForPerson": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "todayView": "View",
+  "todayNoUpcomingAppointments": "No upcoming appointments",
+  "todayAddReport": "Add a report",
+  "todayAddReportText": "Take a photo of a prescription or lab report, or pick a PDF.",
+  "todaySetRemindersText": "Get a reminder at each time, and mark doses taken here.",
+  "todayAddAppointment": "Add an appointment",
+  "todayAddAppointmentText": "Keep the next doctor visit in one place.",
+  "todayWelcome": "Welcome! Let’s get started",
+  "todayThreeSteps": "Three simple steps. You can do them in any order.",
+  "todayStep": "Step {step}: {title}",
+  "@todayStep": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "trendsTitle": "Trends",
+  "trendsTestResultsTab": "Test results",
+  "trendsMedicinesTakenTab": "Medicines taken",
+  "trendsLoadError": "Unable to load your records.",
+  "trendsEmptyTitle": "No trends yet",
+  "trendsEmptyMessage": "You will see a chart here when the same test, with a number result, is in two or more reports that have a date.",
+  "trendsAddRecord": "Add record",
+  "trendsFootnote": "Only results written as plain numbers in dated reports are shown. Reference ranges can differ between labs.",
+  "trendsDiscussWithDoctor": "Discuss results with your doctor.",
+  "trendsResultsCount": "{count, plural, =1{1 result} other{{count} results}}",
+  "@trendsResultsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trendsShadedRange": "Shaded: reference range on the latest report ({range})",
+  "@trendsShadedRange": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "trendsLatestRange": "Latest reference range: {range}",
+  "@trendsLatestRange": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "trendsChartSemantics": "{count, plural, =1{Chart of {name}: 1 result from {from} to {to}. Values are listed below.} other{Chart of {name}: {count} results from {from} to {to}. Values are listed below.}}",
+  "@trendsChartSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "trendsDoseHistoryLoadError": "Unable to load the dose history.",
+  "trendsEveryone": "Everyone",
+  "trendsNoDosesTitle": "No doses to show yet",
+  "trendsNoDosesMessage": "Each medicine with reminder times shows here, with how many doses were taken each week.",
+  "trendsForPerson": "For {name}",
+  "@trendsForPerson": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "trendsDosesEachWeek": "Doses taken each week (Monday to Sunday)",
+  "trendsWeeksFootnote": "Weeks with no doses due are left out. A dose not marked within {hours} hours of its time counts as missed.",
+  "@trendsWeeksFootnote": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "trendsPage": "Page {page}",
+  "@trendsPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "trendsSpecimen": "Specimen: {specimen}",
+  "@trendsSpecimen": {
+    "placeholders": {
+      "specimen": {
+        "type": "String"
+      }
+    }
+  },
+  "trendsMethod": "Method: {method}",
+  "@trendsMethod": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "trendsAnotherResult": "Another result for this test is listed too",
+  "trendsAlsoPrintedOn": "{count, plural, =1{Also printed on page {pages}} other{Also printed on pages {pages}}}",
+  "@trendsAlsoPrintedOn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "pages": {
+        "type": "String"
+      }
+    }
+  },
+  "trendsPrintedTimes": "{count, plural, =2{Printed twice in this report} other{Printed {count} times in this report}}",
+  "@trendsPrintedTimes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

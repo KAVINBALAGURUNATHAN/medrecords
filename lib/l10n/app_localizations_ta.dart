@@ -1289,4 +1289,277 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get cloudAiAskSubtitle =>
       'பக்கப் படங்கள் இந்த போனை விட்டுச் செல்லும் முன், என்ன அனுப்பப்படும், யாருக்கு என்று காட்டு (பரிந்துரைக்கப்படுகிறது).';
+
+  @override
+  String get todayTitle => 'இன்று';
+
+  @override
+  String todayTitleFor(String name) {
+    return 'இன்று — $name';
+  }
+
+  @override
+  String get todayLoadError => 'இன்றைய திட்டத்தைக் காட்ட முடியவில்லை.';
+
+  @override
+  String get todayEveryone => 'அனைவரும்';
+
+  @override
+  String get todayMedicinesToday => 'இன்றைய மருந்துகள்';
+
+  @override
+  String get todayNoMedicineReminders => 'இன்று மருந்து நினைவூட்டல்கள் இல்லை';
+
+  @override
+  String get todayNoMedicineRemindersMessage =>
+      'நினைவூட்டல் நேரம் உள்ள மருந்துகள் இங்கே தோன்றும், எடுத்ததைக் குறிக்கும் பட்டன்களுடன்.';
+
+  @override
+  String get todaySetMedicineReminders => 'மருந்து நினைவூட்டல் அமை';
+
+  @override
+  String get todayNotAssignedToAnyone => 'யாருக்கும் ஒதுக்கப்படவில்லை';
+
+  @override
+  String get todayNotAssigned => 'ஒதுக்கப்படவில்லை';
+
+  @override
+  String get todayThisWeek => 'இந்த வாரம்';
+
+  @override
+  String get todayNextAppointment => 'அடுத்த டாக்டர் சந்திப்பு';
+
+  @override
+  String get todayDueSoon => 'விரைவில் வர இருப்பவை';
+
+  @override
+  String todayNoRepeatTestsDue(int days) {
+    return 'அடுத்த $days நாட்களில் மீண்டும் செய்ய வேண்டிய பரிசோதனை இல்லை.';
+  }
+
+  @override
+  String todayRepeatTestWasDue(String date) {
+    return 'மீண்டும் பரிசோதனை · $date அன்று செய்திருக்க வேண்டும்';
+  }
+
+  @override
+  String todayRepeatTestDueOn(String date) {
+    return 'மீண்டும் பரிசோதனை · $date அன்று';
+  }
+
+  @override
+  String todayRepeatTestDueRelative(String when, String date) {
+    return 'மீண்டும் பரிசோதனை · $when ($date)';
+  }
+
+  @override
+  String todayOpenMissedSemantics(String line) {
+    return '$line. தவறிய டோஸைத் திற';
+  }
+
+  @override
+  String todayOpenMissedSemanticsFor(String name, String line) {
+    return '$name: $line. தவறிய டோஸைத் திற';
+  }
+
+  @override
+  String get todaySaveError =>
+      'சேமிக்க முடியவில்லை. மீண்டும் முயற்சி செய்யுங்கள்.';
+
+  @override
+  String get todayUndoError =>
+      'செயல்தவிர்க்க முடியவில்லை. மீண்டும் முயற்சி செய்யுங்கள்.';
+
+  @override
+  String todayMarkTaken(String name, String time) {
+    return '$time $name எடுத்ததாகக் குறி';
+  }
+
+  @override
+  String get todayTakenButton => 'எடுத்தேன்';
+
+  @override
+  String todayMarkSkipped(String name, String time) {
+    return '$time $name தவிர்த்ததாகக் குறி';
+  }
+
+  @override
+  String get todaySkipButton => 'தவிர்';
+
+  @override
+  String todayUndoDose(String name, String time) {
+    return '$time $name — செயல்தவிர்';
+  }
+
+  @override
+  String get todayUndoButton => 'செயல்தவிர்';
+
+  @override
+  String get todayTimeNotSet => 'நேரம் அமைக்கப்படவில்லை';
+
+  @override
+  String todayForPerson(String name) {
+    return '$name-க்கு';
+  }
+
+  @override
+  String get todayView => 'பார்';
+
+  @override
+  String get todayNoUpcomingAppointments =>
+      'வரவிருக்கும் டாக்டர் சந்திப்புகள் இல்லை';
+
+  @override
+  String get todayAddReport => 'ரிப்போர்ட் சேர்';
+
+  @override
+  String get todayAddReportText =>
+      'மருந்துச் சீட்டு அல்லது லேப் ரிப்போர்ட்டைப் போட்டோ எடுங்கள், அல்லது ஒரு PDF-ஐத் தேர்ந்தெடுங்கள்.';
+
+  @override
+  String get todaySetRemindersText =>
+      'ஒவ்வொரு நேரத்திலும் நினைவூட்டல் பெறுங்கள், எடுத்த டோஸை இங்கே குறியுங்கள்.';
+
+  @override
+  String get todayAddAppointment => 'டாக்டர் சந்திப்பைச் சேர்';
+
+  @override
+  String get todayAddAppointmentText =>
+      'அடுத்த டாக்டர் வருகையை ஒரே இடத்தில் வைத்திருங்கள்.';
+
+  @override
+  String get todayWelcome => 'வணக்கம்! தொடங்கலாம்';
+
+  @override
+  String get todayThreeSteps =>
+      'மூன்று எளிய படிகள். எந்த வரிசையிலும் செய்யலாம்.';
+
+  @override
+  String todayStep(int step, String title) {
+    return 'படி $step: $title';
+  }
+
+  @override
+  String get trendsTitle => 'மாற்றங்கள்';
+
+  @override
+  String get trendsTestResultsTab => 'பரிசோதனை முடிவுகள்';
+
+  @override
+  String get trendsMedicinesTakenTab => 'எடுத்த மருந்துகள்';
+
+  @override
+  String get trendsLoadError => 'உங்கள் பதிவுகளைக் காட்ட முடியவில்லை.';
+
+  @override
+  String get trendsEmptyTitle => 'இன்னும் மாற்றங்கள் இல்லை';
+
+  @override
+  String get trendsEmptyMessage =>
+      'ஒரே பரிசோதனை, எண் முடிவுடன், தேதி உள்ள இரண்டு அல்லது அதற்கு மேற்பட்ட ரிப்போர்ட்டுகளில் இருந்தால், இங்கே ஒரு வரைபடம் தோன்றும்.';
+
+  @override
+  String get trendsAddRecord => 'பதிவு சேர்';
+
+  @override
+  String get trendsFootnote =>
+      'தேதி உள்ள ரிப்போர்ட்டுகளில் எண்ணாக எழுதிய முடிவுகள் மட்டுமே காட்டப்படும். சாதாரண அளவுகள் லேபுக்கு லேப் மாறலாம்.';
+
+  @override
+  String get trendsDiscussWithDoctor =>
+      'முடிவுகளைப் பற்றி உங்கள் டாக்டரிடம் பேசுங்கள்.';
+
+  @override
+  String trendsResultsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count முடிவுகள்',
+      one: '1 முடிவு',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trendsShadedRange(String range) {
+    return 'நிழலிட்ட பகுதி: கடைசி ரிப்போர்ட்டில் உள்ள சாதாரண அளவு ($range)';
+  }
+
+  @override
+  String trendsLatestRange(String range) {
+    return 'கடைசி சாதாரண அளவு: $range';
+  }
+
+  @override
+  String trendsChartSemantics(String name, int count, String from, String to) {
+    return '$name வரைபடம்: $from முதல் $to வரை $count முடிவுகள். மதிப்புகள் கீழே உள்ளன.';
+  }
+
+  @override
+  String get trendsDoseHistoryLoadError => 'டோஸ் வரலாற்றைக் காட்ட முடியவில்லை.';
+
+  @override
+  String get trendsEveryone => 'அனைவரும்';
+
+  @override
+  String get trendsNoDosesTitle => 'காட்ட இன்னும் டோஸ் இல்லை';
+
+  @override
+  String get trendsNoDosesMessage =>
+      'நினைவூட்டல் நேரம் உள்ள ஒவ்வொரு மருந்தும், ஒவ்வொரு வாரமும் எத்தனை டோஸ் எடுத்தீர்கள் என்பதுடன் இங்கே தோன்றும்.';
+
+  @override
+  String trendsForPerson(String name) {
+    return '$name-க்கு';
+  }
+
+  @override
+  String get trendsDosesEachWeek =>
+      'ஒவ்வொரு வாரமும் எடுத்த டோஸ் (திங்கள் முதல் ஞாயிறு வரை)';
+
+  @override
+  String trendsWeeksFootnote(int hours) {
+    return 'டோஸ் இல்லாத வாரங்கள் காட்டப்படாது. நேரத்திலிருந்து $hours மணி நேரத்துக்குள் குறிக்கப்படாத டோஸ் \"தவறியது\" எனக் கணக்கிடப்படும்.';
+  }
+
+  @override
+  String trendsPage(int page) {
+    return 'பக்கம் $page';
+  }
+
+  @override
+  String trendsSpecimen(String specimen) {
+    return 'மாதிரி: $specimen';
+  }
+
+  @override
+  String trendsMethod(String method) {
+    return 'முறை: $method';
+  }
+
+  @override
+  String get trendsAnotherResult =>
+      'இந்தப் பரிசோதனைக்கு வேறொரு முடிவும் உள்ளது';
+
+  @override
+  String trendsAlsoPrintedOn(int count, String pages) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'பக்கங்கள் $pages-இலும் அச்சிடப்பட்டுள்ளது',
+      one: 'பக்கம் $pages-இலும் அச்சிடப்பட்டுள்ளது',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trendsPrintedTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'இந்த ரிப்போர்ட்டில் $count முறை அச்சிடப்பட்டுள்ளது',
+      two: 'இந்த ரிப்போர்ட்டில் இரண்டு முறை அச்சிடப்பட்டுள்ளது',
+    );
+    return '$_temp0';
+  }
 }

@@ -2035,6 +2035,396 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show what will be sent and to whom before page pictures leave this phone (recommended).'**
   String get cloudAiAskSubtitle;
+
+  /// No description provided for @todayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get todayTitle;
+
+  /// No description provided for @todayTitleFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Today — {name}'**
+  String todayTitleFor(String name);
+
+  /// No description provided for @todayLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load today’s plan.'**
+  String get todayLoadError;
+
+  /// No description provided for @todayEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone'**
+  String get todayEveryone;
+
+  /// No description provided for @todayMedicinesToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicines today'**
+  String get todayMedicinesToday;
+
+  /// No description provided for @todayNoMedicineReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'No medicine reminders today'**
+  String get todayNoMedicineReminders;
+
+  /// No description provided for @todayNoMedicineRemindersMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicines with reminder times show here, with buttons to mark them taken.'**
+  String get todayNoMedicineRemindersMessage;
+
+  /// No description provided for @todaySetMedicineReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Set medicine reminders'**
+  String get todaySetMedicineReminders;
+
+  /// No description provided for @todayNotAssignedToAnyone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not assigned to anyone'**
+  String get todayNotAssignedToAnyone;
+
+  /// No description provided for @todayNotAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Not assigned'**
+  String get todayNotAssigned;
+
+  /// No description provided for @todayThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get todayThisWeek;
+
+  /// No description provided for @todayNextAppointment.
+  ///
+  /// In en, this message translates to:
+  /// **'Next appointment'**
+  String get todayNextAppointment;
+
+  /// No description provided for @todayDueSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Due soon'**
+  String get todayDueSoon;
+
+  /// No description provided for @todayNoRepeatTestsDue.
+  ///
+  /// In en, this message translates to:
+  /// **'No repeat tests due in the next {days} days.'**
+  String todayNoRepeatTestsDue(int days);
+
+  /// No description provided for @todayRepeatTestWasDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat test · was due on {date}'**
+  String todayRepeatTestWasDue(String date);
+
+  /// No description provided for @todayRepeatTestDueOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat test · due on {date}'**
+  String todayRepeatTestDueOn(String date);
+
+  /// No description provided for @todayRepeatTestDueRelative.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat test · due {when} ({date})'**
+  String todayRepeatTestDueRelative(String when, String date);
+
+  /// No description provided for @todayOpenMissedSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{line}. Open missed doses'**
+  String todayOpenMissedSemantics(String line);
+
+  /// No description provided for @todayOpenMissedSemanticsFor.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: {line}. Open missed doses'**
+  String todayOpenMissedSemanticsFor(String name, String line);
+
+  /// No description provided for @todaySaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to save. Please try again.'**
+  String get todaySaveError;
+
+  /// No description provided for @todayUndoError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to undo. Please try again.'**
+  String get todayUndoError;
+
+  /// No description provided for @todayMarkTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark {name} at {time} as taken'**
+  String todayMarkTaken(String name, String time);
+
+  /// No description provided for @todayTakenButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken'**
+  String get todayTakenButton;
+
+  /// No description provided for @todayMarkSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark {name} at {time} as skipped'**
+  String todayMarkSkipped(String name, String time);
+
+  /// No description provided for @todaySkipButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get todaySkipButton;
+
+  /// No description provided for @todayUndoDose.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo {name} at {time}'**
+  String todayUndoDose(String name, String time);
+
+  /// No description provided for @todayUndoButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get todayUndoButton;
+
+  /// No description provided for @todayTimeNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Time not set'**
+  String get todayTimeNotSet;
+
+  /// No description provided for @todayForPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'For {name}'**
+  String todayForPerson(String name);
+
+  /// No description provided for @todayView.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get todayView;
+
+  /// No description provided for @todayNoUpcomingAppointments.
+  ///
+  /// In en, this message translates to:
+  /// **'No upcoming appointments'**
+  String get todayNoUpcomingAppointments;
+
+  /// No description provided for @todayAddReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a report'**
+  String get todayAddReport;
+
+  /// No description provided for @todayAddReportText.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo of a prescription or lab report, or pick a PDF.'**
+  String get todayAddReportText;
+
+  /// No description provided for @todaySetRemindersText.
+  ///
+  /// In en, this message translates to:
+  /// **'Get a reminder at each time, and mark doses taken here.'**
+  String get todaySetRemindersText;
+
+  /// No description provided for @todayAddAppointment.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an appointment'**
+  String get todayAddAppointment;
+
+  /// No description provided for @todayAddAppointmentText.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the next doctor visit in one place.'**
+  String get todayAddAppointmentText;
+
+  /// No description provided for @todayWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome! Let’s get started'**
+  String get todayWelcome;
+
+  /// No description provided for @todayThreeSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Three simple steps. You can do them in any order.'**
+  String get todayThreeSteps;
+
+  /// No description provided for @todayStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step}: {title}'**
+  String todayStep(int step, String title);
+
+  /// No description provided for @trendsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trends'**
+  String get trendsTitle;
+
+  /// No description provided for @trendsTestResultsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Test results'**
+  String get trendsTestResultsTab;
+
+  /// No description provided for @trendsMedicinesTakenTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicines taken'**
+  String get trendsMedicinesTakenTab;
+
+  /// No description provided for @trendsLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load your records.'**
+  String get trendsLoadError;
+
+  /// No description provided for @trendsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No trends yet'**
+  String get trendsEmptyTitle;
+
+  /// No description provided for @trendsEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You will see a chart here when the same test, with a number result, is in two or more reports that have a date.'**
+  String get trendsEmptyMessage;
+
+  /// No description provided for @trendsAddRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Add record'**
+  String get trendsAddRecord;
+
+  /// No description provided for @trendsFootnote.
+  ///
+  /// In en, this message translates to:
+  /// **'Only results written as plain numbers in dated reports are shown. Reference ranges can differ between labs.'**
+  String get trendsFootnote;
+
+  /// No description provided for @trendsDiscussWithDoctor.
+  ///
+  /// In en, this message translates to:
+  /// **'Discuss results with your doctor.'**
+  String get trendsDiscussWithDoctor;
+
+  /// No description provided for @trendsResultsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 result} other{{count} results}}'**
+  String trendsResultsCount(int count);
+
+  /// No description provided for @trendsShadedRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Shaded: reference range on the latest report ({range})'**
+  String trendsShadedRange(String range);
+
+  /// No description provided for @trendsLatestRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest reference range: {range}'**
+  String trendsLatestRange(String range);
+
+  /// No description provided for @trendsChartSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Chart of {name}: 1 result from {from} to {to}. Values are listed below.} other{Chart of {name}: {count} results from {from} to {to}. Values are listed below.}}'**
+  String trendsChartSemantics(String name, int count, String from, String to);
+
+  /// No description provided for @trendsDoseHistoryLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load the dose history.'**
+  String get trendsDoseHistoryLoadError;
+
+  /// No description provided for @trendsEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone'**
+  String get trendsEveryone;
+
+  /// No description provided for @trendsNoDosesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No doses to show yet'**
+  String get trendsNoDosesTitle;
+
+  /// No description provided for @trendsNoDosesMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Each medicine with reminder times shows here, with how many doses were taken each week.'**
+  String get trendsNoDosesMessage;
+
+  /// No description provided for @trendsForPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'For {name}'**
+  String trendsForPerson(String name);
+
+  /// No description provided for @trendsDosesEachWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Doses taken each week (Monday to Sunday)'**
+  String get trendsDosesEachWeek;
+
+  /// No description provided for @trendsWeeksFootnote.
+  ///
+  /// In en, this message translates to:
+  /// **'Weeks with no doses due are left out. A dose not marked within {hours} hours of its time counts as missed.'**
+  String trendsWeeksFootnote(int hours);
+
+  /// No description provided for @trendsPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page}'**
+  String trendsPage(int page);
+
+  /// No description provided for @trendsSpecimen.
+  ///
+  /// In en, this message translates to:
+  /// **'Specimen: {specimen}'**
+  String trendsSpecimen(String specimen);
+
+  /// No description provided for @trendsMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Method: {method}'**
+  String trendsMethod(String method);
+
+  /// No description provided for @trendsAnotherResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Another result for this test is listed too'**
+  String get trendsAnotherResult;
+
+  /// No description provided for @trendsAlsoPrintedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Also printed on page {pages}} other{Also printed on pages {pages}}}'**
+  String trendsAlsoPrintedOn(int count, String pages);
+
+  /// No description provided for @trendsPrintedTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =2{Printed twice in this report} other{Printed {count} times in this report}}'**
+  String trendsPrintedTimes(int count);
 }
 
 class _AppLocalizationsDelegate

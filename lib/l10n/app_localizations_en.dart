@@ -1300,4 +1300,280 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get cloudAiAskSubtitle =>
       'Show what will be sent and to whom before page pictures leave this phone (recommended).';
+
+  @override
+  String get todayTitle => 'Today';
+
+  @override
+  String todayTitleFor(String name) {
+    return 'Today — $name';
+  }
+
+  @override
+  String get todayLoadError => 'Unable to load today’s plan.';
+
+  @override
+  String get todayEveryone => 'Everyone';
+
+  @override
+  String get todayMedicinesToday => 'Medicines today';
+
+  @override
+  String get todayNoMedicineReminders => 'No medicine reminders today';
+
+  @override
+  String get todayNoMedicineRemindersMessage =>
+      'Medicines with reminder times show here, with buttons to mark them taken.';
+
+  @override
+  String get todaySetMedicineReminders => 'Set medicine reminders';
+
+  @override
+  String get todayNotAssignedToAnyone => 'Not assigned to anyone';
+
+  @override
+  String get todayNotAssigned => 'Not assigned';
+
+  @override
+  String get todayThisWeek => 'This week';
+
+  @override
+  String get todayNextAppointment => 'Next appointment';
+
+  @override
+  String get todayDueSoon => 'Due soon';
+
+  @override
+  String todayNoRepeatTestsDue(int days) {
+    return 'No repeat tests due in the next $days days.';
+  }
+
+  @override
+  String todayRepeatTestWasDue(String date) {
+    return 'Repeat test · was due on $date';
+  }
+
+  @override
+  String todayRepeatTestDueOn(String date) {
+    return 'Repeat test · due on $date';
+  }
+
+  @override
+  String todayRepeatTestDueRelative(String when, String date) {
+    return 'Repeat test · due $when ($date)';
+  }
+
+  @override
+  String todayOpenMissedSemantics(String line) {
+    return '$line. Open missed doses';
+  }
+
+  @override
+  String todayOpenMissedSemanticsFor(String name, String line) {
+    return '$name: $line. Open missed doses';
+  }
+
+  @override
+  String get todaySaveError => 'Unable to save. Please try again.';
+
+  @override
+  String get todayUndoError => 'Unable to undo. Please try again.';
+
+  @override
+  String todayMarkTaken(String name, String time) {
+    return 'Mark $name at $time as taken';
+  }
+
+  @override
+  String get todayTakenButton => 'Taken';
+
+  @override
+  String todayMarkSkipped(String name, String time) {
+    return 'Mark $name at $time as skipped';
+  }
+
+  @override
+  String get todaySkipButton => 'Skip';
+
+  @override
+  String todayUndoDose(String name, String time) {
+    return 'Undo $name at $time';
+  }
+
+  @override
+  String get todayUndoButton => 'Undo';
+
+  @override
+  String get todayTimeNotSet => 'Time not set';
+
+  @override
+  String todayForPerson(String name) {
+    return 'For $name';
+  }
+
+  @override
+  String get todayView => 'View';
+
+  @override
+  String get todayNoUpcomingAppointments => 'No upcoming appointments';
+
+  @override
+  String get todayAddReport => 'Add a report';
+
+  @override
+  String get todayAddReportText =>
+      'Take a photo of a prescription or lab report, or pick a PDF.';
+
+  @override
+  String get todaySetRemindersText =>
+      'Get a reminder at each time, and mark doses taken here.';
+
+  @override
+  String get todayAddAppointment => 'Add an appointment';
+
+  @override
+  String get todayAddAppointmentText =>
+      'Keep the next doctor visit in one place.';
+
+  @override
+  String get todayWelcome => 'Welcome! Let’s get started';
+
+  @override
+  String get todayThreeSteps =>
+      'Three simple steps. You can do them in any order.';
+
+  @override
+  String todayStep(int step, String title) {
+    return 'Step $step: $title';
+  }
+
+  @override
+  String get trendsTitle => 'Trends';
+
+  @override
+  String get trendsTestResultsTab => 'Test results';
+
+  @override
+  String get trendsMedicinesTakenTab => 'Medicines taken';
+
+  @override
+  String get trendsLoadError => 'Unable to load your records.';
+
+  @override
+  String get trendsEmptyTitle => 'No trends yet';
+
+  @override
+  String get trendsEmptyMessage =>
+      'You will see a chart here when the same test, with a number result, is in two or more reports that have a date.';
+
+  @override
+  String get trendsAddRecord => 'Add record';
+
+  @override
+  String get trendsFootnote =>
+      'Only results written as plain numbers in dated reports are shown. Reference ranges can differ between labs.';
+
+  @override
+  String get trendsDiscussWithDoctor => 'Discuss results with your doctor.';
+
+  @override
+  String trendsResultsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count results',
+      one: '1 result',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trendsShadedRange(String range) {
+    return 'Shaded: reference range on the latest report ($range)';
+  }
+
+  @override
+  String trendsLatestRange(String range) {
+    return 'Latest reference range: $range';
+  }
+
+  @override
+  String trendsChartSemantics(String name, int count, String from, String to) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Chart of $name: $count results from $from to $to. Values are listed below.',
+      one:
+          'Chart of $name: 1 result from $from to $to. Values are listed below.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trendsDoseHistoryLoadError => 'Unable to load the dose history.';
+
+  @override
+  String get trendsEveryone => 'Everyone';
+
+  @override
+  String get trendsNoDosesTitle => 'No doses to show yet';
+
+  @override
+  String get trendsNoDosesMessage =>
+      'Each medicine with reminder times shows here, with how many doses were taken each week.';
+
+  @override
+  String trendsForPerson(String name) {
+    return 'For $name';
+  }
+
+  @override
+  String get trendsDosesEachWeek => 'Doses taken each week (Monday to Sunday)';
+
+  @override
+  String trendsWeeksFootnote(int hours) {
+    return 'Weeks with no doses due are left out. A dose not marked within $hours hours of its time counts as missed.';
+  }
+
+  @override
+  String trendsPage(int page) {
+    return 'Page $page';
+  }
+
+  @override
+  String trendsSpecimen(String specimen) {
+    return 'Specimen: $specimen';
+  }
+
+  @override
+  String trendsMethod(String method) {
+    return 'Method: $method';
+  }
+
+  @override
+  String get trendsAnotherResult =>
+      'Another result for this test is listed too';
+
+  @override
+  String trendsAlsoPrintedOn(int count, String pages) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Also printed on pages $pages',
+      one: 'Also printed on page $pages',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trendsPrintedTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Printed $count times in this report',
+      two: 'Printed twice in this report',
+    );
+    return '$_temp0';
+  }
 }

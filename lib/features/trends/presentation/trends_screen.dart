@@ -16,8 +16,8 @@ import '../domain/lab_trends.dart';
 import '../domain/lab_values.dart';
 import 'medicines_taken_view.dart';
 import 'trend_chart.dart';
+import '../../../l10n/l10n.dart';
 
-const discussWithDoctor = 'Discuss results with your doctor.';
 
 /// Tests that appear in two or more dated reports of one person, each with
 /// a chart and the values as written. Values are shown, never interpreted.
@@ -73,17 +73,21 @@ class _TrendsScreenState extends State<TrendsScreen> {
   Widget build(BuildContext context) {
     final scope = AppScope.of(context);
     if (scope.doseLog == null || scope.medicines == null) {
-      return Scaffold(appBar: AppBar(title: const Text('Trends')), body: _labBody(context));
+      return Scaffold(appBar: AppBar(title: Text(context.l10n.trendsTitle)), body: _labBody(context));
     }
     return DefaultTabController(
       length: 2,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Trends'),
-          bottom: const TabBar(
+          title: Text(context.l10n.trendsTitle),
+          bottom: TabBar(
             tabs: [
-              Tab(icon: Icon(Icons.show_chart), text: 'Test results', iconMargin: EdgeInsets.only(bottom: 2)),
-              Tab(icon: Icon(Icons.medication_outlined), text: 'Medicines taken', iconMargin: EdgeInsets.only(bottom: 2)),
+              Tab(icon: const Icon(Icons.show_chart), text: context.l10n.trendsTestResultsTab, iconMargin: const EdgeInsets.only(bottom: 2)),
+              Tab(
+                icon: const Icon(Icons.medication_outlined),
+                text: context.l10n.trendsMedicinesTakenTab,
+                iconMargin: const EdgeInsets.only(bottom: 2),
+              ),
             ],
           ),
         ),
@@ -104,7 +108,7 @@ class _TrendsScreenState extends State<TrendsScreen> {
             builder: (context, snapshot) {
               if (snapshot.hasError) {
                 AppLogger.error('trends_load', snapshot.error!);
-                return const ErrorState(message: 'Unable to load your records.');
+                return ErrorState(message: context.l10n.trendsLoadError);
               }
               final all = snapshot.data;
               if (all == null) return const LoadingState();
@@ -126,11 +130,10 @@ class _TrendsScreenState extends State<TrendsScreen> {
                     child: trends.isEmpty
                         ? EmptyState(
                             icon: Icons.show_chart,
-                            title: 'No trends yet',
-                            message: 'You will see a chart here when the same test, with a number '
-                                'result, is in two or more reports that have a date.',
+                            title: context.l10n.trendsEmptyTitle,
+                            message: context.l10n.trendsEmptyMessage,
                             action: PrimaryButton(
-                              label: 'Add record',
+                              label: context.l10n.trendsAddRecord,
                               icon: Icons.add,
                               onPressed: () => startAddRecordFlow(context),
                             ),
@@ -173,12 +176,11 @@ class _Footnote extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Only results written as plain numbers in dated reports are shown. '
-            'Reference ranges can differ between labs.',
+            context.l10n.trendsFootnote,
             style: style,
           ),
           const SizedBox(height: 8),
-          Text(discussWithDoctor,
+          Text(context.l10n.trendsDiscussWithDoctor,
               style: style?.copyWith(fontWeight: FontWeight.w600, color: AppColors.text)),
         ],
       ),
@@ -197,6 +199,7 @@ class _TrendCard extends StatelessWidget {
     final muted = theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary);
     final rangeText = trend.latestRangeText;
     final range = trend.latestRange;
+    final l = context.l10n;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -210,7 +213,7 @@ class _TrendCard extends StatelessWidget {
                 style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
               ),
             ),
-            Text('${trend.points.length} results', style: muted),
+            Text(l.trendsResultsCount(trend.points.length), style: muted),
             const SizedBox(height: 12),
             TrendChart(trend: trend),
             const SizedBox(height: 8),
@@ -229,13 +232,12 @@ class _TrendCard extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text('Shaded: reference range on the latest report ($rangeText)',
-                        style: muted),
+                    child: Text(l.trendsShadedRange(rangeText ?? ''), style: muted),
                   ),
                 ],
               )
             else if (rangeText != null)
-              Text('Latest reference range: $rangeText', style: muted),
+              Text(l.trendsLatestRange(rangeText), style: muted),
             const SizedBox(height: 8),
             const Divider(),
             for (final p in trend.points.reversed) _PointRow(point: p, unit: trend.unit),
@@ -265,7 +267,7 @@ class _PointRow extends StatelessWidget {
           runSpacing: 4,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Text(formatLongDate(point.date), style: theme.textTheme.bodyMedium),
+            Text(formatLongDate(point.date, locale: context.l10n.localeName), style: theme.textTheme.bodyMedium),
             Text(value, style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
             if (position != null && position != RangePosition.within) RangeBadge(position),
           ],

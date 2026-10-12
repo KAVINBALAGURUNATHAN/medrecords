@@ -3,6 +3,7 @@
 // range returns null: no flag is shown and nothing is guessed.
 
 import '../../documents/domain/medical_details.dart';
+import '../../../l10n/l10n.dart';
 
 final _number = RegExp(r'^[+-]?(\d+(\.\d+)?|\.\d+)$');
 final _thousands = RegExp(r'^\d{1,3}(,\d{3})+(\.\d+)?$');
@@ -168,7 +169,8 @@ class LabRowDisplay {
 /// again; tests with the same name but a different result, unit, specimen,
 /// range or method are shown separately with what tells them apart. Page
 /// numbers are mentioned only when the rows come from more than one page.
-List<LabRowDisplay> labRowsForDisplay(List<LabResult> results) {
+List<LabRowDisplay> labRowsForDisplay(List<LabResult> results, {AppLocalizations? l10n}) {
+  final l = l10n ?? currentL10n;
   final repeats = repeatedRowIndexes(results);
   final pages = {for (final r in results) ?r.page};
   final multiPage = pages.length > 1;
@@ -180,7 +182,7 @@ List<LabRowDisplay> labRowsForDisplay(List<LabResult> results) {
   for (final i in shown) {
     final r = results[i];
     final parts = <String>[];
-    if (multiPage && r.page != null) parts.add('Page ${r.page}');
+    if (multiPage && r.page != null) parts.add(l.trendsPage(r.page!));
     // Same test shown more than once: say what differs.
     final others = [
       for (final j in shown)
@@ -189,11 +191,11 @@ List<LabRowDisplay> labRowsForDisplay(List<LabResult> results) {
     if (others.isNotEmpty) {
       final specimen = specimenOf(r.testName);
       if (specimen != null && others.any((o) => specimenOf(o.testName) != null && specimenOf(o.testName) != specimen)) {
-        parts.add('Specimen: ${specimen[0].toUpperCase()}${specimen.substring(1)}');
+        parts.add(l.trendsSpecimen('${specimen[0].toUpperCase()}${specimen.substring(1)}'));
       } else if (_plain(r.method).isNotEmpty && others.any((o) => _plain(o.method) != _plain(r.method))) {
-        parts.add('Method: ${r.method!.trim()}');
+        parts.add(l.trendsMethod(r.method!.trim()));
       } else if (!(multiPage && r.page != null && others.any((o) => o.page != r.page))) {
-        parts.add('Another result for this test is listed too');
+        parts.add(l.trendsAnotherResult);
       }
     }
     final copies = [
@@ -206,10 +208,10 @@ List<LabRowDisplay> labRowsForDisplay(List<LabResult> results) {
           if (c.page != null && c.page != r.page) c.page!,
       }.toList()..sort();
       if (otherPages.isNotEmpty) {
-        parts.add('Also printed on page${otherPages.length > 1 ? 's' : ''} ${otherPages.join(', ')}');
+        parts.add(l.trendsAlsoPrintedOn(otherPages.length, otherPages.join(', ')));
       } else {
         parts.add(
-          copies.length == 1 ? 'Printed twice in this report' : 'Printed ${copies.length + 1} times in this report',
+          l.trendsPrintedTimes(copies.length + 1),
         );
       }
     }
