@@ -8,6 +8,7 @@ import '../../../core/widgets/option_chip.dart';
 import '../../documents/domain/document_query.dart';
 import '../../documents/domain/document_type.dart';
 import '../../documents/presentation/widgets/document_card.dart';
+import '../../../l10n/l10n.dart';
 
 /// Human-readable date filter, e.g. "Last 3 months" or "1 Sep 2026 – 30 Sep 2026".
 String dateFilterLabel(DocumentQuery query) {
@@ -71,7 +72,7 @@ class _FilterSheetState extends State<_FilterSheet> {
       initialDateRange: (start != null && end != null)
           ? DateTimeRange(start: start, end: end)
           : null,
-      helpText: 'Select date range',
+      helpText: context.l10n.tlSelectDateRange,
     );
     if (range != null) {
       _setDate(DateFilter.custom, start: range.start, end: range.end);
@@ -91,24 +92,24 @@ class _FilterSheetState extends State<_FilterSheet> {
             Semantics(
               header: true,
               child: Text(
-                'Filter records',
+                context.l10n.tlFilterRecords,
                 style: theme.textTheme.titleLarge
                     ?.copyWith(fontWeight: FontWeight.w600),
               ),
             ),
             const SizedBox(height: 20),
-            const SectionHeader('Type of record'),
+            SectionHeader(context.l10n.tlTypeOfRecord),
             Wrap(
               spacing: 8,
               children: [
                 OptionChip(
-                  label: 'All',
+                  label: context.l10n.tlAll,
                   selected: _query.type == null,
                   onSelected: () => _setType(null),
                 ),
                 for (final type in DocumentType.values)
                   OptionChip(
-                    label: type.label,
+                    label: type.displayLabel,
                     icon: type.icon,
                     selected: _query.type == type,
                     onSelected: () => _setType(type),
@@ -116,7 +117,7 @@ class _FilterSheetState extends State<_FilterSheet> {
               ],
             ),
             const SizedBox(height: 20),
-            const SectionHeader('Date'),
+            SectionHeader(context.l10n.detDate),
             Wrap(
               spacing: 8,
               children: [
@@ -125,7 +126,7 @@ class _FilterSheetState extends State<_FilterSheet> {
                     label: filter == DateFilter.custom
                         ? (_query.dateFilter == DateFilter.custom
                             ? dateFilterLabel(_query)
-                            : 'Custom…')
+                            : context.l10n.tlCustomEllipsis)
                         : filter.label,
                     icon: filter == DateFilter.custom
                         ? Icons.date_range_outlined
@@ -142,7 +143,7 @@ class _FilterSheetState extends State<_FilterSheet> {
               children: [
                 Expanded(
                   child: SecondaryButton(
-                    label: 'Reset',
+                    label: context.l10n.tlReset,
                     onPressed: () => Navigator.pop(
                       context,
                       DocumentQuery(text: _query.text),
@@ -152,7 +153,7 @@ class _FilterSheetState extends State<_FilterSheet> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: PrimaryButton(
-                    label: 'Show results',
+                    label: context.l10n.tlShowResults,
                     onPressed: () => Navigator.pop(context, _query),
                   ),
                 ),

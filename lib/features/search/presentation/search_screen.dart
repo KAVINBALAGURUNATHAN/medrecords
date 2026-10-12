@@ -12,6 +12,7 @@ import '../../documents/presentation/document_details_screen.dart';
 import '../../documents/presentation/widgets/document_card.dart';
 import '../../people/domain/person.dart';
 import '../../people/presentation/person_widgets.dart';
+import '../../../l10n/l10n.dart';
 
 /// Searches through [DocumentSearch], so a smarter engine can be swapped in
 /// later without changing this screen.
@@ -72,7 +73,7 @@ class _SearchScreenState extends State<SearchScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Search')),
+      appBar: AppBar(title: Text(context.l10n.searchLabel)),
       body: Column(
         children: [
           Padding(
@@ -113,8 +114,8 @@ class _SearchScreenState extends State<SearchScreen> {
     if (_results == null) {
       return const EmptyState(
         icon: Icons.manage_search,
-        title: 'Search your records',
-        message: 'Type a doctor, hospital, test or medicine name, or any word from a record.',
+        title: context.l10n.srchEmptyTitle,
+        message: context.l10n.srchEmptyHint,
       );
     }
     return StreamBuilder<List<MedicalDocument>>(
@@ -123,17 +124,17 @@ class _SearchScreenState extends State<SearchScreen> {
         if (snapshot.hasError) {
           AppLogger.error('search', snapshot.error!);
           return ErrorState(
-            message: 'Unable to search right now.',
+            message: context.l10n.srchError,
             onRetry: () => _run(_text),
           );
         }
         final results = snapshot.data?.where(_person.matches).toList();
-        if (results == null) return const LoadingState(message: 'Searching…');
+        if (results == null) return LoadingState(message: context.l10n.srchSearching);
         if (results.isEmpty) {
           return EmptyState(
             icon: Icons.search_off,
-            title: 'No matching records',
-            message: 'Nothing matches “$_text”. Try a different word or check the spelling.',
+            title: context.l10n.tlNoMatching,
+            message: context.l10n.srchNoMatch(_text),
           );
         }
         return ListView.separated(
@@ -145,7 +146,7 @@ class _SearchScreenState extends State<SearchScreen> {
               return Semantics(
                 liveRegion: true,
                 child: Text(
-                  results.length == 1 ? '1 record found' : '${results.length} records found',
+                  context.l10n.srchFound(results.length),
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),

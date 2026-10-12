@@ -739,6 +739,79 @@
     }
   },
   "detUnassigned": "Unassigned",
+  "tlRecordSaved": "Record saved",
+  "tlLoadError": "Unable to load your records.",
+  "tlNoUnassigned": "No unassigned records",
+  "tlNoRecordsFor": "No records for {name} yet",
+  "@tlNoRecordsFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tlAssignHint": "Open a record and choose “Family member” to assign it, or tap Add record.",
+  "tlNoMatching": "No matching records",
+  "tlNoMatchFilters": "No records match the selected filters.",
+  "tlClearFilters": "Clear filters",
+  "tlFilterOn": "Filter records (filters on)",
+  "tlFilterRecords": "Filter records",
+  "tlAddRecord": "Add record",
+  "tlAddRecordTooltip": "Add a medical record",
+  "tlStepAdd": "Add a PDF or a photo of a report.",
+  "tlStepCheck": "Check the details found, then save.",
+  "tlStepFind": "Find it here, sorted by date.",
+  "tlFirstReport": "Add your first report",
+  "tlStayOnPhone": "Your records stay on this phone.",
+  "tlShareHint": "From WhatsApp or email: tap Share, then choose Medical Records.",
+  "tlDocumentType": "Document type",
+  "tlAllTypes": "All types",
+  "tlRecordCount": "{count, plural, =1{1 record} other{{count} records}}",
+  "@tlRecordCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tlClearAll": "Clear all",
+  "tlEmergency": "Emergency",
+  "tlOpenEmergency": "Open emergency card",
+  "tlTimeNotSet": "time not set",
+  "tlFromDocument": "From: {label}",
+  "@tlFromDocument": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "tlSelectDateRange": "Select date range",
+  "tlTypeOfRecord": "Type of record",
+  "tlAll": "All",
+  "tlCustomEllipsis": "Custom…",
+  "tlReset": "Reset",
+  "tlShowResults": "Show results",
+  "srchEmptyTitle": "Search your records",
+  "srchEmptyHint": "Type a doctor, hospital, test or medicine name, or any word from a record.",
+  "srchError": "Unable to search right now.",
+  "srchSearching": "Searching…",
+  "srchNoMatch": "Nothing matches “{text}”. Try a different word or check the spelling.",
+  "@srchNoMatch": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "srchFound": "{count, plural, =1{1 record found} other{{count} records found}}",
+  "@srchFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "navToday": "Today",
   "@navToday": {
     "description": "Bottom tab. Must fit 5 tabs at 360dp: keep very short."

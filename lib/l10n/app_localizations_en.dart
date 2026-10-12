@@ -964,6 +964,145 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detUnassigned => 'Unassigned';
 
   @override
+  String get tlRecordSaved => 'Record saved';
+
+  @override
+  String get tlLoadError => 'Unable to load your records.';
+
+  @override
+  String get tlNoUnassigned => 'No unassigned records';
+
+  @override
+  String tlNoRecordsFor(String name) {
+    return 'No records for $name yet';
+  }
+
+  @override
+  String get tlAssignHint =>
+      'Open a record and choose “Family member” to assign it, or tap Add record.';
+
+  @override
+  String get tlNoMatching => 'No matching records';
+
+  @override
+  String get tlNoMatchFilters => 'No records match the selected filters.';
+
+  @override
+  String get tlClearFilters => 'Clear filters';
+
+  @override
+  String get tlFilterOn => 'Filter records (filters on)';
+
+  @override
+  String get tlFilterRecords => 'Filter records';
+
+  @override
+  String get tlAddRecord => 'Add record';
+
+  @override
+  String get tlAddRecordTooltip => 'Add a medical record';
+
+  @override
+  String get tlStepAdd => 'Add a PDF or a photo of a report.';
+
+  @override
+  String get tlStepCheck => 'Check the details found, then save.';
+
+  @override
+  String get tlStepFind => 'Find it here, sorted by date.';
+
+  @override
+  String get tlFirstReport => 'Add your first report';
+
+  @override
+  String get tlStayOnPhone => 'Your records stay on this phone.';
+
+  @override
+  String get tlShareHint =>
+      'From WhatsApp or email: tap Share, then choose Medical Records.';
+
+  @override
+  String get tlDocumentType => 'Document type';
+
+  @override
+  String get tlAllTypes => 'All types';
+
+  @override
+  String tlRecordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count records',
+      one: '1 record',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tlClearAll => 'Clear all';
+
+  @override
+  String get tlEmergency => 'Emergency';
+
+  @override
+  String get tlOpenEmergency => 'Open emergency card';
+
+  @override
+  String get tlTimeNotSet => 'time not set';
+
+  @override
+  String tlFromDocument(String label) {
+    return 'From: $label';
+  }
+
+  @override
+  String get tlSelectDateRange => 'Select date range';
+
+  @override
+  String get tlTypeOfRecord => 'Type of record';
+
+  @override
+  String get tlAll => 'All';
+
+  @override
+  String get tlCustomEllipsis => 'Custom…';
+
+  @override
+  String get tlReset => 'Reset';
+
+  @override
+  String get tlShowResults => 'Show results';
+
+  @override
+  String get srchEmptyTitle => 'Search your records';
+
+  @override
+  String get srchEmptyHint =>
+      'Type a doctor, hospital, test or medicine name, or any word from a record.';
+
+  @override
+  String get srchError => 'Unable to search right now.';
+
+  @override
+  String get srchSearching => 'Searching…';
+
+  @override
+  String srchNoMatch(String text) {
+    return 'Nothing matches “$text”. Try a different word or check the spelling.';
+  }
+
+  @override
+  String srchFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count records found',
+      one: '1 record found',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get navToday => 'Today';
 
   @override

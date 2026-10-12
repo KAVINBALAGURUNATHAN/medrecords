@@ -1562,6 +1562,234 @@ abstract class AppLocalizations {
   /// **'Unassigned'**
   String get detUnassigned;
 
+  /// No description provided for @tlRecordSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Record saved'**
+  String get tlRecordSaved;
+
+  /// No description provided for @tlLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load your records.'**
+  String get tlLoadError;
+
+  /// No description provided for @tlNoUnassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'No unassigned records'**
+  String get tlNoUnassigned;
+
+  /// No description provided for @tlNoRecordsFor.
+  ///
+  /// In en, this message translates to:
+  /// **'No records for {name} yet'**
+  String tlNoRecordsFor(String name);
+
+  /// No description provided for @tlAssignHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a record and choose “Family member” to assign it, or tap Add record.'**
+  String get tlAssignHint;
+
+  /// No description provided for @tlNoMatching.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching records'**
+  String get tlNoMatching;
+
+  /// No description provided for @tlNoMatchFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'No records match the selected filters.'**
+  String get tlNoMatchFilters;
+
+  /// No description provided for @tlClearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get tlClearFilters;
+
+  /// No description provided for @tlFilterOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter records (filters on)'**
+  String get tlFilterOn;
+
+  /// No description provided for @tlFilterRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter records'**
+  String get tlFilterRecords;
+
+  /// No description provided for @tlAddRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Add record'**
+  String get tlAddRecord;
+
+  /// No description provided for @tlAddRecordTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a medical record'**
+  String get tlAddRecordTooltip;
+
+  /// No description provided for @tlStepAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a PDF or a photo of a report.'**
+  String get tlStepAdd;
+
+  /// No description provided for @tlStepCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the details found, then save.'**
+  String get tlStepCheck;
+
+  /// No description provided for @tlStepFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Find it here, sorted by date.'**
+  String get tlStepFind;
+
+  /// No description provided for @tlFirstReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your first report'**
+  String get tlFirstReport;
+
+  /// No description provided for @tlStayOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your records stay on this phone.'**
+  String get tlStayOnPhone;
+
+  /// No description provided for @tlShareHint.
+  ///
+  /// In en, this message translates to:
+  /// **'From WhatsApp or email: tap Share, then choose Medical Records.'**
+  String get tlShareHint;
+
+  /// No description provided for @tlDocumentType.
+  ///
+  /// In en, this message translates to:
+  /// **'Document type'**
+  String get tlDocumentType;
+
+  /// No description provided for @tlAllTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'All types'**
+  String get tlAllTypes;
+
+  /// No description provided for @tlRecordCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 record} other{{count} records}}'**
+  String tlRecordCount(int count);
+
+  /// No description provided for @tlClearAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all'**
+  String get tlClearAll;
+
+  /// No description provided for @tlEmergency.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency'**
+  String get tlEmergency;
+
+  /// No description provided for @tlOpenEmergency.
+  ///
+  /// In en, this message translates to:
+  /// **'Open emergency card'**
+  String get tlOpenEmergency;
+
+  /// No description provided for @tlTimeNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'time not set'**
+  String get tlTimeNotSet;
+
+  /// No description provided for @tlFromDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'From: {label}'**
+  String tlFromDocument(String label);
+
+  /// No description provided for @tlSelectDateRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Select date range'**
+  String get tlSelectDateRange;
+
+  /// No description provided for @tlTypeOfRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Type of record'**
+  String get tlTypeOfRecord;
+
+  /// No description provided for @tlAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get tlAll;
+
+  /// No description provided for @tlCustomEllipsis.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom…'**
+  String get tlCustomEllipsis;
+
+  /// No description provided for @tlReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get tlReset;
+
+  /// No description provided for @tlShowResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Show results'**
+  String get tlShowResults;
+
+  /// No description provided for @srchEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search your records'**
+  String get srchEmptyTitle;
+
+  /// No description provided for @srchEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a doctor, hospital, test or medicine name, or any word from a record.'**
+  String get srchEmptyHint;
+
+  /// No description provided for @srchError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to search right now.'**
+  String get srchError;
+
+  /// No description provided for @srchSearching.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching…'**
+  String get srchSearching;
+
+  /// No description provided for @srchNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches “{text}”. Try a different word or check the spelling.'**
+  String srchNoMatch(String text);
+
+  /// No description provided for @srchFound.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 record found} other{{count} records found}}'**
+  String srchFound(int count);
+
   /// Bottom tab. Must fit 5 tabs at 360dp: keep very short.
   ///
   /// In en, this message translates to:

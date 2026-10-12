@@ -26,6 +26,7 @@ import '../../settings/presentation/settings_screen.dart';
 import '../../summary/presentation/doctor_summary_screen.dart';
 import '../../trends/presentation/trends_screen.dart';
 import 'filter_sheet.dart';
+import '../../../l10n/l10n.dart';
 
 class TimelineScreen extends StatefulWidget {
   const TimelineScreen({super.key});
@@ -112,7 +113,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
     final messenger = ScaffoldMessenger.of(context);
     final saved = await startAddRecordFlow(context);
     if (saved) {
-      messenger.showSnackBar(const SnackBar(content: Text('Record saved')));
+      messenger.showSnackBar(SnackBar(content: Text(currentL10n.tlRecordSaved)));
     }
   }
 
@@ -203,7 +204,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
     final Widget body;
     if (snapshot.hasError) {
       AppLogger.error('timeline_load', snapshot.error!);
-      body = ErrorState(message: 'Unable to load your records.', onRetry: _retry);
+      body = ErrorState(message: context.l10n.tlLoadError, onRetry: _retry);
     } else if (all == null) {
       body = const CardListSkeleton();
     } else if (all.isEmpty) {
@@ -255,19 +256,18 @@ class _TimelineScreenState extends State<TimelineScreen> {
                 ? EmptyState(
                     icon: Icons.person_search_outlined,
                     title: _person.isUnassigned
-                        ? 'No unassigned records'
-                        : 'No records for ${personFilterLabel(_person, people ?? const [])} yet',
+                        ? context.l10n.tlNoUnassigned
+                        : context.l10n.tlNoRecordsFor(personFilterLabel(_person, people ?? const [])),
                     message:
-                        'Open a record and choose “Family member” to assign '
-                        'it, or tap Add record.',
+                        context.l10n.tlAssignHint,
                     // The floating Add record button is shown whenever there are records.
                   )
                 : EmptyState(
                     icon: Icons.filter_list_off,
-                    title: 'No matching records',
-                    message: 'No records match the selected filters.',
+                    title: context.l10n.tlNoMatching,
+                    message: context.l10n.tlNoMatchFilters,
                     action: SecondaryButton(
-                      label: 'Clear filters',
+                      label: context.l10n.tlClearFilters,
                       onPressed: () => setState(() => _filters = const DocumentQuery()),
                     ),
                   ),
@@ -278,53 +278,53 @@ class _TimelineScreenState extends State<TimelineScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Medical Records'),
+        title: Text(context.l10n.appTitle),
         actions: [
-          IconButton(tooltip: 'Search', icon: const Icon(Icons.search), onPressed: () => _push(const SearchScreen())),
+          IconButton(tooltip: context.l10n.searchLabel, icon: const Icon(Icons.search), onPressed: () => _push(const SearchScreen())),
           IconButton(
-            tooltip: _filters.hasFilters ? 'Filter records (filters on)' : 'Filter records',
+            tooltip: _filters.hasFilters ? context.l10n.tlFilterOn : context.l10n.tlFilterRecords,
             icon: Badge(isLabelVisible: _filters.hasFilters, smallSize: 8, child: const Icon(Icons.filter_list)),
             onPressed: hasRecords ? _openFilters : null,
           ),
           PopupMenuButton<VoidCallback>(
-            tooltip: 'More options',
+            tooltip: context.l10n.detMoreOptions,
             icon: const Icon(Icons.more_vert),
             onSelected: (action) => action(),
             itemBuilder: (context) => [
               if (canEmergency)
                 PopupMenuItem(
                   value: _openEmergency,
-                  child: const ListTile(
+                  child: ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.emergency_outlined, color: AppColors.errorStrong),
-                    title: Text('Emergency card'),
+                    leading: const Icon(Icons.emergency_outlined, color: AppColors.errorStrong),
+                    title: Text(context.l10n.moreEmergencyCard),
                   ),
                 ),
               if (hasRecords) ...[
                 PopupMenuItem(
                   value: () => _push(TrendsScreen(initialPerson: _person)),
-                  child: const ListTile(
+                  child: ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.show_chart, color: AppColors.primary),
-                    title: Text('Trends'),
+                    leading: const Icon(Icons.show_chart, color: AppColors.primary),
+                    title: Text(context.l10n.moreTrends),
                   ),
                 ),
                 PopupMenuItem(
                   value: () => _shareWithDoctor(people),
-                  child: const ListTile(
+                  child: ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.ios_share, color: AppColors.primary),
-                    title: Text('Share with doctor'),
+                    leading: const Icon(Icons.ios_share, color: AppColors.primary),
+                    title: Text(context.l10n.moreShareWithDoctor),
                   ),
                 ),
               ],
               if (canEmergency || hasRecords) const PopupMenuDivider(),
               PopupMenuItem(
                 value: () => _push(const SettingsScreen()),
-                child: const ListTile(
+                child: ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: Icon(Icons.settings_outlined, color: AppColors.primary),
-                  title: Text('Settings'),
+                  leading: const Icon(Icons.settings_outlined, color: AppColors.primary),
+                  title: Text(context.l10n.settingsTitle),
                 ),
               ),
             ],
@@ -336,8 +336,8 @@ class _TimelineScreenState extends State<TimelineScreen> {
           ? FloatingActionButton.extended(
               onPressed: _addRecord,
               icon: const Icon(Icons.add),
-              label: const Text('Add record'),
-              tooltip: 'Add a medical record',
+              label: Text(context.l10n.tlAddRecord),
+              tooltip: context.l10n.tlAddRecordTooltip,
             )
           : null,
       body: body,
@@ -354,10 +354,10 @@ class _FirstRunGuide extends StatelessWidget {
   /// Shows how to import straight from WhatsApp or email.
   final bool canReceiveShares;
 
-  static const _steps = [
-    (Icons.upload_file_outlined, 'Add a PDF or a photo of a report.'),
-    (Icons.fact_check_outlined, 'Check the details found, then save.'),
-    (Icons.timeline_outlined, 'Find it here, sorted by date.'),
+  static List<(IconData, String)> _steps(AppLocalizations l) => [
+    (Icons.upload_file_outlined, l.tlStepAdd),
+    (Icons.fact_check_outlined, l.tlStepCheck),
+    (Icons.timeline_outlined, l.tlStepFind),
   ];
 
   @override
@@ -385,14 +385,14 @@ class _FirstRunGuide extends StatelessWidget {
               Semantics(
                 header: true,
                 child: Text(
-                  'Add your first report',
+                  context.l10n.tlFirstReport,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
                 ),
               ),
               const SizedBox(height: 8),
               Text(
-                'Your records stay on this phone.',
+                context.l10n.tlStayOnPhone,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary),
               ),
@@ -403,7 +403,7 @@ class _FirstRunGuide extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   child: Column(
                     children: [
-                      for (final (i, (icon, text)) in _steps.indexed)
+                      for (final (i, (icon, text)) in _steps(context.l10n).indexed)
                         MergeSemantics(
                           child: Padding(
                             padding: const EdgeInsets.symmetric(vertical: 8),
@@ -434,7 +434,7 @@ class _FirstRunGuide extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 24),
-              PrimaryButton(label: 'Add record', icon: Icons.add, onPressed: onAdd),
+              PrimaryButton(label: context.l10n.tlAddRecord, icon: Icons.add, onPressed: onAdd),
               if (canReceiveShares) ...[
                 const SizedBox(height: 16),
                 Row(
@@ -444,7 +444,7 @@ class _FirstRunGuide extends StatelessWidget {
                     const SizedBox(width: 8),
                     Flexible(
                       child: Text(
-                        'From WhatsApp or email: tap Share, then choose Medical Records.',
+                        context.l10n.tlShareHint,
                         textAlign: TextAlign.center,
                         style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
                       ),
@@ -471,7 +471,7 @@ class _TypeChips extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       container: true,
-      label: 'Document type',
+      label: context.l10n.tlDocumentType,
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
@@ -479,13 +479,13 @@ class _TypeChips extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.only(right: 8),
-              child: OptionChip(label: 'All types', selected: selected == null, onSelected: () => onSelected(null)),
+              child: OptionChip(label: context.l10n.tlAllTypes, selected: selected == null, onSelected: () => onSelected(null)),
             ),
             for (final t in types)
               Padding(
                 padding: const EdgeInsets.only(right: 8),
                 child: OptionChip(
-                  label: t.label,
+                  label: t.displayLabel,
                   icon: t.icon,
                   selected: selected == t,
                   onSelected: () => onSelected(selected == t ? null : t),
@@ -520,11 +520,11 @@ class _ActiveFilters extends StatelessWidget {
           Semantics(
             liveRegion: true,
             child: Text(
-              resultCount == 1 ? '1 record' : '$resultCount records',
+              context.l10n.tlRecordCount(resultCount),
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
           ),
-          TextButton(onPressed: () => onChanged(const DocumentQuery()), child: const Text('Clear all')),
+          TextButton(onPressed: () => onChanged(const DocumentQuery()), child: Text(context.l10n.tlClearAll)),
         ],
       ),
     );
@@ -630,7 +630,7 @@ class _TimelineList extends StatelessWidget {
       itemCount: items.length,
       itemBuilder: (context, i) => switch (items[i]) {
         final DateTime month => _MonthHeader(label: formatMonthYear(month), first: i == 0),
-        _UndatedHeader() => _MonthHeader(label: 'Date not specified', first: i == 0),
+        _UndatedHeader() => _MonthHeader(label: context.l10n.docDateNotSpecified, first: i == 0),
         final MedicalDocument doc => Padding(
           padding: const EdgeInsets.only(bottom: AppSpacing.md),
           child: DocumentCard(document: doc, personName: names[doc.personId], onTap: () => onOpen(doc)),
@@ -677,11 +677,11 @@ class _EmergencyChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return ActionChip(
       avatar: const Icon(Icons.emergency_outlined, size: 18, color: Colors.white),
-      label: const Text('Emergency'),
+      label: Text(context.l10n.tlEmergency),
       labelStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
       backgroundColor: AppColors.errorStrong,
       side: const BorderSide(color: AppColors.errorStrong),
-      tooltip: 'Open emergency card',
+      tooltip: context.l10n.tlOpenEmergency,
       materialTapTargetSize: MaterialTapTargetSize.padded,
       onPressed: onPressed,
     );
@@ -722,15 +722,15 @@ class _AppointmentEntry extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Appointment', style: theme.textTheme.labelLarge?.copyWith(color: AppColors.primary)),
+                    Text(context.l10n.docTypeAppointment, style: theme.textTheme.labelLarge?.copyWith(color: AppColors.primary)),
                     Text(
-                      '${formatLongDate(a.date)}, ${a.time == null ? 'time not set' : formatClockTime12(a.time!)}',
+                      '${formatLongDate(a.date)}, ${a.time == null ? context.l10n.tlTimeNotSet : formatClockTime12(a.time!)}',
                       style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600, color: AppColors.navy),
                     ),
                     if (who.isNotEmpty) Text(who, style: theme.textTheme.bodyLarge),
                     if (personName != null) Text(personName!, style: muted),
                     if (a.sourceDocumentId != null && a.sourceDocumentLabel != null)
-                      Text('From: ${a.sourceDocumentLabel}', style: muted),
+                      Text(context.l10n.tlFromDocument(a.sourceDocumentLabel!), style: muted),
                   ],
                 ),
               ),

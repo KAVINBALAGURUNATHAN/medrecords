@@ -968,6 +968,146 @@ class AppLocalizationsTa extends AppLocalizations {
   String get detUnassigned => 'யாருக்கும் ஒதுக்கப்படவில்லை';
 
   @override
+  String get tlRecordSaved => 'பதிவு சேமிக்கப்பட்டது';
+
+  @override
+  String get tlLoadError => 'உங்கள் பதிவுகளைத் திறக்க முடியவில்லை.';
+
+  @override
+  String get tlNoUnassigned => 'யாருக்கும் ஒதுக்கப்படாத பதிவுகள் இல்லை';
+
+  @override
+  String tlNoRecordsFor(String name) {
+    return '$name-க்கு இன்னும் பதிவுகள் இல்லை';
+  }
+
+  @override
+  String get tlAssignHint =>
+      'ஒரு பதிவைத் திறந்து “குடும்ப உறுப்பினர்” என்பதைத் தேர்ந்தெடுத்து ஒதுக்குங்கள், அல்லது “பதிவைச் சேர்” என்பதைத் தட்டுங்கள்.';
+
+  @override
+  String get tlNoMatching => 'பொருந்தும் பதிவுகள் இல்லை';
+
+  @override
+  String get tlNoMatchFilters =>
+      'தேர்ந்தெடுத்த வடிகட்டிகளுக்குப் பொருந்தும் பதிவுகள் இல்லை.';
+
+  @override
+  String get tlClearFilters => 'வடிகட்டிகளை அழி';
+
+  @override
+  String get tlFilterOn => 'பதிவுகளை வடிகட்டு (வடிகட்டி உள்ளது)';
+
+  @override
+  String get tlFilterRecords => 'பதிவுகளை வடிகட்டு';
+
+  @override
+  String get tlAddRecord => 'பதிவைச் சேர்';
+
+  @override
+  String get tlAddRecordTooltip => 'மருத்துவப் பதிவைச் சேர்';
+
+  @override
+  String get tlStepAdd => 'ரிப்போர்ட்டின் PDF அல்லது புகைப்படத்தைச் சேருங்கள்.';
+
+  @override
+  String get tlStepCheck => 'கண்டறிந்த விவரங்களைச் சரிபார்த்து, சேமியுங்கள்.';
+
+  @override
+  String get tlStepFind => 'தேதி வரிசையில் இங்கே பார்க்கலாம்.';
+
+  @override
+  String get tlFirstReport => 'உங்கள் முதல் ரிப்போர்ட்டைச் சேருங்கள்';
+
+  @override
+  String get tlStayOnPhone => 'உங்கள் பதிவுகள் இந்த போனிலேயே இருக்கும்.';
+
+  @override
+  String get tlShareHint =>
+      'WhatsApp அல்லது ஈமெயிலிலிருந்து: Share-ஐத் தட்டி, Medical Records-ஐத் தேர்ந்தெடுங்கள்.';
+
+  @override
+  String get tlDocumentType => 'ஆவண வகை';
+
+  @override
+  String get tlAllTypes => 'எல்லா வகைகளும்';
+
+  @override
+  String tlRecordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count பதிவுகள்',
+      one: '1 பதிவு',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tlClearAll => 'எல்லாவற்றையும் அழி';
+
+  @override
+  String get tlEmergency => 'அவசரம்';
+
+  @override
+  String get tlOpenEmergency => 'அவசர அட்டையைத் திற';
+
+  @override
+  String get tlTimeNotSet => 'நேரம் குறிக்கப்படவில்லை';
+
+  @override
+  String tlFromDocument(String label) {
+    return 'எதிலிருந்து: $label';
+  }
+
+  @override
+  String get tlSelectDateRange => 'தேதி வரம்பைத் தேர்ந்தெடு';
+
+  @override
+  String get tlTypeOfRecord => 'பதிவின் வகை';
+
+  @override
+  String get tlAll => 'எல்லாம்';
+
+  @override
+  String get tlCustomEllipsis => 'நீங்களே தேதிகளைத் தேர்ந்தெடுங்கள்…';
+
+  @override
+  String get tlReset => 'மீட்டமை';
+
+  @override
+  String get tlShowResults => 'முடிவுகளைக் காட்டு';
+
+  @override
+  String get srchEmptyTitle => 'உங்கள் பதிவுகளில் தேடுங்கள்';
+
+  @override
+  String get srchEmptyHint =>
+      'டாக்டர், மருத்துவமனை, பரிசோதனை அல்லது மருந்தின் பெயரை, அல்லது பதிவில் உள்ள எந்தச் சொல்லையும் தட்டச்சு செய்யுங்கள்.';
+
+  @override
+  String get srchError => 'இப்போது தேட முடியவில்லை.';
+
+  @override
+  String get srchSearching => 'தேடுகிறது…';
+
+  @override
+  String srchNoMatch(String text) {
+    return '“$text”-க்கு எதுவும் பொருந்தவில்லை. வேறு சொல்லை முயற்சி செய்யுங்கள் அல்லது எழுத்துப்பிழையைச் சரிபாருங்கள்.';
+  }
+
+  @override
+  String srchFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count பதிவுகள் கிடைத்தன',
+      one: '1 பதிவு கிடைத்தது',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get navToday => 'இன்று';
 
   @override
