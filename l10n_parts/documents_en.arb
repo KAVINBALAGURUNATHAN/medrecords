@@ -724,5 +724,55 @@
         "type": "int"
       }
     }
-  }
+  },
+  "shareUnsupported": "Medical Records can import PDFs and photos (JPG, PNG, WebP).",
+  "shareFailed": "Unable to open a shared file. Please try sharing it again.",
+  "shareSaved": "{count, plural, =1{Record saved} other{{count} records saved}}",
+  "@shareSaved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareAddDocuments": "Add {count} documents",
+  "@shareAddDocuments": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareNext": "Next: document {n} of {total}.",
+  "@shareNext": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "shareCheckEach": "You will check each one before it is saved.",
+  "sharePdfN": "PDF {n}",
+  "@sharePdfN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sharePhotoN": "Photo {n}",
+  "@sharePhotoN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "shareReviewNext": "Review next",
+  "shareReviewOneByOne": "Review one by one",
+  "shareStop": "Stop",
+  "shareFilesStay": "Files stay on this device."
 }

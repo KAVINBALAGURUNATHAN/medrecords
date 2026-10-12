@@ -1790,6 +1790,78 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 record found} other{{count} records found}}'**
   String srchFound(int count);
 
+  /// No description provided for @shareUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Medical Records can import PDFs and photos (JPG, PNG, WebP).'**
+  String get shareUnsupported;
+
+  /// No description provided for @shareFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to open a shared file. Please try sharing it again.'**
+  String get shareFailed;
+
+  /// No description provided for @shareSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Record saved} other{{count} records saved}}'**
+  String shareSaved(int count);
+
+  /// No description provided for @shareAddDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {count} documents'**
+  String shareAddDocuments(int count);
+
+  /// No description provided for @shareNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: document {n} of {total}.'**
+  String shareNext(int n, int total);
+
+  /// No description provided for @shareCheckEach.
+  ///
+  /// In en, this message translates to:
+  /// **'You will check each one before it is saved.'**
+  String get shareCheckEach;
+
+  /// No description provided for @sharePdfN.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF {n}'**
+  String sharePdfN(int n);
+
+  /// No description provided for @sharePhotoN.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo {n}'**
+  String sharePhotoN(int n);
+
+  /// No description provided for @shareReviewNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Review next'**
+  String get shareReviewNext;
+
+  /// No description provided for @shareReviewOneByOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Review one by one'**
+  String get shareReviewOneByOne;
+
+  /// No description provided for @shareStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get shareStop;
+
+  /// No description provided for @shareFilesStay.
+  ///
+  /// In en, this message translates to:
+  /// **'Files stay on this device.'**
+  String get shareFilesStay;
+
   /// Bottom tab. Must fit 5 tabs at 360dp: keep very short.
   ///
   /// In en, this message translates to:
@@ -2677,6 +2749,822 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Read handwriting with cloud AI'**
   String get rvReadHandwriting;
+
+  /// No description provided for @rvSeveralDocumentsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This PDF may contain several documents. You can save it as one record, or add the pages separately later.'**
+  String get rvSeveralDocumentsHint;
+
+  /// No description provided for @rvDuplicateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This document may already be saved'**
+  String get rvDuplicateTitle;
+
+  /// No description provided for @rvDuplicateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is identical to \"{title}\", which is already in your records.'**
+  String rvDuplicateBody(String title);
+
+  /// No description provided for @rvDuplicateBodyDated.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is identical to \"{title}\" ({date}), which is already in your records.'**
+  String rvDuplicateBodyDated(String title, String date);
+
+  /// No description provided for @rvOpenSavedRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Open saved record'**
+  String get rvOpenSavedRecord;
+
+  /// No description provided for @rvAddAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Add anyway'**
+  String get rvAddAnyway;
+
+  /// No description provided for @rvRequiredEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Some required values are empty. Please complete the highlighted fields.'**
+  String get rvRequiredEmpty;
+
+  /// No description provided for @rvPendingBeforeSave.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Please confirm or correct the highlighted item before saving.} other{Please confirm or correct the {count} highlighted items before saving.}}'**
+  String rvPendingBeforeSave(int count);
+
+  /// No description provided for @rvNotSavedTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'The record was not saved. Please try again.'**
+  String get rvNotSavedTryAgain;
+
+  /// No description provided for @rvSaveWithoutDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save without details?'**
+  String get rvSaveWithoutDetailsTitle;
+
+  /// No description provided for @rvSaveWithoutDetailsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the file, its type, its title and the family member are saved. None of the suggested details are kept. You can add details later with Edit.'**
+  String get rvSaveWithoutDetailsBody;
+
+  /// No description provided for @rvSaveFileOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Save file only'**
+  String get rvSaveFileOnly;
+
+  /// No description provided for @rvFileNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be saved. Please try again.'**
+  String get rvFileNotSaved;
+
+  /// No description provided for @rvDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this record?'**
+  String get rvDiscardTitle;
+
+  /// No description provided for @rvDiscardEditBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your changes will not be saved.'**
+  String get rvDiscardEditBody;
+
+  /// No description provided for @rvDiscardNewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The details read from this document and any changes you made will not be saved.'**
+  String get rvDiscardNewBody;
+
+  /// No description provided for @rvKeepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get rvKeepEditing;
+
+  /// No description provided for @rvDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get rvDiscard;
+
+  /// No description provided for @rvCloudUpdatedPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated from the first {sent} of {total} pages. Check the other pages yourself, and verify everything before saving.'**
+  String rvCloudUpdatedPartial(int sent, int total);
+
+  /// No description provided for @rvCloudUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated with cloud AI suggestions. Please verify them before saving.'**
+  String get rvCloudUpdated;
+
+  /// No description provided for @rvCloudFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud AI could not read this document.'**
+  String get rvCloudFailedTitle;
+
+  /// No description provided for @rvCloudFailedReason.
+  ///
+  /// In en, this message translates to:
+  /// **'{reason}. Your current suggestions are unchanged.'**
+  String rvCloudFailedReason(String reason);
+
+  /// No description provided for @rvSuggestionsUnchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Your current suggestions are unchanged.'**
+  String get rvSuggestionsUnchanged;
+
+  /// No description provided for @rvEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Medical Record'**
+  String get rvEditTitle;
+
+  /// No description provided for @rvReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review Medical Record'**
+  String get rvReviewTitle;
+
+  /// No description provided for @rvSaveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get rvSaveChanges;
+
+  /// No description provided for @rvSaveRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Record'**
+  String get rvSaveRecord;
+
+  /// No description provided for @rvSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving…'**
+  String get rvSaving;
+
+  /// No description provided for @rvEditingInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Editing a saved record. Changes are saved only when you tap Save changes.'**
+  String get rvEditingInfo;
+
+  /// No description provided for @rvSectionDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Document'**
+  String get rvSectionDocument;
+
+  /// No description provided for @rvOtherNeedsReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Other / Needs review'**
+  String get rvOtherNeedsReview;
+
+  /// No description provided for @rvCheckType.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the document type'**
+  String get rvCheckType;
+
+  /// No description provided for @rvKeepAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep as {type}'**
+  String rvKeepAs(String type);
+
+  /// No description provided for @rvTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get rvTitleLabel;
+
+  /// No description provided for @rvEnterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a title'**
+  String get rvEnterTitle;
+
+  /// No description provided for @rvDateCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Date / Collection date'**
+  String get rvDateCollection;
+
+  /// No description provided for @rvDocumentDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Document date'**
+  String get rvDocumentDate;
+
+  /// No description provided for @rvPatientName.
+  ///
+  /// In en, this message translates to:
+  /// **'Patient name'**
+  String get rvPatientName;
+
+  /// No description provided for @rvPatientIdShort.
+  ///
+  /// In en, this message translates to:
+  /// **'UHID / MR number'**
+  String get rvPatientIdShort;
+
+  /// No description provided for @rvSectionDoctor.
+  ///
+  /// In en, this message translates to:
+  /// **'Doctor & hospital'**
+  String get rvSectionDoctor;
+
+  /// No description provided for @rvDoctorSlashRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Doctor / {role}'**
+  String rvDoctorSlashRole(String role);
+
+  /// No description provided for @rvAddDoctor.
+  ///
+  /// In en, this message translates to:
+  /// **'Add doctor'**
+  String get rvAddDoctor;
+
+  /// No description provided for @rvSourceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Source label: {label}'**
+  String rvSourceLabel(String label);
+
+  /// No description provided for @rvRoleNotSpecified.
+  ///
+  /// In en, this message translates to:
+  /// **'Role not specified in the document'**
+  String get rvRoleNotSpecified;
+
+  /// No description provided for @rvHospitalClinic.
+  ///
+  /// In en, this message translates to:
+  /// **'Hospital / Clinic'**
+  String get rvHospitalClinic;
+
+  /// No description provided for @rvAddHospital.
+  ///
+  /// In en, this message translates to:
+  /// **'Add hospital'**
+  String get rvAddHospital;
+
+  /// No description provided for @rvSectionNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes & next visit'**
+  String get rvSectionNotes;
+
+  /// No description provided for @rvDiagnosisLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnosis (only if written in the document)'**
+  String get rvDiagnosisLabel;
+
+  /// No description provided for @rvNextVisitLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Next doctor visit (follow-up date)'**
+  String get rvNextVisitLabel;
+
+  /// No description provided for @rvNextVisitHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Next doctor visit'**
+  String get rvNextVisitHelp;
+
+  /// No description provided for @rvVisitTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit time'**
+  String get rvVisitTime;
+
+  /// No description provided for @rvFollowUpInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow-up instructions'**
+  String get rvFollowUpInstructions;
+
+  /// No description provided for @rvPdfDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF document'**
+  String get rvPdfDocument;
+
+  /// No description provided for @rvPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get rvPhoto;
+
+  /// No description provided for @rvCompareBelow.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare the details below with the original.'**
+  String get rvCompareBelow;
+
+  /// No description provided for @rvViewOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'View original'**
+  String get rvViewOriginal;
+
+  /// No description provided for @rvSaveFileOnlyLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Save file only, add details later'**
+  String get rvSaveFileOnlyLater;
+
+  /// No description provided for @rvPersonSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Family member: {name}. Change'**
+  String rvPersonSemantics(String name);
+
+  /// No description provided for @rvFamilyMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Family member'**
+  String get rvFamilyMember;
+
+  /// No description provided for @rvDidYouMean.
+  ///
+  /// In en, this message translates to:
+  /// **'Did you mean {name}?'**
+  String rvDidYouMean(String name);
+
+  /// No description provided for @rvUseNameTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the name \"{name}\". You still need to confirm it.'**
+  String rvUseNameTooltip(String name);
+
+  /// No description provided for @rvShowWhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Show where \"{label}\" is in the document'**
+  String rvShowWhere(String label);
+
+  /// No description provided for @rvClearField.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear {label}'**
+  String rvClearField(String label);
+
+  /// No description provided for @rvVisitTimeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Time of the doctor visit'**
+  String get rvVisitTimeHelp;
+
+  /// No description provided for @rvNoTestsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No test results were found. Add them if needed.'**
+  String get rvNoTestsFound;
+
+  /// No description provided for @rvTestRepeated.
+  ///
+  /// In en, this message translates to:
+  /// **'Test {n} · repeated (same as Test {m})'**
+  String rvTestRepeated(int n, int m);
+
+  /// No description provided for @rvTestN.
+  ///
+  /// In en, this message translates to:
+  /// **'Test {n}'**
+  String rvTestN(int n);
+
+  /// No description provided for @rvTestName.
+  ///
+  /// In en, this message translates to:
+  /// **'Test name'**
+  String get rvTestName;
+
+  /// No description provided for @rvAddTestResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Add test result'**
+  String get rvAddTestResult;
+
+  /// No description provided for @rvMedicines.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicines'**
+  String get rvMedicines;
+
+  /// No description provided for @rvNoMedicinesFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No medicines were found. Add them if needed.'**
+  String get rvNoMedicinesFound;
+
+  /// No description provided for @rvMedicineN.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine {n}'**
+  String rvMedicineN(int n);
+
+  /// No description provided for @rvMedicineName.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine name'**
+  String get rvMedicineName;
+
+  /// No description provided for @rvDosage.
+  ///
+  /// In en, this message translates to:
+  /// **'Dosage'**
+  String get rvDosage;
+
+  /// No description provided for @rvDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get rvDuration;
+
+  /// No description provided for @rvFrequency.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequency'**
+  String get rvFrequency;
+
+  /// No description provided for @rvInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Instructions'**
+  String get rvInstructions;
+
+  /// No description provided for @rvAddMedicine.
+  ///
+  /// In en, this message translates to:
+  /// **'Add medicine'**
+  String get rvAddMedicine;
+
+  /// No description provided for @rvImagingReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Imaging report'**
+  String get rvImagingReport;
+
+  /// No description provided for @rvItemN.
+  ///
+  /// In en, this message translates to:
+  /// **'Item {n}'**
+  String rvItemN(int n);
+
+  /// No description provided for @rvDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get rvDescription;
+
+  /// No description provided for @rvAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get rvAmount;
+
+  /// No description provided for @rvAddItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Add item'**
+  String get rvAddItem;
+
+  /// No description provided for @rvTotalAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Total amount'**
+  String get rvTotalAmount;
+
+  /// No description provided for @rvRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get rvRequired;
+
+  /// No description provided for @rvChipFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Found in document'**
+  String get rvChipFound;
+
+  /// No description provided for @rvChipConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed by you'**
+  String get rvChipConfirmed;
+
+  /// No description provided for @rvChipMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Not found in document'**
+  String get rvChipMissing;
+
+  /// No description provided for @rvChipCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check this'**
+  String get rvChipCheck;
+
+  /// No description provided for @rvConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get rvConfirm;
+
+  /// No description provided for @rvThisSection.
+  ///
+  /// In en, this message translates to:
+  /// **'this section'**
+  String get rvThisSection;
+
+  /// No description provided for @rvRemoveItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {title}'**
+  String rvRemoveItem(String title);
+
+  /// No description provided for @rvItemsToCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item to check} other{{count} items to check}}'**
+  String rvItemsToCheck(int count);
+
+  /// No description provided for @rvGoToNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to the next item to check'**
+  String get rvGoToNext;
+
+  /// No description provided for @rvCloudOfferHandwriting.
+  ///
+  /// In en, this message translates to:
+  /// **'This looks handwritten or scanned, and this phone cannot read handwriting. Read it with cloud AI?'**
+  String get rvCloudOfferHandwriting;
+
+  /// No description provided for @rvCloudOfferMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Some details are missing or unclear. Read with cloud AI?'**
+  String get rvCloudOfferMissing;
+
+  /// No description provided for @rvCloudAsksFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is sent unless you agree on the next screen.'**
+  String get rvCloudAsksFirst;
+
+  /// No description provided for @rvCloudSendsDirectly.
+  ///
+  /// In en, this message translates to:
+  /// **'Tapping the button sends the page pictures (you chose not to be asked each time; change this in Settings).'**
+  String get rvCloudSendsDirectly;
+
+  /// No description provided for @rvReadingWithCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading with cloud AI…'**
+  String get rvReadingWithCloud;
+
+  /// No description provided for @rvReadWithCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Read with cloud AI'**
+  String get rvReadWithCloud;
+
+  /// No description provided for @rvWhereFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Where \"{label}\" comes from'**
+  String rvWhereFrom(String label);
+
+  /// No description provided for @rvNotInDocumentText.
+  ///
+  /// In en, this message translates to:
+  /// **'This exact text is not in the document text. It may have been typed in, read across several lines, or read differently by the scan. Compare it with the original.'**
+  String get rvNotInDocumentText;
+
+  /// No description provided for @rvLineOfText.
+  ///
+  /// In en, this message translates to:
+  /// **'Line {n} of the document text'**
+  String rvLineOfText(int n);
+
+  /// No description provided for @rvProblemUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'This file could not be read as a PDF; it may be damaged or password-protected. You can still save it and enter the details yourself.'**
+  String get rvProblemUnreadable;
+
+  /// No description provided for @rvProblemEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'This PDF has no pages.'**
+  String get rvProblemEmpty;
+
+  /// No description provided for @rvProblemNoText.
+  ///
+  /// In en, this message translates to:
+  /// **'No readable text was found. Please enter the details manually.'**
+  String get rvProblemNoText;
+
+  /// No description provided for @rvProblemOcrFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Text recognition failed or is not available on this device. Please enter the details manually.'**
+  String get rvProblemOcrFailed;
+
+  /// No description provided for @rvEnterManually.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the details manually.'**
+  String get rvEnterManually;
+
+  /// No description provided for @rvSourceCloudPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Details read by cloud AI{model} from the photo you chose to send. Each one must be checked against the original.'**
+  String rvSourceCloudPhoto(String model);
+
+  /// No description provided for @rvSourceOcr.
+  ///
+  /// In en, this message translates to:
+  /// **'Read with on-device text recognition (OCR).'**
+  String get rvSourceOcr;
+
+  /// No description provided for @rvSourcePdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Read from the PDF text.'**
+  String get rvSourcePdf;
+
+  /// No description provided for @rvSourceOnDeviceAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Details suggested by on-device AI; nothing left this phone.'**
+  String get rvSourceOnDeviceAi;
+
+  /// No description provided for @rvSourceCloudText.
+  ///
+  /// In en, this message translates to:
+  /// **'Details read by cloud AI{model} from the text you chose to send, and checked against it.'**
+  String rvSourceCloudText(String model);
+
+  /// No description provided for @rvSourceRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Details suggested by built-in rules.'**
+  String get rvSourceRules;
+
+  /// No description provided for @rvSourceHybrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Details suggested by built-in rules and on-device AI, checked against the document; nothing left this phone.'**
+  String get rvSourceHybrid;
+
+  /// No description provided for @rvRejectedAiValues.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 AI suggestion was discarded because it is not written in the document.} other{{count} AI suggestions were discarded because they are not written in the document.}}'**
+  String rvRejectedAiValues(int count);
+
+  /// No description provided for @rvTruncated.
+  ///
+  /// In en, this message translates to:
+  /// **'The document was long, so only its beginning was read by the AI.'**
+  String get rvTruncated;
+
+  /// No description provided for @rvPoorQuality.
+  ///
+  /// In en, this message translates to:
+  /// **'The scan is hard to read, so values need careful checking.'**
+  String get rvPoorQuality;
+
+  /// No description provided for @rvPagesRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the first {read} of {total} pages were read.'**
+  String rvPagesRead(int read, int total);
+
+  /// No description provided for @rvNoDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'No details could be recognised; please enter them manually.'**
+  String get rvNoDetails;
+
+  /// No description provided for @rvExtractFailedHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not automatically extract information.'**
+  String get rvExtractFailedHeadline;
+
+  /// No description provided for @rvVerifyHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Please verify the extracted information before saving.'**
+  String get rvVerifyHeadline;
+
+  /// No description provided for @rvDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get rvDetails;
+
+  /// No description provided for @rvHideDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide reading details'**
+  String get rvHideDetails;
+
+  /// No description provided for @rvShowDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Show reading details'**
+  String get rvShowDetails;
+
+  /// No description provided for @rvHintImporting.
+  ///
+  /// In en, this message translates to:
+  /// **'Making a private copy on this phone.'**
+  String get rvHintImporting;
+
+  /// No description provided for @rvHintExtracting.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding the words on each page.'**
+  String get rvHintExtracting;
+
+  /// No description provided for @rvHintAnalyzing.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for dates, doctors, results and medicines.'**
+  String get rvHintAnalyzing;
+
+  /// No description provided for @rvHintPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Filling in the form for you to check.'**
+  String get rvHintPreparing;
+
+  /// No description provided for @rvHintReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready for you to check.'**
+  String get rvHintReady;
+
+  /// No description provided for @rvReadingDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading your document'**
+  String get rvReadingDocument;
+
+  /// No description provided for @rvNothingSavedUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is saved until you check the details and tap Save.'**
+  String get rvNothingSavedUntil;
+
+  /// No description provided for @rvPreviewPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview of the first page of the selected PDF'**
+  String get rvPreviewPdf;
+
+  /// No description provided for @rvPreviewImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview of the selected image'**
+  String get rvPreviewImage;
+
+  /// No description provided for @rvPreviewUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview not available'**
+  String get rvPreviewUnavailable;
+
+  /// No description provided for @rvOriginalDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Original document'**
+  String get rvOriginalDocument;
 
   /// No description provided for @settingsTitle.
   ///

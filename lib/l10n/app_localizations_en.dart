@@ -1103,6 +1103,60 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get shareUnsupported =>
+      'Medical Records can import PDFs and photos (JPG, PNG, WebP).';
+
+  @override
+  String get shareFailed =>
+      'Unable to open a shared file. Please try sharing it again.';
+
+  @override
+  String shareSaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count records saved',
+      one: 'Record saved',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shareAddDocuments(int count) {
+    return 'Add $count documents';
+  }
+
+  @override
+  String shareNext(int n, int total) {
+    return 'Next: document $n of $total.';
+  }
+
+  @override
+  String get shareCheckEach => 'You will check each one before it is saved.';
+
+  @override
+  String sharePdfN(int n) {
+    return 'PDF $n';
+  }
+
+  @override
+  String sharePhotoN(int n) {
+    return 'Photo $n';
+  }
+
+  @override
+  String get shareReviewNext => 'Review next';
+
+  @override
+  String get shareReviewOneByOne => 'Review one by one';
+
+  @override
+  String get shareStop => 'Stop';
+
+  @override
+  String get shareFilesStay => 'Files stay on this device.';
+
+  @override
   String get navToday => 'Today';
 
   @override
@@ -1671,6 +1725,511 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rvReadHandwriting => 'Read handwriting with cloud AI';
+
+  @override
+  String get rvSeveralDocumentsHint =>
+      'This PDF may contain several documents. You can save it as one record, or add the pages separately later.';
+
+  @override
+  String get rvDuplicateTitle => 'This document may already be saved';
+
+  @override
+  String rvDuplicateBody(String title) {
+    return 'This file is identical to \"$title\", which is already in your records.';
+  }
+
+  @override
+  String rvDuplicateBodyDated(String title, String date) {
+    return 'This file is identical to \"$title\" ($date), which is already in your records.';
+  }
+
+  @override
+  String get rvOpenSavedRecord => 'Open saved record';
+
+  @override
+  String get rvAddAnyway => 'Add anyway';
+
+  @override
+  String get rvRequiredEmpty =>
+      'Some required values are empty. Please complete the highlighted fields.';
+
+  @override
+  String rvPendingBeforeSave(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Please confirm or correct the $count highlighted items before saving.',
+      one: 'Please confirm or correct the highlighted item before saving.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rvNotSavedTryAgain =>
+      'The record was not saved. Please try again.';
+
+  @override
+  String get rvSaveWithoutDetailsTitle => 'Save without details?';
+
+  @override
+  String get rvSaveWithoutDetailsBody =>
+      'Only the file, its type, its title and the family member are saved. None of the suggested details are kept. You can add details later with Edit.';
+
+  @override
+  String get rvSaveFileOnly => 'Save file only';
+
+  @override
+  String get rvFileNotSaved => 'The file could not be saved. Please try again.';
+
+  @override
+  String get rvDiscardTitle => 'Discard this record?';
+
+  @override
+  String get rvDiscardEditBody => 'Your changes will not be saved.';
+
+  @override
+  String get rvDiscardNewBody =>
+      'The details read from this document and any changes you made will not be saved.';
+
+  @override
+  String get rvKeepEditing => 'Keep editing';
+
+  @override
+  String get rvDiscard => 'Discard';
+
+  @override
+  String rvCloudUpdatedPartial(int sent, int total) {
+    return 'Updated from the first $sent of $total pages. Check the other pages yourself, and verify everything before saving.';
+  }
+
+  @override
+  String get rvCloudUpdated =>
+      'Updated with cloud AI suggestions. Please verify them before saving.';
+
+  @override
+  String get rvCloudFailedTitle => 'Cloud AI could not read this document.';
+
+  @override
+  String rvCloudFailedReason(String reason) {
+    return '$reason. Your current suggestions are unchanged.';
+  }
+
+  @override
+  String get rvSuggestionsUnchanged =>
+      'Your current suggestions are unchanged.';
+
+  @override
+  String get rvEditTitle => 'Edit Medical Record';
+
+  @override
+  String get rvReviewTitle => 'Review Medical Record';
+
+  @override
+  String get rvSaveChanges => 'Save changes';
+
+  @override
+  String get rvSaveRecord => 'Save Record';
+
+  @override
+  String get rvSaving => 'Saving…';
+
+  @override
+  String get rvEditingInfo =>
+      'Editing a saved record. Changes are saved only when you tap Save changes.';
+
+  @override
+  String get rvSectionDocument => 'Document';
+
+  @override
+  String get rvOtherNeedsReview => 'Other / Needs review';
+
+  @override
+  String get rvCheckType => 'Check the document type';
+
+  @override
+  String rvKeepAs(String type) {
+    return 'Keep as $type';
+  }
+
+  @override
+  String get rvTitleLabel => 'Title';
+
+  @override
+  String get rvEnterTitle => 'Enter a title';
+
+  @override
+  String get rvDateCollection => 'Date / Collection date';
+
+  @override
+  String get rvDocumentDate => 'Document date';
+
+  @override
+  String get rvPatientName => 'Patient name';
+
+  @override
+  String get rvPatientIdShort => 'UHID / MR number';
+
+  @override
+  String get rvSectionDoctor => 'Doctor & hospital';
+
+  @override
+  String rvDoctorSlashRole(String role) {
+    return 'Doctor / $role';
+  }
+
+  @override
+  String get rvAddDoctor => 'Add doctor';
+
+  @override
+  String rvSourceLabel(String label) {
+    return 'Source label: $label';
+  }
+
+  @override
+  String get rvRoleNotSpecified => 'Role not specified in the document';
+
+  @override
+  String get rvHospitalClinic => 'Hospital / Clinic';
+
+  @override
+  String get rvAddHospital => 'Add hospital';
+
+  @override
+  String get rvSectionNotes => 'Notes & next visit';
+
+  @override
+  String get rvDiagnosisLabel => 'Diagnosis (only if written in the document)';
+
+  @override
+  String get rvNextVisitLabel => 'Next doctor visit (follow-up date)';
+
+  @override
+  String get rvNextVisitHelp => 'Next doctor visit';
+
+  @override
+  String get rvVisitTime => 'Visit time';
+
+  @override
+  String get rvFollowUpInstructions => 'Follow-up instructions';
+
+  @override
+  String get rvPdfDocument => 'PDF document';
+
+  @override
+  String get rvPhoto => 'Photo';
+
+  @override
+  String get rvCompareBelow => 'Compare the details below with the original.';
+
+  @override
+  String get rvViewOriginal => 'View original';
+
+  @override
+  String get rvSaveFileOnlyLater => 'Save file only, add details later';
+
+  @override
+  String rvPersonSemantics(String name) {
+    return 'Family member: $name. Change';
+  }
+
+  @override
+  String get rvFamilyMember => 'Family member';
+
+  @override
+  String rvDidYouMean(String name) {
+    return 'Did you mean $name?';
+  }
+
+  @override
+  String rvUseNameTooltip(String name) {
+    return 'Use the name \"$name\". You still need to confirm it.';
+  }
+
+  @override
+  String rvShowWhere(String label) {
+    return 'Show where \"$label\" is in the document';
+  }
+
+  @override
+  String rvClearField(String label) {
+    return 'Clear $label';
+  }
+
+  @override
+  String get rvVisitTimeHelp => 'Time of the doctor visit';
+
+  @override
+  String get rvNoTestsFound =>
+      'No test results were found. Add them if needed.';
+
+  @override
+  String rvTestRepeated(int n, int m) {
+    return 'Test $n · repeated (same as Test $m)';
+  }
+
+  @override
+  String rvTestN(int n) {
+    return 'Test $n';
+  }
+
+  @override
+  String get rvTestName => 'Test name';
+
+  @override
+  String get rvAddTestResult => 'Add test result';
+
+  @override
+  String get rvMedicines => 'Medicines';
+
+  @override
+  String get rvNoMedicinesFound =>
+      'No medicines were found. Add them if needed.';
+
+  @override
+  String rvMedicineN(int n) {
+    return 'Medicine $n';
+  }
+
+  @override
+  String get rvMedicineName => 'Medicine name';
+
+  @override
+  String get rvDosage => 'Dosage';
+
+  @override
+  String get rvDuration => 'Duration';
+
+  @override
+  String get rvFrequency => 'Frequency';
+
+  @override
+  String get rvInstructions => 'Instructions';
+
+  @override
+  String get rvAddMedicine => 'Add medicine';
+
+  @override
+  String get rvImagingReport => 'Imaging report';
+
+  @override
+  String rvItemN(int n) {
+    return 'Item $n';
+  }
+
+  @override
+  String get rvDescription => 'Description';
+
+  @override
+  String get rvAmount => 'Amount';
+
+  @override
+  String get rvAddItem => 'Add item';
+
+  @override
+  String get rvTotalAmount => 'Total amount';
+
+  @override
+  String get rvRequired => 'Required';
+
+  @override
+  String get rvChipFound => 'Found in document';
+
+  @override
+  String get rvChipConfirmed => 'Confirmed by you';
+
+  @override
+  String get rvChipMissing => 'Not found in document';
+
+  @override
+  String get rvChipCheck => 'Check this';
+
+  @override
+  String get rvConfirm => 'Confirm';
+
+  @override
+  String get rvThisSection => 'this section';
+
+  @override
+  String rvRemoveItem(String title) {
+    return 'Remove $title';
+  }
+
+  @override
+  String rvItemsToCheck(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items to check',
+      one: '1 item to check',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rvGoToNext => 'Go to the next item to check';
+
+  @override
+  String get rvCloudOfferHandwriting =>
+      'This looks handwritten or scanned, and this phone cannot read handwriting. Read it with cloud AI?';
+
+  @override
+  String get rvCloudOfferMissing =>
+      'Some details are missing or unclear. Read with cloud AI?';
+
+  @override
+  String get rvCloudAsksFirst =>
+      'Nothing is sent unless you agree on the next screen.';
+
+  @override
+  String get rvCloudSendsDirectly =>
+      'Tapping the button sends the page pictures (you chose not to be asked each time; change this in Settings).';
+
+  @override
+  String get rvReadingWithCloud => 'Reading with cloud AI…';
+
+  @override
+  String get rvReadWithCloud => 'Read with cloud AI';
+
+  @override
+  String rvWhereFrom(String label) {
+    return 'Where \"$label\" comes from';
+  }
+
+  @override
+  String get rvNotInDocumentText =>
+      'This exact text is not in the document text. It may have been typed in, read across several lines, or read differently by the scan. Compare it with the original.';
+
+  @override
+  String rvLineOfText(int n) {
+    return 'Line $n of the document text';
+  }
+
+  @override
+  String get rvProblemUnreadable =>
+      'This file could not be read as a PDF; it may be damaged or password-protected. You can still save it and enter the details yourself.';
+
+  @override
+  String get rvProblemEmpty => 'This PDF has no pages.';
+
+  @override
+  String get rvProblemNoText =>
+      'No readable text was found. Please enter the details manually.';
+
+  @override
+  String get rvProblemOcrFailed =>
+      'Text recognition failed or is not available on this device. Please enter the details manually.';
+
+  @override
+  String get rvEnterManually => 'Please enter the details manually.';
+
+  @override
+  String rvSourceCloudPhoto(String model) {
+    return 'Details read by cloud AI$model from the photo you chose to send. Each one must be checked against the original.';
+  }
+
+  @override
+  String get rvSourceOcr => 'Read with on-device text recognition (OCR).';
+
+  @override
+  String get rvSourcePdf => 'Read from the PDF text.';
+
+  @override
+  String get rvSourceOnDeviceAi =>
+      'Details suggested by on-device AI; nothing left this phone.';
+
+  @override
+  String rvSourceCloudText(String model) {
+    return 'Details read by cloud AI$model from the text you chose to send, and checked against it.';
+  }
+
+  @override
+  String get rvSourceRules => 'Details suggested by built-in rules.';
+
+  @override
+  String get rvSourceHybrid =>
+      'Details suggested by built-in rules and on-device AI, checked against the document; nothing left this phone.';
+
+  @override
+  String rvRejectedAiValues(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count AI suggestions were discarded because they are not written in the document.',
+      one: '1 AI suggestion was discarded because it is not written in the document.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rvTruncated =>
+      'The document was long, so only its beginning was read by the AI.';
+
+  @override
+  String get rvPoorQuality =>
+      'The scan is hard to read, so values need careful checking.';
+
+  @override
+  String rvPagesRead(int read, int total) {
+    return 'Only the first $read of $total pages were read.';
+  }
+
+  @override
+  String get rvNoDetails =>
+      'No details could be recognised; please enter them manually.';
+
+  @override
+  String get rvExtractFailedHeadline =>
+      'Could not automatically extract information.';
+
+  @override
+  String get rvVerifyHeadline =>
+      'Please verify the extracted information before saving.';
+
+  @override
+  String get rvDetails => 'Details';
+
+  @override
+  String get rvHideDetails => 'Hide reading details';
+
+  @override
+  String get rvShowDetails => 'Show reading details';
+
+  @override
+  String get rvHintImporting => 'Making a private copy on this phone.';
+
+  @override
+  String get rvHintExtracting => 'Finding the words on each page.';
+
+  @override
+  String get rvHintAnalyzing =>
+      'Looking for dates, doctors, results and medicines.';
+
+  @override
+  String get rvHintPreparing => 'Filling in the form for you to check.';
+
+  @override
+  String get rvHintReady => 'Ready for you to check.';
+
+  @override
+  String get rvReadingDocument => 'Reading your document';
+
+  @override
+  String get rvNothingSavedUntil =>
+      'Nothing is saved until you check the details and tap Save.';
+
+  @override
+  String get rvPreviewPdf => 'Preview of the first page of the selected PDF';
+
+  @override
+  String get rvPreviewImage => 'Preview of the selected image';
+
+  @override
+  String get rvPreviewUnavailable => 'Preview not available';
+
+  @override
+  String get rvOriginalDocument => 'Original document';
 
   @override
   String get settingsTitle => 'Settings';

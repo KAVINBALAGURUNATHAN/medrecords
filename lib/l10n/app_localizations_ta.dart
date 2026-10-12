@@ -1108,6 +1108,61 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
+  String get shareUnsupported =>
+      'இந்த ஆப்பில் PDF-களையும் புகைப்படங்களையும் (JPG, PNG, WebP) மட்டுமே சேர்க்க முடியும்.';
+
+  @override
+  String get shareFailed =>
+      'பகிர்ந்த கோப்பைத் திறக்க முடியவில்லை. மீண்டும் பகிர்ந்து பாருங்கள்.';
+
+  @override
+  String shareSaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count பதிவுகள் சேமிக்கப்பட்டன',
+      one: 'பதிவு சேமிக்கப்பட்டது',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shareAddDocuments(int count) {
+    return '$count ஆவணங்களைச் சேர்';
+  }
+
+  @override
+  String shareNext(int n, int total) {
+    return 'அடுத்து: $total-இல் $n-வது ஆவணம்.';
+  }
+
+  @override
+  String get shareCheckEach =>
+      'சேமிக்கும் முன் ஒவ்வொன்றையும் நீங்கள் சரிபார்ப்பீர்கள்.';
+
+  @override
+  String sharePdfN(int n) {
+    return 'PDF $n';
+  }
+
+  @override
+  String sharePhotoN(int n) {
+    return 'புகைப்படம் $n';
+  }
+
+  @override
+  String get shareReviewNext => 'அடுத்ததைச் சரிபார்';
+
+  @override
+  String get shareReviewOneByOne => 'ஒவ்வொன்றாகச் சரிபார்';
+
+  @override
+  String get shareStop => 'நிறுத்து';
+
+  @override
+  String get shareFilesStay => 'கோப்புகள் இந்த போனிலேயே இருக்கும்.';
+
+  @override
   String get navToday => 'இன்று';
 
   @override
@@ -1684,6 +1739,517 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get rvReadHandwriting => 'கிளவுட் AI மூலம் கையெழுத்தைப் படி';
+
+  @override
+  String get rvSeveralDocumentsHint =>
+      'இந்த PDF-இல் பல ஆவணங்கள் இருக்கலாம். இதை ஒரே பதிவாகச் சேமிக்கலாம், அல்லது பக்கங்களைப் பின்னர் தனித்தனியாகச் சேர்க்கலாம்.';
+
+  @override
+  String get rvDuplicateTitle => 'இந்த ஆவணம் ஏற்கெனவே சேமிக்கப்பட்டிருக்கலாம்';
+
+  @override
+  String rvDuplicateBody(String title) {
+    return 'இந்தக் கோப்பு உங்கள் பதிவுகளில் ஏற்கெனவே உள்ள \"$title\" போலவே உள்ளது.';
+  }
+
+  @override
+  String rvDuplicateBodyDated(String title, String date) {
+    return 'இந்தக் கோப்பு உங்கள் பதிவுகளில் ஏற்கெனவே உள்ள \"$title\" ($date) போலவே உள்ளது.';
+  }
+
+  @override
+  String get rvOpenSavedRecord => 'சேமித்த பதிவைத் திற';
+
+  @override
+  String get rvAddAnyway => 'பரவாயில்லை, சேர்';
+
+  @override
+  String get rvRequiredEmpty =>
+      'தேவையான சில விவரங்கள் காலியாக உள்ளன. குறிக்கப்பட்ட இடங்களை நிரப்புங்கள்.';
+
+  @override
+  String rvPendingBeforeSave(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'சேமிக்கும் முன் குறிக்கப்பட்ட $count விவரங்களை உறுதிசெய்யுங்கள் அல்லது திருத்துங்கள்.',
+      one: 'சேமிக்கும் முன் குறிக்கப்பட்ட விவரத்தை உறுதிசெய்யுங்கள் அல்லது திருத்துங்கள்.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rvNotSavedTryAgain =>
+      'பதிவு சேமிக்கப்படவில்லை. மீண்டும் முயற்சி செய்யுங்கள்.';
+
+  @override
+  String get rvSaveWithoutDetailsTitle => 'விவரங்கள் இல்லாமல் சேமிக்கவா?';
+
+  @override
+  String get rvSaveWithoutDetailsBody =>
+      'கோப்பு, அதன் வகை, தலைப்பு, குடும்ப உறுப்பினர் மட்டுமே சேமிக்கப்படும். பரிந்துரைத்த விவரங்கள் எதுவும் வைக்கப்படாது. விவரங்களைப் பின்னர் \"திருத்து\" மூலம் சேர்க்கலாம்.';
+
+  @override
+  String get rvSaveFileOnly => 'கோப்பை மட்டும் சேமி';
+
+  @override
+  String get rvFileNotSaved =>
+      'கோப்பைச் சேமிக்க முடியவில்லை. மீண்டும் முயற்சி செய்யுங்கள்.';
+
+  @override
+  String get rvDiscardTitle => 'இந்தப் பதிவை விட்டுவிடவா?';
+
+  @override
+  String get rvDiscardEditBody => 'உங்கள் மாற்றங்கள் சேமிக்கப்படாது.';
+
+  @override
+  String get rvDiscardNewBody =>
+      'இந்த ஆவணத்திலிருந்து படித்த விவரங்களும் நீங்கள் செய்த மாற்றங்களும் சேமிக்கப்படாது.';
+
+  @override
+  String get rvKeepEditing => 'தொடர்ந்து திருத்து';
+
+  @override
+  String get rvDiscard => 'விட்டுவிடு';
+
+  @override
+  String rvCloudUpdatedPartial(int sent, int total) {
+    return '$total பக்கங்களில் முதல் $sent பக்கங்களிலிருந்து புதுப்பிக்கப்பட்டது. மற்ற பக்கங்களை நீங்களே பாருங்கள்; சேமிக்கும் முன் எல்லாவற்றையும் சரிபாருங்கள்.';
+  }
+
+  @override
+  String get rvCloudUpdated =>
+      'கிளவுட் AI பரிந்துரைகளுடன் புதுப்பிக்கப்பட்டது. சேமிக்கும் முன் அவற்றைச் சரிபாருங்கள்.';
+
+  @override
+  String get rvCloudFailedTitle =>
+      'கிளவுட் AI-ஆல் இந்த ஆவணத்தைப் படிக்க முடியவில்லை.';
+
+  @override
+  String rvCloudFailedReason(String reason) {
+    return '$reason. இப்போதுள்ள பரிந்துரைகள் மாறவில்லை.';
+  }
+
+  @override
+  String get rvSuggestionsUnchanged => 'இப்போதுள்ள பரிந்துரைகள் மாறவில்லை.';
+
+  @override
+  String get rvEditTitle => 'மருத்துவப் பதிவைத் திருத்து';
+
+  @override
+  String get rvReviewTitle => 'மருத்துவப் பதிவைச் சரிபார்';
+
+  @override
+  String get rvSaveChanges => 'மாற்றங்களைச் சேமி';
+
+  @override
+  String get rvSaveRecord => 'பதிவைச் சேமி';
+
+  @override
+  String get rvSaving => 'சேமிக்கிறது…';
+
+  @override
+  String get rvEditingInfo =>
+      'சேமித்த பதிவைத் திருத்துகிறீர்கள். \"மாற்றங்களைச் சேமி\" என்பதைத் தட்டும்போது மட்டுமே மாற்றங்கள் சேமிக்கப்படும்.';
+
+  @override
+  String get rvSectionDocument => 'ஆவணம்';
+
+  @override
+  String get rvOtherNeedsReview => 'மற்றவை / சரிபார்க்க வேண்டும்';
+
+  @override
+  String get rvCheckType => 'ஆவண வகையைச் சரிபாருங்கள்';
+
+  @override
+  String rvKeepAs(String type) {
+    return '$type என்றே வை';
+  }
+
+  @override
+  String get rvTitleLabel => 'தலைப்பு';
+
+  @override
+  String get rvEnterTitle => 'தலைப்பை எழுதுங்கள்';
+
+  @override
+  String get rvDateCollection => 'தேதி / மாதிரி எடுத்த தேதி';
+
+  @override
+  String get rvDocumentDate => 'ஆவணத் தேதி';
+
+  @override
+  String get rvPatientName => 'நோயாளியின் பெயர்';
+
+  @override
+  String get rvPatientIdShort => 'UHID / MR எண்';
+
+  @override
+  String get rvSectionDoctor => 'டாக்டர் & மருத்துவமனை';
+
+  @override
+  String rvDoctorSlashRole(String role) {
+    return 'டாக்டர் / $role';
+  }
+
+  @override
+  String get rvAddDoctor => 'டாக்டரைச் சேர்';
+
+  @override
+  String rvSourceLabel(String label) {
+    return 'ஆவணத்தில் உள்ள குறிப்பு: $label';
+  }
+
+  @override
+  String get rvRoleNotSpecified => 'ஆவணத்தில் பொறுப்பு குறிப்பிடப்படவில்லை';
+
+  @override
+  String get rvHospitalClinic => 'மருத்துவமனை / கிளினிக்';
+
+  @override
+  String get rvAddHospital => 'மருத்துவமனையைச் சேர்';
+
+  @override
+  String get rvSectionNotes => 'குறிப்புகள் & அடுத்த வருகை';
+
+  @override
+  String get rvDiagnosisLabel =>
+      'நோய் கண்டறிதல் (ஆவணத்தில் எழுதியிருந்தால் மட்டும்)';
+
+  @override
+  String get rvNextVisitLabel => 'அடுத்த டாக்டர் வருகை (மறு வருகைத் தேதி)';
+
+  @override
+  String get rvNextVisitHelp => 'அடுத்த டாக்டர் வருகை';
+
+  @override
+  String get rvVisitTime => 'வருகை நேரம்';
+
+  @override
+  String get rvFollowUpInstructions => 'மறு வருகை அறிவுரைகள்';
+
+  @override
+  String get rvPdfDocument => 'PDF ஆவணம்';
+
+  @override
+  String get rvPhoto => 'புகைப்படம்';
+
+  @override
+  String get rvCompareBelow =>
+      'கீழே உள்ள விவரங்களை அசல் ஆவணத்துடன் ஒப்பிட்டுப் பாருங்கள்.';
+
+  @override
+  String get rvViewOriginal => 'அசலைப் பார்';
+
+  @override
+  String get rvSaveFileOnlyLater =>
+      'கோப்பை மட்டும் சேமி, விவரங்களைப் பின்னர் சேர்';
+
+  @override
+  String rvPersonSemantics(String name) {
+    return 'குடும்ப உறுப்பினர்: $name. மாற்று';
+  }
+
+  @override
+  String get rvFamilyMember => 'குடும்ப உறுப்பினர்';
+
+  @override
+  String rvDidYouMean(String name) {
+    return '$name என்பதா?';
+  }
+
+  @override
+  String rvUseNameTooltip(String name) {
+    return '\"$name\" என்ற பெயரைப் பயன்படுத்து. அதை நீங்கள் உறுதிசெய்ய வேண்டும்.';
+  }
+
+  @override
+  String rvShowWhere(String label) {
+    return 'ஆவணத்தில் \"$label\" எங்கே உள்ளது எனக் காட்டு';
+  }
+
+  @override
+  String rvClearField(String label) {
+    return '$label-ஐ அழி';
+  }
+
+  @override
+  String get rvVisitTimeHelp => 'டாக்டர் வருகை நேரம்';
+
+  @override
+  String get rvNoTestsFound =>
+      'பரிசோதனை முடிவுகள் எதுவும் கிடைக்கவில்லை. தேவைப்பட்டால் சேருங்கள்.';
+
+  @override
+  String rvTestRepeated(int n, int m) {
+    return 'பரிசோதனை $n · மீண்டும் வந்துள்ளது (பரிசோதனை $m போலவே)';
+  }
+
+  @override
+  String rvTestN(int n) {
+    return 'பரிசோதனை $n';
+  }
+
+  @override
+  String get rvTestName => 'பரிசோதனையின் பெயர்';
+
+  @override
+  String get rvAddTestResult => 'பரிசோதனை முடிவைச் சேர்';
+
+  @override
+  String get rvMedicines => 'மருந்துகள்';
+
+  @override
+  String get rvNoMedicinesFound =>
+      'மருந்துகள் எதுவும் கிடைக்கவில்லை. தேவைப்பட்டால் சேருங்கள்.';
+
+  @override
+  String rvMedicineN(int n) {
+    return 'மருந்து $n';
+  }
+
+  @override
+  String get rvMedicineName => 'மருந்தின் பெயர்';
+
+  @override
+  String get rvDosage => 'மருந்து அளவு';
+
+  @override
+  String get rvDuration => 'எத்தனை நாள்';
+
+  @override
+  String get rvFrequency => 'எத்தனை முறை';
+
+  @override
+  String get rvInstructions => 'அறிவுரைகள்';
+
+  @override
+  String get rvAddMedicine => 'மருந்தைச் சேர்';
+
+  @override
+  String get rvImagingReport => 'ஸ்கேன் ரிப்போர்ட்';
+
+  @override
+  String rvItemN(int n) {
+    return 'பொருள் $n';
+  }
+
+  @override
+  String get rvDescription => 'விவரம்';
+
+  @override
+  String get rvAmount => 'தொகை';
+
+  @override
+  String get rvAddItem => 'பொருளைச் சேர்';
+
+  @override
+  String get rvTotalAmount => 'மொத்தத் தொகை';
+
+  @override
+  String get rvRequired => 'தேவை';
+
+  @override
+  String get rvChipFound => 'ஆவணத்தில் உள்ளது';
+
+  @override
+  String get rvChipConfirmed => 'நீங்கள் உறுதிசெய்தீர்கள்';
+
+  @override
+  String get rvChipMissing => 'ஆவணத்தில் இல்லை';
+
+  @override
+  String get rvChipCheck => 'சரிபாருங்கள்';
+
+  @override
+  String get rvConfirm => 'உறுதிசெய்';
+
+  @override
+  String get rvThisSection => 'இந்தப் பகுதி';
+
+  @override
+  String rvRemoveItem(String title) {
+    return '$title-ஐ நீக்கு';
+  }
+
+  @override
+  String rvItemsToCheck(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'சரிபார்க்க $count விவரங்கள்',
+      one: 'சரிபார்க்க 1 விவரம்',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rvGoToNext => 'சரிபார்க்க வேண்டிய அடுத்த விவரத்துக்குச் செல்';
+
+  @override
+  String get rvCloudOfferHandwriting =>
+      'இது கையெழுத்து அல்லது ஸ்கேன் போல் தெரிகிறது; இந்த போனால் கையெழுத்தைப் படிக்க முடியாது. கிளவுட் AI மூலம் படிக்கவா?';
+
+  @override
+  String get rvCloudOfferMissing =>
+      'சில விவரங்கள் இல்லை அல்லது தெளிவாக இல்லை. கிளவுட் AI மூலம் படிக்கவா?';
+
+  @override
+  String get rvCloudAsksFirst =>
+      'அடுத்த திரையில் நீங்கள் ஒப்புக்கொண்டால் மட்டுமே அனுப்பப்படும்.';
+
+  @override
+  String get rvCloudSendsDirectly =>
+      'பட்டனைத் தட்டினால் பக்கப் படங்கள் அனுப்பப்படும் (ஒவ்வொரு முறையும் கேட்க வேண்டாம் என்று நீங்கள் தேர்ந்தெடுத்தீர்கள்; அமைப்புகளில் மாற்றலாம்).';
+
+  @override
+  String get rvReadingWithCloud => 'கிளவுட் AI படிக்கிறது…';
+
+  @override
+  String get rvReadWithCloud => 'கிளவுட் AI மூலம் படி';
+
+  @override
+  String rvWhereFrom(String label) {
+    return '\"$label\" எங்கிருந்து வந்தது';
+  }
+
+  @override
+  String get rvNotInDocumentText =>
+      'இந்த எழுத்துகள் ஆவணத்தில் அப்படியே இல்லை. இது தட்டச்சு செய்யப்பட்டிருக்கலாம், பல வரிகளிலிருந்து படிக்கப்பட்டிருக்கலாம், அல்லது ஸ்கேனில் வேறுவிதமாகப் படிக்கப்பட்டிருக்கலாம். அசல் ஆவணத்துடன் ஒப்பிட்டுப் பாருங்கள்.';
+
+  @override
+  String rvLineOfText(int n) {
+    return 'ஆவண எழுத்துகளில் வரி $n';
+  }
+
+  @override
+  String get rvProblemUnreadable =>
+      'இந்தக் கோப்பை PDF ஆகப் படிக்க முடியவில்லை; அது சேதமடைந்திருக்கலாம் அல்லது கடவுச்சொல்லால் பூட்டப்பட்டிருக்கலாம். இருந்தாலும் சேமித்து, விவரங்களை நீங்களே நிரப்பலாம்.';
+
+  @override
+  String get rvProblemEmpty => 'இந்த PDF-இல் பக்கங்கள் இல்லை.';
+
+  @override
+  String get rvProblemNoText =>
+      'படிக்கக்கூடிய எழுத்துகள் எதுவும் இல்லை. விவரங்களை நீங்களே நிரப்புங்கள்.';
+
+  @override
+  String get rvProblemOcrFailed =>
+      'எழுத்துகளைப் படிக்க முடியவில்லை, அல்லது இந்த போனில் அந்த வசதி இல்லை. விவரங்களை நீங்களே நிரப்புங்கள்.';
+
+  @override
+  String get rvEnterManually => 'விவரங்களை நீங்களே நிரப்புங்கள்.';
+
+  @override
+  String rvSourceCloudPhoto(String model) {
+    return 'நீங்கள் அனுப்பிய புகைப்படத்திலிருந்து கிளவுட் AI$model படித்த விவரங்கள். ஒவ்வொன்றையும் அசல் ஆவணத்துடன் ஒப்பிட வேண்டும்.';
+  }
+
+  @override
+  String get rvSourceOcr =>
+      'போனிலேயே எழுத்து அறிதல் (OCR) மூலம் படிக்கப்பட்டது.';
+
+  @override
+  String get rvSourcePdf => 'PDF எழுத்துகளிலிருந்து படிக்கப்பட்டது.';
+
+  @override
+  String get rvSourceOnDeviceAi =>
+      'போனில் உள்ள AI பரிந்துரைத்த விவரங்கள்; எதுவும் போனை விட்டு வெளியே போகவில்லை.';
+
+  @override
+  String rvSourceCloudText(String model) {
+    return 'நீங்கள் அனுப்பிய எழுத்துகளிலிருந்து கிளவுட் AI$model படித்த விவரங்கள்; அவற்றுடன் ஒப்பிட்டுச் சரிபார்க்கப்பட்டன.';
+  }
+
+  @override
+  String get rvSourceRules => 'ஆப்பின் சொந்த முறை பரிந்துரைத்த விவரங்கள்.';
+
+  @override
+  String get rvSourceHybrid =>
+      'ஆப்பின் சொந்த முறையும் போனில் உள்ள AI-யும் பரிந்துரைத்த விவரங்கள், ஆவணத்துடன் ஒப்பிடப்பட்டன; எதுவும் போனை விட்டு வெளியே போகவில்லை.';
+
+  @override
+  String rvRejectedAiValues(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ஆவணத்தில் எழுதப்படாததால் $count AI பரிந்துரைகள் நீக்கப்பட்டன.',
+      one: 'ஆவணத்தில் எழுதப்படாததால் 1 AI பரிந்துரை நீக்கப்பட்டது.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rvTruncated =>
+      'ஆவணம் நீளமாக இருந்ததால், அதன் தொடக்கத்தை மட்டுமே AI படித்தது.';
+
+  @override
+  String get rvPoorQuality =>
+      'ஸ்கேன் படிக்கக் கடினமாக உள்ளது; மதிப்புகளைக் கவனமாகச் சரிபாருங்கள்.';
+
+  @override
+  String rvPagesRead(int read, int total) {
+    return '$total பக்கங்களில் முதல் $read மட்டுமே படிக்கப்பட்டன.';
+  }
+
+  @override
+  String get rvNoDetails =>
+      'எந்த விவரத்தையும் கண்டறிய முடியவில்லை; நீங்களே நிரப்புங்கள்.';
+
+  @override
+  String get rvExtractFailedHeadline =>
+      'தகவல்களைத் தானாகப் படிக்க முடியவில்லை.';
+
+  @override
+  String get rvVerifyHeadline =>
+      'சேமிக்கும் முன் படித்த தகவல்களைச் சரிபாருங்கள்.';
+
+  @override
+  String get rvDetails => 'விவரங்கள்';
+
+  @override
+  String get rvHideDetails => 'படித்த விவரங்களை மறை';
+
+  @override
+  String get rvShowDetails => 'படித்த விவரங்களைக் காட்டு';
+
+  @override
+  String get rvHintImporting => 'இந்த போனில் தனிப்பட்ட நகல் எடுக்கப்படுகிறது.';
+
+  @override
+  String get rvHintExtracting =>
+      'ஒவ்வொரு பக்கத்திலும் உள்ள சொற்கள் தேடப்படுகின்றன.';
+
+  @override
+  String get rvHintAnalyzing =>
+      'தேதிகள், டாக்டர்கள், முடிவுகள், மருந்துகள் தேடப்படுகின்றன.';
+
+  @override
+  String get rvHintPreparing => 'நீங்கள் சரிபார்க்கப் படிவம் நிரப்பப்படுகிறது.';
+
+  @override
+  String get rvHintReady => 'நீங்கள் சரிபார்க்கத் தயார்.';
+
+  @override
+  String get rvReadingDocument => 'உங்கள் ஆவணம் படிக்கப்படுகிறது';
+
+  @override
+  String get rvNothingSavedUntil =>
+      'விவரங்களைச் சரிபார்த்து \"சேமி\" என்பதைத் தட்டும் வரை எதுவும் சேமிக்கப்படாது.';
+
+  @override
+  String get rvPreviewPdf =>
+      'தேர்ந்தெடுத்த PDF-இன் முதல் பக்கத்தின் முன்னோட்டம்';
+
+  @override
+  String get rvPreviewImage => 'தேர்ந்தெடுத்த படத்தின் முன்னோட்டம்';
+
+  @override
+  String get rvPreviewUnavailable => 'முன்னோட்டம் இல்லை';
+
+  @override
+  String get rvOriginalDocument => 'அசல் ஆவணம்';
 
   @override
   String get settingsTitle => 'அமைப்புகள்';

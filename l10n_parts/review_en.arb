@@ -241,5 +241,328 @@
       }
     }
   },
-  "rvReadHandwriting": "Read handwriting with cloud AI"
+  "rvReadHandwriting": "Read handwriting with cloud AI",
+  "rvSeveralDocumentsHint": "This PDF may contain several documents. You can save it as one record, or add the pages separately later.",
+  "rvDuplicateTitle": "This document may already be saved",
+  "rvDuplicateBody": "This file is identical to \"{title}\", which is already in your records.",
+  "@rvDuplicateBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "rvDuplicateBodyDated": "This file is identical to \"{title}\" ({date}), which is already in your records.",
+  "@rvDuplicateBodyDated": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "rvOpenSavedRecord": "Open saved record",
+  "rvAddAnyway": "Add anyway",
+  "rvRequiredEmpty": "Some required values are empty. Please complete the highlighted fields.",
+  "rvPendingBeforeSave": "{count, plural, =1{Please confirm or correct the highlighted item before saving.} other{Please confirm or correct the {count} highlighted items before saving.}}",
+  "@rvPendingBeforeSave": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rvNotSavedTryAgain": "The record was not saved. Please try again.",
+  "rvSaveWithoutDetailsTitle": "Save without details?",
+  "rvSaveWithoutDetailsBody": "Only the file, its type, its title and the family member are saved. None of the suggested details are kept. You can add details later with Edit.",
+  "rvSaveFileOnly": "Save file only",
+  "rvFileNotSaved": "The file could not be saved. Please try again.",
+  "rvDiscardTitle": "Discard this record?",
+  "rvDiscardEditBody": "Your changes will not be saved.",
+  "rvDiscardNewBody": "The details read from this document and any changes you made will not be saved.",
+  "rvKeepEditing": "Keep editing",
+  "rvDiscard": "Discard",
+  "rvCloudUpdatedPartial": "Updated from the first {sent} of {total} pages. Check the other pages yourself, and verify everything before saving.",
+  "@rvCloudUpdatedPartial": {
+    "placeholders": {
+      "sent": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "rvCloudUpdated": "Updated with cloud AI suggestions. Please verify them before saving.",
+  "rvCloudFailedTitle": "Cloud AI could not read this document.",
+  "rvCloudFailedReason": "{reason}. Your current suggestions are unchanged.",
+  "@rvCloudFailedReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "rvSuggestionsUnchanged": "Your current suggestions are unchanged.",
+  "rvEditTitle": "Edit Medical Record",
+  "rvReviewTitle": "Review Medical Record",
+  "rvSaveChanges": "Save changes",
+  "rvSaveRecord": "Save Record",
+  "rvSaving": "Saving…",
+  "rvEditingInfo": "Editing a saved record. Changes are saved only when you tap Save changes.",
+  "rvSectionDocument": "Document",
+  "rvOtherNeedsReview": "Other / Needs review",
+  "rvCheckType": "Check the document type",
+  "rvKeepAs": "Keep as {type}",
+  "@rvKeepAs": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "rvTitleLabel": "Title",
+  "rvEnterTitle": "Enter a title",
+  "rvDateCollection": "Date / Collection date",
+  "rvDocumentDate": "Document date",
+  "rvPatientName": "Patient name",
+  "rvPatientIdShort": "UHID / MR number",
+  "rvSectionDoctor": "Doctor & hospital",
+  "rvDoctorSlashRole": "Doctor / {role}",
+  "@rvDoctorSlashRole": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "rvAddDoctor": "Add doctor",
+  "rvSourceLabel": "Source label: {label}",
+  "@rvSourceLabel": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "rvRoleNotSpecified": "Role not specified in the document",
+  "rvHospitalClinic": "Hospital / Clinic",
+  "rvAddHospital": "Add hospital",
+  "rvSectionNotes": "Notes & next visit",
+  "rvDiagnosisLabel": "Diagnosis (only if written in the document)",
+  "rvNextVisitLabel": "Next doctor visit (follow-up date)",
+  "rvNextVisitHelp": "Next doctor visit",
+  "rvVisitTime": "Visit time",
+  "rvFollowUpInstructions": "Follow-up instructions",
+  "rvPdfDocument": "PDF document",
+  "rvPhoto": "Photo",
+  "rvCompareBelow": "Compare the details below with the original.",
+  "rvViewOriginal": "View original",
+  "rvSaveFileOnlyLater": "Save file only, add details later",
+  "rvPersonSemantics": "Family member: {name}. Change",
+  "@rvPersonSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rvFamilyMember": "Family member",
+  "rvDidYouMean": "Did you mean {name}?",
+  "@rvDidYouMean": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rvUseNameTooltip": "Use the name \"{name}\". You still need to confirm it.",
+  "@rvUseNameTooltip": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rvShowWhere": "Show where \"{label}\" is in the document",
+  "@rvShowWhere": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "rvClearField": "Clear {label}",
+  "@rvClearField": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "rvVisitTimeHelp": "Time of the doctor visit",
+  "rvNoTestsFound": "No test results were found. Add them if needed.",
+  "rvTestRepeated": "Test {n} · repeated (same as Test {m})",
+  "@rvTestRepeated": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "rvTestN": "Test {n}",
+  "@rvTestN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rvTestName": "Test name",
+  "rvAddTestResult": "Add test result",
+  "rvMedicines": "Medicines",
+  "rvNoMedicinesFound": "No medicines were found. Add them if needed.",
+  "rvMedicineN": "Medicine {n}",
+  "@rvMedicineN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rvMedicineName": "Medicine name",
+  "rvDosage": "Dosage",
+  "rvDuration": "Duration",
+  "rvFrequency": "Frequency",
+  "rvInstructions": "Instructions",
+  "rvAddMedicine": "Add medicine",
+  "rvImagingReport": "Imaging report",
+  "rvItemN": "Item {n}",
+  "@rvItemN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rvDescription": "Description",
+  "rvAmount": "Amount",
+  "rvAddItem": "Add item",
+  "rvTotalAmount": "Total amount",
+  "rvRequired": "Required",
+  "rvChipFound": "Found in document",
+  "rvChipConfirmed": "Confirmed by you",
+  "rvChipMissing": "Not found in document",
+  "rvChipCheck": "Check this",
+  "rvConfirm": "Confirm",
+  "rvThisSection": "this section",
+  "rvRemoveItem": "Remove {title}",
+  "@rvRemoveItem": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "rvItemsToCheck": "{count, plural, =1{1 item to check} other{{count} items to check}}",
+  "@rvItemsToCheck": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rvGoToNext": "Go to the next item to check",
+  "rvCloudOfferHandwriting": "This looks handwritten or scanned, and this phone cannot read handwriting. Read it with cloud AI?",
+  "rvCloudOfferMissing": "Some details are missing or unclear. Read with cloud AI?",
+  "rvCloudAsksFirst": "Nothing is sent unless you agree on the next screen.",
+  "rvCloudSendsDirectly": "Tapping the button sends the page pictures (you chose not to be asked each time; change this in Settings).",
+  "rvReadingWithCloud": "Reading with cloud AI…",
+  "rvReadWithCloud": "Read with cloud AI",
+  "rvWhereFrom": "Where \"{label}\" comes from",
+  "@rvWhereFrom": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "rvNotInDocumentText": "This exact text is not in the document text. It may have been typed in, read across several lines, or read differently by the scan. Compare it with the original.",
+  "rvLineOfText": "Line {n} of the document text",
+  "@rvLineOfText": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rvProblemUnreadable": "This file could not be read as a PDF; it may be damaged or password-protected. You can still save it and enter the details yourself.",
+  "rvProblemEmpty": "This PDF has no pages.",
+  "rvProblemNoText": "No readable text was found. Please enter the details manually.",
+  "rvProblemOcrFailed": "Text recognition failed or is not available on this device. Please enter the details manually.",
+  "rvEnterManually": "Please enter the details manually.",
+  "rvSourceCloudPhoto": "Details read by cloud AI{model} from the photo you chose to send. Each one must be checked against the original.",
+  "@rvSourceCloudPhoto": {
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "rvSourceOcr": "Read with on-device text recognition (OCR).",
+  "rvSourcePdf": "Read from the PDF text.",
+  "rvSourceOnDeviceAi": "Details suggested by on-device AI; nothing left this phone.",
+  "rvSourceCloudText": "Details read by cloud AI{model} from the text you chose to send, and checked against it.",
+  "@rvSourceCloudText": {
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "rvSourceRules": "Details suggested by built-in rules.",
+  "rvSourceHybrid": "Details suggested by built-in rules and on-device AI, checked against the document; nothing left this phone.",
+  "rvRejectedAiValues": "{count, plural, =1{1 AI suggestion was discarded because it is not written in the document.} other{{count} AI suggestions were discarded because they are not written in the document.}}",
+  "@rvRejectedAiValues": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rvTruncated": "The document was long, so only its beginning was read by the AI.",
+  "rvPoorQuality": "The scan is hard to read, so values need careful checking.",
+  "rvPagesRead": "Only the first {read} of {total} pages were read.",
+  "@rvPagesRead": {
+    "placeholders": {
+      "read": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "rvNoDetails": "No details could be recognised; please enter them manually.",
+  "rvExtractFailedHeadline": "Could not automatically extract information.",
+  "rvVerifyHeadline": "Please verify the extracted information before saving.",
+  "rvDetails": "Details",
+  "rvHideDetails": "Hide reading details",
+  "rvShowDetails": "Show reading details",
+  "rvHintImporting": "Making a private copy on this phone.",
+  "rvHintExtracting": "Finding the words on each page.",
+  "rvHintAnalyzing": "Looking for dates, doctors, results and medicines.",
+  "rvHintPreparing": "Filling in the form for you to check.",
+  "rvHintReady": "Ready for you to check.",
+  "rvReadingDocument": "Reading your document",
+  "rvNothingSavedUntil": "Nothing is saved until you check the details and tap Save.",
+  "rvPreviewPdf": "Preview of the first page of the selected PDF",
+  "rvPreviewImage": "Preview of the selected image",
+  "rvPreviewUnavailable": "Preview not available",
+  "rvOriginalDocument": "Original document"
 }

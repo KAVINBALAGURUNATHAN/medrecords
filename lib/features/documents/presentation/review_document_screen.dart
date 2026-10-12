@@ -21,6 +21,7 @@ import '../../processing/domain/extracted_record.dart';
 import '../../processing/domain/llm_client.dart';
 import '../../processing/domain/medicine_name_matcher.dart';
 import '../../processing/domain/multi_document_hint.dart';
+import '../../../l10n/l10n.dart';
 import '../../processing/domain/source_locator.dart';
 import '../../processing/domain/text_extraction.dart';
 import '../../processing/presentation/cloud_consent_dialog.dart';
@@ -105,9 +106,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
   TextExtractionResult? _severalFor;
   bool _several = false;
 
-  /// Shown, never blocking, when [_severalDocuments].
-  static const severalDocumentsHint =
-      'This PDF may contain several documents. You can save it as one record, or add the pages separately later.';
+  // Shown, never blocking, when [_severalDocuments]: rvSeveralDocumentsHint.
 
   // ---- editable state, seeded from the raw extraction ----
   DocumentType _type = DocumentType.other;
@@ -304,19 +303,19 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       barrierDismissible: false,
       builder: (context) => AlertDialog(
         icon: const Icon(Icons.content_copy_outlined, color: AppColors.primary),
-        title: const Text('This document may already be saved'),
+        title: Text(context.l10n.rvDuplicateTitle),
         content: Text(
-          'This file is identical to "${existing.title}"'
-          '${existing.documentDate == null ? '' : ' (${formatLongDate(existing.documentDate!)})'}'
-          ', which is already in your records.',
+          existing.documentDate == null
+              ? context.l10n.rvDuplicateBody(existing.type.displayTitle(existing.title))
+              : context.l10n.rvDuplicateBodyDated(existing.type.displayTitle(existing.title), formatLongDate(existing.documentDate!)),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, 'cancel'), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.pop(context, 'view'), child: const Text('Open saved record')),
+          TextButton(onPressed: () => Navigator.pop(context, 'cancel'), child: Text(context.l10n.cancel)),
+          TextButton(onPressed: () => Navigator.pop(context, 'view'), child: Text(context.l10n.rvOpenSavedRecord)),
           FilledButton(
             style: FilledButton.styleFrom(minimumSize: const Size(64, 48)),
             onPressed: () => Navigator.pop(context, 'import'),
-            child: const Text('Add anyway'),
+            child: Text(context.l10n.rvAddAnyway),
           ),
         ],
       ),
@@ -366,7 +365,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       _type = DocumentType.other;
       _typeNeedsReview = false;
     }
-    _title.text = r.title.value ?? _type.label;
+    _title.text = _type.displayTitle(r.title.value ?? _type.label);
     _titleEdited = r.title.value != null;
     _date = _DateState(r.date);
     _followUpDate = _DateState(r.followUpDate);
@@ -500,7 +499,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     setState(() {
       _type = type;
       _typeNeedsReview = false;
-      if (!_titleEdited) _title.text = type.label;
+      if (!_titleEdited) _title.text = type.displayLabel;
     });
   }
 
@@ -524,14 +523,12 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) {
-      _snack('Some required values are empty. Please complete the highlighted fields.');
+      _snack(context.l10n.rvRequiredEmpty);
       return;
     }
     final pending = _pending;
     if (pending > 0) {
-      _snack(pending == 1
-          ? 'Please confirm or correct the highlighted item before saving.'
-          : 'Please confirm or correct the $pending highlighted items before saving.');
+      _snack(context.l10n.rvPendingBeforeSave(pending));
       return;
     }
 
@@ -559,8 +556,8 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       setState(() => _saving = false);
       await showErrorDialog(
         context,
-        title: 'Unable to import this file.',
-        message: 'Only PDF files and images (JPG, PNG or WebP) are supported.',
+        title: context.l10n.addRecordImportFailed,
+        message: context.l10n.addRecordUnsupportedFormat,
         canRetry: false,
       );
     } catch (e) {
@@ -569,8 +566,8 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       setState(() => _saving = false);
       final retry = await showErrorDialog(
         context,
-        title: 'Unable to import this file.',
-        message: 'The record was not saved. Please try again.',
+        title: context.l10n.addRecordImportFailed,
+        message: context.l10n.rvNotSavedTryAgain,
       );
       if (retry && mounted) await _save();
     }
@@ -582,11 +579,9 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
   Future<void> _saveFileOnly() async {
     final ok = await showConfirmationDialog(
       context,
-      title: 'Save without details?',
-      message: 'Only the file, its type, its title and the family member are saved. '
-          'None of the suggested details are kept. '
-          'You can add details later with Edit.',
-      confirmLabel: 'Save file only',
+      title: context.l10n.rvSaveWithoutDetailsTitle,
+      message: context.l10n.rvSaveWithoutDetailsBody,
+      confirmLabel: context.l10n.rvSaveFileOnly,
     );
     if (!ok || !mounted) return;
     setState(() => _saving = true);
@@ -596,7 +591,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
             sourcePath: widget.document!.path,
             metadata: NewDocumentMetadata(
               type: _typeNeedsReview ? DocumentType.other : _type,
-              title: _title.text.trim().isEmpty ? _type.label : _title.text.trim(),
+              title: _title.text.trim().isEmpty || _title.text.trim() == _type.displayLabel ? _type.label : _title.text.trim(),
               extractedText: _outcome?.extraction?.text,
               extractionSource: ExtractionSource.manual,
               contentHash: _contentHash,
@@ -608,7 +603,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       AppLogger.error('save_file_only', e);
       if (!mounted) return;
       setState(() => _saving = false);
-      _snack('The file could not be saved. Please try again.');
+      _snack(context.l10n.rvFileNotSaved);
     }
   }
 
@@ -708,12 +703,12 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     if (_wouldLoseWork) {
       final discard = await showConfirmationDialog(
         context,
-        title: 'Discard this record?',
+        title: context.l10n.rvDiscardTitle,
         message: _editing
-            ? 'Your changes will not be saved.'
-            : 'The details read from this document and any changes you made will not be saved.',
-        cancelLabel: 'Keep editing',
-        confirmLabel: 'Discard',
+            ? context.l10n.rvDiscardEditBody
+            : context.l10n.rvDiscardNewBody,
+        cancelLabel: context.l10n.rvKeepEditing,
+        confirmLabel: context.l10n.rvDiscard,
         destructive: true,
       );
       if (!discard || !mounted) return;
@@ -799,16 +794,16 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       final omitted = updated.cloudInput == CloudInput.pages ? processing.cloudPageCount(outcome) : null;
       _snack(
         omitted != null && omitted.total > omitted.sent
-            ? 'Updated from the first ${omitted.sent} of ${omitted.total} pages. Check the other pages yourself, and verify everything before saving.'
-            : 'Updated with cloud AI suggestions. Please verify them before saving.',
+            ? context.l10n.rvCloudUpdatedPartial(omitted.sent, omitted.total)
+            : context.l10n.rvCloudUpdated,
       );
     } on LlmException catch (e) {
       if (!mounted) return;
       setState(() => _cloudBusy = false);
       await showErrorDialog(
         context,
-        title: 'Cloud AI could not read this document.',
-        message: '${e.message}. Your current suggestions are unchanged.',
+        title: context.l10n.rvCloudFailedTitle,
+        message: context.l10n.rvCloudFailedReason(e.message),
         canRetry: false,
       );
     } catch (e) {
@@ -817,8 +812,8 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       setState(() => _cloudBusy = false);
       await showErrorDialog(
         context,
-        title: 'Cloud AI could not read this document.',
-        message: 'Your current suggestions are unchanged.',
+        title: context.l10n.rvCloudFailedTitle,
+        message: context.l10n.rvSuggestionsUnchanged,
         canRetry: false,
       );
     }
@@ -841,9 +836,9 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(_editing ? 'Edit Medical Record' : 'Review Medical Record'),
+          title: Text(_editing ? context.l10n.rvEditTitle : context.l10n.rvReviewTitle),
           leading: IconButton(
-            tooltip: 'Cancel',
+            tooltip: context.l10n.cancel,
             icon: const Icon(Icons.close),
             onPressed: _saving ? null : _cancel,
           ),
@@ -868,15 +863,15 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
                     children: [
                       Expanded(
                         child: SecondaryButton(
-                          label: 'Cancel',
+                          label: context.l10n.cancel,
                           onPressed: _saving ? null : _cancel,
                         ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: PrimaryButton(
-                          label: _editing ? 'Save changes' : 'Save Record',
-                          loadingLabel: 'Saving…',
+                          label: _editing ? context.l10n.rvSaveChanges : context.l10n.rvSaveRecord,
+                          loadingLabel: context.l10n.rvSaving,
                           loading: _saving,
                           onPressed: busy ? null : _save,
                         ),
@@ -901,10 +896,10 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (_editing)
-            const _InfoLine('Editing a saved record. Changes are saved only when you tap Save changes.')
+            _InfoLine(context.l10n.rvEditingInfo)
           else
             _VerifyBanner(outcome: _outcome),
-          if (!_editing && _severalDocuments) const _InfoLine(severalDocumentsHint),
+          if (!_editing && _severalDocuments) _InfoLine(context.l10n.rvSeveralDocumentsHint),
           const SizedBox(height: 12),
           _sourceCard(),
           if (cloudOffer != null) ...[
@@ -918,23 +913,23 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
           ],
           const SizedBox(height: 16),
           _SectionCard(
-            title: 'Document',
+            title: context.l10n.rvSectionDocument,
             icon: Icons.description_outlined,
             children: [
               _StatusFrame(
-                label: 'Document type',
+                label: context.l10n.tlDocumentType,
                 target: _typeTarget,
                 status: _typeNeedsReview ? ExtractionStatus.uncertain : null,
                 reason: _typeReason,
-                uncertainTitle: _type == DocumentType.other ? 'Other / Needs review' : 'Check the document type',
+                uncertainTitle: _type == DocumentType.other ? context.l10n.rvOtherNeedsReview : context.l10n.rvCheckType,
                 onConfirm: () => setState(() => _typeNeedsReview = false),
-                confirmLabel: 'Keep as ${_type.label}',
+                confirmLabel: context.l10n.rvKeepAs(_type.displayLabel),
                 child: DropdownButtonFormField<DocumentType>(
                   initialValue: _type,
                   isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'Type'),
+                  decoration: InputDecoration(labelText: context.l10n.detType),
                   items: [
-                    for (final t in DocumentType.values) DropdownMenuItem(value: t, child: Text(t.label)),
+                    for (final t in DocumentType.values) DropdownMenuItem(value: t, child: Text(t.displayLabel)),
                   ],
                   onChanged: _saving ? null : (t) => _setType(t!),
                 ),
@@ -944,33 +939,33 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
                 enabled: !_saving,
                 maxLength: 200,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(labelText: 'Title'),
+                decoration: InputDecoration(labelText: context.l10n.rvTitleLabel),
                 onChanged: (_) => _titleEdited = true,
-                validator: (v) => (v == null || v.trim().isEmpty) ? 'Enter a title' : null,
+                validator: (v) => (v == null || v.trim().isEmpty) ? context.l10n.rvEnterTitle : null,
               ),
-              _dateField(_showsLabs ? 'Date / Collection date' : 'Date', _date, help: 'Document date'),
-              if (_showsIds) _dateField('Report date', _reportDate, help: 'Report date'),
+              _dateField(_showsLabs ? context.l10n.rvDateCollection : context.l10n.detDate, _date, help: context.l10n.rvDocumentDate),
+              if (_showsIds) _dateField(context.l10n.detReportDate, _reportDate, help: context.l10n.detReportDate),
             ],
           ),
           _SectionCard(
-            title: 'Patient',
+            title: context.l10n.detPatient,
             icon: Icons.person_outline,
             children: [
               if (_people != null) _familyMemberField(),
-              _textField(_F.patient, 'Patient name'),
+              _textField(_F.patient, context.l10n.rvPatientName),
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Expanded(child: _textField(_F.age, 'Age')),
+                Expanded(child: _textField(_F.age, context.l10n.detAge)),
                 const SizedBox(width: 12),
-                Expanded(child: _textField(_F.sex, 'Gender')),
+                Expanded(child: _textField(_F.sex, context.l10n.detGender)),
               ]),
               if (_showsIds) ...[
-                _textField(_F.patientId, 'UHID / MR number'),
-                _textField(_F.visitId, 'Visit ID'),
+                _textField(_F.patientId, context.l10n.rvPatientIdShort),
+                _textField(_F.visitId, context.l10n.detVisitId),
               ],
             ],
           ),
           _SectionCard(
-            title: 'Doctor & hospital',
+            title: context.l10n.rvSectionDoctor,
             icon: Icons.local_hospital_outlined,
             children: [
               Column(
@@ -978,20 +973,20 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
                 children: [
                   _textField(
                     _F.doctor,
-                    _doctorRole == null || _doctorRole == 'Doctor' ? 'Doctor' : 'Doctor / $_doctorRole',
-                    addLabel: 'Add doctor',
+                    _doctorRole == null || _doctorRole == 'Doctor' ? context.l10n.detDoctor : context.l10n.rvDoctorSlashRole(_doctorRole!),
+                    addLabel: context.l10n.rvAddDoctor,
                   ),
                   if (!_text[_F.doctor]!.isEmpty)
                     _InfoLine(
                       _doctorSourceLabel != null
-                          ? 'Source label: $_doctorSourceLabel'
-                          : 'Role not specified in the document',
+                          ? context.l10n.rvSourceLabel(_doctorSourceLabel!)
+                          : context.l10n.rvRoleNotSpecified,
                     ),
                 ],
               ),
-              _textField(_F.hospital, 'Hospital / Clinic', addLabel: 'Add hospital'),
-              _textField(_F.location, 'Hospital / Lab location'),
-              _textField(_F.department, 'Department'),
+              _textField(_F.hospital, context.l10n.rvHospitalClinic, addLabel: context.l10n.rvAddHospital),
+              _textField(_F.location, context.l10n.detLocation),
+              _textField(_F.department, context.l10n.detDepartment),
             ],
           ),
           if (_showsLabs) _labSection(),
@@ -999,15 +994,15 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
           if (_showsImaging) _imagingSection(),
           if (_showsBill) _billSection(),
           _SectionCard(
-            title: 'Notes & next visit',
+            title: context.l10n.rvSectionNotes,
             icon: Icons.event_note_outlined,
             children: [
-              _textField(_F.diagnosis, 'Diagnosis (only if written in the document)', multiline: true),
-              if (_showsTestsOrdered) _textField(_F.testsOrdered, 'Tests ordered', multiline: true),
-              _dateField('Next doctor visit (follow-up date)', _followUpDate, help: 'Next doctor visit'),
-              if (_showsVisitTime) _timeField('Visit time', _followUpTime),
-              _textField(_F.followUp, 'Follow-up instructions', multiline: true),
-              _textField(_F.notes, 'Notes', multiline: true),
+              _textField(_F.diagnosis, context.l10n.rvDiagnosisLabel, multiline: true),
+              if (_showsTestsOrdered) _textField(_F.testsOrdered, context.l10n.detTestsOrdered, multiline: true),
+              _dateField(context.l10n.rvNextVisitLabel, _followUpDate, help: context.l10n.rvNextVisitHelp),
+              if (_showsVisitTime) _timeField(context.l10n.rvVisitTime, _followUpTime),
+              _textField(_F.followUp, context.l10n.rvFollowUpInstructions, multiline: true),
+              _textField(_F.notes, context.l10n.detNotes, multiline: true),
             ],
           ),
         ],
@@ -1044,11 +1039,11 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      isPdf ? 'PDF document' : 'Photo',
+                      isPdf ? context.l10n.rvPdfDocument : context.l10n.rvPhoto,
                       style: theme.textTheme.titleSmall?.copyWith(color: AppColors.navy, fontWeight: FontWeight.w600),
                     ),
                     Text(
-                      'Compare the details below with the original.',
+                      context.l10n.rvCompareBelow,
                       style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
                     ),
                     TextButton.icon(
@@ -1059,7 +1054,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
                             : DocumentViewerScreen(document: existing!),
                       )),
                       icon: const Icon(Icons.open_in_new),
-                      label: const Text('View original'),
+                      label: Text(context.l10n.rvViewOriginal),
                     ),
                   ],
                 ),
@@ -1073,7 +1068,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
               child: TextButton.icon(
                 onPressed: _saving ? null : _saveFileOnly,
                 icon: const Icon(Icons.save_outlined),
-                label: const Text('Save file only, add details later'),
+                label: Text(context.l10n.rvSaveFileOnlyLater),
               ),
             ),
           ],
@@ -1089,19 +1084,19 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       builder: (context, snapshot) {
         final people = snapshot.data ?? const <Person>[];
         final person = people.where((p) => p.id == _personId).firstOrNull;
-        final value = person?.displayName ?? 'Unassigned';
+        final value = person?.displayName ?? context.l10n.detUnassigned;
         return Semantics(
           button: true,
-          label: 'Family member: $value. Change',
+          label: context.l10n.rvPersonSemantics(value),
           excludeSemantics: true,
           child: InkWell(
             onTap: _saving ? null : _choosePerson,
             borderRadius: BorderRadius.circular(12),
             child: InputDecorator(
-              decoration: const InputDecoration(
-                labelText: 'Family member',
-                prefixIcon: Icon(Icons.family_restroom_outlined),
-                suffixIcon: Icon(Icons.expand_more),
+              decoration: InputDecoration(
+                labelText: context.l10n.rvFamilyMember,
+                prefixIcon: const Icon(Icons.family_restroom_outlined),
+                suffixIcon: const Icon(Icons.expand_more),
               ),
               child: Text(
                 value,
@@ -1148,7 +1143,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
           textCapitalization: TextCapitalization.sentences,
           decoration: InputDecoration(
             labelText: label,
-            hintText: 'Not specified',
+            hintText: context.l10n.notSpecified,
             suffixIcon: _sourceButton(label, s.controller),
           ),
           onChanged: (_) => setState(() => s.confirmed = true),
@@ -1218,8 +1213,8 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
             alignment: Alignment.centerLeft,
             child: ActionChip(
               avatar: const Icon(Icons.spellcheck, size: 18),
-              label: Text('Did you mean ${suggestion.name}?'),
-              tooltip: 'Use the name "${suggestion.name}". You still need to confirm it.',
+              label: Text(context.l10n.rvDidYouMean(suggestion.name)),
+              tooltip: context.l10n.rvUseNameTooltip(suggestion.name),
               onPressed: _saving
                   ? null
                   : () {
@@ -1243,7 +1238,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     final text = _sourceText;
     if (text == null || text.trim().isEmpty || c.text.trim().isEmpty) return null;
     return IconButton(
-      tooltip: 'Show where "$label" is in the document',
+      tooltip: context.l10n.rvShowWhere(label),
       icon: const Icon(Icons.find_in_page_outlined, color: AppColors.primary),
       onPressed: () => _showSource(label, c.text.trim(), text),
     );
@@ -1279,7 +1274,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
               suffixIcon: s.value == null
                   ? const Icon(Icons.calendar_today_outlined)
                   : IconButton(
-                      tooltip: 'Clear $label',
+                      tooltip: context.l10n.rvClearField(label),
                       icon: const Icon(Icons.close),
                       onPressed: () => setState(() {
                         s.value = null;
@@ -1288,7 +1283,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
                     ),
             ),
             child: Text(
-              s.value == null ? 'Not specified' : formatLongDate(s.value!),
+              s.value == null ? context.l10n.notSpecified : formatLongDate(s.value!),
               style: TextStyle(
                 color: s.value == null ? AppColors.textSecondary : AppColors.text,
                 fontSize: 16,
@@ -1307,7 +1302,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       initialTime: current == null
           ? const TimeOfDay(hour: 10, minute: 0)
           : TimeOfDay(hour: current.hour, minute: current.minute),
-      helpText: 'Time of the doctor visit',
+      helpText: context.l10n.rvVisitTimeHelp,
     );
     if (picked != null) {
       setState(() {
@@ -1337,7 +1332,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
               suffixIcon: s.value == null
                   ? const Icon(Icons.schedule_outlined)
                   : IconButton(
-                      tooltip: 'Clear $label',
+                      tooltip: context.l10n.rvClearField(label),
                       icon: const Icon(Icons.close),
                       onPressed: () => setState(() {
                         s.value = null;
@@ -1346,7 +1341,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
                     ),
             ),
             child: Text(
-              s.value == null ? 'Not specified' : formatClockTime12(s.value!),
+              s.value == null ? context.l10n.notSpecified : formatClockTime12(s.value!),
               style: TextStyle(
                 color: s.value == null ? AppColors.textSecondary : AppColors.text,
                 fontSize: 16,
@@ -1365,107 +1360,107 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
   int? _repeatOf(int i) => repeatedRowIndexes([for (final r in _labs) r.toResult()])[i];
 
   Widget _labSection() => _SectionCard(
-        title: 'Test results',
+        title: context.l10n.detTestResults,
         icon: Icons.science_outlined,
         children: [
-          if (_labs.isEmpty) const _EmptyListHint('No test results were found. Add them if needed.'),
+          if (_labs.isEmpty) _EmptyListHint(context.l10n.rvNoTestsFound),
           for (final (i, row) in _labs.indexed)
             _RowCard(
               title: switch (_repeatOf(i)) {
-                final j? => 'Test ${i + 1} · repeated (same as Test ${j + 1})',
-                null => 'Test ${i + 1}',
+                final j? => context.l10n.rvTestRepeated(i + 1, j + 1),
+                null => context.l10n.rvTestN(i + 1),
               },
-              target: row.target..name = 'Test ${i + 1}',
+              target: row.target..name = context.l10n.rvTestN(i + 1),
               uncertainReason: row.uncertainReason,
               confirmed: row.confirmed,
               onConfirm: () => setState(() => row.confirmed = true),
               onRemove: () => setState(() => _disposeLater(_labs.removeAt(i).dispose)),
               children: [
                 _withEvidence(
-                  _rowField(row.name, 'Test name', required: true, onEdit: () => row.confirmed = true, showSource: true),
+                  _rowField(row.name, context.l10n.rvTestName, required: true, onEdit: () => row.confirmed = true, showSource: true),
                   row.box,
-                  'Test ${i + 1}',
+                  context.l10n.rvTestN(i + 1),
                 ),
                 Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Expanded(child: _rowField(row.value, 'Result', required: true, onEdit: () => row.confirmed = true)),
+                  Expanded(child: _rowField(row.value, context.l10n.labColResult, required: true, onEdit: () => row.confirmed = true)),
                   const SizedBox(width: 8),
-                  Expanded(child: _rowField(row.unit, 'Unit', onEdit: () => row.confirmed = true)),
+                  Expanded(child: _rowField(row.unit, context.l10n.labColUnit, onEdit: () => row.confirmed = true)),
                 ]),
-                _rowField(row.range, 'Range on report', onEdit: () => row.confirmed = true),
-                _rowField(row.method, 'Method', onEdit: () => row.confirmed = true),
+                _rowField(row.range, context.l10n.labColRange, onEdit: () => row.confirmed = true),
+                _rowField(row.method, context.l10n.labColMethod, onEdit: () => row.confirmed = true),
               ],
             ),
-          _AddButton(label: 'Add test result', onPressed: () => setState(() => _labs.add(_LabRowState.blank()))),
+          _AddButton(label: context.l10n.rvAddTestResult, onPressed: () => setState(() => _labs.add(_LabRowState.blank()))),
         ],
       );
 
   Widget _medSection() => _SectionCard(
-        title: 'Medicines',
+        title: context.l10n.rvMedicines,
         icon: Icons.medication_outlined,
         children: [
-          if (_meds.isEmpty) const _EmptyListHint('No medicines were found. Add them if needed.'),
+          if (_meds.isEmpty) _EmptyListHint(context.l10n.rvNoMedicinesFound),
           for (final (i, row) in _meds.indexed)
             _RowCard(
-              title: 'Medicine ${i + 1}',
-              target: row.target..name = 'Medicine ${i + 1}',
+              title: context.l10n.rvMedicineN(i + 1),
+              target: row.target..name = context.l10n.rvMedicineN(i + 1),
               uncertainReason: row.uncertainReason,
               confirmed: row.confirmed,
               onConfirm: () => setState(() => row.confirmed = true),
               onRemove: () => setState(() => _disposeLater(_meds.removeAt(i).dispose)),
               children: [
-                _rowField(row.name, 'Medicine name', required: true, onEdit: () => row.confirmed = true),
+                _rowField(row.name, context.l10n.rvMedicineName, required: true, onEdit: () => row.confirmed = true),
                 _medicineSuggestion(row),
-                if (row.box case final box?) _withEvidence(const SizedBox.shrink(), box, 'Medicine ${i + 1}'),
+                if (row.box case final box?) _withEvidence(const SizedBox.shrink(), box, context.l10n.rvMedicineN(i + 1)),
                 Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Expanded(child: _rowField(row.dosage, 'Dosage', onEdit: () => row.confirmed = true)),
+                  Expanded(child: _rowField(row.dosage, context.l10n.rvDosage, onEdit: () => row.confirmed = true)),
                   const SizedBox(width: 8),
-                  Expanded(child: _rowField(row.duration, 'Duration', onEdit: () => row.confirmed = true)),
+                  Expanded(child: _rowField(row.duration, context.l10n.rvDuration, onEdit: () => row.confirmed = true)),
                 ]),
-                _rowField(row.frequency, 'Frequency', onEdit: () => row.confirmed = true),
-                _rowField(row.instructions, 'Instructions', onEdit: () => row.confirmed = true),
+                _rowField(row.frequency, context.l10n.rvFrequency, onEdit: () => row.confirmed = true),
+                _rowField(row.instructions, context.l10n.rvInstructions, onEdit: () => row.confirmed = true),
               ],
             ),
-          _AddButton(label: 'Add medicine', onPressed: () => setState(() => _meds.add(_MedRowState.blank()))),
+          _AddButton(label: context.l10n.rvAddMedicine, onPressed: () => setState(() => _meds.add(_MedRowState.blank()))),
         ],
       );
 
   Widget _imagingSection() => _SectionCard(
-        title: 'Imaging report',
+        title: context.l10n.rvImagingReport,
         icon: Icons.monitor_heart_outlined,
         children: [
           _GroupFrame(
             group: _imagingGroup,
             onConfirm: () => setState(() => _imagingGroup.confirmed = true),
             children: [
-              _textField(_F.scanType, 'Scan type'),
-              _textField(_F.bodyPart, 'Body part'),
-              _textField(_F.findings, 'Findings', multiline: true),
-              _textField(_F.impression, 'Impression', multiline: true),
+              _textField(_F.scanType, context.l10n.detScanType),
+              _textField(_F.bodyPart, context.l10n.detBodyPart),
+              _textField(_F.findings, context.l10n.detFindings, multiline: true),
+              _textField(_F.impression, context.l10n.detImpression, multiline: true),
             ],
           ),
         ],
       );
 
   Widget _billSection() => _SectionCard(
-        title: 'Bill',
+        title: context.l10n.detBill,
         icon: Icons.receipt_long_outlined,
         children: [
           _GroupFrame(
             group: _billGroup,
             onConfirm: () => setState(() => _billGroup.confirmed = true),
             children: [
-              _textField(_F.billNumber, 'Bill number'),
+              _textField(_F.billNumber, context.l10n.detBillNumber),
               for (final (i, item) in _billItems.indexed)
                 _RowCard(
-                  title: 'Item ${i + 1}',
+                  title: context.l10n.rvItemN(i + 1),
                   onRemove: () => setState(() => _disposeLater(_billItems.removeAt(i).dispose)),
                   children: [
-                    _rowField(item.description, 'Description', required: true),
-                    _rowField(item.amount, 'Amount'),
+                    _rowField(item.description, context.l10n.rvDescription, required: true),
+                    _rowField(item.amount, context.l10n.rvAmount),
                   ],
                 ),
-              _AddButton(label: 'Add item', onPressed: () => setState(() => _billItems.add(_BillItemState.blank()))),
-              _textField(_F.billTotal, 'Total amount'),
+              _AddButton(label: context.l10n.rvAddItem, onPressed: () => setState(() => _billItems.add(_BillItemState.blank()))),
+              _textField(_F.billTotal, context.l10n.rvTotalAmount),
             ],
           ),
         ],
@@ -1489,7 +1484,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
           suffixIcon: showSource ? _sourceButton(label, c) : null,
         ),
         onChanged: (_) => setState(() => onEdit?.call()),
-        validator: required ? (v) => (v == null || v.trim().isEmpty) ? 'Required' : null : null,
+        validator: required ? (v) => (v == null || v.trim().isEmpty) ? context.l10n.rvRequired : null : null,
       ),
     );
   }
@@ -1753,7 +1748,7 @@ class _StatusChip extends StatelessWidget {
   const _StatusChip.found()
       : this(
           icon: Icons.check_circle_outline,
-          label: 'Found in document',
+          label: 'found', // l10n-ignore: key, translated in build
           foreground: AppColors.primary,
           background: AppColors.lightBlue,
           border: AppColors.border,
@@ -1762,7 +1757,7 @@ class _StatusChip extends StatelessWidget {
   const _StatusChip.confirmed()
       : this(
           icon: Icons.check,
-          label: 'Confirmed by you',
+          label: 'confirmed', // l10n-ignore: key, translated in build
           foreground: AppColors.primary,
           background: AppColors.lightBlue,
           border: AppColors.border,
@@ -1771,7 +1766,7 @@ class _StatusChip extends StatelessWidget {
   const _StatusChip.missing()
       : this(
           icon: Icons.remove_circle_outline,
-          label: 'Not found in document',
+          label: 'missing', // l10n-ignore: key, translated in build
           foreground: AppColors.textSecondary,
           background: AppColors.background,
           border: AppColors.border,
@@ -1780,7 +1775,7 @@ class _StatusChip extends StatelessWidget {
   const _StatusChip.check()
       : this(
           icon: Icons.warning_amber_rounded,
-          label: 'Check this',
+          label: 'check', // l10n-ignore: key, translated in build
           foreground: _uncertainText,
           background: _uncertainChip,
           border: _uncertainBorder,
@@ -1808,7 +1803,12 @@ class _StatusChip extends StatelessWidget {
           const SizedBox(width: 4),
           Flexible(
             child: Text(
-              label,
+              switch (label) {
+                'found' => context.l10n.rvChipFound,
+                'confirmed' => context.l10n.rvChipConfirmed,
+                'missing' => context.l10n.rvChipMissing,
+                _ => context.l10n.rvChipCheck,
+              },
               style: Theme.of(context)
                   .textTheme
                   .labelMedium
@@ -1865,7 +1865,8 @@ class _CheckPrompt extends StatelessWidget {
                 TextSpan(children: [
                   if (title != null)
                     TextSpan(text: '$title. ', style: const TextStyle(fontWeight: FontWeight.w700)),
-                  if (reason != null) TextSpan(text: reason),
+                  if (reason != null)
+                    TextSpan(text: reason == ExtractedRecord.unknownTypeReason ? context.l10n.rvReasonUnknownType : reason),
                 ]),
                 style: small?.copyWith(color: _uncertainText),
               ),
@@ -1891,7 +1892,7 @@ class _StatusFrame extends StatelessWidget {
     this.reason,
     this.confirmed = false,
     this.uncertainTitle,
-    this.confirmLabel = 'Confirm',
+    this.confirmLabel,
   });
 
   final String label;
@@ -1899,7 +1900,7 @@ class _StatusFrame extends StatelessWidget {
   final String? reason;
   final bool confirmed;
   final String? uncertainTitle;
-  final String confirmLabel;
+  final String? confirmLabel;
   final VoidCallback onConfirm;
   final _Target target;
   final Widget child;
@@ -1910,7 +1911,7 @@ class _StatusFrame extends StatelessWidget {
     final Widget? note = switch (status) {
       ExtractionStatus.uncertain when !confirmed => _CheckPrompt(
           label: label,
-          confirmLabel: confirmLabel,
+          confirmLabel: confirmLabel ?? context.l10n.rvConfirm,
           onConfirm: onConfirm,
           focusNode: target.focus,
           title: uncertainTitle,
@@ -1963,7 +1964,7 @@ class _GroupFrame extends StatelessWidget {
           _ReviewNote(
             reason: group.uncertainReason!,
             onConfirm: onConfirm,
-            label: 'this section',
+            label: context.l10n.rvThisSection,
             focusNode: group.target.focus,
           ),
         for (final child in children)
@@ -1993,7 +1994,7 @@ class _ReviewNote extends StatelessWidget {
       ),
       child: _CheckPrompt(
         label: label,
-        confirmLabel: 'Confirm',
+        confirmLabel: context.l10n.rvConfirm,
         onConfirm: onConfirm,
         focusNode: focusNode,
         reason: reason,
@@ -2046,7 +2047,7 @@ class _RowCard extends StatelessWidget {
                         ?.copyWith(color: AppColors.navy, fontWeight: FontWeight.w600)),
               ),
               IconButton(
-                tooltip: 'Remove $title',
+                tooltip: context.l10n.rvRemoveItem(title),
                 icon: const Icon(Icons.delete_outline, color: AppColors.textSecondary),
                 onPressed: onRemove,
               ),
@@ -2057,7 +2058,7 @@ class _RowCard extends StatelessWidget {
               padding: const EdgeInsets.only(right: 8),
               child: _CheckPrompt(
                 label: title,
-                confirmLabel: 'Confirm',
+                confirmLabel: context.l10n.rvConfirm,
                 onConfirm: onConfirm!,
                 focusNode: target?.focus,
                 reason: uncertainReason,
@@ -2083,7 +2084,7 @@ class _PendingBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = count == 1 ? '1 item to check' : '$count items to check';
+    final text = context.l10n.rvItemsToCheck(count);
     return Container(
       color: _uncertainBg,
       padding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
@@ -2106,7 +2107,7 @@ class _PendingBar extends StatelessWidget {
           TextButton.icon(
             onPressed: onNext,
             icon: const Icon(Icons.arrow_downward),
-            label: const Text('Next', semanticsLabel: 'Go to the next item to check'),
+            label: Text(context.l10n.next, semanticsLabel: context.l10n.rvGoToNext),
           ),
         ],
       ),
@@ -2153,8 +2154,8 @@ class _CloudOfferCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   handwriting
-                      ? 'This looks handwritten or scanned, and this phone cannot read handwriting. Read it with cloud AI?'
-                      : 'Some details are missing or unclear. Read with cloud AI?',
+                      ? context.l10n.rvCloudOfferHandwriting
+                      : context.l10n.rvCloudOfferMissing,
                   style: theme.textTheme.bodyLarge?.copyWith(color: AppColors.navy),
                 ),
               ),
@@ -2165,26 +2166,26 @@ class _CloudOfferCard extends StatelessWidget {
             padding: const EdgeInsets.only(left: 36),
             child: Text(
               asksFirst
-                  ? 'Nothing is sent unless you agree on the next screen.'
-                  : 'Tapping the button sends the page pictures (you chose not to be asked each time; change this in Settings).',
+                  ? context.l10n.rvCloudAsksFirst
+                  : context.l10n.rvCloudSendsDirectly,
               style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
             ),
           ),
           Align(
             alignment: Alignment.centerRight,
             child: busy
-                ? const Padding(
-                    padding: EdgeInsets.all(12),
+                ? Padding(
+                    padding: const EdgeInsets.all(12),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2)),
-                      SizedBox(width: 12),
-                      Flexible(child: Text('Reading with cloud AI…')),
+                      const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+                      const SizedBox(width: 12),
+                      Flexible(child: Text(context.l10n.rvReadingWithCloud)),
                     ]),
                   )
                 : TextButton.icon(
                     onPressed: onPressed,
                     icon: Icon(handwriting ? Icons.draw_outlined : Icons.cloud_outlined),
-                    label: Text(handwriting ? 'Read handwriting with cloud AI' : 'Read with cloud AI'),
+                    label: Text(handwriting ? context.l10n.rvReadHandwriting : context.l10n.rvReadWithCloud),
                   ),
           ),
         ],
@@ -2244,12 +2245,11 @@ class _SourceSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Where "$label" comes from', style: theme.textTheme.titleMedium),
+            Text(context.l10n.rvWhereFrom(label), style: theme.textTheme.titleMedium),
             const SizedBox(height: 12),
             if (matches.isEmpty)
               Text(
-                'This exact text is not in the document text. It may have been typed in, read across '
-                'several lines, or read differently by the scan. Compare it with the original.',
+                context.l10n.rvNotInDocumentText,
                 style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
               )
             else
@@ -2263,7 +2263,7 @@ class _SourceSheet extends StatelessWidget {
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('Line ${m.lineNumber} of the document text',
+                    Text(context.l10n.rvLineOfText(m.lineNumber),
                         style: theme.textTheme.labelMedium?.copyWith(color: AppColors.textSecondary)),
                     const SizedBox(height: 4),
                     Text.rich(
@@ -2320,13 +2320,11 @@ class _VerifyBannerState extends State<_VerifyBanner> {
   /// What went wrong, after the "Could not automatically extract
   /// information." headline.
   String? get _problemText => switch (outcome?.problem) {
-        ProcessingProblem.unreadable => 'This file could not be read as a PDF; '
-            'it may be damaged or password-protected. You can still save it and enter the details yourself.',
-        ProcessingProblem.empty => 'This PDF has no pages.',
-        ProcessingProblem.noText => 'No readable text was found. Please enter the details manually.',
-        ProcessingProblem.ocrFailed => 'Text recognition failed or is not available on this device. '
-            'Please enter the details manually.',
-        ProcessingProblem.extractionFailed => 'Please enter the details manually.',
+        ProcessingProblem.unreadable => context.l10n.rvProblemUnreadable,
+        ProcessingProblem.empty => context.l10n.rvProblemEmpty,
+        ProcessingProblem.noText => context.l10n.rvProblemNoText,
+        ProcessingProblem.ocrFailed => context.l10n.rvProblemOcrFailed,
+        ProcessingProblem.extractionFailed => context.l10n.rvEnterManually,
         null => null,
       };
 
@@ -2335,34 +2333,32 @@ class _VerifyBannerState extends State<_VerifyBanner> {
     if (o == null || o.problem != null) return null;
     final ex = o.extraction;
     final model = o.cloudModel == null ? '' : ' (${o.cloudModel})';
+    final l = context.l10n;
     final parts = [
       if (o.cloudInput == CloudInput.image)
-        'Details read by cloud AI$model from the photo you chose to send. '
-            'Each one must be checked against the original.'
+        l.rvSourceCloudPhoto(model)
       else ...[
         if (ex != null)
           ex.method == ExtractionMethod.ocr
-              ? 'Read with on-device text recognition (OCR).'
-              : 'Read from the PDF text.',
+              ? l.rvSourceOcr
+              : l.rvSourcePdf,
         switch (o.engine) {
           // onDeviceAi / hybrid: only on records read by older versions.
-          ExtractionEngine.onDeviceAi => 'Details suggested by on-device AI; nothing left this phone.',
+          ExtractionEngine.onDeviceAi => l.rvSourceOnDeviceAi,
           ExtractionEngine.cloudAi =>
-            'Details read by cloud AI$model from the text you chose to send, and checked against it.',
-          ExtractionEngine.rules => 'Details suggested by built-in rules.',
-          ExtractionEngine.hybrid => 'Details suggested by built-in rules and on-device AI, '
-              'checked against the document; nothing left this phone.',
+            l.rvSourceCloudText(model),
+          ExtractionEngine.rules => l.rvSourceRules,
+          ExtractionEngine.hybrid => l.rvSourceHybrid,
           null => '',
         },
         ?o.aiFallbackReason,
         if (o.rejectedAiValues > 0)
-          '${o.rejectedAiValues} AI suggestion${o.rejectedAiValues == 1 ? ' was' : 's were'} discarded because '
-              '${o.rejectedAiValues == 1 ? 'it is' : 'they are'} not written in the document.',
-        if (o.truncated) 'The document was long, so only its beginning was read by the AI.',
-        if (o.poorQuality) 'The scan is hard to read, so values need careful checking.',
-        if (ex?.pagesProcessed != null) 'Only the first ${ex!.pagesProcessed} of ${ex.pageCount} pages were read.',
+          l.rvRejectedAiValues(o.rejectedAiValues),
+        if (o.truncated) l.rvTruncated,
+        if (o.poorQuality) l.rvPoorQuality,
+        if (ex?.pagesProcessed != null) l.rvPagesRead(ex!.pagesProcessed!, ex.pageCount),
       ],
-      if (o.record.fieldCount == 0) 'No details could be recognised; please enter them manually.',
+      if (o.record.fieldCount == 0) l.rvNoDetails,
     ];
     return parts.where((p) => p.isNotEmpty).join(' ');
   }
@@ -2397,8 +2393,8 @@ class _VerifyBannerState extends State<_VerifyBanner> {
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   child: Text(
                     failed
-                        ? 'Could not automatically extract information.'
-                        : 'Please verify the extracted information before saving.',
+                        ? context.l10n.rvExtractFailedHeadline
+                        : context.l10n.rvVerifyHeadline,
                     style: theme.textTheme.titleSmall?.copyWith(color: AppColors.navy, fontWeight: FontWeight.w600),
                   ),
                 ),
@@ -2408,8 +2404,8 @@ class _VerifyBannerState extends State<_VerifyBanner> {
                   onPressed: () => setState(() => _open = !_open),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
                     Text(
-                      'Details',
-                      semanticsLabel: _open ? 'Hide reading details' : 'Show reading details',
+                      context.l10n.rvDetails,
+                      semanticsLabel: _open ? context.l10n.rvHideDetails : context.l10n.rvShowDetails,
                     ),
                     Icon(_open ? Icons.expand_less : Icons.expand_more, size: 20),
                   ]),
@@ -2428,12 +2424,12 @@ class _VerifyBannerState extends State<_VerifyBanner> {
 }
 
 /// Short, plain-language note for the step in progress.
-String _stageHint(ProcessingStage stage) => switch (stage) {
-      ProcessingStage.importing => 'Making a private copy on this phone.',
-      ProcessingStage.extractingText => 'Finding the words on each page.',
-      ProcessingStage.analyzing => 'Looking for dates, doctors, results and medicines.',
-      ProcessingStage.preparing => 'Filling in the form for you to check.',
-      ProcessingStage.ready => 'Ready for you to check.',
+String _stageHint(AppLocalizations l, ProcessingStage stage) => switch (stage) {
+      ProcessingStage.importing => l.rvHintImporting,
+      ProcessingStage.extractingText => l.rvHintExtracting,
+      ProcessingStage.analyzing => l.rvHintAnalyzing,
+      ProcessingStage.preparing => l.rvHintPreparing,
+      ProcessingStage.ready => l.rvHintReady,
     };
 
 class _ProgressView extends StatelessWidget {
@@ -2457,13 +2453,13 @@ class _ProgressView extends StatelessWidget {
               Semantics(
                 header: true,
                 child: Text(
-                  'Reading your document',
+                  context.l10n.rvReadingDocument,
                   style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
                 ),
               ),
               const SizedBox(height: 4),
               Text(
-                'Nothing is saved until you check the details and tap Save.',
+                context.l10n.rvNothingSavedUntil,
                 style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
               ),
               const SizedBox(height: 16),
@@ -2511,7 +2507,7 @@ class _ProgressView extends StatelessWidget {
                                     ),
                                     if (s == stage)
                                       Text(
-                                        detail ?? _stageHint(s),
+                                        detail ?? _stageHint(context.l10n, s),
                                         style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
                                       ),
                                   ],
@@ -2563,8 +2559,8 @@ class _Preview extends StatelessWidget {
     };
     return Semantics(
       label: document.kind == DocumentFileKind.pdf
-          ? 'Preview of the first page of the selected PDF'
-          : 'Preview of the selected image',
+          ? context.l10n.rvPreviewPdf
+          : context.l10n.rvPreviewImage,
       image: true,
       child: Container(
         width: 72,
@@ -2613,7 +2609,7 @@ class _PreviewUnavailable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Center(
-        child: Text('Preview not available', style: Theme.of(context).textTheme.bodyMedium),
+        child: Text(context.l10n.rvPreviewUnavailable, style: Theme.of(context).textTheme.bodyMedium),
       );
 }
 
@@ -2627,7 +2623,7 @@ class _PickedOriginalScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Original document')),
+      appBar: AppBar(title: Text(context.l10n.rvOriginalDocument)),
       body: switch (document.kind) {
         DocumentFileKind.pdf => PdfViewer.file(
             document.path,

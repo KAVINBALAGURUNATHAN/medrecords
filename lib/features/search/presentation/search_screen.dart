@@ -112,7 +112,7 @@ class _SearchScreenState extends State<SearchScreen> {
 
   Widget _buildResults() {
     if (_results == null) {
-      return const EmptyState(
+      return EmptyState(
         icon: Icons.manage_search,
         title: context.l10n.srchEmptyTitle,
         message: context.l10n.srchEmptyHint,

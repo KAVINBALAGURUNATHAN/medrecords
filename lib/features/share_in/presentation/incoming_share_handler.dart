@@ -10,9 +10,10 @@ import '../../documents/data/document_picker.dart';
 import '../../documents/domain/medical_document.dart';
 import '../../documents/presentation/review_document_screen.dart';
 import '../application/incoming_share_service.dart';
+import '../../../l10n/l10n.dart';
 
-const unsupportedShareMessage = 'Medical Records can import PDFs and photos (JPG, PNG, WebP).';
-const failedShareMessage = 'Unable to open a shared file. Please try sharing it again.';
+String get unsupportedShareMessage => currentL10n.shareUnsupported;
+String get failedShareMessage => currentL10n.shareFailed;
 
 /// Sits below the app's Navigator and turns files shared from other apps
 /// into the normal import flow: one file opens the review screen, several
@@ -87,9 +88,9 @@ class _IncomingShareHandlerState extends State<IncomingShareHandler> {
     final picker = _picker;
     final messenger = ScaffoldMessenger.of(context);
     if (share.unsupported > 0) {
-      messenger.showSnackBar(const SnackBar(content: Text(unsupportedShareMessage)));
+      messenger.showSnackBar(SnackBar(content: Text(unsupportedShareMessage)));
     } else if (share.failed > 0) {
-      messenger.showSnackBar(const SnackBar(content: Text(failedShareMessage)));
+      messenger.showSnackBar(SnackBar(content: Text(failedShareMessage)));
     }
 
     final documents = share.documents;
@@ -102,7 +103,7 @@ class _IncomingShareHandlerState extends State<IncomingShareHandler> {
     }
     if (saved > 0) {
       messenger.showSnackBar(SnackBar(
-        content: Text(saved == 1 ? 'Record saved' : '$saved records saved'),
+        content: Text(currentL10n.shareSaved(saved)),
       ));
     }
   }
@@ -171,15 +172,15 @@ class ImportSharedSheet extends StatelessWidget {
             Semantics(
               header: true,
               child: Text(
-                'Add $total documents',
+                context.l10n.shareAddDocuments(total),
                 style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
               ),
             ),
             const SizedBox(height: 4),
             Text(
               started
-                  ? 'Next: document ${next + 1} of $total.'
-                  : 'You will check each one before it is saved.',
+                  ? context.l10n.shareNext(next + 1, total)
+                  : context.l10n.shareCheckEach,
               style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
             ),
             const SizedBox(height: 12),
@@ -198,21 +199,21 @@ class ImportSharedSheet extends StatelessWidget {
                     ),
                   ),
                   title: Text(
-                    '${d.kind == DocumentFileKind.pdf ? 'PDF' : 'Photo'} ${i + 1}',
+                    d.kind == DocumentFileKind.pdf ? context.l10n.sharePdfN(i + 1) : context.l10n.sharePhotoN(i + 1),
                     style: i < next ? TextStyle(color: AppColors.textSecondary) : null,
                   ),
-                  subtitle: i < next ? const Text('Done') : null,
+                  subtitle: i < next ? Text(context.l10n.done) : null,
                 ),
               ),
             const SizedBox(height: 12),
             PrimaryButton(
-              label: started ? 'Review next' : 'Review one by one',
+              label: started ? context.l10n.shareReviewNext : context.l10n.shareReviewOneByOne,
               icon: Icons.fact_check_outlined,
               onPressed: () => Navigator.pop(context, true),
             ),
             const SizedBox(height: 8),
             SecondaryButton(
-              label: started ? 'Stop' : 'Cancel',
+              label: started ? context.l10n.shareStop : context.l10n.cancel,
               onPressed: () => Navigator.pop(context, false),
             ),
             const SizedBox(height: 8),
@@ -225,7 +226,7 @@ class ImportSharedSheet extends StatelessWidget {
                 const SizedBox(width: 6),
                 Flexible(
                   child: Text(
-                    'Files stay on this device.',
+                    context.l10n.shareFilesStay,
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
                   ),
