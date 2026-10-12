@@ -505,6 +505,260 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String docIntervalDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String docIntervalWeeks(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n weeks',
+      one: '1 week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String docIntervalMonths(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n months',
+      one: '1 month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String docReviewAfter(String interval) {
+    return 'Review after $interval';
+  }
+
+  @override
+  String docSuggestionBasis(String interval, String date) {
+    return 'Based on $interval after $date';
+  }
+
+  @override
+  String get docTypePrescription => 'Prescription';
+
+  @override
+  String get docTypeLabReport => 'Lab Report';
+
+  @override
+  String get docTypeDoctorVisit => 'Doctor Visit';
+
+  @override
+  String get docTypeScan => 'Scan / Imaging';
+
+  @override
+  String get docTypeDischargeSummary => 'Discharge Summary';
+
+  @override
+  String get docTypeAppointment => 'Appointment';
+
+  @override
+  String get docTypeInvoice => 'Bill / Invoice';
+
+  @override
+  String get docTypeVaccination => 'Vaccination';
+
+  @override
+  String get docTypeReferral => 'Referral';
+
+  @override
+  String get docTypeOther => 'Other';
+
+  @override
+  String get docSuggestionUnavailable =>
+      'Suggested date not available — the document date is not known';
+
+  @override
+  String docNextVisit(String when) {
+    return 'Next visit: $when';
+  }
+
+  @override
+  String docSuggestedDate(String date) {
+    return 'Suggested: $date';
+  }
+
+  @override
+  String get docFollowUp => 'Follow-up';
+
+  @override
+  String docAsWrittenQuoted(String text) {
+    return 'As written: “$text”';
+  }
+
+  @override
+  String get docCheckAgainstOriginal =>
+      'Check this against the original document.';
+
+  @override
+  String get docScheduleAppointment => 'Schedule appointment';
+
+  @override
+  String get docNoFollowUp => 'No next visit written on this record';
+
+  @override
+  String docAppointmentScheduled(String when) {
+    return 'Appointment scheduled: $when';
+  }
+
+  @override
+  String get docViewAppointment => 'View appointment';
+
+  @override
+  String get dateFilterAll => 'All time';
+
+  @override
+  String get dateFilterThisMonth => 'This month';
+
+  @override
+  String get dateFilterLast3Months => 'Last 3 months';
+
+  @override
+  String get dateFilterThisYear => 'This year';
+
+  @override
+  String get dateFilterCustom => 'Custom';
+
+  @override
+  String get docFileImage => 'Image';
+
+  @override
+  String docMoreTests(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '+$n more tests',
+      one: '+1 more test',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String docFollowUpLine(String text) {
+    return 'Follow-up: $text';
+  }
+
+  @override
+  String docTotalLine(String amount) {
+    return 'Total: $amount';
+  }
+
+  @override
+  String get docDateNotSpecified => 'Date not specified';
+
+  @override
+  String docCardSemanticsPerson(String label, String name) {
+    return '$label, Family member: $name';
+  }
+
+  @override
+  String get docCardHint => 'Opens record details';
+
+  @override
+  String get docHigh => 'High';
+
+  @override
+  String get docLow => 'Low';
+
+  @override
+  String labSemResult(String value) {
+    return 'result $value';
+  }
+
+  @override
+  String get labSemNoResult => 'no result';
+
+  @override
+  String labSemRange(String range) {
+    return 'range on report $range';
+  }
+
+  @override
+  String get labSemHigh => 'High compared with the printed range';
+
+  @override
+  String get labSemLow => 'Low compared with the printed range';
+
+  @override
+  String get labSemWithin => 'Within the printed range';
+
+  @override
+  String labSemFlag(String flag) {
+    return 'flag on report $flag';
+  }
+
+  @override
+  String labSemMethod(String method) {
+    return 'method $method';
+  }
+
+  @override
+  String get labColTest => 'Test';
+
+  @override
+  String get labColResult => 'Result';
+
+  @override
+  String get labColUnit => 'Unit';
+
+  @override
+  String get labColRange => 'Range on report';
+
+  @override
+  String get labColMethod => 'Method';
+
+  @override
+  String labOnReport(String name) {
+    return 'On report: $name';
+  }
+
+  @override
+  String labFlagOnReport(String flag) {
+    return 'Flag on report: $flag';
+  }
+
+  @override
+  String labMethodLine(String method) {
+    return 'Method: $method';
+  }
+
+  @override
+  String get labWithinRange => 'Within range';
+
+  @override
+  String labRangeOnReport(String range) {
+    return 'Range on report: $range';
+  }
+
+  @override
+  String docMedicinesHeader(int count) {
+    return 'Medicines ($count)';
+  }
+
+  @override
+  String docAsWritten(String text) {
+    return 'As written: $text';
+  }
+
+  @override
+  String docDurationAsWritten(String text) {
+    return 'Duration as written: $text';
+  }
+
+  @override
   String get navToday => 'Today';
 
   @override

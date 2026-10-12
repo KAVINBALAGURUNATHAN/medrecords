@@ -824,6 +824,366 @@ abstract class AppLocalizations {
   /// **'{n, plural, =1{1 medicine} other{{n} medicines}}'**
   String medCount(int n);
 
+  /// No description provided for @docIntervalDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 day} other{{n} days}}'**
+  String docIntervalDays(int n);
+
+  /// No description provided for @docIntervalWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 week} other{{n} weeks}}'**
+  String docIntervalWeeks(int n);
+
+  /// No description provided for @docIntervalMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 month} other{{n} months}}'**
+  String docIntervalMonths(int n);
+
+  /// No description provided for @docReviewAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Review after {interval}'**
+  String docReviewAfter(String interval);
+
+  /// No description provided for @docSuggestionBasis.
+  ///
+  /// In en, this message translates to:
+  /// **'Based on {interval} after {date}'**
+  String docSuggestionBasis(String interval, String date);
+
+  /// No description provided for @docTypePrescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Prescription'**
+  String get docTypePrescription;
+
+  /// No description provided for @docTypeLabReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Lab Report'**
+  String get docTypeLabReport;
+
+  /// No description provided for @docTypeDoctorVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Doctor Visit'**
+  String get docTypeDoctorVisit;
+
+  /// No description provided for @docTypeScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan / Imaging'**
+  String get docTypeScan;
+
+  /// No description provided for @docTypeDischargeSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Discharge Summary'**
+  String get docTypeDischargeSummary;
+
+  /// No description provided for @docTypeAppointment.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment'**
+  String get docTypeAppointment;
+
+  /// No description provided for @docTypeInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill / Invoice'**
+  String get docTypeInvoice;
+
+  /// No description provided for @docTypeVaccination.
+  ///
+  /// In en, this message translates to:
+  /// **'Vaccination'**
+  String get docTypeVaccination;
+
+  /// No description provided for @docTypeReferral.
+  ///
+  /// In en, this message translates to:
+  /// **'Referral'**
+  String get docTypeReferral;
+
+  /// No description provided for @docTypeOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get docTypeOther;
+
+  /// No description provided for @docSuggestionUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested date not available — the document date is not known'**
+  String get docSuggestionUnavailable;
+
+  /// No description provided for @docNextVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Next visit: {when}'**
+  String docNextVisit(String when);
+
+  /// No description provided for @docSuggestedDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested: {date}'**
+  String docSuggestedDate(String date);
+
+  /// No description provided for @docFollowUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow-up'**
+  String get docFollowUp;
+
+  /// No description provided for @docAsWrittenQuoted.
+  ///
+  /// In en, this message translates to:
+  /// **'As written: “{text}”'**
+  String docAsWrittenQuoted(String text);
+
+  /// No description provided for @docCheckAgainstOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Check this against the original document.'**
+  String get docCheckAgainstOriginal;
+
+  /// No description provided for @docScheduleAppointment.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule appointment'**
+  String get docScheduleAppointment;
+
+  /// No description provided for @docNoFollowUp.
+  ///
+  /// In en, this message translates to:
+  /// **'No next visit written on this record'**
+  String get docNoFollowUp;
+
+  /// No description provided for @docAppointmentScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment scheduled: {when}'**
+  String docAppointmentScheduled(String when);
+
+  /// No description provided for @docViewAppointment.
+  ///
+  /// In en, this message translates to:
+  /// **'View appointment'**
+  String get docViewAppointment;
+
+  /// No description provided for @dateFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All time'**
+  String get dateFilterAll;
+
+  /// No description provided for @dateFilterThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get dateFilterThisMonth;
+
+  /// No description provided for @dateFilterLast3Months.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 3 months'**
+  String get dateFilterLast3Months;
+
+  /// No description provided for @dateFilterThisYear.
+  ///
+  /// In en, this message translates to:
+  /// **'This year'**
+  String get dateFilterThisYear;
+
+  /// No description provided for @dateFilterCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get dateFilterCustom;
+
+  /// No description provided for @docFileImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Image'**
+  String get docFileImage;
+
+  /// No description provided for @docMoreTests.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{+1 more test} other{+{n} more tests}}'**
+  String docMoreTests(int n);
+
+  /// No description provided for @docFollowUpLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow-up: {text}'**
+  String docFollowUpLine(String text);
+
+  /// No description provided for @docTotalLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Total: {amount}'**
+  String docTotalLine(String amount);
+
+  /// No description provided for @docDateNotSpecified.
+  ///
+  /// In en, this message translates to:
+  /// **'Date not specified'**
+  String get docDateNotSpecified;
+
+  /// No description provided for @docCardSemanticsPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}, Family member: {name}'**
+  String docCardSemanticsPerson(String label, String name);
+
+  /// No description provided for @docCardHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens record details'**
+  String get docCardHint;
+
+  /// No description provided for @docHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get docHigh;
+
+  /// No description provided for @docLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get docLow;
+
+  /// No description provided for @labSemResult.
+  ///
+  /// In en, this message translates to:
+  /// **'result {value}'**
+  String labSemResult(String value);
+
+  /// No description provided for @labSemNoResult.
+  ///
+  /// In en, this message translates to:
+  /// **'no result'**
+  String get labSemNoResult;
+
+  /// No description provided for @labSemRange.
+  ///
+  /// In en, this message translates to:
+  /// **'range on report {range}'**
+  String labSemRange(String range);
+
+  /// No description provided for @labSemHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High compared with the printed range'**
+  String get labSemHigh;
+
+  /// No description provided for @labSemLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low compared with the printed range'**
+  String get labSemLow;
+
+  /// No description provided for @labSemWithin.
+  ///
+  /// In en, this message translates to:
+  /// **'Within the printed range'**
+  String get labSemWithin;
+
+  /// No description provided for @labSemFlag.
+  ///
+  /// In en, this message translates to:
+  /// **'flag on report {flag}'**
+  String labSemFlag(String flag);
+
+  /// No description provided for @labSemMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'method {method}'**
+  String labSemMethod(String method);
+
+  /// No description provided for @labColTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Test'**
+  String get labColTest;
+
+  /// No description provided for @labColResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Result'**
+  String get labColResult;
+
+  /// No description provided for @labColUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get labColUnit;
+
+  /// No description provided for @labColRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Range on report'**
+  String get labColRange;
+
+  /// No description provided for @labColMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Method'**
+  String get labColMethod;
+
+  /// No description provided for @labOnReport.
+  ///
+  /// In en, this message translates to:
+  /// **'On report: {name}'**
+  String labOnReport(String name);
+
+  /// No description provided for @labFlagOnReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Flag on report: {flag}'**
+  String labFlagOnReport(String flag);
+
+  /// No description provided for @labMethodLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Method: {method}'**
+  String labMethodLine(String method);
+
+  /// No description provided for @labWithinRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Within range'**
+  String get labWithinRange;
+
+  /// No description provided for @labRangeOnReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Range on report: {range}'**
+  String labRangeOnReport(String range);
+
+  /// No description provided for @docMedicinesHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicines ({count})'**
+  String docMedicinesHeader(int count);
+
+  /// No description provided for @docAsWritten.
+  ///
+  /// In en, this message translates to:
+  /// **'As written: {text}'**
+  String docAsWritten(String text);
+
+  /// No description provided for @docDurationAsWritten.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration as written: {text}'**
+  String docDurationAsWritten(String text);
+
   /// Bottom tab. Must fit 5 tabs at 360dp: keep very short.
   ///
   /// In en, this message translates to:

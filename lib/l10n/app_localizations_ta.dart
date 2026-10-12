@@ -507,6 +507,261 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
+  String docIntervalDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n நாட்கள்',
+      one: '1 நாள்',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String docIntervalWeeks(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n வாரங்கள்',
+      one: '1 வாரம்',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String docIntervalMonths(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n மாதங்கள்',
+      one: '1 மாதம்',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String docReviewAfter(String interval) {
+    return '$interval கழித்து மறு வருகை';
+  }
+
+  @override
+  String docSuggestionBasis(String interval, String date) {
+    return '$date முதல் $interval கணக்கிட்டு';
+  }
+
+  @override
+  String get docTypePrescription => 'மருந்துச் சீட்டு';
+
+  @override
+  String get docTypeLabReport => 'லேப் ரிப்போர்ட்';
+
+  @override
+  String get docTypeDoctorVisit => 'டாக்டர் வருகை';
+
+  @override
+  String get docTypeScan => 'ஸ்கேன்';
+
+  @override
+  String get docTypeDischargeSummary => 'டிஸ்சார்ஜ் சுருக்கம்';
+
+  @override
+  String get docTypeAppointment => 'டாக்டர் சந்திப்பு';
+
+  @override
+  String get docTypeInvoice => 'பில்';
+
+  @override
+  String get docTypeVaccination => 'தடுப்பூசி';
+
+  @override
+  String get docTypeReferral => 'பரிந்துரைக் கடிதம்';
+
+  @override
+  String get docTypeOther => 'மற்றவை';
+
+  @override
+  String get docSuggestionUnavailable =>
+      'பரிந்துரைத் தேதி இல்லை — ஆவணத் தேதி தெரியவில்லை';
+
+  @override
+  String docNextVisit(String when) {
+    return 'அடுத்த வருகை: $when';
+  }
+
+  @override
+  String docSuggestedDate(String date) {
+    return 'பரிந்துரைத் தேதி: $date';
+  }
+
+  @override
+  String get docFollowUp => 'மறு வருகை';
+
+  @override
+  String docAsWrittenQuoted(String text) {
+    return 'எழுதியபடி: “$text”';
+  }
+
+  @override
+  String get docCheckAgainstOriginal =>
+      'இதை அசல் ஆவணத்துடன் ஒப்பிட்டுப் பாருங்கள்.';
+
+  @override
+  String get docScheduleAppointment => 'சந்திப்பைத் திட்டமிடு';
+
+  @override
+  String get docNoFollowUp =>
+      'இந்தப் பதிவில் அடுத்த வருகை பற்றி எதுவும் எழுதப்படவில்லை';
+
+  @override
+  String docAppointmentScheduled(String when) {
+    return 'சந்திப்பு திட்டமிடப்பட்டது: $when';
+  }
+
+  @override
+  String get docViewAppointment => 'சந்திப்பைப் பார்';
+
+  @override
+  String get dateFilterAll => 'எல்லாக் காலமும்';
+
+  @override
+  String get dateFilterThisMonth => 'இந்த மாதம்';
+
+  @override
+  String get dateFilterLast3Months => 'கடந்த 3 மாதங்கள்';
+
+  @override
+  String get dateFilterThisYear => 'இந்த ஆண்டு';
+
+  @override
+  String get dateFilterCustom => 'நீங்கள் தேர்வு செய்த தேதிகள்';
+
+  @override
+  String get docFileImage => 'படம்';
+
+  @override
+  String docMoreTests(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '+ இன்னும் $n பரிசோதனைகள்',
+      one: '+ இன்னும் 1 பரிசோதனை',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String docFollowUpLine(String text) {
+    return 'மறு வருகை: $text';
+  }
+
+  @override
+  String docTotalLine(String amount) {
+    return 'மொத்தம்: $amount';
+  }
+
+  @override
+  String get docDateNotSpecified => 'தேதி குறிப்பிடப்படவில்லை';
+
+  @override
+  String docCardSemanticsPerson(String label, String name) {
+    return '$label, குடும்ப உறுப்பினர்: $name';
+  }
+
+  @override
+  String get docCardHint => 'பதிவின் விவரங்களைத் திறக்கும்';
+
+  @override
+  String get docHigh => 'அதிகம்';
+
+  @override
+  String get docLow => 'குறைவு';
+
+  @override
+  String labSemResult(String value) {
+    return 'முடிவு $value';
+  }
+
+  @override
+  String get labSemNoResult => 'முடிவு இல்லை';
+
+  @override
+  String labSemRange(String range) {
+    return 'ரிப்போர்ட்டில் உள்ள அளவு $range';
+  }
+
+  @override
+  String get labSemHigh => 'அச்சிட்ட அளவை விட அதிகம்';
+
+  @override
+  String get labSemLow => 'அச்சிட்ட அளவை விட குறைவு';
+
+  @override
+  String get labSemWithin => 'அச்சிட்ட அளவுக்குள் உள்ளது';
+
+  @override
+  String labSemFlag(String flag) {
+    return 'ரிப்போர்ட்டில் உள்ள குறி $flag';
+  }
+
+  @override
+  String labSemMethod(String method) {
+    return 'முறை $method';
+  }
+
+  @override
+  String get labColTest => 'பரிசோதனை';
+
+  @override
+  String get labColResult => 'முடிவு';
+
+  @override
+  String get labColUnit => 'அலகு';
+
+  @override
+  String get labColRange => 'ரிப்போர்ட்டில் உள்ள அளவு';
+
+  @override
+  String get labColMethod => 'முறை';
+
+  @override
+  String labOnReport(String name) {
+    return 'ரிப்போர்ட்டில்: $name';
+  }
+
+  @override
+  String labFlagOnReport(String flag) {
+    return 'ரிப்போர்ட்டில் உள்ள குறி: $flag';
+  }
+
+  @override
+  String labMethodLine(String method) {
+    return 'முறை: $method';
+  }
+
+  @override
+  String get labWithinRange => 'அளவுக்குள் உள்ளது';
+
+  @override
+  String labRangeOnReport(String range) {
+    return 'ரிப்போர்ட்டில் உள்ள அளவு: $range';
+  }
+
+  @override
+  String docMedicinesHeader(int count) {
+    return 'மருந்துகள் ($count)';
+  }
+
+  @override
+  String docAsWritten(String text) {
+    return 'எழுதியபடி: $text';
+  }
+
+  @override
+  String docDurationAsWritten(String text) {
+    return 'எழுதியபடி எத்தனை நாள்: $text';
+  }
+
+  @override
   String get navToday => 'இன்று';
 
   @override

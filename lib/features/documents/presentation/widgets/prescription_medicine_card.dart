@@ -6,6 +6,7 @@ import '../../../medicines/presentation/document_reminder_actions.dart';
 import '../../domain/medical_details.dart';
 import '../../domain/medical_document.dart';
 import '../../domain/medicine_readable.dart';
+import '../../../../l10n/l10n.dart';
 
 /// The "Medicines (N)" section of a record: one
 /// readable card per medicine, each with its reminder action.
@@ -28,7 +29,7 @@ class PrescriptionMedicinesSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SectionHeader('Medicines (${doc.medicines.length})'),
+          SectionHeader(context.l10n.docMedicinesHeader(doc.medicines.length)),
           const SizedBox(height: AppSpacing.xs),
           for (final (i, m) in doc.medicines.indexed) ...[
             if (i > 0) const Divider(height: AppSpacing.xl),
@@ -94,17 +95,17 @@ class PrescriptionMedicineCard extends StatelessWidget {
         if (r.plainSchedule != null)
           Text(r.plainSchedule!, style: body?.copyWith(fontWeight: FontWeight.w600, color: AppColors.text))
         else if (writtenSchedule.isNotEmpty)
-          Text('As written: $writtenSchedule', style: body),
+          Text(context.l10n.docAsWritten(writtenSchedule), style: body),
         if (r.food != null) _InfoLine(icon: Icons.restaurant_outlined, text: r.food!),
         if (r.durationText != null)
           _InfoLine(icon: Icons.event_outlined, text: r.durationText!)
         else if (_has(writtenDuration))
-          _InfoLine(icon: Icons.event_outlined, text: 'Duration as written: $writtenDuration'),
+          _InfoLine(icon: Icons.event_outlined, text: context.l10n.docDurationAsWritten(writtenDuration!)),
         if (r.route != null) _InfoLine(icon: Icons.touch_app_outlined, text: r.route!),
         if (r.instructions != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(r.instructions!, style: body)),
         const SizedBox(height: 12),
         SelectableText(
-          'On prescription: ${r.original}',
+          currentL10n.medOnPrescription(r.original),
           style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
         ),
       ],

@@ -391,6 +391,240 @@
       }
     }
   },
+  "docIntervalDays": "{n, plural, =1{1 day} other{{n} days}}",
+  "@docIntervalDays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "docIntervalWeeks": "{n, plural, =1{1 week} other{{n} weeks}}",
+  "@docIntervalWeeks": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "docIntervalMonths": "{n, plural, =1{1 month} other{{n} months}}",
+  "@docIntervalMonths": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "docReviewAfter": "Review after {interval}",
+  "@docReviewAfter": {
+    "placeholders": {
+      "interval": {
+        "type": "String"
+      }
+    }
+  },
+  "docSuggestionBasis": "Based on {interval} after {date}",
+  "@docSuggestionBasis": {
+    "placeholders": {
+      "interval": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "docTypePrescription": "Prescription",
+  "docTypeLabReport": "Lab Report",
+  "docTypeDoctorVisit": "Doctor Visit",
+  "docTypeScan": "Scan / Imaging",
+  "docTypeDischargeSummary": "Discharge Summary",
+  "docTypeAppointment": "Appointment",
+  "docTypeInvoice": "Bill / Invoice",
+  "docTypeVaccination": "Vaccination",
+  "docTypeReferral": "Referral",
+  "docTypeOther": "Other",
+  "docSuggestionUnavailable": "Suggested date not available — the document date is not known",
+  "docNextVisit": "Next visit: {when}",
+  "@docNextVisit": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "docSuggestedDate": "Suggested: {date}",
+  "@docSuggestedDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "docFollowUp": "Follow-up",
+  "docAsWrittenQuoted": "As written: “{text}”",
+  "@docAsWrittenQuoted": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "docCheckAgainstOriginal": "Check this against the original document.",
+  "docScheduleAppointment": "Schedule appointment",
+  "docNoFollowUp": "No next visit written on this record",
+  "docAppointmentScheduled": "Appointment scheduled: {when}",
+  "@docAppointmentScheduled": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "docViewAppointment": "View appointment",
+  "dateFilterAll": "All time",
+  "dateFilterThisMonth": "This month",
+  "dateFilterLast3Months": "Last 3 months",
+  "dateFilterThisYear": "This year",
+  "dateFilterCustom": "Custom",
+  "docFileImage": "Image",
+  "docMoreTests": "{n, plural, =1{+1 more test} other{+{n} more tests}}",
+  "@docMoreTests": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "docFollowUpLine": "Follow-up: {text}",
+  "@docFollowUpLine": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "docTotalLine": "Total: {amount}",
+  "@docTotalLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "docDateNotSpecified": "Date not specified",
+  "docCardSemanticsPerson": "{label}, Family member: {name}",
+  "@docCardSemanticsPerson": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "docCardHint": "Opens record details",
+  "docHigh": "High",
+  "docLow": "Low",
+  "labSemResult": "result {value}",
+  "@labSemResult": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "labSemNoResult": "no result",
+  "labSemRange": "range on report {range}",
+  "@labSemRange": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "labSemHigh": "High compared with the printed range",
+  "labSemLow": "Low compared with the printed range",
+  "labSemWithin": "Within the printed range",
+  "labSemFlag": "flag on report {flag}",
+  "@labSemFlag": {
+    "placeholders": {
+      "flag": {
+        "type": "String"
+      }
+    }
+  },
+  "labSemMethod": "method {method}",
+  "@labSemMethod": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "labColTest": "Test",
+  "labColResult": "Result",
+  "labColUnit": "Unit",
+  "labColRange": "Range on report",
+  "labColMethod": "Method",
+  "labOnReport": "On report: {name}",
+  "@labOnReport": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "labFlagOnReport": "Flag on report: {flag}",
+  "@labFlagOnReport": {
+    "placeholders": {
+      "flag": {
+        "type": "String"
+      }
+    }
+  },
+  "labMethodLine": "Method: {method}",
+  "@labMethodLine": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "labWithinRange": "Within range",
+  "labRangeOnReport": "Range on report: {range}",
+  "@labRangeOnReport": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "docMedicinesHeader": "Medicines ({count})",
+  "@docMedicinesHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "docAsWritten": "As written: {text}",
+  "@docAsWritten": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "docDurationAsWritten": "Duration as written: {text}",
+  "@docDurationAsWritten": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
   "navToday": "Today",
   "@navToday": {
     "description": "Bottom tab. Must fit 5 tabs at 360dp: keep very short."

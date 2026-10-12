@@ -7,12 +7,13 @@ import '../../../core/utils/clock_time.dart';
 import '../../../core/utils/date_format.dart';
 import '../../documents/domain/follow_up.dart';
 import '../../documents/domain/medical_document.dart';
+import '../../../l10n/l10n.dart';
 import '../domain/appointment.dart';
 import 'appointment_flows.dart';
 
 /// Shown for an interval follow-up ("Review after 4 weeks") on a document
 /// whose date is not known: no date can be suggested.
-const suggestionUnavailableText = 'Suggested date not available — the document date is not known';
+String get suggestionUnavailableText => currentL10n.docSuggestionUnavailable;
 
 /// The lines that describe a document's follow-up, e.g.
 /// ("Next visit: 10 October 2026, 10:30 AM", null) or
@@ -25,14 +26,14 @@ const suggestionUnavailableText = 'Suggested date not available — the document
     case FollowUpKind.exactDate when doc.followUpDate != null:
       final t = normalizeClockTime(doc.followUpTime);
       final when = t == null ? formatLongDate(doc.followUpDate!) : '${formatLongDate(doc.followUpDate!)}, ${formatClockTime12(t)}';
-      return (main: 'Next visit: $when', suggested: null, basis: null, check: false, missing: false);
+      return (main: currentL10n.docNextVisit(when), suggested: null, basis: null, check: false, missing: false);
     case FollowUpKind.interval when info.hasInterval:
       final s = suggestedFollowUpDate(info, doc.documentDate);
       return (
         main: intervalSentence(info),
         // Never counted from the import date.
         suggested: s != null
-            ? 'Suggested: ${formatLongDate(s)}'
+            ? currentL10n.docSuggestedDate(formatLongDate(s))
             : doc.documentDate == null
                 ? suggestionUnavailableText
                 : null,
@@ -45,7 +46,7 @@ const suggestionUnavailableText = 'Suggested date not available — the document
     case FollowUpKind.uncertain when written != null:
       return (main: written, suggested: null, basis: null, check: true, missing: false);
     default:
-      return (main: 'Not specified', suggested: null, basis: null, check: false, missing: true);
+      return (main: currentL10n.notSpecified, suggested: null, basis: null, check: false, missing: true);
   }
 }
 
@@ -96,7 +97,7 @@ class _FollowUpSectionState extends State<FollowUpSection> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Semantics(header: true, child: const Text('Follow-up', style: AppTheme.fieldLabel)),
+              Semantics(header: true, child: Text(context.l10n.docFollowUp, style: AppTheme.fieldLabel)),
               const SizedBox(height: AppSpacing.xs),
               Text(
                 lines.missing ? noFollowUpText : lines.main,
@@ -106,7 +107,7 @@ class _FollowUpSectionState extends State<FollowUpSection> {
               ),
               if (lines.suggested != null) Text(lines.suggested!, style: theme.textTheme.bodyLarge),
               if (lines.basis != null) Text(lines.basis!, style: muted),
-              if (showWritten) Text('As written: “$instructions”', style: muted),
+              if (showWritten) Text(context.l10n.docAsWrittenQuoted(instructions), style: muted),
             ],
           ),
         ),
@@ -119,7 +120,7 @@ class _FollowUpSectionState extends State<FollowUpSection> {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    'Check this against the original document.',
+                    context.l10n.docCheckAgainstOriginal,
                     style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.errorStrong),
                   ),
                 ),
@@ -138,7 +139,7 @@ class _FollowUpSectionState extends State<FollowUpSection> {
                 child: TextButton.icon(
                   style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4)),
                   icon: const Icon(Icons.event_available_outlined),
-                  label: const Text('Schedule appointment'),
+                  label: Text(context.l10n.docScheduleAppointment),
                   onPressed: () => scheduleAppointmentFromDocument(context, doc),
                 ),
               );
@@ -150,7 +151,7 @@ class _FollowUpSectionState extends State<FollowUpSection> {
 }
 
 /// Shown on the record when the document says nothing about a next visit.
-const noFollowUpText = 'No next visit written on this record';
+String get noFollowUpText => currentL10n.docNoFollowUp;
 
 /// One line for the appointment made from this record, and View.
 class _Scheduled extends StatelessWidget {
@@ -176,7 +177,7 @@ class _Scheduled extends StatelessWidget {
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
-                  'Appointment scheduled: $when',
+                  context.l10n.docAppointmentScheduled(when),
                   style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600, color: AppColors.text),
                 ),
               ),
@@ -186,7 +187,7 @@ class _Scheduled extends StatelessWidget {
             style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4)),
             icon: const Icon(Icons.chevron_right),
             iconAlignment: IconAlignment.end,
-            label: const Text('View appointment'),
+            label: Text(context.l10n.docViewAppointment),
             onPressed: () => openAppointment(context, a.id),
           ),
         ],

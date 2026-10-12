@@ -2,6 +2,7 @@
 // only: it never creates an appointment. The user schedules one from it.
 
 import '../../../core/utils/date_format.dart';
+import '../../../l10n/l10n.dart';
 import '../../medicines/domain/schedule_suggestions.dart' show CourseUnit, coursePeriod, suggestFollowUpDate;
 
 /// How the document states the follow-up. Persisted by [dbValue] (v12).
@@ -58,8 +59,20 @@ class FollowUpInfo {
 
   bool get hasInterval => intervalValue != null && intervalUnit != null;
 
-  /// "4 weeks"; null without an interval.
+  /// "4 weeks"; null without an interval. English (it is also parsed and
+  /// compared with the written instructions); see [displayIntervalText].
   String? get intervalText => hasInterval ? intervalUnit!.describe(intervalValue!) : null;
+
+  /// [intervalText] in the user's language.
+  String? get displayIntervalText {
+    if (!hasInterval) return null;
+    final n = intervalValue!;
+    return switch (intervalUnit!) {
+      FollowUpIntervalUnit.days => currentL10n.docIntervalDays(n),
+      FollowUpIntervalUnit.weeks => currentL10n.docIntervalWeeks(n),
+      FollowUpIntervalUnit.months => currentL10n.docIntervalMonths(n),
+    };
+  }
 
   @override
   bool operator ==(Object other) =>
@@ -140,8 +153,8 @@ DateTime? suggestedFollowUpDate(FollowUpInfo info, DateTime? documentDate) {
 }
 
 /// "Review after 4 weeks".
-String intervalSentence(FollowUpInfo info) => 'Review after ${info.intervalText}';
+String intervalSentence(FollowUpInfo info) => currentL10n.docReviewAfter(info.displayIntervalText ?? '');
 
 /// "Based on 4 weeks after 15 September 2026".
 String suggestionBasis(FollowUpInfo info, DateTime documentDate) =>
-    'Based on ${info.intervalText} after ${formatLongDate(documentDate)}';
+    currentL10n.docSuggestionBasis(info.displayIntervalText ?? '', formatLongDate(documentDate));

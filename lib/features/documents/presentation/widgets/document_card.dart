@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/clock_time.dart';
 import '../../../../core/utils/date_format.dart';
+import '../../../../l10n/l10n.dart';
 import '../../domain/follow_up.dart';
 import '../../domain/doctor_name.dart';
 import '../../domain/document_type.dart';
@@ -29,7 +30,7 @@ extension DocumentTypeIcon on DocumentType {
 extension DocumentFileKindLabel on DocumentFileKind {
   String get label => switch (this) {
     DocumentFileKind.pdf => 'PDF',
-    DocumentFileKind.image => 'Image',
+    DocumentFileKind.image => currentL10n.docFileImage,
   };
 }
 
@@ -54,7 +55,7 @@ typedef CardLabRow = ({String name, String value, RangePosition? position});
   return (rows: rows, more: distinct.length - rows.length);
 }
 
-String _moreTests(int n) => '+$n more ${n == 1 ? 'test' : 'tests'}';
+String _moreTests(int n) => currentL10n.docMoreTests(n);
 
 /// Short lines of useful medical information for a card, built only from
 /// data the document actually has. Never placeholders.
@@ -65,7 +66,7 @@ List<String> documentSummaryLines(MedicalDocument document) {
   // only, never an appointment on the timeline.
   final info = document.followUp;
   final interval = followUp == null && info.kind == FollowUpKind.interval && info.hasInterval
-      ? 'Follow-up: ${intervalSentence(info)}'
+      ? currentL10n.docFollowUpLine(intervalSentence(info))
       : null;
 
   if (document.labResults.isNotEmpty) {
@@ -76,7 +77,7 @@ List<String> documentSummaryLines(MedicalDocument document) {
     if (lab.more > 0) lines.add(_moreTests(lab.more));
   } else if (document.medicines.isNotEmpty) {
     lines.add(medicinesSummaryLine(document.medicines));
-    if (followUp != null) lines.add('Follow-up: ${formatLongDate(followUp)}${_at(document.followUpTime)}');
+    if (followUp != null) lines.add(currentL10n.docFollowUpLine('${formatLongDate(followUp)}${_at(document.followUpTime)}'));
     if (interval != null) lines.add(interval);
   } else if (document.imaging != null && !document.imaging!.isEmpty) {
     final imaging = document.imaging!;
@@ -88,9 +89,9 @@ List<String> documentSummaryLines(MedicalDocument document) {
       if (scan.isNotEmpty) lines.add(scan);
     }
   } else if (document.bill?.totalAmount != null) {
-    lines.add('Total: ${document.bill!.totalAmount}');
+    lines.add(currentL10n.docTotalLine(document.bill!.totalAmount!));
   } else if (followUp != null) {
-    lines.add('Follow-up: ${formatLongDate(followUp)}${_at(document.followUpTime)}');
+    lines.add(currentL10n.docFollowUpLine('${formatLongDate(followUp)}${_at(document.followUpTime)}'));
   } else if (interval != null) {
     lines.add(interval);
   }
@@ -106,7 +107,7 @@ bool _isRealDoctor(String? doctor) => isRealDoctor(doctor);
 /// repository, so a cached value is never stale.
 @immutable
 class DocumentCardContent {
-  const DocumentCardContent._({
+  const DocumentCardContent._(this._locale, {
     required this.title,
     required this.details,
     required this.date,
@@ -115,32 +116,37 @@ class DocumentCardContent {
     required this.semanticLabel,
   });
 
-  factory DocumentCardContent.of(MedicalDocument document) =>
-      _cache[document] ??= DocumentCardContent._compute(document);
+  factory DocumentCardContent.of(MedicalDocument document) {
+    final cached = _cache[document];
+    // Texts depend on the language: recompute after a language change.
+    if (cached != null && cached._locale == currentLocaleName) return cached;
+    return _cache[document] = DocumentCardContent._compute(document);
+  }
 
   static final _cache = Expando<DocumentCardContent>('DocumentCardContent');
 
   factory DocumentCardContent._compute(MedicalDocument document) {
     final documentDate = document.documentDate;
-    final date = documentDate == null ? 'Date not specified' : formatLongDate(documentDate);
+    final date = documentDate == null ? currentL10n.docDateNotSpecified : formatLongDate(documentDate);
     // A generic title ("Lab Report") only repeats the type: lead with the
     // hospital instead, which is how people recognise a report.
     final genericTitle = document.title.trim().toLowerCase() == document.type.label.toLowerCase();
     final hospital = document.hospital?.trim();
     final hasHospital = hospital != null && hospital.isNotEmpty;
-    final title = genericTitle && hasHospital ? hospital : document.title;
+    final title = genericTitle && hasHospital ? hospital : document.type.displayTitle(document.title);
     final doctor = _isRealDoctor(document.doctor) ? document.doctor!.trim() : null;
     final details = [if (!genericTitle && hasHospital) hospital, ?doctor].join(' · ');
     final lab = cardLabRows(document);
     final summaryLines = documentSummaryLines(document);
     return DocumentCardContent._(
+      currentLocaleName,
       title: title,
       details: details,
       date: date,
       lab: lab,
       summary: document.labResults.isEmpty ? summaryLines : const <String>[],
       semanticLabel: [
-        document.type.label,
+        document.type.displayLabel,
         title,
         date,
         if (details.isNotEmpty) details,
@@ -148,6 +154,8 @@ class DocumentCardContent {
       ].join(', '),
     );
   }
+
+  final String _locale;
 
   final String title;
 
@@ -203,8 +211,8 @@ class DocumentCard extends StatelessWidget {
     return Card(
       child: Semantics(
         button: true,
-        label: personName == null ? content.semanticLabel : '${content.semanticLabel}, Family member: $personName',
-        hint: 'Opens record details',
+        label: personName == null ? content.semanticLabel : context.l10n.docCardSemanticsPerson(content.semanticLabel, personName),
+        hint: context.l10n.docCardHint,
         excludeSemantics: true,
         child: InkWell(
           onTap: onTap,
@@ -231,7 +239,7 @@ class DocumentCard extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            document.type.label,
+                            document.type.displayLabel,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.bodyMedium?.copyWith(
@@ -306,8 +314,8 @@ class _LabLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final flag = switch (row.position) {
-      RangePosition.high => ' ↑ High',
-      RangePosition.low => ' ↓ Low',
+      RangePosition.high => ' ↑ ${context.l10n.docHigh}',
+      RangePosition.low => ' ↓ ${context.l10n.docLow}',
       _ => '',
     };
     return Padding(

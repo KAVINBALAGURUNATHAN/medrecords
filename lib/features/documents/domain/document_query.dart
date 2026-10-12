@@ -1,17 +1,23 @@
 import '../../../core/utils/app_clock.dart';
+import '../../../l10n/l10n.dart';
 import 'document_type.dart';
 import 'medical_document.dart';
 
 enum DateFilter {
-  all('All time'),
-  thisMonth('This month'),
-  last3Months('Last 3 months'),
-  thisYear('This year'),
-  custom('Custom');
+  all,
+  thisMonth,
+  last3Months,
+  thisYear,
+  custom;
 
-  const DateFilter(this.label);
-
-  final String label;
+  /// "Last 3 months" in the user's language.
+  String get label => switch (this) {
+        all => currentL10n.dateFilterAll,
+        thisMonth => currentL10n.dateFilterThisMonth,
+        last3Months => currentL10n.dateFilterLast3Months,
+        thisYear => currentL10n.dateFilterThisYear,
+        custom => currentL10n.dateFilterCustom,
+      };
 }
 
 /// What the user is looking for: free text plus filters. Used by both the

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../trends/domain/lab_values.dart';
 import '../../domain/medical_details.dart';
 
@@ -32,7 +33,7 @@ class RangeBadge extends StatelessWidget {
           const SizedBox(width: 4),
           Flexible(
             child: Text(
-              high ? 'High' : 'Low',
+              high ? context.l10n.docHigh : context.l10n.docLow,
               style: Theme.of(context).textTheme.labelMedium?.copyWith(color: fg, fontWeight: FontWeight.w700),
             ),
           ),
@@ -42,15 +43,15 @@ class RangeBadge extends StatelessWidget {
   }
 }
 
-String _semanticsFor(LabResult r, RangePosition? position, String? note) => [
+String _semanticsFor(AppLocalizations l, LabResult r, RangePosition? position, String? note) => [
   r.testName,
-  if (r.valueWithUnit.isNotEmpty) 'result ${r.valueWithUnit}' else 'no result',
-  if (_has(r.referenceRange)) 'range on report ${r.referenceRange}',
-  if (position == RangePosition.high) 'High compared with the printed range',
-  if (position == RangePosition.low) 'Low compared with the printed range',
-  if (position == RangePosition.within) 'Within the printed range',
-  if (_has(r.flag)) 'flag on report ${r.flag}',
-  if (_has(r.method)) 'method ${r.method}',
+  if (r.valueWithUnit.isNotEmpty) l.labSemResult(r.valueWithUnit) else l.labSemNoResult,
+  if (_has(r.referenceRange)) l.labSemRange(r.referenceRange!),
+  if (position == RangePosition.high) l.labSemHigh,
+  if (position == RangePosition.low) l.labSemLow,
+  if (position == RangePosition.within) l.labSemWithin,
+  if (_has(r.flag)) l.labSemFlag(r.flag!),
+  if (_has(r.method)) l.labSemMethod(r.method!),
   ?note,
 ].join(', ');
 
@@ -79,7 +80,7 @@ class LabResultsTable extends StatelessWidget {
           for (final d in display)
             MergeSemantics(
               child: Semantics(
-                label: _semanticsFor(d.result, rangePositionOf(d.result), d.note),
+                label: _semanticsFor(context.l10n, d.result, rangePositionOf(d.result), d.note),
                 excludeSemantics: true,
                 child: wide
                     ? _WideRow(result: d.result, index: d.index, note: d.note)
@@ -107,7 +108,8 @@ class _HeaderRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = Theme.of(context).textTheme.labelMedium
         ?.copyWith(color: AppColors.textSecondary, fontWeight: FontWeight.w700);
-    const labels = ['Test', 'Result', 'Unit', 'Range on report', 'Method'];
+    final l10n = context.l10n;
+    final labels = [l10n.labColTest, l10n.labColResult, l10n.labColUnit, l10n.labColRange, l10n.labColMethod];
     return ExcludeSemantics(
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
@@ -145,7 +147,7 @@ class _NameCell extends StatelessWidget {
         // The exact printed name, for checking against the original.
         if (readable != result.testName.trim())
           Text(
-            'On report: ${result.testName.trim()}',
+            context.l10n.labOnReport(result.testName.trim()),
             style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
           ),
         if (note != null)
@@ -175,7 +177,7 @@ class _ValueCell extends StatelessWidget {
         if (position != null && position != RangePosition.within) ...[const SizedBox(height: 4), RangeBadge(position)],
         if (_has(result.flag))
           Text(
-            'Flag on report: ${result.flag!.trim()}',
+            context.l10n.labFlagOnReport(result.flag!.trim()),
             style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
           ),
       ],
@@ -245,8 +247,8 @@ class _StackedRowState extends State<_StackedRow> {
     final bar = number != null && range?.low != null && range?.high != null && range!.high! > range.low!;
     // Details for checking against the paper, shown on tap.
     final printed = [
-      if (readable != result.testName.trim()) 'On report: ${result.testName.trim()}',
-      if (_has(result.method)) 'Method: ${result.method!.trim()}',
+      if (readable != result.testName.trim()) context.l10n.labOnReport(result.testName.trim()),
+      if (_has(result.method)) context.l10n.labMethodLine(result.method!.trim()),
     ];
     final hasDetails = printed.isNotEmpty || bar;
     final status = out
@@ -258,7 +260,7 @@ class _StackedRowState extends State<_StackedRow> {
                 children: [
                   const Icon(Icons.check, size: 18, color: AppColors.textSecondary),
                   const SizedBox(width: 4),
-                  Flexible(child: Text('Within range', style: small)),
+                  Flexible(child: Text(context.l10n.labWithinRange, style: small)),
                 ],
               )
             : null;
@@ -294,7 +296,7 @@ class _StackedRowState extends State<_StackedRow> {
                 Expanded(
                   child: _has(result.referenceRange)
                       ? Text(
-                          'Range on report: ${result.referenceRange!.trim()}${_has(result.unit) ? ' ${result.unit!.trim()}' : ''}',
+                          context.l10n.labRangeOnReport('${result.referenceRange!.trim()}${_has(result.unit) ? ' ${result.unit!.trim()}' : ''}'),
                           style: small,
                         )
                       : const SizedBox.shrink(),
@@ -310,7 +312,7 @@ class _StackedRowState extends State<_StackedRow> {
               ],
             ),
           ],
-          if (_has(result.flag)) Text('Flag on report: ${result.flag!.trim()}', style: small),
+          if (_has(result.flag)) Text(context.l10n.labFlagOnReport(result.flag!.trim()), style: small),
           if (note != null) Text(note, style: small),
           if (_open) ...[
             if (bar) ...[
