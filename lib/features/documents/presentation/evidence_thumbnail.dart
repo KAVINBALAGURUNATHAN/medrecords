@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../processing/domain/evidence_box.dart';
+import '../../../l10n/l10n.dart';
 
 /// "From the document:" and a small crop of the page image where cloud AI
 /// says it read a value, so it can be compared at a glance. Tap to enlarge.
@@ -75,7 +76,7 @@ class _EvidenceThumbnailState extends State<EvidenceThumbnail> {
       padding: const EdgeInsets.only(top: 8),
       child: Semantics(
         button: true,
-        label: 'From the document: picture of where ${widget.label} was read, page ${widget.box.page}. Tap to enlarge.',
+        label: context.l10n.evidenceSemantics(widget.label, widget.box.page),
         excludeSemantics: true,
         child: InkWell(
           onTap: image == null ? null : () => _enlarge(context, image),
@@ -83,7 +84,7 @@ class _EvidenceThumbnailState extends State<EvidenceThumbnail> {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('From the document:', style: Theme.of(context).textTheme.bodySmall),
+              Text(context.l10n.evidenceFromDocument, style: Theme.of(context).textTheme.bodySmall),
               const SizedBox(width: 8),
               Container(
                 width: width,
@@ -109,7 +110,7 @@ class _EvidenceThumbnailState extends State<EvidenceThumbnail> {
           final f = widget.box.fractions(pad: 0.04);
           final aspect = ((f.right - f.left) * image.width) / ((f.bottom - f.top) * image.height);
           return AlertDialog(
-            title: Text('${widget.label}: page ${widget.box.page}'),
+            title: Text(context.l10n.evidenceTitle(widget.label, widget.box.page)),
             content: SizedBox(
               width: 600,
               child: InteractiveViewer(
@@ -124,7 +125,7 @@ class _EvidenceThumbnailState extends State<EvidenceThumbnail> {
               TextButton(
                 style: TextButton.styleFrom(minimumSize: const Size(64, 48)),
                 onPressed: () => Navigator.pop(context),
-                child: const Text('Close'),
+                child: Text(context.l10n.close),
               ),
             ],
           );

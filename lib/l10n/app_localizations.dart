@@ -1184,6 +1184,384 @@ abstract class AppLocalizations {
   /// **'Duration as written: {text}'**
   String docDurationAsWritten(String text);
 
+  /// No description provided for @evidenceSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'From the document: picture of where {label} was read, page {page}. Tap to enlarge.'**
+  String evidenceSemantics(String label, int page);
+
+  /// No description provided for @evidenceFromDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'From the document:'**
+  String get evidenceFromDocument;
+
+  /// No description provided for @evidenceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: page {page}'**
+  String evidenceTitle(String label, int page);
+
+  /// No description provided for @viewerOpenError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to open this document.'**
+  String get viewerOpenError;
+
+  /// No description provided for @viewerOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening document…'**
+  String get viewerOpening;
+
+  /// No description provided for @viewerImageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Original document image'**
+  String get viewerImageLabel;
+
+  /// No description provided for @viewerZoomOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom out'**
+  String get viewerZoomOut;
+
+  /// No description provided for @viewerZoomIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in'**
+  String get viewerZoomIn;
+
+  /// No description provided for @viewerFit.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit to screen'**
+  String get viewerFit;
+
+  /// No description provided for @detChangesSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes saved.'**
+  String get detChangesSaved;
+
+  /// No description provided for @detPersonChangeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to change the family member. Please try again.'**
+  String get detPersonChangeFailed;
+
+  /// No description provided for @detDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this record?'**
+  String get detDeleteTitle;
+
+  /// No description provided for @detDeleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The record and the copy of the document saved in this app will be deleted. This cannot be undone.\n\nThe original file elsewhere on your phone (for example in Downloads or WhatsApp) is not affected.'**
+  String get detDeleteMessage;
+
+  /// No description provided for @detDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Record deleted'**
+  String get detDeleted;
+
+  /// No description provided for @detDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to delete this record. Please try again.'**
+  String get detDeleteFailed;
+
+  /// No description provided for @detEditRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit record'**
+  String get detEditRecord;
+
+  /// No description provided for @detMoreOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get detMoreOptions;
+
+  /// No description provided for @detDeleteRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete record'**
+  String get detDeleteRecord;
+
+  /// No description provided for @detDiagnosis.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnosis'**
+  String get detDiagnosis;
+
+  /// No description provided for @detTestResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Test results'**
+  String get detTestResults;
+
+  /// No description provided for @detSeeTrends.
+  ///
+  /// In en, this message translates to:
+  /// **'See trends over time'**
+  String get detSeeTrends;
+
+  /// No description provided for @detImaging.
+  ///
+  /// In en, this message translates to:
+  /// **'Imaging'**
+  String get detImaging;
+
+  /// No description provided for @detImpression.
+  ///
+  /// In en, this message translates to:
+  /// **'Impression'**
+  String get detImpression;
+
+  /// No description provided for @detFindings.
+  ///
+  /// In en, this message translates to:
+  /// **'Findings'**
+  String get detFindings;
+
+  /// No description provided for @detScanType.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan type'**
+  String get detScanType;
+
+  /// No description provided for @detBodyPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Body part'**
+  String get detBodyPart;
+
+  /// No description provided for @detBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill'**
+  String get detBill;
+
+  /// No description provided for @detTestsOrdered.
+  ///
+  /// In en, this message translates to:
+  /// **'Tests ordered'**
+  String get detTestsOrdered;
+
+  /// No description provided for @detNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get detNotes;
+
+  /// No description provided for @detViewOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'View original document'**
+  String get detViewOriginal;
+
+  /// No description provided for @detReadPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'read from the text in the PDF'**
+  String get detReadPdf;
+
+  /// No description provided for @detReadOcr.
+  ///
+  /// In en, this message translates to:
+  /// **'read from the picture on this phone (OCR)'**
+  String get detReadOcr;
+
+  /// No description provided for @detEnteredManually.
+  ///
+  /// In en, this message translates to:
+  /// **'Details entered manually.'**
+  String get detEnteredManually;
+
+  /// No description provided for @detByOnDeviceAi.
+  ///
+  /// In en, this message translates to:
+  /// **', suggested by on-device AI'**
+  String get detByOnDeviceAi;
+
+  /// No description provided for @detByCloudAi.
+  ///
+  /// In en, this message translates to:
+  /// **', suggested by cloud AI'**
+  String get detByCloudAi;
+
+  /// No description provided for @detByRules.
+  ///
+  /// In en, this message translates to:
+  /// **', suggested by built-in rules'**
+  String get detByRules;
+
+  /// No description provided for @detByHybrid.
+  ///
+  /// In en, this message translates to:
+  /// **', suggested by built-in rules and on-device AI'**
+  String get detByHybrid;
+
+  /// No description provided for @detSourceSentence.
+  ///
+  /// In en, this message translates to:
+  /// **'Details {read}{by}, and checked by you.'**
+  String detSourceSentence(String read, String by);
+
+  /// No description provided for @detBillNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill number'**
+  String get detBillNumber;
+
+  /// No description provided for @detTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get detTotal;
+
+  /// No description provided for @detMoreDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'More details'**
+  String get detMoreDetails;
+
+  /// No description provided for @detMoreDetailsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Record details, ID numbers and the text read from the document'**
+  String get detMoreDetailsHint;
+
+  /// No description provided for @detType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get detType;
+
+  /// No description provided for @detDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get detDate;
+
+  /// No description provided for @detReportDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Report date'**
+  String get detReportDate;
+
+  /// No description provided for @detDoctor.
+  ///
+  /// In en, this message translates to:
+  /// **'Doctor'**
+  String get detDoctor;
+
+  /// No description provided for @detDoctorWithRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Doctor ({role})'**
+  String detDoctorWithRole(String role);
+
+  /// No description provided for @detHospital.
+  ///
+  /// In en, this message translates to:
+  /// **'Hospital'**
+  String get detHospital;
+
+  /// No description provided for @detLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Hospital / Lab location'**
+  String get detLocation;
+
+  /// No description provided for @detDepartment.
+  ///
+  /// In en, this message translates to:
+  /// **'Department'**
+  String get detDepartment;
+
+  /// No description provided for @detPatient.
+  ///
+  /// In en, this message translates to:
+  /// **'Patient'**
+  String get detPatient;
+
+  /// No description provided for @detAge.
+  ///
+  /// In en, this message translates to:
+  /// **'Age'**
+  String get detAge;
+
+  /// No description provided for @detGender.
+  ///
+  /// In en, this message translates to:
+  /// **'Gender'**
+  String get detGender;
+
+  /// No description provided for @detPatientId.
+  ///
+  /// In en, this message translates to:
+  /// **'Hospital patient ID (UHID / MR number)'**
+  String get detPatientId;
+
+  /// No description provided for @detVisitId.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit ID'**
+  String get detVisitId;
+
+  /// No description provided for @detFileType.
+  ///
+  /// In en, this message translates to:
+  /// **'File type'**
+  String get detFileType;
+
+  /// No description provided for @detAddedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to this app on'**
+  String get detAddedOn;
+
+  /// No description provided for @detHowRead.
+  ///
+  /// In en, this message translates to:
+  /// **'How the details were read'**
+  String get detHowRead;
+
+  /// No description provided for @detExtractedText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text read from the document'**
+  String get detExtractedText;
+
+  /// No description provided for @detWhoFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Who is this for?'**
+  String get detWhoFor;
+
+  /// No description provided for @detForName.
+  ///
+  /// In en, this message translates to:
+  /// **'For: {name}'**
+  String detForName(String name);
+
+  /// No description provided for @detPersonSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Family member: {name}. Change family member'**
+  String detPersonSemantics(String name);
+
+  /// No description provided for @detUnassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Unassigned'**
+  String get detUnassigned;
+
   /// Bottom tab. Must fit 5 tabs at 360dp: keep very short.
   ///
   /// In en, this message translates to:

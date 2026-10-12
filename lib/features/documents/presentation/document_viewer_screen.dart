@@ -8,8 +8,9 @@ import '../../../core/security/app_logger.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/states.dart';
 import '../domain/medical_document.dart';
+import '../../../l10n/l10n.dart';
 
-const _openError = 'Unable to open this document.';
+// Error text: context.l10n.viewerOpenError.
 
 /// Image zoom limits. 0.5 lets users shrink a large scan below "fit" so the
 /// whole page is comfortably visible; 8 matches the PDF viewer's default max.
@@ -148,10 +149,10 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
         future: _bytes,
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-            return ErrorState(message: _openError, onRetry: _retry);
+            return ErrorState(message: context.l10n.viewerOpenError, onRetry: _retry);
           }
           if (!snapshot.hasData) {
-            return const LoadingState(message: 'Opening document…');
+            return LoadingState(message: context.l10n.viewerOpening);
           }
           final bytes = snapshot.data!;
           final isPdf = widget.document.fileKind == DocumentFileKind.pdf;
@@ -166,7 +167,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
                   onGeneralTap: _onPdfTap,
                   errorBannerBuilder: (context, error, _, _) {
                     AppLogger.error('document_render', error);
-                    return const ErrorState(message: _openError);
+                    return ErrorState(message: context.l10n.viewerOpenError);
                   },
                 ),
               ),
@@ -190,10 +191,10 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
                       child: Center(
                         child: Image.memory(
                           bytes,
-                          semanticLabel: 'Original document image',
+                          semanticLabel: context.l10n.viewerImageLabel,
                           errorBuilder: (context, error, _) {
                             _onImageError(error);
-                            return const ErrorState(message: _openError);
+                            return ErrorState(message: context.l10n.viewerOpenError);
                           },
                         ),
                       ),
@@ -262,9 +263,9 @@ class _ZoomControls extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            button(Icons.zoom_out, 'Zoom out', onZoomOut),
-            button(Icons.zoom_in, 'Zoom in', onZoomIn),
-            button(Icons.fit_screen, 'Fit to screen', onFit),
+            button(Icons.zoom_out, context.l10n.viewerZoomOut, onZoomOut),
+            button(Icons.zoom_in, context.l10n.viewerZoomIn, onZoomIn),
+            button(Icons.fit_screen, context.l10n.viewerFit, onFit),
           ],
         ),
       ),

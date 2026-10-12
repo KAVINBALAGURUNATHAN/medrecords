@@ -23,6 +23,7 @@ import 'review_document_screen.dart';
 import 'widgets/document_card.dart';
 import 'widgets/lab_results_table.dart';
 import 'widgets/prescription_medicine_card.dart';
+import '../../../l10n/l10n.dart';
 
 /// Shows the user-verified medical information stored for one document.
 /// Empty sections are hidden; nothing is ever filled with placeholder values.
@@ -73,7 +74,7 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
     final result = await documents.findById(_doc.id);
     if (result != null && mounted) {
       setState(() => _doc = result);
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Changes saved.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.detChangesSaved)));
     }
   }
 
@@ -90,20 +91,17 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
       if (updated != null && mounted) setState(() => _doc = updated);
     } catch (e) {
       AppLogger.error('document_assign_person', e);
-      messenger.showSnackBar(const SnackBar(content: Text('Unable to change the family member. Please try again.')));
+      messenger.showSnackBar(SnackBar(content: Text(currentL10n.detPersonChangeFailed)));
     }
   }
 
   Future<void> _confirmDelete() async {
     final confirmed = await showConfirmationDialog(
       context,
-      title: 'Delete this record?',
+      title: context.l10n.detDeleteTitle,
       message:
-          'The record and the copy of the document saved in this app will be '
-          'deleted. This cannot be undone.\n\n'
-          'The original file elsewhere on your phone (for example in '
-          'Downloads or WhatsApp) is not affected.',
-      confirmLabel: 'Delete',
+          context.l10n.detDeleteMessage,
+      confirmLabel: context.l10n.delete,
       destructive: true,
     );
     if (!confirmed || !mounted) return;
@@ -113,12 +111,12 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
     try {
       await AppScope.of(context).documents.delete(_doc);
       if (mounted) Navigator.of(context).pop();
-      messenger.showSnackBar(const SnackBar(content: Text('Record deleted')));
+      messenger.showSnackBar(SnackBar(content: Text(currentL10n.detDeleted)));
     } catch (e) {
       AppLogger.error('document_delete', e);
       if (!mounted) return;
       setState(() => _deleting = false);
-      messenger.showSnackBar(const SnackBar(content: Text('Unable to delete this record. Please try again.')));
+      messenger.showSnackBar(SnackBar(content: Text(currentL10n.detDeleteFailed)));
     }
   }
 
@@ -147,26 +145,26 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
             )
           else ...[
             Tooltip(
-              message: 'Edit record',
+              message: context.l10n.detEditRecord,
               excludeFromSemantics: true,
               child: TextButton.icon(
                 onPressed: _edit,
                 icon: const Icon(Icons.edit_outlined),
-                label: Semantics(label: 'Edit record', excludeSemantics: true, child: const Text('Edit')),
+                label: Semantics(label: context.l10n.detEditRecord, excludeSemantics: true, child: Text(context.l10n.edit)),
               ),
             ),
             PopupMenuButton<String>(
-              tooltip: 'More options',
+              tooltip: context.l10n.detMoreOptions,
               icon: const Icon(Icons.more_vert, color: AppColors.primary),
               onSelected: (_) => _confirmDelete(),
               itemBuilder: (context) => [
-                const PopupMenuItem<String>(
+                PopupMenuItem<String>(
                   value: 'delete',
                   child: Row(
                     children: [
-                      Icon(Icons.delete_outline, color: AppColors.errorStrong),
-                      SizedBox(width: AppSpacing.md),
-                      Flexible(child: Text('Delete record', style: TextStyle(color: AppColors.errorStrong))),
+                      const Icon(Icons.delete_outline, color: AppColors.errorStrong),
+                      const SizedBox(width: AppSpacing.md),
+                      Flexible(child: Text(context.l10n.detDeleteRecord, style: const TextStyle(color: AppColors.errorStrong))),
                     ],
                   ),
                 ),
@@ -188,10 +186,10 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
           ],
           if (doc.medicines.isNotEmpty && medicinesFirst)
             PrescriptionMedicinesSection(document: doc, showReminders: reminders),
-          if (_hasText(doc.diagnosis)) _Section(title: 'Diagnosis', children: [_Paragraph(doc.diagnosis!)]),
+          if (_hasText(doc.diagnosis)) _Section(title: context.l10n.detDiagnosis, children: [_Paragraph(doc.diagnosis!)]),
           if (doc.labResults.isNotEmpty)
             _Section(
-              title: 'Test results',
+              title: context.l10n.detTestResults,
               children: [
                 LabResultsTable(results: doc.labResults),
                 const Divider(),
@@ -201,7 +199,7 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
                   children: [
                     TextButton.icon(
                       icon: const Icon(Icons.show_chart),
-                      label: const Text('See trends over time'),
+                      label: Text(context.l10n.detSeeTrends),
                       onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute(builder: (_) => TrendsScreen(initialPerson: PersonFilter.forDocument(doc))),
                       ),
@@ -219,18 +217,18 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
             PrescriptionMedicinesSection(document: doc, showReminders: reminders),
           if (imaging != null && !imaging.isEmpty)
             _Section(
-              title: 'Imaging',
+              title: context.l10n.detImaging,
               children: [
                 // The conclusion first: what most people want to know.
-                if (_hasText(imaging.impression)) _LabelledParagraph(label: 'Impression', text: imaging.impression!),
-                if (_hasText(imaging.findings)) _LabelledParagraph(label: 'Findings', text: imaging.findings!),
-                if (_hasText(imaging.scanType)) MetadataRow(label: 'Scan type', value: imaging.scanType),
-                if (_hasText(imaging.bodyPart)) MetadataRow(label: 'Body part', value: imaging.bodyPart),
+                if (_hasText(imaging.impression)) _LabelledParagraph(label: context.l10n.detImpression, text: imaging.impression!),
+                if (_hasText(imaging.findings)) _LabelledParagraph(label: context.l10n.detFindings, text: imaging.findings!),
+                if (_hasText(imaging.scanType)) MetadataRow(label: context.l10n.detScanType, value: imaging.scanType),
+                if (_hasText(imaging.bodyPart)) MetadataRow(label: context.l10n.detBodyPart, value: imaging.bodyPart),
               ],
             ),
-          if (bill != null && !bill.isEmpty) _Section(title: 'Bill', children: _billRows(bill)),
-          if (_hasText(doc.testsOrdered)) _Section(title: 'Tests ordered', children: [_Paragraph(doc.testsOrdered!)]),
-          if (_hasText(doc.notes)) _Section(title: 'Notes', children: [_Paragraph(doc.notes!)]),
+          if (bill != null && !bill.isEmpty) _Section(title: context.l10n.detBill, children: _billRows(context.l10n, bill)),
+          if (_hasText(doc.testsOrdered)) _Section(title: context.l10n.detTestsOrdered, children: [_Paragraph(doc.testsOrdered!)]),
+          if (_hasText(doc.notes)) _Section(title: context.l10n.detNotes, children: [_Paragraph(doc.notes!)]),
           // Always shown, as one compact block: what the document says about
           // the next visit, and Schedule (never changes the record).
           const SizedBox(height: AppSpacing.xl),
@@ -252,7 +250,7 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
             border: Border(top: BorderSide(color: AppColors.border)),
           ),
           child: PrimaryButton(
-            label: 'View original document',
+            label: context.l10n.detViewOriginal,
             icon: Icons.open_in_new,
             onPressed: _deleting
                 ? null
@@ -270,31 +268,31 @@ bool _hasText(String? s) => s != null && s.trim().isNotEmpty;
 /// Records read mainly for their medicines.
 const _medicinesFirstTypes = {DocumentType.prescription, DocumentType.doctorVisit, DocumentType.dischargeSummary};
 
-String _sourceText(ExtractionSource source, ExtractionEngine? engine) {
+String _sourceText(AppLocalizations l, ExtractionSource source, ExtractionEngine? engine) {
   final read = switch (source) {
-    ExtractionSource.pdfText => 'read from the text in the PDF',
-    ExtractionSource.ocr => 'read from the picture on this phone (OCR)',
+    ExtractionSource.pdfText => l.detReadPdf,
+    ExtractionSource.ocr => l.detReadOcr,
     ExtractionSource.manual => null,
   };
-  if (read == null) return 'Details entered manually.';
+  if (read == null) return l.detEnteredManually;
   final by = switch (engine) {
-    ExtractionEngine.onDeviceAi => ', suggested by on-device AI',
-    ExtractionEngine.cloudAi => ', suggested by cloud AI',
-    ExtractionEngine.rules => ', suggested by built-in rules',
-    ExtractionEngine.hybrid => ', suggested by built-in rules and on-device AI',
+    ExtractionEngine.onDeviceAi => l.detByOnDeviceAi,
+    ExtractionEngine.cloudAi => l.detByCloudAi,
+    ExtractionEngine.rules => l.detByRules,
+    ExtractionEngine.hybrid => l.detByHybrid,
     null => '',
   };
-  return 'Details $read$by, and checked by you.';
+  return l.detSourceSentence(read, by);
 }
 
 List<Widget> _divided(List<Widget> rows) => [
   for (final (i, row) in rows.indexed) ...[if (i > 0) const Divider(), row],
 ];
 
-List<Widget> _billRows(MedicalBill bill) => _divided([
-  if (_hasText(bill.billNumber)) MetadataRow(label: 'Bill number', value: bill.billNumber),
+List<Widget> _billRows(AppLocalizations l, MedicalBill bill) => _divided([
+  if (_hasText(bill.billNumber)) MetadataRow(label: l.detBillNumber, value: bill.billNumber),
   for (final item in bill.items) _AmountRow(label: item.description, amount: item.amount),
-  if (_hasText(bill.totalAmount)) _AmountRow(label: 'Total', amount: bill.totalAmount, bold: true),
+  if (_hasText(bill.totalAmount)) _AmountRow(label: l.detTotal, amount: bill.totalAmount, bold: true),
 ]);
 
 /// What, when, where and who: "Lab Report · 2 days ago · 30 Sep 2026",
@@ -310,6 +308,7 @@ class _Header extends StatelessWidget {
     final date = doc.documentDate;
     final secondary = theme.textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary);
     final showType = doc.title.trim().toLowerCase() != doc.type.label.toLowerCase();
+    final l10n = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -318,11 +317,11 @@ class _Header extends StatelessWidget {
             children: [
               if (showType)
                 TextSpan(
-                  text: '${doc.type.label} · ',
+                  text: '${doc.type.displayLabel} · ',
                   style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600),
                 ),
               TextSpan(
-                text: date == null ? 'Date not specified' : [?relativePastDay(date), formatLongDate(date)].join(' · '),
+                text: date == null ? l10n.docDateNotSpecified : [?relativePastDay(date), formatLongDate(date)].join(' · '),
                 style: date == null ? null : const TextStyle(color: AppColors.text, fontWeight: FontWeight.w600),
               ),
             ],
@@ -333,7 +332,7 @@ class _Header extends StatelessWidget {
         Semantics(
           header: true,
           child: Text(
-            doc.title,
+            doc.type.displayTitle(doc.title),
             style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700, color: AppColors.navy),
           ),
         ),
@@ -443,6 +442,7 @@ class _MoreDetails extends StatelessWidget {
     final theme = Theme.of(context);
     final text = doc.extractedText;
     final source = doc.extractionSource;
+    final l10n = context.l10n;
     final documentDate = doc.documentDate;
     return Theme(
       // No divider lines drawn by the tile itself when it opens.
@@ -450,43 +450,43 @@ class _MoreDetails extends StatelessWidget {
       child: ExpansionTile(
         tilePadding: EdgeInsets.zero,
         minTileHeight: 64,
-        title: const Text('More details', style: AppTheme.sectionTitle),
+        title: Text(context.l10n.detMoreDetails, style: AppTheme.sectionTitle),
         subtitle: Text(
-          'Record details, ID numbers and the text read from the document',
+          context.l10n.detMoreDetailsHint,
           style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
         ),
         childrenPadding: const EdgeInsets.only(bottom: AppSpacing.lg),
         expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ..._divided([
-            MetadataRow(label: 'Type', value: doc.type.label),
+            MetadataRow(label: l10n.detType, value: doc.type.displayLabel),
             // Kept even when missing: an unknown date matters.
-            MetadataRow(label: 'Date', value: documentDate == null ? null : formatLongDate(documentDate)),
-            if (doc.reportDate case final d?) MetadataRow(label: 'Report date', value: formatLongDate(d)),
+            MetadataRow(label: l10n.detDate, value: documentDate == null ? null : formatLongDate(documentDate)),
+            if (doc.reportDate case final d?) MetadataRow(label: l10n.detReportDate, value: formatLongDate(d)),
             // "Dr.SELF" (a self-referral) is stored as written but not shown.
             if (isRealDoctor(doc.doctor))
               MetadataRow(
-                label: doc.doctorRole == null || doc.doctorRole == 'Doctor' ? 'Doctor' : 'Doctor (${doc.doctorRole})',
+                label: doc.doctorRole == null || doc.doctorRole == 'Doctor' ? l10n.detDoctor : l10n.detDoctorWithRole(doc.doctorRole!),
                 value: doc.doctor,
               ),
-            if (_hasText(doc.hospital)) MetadataRow(label: 'Hospital', value: doc.hospital),
+            if (_hasText(doc.hospital)) MetadataRow(label: l10n.detHospital, value: doc.hospital),
             if (_hasText(doc.facilityLocation))
-              MetadataRow(label: 'Hospital / Lab location', value: doc.facilityLocation),
-            if (_hasText(doc.department)) MetadataRow(label: 'Department', value: doc.department),
-            if (_hasText(doc.patientName)) MetadataRow(label: 'Patient', value: doc.patientName),
-            if (_hasText(doc.patientAge)) MetadataRow(label: 'Age', value: doc.patientAge),
-            if (_hasText(doc.patientSex)) MetadataRow(label: 'Gender', value: doc.patientSex),
+              MetadataRow(label: l10n.detLocation, value: doc.facilityLocation),
+            if (_hasText(doc.department)) MetadataRow(label: l10n.detDepartment, value: doc.department),
+            if (_hasText(doc.patientName)) MetadataRow(label: l10n.detPatient, value: doc.patientName),
+            if (_hasText(doc.patientAge)) MetadataRow(label: l10n.detAge, value: doc.patientAge),
+            if (_hasText(doc.patientSex)) MetadataRow(label: l10n.detGender, value: doc.patientSex),
             if (_hasText(doc.patientIdNumber))
-              MetadataRow(label: 'Hospital patient ID (UHID / MR number)', value: doc.patientIdNumber),
-            if (_hasText(doc.visitId)) MetadataRow(label: 'Visit ID', value: doc.visitId),
-            MetadataRow(label: 'File type', value: doc.fileKind.label),
-            MetadataRow(label: 'Added to this app on', value: formatLongDate(doc.createdAt)),
-            if (source != null) MetadataRow(label: 'How the details were read', value: _sourceText(source, doc.extractionEngine)),
+              MetadataRow(label: l10n.detPatientId, value: doc.patientIdNumber),
+            if (_hasText(doc.visitId)) MetadataRow(label: l10n.detVisitId, value: doc.visitId),
+            MetadataRow(label: l10n.detFileType, value: doc.fileKind.label),
+            MetadataRow(label: l10n.detAddedOn, value: formatLongDate(doc.createdAt)),
+            if (source != null) MetadataRow(label: l10n.detHowRead, value: _sourceText(l10n, source, doc.extractionEngine)),
           ]),
           if (_hasText(text)) ...[
             const Divider(),
             const SizedBox(height: AppSpacing.md),
-            const Text('Text read from the document', style: AppTheme.fieldLabel),
+            Text(l10n.detExtractedText, style: AppTheme.fieldLabel),
             const SizedBox(height: AppSpacing.xs),
             SelectableText(
               text!,
@@ -524,10 +524,10 @@ class _PersonChipState extends State<_PersonChip> {
         final id = widget.doc.personId;
         final person = snapshot.data?.where((p) => p.id == id).firstOrNull;
         final name = id == null ? null : (person?.displayName ?? '');
-        final label = name == null ? 'Who is this for?' : 'For: $name';
+        final label = name == null ? context.l10n.detWhoFor : context.l10n.detForName(name);
         return Semantics(
           button: true,
-          label: 'Family member: ${name ?? 'Unassigned'}. Change family member',
+          label: context.l10n.detPersonSemantics(name ?? context.l10n.detUnassigned),
           excludeSemantics: true,
           child: Material(
             color: AppColors.lightBlue,

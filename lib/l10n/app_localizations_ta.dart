@@ -762,6 +762,212 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
+  String evidenceSemantics(String label, int page) {
+    return 'ஆவணத்திலிருந்து: $label படிக்கப்பட்ட இடத்தின் படம், பக்கம் $page. பெரிதாக்கத் தட்டுங்கள்.';
+  }
+
+  @override
+  String get evidenceFromDocument => 'ஆவணத்திலிருந்து:';
+
+  @override
+  String evidenceTitle(String label, int page) {
+    return '$label: பக்கம் $page';
+  }
+
+  @override
+  String get viewerOpenError => 'இந்த ஆவணத்தைத் திறக்க முடியவில்லை.';
+
+  @override
+  String get viewerOpening => 'ஆவணம் திறக்கப்படுகிறது…';
+
+  @override
+  String get viewerImageLabel => 'அசல் ஆவணப் படம்';
+
+  @override
+  String get viewerZoomOut => 'சிறிதாக்கு';
+
+  @override
+  String get viewerZoomIn => 'பெரிதாக்கு';
+
+  @override
+  String get viewerFit => 'திரைக்குப் பொருத்து';
+
+  @override
+  String get detChangesSaved => 'மாற்றங்கள் சேமிக்கப்பட்டன.';
+
+  @override
+  String get detPersonChangeFailed =>
+      'குடும்ப உறுப்பினரை மாற்ற முடியவில்லை. மீண்டும் முயற்சி செய்யுங்கள்.';
+
+  @override
+  String get detDeleteTitle => 'இந்தப் பதிவை நீக்கவா?';
+
+  @override
+  String get detDeleteMessage =>
+      'இந்தப் பதிவும், இந்த ஆப்பில் சேமித்த ஆவண நகலும் நீக்கப்படும். இதைத் திரும்பப் பெற முடியாது.\n\nஉங்கள் போனில் வேறு இடத்தில் உள்ள அசல் கோப்புக்கு (எ.கா. Downloads அல்லது WhatsApp) எதுவும் ஆகாது.';
+
+  @override
+  String get detDeleted => 'பதிவு நீக்கப்பட்டது';
+
+  @override
+  String get detDeleteFailed =>
+      'இந்தப் பதிவை நீக்க முடியவில்லை. மீண்டும் முயற்சி செய்யுங்கள்.';
+
+  @override
+  String get detEditRecord => 'பதிவைத் திருத்து';
+
+  @override
+  String get detMoreOptions => 'மேலும் விருப்பங்கள்';
+
+  @override
+  String get detDeleteRecord => 'பதிவை நீக்கு';
+
+  @override
+  String get detDiagnosis => 'நோய் கண்டறிதல்';
+
+  @override
+  String get detTestResults => 'பரிசோதனை முடிவுகள்';
+
+  @override
+  String get detSeeTrends => 'காலப்போக்கில் மாற்றங்களைப் பார்';
+
+  @override
+  String get detImaging => 'ஸ்கேன் விவரங்கள்';
+
+  @override
+  String get detImpression => 'முடிவுரை (Impression)';
+
+  @override
+  String get detFindings => 'கண்டவை (Findings)';
+
+  @override
+  String get detScanType => 'ஸ்கேன் வகை';
+
+  @override
+  String get detBodyPart => 'உடல் பகுதி';
+
+  @override
+  String get detBill => 'பில்';
+
+  @override
+  String get detTestsOrdered => 'எழுதிக் கொடுத்த பரிசோதனைகள்';
+
+  @override
+  String get detNotes => 'குறிப்புகள்';
+
+  @override
+  String get detViewOriginal => 'அசல் ஆவணத்தைப் பார்';
+
+  @override
+  String get detReadPdf => 'PDF-இல் உள்ள எழுத்துகளிலிருந்து படிக்கப்பட்டன';
+
+  @override
+  String get detReadOcr => 'இந்த போனில் படத்திலிருந்து படிக்கப்பட்டன (OCR)';
+
+  @override
+  String get detEnteredManually => 'விவரங்கள் கையால் நிரப்பப்பட்டன.';
+
+  @override
+  String get detByOnDeviceAi => ', போனில் உள்ள AI பரிந்துரைத்தது';
+
+  @override
+  String get detByCloudAi => ', கிளவுட் AI பரிந்துரைத்தது';
+
+  @override
+  String get detByRules => ', ஆப்பின் சொந்த முறை பரிந்துரைத்தது';
+
+  @override
+  String get detByHybrid =>
+      ', ஆப்பின் சொந்த முறையும் போனில் உள்ள AI-யும் பரிந்துரைத்தன';
+
+  @override
+  String detSourceSentence(String read, String by) {
+    return 'விவரங்கள் $read$by; நீங்கள் சரிபார்த்தீர்கள்.';
+  }
+
+  @override
+  String get detBillNumber => 'பில் எண்';
+
+  @override
+  String get detTotal => 'மொத்தம்';
+
+  @override
+  String get detMoreDetails => 'மேலும் விவரங்கள்';
+
+  @override
+  String get detMoreDetailsHint =>
+      'பதிவு விவரங்கள், அடையாள எண்கள், ஆவணத்திலிருந்து படித்த எழுத்துகள்';
+
+  @override
+  String get detType => 'வகை';
+
+  @override
+  String get detDate => 'தேதி';
+
+  @override
+  String get detReportDate => 'ரிப்போர்ட் தேதி';
+
+  @override
+  String get detDoctor => 'டாக்டர்';
+
+  @override
+  String detDoctorWithRole(String role) {
+    return 'டாக்டர் ($role)';
+  }
+
+  @override
+  String get detHospital => 'மருத்துவமனை';
+
+  @override
+  String get detLocation => 'மருத்துவமனை / லேப் இருப்பிடம்';
+
+  @override
+  String get detDepartment => 'பிரிவு';
+
+  @override
+  String get detPatient => 'நோயாளி';
+
+  @override
+  String get detAge => 'வயது';
+
+  @override
+  String get detGender => 'பாலினம்';
+
+  @override
+  String get detPatientId => 'மருத்துவமனை நோயாளி எண் (UHID / MR எண்)';
+
+  @override
+  String get detVisitId => 'வருகை எண்';
+
+  @override
+  String get detFileType => 'கோப்பு வகை';
+
+  @override
+  String get detAddedOn => 'இந்த ஆப்பில் சேர்த்த தேதி';
+
+  @override
+  String get detHowRead => 'விவரங்கள் எப்படிப் படிக்கப்பட்டன';
+
+  @override
+  String get detExtractedText => 'ஆவணத்திலிருந்து படித்த எழுத்துகள்';
+
+  @override
+  String get detWhoFor => 'இது யாருக்கு?';
+
+  @override
+  String detForName(String name) {
+    return 'யாருக்கு: $name';
+  }
+
+  @override
+  String detPersonSemantics(String name) {
+    return 'குடும்ப உறுப்பினர்: $name. குடும்ப உறுப்பினரை மாற்று';
+  }
+
+  @override
+  String get detUnassigned => 'யாருக்கும் ஒதுக்கப்படவில்லை';
+
+  @override
   String get navToday => 'இன்று';
 
   @override

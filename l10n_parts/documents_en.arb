@@ -537,5 +537,119 @@
         "type": "String"
       }
     }
-  }
+  },
+  "evidenceSemantics": "From the document: picture of where {label} was read, page {page}. Tap to enlarge.",
+  "@evidenceSemantics": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "evidenceFromDocument": "From the document:",
+  "evidenceTitle": "{label}: page {page}",
+  "@evidenceTitle": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "viewerOpenError": "Unable to open this document.",
+  "viewerOpening": "Opening document…",
+  "viewerImageLabel": "Original document image",
+  "viewerZoomOut": "Zoom out",
+  "viewerZoomIn": "Zoom in",
+  "viewerFit": "Fit to screen",
+  "detChangesSaved": "Changes saved.",
+  "detPersonChangeFailed": "Unable to change the family member. Please try again.",
+  "detDeleteTitle": "Delete this record?",
+  "detDeleteMessage": "The record and the copy of the document saved in this app will be deleted. This cannot be undone.\n\nThe original file elsewhere on your phone (for example in Downloads or WhatsApp) is not affected.",
+  "detDeleted": "Record deleted",
+  "detDeleteFailed": "Unable to delete this record. Please try again.",
+  "detEditRecord": "Edit record",
+  "detMoreOptions": "More options",
+  "detDeleteRecord": "Delete record",
+  "detDiagnosis": "Diagnosis",
+  "detTestResults": "Test results",
+  "detSeeTrends": "See trends over time",
+  "detImaging": "Imaging",
+  "detImpression": "Impression",
+  "detFindings": "Findings",
+  "detScanType": "Scan type",
+  "detBodyPart": "Body part",
+  "detBill": "Bill",
+  "detTestsOrdered": "Tests ordered",
+  "detNotes": "Notes",
+  "detViewOriginal": "View original document",
+  "detReadPdf": "read from the text in the PDF",
+  "detReadOcr": "read from the picture on this phone (OCR)",
+  "detEnteredManually": "Details entered manually.",
+  "detByOnDeviceAi": ", suggested by on-device AI",
+  "detByCloudAi": ", suggested by cloud AI",
+  "detByRules": ", suggested by built-in rules",
+  "detByHybrid": ", suggested by built-in rules and on-device AI",
+  "detSourceSentence": "Details {read}{by}, and checked by you.",
+  "@detSourceSentence": {
+    "placeholders": {
+      "read": {
+        "type": "String"
+      },
+      "by": {
+        "type": "String"
+      }
+    }
+  },
+  "detBillNumber": "Bill number",
+  "detTotal": "Total",
+  "detMoreDetails": "More details",
+  "detMoreDetailsHint": "Record details, ID numbers and the text read from the document",
+  "detType": "Type",
+  "detDate": "Date",
+  "detReportDate": "Report date",
+  "detDoctor": "Doctor",
+  "detDoctorWithRole": "Doctor ({role})",
+  "@detDoctorWithRole": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "detHospital": "Hospital",
+  "detLocation": "Hospital / Lab location",
+  "detDepartment": "Department",
+  "detPatient": "Patient",
+  "detAge": "Age",
+  "detGender": "Gender",
+  "detPatientId": "Hospital patient ID (UHID / MR number)",
+  "detVisitId": "Visit ID",
+  "detFileType": "File type",
+  "detAddedOn": "Added to this app on",
+  "detHowRead": "How the details were read",
+  "detExtractedText": "Text read from the document",
+  "detWhoFor": "Who is this for?",
+  "detForName": "For: {name}",
+  "@detForName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "detPersonSemantics": "Family member: {name}. Change family member",
+  "@detPersonSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "detUnassigned": "Unassigned"
 }

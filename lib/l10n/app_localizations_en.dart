@@ -759,6 +759,211 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String evidenceSemantics(String label, int page) {
+    return 'From the document: picture of where $label was read, page $page. Tap to enlarge.';
+  }
+
+  @override
+  String get evidenceFromDocument => 'From the document:';
+
+  @override
+  String evidenceTitle(String label, int page) {
+    return '$label: page $page';
+  }
+
+  @override
+  String get viewerOpenError => 'Unable to open this document.';
+
+  @override
+  String get viewerOpening => 'Opening document…';
+
+  @override
+  String get viewerImageLabel => 'Original document image';
+
+  @override
+  String get viewerZoomOut => 'Zoom out';
+
+  @override
+  String get viewerZoomIn => 'Zoom in';
+
+  @override
+  String get viewerFit => 'Fit to screen';
+
+  @override
+  String get detChangesSaved => 'Changes saved.';
+
+  @override
+  String get detPersonChangeFailed =>
+      'Unable to change the family member. Please try again.';
+
+  @override
+  String get detDeleteTitle => 'Delete this record?';
+
+  @override
+  String get detDeleteMessage =>
+      'The record and the copy of the document saved in this app will be deleted. This cannot be undone.\n\nThe original file elsewhere on your phone (for example in Downloads or WhatsApp) is not affected.';
+
+  @override
+  String get detDeleted => 'Record deleted';
+
+  @override
+  String get detDeleteFailed =>
+      'Unable to delete this record. Please try again.';
+
+  @override
+  String get detEditRecord => 'Edit record';
+
+  @override
+  String get detMoreOptions => 'More options';
+
+  @override
+  String get detDeleteRecord => 'Delete record';
+
+  @override
+  String get detDiagnosis => 'Diagnosis';
+
+  @override
+  String get detTestResults => 'Test results';
+
+  @override
+  String get detSeeTrends => 'See trends over time';
+
+  @override
+  String get detImaging => 'Imaging';
+
+  @override
+  String get detImpression => 'Impression';
+
+  @override
+  String get detFindings => 'Findings';
+
+  @override
+  String get detScanType => 'Scan type';
+
+  @override
+  String get detBodyPart => 'Body part';
+
+  @override
+  String get detBill => 'Bill';
+
+  @override
+  String get detTestsOrdered => 'Tests ordered';
+
+  @override
+  String get detNotes => 'Notes';
+
+  @override
+  String get detViewOriginal => 'View original document';
+
+  @override
+  String get detReadPdf => 'read from the text in the PDF';
+
+  @override
+  String get detReadOcr => 'read from the picture on this phone (OCR)';
+
+  @override
+  String get detEnteredManually => 'Details entered manually.';
+
+  @override
+  String get detByOnDeviceAi => ', suggested by on-device AI';
+
+  @override
+  String get detByCloudAi => ', suggested by cloud AI';
+
+  @override
+  String get detByRules => ', suggested by built-in rules';
+
+  @override
+  String get detByHybrid => ', suggested by built-in rules and on-device AI';
+
+  @override
+  String detSourceSentence(String read, String by) {
+    return 'Details $read$by, and checked by you.';
+  }
+
+  @override
+  String get detBillNumber => 'Bill number';
+
+  @override
+  String get detTotal => 'Total';
+
+  @override
+  String get detMoreDetails => 'More details';
+
+  @override
+  String get detMoreDetailsHint =>
+      'Record details, ID numbers and the text read from the document';
+
+  @override
+  String get detType => 'Type';
+
+  @override
+  String get detDate => 'Date';
+
+  @override
+  String get detReportDate => 'Report date';
+
+  @override
+  String get detDoctor => 'Doctor';
+
+  @override
+  String detDoctorWithRole(String role) {
+    return 'Doctor ($role)';
+  }
+
+  @override
+  String get detHospital => 'Hospital';
+
+  @override
+  String get detLocation => 'Hospital / Lab location';
+
+  @override
+  String get detDepartment => 'Department';
+
+  @override
+  String get detPatient => 'Patient';
+
+  @override
+  String get detAge => 'Age';
+
+  @override
+  String get detGender => 'Gender';
+
+  @override
+  String get detPatientId => 'Hospital patient ID (UHID / MR number)';
+
+  @override
+  String get detVisitId => 'Visit ID';
+
+  @override
+  String get detFileType => 'File type';
+
+  @override
+  String get detAddedOn => 'Added to this app on';
+
+  @override
+  String get detHowRead => 'How the details were read';
+
+  @override
+  String get detExtractedText => 'Text read from the document';
+
+  @override
+  String get detWhoFor => 'Who is this for?';
+
+  @override
+  String detForName(String name) {
+    return 'For: $name';
+  }
+
+  @override
+  String detPersonSemantics(String name) {
+    return 'Family member: $name. Change family member';
+  }
+
+  @override
+  String get detUnassigned => 'Unassigned';
+
+  @override
   String get navToday => 'Today';
 
   @override
