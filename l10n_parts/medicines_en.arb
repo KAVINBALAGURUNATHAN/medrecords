@@ -715,5 +715,121 @@
       }
     }
   },
-  "medRemindRepeatReport": "Remind me to repeat this report"
+  "medRemindRepeatReport": "Remind me to repeat this report",
+  "medTodayPrefix": "Today, {date}",
+  "@medTodayPrefix": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "medWeekTakenSemantics": "{line} taken",
+  "@medWeekTakenSemantics": {
+    "placeholders": {
+      "line": {
+        "type": "String"
+      }
+    }
+  },
+  "medWeekOf": "Week of {week}: ",
+  "@medWeekOf": {
+    "placeholders": {
+      "week": {
+        "type": "String"
+      }
+    }
+  },
+  "medCountOfTotal": "{count} of {total}",
+  "@medCountOfTotal": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "medNoDoseHistory": "No dose history",
+  "medNoDoseHistoryMessage": "Doses marked in medicine reminders appear here.",
+  "medEveryone": "Everyone",
+  "medOnlyPlan": "Only {name}",
+  "@medOnlyPlan": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "medDaysCount": "{days} days",
+  "@medDaysCount": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "medTakenAndMissedLastDays": "Taken and missed, last {days} days",
+  "@medTakenAndMissedLastDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "medByMedicine": "By medicine",
+  "medMissedAndSkipped": "Missed and skipped",
+  "medMissedListEmpty": "Doses that were missed or skipped will be listed here by day.",
+  "medSetRemindersError": "Unable to set reminders. Please try again.",
+  "medNotificationsOffListed": " Notifications are off for this app, so they are only listed.",
+  "medTurnedOnReminders": "{count, plural, =1{Turned on 1 reminder.} other{Turned on {count} reminders.}}",
+  "@medTurnedOnReminders": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "medRemindersSetFromDocument": "{count, plural, =1{1 reminder set from this document.} other{{count} reminders set from this document.}}",
+  "@medRemindersSetFromDocument": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "medReview": "Review",
+  "medUndo": "Undo",
+  "medRemindersRemoved": "{count, plural, =1{Reminder removed.} other{Reminders removed.}}",
+  "@medRemindersRemoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "medUntilDate": "until {date}",
+  "@medUntilDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "medTimesNotClear": "Times are not clear from the prescription. Tap “Set times”.",
+  "medFollowUp": "Follow-up",
+  "medSetRemindersTitle": "Set reminders",
+  "medFoundInRecordReminders": "Found in this record. Untick anything you do not want; tap an item to change it.",
+  "medFoundInRecordFollowUp": "Found in this record. You can schedule an appointment for it.",
+  "medTurnOnReminders": "{count, plural, =1{Turn on 1 reminder} other{Turn on {count} reminders}}",
+  "@medTurnOnReminders": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "medScheduleAppointment": "Schedule appointment",
+  "medSetTimes": "Set times"
 }

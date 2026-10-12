@@ -752,6 +752,1014 @@ abstract class AppLocalizations {
   /// **'Medicine reminders in alarm mode: they ring until you tap Taken or Skip'**
   String get medNotifChannelAlarmsDescription;
 
+  /// No description provided for @medTakenAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken {time}'**
+  String medTakenAt(String time);
+
+  /// No description provided for @medDueAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Due at {time}'**
+  String medDueAt(String time);
+
+  /// No description provided for @medDueNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Due now ({time})'**
+  String medDueNow(String time);
+
+  /// No description provided for @medOverdueSince.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue since {time}'**
+  String medOverdueSince(String time);
+
+  /// No description provided for @medAlarmDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on alarm mode?'**
+  String get medAlarmDialogTitle;
+
+  /// No description provided for @medAlarmDialogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine reminders will ring with the alarm sound and show on the full screen, and keep ringing until you tap Taken or Skip.\n\nThe phone may ask you to allow notifications and full-screen alerts for this app. Reminders can still arrive a few minutes late when the phone is saving battery.'**
+  String get medAlarmDialogBody;
+
+  /// No description provided for @medTurnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get medTurnOn;
+
+  /// No description provided for @medAlarmNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarm mode is on, but the phone has not allowed full-screen alerts or notifications. You can allow them in the phone’s settings for this app.'**
+  String get medAlarmNotAllowed;
+
+  /// No description provided for @medShowNamesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show medicine names in notifications'**
+  String get medShowNamesTitle;
+
+  /// No description provided for @medShowNamesOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications name the medicine or reminder. Anyone who can see your lock screen may read them.'**
+  String get medShowNamesOn;
+
+  /// No description provided for @medShowNamesOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off: notifications only say “{text}”'**
+  String medShowNamesOff(String text);
+
+  /// No description provided for @medAutoRemindersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set reminders automatically from new documents'**
+  String get medAutoRemindersTitle;
+
+  /// No description provided for @medAutoRemindersOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On: after you save a record, its medicine times and visit reminders are turned on. You can review or undo them right away. Suggested dates are never set automatically.'**
+  String get medAutoRemindersOn;
+
+  /// No description provided for @medAutoRemindersOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off: after you save a record, you are asked which reminders to turn on.'**
+  String get medAutoRemindersOff;
+
+  /// No description provided for @medAlarmModeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarm mode for medicines'**
+  String get medAlarmModeTitle;
+
+  /// No description provided for @medAlarmModeOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On: medicine reminders ring like an alarm and keep ringing until you tap Taken or Skip.'**
+  String get medAlarmModeOn;
+
+  /// No description provided for @medAlarmModeOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off: medicine reminders are normal notifications.'**
+  String get medAlarmModeOff;
+
+  /// No description provided for @medMissedNudgeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed doses today, at 9 PM'**
+  String get medMissedNudgeTitle;
+
+  /// No description provided for @medMissedNudgeOnNames.
+  ///
+  /// In en, this message translates to:
+  /// **'On: at 9 PM, if a dose of the day was not marked, a notification says how many. It names the medicines.'**
+  String get medMissedNudgeOnNames;
+
+  /// No description provided for @medMissedNudgeOnHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'On: at 9 PM, if a dose of the day was not marked, a notification says how many. It does not name the medicines.'**
+  String get medMissedNudgeOnHidden;
+
+  /// No description provided for @medMissedNudgeOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off: no end-of-day notification.'**
+  String get medMissedNudgeOff;
+
+  /// No description provided for @medAllowNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow notifications'**
+  String get medAllowNotifications;
+
+  /// No description provided for @medAllowNotificationsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Needed for reminders to appear on this phone.'**
+  String get medAllowNotificationsSubtitle;
+
+  /// No description provided for @medNotificationsAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are allowed.'**
+  String get medNotificationsAllowed;
+
+  /// No description provided for @medNotificationsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off. You can allow them in the phone’s settings for this app.'**
+  String get medNotificationsOff;
+
+  /// No description provided for @medDateRowSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: {value}. Change'**
+  String medDateRowSemantics(String label, String value);
+
+  /// No description provided for @medClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get medClear;
+
+  /// No description provided for @medMedicinesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicines'**
+  String get medMedicinesTitle;
+
+  /// No description provided for @medRemindersTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get medRemindersTab;
+
+  /// No description provided for @medLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load your medicines.'**
+  String get medLoadError;
+
+  /// No description provided for @medAsPrescribedByOn.
+  ///
+  /// In en, this message translates to:
+  /// **'As prescribed by {doctor} on {date}'**
+  String medAsPrescribedByOn(String doctor, String date);
+
+  /// No description provided for @medAsPrescribedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'As prescribed by {doctor}'**
+  String medAsPrescribedBy(String doctor);
+
+  /// No description provided for @medAsPrescribedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'As prescribed on {date}'**
+  String medAsPrescribedOn(String date);
+
+  /// No description provided for @medFromPrescription.
+  ///
+  /// In en, this message translates to:
+  /// **'From a prescription'**
+  String get medFromPrescription;
+
+  /// No description provided for @medTabIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders repeat what is written on the prescription and what you confirm. They are not medical advice.'**
+  String get medTabIntro;
+
+  /// No description provided for @medCurrentMedicines.
+  ///
+  /// In en, this message translates to:
+  /// **'Current medicines'**
+  String get medCurrentMedicines;
+
+  /// No description provided for @medMissedDoses.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed doses'**
+  String get medMissedDoses;
+
+  /// No description provided for @medNoRemindersYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No medicine reminders yet'**
+  String get medNoRemindersYet;
+
+  /// No description provided for @medNoRemindersAddHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a medicine to get a reminder when it is time to take it.'**
+  String get medNoRemindersAddHint;
+
+  /// No description provided for @medNoRemindersSetUpHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap “Set up reminders” on a recently prescribed medicine below, or add one yourself.'**
+  String get medNoRemindersSetUpHint;
+
+  /// No description provided for @medAddMedicine.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a medicine'**
+  String get medAddMedicine;
+
+  /// No description provided for @medRecentlyPrescribed.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently prescribed'**
+  String get medRecentlyPrescribed;
+
+  /// No description provided for @medFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished'**
+  String get medFinished;
+
+  /// No description provided for @medRemindersPausedFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders paused for {name}.'**
+  String medRemindersPausedFor(String name);
+
+  /// No description provided for @medRemindersResumedFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders resumed for {name}.'**
+  String medRemindersResumedFor(String name);
+
+  /// No description provided for @medCourseFinishedQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Course finished?'**
+  String get medCourseFinishedQuestion;
+
+  /// No description provided for @medCourseFinishedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders for {name} stop. It moves to Finished.'**
+  String medCourseFinishedMessage(String name);
+
+  /// No description provided for @medCourseFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Course finished'**
+  String get medCourseFinished;
+
+  /// No description provided for @medDeletePlanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String medDeletePlanTitle(String name);
+
+  /// No description provided for @medDeletePlanMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Its reminders are removed. Your records are not changed.'**
+  String get medDeletePlanMessage;
+
+  /// No description provided for @medChangeError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to change this medicine. Please try again.'**
+  String get medChangeError;
+
+  /// No description provided for @medAsNeededNoReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'As needed — no reminders'**
+  String get medAsNeededNoReminders;
+
+  /// No description provided for @medNoReminderTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'No reminder times'**
+  String get medNoReminderTimes;
+
+  /// No description provided for @medTimesADay.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Once a day} other{{count} times a day}}'**
+  String medTimesADay(int count);
+
+  /// No description provided for @medSinceDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Since {date}'**
+  String medSinceDate(String date);
+
+  /// No description provided for @medDateRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} to {end}'**
+  String medDateRange(String start, String end);
+
+  /// No description provided for @medPausedNoReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused — no reminders'**
+  String get medPausedNoReminders;
+
+  /// No description provided for @medPlanMissedSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: {missed}. Open missed doses'**
+  String medPlanMissedSemantics(String name, String missed);
+
+  /// No description provided for @medDoseHistoryFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Dose history for {name}, last 30 days'**
+  String medDoseHistoryFor(String name);
+
+  /// No description provided for @medDoseHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Dose history'**
+  String get medDoseHistory;
+
+  /// No description provided for @medOptionsFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Options for {name}'**
+  String medOptionsFor(String name);
+
+  /// No description provided for @medPauseReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause reminders'**
+  String get medPauseReminders;
+
+  /// No description provided for @medResumeReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume reminders'**
+  String get medResumeReminders;
+
+  /// No description provided for @medSetUpRemindersFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up reminders for {name}'**
+  String medSetUpRemindersFor(String name);
+
+  /// No description provided for @medSetUpReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up reminders'**
+  String get medSetUpReminders;
+
+  /// No description provided for @medUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get medUpcoming;
+
+  /// No description provided for @medNoRemindersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No reminders yet'**
+  String get medNoRemindersTitle;
+
+  /// No description provided for @medNoRemindersMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add one here. You can also add one from a record that has a next visit date or test results.'**
+  String get medNoRemindersMessage;
+
+  /// No description provided for @medAddReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a reminder'**
+  String get medAddReminder;
+
+  /// No description provided for @medDoneSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get medDoneSection;
+
+  /// No description provided for @medReminderChangeError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to change this reminder. Please try again.'**
+  String get medReminderChangeError;
+
+  /// No description provided for @medNoNotification.
+  ///
+  /// In en, this message translates to:
+  /// **'no notification'**
+  String get medNoNotification;
+
+  /// No description provided for @medMarkNotDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark {title} as not done'**
+  String medMarkNotDone(String title);
+
+  /// No description provided for @medMarkDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark {title} as done'**
+  String medMarkDone(String title);
+
+  /// No description provided for @medDatePassed.
+  ///
+  /// In en, this message translates to:
+  /// **'Date passed'**
+  String get medDatePassed;
+
+  /// No description provided for @medDeleteReminderTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete reminder {title}'**
+  String medDeleteReminderTooltip(String title);
+
+  /// No description provided for @medDeleteReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this reminder?'**
+  String get medDeleteReminderTitle;
+
+  /// No description provided for @medSavedNotificationsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'{message} Notifications are off for this app, so it is only listed here. You can allow notifications in the phone’s settings.'**
+  String medSavedNotificationsOff(String message);
+
+  /// No description provided for @medSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to save. Please try again.'**
+  String get medSaveError;
+
+  /// No description provided for @medRemindersSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders saved.'**
+  String get medRemindersSaved;
+
+  /// No description provided for @medMedicineSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine saved.'**
+  String get medMedicineSaved;
+
+  /// No description provided for @medChangesSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes saved.'**
+  String get medChangesSaved;
+
+  /// No description provided for @medReminderSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder saved.'**
+  String get medReminderSaved;
+
+  /// No description provided for @medInMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'{months, plural, =1{In 1 month} other{In {months} months}}'**
+  String medInMonths(int months);
+
+  /// No description provided for @medRepeatTestNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose when to be reminded. Ask your doctor when this test should be repeated.'**
+  String get medRepeatTestNote;
+
+  /// No description provided for @medRepeatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat: {title}'**
+  String medRepeatTitle(String title);
+
+  /// No description provided for @medReminderDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder date'**
+  String get medReminderDate;
+
+  /// No description provided for @medReminderTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder time'**
+  String get medReminderTime;
+
+  /// No description provided for @medReminderTitleMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter what the reminder is for.'**
+  String get medReminderTitleMissing;
+
+  /// No description provided for @medReminderPastError.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a date and time in the future.'**
+  String get medReminderPastError;
+
+  /// No description provided for @medRemindMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me'**
+  String get medRemindMe;
+
+  /// No description provided for @medReminderField.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get medReminderField;
+
+  /// No description provided for @medReminderFieldHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'What to remember, for example “Blood test”.'**
+  String get medReminderFieldHelp;
+
+  /// No description provided for @medDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get medDate;
+
+  /// No description provided for @medTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get medTime;
+
+  /// No description provided for @medPhoneNotification.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone notification'**
+  String get medPhoneNotification;
+
+  /// No description provided for @medPhoneNotificationOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On: your phone shows a notification at this time.'**
+  String get medPhoneNotificationOn;
+
+  /// No description provided for @medPhoneNotificationOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off: the reminder is only listed in the app.'**
+  String get medPhoneNotificationOff;
+
+  /// No description provided for @medSaveReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Save reminder'**
+  String get medSaveReminder;
+
+  /// No description provided for @medAddReminderTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Add reminder time'**
+  String get medAddReminderTime;
+
+  /// No description provided for @medChangeReminderTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Change reminder time'**
+  String get medChangeReminderTime;
+
+  /// No description provided for @medStartDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Start date'**
+  String get medStartDate;
+
+  /// No description provided for @medLastDayOfReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Last day of reminders'**
+  String get medLastDayOfReminders;
+
+  /// No description provided for @medEditReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit reminders'**
+  String get medEditReminders;
+
+  /// No description provided for @medSuggestedFromPrescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested from the prescription — check with the prescription/doctor.'**
+  String get medSuggestedFromPrescription;
+
+  /// No description provided for @medWrittenOnPrescription.
+  ///
+  /// In en, this message translates to:
+  /// **' Written: “{text}”.'**
+  String medWrittenOnPrescription(String text);
+
+  /// No description provided for @medMedicineField.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine'**
+  String get medMedicineField;
+
+  /// No description provided for @medMedicineNameMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the medicine name'**
+  String get medMedicineNameMissing;
+
+  /// No description provided for @medDoseOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Dose (optional)'**
+  String get medDoseOptional;
+
+  /// No description provided for @medDoseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 1 tablet'**
+  String get medDoseHint;
+
+  /// No description provided for @medInstructionsOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Instructions (optional)'**
+  String get medInstructionsOptional;
+
+  /// No description provided for @medInstructionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. after food'**
+  String get medInstructionsHint;
+
+  /// No description provided for @medOnlyWhenNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Only when needed (SOS)'**
+  String get medOnlyWhenNeeded;
+
+  /// No description provided for @medOnlyWhenNeededSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No reminders; the medicine is listed as “as needed”.'**
+  String get medOnlyWhenNeededSubtitle;
+
+  /// No description provided for @medReminderTimesSuggested.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder times (suggested)'**
+  String get medReminderTimesSuggested;
+
+  /// No description provided for @medReminderTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder times'**
+  String get medReminderTimes;
+
+  /// No description provided for @medNoTimesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No times yet. Add the times you take this medicine to get reminders.'**
+  String get medNoTimesYet;
+
+  /// No description provided for @medChangeTimeTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Change {time}'**
+  String medChangeTimeTooltip(String time);
+
+  /// No description provided for @medRemoveTimeTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {time}'**
+  String medRemoveTimeTooltip(String time);
+
+  /// No description provided for @medAddTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Add time'**
+  String get medAddTime;
+
+  /// No description provided for @medLastDaySuggested.
+  ///
+  /// In en, this message translates to:
+  /// **'Last day (suggested)'**
+  String get medLastDaySuggested;
+
+  /// No description provided for @medLastDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Last day'**
+  String get medLastDay;
+
+  /// No description provided for @medNoEndDate.
+  ///
+  /// In en, this message translates to:
+  /// **'No end date'**
+  String get medNoEndDate;
+
+  /// No description provided for @medRemoveEndDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove end date'**
+  String get medRemoveEndDate;
+
+  /// No description provided for @medLastDayPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'This last day has passed, so no reminders will be shown.'**
+  String get medLastDayPassed;
+
+  /// No description provided for @medSetupDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders repeat what you enter here. They are not medical advice; follow your doctor’s instructions.'**
+  String get medSetupDisclaimer;
+
+  /// No description provided for @medDoseHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dose history — {name}'**
+  String medDoseHistoryTitle(String name);
+
+  /// No description provided for @medDoseHistoryLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load the dose history.'**
+  String get medDoseHistoryLoadError;
+
+  /// No description provided for @medLastDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Last {days} days'**
+  String medLastDays(int days);
+
+  /// No description provided for @medMissedExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed means the dose was not marked within {hours} hours of its time. Days before reminders were set up or while they were paused are not counted.'**
+  String medMissedExplanation(int hours);
+
+  /// No description provided for @medNoDosesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No doses yet'**
+  String get medNoDosesYet;
+
+  /// No description provided for @medNoDosesYetMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Doses appear here once their time has passed.'**
+  String get medNoDosesYetMessage;
+
+  /// No description provided for @medRemindersPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders paused'**
+  String get medRemindersPaused;
+
+  /// No description provided for @medListedAsNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Listed as needed — no reminders'**
+  String get medListedAsNeeded;
+
+  /// No description provided for @medRemindersAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders: {times}'**
+  String medRemindersAt(String times);
+
+  /// No description provided for @medEditRemindersFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit reminders for {name}'**
+  String medEditRemindersFor(String name);
+
+  /// No description provided for @medRepeatTestSetFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat-test reminder set for {when}'**
+  String medRepeatTestSetFor(String when);
+
+  /// No description provided for @medRepeatTestHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One reminder to get this test done again, for example in 3 months.} other{One reminder to get all {count} tests in this report done again, for example in 3 months.}}'**
+  String medRepeatTestHint(int count);
+
+  /// No description provided for @medRemindRepeatReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me to repeat this report'**
+  String get medRemindRepeatReport;
+
+  /// No description provided for @medTodayPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Today, {date}'**
+  String medTodayPrefix(String date);
+
+  /// No description provided for @medWeekTakenSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{line} taken'**
+  String medWeekTakenSemantics(String line);
+
+  /// No description provided for @medWeekOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Week of {week}: '**
+  String medWeekOf(String week);
+
+  /// No description provided for @medCountOfTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {total}'**
+  String medCountOfTotal(int count, int total);
+
+  /// No description provided for @medNoDoseHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'No dose history'**
+  String get medNoDoseHistory;
+
+  /// No description provided for @medNoDoseHistoryMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Doses marked in medicine reminders appear here.'**
+  String get medNoDoseHistoryMessage;
+
+  /// No description provided for @medEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone'**
+  String get medEveryone;
+
+  /// No description provided for @medOnlyPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {name}'**
+  String medOnlyPlan(String name);
+
+  /// No description provided for @medDaysCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days'**
+  String medDaysCount(int days);
+
+  /// No description provided for @medTakenAndMissedLastDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken and missed, last {days} days'**
+  String medTakenAndMissedLastDays(int days);
+
+  /// No description provided for @medByMedicine.
+  ///
+  /// In en, this message translates to:
+  /// **'By medicine'**
+  String get medByMedicine;
+
+  /// No description provided for @medMissedAndSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed and skipped'**
+  String get medMissedAndSkipped;
+
+  /// No description provided for @medMissedListEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Doses that were missed or skipped will be listed here by day.'**
+  String get medMissedListEmpty;
+
+  /// No description provided for @medSetRemindersError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to set reminders. Please try again.'**
+  String get medSetRemindersError;
+
+  /// No description provided for @medNotificationsOffListed.
+  ///
+  /// In en, this message translates to:
+  /// **' Notifications are off for this app, so they are only listed.'**
+  String get medNotificationsOffListed;
+
+  /// No description provided for @medTurnedOnReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Turned on 1 reminder.} other{Turned on {count} reminders.}}'**
+  String medTurnedOnReminders(int count);
+
+  /// No description provided for @medRemindersSetFromDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 reminder set from this document.} other{{count} reminders set from this document.}}'**
+  String medRemindersSetFromDocument(int count);
+
+  /// No description provided for @medReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get medReview;
+
+  /// No description provided for @medUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get medUndo;
+
+  /// No description provided for @medRemindersRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Reminder removed.} other{Reminders removed.}}'**
+  String medRemindersRemoved(int count);
+
+  /// No description provided for @medUntilDate.
+  ///
+  /// In en, this message translates to:
+  /// **'until {date}'**
+  String medUntilDate(String date);
+
+  /// No description provided for @medTimesNotClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Times are not clear from the prescription. Tap “Set times”.'**
+  String get medTimesNotClear;
+
+  /// No description provided for @medFollowUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow-up'**
+  String get medFollowUp;
+
+  /// No description provided for @medSetRemindersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set reminders'**
+  String get medSetRemindersTitle;
+
+  /// No description provided for @medFoundInRecordReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Found in this record. Untick anything you do not want; tap an item to change it.'**
+  String get medFoundInRecordReminders;
+
+  /// No description provided for @medFoundInRecordFollowUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Found in this record. You can schedule an appointment for it.'**
+  String get medFoundInRecordFollowUp;
+
+  /// No description provided for @medTurnOnReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Turn on 1 reminder} other{Turn on {count} reminders}}'**
+  String medTurnOnReminders(int count);
+
+  /// No description provided for @medScheduleAppointment.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule appointment'**
+  String get medScheduleAppointment;
+
+  /// No description provided for @medSetTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Set times'**
+  String get medSetTimes;
+
   /// No description provided for @onboardingWelcomeTitle.
   ///
   /// In en, this message translates to:
