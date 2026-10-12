@@ -24,6 +24,8 @@ import 'package:medrecords/features/processing/domain/medical_info_extractor.dar
 import 'package:medrecords/features/processing/domain/medicine_name_matcher.dart';
 import 'package:medrecords/features/processing/domain/text_extraction.dart';
 
+import 'package:medrecords/l10n/l10n.dart';
+
 import '../fixtures/multi_document_scan.dart';
 import 'ui_flow_test.dart' show FakePersonRepository;
 
@@ -283,9 +285,14 @@ Future<_Harness> _pumpReview(
   Size size = const Size(900, 4000),
   bool settle = true,
   CloudConsentPreference? cloudConsent,
+  Locale? locale,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
+  if (locale != null) {
+    setCurrentLocale(locale);
+    addTearDown(() => setCurrentLocale(AppLanguages.english));
+  }
   addTearDown(tester.view.reset);
 
   final picked = await const _NoDiscardPicker().pick(DocumentSource.image);
@@ -312,6 +319,9 @@ Future<_Harness> _pumpReview(
       people: people,
       child: MaterialApp(
         theme: AppTheme.light(),
+        locale: locale,
+        supportedLocales: AppLanguages.supported,
+        localizationsDelegates: appLocalizationsDelegates,
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
           child: child!,
@@ -1183,6 +1193,27 @@ void main() {
       expect(find.text(hint), findsNothing);
     });
   });
+
+  for (final scale in [1.0, 1.6]) {
+    testWidgets('review screen in Tamil at 360 dp, text ${scale}x: no overflow', (tester) async {
+      await _pumpReview(
+        tester,
+        extractor: _FakeExtractor(text: _ocrUnclearDoctorText, method: ExtractionMethod.ocr),
+        size: const Size(360, 6000),
+        textScale: scale,
+        locale: AppLanguages.tamil,
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.text('மருத்துவப் பதிவைச் சரிபார்'), findsOneWidget);
+      expect(find.text('பதிவைச் சேமி'), findsOneWidget);
+      expect(find.text('பரிசோதனை முடிவுகள்'), findsOneWidget);
+      // Values read from the document stay as written.
+      expect(find.text('Haemoglobin'), findsOneWidget);
+      // The "Check this" chip and the pending bar are in Tamil.
+      expect(find.text('சரிபாருங்கள்'), findsWidgets);
+      expect(find.textContaining('சரிபார்க்க'), findsWidgets);
+    });
+  }
 }
 
 /// Reading that finishes only when [gate] completes.

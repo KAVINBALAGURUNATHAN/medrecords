@@ -63,3 +63,41 @@ Style used for the Tamil strings:
 | Tablet / Capsule / Syrup | மாத்திரை / கேப்ஸ்யூல் / சிரப் | |
 | Check (verify) | சரிபார் | |
 | Language | மொழி | the row title is "Language / மொழி" in both languages |
+
+## Records, review and processing terms
+
+| English | Tamil | Notes |
+|---|---|---|
+| Check this (chip) | சரிபாருங்கள் | review screen; the handwriting consent text quotes it |
+| Confirm (button) | உறுதிசெய் | |
+| Found in document / Not found in document | ஆவணத்தில் உள்ளது / ஆவணத்தில் இல்லை | |
+| Original (document) | அசல் ஆவணம் | "compare with the original" = அசல் ஆவணத்துடன் ஒப்பிட்டுப் பாருங்கள் |
+| Cloud AI | கிளவுட் AI | |
+| Built-in rules | ஆப்பின் சொந்த முறை | the on-phone reader, not "rules" literally |
+| Handwriting | கையெழுத்து | |
+| Page | பக்கம் | |
+| Photo / Image | புகைப்படம் / படம் | |
+| File | கோப்பு | |
+| Result / Unit / Method | முடிவு / அலகு / முறை | lab table columns |
+| Reference range (on report) | ரிப்போர்ட்டில் உள்ள அளவு; short: ரேஞ்ச் | |
+| High / Low | அதிகம் / குறைவு | |
+| Within range | அளவுக்குள் உள்ளது | |
+| Diagnosis | நோய் கண்டறிதல் | |
+| Sample (collection) date | மாதிரி எடுத்த தேதி | |
+| Follow-up instructions | மறு வருகை அறிவுரைகள் | |
+| Dosage / Frequency / Duration | மருந்து அளவு / எத்தனை முறை / எத்தனை நாள் | |
+| Once / Twice / 3 times a day | தினமும் ஒரு முறை / 2 முறை / 3 முறை | |
+| Every other day | ஒரு நாள் விட்டு ஒரு நாள் | |
+| Only when needed | தேவைப்படும்போது மட்டும் | "(SOS)" kept |
+| At bedtime | தூங்கும் முன் | |
+| On an empty stomach | வெறும் வயிற்றில் | |
+| Injection / Ointment / Eye drops | ஊசி / களிம்பு / கண் சொட்டு மருந்து | other forms transliterated: கிரீம், ஜெல், லோஷன், இன்ஹேலர், சாஷே |
+| Vaccination / Referral | தடுப்பூசி / பரிந்துரைக் கடிதம் | document types |
+| Filter (records) | வடிகட்டு | |
+| Discard | விட்டுவிடு | |
+| Unassigned | யாருக்கும் ஒதுக்கப்படவில்லை | |
+
+Sentences built from parts (medicine schedules) use Tamil word order: the time
+of day comes before the amount ("காலையில் 1 மாத்திரை, இரவில் 1"). A stored
+default title that only repeats the English type name ("Lab Report") is shown
+as the Tamil type name; typed or extracted titles are shown as written.

@@ -301,7 +301,8 @@ class _StackedRowState extends State<_StackedRow> {
                         )
                       : const SizedBox.shrink(),
                 ),
-                if (status != null) ...[const SizedBox(width: 8), status],
+                // Flexible: long words (Tamil) wrap instead of overflowing.
+                if (status != null) ...[const SizedBox(width: 8), Flexible(child: status)],
                 if (hasDetails)
                   ExcludeSemantics(
                     child: Icon(
