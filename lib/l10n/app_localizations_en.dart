@@ -874,6 +874,326 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreShareWithDoctor => 'Share with doctor';
 
   @override
+  String get sumIntro =>
+      'Prepared from records saved in MedRecords. Values are copied from the original reports; check the originals for details.';
+
+  @override
+  String get sumDisclaimer =>
+      'Not medical advice. Discuss results with your doctor.';
+
+  @override
+  String get sumDateNotWritten => 'Date not written';
+
+  @override
+  String sumGeneratedOn(String date) {
+    return 'Generated on $date';
+  }
+
+  @override
+  String sumWrittenUndated(String value) {
+    return '$value (as written on an undated document)';
+  }
+
+  @override
+  String sumWrittenOn(String value, String date) {
+    return '$value (as written on $date)';
+  }
+
+  @override
+  String sumPrescribedOn(String date) {
+    return 'As prescribed on $date';
+  }
+
+  @override
+  String sumPrescribedOnBy(String date, String doctor) {
+    return 'As prescribed on $date by $doctor';
+  }
+
+  @override
+  String sumCountTestResults(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n test results',
+      one: '1 test result',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sumCountMedicines(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n medicines',
+      one: '1 medicine',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sumCountDiagnoses(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n diagnoses',
+      one: '1 diagnosis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sumCountDocuments(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n documents',
+      one: '1 document',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sumCountRecords(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n records',
+      one: '1 record',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sumIncludedNote(
+    String tests,
+    String medicines,
+    int days,
+    String diagnoses,
+    String documents,
+  ) {
+    return 'The PDF will include: patient details as written, $tests, $medicines prescribed in the last $days days, $diagnoses written in documents, and a list of $documents. The original files are not attached.';
+  }
+
+  @override
+  String get sumItemPatient => 'Patient details as written';
+
+  @override
+  String sumItemMedicines(String medicines, int days) {
+    return '$medicines prescribed in the last $days days';
+  }
+
+  @override
+  String sumItemRecords(String records) {
+    return 'A list of $records';
+  }
+
+  @override
+  String sumUndatedLab(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other:
+          '$n reports have results but no date, so their values are not in this table. See \"Documents included\".',
+      one: '1 report has results but no date, so its values are not in this table. See \"Documents included\".',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sumUndatedRx(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n prescriptions have no date and are not listed here.',
+      one: '1 prescription has no date and is not listed here.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sumMissedLine(String name, int missed, int total) {
+    return '$name: $missed of $total doses missed';
+  }
+
+  @override
+  String get sumMissedHeading => 'Missed doses by medicine';
+
+  @override
+  String get sumDoseSourceNote =>
+      'Counted from doses marked in the app\'s medicine reminders. A dose not marked within 2 hours of its time counts as missed.';
+
+  @override
+  String get sumFlagHigh => 'High';
+
+  @override
+  String get sumFlagLow => 'Low';
+
+  @override
+  String get sumUnassignedRecords => 'Unassigned records';
+
+  @override
+  String get sumAllRecords => 'All records';
+
+  @override
+  String sumTitle(String name) {
+    return 'Health summary — $name';
+  }
+
+  @override
+  String get sumHealthSummary => 'Health summary';
+
+  @override
+  String get sumWhoFor => 'Who is this summary for?';
+
+  @override
+  String get sumPreviewFirst =>
+      'You will see a preview before anything is shared.';
+
+  @override
+  String get sumPdfFailed => 'Could not create the PDF. Please try again.';
+
+  @override
+  String get sumLoadError => 'Unable to load your records.';
+
+  @override
+  String sumNoRecordsFor(String name) {
+    return 'No records for $name';
+  }
+
+  @override
+  String sumNoRecordsMessage(String name) {
+    return 'Add a record or assign existing records to $name to make a summary.';
+  }
+
+  @override
+  String get sumScreenTitle => 'Share with doctor';
+
+  @override
+  String get sumSharePdf => 'Share PDF';
+
+  @override
+  String get sumPreparingPdf => 'Preparing PDF…';
+
+  @override
+  String get sumPdfWillInclude => 'The PDF will include:';
+
+  @override
+  String get sumOriginalsNotAttached => 'The original files are not attached.';
+
+  @override
+  String get sumNothingUploaded =>
+      'Nothing is uploaded. Share PDF opens your phone’s share menu, and you choose who receives it.';
+
+  @override
+  String get sumSharingUnavailable =>
+      'Sharing is not available on this device. This preview shows what the summary contains.';
+
+  @override
+  String get sumPatient => 'Patient';
+
+  @override
+  String get sumName => 'Name';
+
+  @override
+  String get sumRelation => 'Relation';
+
+  @override
+  String get sumAge => 'Age';
+
+  @override
+  String get sumGender => 'Gender';
+
+  @override
+  String get sumNotWritten => 'Not written in the documents';
+
+  @override
+  String get sumRecordsDated => 'Records dated';
+
+  @override
+  String get sumNoDated => 'No dated documents';
+
+  @override
+  String get sumRecentTests => 'Recent test results';
+
+  @override
+  String get sumNoTests => 'No test results in dated reports.';
+
+  @override
+  String get sumFlagNote =>
+      'Flag: High / Low only where the value and the printed range are plain numbers. Ranges are from the latest report; they can differ between labs.';
+
+  @override
+  String get sumMedicinesRecent => 'Medicines prescribed recently';
+
+  @override
+  String sumMedicinesNote(int days) {
+    return 'From prescriptions dated in the last $days days. This does not show whether they are still being taken.';
+  }
+
+  @override
+  String sumNoMedicines(int days) {
+    return 'No medicines on prescriptions from the last $days days.';
+  }
+
+  @override
+  String get sumDiagnoses => 'Diagnoses written in documents';
+
+  @override
+  String get sumNoDiagnoses =>
+      'No diagnosis is written in the saved documents.';
+
+  @override
+  String get sumDocumentsIncluded => 'Documents included';
+
+  @override
+  String sumRange(String range) {
+    return 'Range: $range';
+  }
+
+  @override
+  String sumPrevious(String values) {
+    return 'Previous: $values';
+  }
+
+  @override
+  String get sumColTest => 'Test';
+
+  @override
+  String get sumColLatest => 'Latest value';
+
+  @override
+  String get sumColRange => 'Range';
+
+  @override
+  String get sumColFlag => 'Flag';
+
+  @override
+  String get sumColPrevious => 'Previous values';
+
+  @override
+  String get sumColDate => 'Date';
+
+  @override
+  String get sumColType => 'Type';
+
+  @override
+  String get sumColTitle => 'Title';
+
+  @override
+  String get sumColHospital => 'Hospital / lab';
+
+  @override
+  String sumFontNote(String placeholder) {
+    return 'Some characters (for example emoji or some scripts) cannot be shown in this PDF and appear as \"$placeholder\". See the original documents or the app.';
+  }
+
+  @override
+  String sumPage(int page, int pages) {
+    return 'Page $page/$pages';
+  }
+
+  @override
   String onboardingWelcomeTitle(String appName) {
     return 'Welcome to $appName';
   }

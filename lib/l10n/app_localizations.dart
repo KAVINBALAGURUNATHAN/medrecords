@@ -1622,6 +1622,438 @@ abstract class AppLocalizations {
   /// **'Share with doctor'**
   String get moreShareWithDoctor;
 
+  /// No description provided for @sumIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Prepared from records saved in MedRecords. Values are copied from the original reports; check the originals for details.'**
+  String get sumIntro;
+
+  /// No description provided for @sumDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Not medical advice. Discuss results with your doctor.'**
+  String get sumDisclaimer;
+
+  /// No description provided for @sumDateNotWritten.
+  ///
+  /// In en, this message translates to:
+  /// **'Date not written'**
+  String get sumDateNotWritten;
+
+  /// No description provided for @sumGeneratedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Generated on {date}'**
+  String sumGeneratedOn(String date);
+
+  /// No description provided for @sumWrittenUndated.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} (as written on an undated document)'**
+  String sumWrittenUndated(String value);
+
+  /// No description provided for @sumWrittenOn.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} (as written on {date})'**
+  String sumWrittenOn(String value, String date);
+
+  /// No description provided for @sumPrescribedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'As prescribed on {date}'**
+  String sumPrescribedOn(String date);
+
+  /// No description provided for @sumPrescribedOnBy.
+  ///
+  /// In en, this message translates to:
+  /// **'As prescribed on {date} by {doctor}'**
+  String sumPrescribedOnBy(String date, String doctor);
+
+  /// No description provided for @sumCountTestResults.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 test result} other{{n} test results}}'**
+  String sumCountTestResults(int n);
+
+  /// No description provided for @sumCountMedicines.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 medicine} other{{n} medicines}}'**
+  String sumCountMedicines(int n);
+
+  /// No description provided for @sumCountDiagnoses.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 diagnosis} other{{n} diagnoses}}'**
+  String sumCountDiagnoses(int n);
+
+  /// No description provided for @sumCountDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 document} other{{n} documents}}'**
+  String sumCountDocuments(int n);
+
+  /// No description provided for @sumCountRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 record} other{{n} records}}'**
+  String sumCountRecords(int n);
+
+  /// No description provided for @sumIncludedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The PDF will include: patient details as written, {tests}, {medicines} prescribed in the last {days} days, {diagnoses} written in documents, and a list of {documents}. The original files are not attached.'**
+  String sumIncludedNote(
+    String tests,
+    String medicines,
+    int days,
+    String diagnoses,
+    String documents,
+  );
+
+  /// No description provided for @sumItemPatient.
+  ///
+  /// In en, this message translates to:
+  /// **'Patient details as written'**
+  String get sumItemPatient;
+
+  /// No description provided for @sumItemMedicines.
+  ///
+  /// In en, this message translates to:
+  /// **'{medicines} prescribed in the last {days} days'**
+  String sumItemMedicines(String medicines, int days);
+
+  /// No description provided for @sumItemRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'A list of {records}'**
+  String sumItemRecords(String records);
+
+  /// No description provided for @sumUndatedLab.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 report has results but no date, so its values are not in this table. See \"Documents included\".} other{{n} reports have results but no date, so their values are not in this table. See \"Documents included\".}}'**
+  String sumUndatedLab(int n);
+
+  /// No description provided for @sumUndatedRx.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 prescription has no date and is not listed here.} other{{n} prescriptions have no date and are not listed here.}}'**
+  String sumUndatedRx(int n);
+
+  /// No description provided for @sumMissedLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: {missed} of {total} doses missed'**
+  String sumMissedLine(String name, int missed, int total);
+
+  /// No description provided for @sumMissedHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed doses by medicine'**
+  String get sumMissedHeading;
+
+  /// No description provided for @sumDoseSourceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Counted from doses marked in the app\'s medicine reminders. A dose not marked within 2 hours of its time counts as missed.'**
+  String get sumDoseSourceNote;
+
+  /// No description provided for @sumFlagHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get sumFlagHigh;
+
+  /// No description provided for @sumFlagLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get sumFlagLow;
+
+  /// No description provided for @sumUnassignedRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'Unassigned records'**
+  String get sumUnassignedRecords;
+
+  /// No description provided for @sumAllRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'All records'**
+  String get sumAllRecords;
+
+  /// No description provided for @sumTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Health summary — {name}'**
+  String sumTitle(String name);
+
+  /// No description provided for @sumHealthSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Health summary'**
+  String get sumHealthSummary;
+
+  /// No description provided for @sumWhoFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Who is this summary for?'**
+  String get sumWhoFor;
+
+  /// No description provided for @sumPreviewFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'You will see a preview before anything is shared.'**
+  String get sumPreviewFirst;
+
+  /// No description provided for @sumPdfFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not create the PDF. Please try again.'**
+  String get sumPdfFailed;
+
+  /// No description provided for @sumLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load your records.'**
+  String get sumLoadError;
+
+  /// No description provided for @sumNoRecordsFor.
+  ///
+  /// In en, this message translates to:
+  /// **'No records for {name}'**
+  String sumNoRecordsFor(String name);
+
+  /// No description provided for @sumNoRecordsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a record or assign existing records to {name} to make a summary.'**
+  String sumNoRecordsMessage(String name);
+
+  /// No description provided for @sumScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share with doctor'**
+  String get sumScreenTitle;
+
+  /// No description provided for @sumSharePdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Share PDF'**
+  String get sumSharePdf;
+
+  /// No description provided for @sumPreparingPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing PDF…'**
+  String get sumPreparingPdf;
+
+  /// No description provided for @sumPdfWillInclude.
+  ///
+  /// In en, this message translates to:
+  /// **'The PDF will include:'**
+  String get sumPdfWillInclude;
+
+  /// No description provided for @sumOriginalsNotAttached.
+  ///
+  /// In en, this message translates to:
+  /// **'The original files are not attached.'**
+  String get sumOriginalsNotAttached;
+
+  /// No description provided for @sumNothingUploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is uploaded. Share PDF opens your phone’s share menu, and you choose who receives it.'**
+  String get sumNothingUploaded;
+
+  /// No description provided for @sumSharingUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing is not available on this device. This preview shows what the summary contains.'**
+  String get sumSharingUnavailable;
+
+  /// No description provided for @sumPatient.
+  ///
+  /// In en, this message translates to:
+  /// **'Patient'**
+  String get sumPatient;
+
+  /// No description provided for @sumName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get sumName;
+
+  /// No description provided for @sumRelation.
+  ///
+  /// In en, this message translates to:
+  /// **'Relation'**
+  String get sumRelation;
+
+  /// No description provided for @sumAge.
+  ///
+  /// In en, this message translates to:
+  /// **'Age'**
+  String get sumAge;
+
+  /// No description provided for @sumGender.
+  ///
+  /// In en, this message translates to:
+  /// **'Gender'**
+  String get sumGender;
+
+  /// No description provided for @sumNotWritten.
+  ///
+  /// In en, this message translates to:
+  /// **'Not written in the documents'**
+  String get sumNotWritten;
+
+  /// No description provided for @sumRecordsDated.
+  ///
+  /// In en, this message translates to:
+  /// **'Records dated'**
+  String get sumRecordsDated;
+
+  /// No description provided for @sumNoDated.
+  ///
+  /// In en, this message translates to:
+  /// **'No dated documents'**
+  String get sumNoDated;
+
+  /// No description provided for @sumRecentTests.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent test results'**
+  String get sumRecentTests;
+
+  /// No description provided for @sumNoTests.
+  ///
+  /// In en, this message translates to:
+  /// **'No test results in dated reports.'**
+  String get sumNoTests;
+
+  /// No description provided for @sumFlagNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Flag: High / Low only where the value and the printed range are plain numbers. Ranges are from the latest report; they can differ between labs.'**
+  String get sumFlagNote;
+
+  /// No description provided for @sumMedicinesRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicines prescribed recently'**
+  String get sumMedicinesRecent;
+
+  /// No description provided for @sumMedicinesNote.
+  ///
+  /// In en, this message translates to:
+  /// **'From prescriptions dated in the last {days} days. This does not show whether they are still being taken.'**
+  String sumMedicinesNote(int days);
+
+  /// No description provided for @sumNoMedicines.
+  ///
+  /// In en, this message translates to:
+  /// **'No medicines on prescriptions from the last {days} days.'**
+  String sumNoMedicines(int days);
+
+  /// No description provided for @sumDiagnoses.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnoses written in documents'**
+  String get sumDiagnoses;
+
+  /// No description provided for @sumNoDiagnoses.
+  ///
+  /// In en, this message translates to:
+  /// **'No diagnosis is written in the saved documents.'**
+  String get sumNoDiagnoses;
+
+  /// No description provided for @sumDocumentsIncluded.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents included'**
+  String get sumDocumentsIncluded;
+
+  /// No description provided for @sumRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Range: {range}'**
+  String sumRange(String range);
+
+  /// No description provided for @sumPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous: {values}'**
+  String sumPrevious(String values);
+
+  /// No description provided for @sumColTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Test'**
+  String get sumColTest;
+
+  /// No description provided for @sumColLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest value'**
+  String get sumColLatest;
+
+  /// No description provided for @sumColRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Range'**
+  String get sumColRange;
+
+  /// No description provided for @sumColFlag.
+  ///
+  /// In en, this message translates to:
+  /// **'Flag'**
+  String get sumColFlag;
+
+  /// No description provided for @sumColPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous values'**
+  String get sumColPrevious;
+
+  /// No description provided for @sumColDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get sumColDate;
+
+  /// No description provided for @sumColType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get sumColType;
+
+  /// No description provided for @sumColTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get sumColTitle;
+
+  /// No description provided for @sumColHospital.
+  ///
+  /// In en, this message translates to:
+  /// **'Hospital / lab'**
+  String get sumColHospital;
+
+  /// No description provided for @sumFontNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Some characters (for example emoji or some scripts) cannot be shown in this PDF and appear as \"{placeholder}\". See the original documents or the app.'**
+  String sumFontNote(String placeholder);
+
+  /// No description provided for @sumPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page}/{pages}'**
+  String sumPage(int page, int pages);
+
   /// No description provided for @onboardingWelcomeTitle.
   ///
   /// In en, this message translates to:

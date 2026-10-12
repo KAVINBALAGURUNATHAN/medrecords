@@ -572,6 +572,282 @@
   "moreMedicineHistory": "Medicine history",
   "moreEmergencyCard": "Emergency card",
   "moreShareWithDoctor": "Share with doctor",
+  "sumIntro": "Prepared from records saved in MedRecords. Values are copied from the original reports; check the originals for details.",
+  "sumDisclaimer": "Not medical advice. Discuss results with your doctor.",
+  "sumDateNotWritten": "Date not written",
+  "sumGeneratedOn": "Generated on {date}",
+  "@sumGeneratedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "sumWrittenUndated": "{value} (as written on an undated document)",
+  "@sumWrittenUndated": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "sumWrittenOn": "{value} (as written on {date})",
+  "@sumWrittenOn": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "sumPrescribedOn": "As prescribed on {date}",
+  "@sumPrescribedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "sumPrescribedOnBy": "As prescribed on {date} by {doctor}",
+  "@sumPrescribedOnBy": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "doctor": {
+        "type": "String"
+      }
+    }
+  },
+  "sumCountTestResults": "{n, plural, =1{1 test result} other{{n} test results}}",
+  "@sumCountTestResults": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sumCountMedicines": "{n, plural, =1{1 medicine} other{{n} medicines}}",
+  "@sumCountMedicines": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sumCountDiagnoses": "{n, plural, =1{1 diagnosis} other{{n} diagnoses}}",
+  "@sumCountDiagnoses": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sumCountDocuments": "{n, plural, =1{1 document} other{{n} documents}}",
+  "@sumCountDocuments": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sumCountRecords": "{n, plural, =1{1 record} other{{n} records}}",
+  "@sumCountRecords": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sumIncludedNote": "The PDF will include: patient details as written, {tests}, {medicines} prescribed in the last {days} days, {diagnoses} written in documents, and a list of {documents}. The original files are not attached.",
+  "@sumIncludedNote": {
+    "placeholders": {
+      "tests": {
+        "type": "String"
+      },
+      "medicines": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      },
+      "diagnoses": {
+        "type": "String"
+      },
+      "documents": {
+        "type": "String"
+      }
+    }
+  },
+  "sumItemPatient": "Patient details as written",
+  "sumItemMedicines": "{medicines} prescribed in the last {days} days",
+  "@sumItemMedicines": {
+    "placeholders": {
+      "medicines": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "sumItemRecords": "A list of {records}",
+  "@sumItemRecords": {
+    "placeholders": {
+      "records": {
+        "type": "String"
+      }
+    }
+  },
+  "sumUndatedLab": "{n, plural, =1{1 report has results but no date, so its values are not in this table. See \"Documents included\".} other{{n} reports have results but no date, so their values are not in this table. See \"Documents included\".}}",
+  "@sumUndatedLab": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sumUndatedRx": "{n, plural, =1{1 prescription has no date and is not listed here.} other{{n} prescriptions have no date and are not listed here.}}",
+  "@sumUndatedRx": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sumMissedLine": "{name}: {missed} of {total} doses missed",
+  "@sumMissedLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "missed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "sumMissedHeading": "Missed doses by medicine",
+  "sumDoseSourceNote": "Counted from doses marked in the app's medicine reminders. A dose not marked within 2 hours of its time counts as missed.",
+  "sumFlagHigh": "High",
+  "sumFlagLow": "Low",
+  "sumUnassignedRecords": "Unassigned records",
+  "sumAllRecords": "All records",
+  "sumTitle": "Health summary — {name}",
+  "@sumTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sumHealthSummary": "Health summary",
+  "sumWhoFor": "Who is this summary for?",
+  "sumPreviewFirst": "You will see a preview before anything is shared.",
+  "sumPdfFailed": "Could not create the PDF. Please try again.",
+  "sumLoadError": "Unable to load your records.",
+  "sumNoRecordsFor": "No records for {name}",
+  "@sumNoRecordsFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sumNoRecordsMessage": "Add a record or assign existing records to {name} to make a summary.",
+  "@sumNoRecordsMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sumScreenTitle": "Share with doctor",
+  "sumSharePdf": "Share PDF",
+  "sumPreparingPdf": "Preparing PDF…",
+  "sumPdfWillInclude": "The PDF will include:",
+  "sumOriginalsNotAttached": "The original files are not attached.",
+  "sumNothingUploaded": "Nothing is uploaded. Share PDF opens your phone’s share menu, and you choose who receives it.",
+  "sumSharingUnavailable": "Sharing is not available on this device. This preview shows what the summary contains.",
+  "sumPatient": "Patient",
+  "sumName": "Name",
+  "sumRelation": "Relation",
+  "sumAge": "Age",
+  "sumGender": "Gender",
+  "sumNotWritten": "Not written in the documents",
+  "sumRecordsDated": "Records dated",
+  "sumNoDated": "No dated documents",
+  "sumRecentTests": "Recent test results",
+  "sumNoTests": "No test results in dated reports.",
+  "sumFlagNote": "Flag: High / Low only where the value and the printed range are plain numbers. Ranges are from the latest report; they can differ between labs.",
+  "sumMedicinesRecent": "Medicines prescribed recently",
+  "sumMedicinesNote": "From prescriptions dated in the last {days} days. This does not show whether they are still being taken.",
+  "@sumMedicinesNote": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "sumNoMedicines": "No medicines on prescriptions from the last {days} days.",
+  "@sumNoMedicines": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "sumDiagnoses": "Diagnoses written in documents",
+  "sumNoDiagnoses": "No diagnosis is written in the saved documents.",
+  "sumDocumentsIncluded": "Documents included",
+  "sumRange": "Range: {range}",
+  "@sumRange": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "sumPrevious": "Previous: {values}",
+  "@sumPrevious": {
+    "placeholders": {
+      "values": {
+        "type": "String"
+      }
+    }
+  },
+  "sumColTest": "Test",
+  "sumColLatest": "Latest value",
+  "sumColRange": "Range",
+  "sumColFlag": "Flag",
+  "sumColPrevious": "Previous values",
+  "sumColDate": "Date",
+  "sumColType": "Type",
+  "sumColTitle": "Title",
+  "sumColHospital": "Hospital / lab",
+  "sumFontNote": "Some characters (for example emoji or some scripts) cannot be shown in this PDF and appear as \"{placeholder}\". See the original documents or the app.",
+  "@sumFontNote": {
+    "placeholders": {
+      "placeholder": {
+        "type": "String"
+      }
+    }
+  },
+  "sumPage": "Page {page}/{pages}",
+  "@sumPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "pages": {
+        "type": "int"
+      }
+    }
+  },
   "onboardingWelcomeTitle": "Welcome to {appName}",
   "@onboardingWelcomeTitle": {
     "placeholders": {

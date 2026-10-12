@@ -7,8 +7,10 @@ import '../../../core/utils/date_format.dart';
 import '../../trends/domain/lab_values.dart';
 import '../domain/doctor_summary.dart';
 import '../../medicines/domain/dose_log.dart';
+import '../../people/domain/person.dart' show isMeRelation;
 import '../domain/summary_text.dart';
 import 'doctor_summary_pdf_fonts.dart';
+import '../../../l10n/l10n.dart';
 
 /// Unicode characters the built-in PDF fonts can draw through
 /// WinAnsiEncoding, mapped to their byte in that encoding.
@@ -86,7 +88,12 @@ Future<Uint8List> buildDoctorSummaryPdf(DoctorSummary summary, {SummaryPdfFonts?
 }
 
 /// The summary as a [pw.Document] (before saving), see [buildDoctorSummaryPdf].
+/// Headings and labels are in the app's language ([currentL10n]); Tamil
+/// needs [fonts] (Noto Sans Tamil fallback). Note: the pdf package does not
+/// shape complex scripts, so some Tamil vowel signs and conjuncts can look
+/// different from the app (letters stay readable).
 pw.Document buildDoctorSummaryDocument(DoctorSummary summary, {SummaryPdfFonts? fonts}) {
+  final l = currentL10n;
   var replaced = false;
   final boldFallback = fonts?.bold ?? const <pw.Font>[];
   String t(String s) {
@@ -145,16 +152,16 @@ pw.Document buildDoctorSummaryDocument(DoctorSummary summary, {SummaryPdfFonts? 
     pw.SizedBox(height: 4),
     text(summaryIntro, size: 9, color: _muted),
 
-    section('Patient'),
-    field('Name', s.name),
-    if (s.relation != null) field('Relation', s.relation!),
-    field('Age', s.age == null ? 'Not written in the documents' : writtenValueText(s.age!)),
-    field('Gender', s.sex == null ? 'Not written in the documents' : writtenValueText(s.sex!)),
-    field('Records dated', range ?? 'No dated documents'),
+    section(l.sumPatient),
+    field(l.sumName, s.name),
+    if (s.relation != null) field(l.sumRelation, isMeRelation(s.relation) ? l.relationMe : s.relation!),
+    field(l.sumAge, s.age == null ? l.sumNotWritten : writtenValueText(s.age!)),
+    field(l.sumGender, s.sex == null ? l.sumNotWritten : writtenValueText(s.sex!)),
+    field(l.sumRecordsDated, range ?? l.sumNoDated),
 
-    section('Recent test results'),
+    section(l.sumRecentTests),
     if (s.labTests.isEmpty)
-      none('No test results in dated reports.')
+      none(l.sumNoTests)
     else
       pw.Table(
         border: pw.TableBorder.all(color: _border, width: 0.5),
@@ -170,7 +177,7 @@ pw.Document buildDoctorSummaryDocument(DoctorSummary summary, {SummaryPdfFonts? 
             decoration: const pw.BoxDecoration(color: _lightBlue),
             repeat: true,
             children: [
-              for (final h in ['Test', 'Latest value', 'Range', 'Flag', 'Previous values'])
+              for (final h in [l.sumColTest, l.sumColLatest, l.sumColRange, l.sumColFlag, l.sumColPrevious])
                 cell(h, bold: true),
             ],
           ),
@@ -188,22 +195,17 @@ pw.Document buildDoctorSummaryDocument(DoctorSummary summary, {SummaryPdfFonts? 
       ),
     if (s.labTests.isNotEmpty) ...[
       pw.SizedBox(height: 4),
-      text('Flag: High / Low only where the value and the printed range are plain numbers. '
-          'Ranges are from the latest report; they can differ between labs.',
-          size: 8, color: _muted),
+      text(l.sumFlagNote, size: 8, color: _muted),
     ],
     if (s.undatedLabReports > 0) ...[
       pw.SizedBox(height: 4),
       text(undatedLabNote(s.undatedLabReports), size: 8, color: _muted),
     ],
 
-    section('Medicines prescribed recently'),
-    text('From prescriptions dated in the last ${DoctorSummary.medicineWindowDays} days. '
-        'This does not show whether they are still being taken.',
-        size: 8, color: _muted),
+    section(l.sumMedicinesRecent),
+    text(l.sumMedicinesNote(DoctorSummary.medicineWindowDays), size: 8, color: _muted),
     pw.SizedBox(height: 4),
-    if (s.medicines.isEmpty) none('No medicines on prescriptions from the last '
-        '${DoctorSummary.medicineWindowDays} days.'),
+    if (s.medicines.isEmpty) none(l.sumNoMedicines(DoctorSummary.medicineWindowDays)),
     for (final m in s.medicines)
       pw.Padding(
         padding: const pw.EdgeInsets.only(bottom: 5),
@@ -227,8 +229,8 @@ pw.Document buildDoctorSummaryDocument(DoctorSummary summary, {SummaryPdfFonts? 
       text(doseSourceNote, size: 8, color: _muted),
     ],
 
-    section('Diagnoses written in documents'),
-    if (s.diagnoses.isEmpty) none('No diagnosis is written in the saved documents.'),
+    section(l.sumDiagnoses),
+    if (s.diagnoses.isEmpty) none(l.sumNoDiagnoses),
     for (final d in s.diagnoses)
       pw.Padding(
         padding: const pw.EdgeInsets.only(bottom: 5),
@@ -241,7 +243,7 @@ pw.Document buildDoctorSummaryDocument(DoctorSummary summary, {SummaryPdfFonts? 
         ),
       ),
 
-    section('Documents included'),
+    section(l.sumDocumentsIncluded),
     pw.Table(
       border: pw.TableBorder.all(color: _border, width: 0.5),
       columnWidths: const {
@@ -254,7 +256,7 @@ pw.Document buildDoctorSummaryDocument(DoctorSummary summary, {SummaryPdfFonts? 
         pw.TableRow(
           decoration: const pw.BoxDecoration(color: _lightBlue),
           repeat: true,
-          children: [for (final h in ['Date', 'Type', 'Title', 'Hospital / lab']) cell(h, bold: true)],
+          children: [for (final h in [l.sumColDate, l.sumColType, l.sumColTitle, l.sumColHospital]) cell(h, bold: true)],
         ),
         for (final d in s.documents)
           pw.TableRow(children: [
@@ -271,14 +273,12 @@ pw.Document buildDoctorSummaryDocument(DoctorSummary summary, {SummaryPdfFonts? 
   final fontNote = replaced
       ? [
           pw.SizedBox(height: 12),
-          text('Some characters (for example emoji or some scripts) cannot be shown in this PDF '
-              'and appear as "$unsupportedCharPlaceholder". See the original documents or the app.',
-              size: 8, color: _muted),
+          text(l.sumFontNote(unsupportedCharPlaceholder), size: 8, color: _muted),
         ]
       : const <pw.Widget>[];
 
   final doc = pw.Document(
-    title: 'Health summary',
+    title: l.sumHealthSummary,
     creator: 'MedRecords',
     theme: summaryPdfTheme(fonts),
   );
@@ -295,7 +295,7 @@ pw.Document buildDoctorSummaryDocument(DoctorSummary summary, {SummaryPdfFonts? 
         mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
         children: [
           text(summaryDisclaimer, size: 8, color: _muted),
-          text('Page ${context.pageNumber}/${context.pagesCount}', size: 8, color: _muted),
+          text(l.sumPage(context.pageNumber, context.pagesCount), size: 8, color: _muted),
         ],
       ),
     ),

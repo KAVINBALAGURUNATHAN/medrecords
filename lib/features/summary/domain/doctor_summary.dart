@@ -8,6 +8,7 @@ import '../../documents/domain/medical_document.dart';
 import '../../medicines/domain/dose_log.dart';
 import '../../people/domain/person.dart';
 import '../../trends/domain/lab_values.dart';
+import '../../../l10n/l10n.dart';
 
 /// A value as written on one document, with that document's date (null
 /// when the document has no date).
@@ -43,8 +44,8 @@ class SummaryLabValue {
 
   /// "High" / "Low", or null (within range, or not comparable).
   String? get flagLabel => switch (position) {
-        RangePosition.high => 'High',
-        RangePosition.low => 'Low',
+        RangePosition.high => currentL10n.sumFlagHigh,
+        RangePosition.low => currentL10n.sumFlagLow,
         _ => null,
       };
 }
@@ -178,10 +179,10 @@ class DoctorSummary {
   static const maxPreviousValues = 4;
 
   /// Shown when the records are not assigned to anyone.
-  static const unassignedName = 'Unassigned records';
+  static String get unassignedName => currentL10n.sumUnassignedRecords;
 
   /// Shown when the app has no family members feature.
-  static const allRecordsName = 'All records';
+  static String get allRecordsName => currentL10n.sumAllRecords;
 
   final String name;
 
@@ -226,9 +227,11 @@ class DoctorSummary {
   bool get isEmpty => documents.isEmpty;
 
   /// "Asha (Mother)" or "Asha".
-  String get displayName => relation == null ? name : '$name ($relation)';
+  /// The app's own relation "Me" is shown in the app's language.
+  String get displayName =>
+      relation == null ? name : '$name (${isMeRelation(relation) ? currentL10n.relationMe : relation})';
 
-  String get title => 'Health summary — $displayName';
+  String get title => currentL10n.sumTitle(displayName);
 
   /// Builds the summary for the records of [subject] among [documents]
   /// (already saved; nothing else is read). [person] gives the name and
@@ -247,7 +250,7 @@ class DoctorSummary {
     final relation = person?.relation?.trim();
     return DoctorSummary(
       name: person?.name ??
-          (subject.isUnassigned ? unassignedName : (subject.isAll ? allRecordsName : 'Unknown')),
+          (subject.isUnassigned ? unassignedName : (subject.isAll ? allRecordsName : currentL10n.peopleUnknown)),
       relation: (relation == null ||
               relation.isEmpty ||
               relation.toLowerCase() == person!.name.toLowerCase())

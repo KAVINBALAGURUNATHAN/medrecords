@@ -877,6 +877,328 @@ class AppLocalizationsTa extends AppLocalizations {
   String get moreShareWithDoctor => 'டாக்டரிடம் பகிர்';
 
   @override
+  String get sumIntro =>
+      'MedRecords-இல் சேமித்த பதிவுகளிலிருந்து தயாரிக்கப்பட்டது. மதிப்புகள் அசல் ரிப்போர்ட்டுகளிலிருந்து நகலெடுக்கப்பட்டவை; விவரங்களுக்கு அசல்களைப் பாருங்கள்.';
+
+  @override
+  String get sumDisclaimer =>
+      'இது மருத்துவ ஆலோசனை அல்ல. முடிவுகளைப் பற்றி உங்கள் டாக்டரிடம் பேசுங்கள்.';
+
+  @override
+  String get sumDateNotWritten => 'தேதி எழுதப்படவில்லை';
+
+  @override
+  String sumGeneratedOn(String date) {
+    return 'தயாரித்த நாள்: $date';
+  }
+
+  @override
+  String sumWrittenUndated(String value) {
+    return '$value (தேதி இல்லாத ஆவணத்தில் எழுதியபடி)';
+  }
+
+  @override
+  String sumWrittenOn(String value, String date) {
+    return '$value ($date அன்று எழுதியபடி)';
+  }
+
+  @override
+  String sumPrescribedOn(String date) {
+    return '$date அன்று எழுதப்பட்டது';
+  }
+
+  @override
+  String sumPrescribedOnBy(String date, String doctor) {
+    return '$date அன்று $doctor எழுதியது';
+  }
+
+  @override
+  String sumCountTestResults(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n பரிசோதனை முடிவுகள்',
+      one: '1 பரிசோதனை முடிவு',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sumCountMedicines(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n மருந்துகள்',
+      one: '1 மருந்து',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sumCountDiagnoses(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n நோயறிதல்கள்',
+      one: '1 நோயறிதல்',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sumCountDocuments(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n ஆவணங்கள்',
+      one: '1 ஆவணம்',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sumCountRecords(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n பதிவுகள்',
+      one: '1 பதிவு',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sumIncludedNote(
+    String tests,
+    String medicines,
+    int days,
+    String diagnoses,
+    String documents,
+  ) {
+    return 'PDF-இல் இருப்பவை: எழுதியபடி நோயாளி விவரங்கள், $tests, கடைசி $days நாட்களில் எழுதப்பட்ட $medicines, ஆவணங்களில் எழுதிய $diagnoses, மற்றும் $documents பட்டியல். அசல் கோப்புகள் இணைக்கப்படாது.';
+  }
+
+  @override
+  String get sumItemPatient => 'எழுதியபடி நோயாளி விவரங்கள்';
+
+  @override
+  String sumItemMedicines(String medicines, int days) {
+    return 'கடைசி $days நாட்களில் எழுதப்பட்ட $medicines';
+  }
+
+  @override
+  String sumItemRecords(String records) {
+    return '$records — பட்டியல்';
+  }
+
+  @override
+  String sumUndatedLab(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other:
+          '$n ரிப்போர்ட்டுகளில் முடிவுகள் உள்ளன, ஆனால் தேதி இல்லை; எனவே அவற்றின் மதிப்புகள் இந்த அட்டவணையில் இல்லை. “சேர்க்கப்பட்ட ஆவணங்கள்” பகுதியைப் பாருங்கள்.',
+      one: '1 ரிப்போர்ட்டில் முடிவுகள் உள்ளன, ஆனால் தேதி இல்லை; எனவே அதன் மதிப்புகள் இந்த அட்டவணையில் இல்லை. “சேர்க்கப்பட்ட ஆவணங்கள்” பகுதியைப் பாருங்கள்.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sumUndatedRx(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n மருந்துச் சீட்டுகளில் தேதி இல்லை; அவை இங்கே காட்டப்படவில்லை.',
+      one: '1 மருந்துச் சீட்டில் தேதி இல்லை; அது இங்கே காட்டப்படவில்லை.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sumMissedLine(String name, int missed, int total) {
+    return '$name: $total டோஸ்களில் $missed தவறியது';
+  }
+
+  @override
+  String get sumMissedHeading => 'மருந்து வாரியாகத் தவறிய டோஸ்கள்';
+
+  @override
+  String get sumDoseSourceNote =>
+      'ஆப்பின் மருந்து நினைவூட்டல்களில் குறித்த டோஸ்களிலிருந்து கணக்கிடப்பட்டது. நேரத்திலிருந்து 2 மணி நேரத்திற்குள் குறிக்காத டோஸ் தவறியதாகக் கணக்கிடப்படும்.';
+
+  @override
+  String get sumFlagHigh => 'அதிகம்';
+
+  @override
+  String get sumFlagLow => 'குறைவு';
+
+  @override
+  String get sumUnassignedRecords => 'ஒதுக்கப்படாத பதிவுகள்';
+
+  @override
+  String get sumAllRecords => 'எல்லாப் பதிவுகளும்';
+
+  @override
+  String sumTitle(String name) {
+    return 'உடல்நலச் சுருக்கம் — $name';
+  }
+
+  @override
+  String get sumHealthSummary => 'உடல்நலச் சுருக்கம்';
+
+  @override
+  String get sumWhoFor => 'இந்தச் சுருக்கம் யாருக்கு?';
+
+  @override
+  String get sumPreviewFirst =>
+      'எதையும் பகிர்வதற்கு முன் ஒரு முன்னோட்டம் காட்டப்படும்.';
+
+  @override
+  String get sumPdfFailed =>
+      'PDF உருவாக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get sumLoadError => 'உங்கள் பதிவுகளைக் காட்ட முடியவில்லை.';
+
+  @override
+  String sumNoRecordsFor(String name) {
+    return '$name — பதிவுகள் இல்லை';
+  }
+
+  @override
+  String sumNoRecordsMessage(String name) {
+    return 'சுருக்கம் உருவாக்க, ஒரு பதிவைச் சேருங்கள் அல்லது இருக்கும் பதிவுகளை $name அவர்களுக்கு ஒதுக்குங்கள்.';
+  }
+
+  @override
+  String get sumScreenTitle => 'டாக்டரிடம் பகிர்';
+
+  @override
+  String get sumSharePdf => 'PDF-ஐப் பகிர்';
+
+  @override
+  String get sumPreparingPdf => 'PDF தயாராகிறது…';
+
+  @override
+  String get sumPdfWillInclude => 'PDF-இல் இருப்பவை:';
+
+  @override
+  String get sumOriginalsNotAttached => 'அசல் கோப்புகள் இணைக்கப்படாது.';
+
+  @override
+  String get sumNothingUploaded =>
+      'எதுவும் பதிவேற்றப்படாது. “PDF-ஐப் பகிர்” உங்கள் ஃபோனின் பகிர்வு மெனுவைத் திறக்கும்; யாருக்கு அனுப்புவது என்பதை நீங்களே தேர்ந்தெடுப்பீர்கள்.';
+
+  @override
+  String get sumSharingUnavailable =>
+      'இந்தச் சாதனத்தில் பகிர முடியாது. சுருக்கத்தில் என்ன இருக்கும் என்பதை இந்த முன்னோட்டம் காட்டுகிறது.';
+
+  @override
+  String get sumPatient => 'நோயாளி';
+
+  @override
+  String get sumName => 'பெயர்';
+
+  @override
+  String get sumRelation => 'உறவு';
+
+  @override
+  String get sumAge => 'வயது';
+
+  @override
+  String get sumGender => 'பாலினம்';
+
+  @override
+  String get sumNotWritten => 'ஆவணங்களில் எழுதப்படவில்லை';
+
+  @override
+  String get sumRecordsDated => 'பதிவுகளின் தேதிகள்';
+
+  @override
+  String get sumNoDated => 'தேதியுள்ள ஆவணங்கள் இல்லை';
+
+  @override
+  String get sumRecentTests => 'சமீபத்திய பரிசோதனை முடிவுகள்';
+
+  @override
+  String get sumNoTests =>
+      'தேதியுள்ள ரிப்போர்ட்டுகளில் பரிசோதனை முடிவுகள் இல்லை.';
+
+  @override
+  String get sumFlagNote =>
+      'குறி: மதிப்பும் அச்சிட்ட வரம்பும் எண்களாக இருந்தால் மட்டுமே அதிகம் / குறைவு காட்டப்படும். வரம்புகள் கடைசி ரிப்போர்ட்டிலிருந்து எடுக்கப்பட்டவை; லேப்புக்கு லேப் மாறலாம்.';
+
+  @override
+  String get sumMedicinesRecent => 'சமீபத்தில் எழுதப்பட்ட மருந்துகள்';
+
+  @override
+  String sumMedicinesNote(int days) {
+    return 'கடைசி $days நாட்களின் மருந்துச் சீட்டுகளிலிருந்து. இவை இன்னும் எடுக்கப்படுகின்றனவா என்பதை இது காட்டாது.';
+  }
+
+  @override
+  String sumNoMedicines(int days) {
+    return 'கடைசி $days நாட்களின் மருந்துச் சீட்டுகளில் மருந்துகள் இல்லை.';
+  }
+
+  @override
+  String get sumDiagnoses => 'ஆவணங்களில் எழுதிய நோயறிதல்கள்';
+
+  @override
+  String get sumNoDiagnoses =>
+      'சேமித்த ஆவணங்களில் நோயறிதல் எதுவும் எழுதப்படவில்லை.';
+
+  @override
+  String get sumDocumentsIncluded => 'சேர்க்கப்பட்ட ஆவணங்கள்';
+
+  @override
+  String sumRange(String range) {
+    return 'வரம்பு: $range';
+  }
+
+  @override
+  String sumPrevious(String values) {
+    return 'முந்தையவை: $values';
+  }
+
+  @override
+  String get sumColTest => 'பரிசோதனை';
+
+  @override
+  String get sumColLatest => 'கடைசி மதிப்பு';
+
+  @override
+  String get sumColRange => 'வரம்பு';
+
+  @override
+  String get sumColFlag => 'குறி';
+
+  @override
+  String get sumColPrevious => 'முந்தைய மதிப்புகள்';
+
+  @override
+  String get sumColDate => 'தேதி';
+
+  @override
+  String get sumColType => 'வகை';
+
+  @override
+  String get sumColTitle => 'தலைப்பு';
+
+  @override
+  String get sumColHospital => 'மருத்துவமனை / லேப்';
+
+  @override
+  String sumFontNote(String placeholder) {
+    return 'சில எழுத்துகளை (உதாரணமாக எமோஜி அல்லது சில மொழி எழுத்துகள்) இந்த PDF-இல் காட்ட முடியாது; அவை \"$placeholder\" ஆகத் தெரியும். அசல் ஆவணங்களை அல்லது ஆப்பைப் பாருங்கள்.';
+  }
+
+  @override
+  String sumPage(int page, int pages) {
+    return 'பக்கம் $page/$pages';
+  }
+
+  @override
   String onboardingWelcomeTitle(String appName) {
     return '$appName-க்கு வரவேற்கிறோம்';
   }

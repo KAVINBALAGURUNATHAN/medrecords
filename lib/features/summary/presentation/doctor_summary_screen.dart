@@ -21,6 +21,7 @@ import '../data/doctor_summary_pdf_fonts.dart';
 import '../data/summary_sharer.dart';
 import '../domain/doctor_summary.dart';
 import '../domain/summary_text.dart';
+import '../../../l10n/l10n.dart';
 
 /// Asks whose summary to make. [initial] is marked when it is a single
 /// person or Unassigned. Resolves to null when dismissed.
@@ -34,6 +35,7 @@ Future<PersonFilter?> showSummaryPersonPicker(
     isScrollControlled: true,
     builder: (sheetContext) {
       final theme = Theme.of(sheetContext);
+      final l = sheetContext.l10n;
       Widget option(PersonFilter value, String label, IconData icon) {
         final selected = value == initial;
         return ListTile(
@@ -42,7 +44,7 @@ Future<PersonFilter?> showSummaryPersonPicker(
           title: Text(label),
           selected: selected,
           trailing: selected
-              ? const Icon(Icons.check, color: AppColors.primary, semanticLabel: 'Selected')
+              ? Icon(Icons.check, color: AppColors.primary, semanticLabel: l.peopleSelected)
               : null,
           onTap: () => Navigator.pop(sheetContext, value),
         );
@@ -57,22 +59,22 @@ Future<PersonFilter?> showSummaryPersonPicker(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
               child: Semantics(
                 header: true,
-                child: Text('Who is this summary for?', style: theme.textTheme.titleLarge),
+                child: Text(l.sumWhoFor, style: theme.textTheme.titleLarge),
               ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
               child: Text(
-                'You will see a preview before anything is shared.',
+                l.sumPreviewFirst,
                 style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
               ),
             ),
             for (final p in people)
               option(PersonFilter.person(p.id), p.displayName, Icons.person_outline),
-            option(PersonFilter.unassigned, 'Unassigned records', Icons.help_outline),
+            option(PersonFilter.unassigned, l.sumUnassignedRecords, Icons.help_outline),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-              child: SecondaryButton(label: 'Cancel', onPressed: () => Navigator.pop(sheetContext)),
+              child: SecondaryButton(label: l.cancel, onPressed: () => Navigator.pop(sheetContext)),
             ),
           ],
         ),
@@ -144,6 +146,7 @@ class _DoctorSummaryScreenState extends State<DoctorSummaryScreen> {
 
   Future<void> _share(DoctorSummary summary) async {
     final messenger = ScaffoldMessenger.of(context);
+    final failed = context.l10n.sumPdfFailed;
     final box = _shareButtonKey.currentContext?.findRenderObject() as RenderBox?;
     final origin = box == null ? null : box.localToGlobal(Offset.zero) & box.size;
     setState(() => _sharing = true);
@@ -160,7 +163,7 @@ class _DoctorSummaryScreenState extends State<DoctorSummaryScreen> {
     } catch (e) {
       AppLogger.error('summary_share', e);
       messenger.showSnackBar(
-        const SnackBar(content: Text('Could not create the PDF. Please try again.')),
+        SnackBar(content: Text(failed)),
       );
     } finally {
       if (mounted) setState(() => _sharing = false);
@@ -193,7 +196,7 @@ class _DoctorSummaryScreenState extends State<DoctorSummaryScreen> {
             DoctorSummary? summary;
             if (snapshot.hasError) {
               AppLogger.error('summary_load', snapshot.error!);
-              body = const ErrorState(message: 'Unable to load your records.');
+              body = ErrorState(message: context.l10n.sumLoadError);
             } else if (snapshot.data == null || (_people != null && people == null)) {
               body = const LoadingState();
             } else {
@@ -211,15 +214,14 @@ class _DoctorSummaryScreenState extends State<DoctorSummaryScreen> {
               body = summary.isEmpty
                   ? EmptyState(
                       icon: Icons.description_outlined,
-                      title: 'No records for ${summary.name}',
-                      message: 'Add a record or assign existing records to '
-                          '${summary.name} to make a summary.',
+                      title: context.l10n.sumNoRecordsFor(summary.name),
+                      message: context.l10n.sumNoRecordsMessage(summary.name),
                     )
                   : _SummaryPreview(summary: summary, canShare: widget.sharer.canShare);
             }
             final ready = summary != null && !summary.isEmpty;
             return Scaffold(
-              appBar: AppBar(title: const Text('Share with doctor')),
+              appBar: AppBar(title: Text(context.l10n.sumScreenTitle)),
               body: body,
               bottomNavigationBar: ready && widget.sharer.canShare
                   ? SafeArea(
@@ -227,10 +229,10 @@ class _DoctorSummaryScreenState extends State<DoctorSummaryScreen> {
                         padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
                         child: PrimaryButton(
                           key: _shareButtonKey,
-                          label: 'Share PDF',
+                          label: context.l10n.sumSharePdf,
                           icon: Icons.ios_share,
                           loading: _sharing,
-                          loadingLabel: 'Preparing PDF…',
+                          loadingLabel: context.l10n.sumPreparingPdf,
                           onPressed: () => _share(summary!),
                         ),
                       ),
@@ -253,6 +255,7 @@ class _SummaryPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     final s = summary;
     final muted = theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary);
     return ListView(
@@ -261,7 +264,7 @@ class _SummaryPreview extends StatelessWidget {
         _InfoBox(
           children: [
             Text(
-              'The PDF will include:',
+              l.sumPdfWillInclude,
               style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700, color: AppColors.navy),
             ),
             const SizedBox(height: 4),
@@ -277,14 +280,10 @@ class _SummaryPreview extends StatelessWidget {
                 ),
               ),
             const SizedBox(height: 4),
-            Text('The original files are not attached.', style: theme.textTheme.bodyMedium),
+            Text(l.sumOriginalsNotAttached, style: theme.textTheme.bodyMedium),
             const SizedBox(height: 8),
             Text(
-              canShare
-                  ? 'Nothing is uploaded. Share PDF opens your phone’s share menu, and you choose '
-                      'who receives it.'
-                  : 'Sharing is not available on this device. This preview shows what the '
-                      'summary contains.',
+              canShare ? l.sumNothingUploaded : l.sumSharingUnavailable,
               style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
           ],
@@ -303,26 +302,22 @@ class _SummaryPreview extends StatelessWidget {
         Text(summaryIntro, style: muted),
         const SizedBox(height: 20),
 
-        const SectionHeader('Patient'),
+        SectionHeader(l.sumPatient),
         _SummaryCard(children: [
-          _Field('Name', s.name),
-          if (s.relation != null) _Field('Relation', s.relation!),
-          _Field('Age', s.age == null ? 'Not written in the documents' : writtenValueText(s.age!)),
-          _Field('Gender', s.sex == null ? 'Not written in the documents' : writtenValueText(s.sex!)),
-          _Field('Records dated', recordsRangeText(s) ?? 'No dated documents'),
+          _Field(l.sumName, s.name),
+          if (s.relation != null) _Field(l.sumRelation, isMeRelation(s.relation) ? l.relationMe : s.relation!),
+          _Field(l.sumAge, s.age == null ? l.sumNotWritten : writtenValueText(s.age!)),
+          _Field(l.sumGender, s.sex == null ? l.sumNotWritten : writtenValueText(s.sex!)),
+          _Field(l.sumRecordsDated, recordsRangeText(s) ?? l.sumNoDated),
         ]),
         const SizedBox(height: 20),
 
-        const SectionHeader('Recent test results'),
+        SectionHeader(l.sumRecentTests),
         if (s.labTests.isEmpty)
-          const _SummaryCard(children: [_None('No test results in dated reports.')])
+          _SummaryCard(children: [_None(l.sumNoTests)])
         else ...[
           for (final t in s.labTests) ...[_LabTestCard(test: t), const SizedBox(height: 8)],
-          Text(
-            'Flag: High / Low only where the value and the printed range are plain numbers. '
-            'Ranges are from the latest report; they can differ between labs.',
-            style: muted,
-          ),
+          Text(l.sumFlagNote, style: muted),
         ],
         if (s.undatedLabReports > 0) ...[
           const SizedBox(height: 4),
@@ -330,19 +325,14 @@ class _SummaryPreview extends StatelessWidget {
         ],
         const SizedBox(height: 20),
 
-        const SectionHeader('Medicines prescribed recently'),
+        SectionHeader(l.sumMedicinesRecent),
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
-          child: Text(
-            'From prescriptions dated in the last ${DoctorSummary.medicineWindowDays} days. '
-            'This does not show whether they are still being taken.',
-            style: muted,
-          ),
+          child: Text(l.sumMedicinesNote(DoctorSummary.medicineWindowDays), style: muted),
         ),
         if (s.medicines.isEmpty)
-          const _SummaryCard(children: [
-            _None('No medicines on prescriptions from the last '
-                '${DoctorSummary.medicineWindowDays} days.'),
+          _SummaryCard(children: [
+            _None(l.sumNoMedicines(DoctorSummary.medicineWindowDays)),
           ])
         else
           _SummaryCard(children: [
@@ -380,9 +370,9 @@ class _SummaryPreview extends StatelessWidget {
         ],
         const SizedBox(height: 20),
 
-        const SectionHeader('Diagnoses written in documents'),
+        SectionHeader(l.sumDiagnoses),
         _SummaryCard(children: [
-          if (s.diagnoses.isEmpty) const _None('No diagnosis is written in the saved documents.'),
+          if (s.diagnoses.isEmpty) _None(l.sumNoDiagnoses),
           for (final (i, d) in s.diagnoses.indexed) ...[
             if (i > 0) const Divider(height: 20),
             MergeSemantics(
@@ -398,7 +388,7 @@ class _SummaryPreview extends StatelessWidget {
         ]),
         const SizedBox(height: 20),
 
-        const SectionHeader('Documents included'),
+        SectionHeader(l.sumDocumentsIncluded),
         _SummaryCard(children: [
           for (final (i, d) in s.documents.indexed) ...[
             if (i > 0) const Divider(height: 20),
@@ -539,10 +529,10 @@ class _LabTestCard extends StatelessWidget {
               ],
             ),
             if (test.latest.referenceRange != null)
-              Text('Range: ${test.latest.referenceRange}', style: muted),
+              Text(context.l10n.sumRange(test.latest.referenceRange!), style: muted),
             if (test.previous.isNotEmpty) ...[
               const SizedBox(height: 4),
-              Text('Previous: ${previousValuesText(test)}', style: muted),
+              Text(context.l10n.sumPrevious(previousValuesText(test)), style: muted),
             ],
           ],
         ),
