@@ -175,6 +175,289 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreShareWithDoctor => 'Share with doctor';
 
   @override
+  String get medDoseStatusTaken => 'Taken';
+
+  @override
+  String get medDoseStatusSkipped => 'Skipped';
+
+  @override
+  String get medDoseStatusMissed => 'Missed';
+
+  @override
+  String get medDayPartMorning => 'Morning';
+
+  @override
+  String get medDayPartAfternoon => 'Afternoon';
+
+  @override
+  String get medDayPartEvening => 'Evening';
+
+  @override
+  String get medDayPartNight => 'Night';
+
+  @override
+  String medAdherenceNoneYet(int days) {
+    return 'No doses to count in the last $days days yet.';
+  }
+
+  @override
+  String medAdherenceLine(int taken, int total, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$taken of $total doses taken in the last $days days',
+      one: '$taken of $total dose taken in the last $days days',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String medSummaryDoseLine(int taken, int total, int days) {
+    return 'Doses taken in the last $days days: $taken of $total';
+  }
+
+  @override
+  String get medDayStatusAllTaken => 'All taken';
+
+  @override
+  String get medDayStatusNoneMissed => 'None missed';
+
+  @override
+  String get medDayStatusSomeMissed => 'Some missed';
+
+  @override
+  String get medDayStatusAllMissed => 'All missed';
+
+  @override
+  String get medDayStatusNothingDue => 'Nothing due';
+
+  @override
+  String get medDayStatusInProgress => 'In progress';
+
+  @override
+  String medCountTaken(int count) {
+    return '$count taken';
+  }
+
+  @override
+  String medCountSkipped(int count) {
+    return '$count skipped';
+  }
+
+  @override
+  String medCountMissed(int count) {
+    return '$count missed';
+  }
+
+  @override
+  String medCountStillDue(int count) {
+    return '$count still due';
+  }
+
+  @override
+  String medLabelWithDetails(String label, String details) {
+    return '$label: $details';
+  }
+
+  @override
+  String medWithBrackets(String text, String details) {
+    return '$text ($details)';
+  }
+
+  @override
+  String medMissedThisWeek(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count doses missed this week',
+      one: '1 dose missed this week',
+      zero: 'No doses missed this week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String medMissedInLastDays(int count, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count missed in the last $days days',
+      zero: 'None missed in the last $days days',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String medDoseChartSummary(int days, int taken, int missed, int skipped) {
+    return 'Last $days days: $taken taken, $missed missed, $skipped skipped';
+  }
+
+  @override
+  String medTakenOfTotal(int taken, int total) {
+    return '$taken of $total taken';
+  }
+
+  @override
+  String medWeekCountsLine(String week, int taken, int total) {
+    return 'Week of $week: $taken of $total';
+  }
+
+  @override
+  String medNoMissedInLastDays(int days) {
+    return 'No missed doses in the last $days days.';
+  }
+
+  @override
+  String get medReminderKindFollowUp => 'Follow-up visit';
+
+  @override
+  String get medReminderKindRepeatTest => 'Repeat test';
+
+  @override
+  String get medReminderKindCustom => 'Reminder';
+
+  @override
+  String get medNotifMedicineTitle => 'Medicine reminder';
+
+  @override
+  String get medNotifHiddenMedicineBody =>
+      'Time for a medicine. Open the app to see which.';
+
+  @override
+  String get medNotifReminderTitle => 'Health reminder';
+
+  @override
+  String get medNotifHiddenReminderBody =>
+      'You have a reminder. Open the app to see it.';
+
+  @override
+  String get medNotifAppointmentTitle => 'Appointment reminder';
+
+  @override
+  String get medNotifMissedTitle => 'Missed doses today';
+
+  @override
+  String medNotifMissedBodyHidden(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count doses today were not marked as taken. Open the app to see which.',
+      one: '1 dose today was not marked as taken. Open the app to see which.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String medNotifMissedBodyNames(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count doses today were not marked as taken: $names.',
+      one: '1 dose today was not marked as taken: $names.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String medNotifPrescribedByOn(String doctor, String date) {
+    return 'as prescribed by $doctor on $date';
+  }
+
+  @override
+  String medNotifPrescribedBy(String doctor) {
+    return 'as prescribed by $doctor';
+  }
+
+  @override
+  String medNotifPrescribedOn(String date) {
+    return 'as prescribed on $date';
+  }
+
+  @override
+  String medNotifMedicineBody(String medicine) {
+    return 'Reminder: $medicine';
+  }
+
+  @override
+  String medNotifMedicineBodyWithOrigin(String medicine, String origin) {
+    return 'Reminder: $medicine ($origin)';
+  }
+
+  @override
+  String medVisitInMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'in $minutes minutes',
+      one: 'in 1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String medVisitInHours(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: 'in $hours hours',
+      one: 'in 1 hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String medVisitTodayAt(String time) {
+    return 'today at $time';
+  }
+
+  @override
+  String get medVisitToday => 'today';
+
+  @override
+  String medVisitTomorrowAt(String time) {
+    return 'tomorrow at $time';
+  }
+
+  @override
+  String get medVisitTomorrow => 'tomorrow';
+
+  @override
+  String medVisitOnDateAt(String date, String time) {
+    return 'on $date at $time';
+  }
+
+  @override
+  String medVisitOnDate(String date) {
+    return 'on $date';
+  }
+
+  @override
+  String medNotifVisitBody(String when) {
+    return 'Doctor visit $when';
+  }
+
+  @override
+  String get medNotifActionTaken => 'Taken';
+
+  @override
+  String get medNotifActionSkip => 'Skip';
+
+  @override
+  String get medNotifChannelReminders => 'Reminders';
+
+  @override
+  String get medNotifChannelRemindersDescription =>
+      'Medicine, follow-up and repeat-test reminders you set up';
+
+  @override
+  String get medNotifChannelAlarms => 'Medicine alarms';
+
+  @override
+  String get medNotifChannelAlarmsDescription =>
+      'Medicine reminders in alarm mode: they ring until you tap Taken or Skip';
+
+  @override
   String onboardingWelcomeTitle(String appName) {
     return 'Welcome to $appName';
   }

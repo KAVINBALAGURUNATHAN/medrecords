@@ -1,4 +1,5 @@
 import '../../../core/utils/date_format.dart';
+import '../../../l10n/l10n.dart';
 import 'dose_log.dart';
 import 'medication_plan.dart';
 
@@ -6,25 +7,33 @@ import 'medication_plan.dart';
 /// icon and words; colour is never the only signal.
 enum DayDoseStatus {
   /// Every dose due that day was marked taken.
-  allTaken('All taken'),
+  allTaken,
 
   /// None missed, but some were skipped.
-  noneMissed('None missed'),
+  noneMissed,
 
   /// At least one dose missed, but not all.
-  someMissed('Some missed'),
+  someMissed,
 
   /// Every dose due that day was missed.
-  allMissed('All missed'),
+  allMissed,
 
   /// No doses were planned that day.
-  nothingDue('Nothing due'),
+  nothingDue,
 
   /// Today, with doses still to come and none missed so far.
-  inProgress('In progress');
+  inProgress;
 
-  const DayDoseStatus(this.label);
-  final String label;
+  String get label => labelIn(currentL10n);
+
+  String labelIn(AppLocalizations l) => switch (this) {
+        allTaken => l.medDayStatusAllTaken,
+        noneMissed => l.medDayStatusNoneMissed,
+        someMissed => l.medDayStatusSomeMissed,
+        allMissed => l.medDayStatusAllMissed,
+        nothingDue => l.medDayStatusNothingDue,
+        inProgress => l.medDayStatusInProgress,
+      };
 }
 
 /// The doses of one day: what was taken, skipped or missed, and how many
@@ -50,16 +59,18 @@ class DayDoses {
 
   /// "All taken, 2 of 2" / "Some missed: 1 taken, 1 missed" / "Nothing due"
   /// (spoken by screen readers for each day).
-  String get description {
+  String get description => describe(currentL10n);
+
+  String describe(AppLocalizations l) {
     final s = status;
-    if (s == DayDoseStatus.nothingDue) return s.label;
+    if (s == DayDoseStatus.nothingDue) return s.labelIn(l);
     final parts = [
-      if (counts.taken > 0) '${counts.taken} taken',
-      if (counts.skipped > 0) '${counts.skipped} skipped',
-      if (counts.missed > 0) '${counts.missed} missed',
-      if (due > 0) '$due still due',
+      if (counts.taken > 0) l.medCountTaken(counts.taken),
+      if (counts.skipped > 0) l.medCountSkipped(counts.skipped),
+      if (counts.missed > 0) l.medCountMissed(counts.missed),
+      if (due > 0) l.medCountStillDue(due),
     ];
-    return '${s.label}: ${parts.join(', ')}';
+    return l.medLabelWithDetails(s.labelIn(l), parts.join(', '));
   }
 }
 
@@ -190,30 +201,33 @@ abstract final class DoseTrends {
       ];
 }
 
-String _doses(int n) => n == 1 ? '1 dose' : '$n doses';
-
 /// "2 doses missed this week" / "No doses missed this week".
-String missedThisWeekLine(int missed) => missed == 0 ? 'No doses missed this week' : '${_doses(missed)} missed this week';
+String missedThisWeekLine(int missed, {AppLocalizations? l10n}) => (l10n ?? currentL10n).medMissedThisWeek(missed);
 
 /// "2 missed in the last 7 days" / "None missed in the last 7 days".
-String missedInLastDaysLine(int missed, {int days = 7}) =>
-    missed == 0 ? 'None missed in the last $days days' : '$missed missed in the last $days days';
+String missedInLastDaysLine(int missed, {int days = 7, AppLocalizations? l10n}) =>
+    (l10n ?? currentL10n).medMissedInLastDays(missed, days);
 
 /// "Last 7 days: 12 taken, 2 missed, 1 skipped".
-String doseChartSummary(DoseCounts c, {required int days}) =>
-    'Last $days days: ${c.taken} taken, ${c.missed} missed, ${c.skipped} skipped';
+String doseChartSummary(DoseCounts c, {required int days, AppLocalizations? l10n}) =>
+    (l10n ?? currentL10n).medDoseChartSummary(days, c.taken, c.missed, c.skipped);
 
 /// "12 of 14 taken (2 missed)" / "14 of 14 taken".
-String planCountsText(DoseCounts c) {
+String planCountsText(DoseCounts c, {AppLocalizations? l10n}) {
+  final l = l10n ?? currentL10n;
   final extra = [
-    if (c.missed > 0) '${c.missed} missed',
-    if (c.skipped > 0) '${c.skipped} skipped',
+    if (c.missed > 0) l.medCountMissed(c.missed),
+    if (c.skipped > 0) l.medCountSkipped(c.skipped),
   ];
-  return '${c.taken} of ${c.total} taken${extra.isEmpty ? '' : ' (${extra.join(', ')})'}';
+  final base = l.medTakenOfTotal(c.taken, c.total);
+  return extra.isEmpty ? base : l.medWithBrackets(base, extra.join(', '));
 }
 
 /// "Week of 28 Sep: 13 of 14".
-String weekCountsLine(WeekDoses w) => 'Week of ${formatDayMonth(w.weekStart)}: ${w.counts.taken} of ${w.counts.total}';
+String weekCountsLine(WeekDoses w, {AppLocalizations? l10n}) {
+  final l = l10n ?? currentL10n;
+  return l.medWeekCountsLine(formatDayMonth(w.weekStart, locale: l.localeName), w.counts.taken, w.counts.total);
+}
 
 /// "No missed doses in the last 7 days." (empty state of the missed list).
-String noMissedLine(int days) => 'No missed doses in the last $days days.';
+String noMissedLine(int days, {AppLocalizations? l10n}) => (l10n ?? currentL10n).medNoMissedInLastDays(days);

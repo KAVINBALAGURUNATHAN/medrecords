@@ -175,6 +175,271 @@ class AppLocalizationsTa extends AppLocalizations {
   String get moreShareWithDoctor => 'டாக்டரிடம் பகிர்';
 
   @override
+  String get medDoseStatusTaken => 'எடுக்கப்பட்டது';
+
+  @override
+  String get medDoseStatusSkipped => 'தவிர்க்கப்பட்டது';
+
+  @override
+  String get medDoseStatusMissed => 'தவறியது';
+
+  @override
+  String get medDayPartMorning => 'காலை';
+
+  @override
+  String get medDayPartAfternoon => 'மதியம்';
+
+  @override
+  String get medDayPartEvening => 'மாலை';
+
+  @override
+  String get medDayPartNight => 'இரவு';
+
+  @override
+  String medAdherenceNoneYet(int days) {
+    return 'கடந்த $days நாட்களில் கணக்கிட இன்னும் டோஸ் எதுவும் இல்லை.';
+  }
+
+  @override
+  String medAdherenceLine(int taken, int total, int days) {
+    return 'கடந்த $days நாட்களில் $total டோஸில் $taken எடுக்கப்பட்டது';
+  }
+
+  @override
+  String medSummaryDoseLine(int taken, int total, int days) {
+    return 'கடந்த $days நாட்களில் எடுத்த டோஸ்: $total-இல் $taken';
+  }
+
+  @override
+  String get medDayStatusAllTaken => 'எல்லாம் எடுக்கப்பட்டது';
+
+  @override
+  String get medDayStatusNoneMissed => 'எதுவும் தவறவில்லை';
+
+  @override
+  String get medDayStatusSomeMissed => 'சில தவறின';
+
+  @override
+  String get medDayStatusAllMissed => 'எல்லாம் தவறின';
+
+  @override
+  String get medDayStatusNothingDue => 'டோஸ் எதுவும் இல்லை';
+
+  @override
+  String get medDayStatusInProgress => 'நடந்துகொண்டிருக்கிறது';
+
+  @override
+  String medCountTaken(int count) {
+    return '$count எடுக்கப்பட்டது';
+  }
+
+  @override
+  String medCountSkipped(int count) {
+    return '$count தவிர்க்கப்பட்டது';
+  }
+
+  @override
+  String medCountMissed(int count) {
+    return '$count தவறியது';
+  }
+
+  @override
+  String medCountStillDue(int count) {
+    return '$count இன்னும் எடுக்க வேண்டும்';
+  }
+
+  @override
+  String medLabelWithDetails(String label, String details) {
+    return '$label: $details';
+  }
+
+  @override
+  String medWithBrackets(String text, String details) {
+    return '$text ($details)';
+  }
+
+  @override
+  String medMissedThisWeek(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'இந்த வாரம் $count டோஸ் தவறின',
+      one: 'இந்த வாரம் 1 டோஸ் தவறியது',
+      zero: 'இந்த வாரம் டோஸ் எதுவும் தவறவில்லை',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String medMissedInLastDays(int count, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'கடந்த $days நாட்களில் $count தவறின',
+      zero: 'கடந்த $days நாட்களில் எதுவும் தவறவில்லை',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String medDoseChartSummary(int days, int taken, int missed, int skipped) {
+    return 'கடந்த $days நாட்கள்: $taken எடுக்கப்பட்டது, $missed தவறியது, $skipped தவிர்க்கப்பட்டது';
+  }
+
+  @override
+  String medTakenOfTotal(int taken, int total) {
+    return '$total-இல் $taken எடுக்கப்பட்டது';
+  }
+
+  @override
+  String medWeekCountsLine(String week, int taken, int total) {
+    return '$week முதல் ஒரு வாரம்: $total-இல் $taken';
+  }
+
+  @override
+  String medNoMissedInLastDays(int days) {
+    return 'கடந்த $days நாட்களில் தவறிய டோஸ் எதுவும் இல்லை.';
+  }
+
+  @override
+  String get medReminderKindFollowUp => 'மறு வருகை';
+
+  @override
+  String get medReminderKindRepeatTest => 'மீண்டும் பரிசோதனை';
+
+  @override
+  String get medReminderKindCustom => 'நினைவூட்டல்';
+
+  @override
+  String get medNotifMedicineTitle => 'மருந்து நினைவூட்டல்';
+
+  @override
+  String get medNotifHiddenMedicineBody =>
+      'மருந்து எடுக்கும் நேரம். எந்த மருந்து என்று பார்க்க ஆப்பைத் திறக்கவும்.';
+
+  @override
+  String get medNotifReminderTitle => 'உடல்நல நினைவூட்டல்';
+
+  @override
+  String get medNotifHiddenReminderBody =>
+      'உங்களுக்கு ஒரு நினைவூட்டல் உள்ளது. பார்க்க ஆப்பைத் திறக்கவும்.';
+
+  @override
+  String get medNotifAppointmentTitle => 'டாக்டர் சந்திப்பு நினைவூட்டல்';
+
+  @override
+  String get medNotifMissedTitle => 'இன்று தவறிய டோஸ்';
+
+  @override
+  String medNotifMissedBodyHidden(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'இன்று $count டோஸ் எடுத்ததாகக் குறிக்கப்படவில்லை. எவை என்று பார்க்க ஆப்பைத் திறக்கவும்.',
+      one: 'இன்று 1 டோஸ் எடுத்ததாகக் குறிக்கப்படவில்லை. எது என்று பார்க்க ஆப்பைத் திறக்கவும்.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String medNotifMissedBodyNames(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'இன்று $count டோஸ் எடுத்ததாகக் குறிக்கப்படவில்லை: $names.',
+      one: 'இன்று 1 டோஸ் எடுத்ததாகக் குறிக்கப்படவில்லை: $names.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String medNotifPrescribedByOn(String doctor, String date) {
+    return '$date அன்று $doctor எழுதியபடி';
+  }
+
+  @override
+  String medNotifPrescribedBy(String doctor) {
+    return '$doctor எழுதியபடி';
+  }
+
+  @override
+  String medNotifPrescribedOn(String date) {
+    return '$date அன்று எழுதியபடி';
+  }
+
+  @override
+  String medNotifMedicineBody(String medicine) {
+    return 'நினைவூட்டல்: $medicine';
+  }
+
+  @override
+  String medNotifMedicineBodyWithOrigin(String medicine, String origin) {
+    return 'நினைவூட்டல்: $medicine ($origin)';
+  }
+
+  @override
+  String medVisitInMinutes(int minutes) {
+    return 'இன்னும் $minutes நிமிடத்தில்';
+  }
+
+  @override
+  String medVisitInHours(int hours) {
+    return 'இன்னும் $hours மணி நேரத்தில்';
+  }
+
+  @override
+  String medVisitTodayAt(String time) {
+    return 'இன்று $time மணிக்கு';
+  }
+
+  @override
+  String get medVisitToday => 'இன்று';
+
+  @override
+  String medVisitTomorrowAt(String time) {
+    return 'நாளை $time மணிக்கு';
+  }
+
+  @override
+  String get medVisitTomorrow => 'நாளை';
+
+  @override
+  String medVisitOnDateAt(String date, String time) {
+    return '$date அன்று $time மணிக்கு';
+  }
+
+  @override
+  String medVisitOnDate(String date) {
+    return '$date அன்று';
+  }
+
+  @override
+  String medNotifVisitBody(String when) {
+    return 'டாக்டர் சந்திப்பு: $when';
+  }
+
+  @override
+  String get medNotifActionTaken => 'எடுத்தேன்';
+
+  @override
+  String get medNotifActionSkip => 'தவிர்';
+
+  @override
+  String get medNotifChannelReminders => 'நினைவூட்டல்கள்';
+
+  @override
+  String get medNotifChannelRemindersDescription =>
+      'நீங்கள் அமைத்த மருந்து, மறு வருகை, மீண்டும் பரிசோதனை நினைவூட்டல்கள்';
+
+  @override
+  String get medNotifChannelAlarms => 'மருந்து அலாரங்கள்';
+
+  @override
+  String get medNotifChannelAlarmsDescription =>
+      'அலாரம் முறையில் மருந்து நினைவூட்டல்கள்: \"எடுத்தேன்\" அல்லது \"தவிர்\" தட்டும் வரை ஒலிக்கும்';
+
+  @override
   String onboardingWelcomeTitle(String appName) {
     return '$appName-க்கு வரவேற்கிறோம்';
   }

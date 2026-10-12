@@ -398,6 +398,360 @@ abstract class AppLocalizations {
   /// **'Share with doctor'**
   String get moreShareWithDoctor;
 
+  /// No description provided for @medDoseStatusTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken'**
+  String get medDoseStatusTaken;
+
+  /// No description provided for @medDoseStatusSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get medDoseStatusSkipped;
+
+  /// No description provided for @medDoseStatusMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get medDoseStatusMissed;
+
+  /// No description provided for @medDayPartMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning'**
+  String get medDayPartMorning;
+
+  /// No description provided for @medDayPartAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Afternoon'**
+  String get medDayPartAfternoon;
+
+  /// No description provided for @medDayPartEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening'**
+  String get medDayPartEvening;
+
+  /// No description provided for @medDayPartNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Night'**
+  String get medDayPartNight;
+
+  /// No description provided for @medAdherenceNoneYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No doses to count in the last {days} days yet.'**
+  String medAdherenceNoneYet(int days);
+
+  /// No description provided for @medAdherenceLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{total, plural, =1{{taken} of {total} dose taken in the last {days} days} other{{taken} of {total} doses taken in the last {days} days}}'**
+  String medAdherenceLine(int taken, int total, int days);
+
+  /// No description provided for @medSummaryDoseLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Doses taken in the last {days} days: {taken} of {total}'**
+  String medSummaryDoseLine(int taken, int total, int days);
+
+  /// No description provided for @medDayStatusAllTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'All taken'**
+  String get medDayStatusAllTaken;
+
+  /// No description provided for @medDayStatusNoneMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'None missed'**
+  String get medDayStatusNoneMissed;
+
+  /// No description provided for @medDayStatusSomeMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Some missed'**
+  String get medDayStatusSomeMissed;
+
+  /// No description provided for @medDayStatusAllMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'All missed'**
+  String get medDayStatusAllMissed;
+
+  /// No description provided for @medDayStatusNothingDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing due'**
+  String get medDayStatusNothingDue;
+
+  /// No description provided for @medDayStatusInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get medDayStatusInProgress;
+
+  /// No description provided for @medCountTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} taken'**
+  String medCountTaken(int count);
+
+  /// No description provided for @medCountSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} skipped'**
+  String medCountSkipped(int count);
+
+  /// No description provided for @medCountMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} missed'**
+  String medCountMissed(int count);
+
+  /// No description provided for @medCountStillDue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} still due'**
+  String medCountStillDue(int count);
+
+  /// No description provided for @medLabelWithDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: {details}'**
+  String medLabelWithDetails(String label, String details);
+
+  /// No description provided for @medWithBrackets.
+  ///
+  /// In en, this message translates to:
+  /// **'{text} ({details})'**
+  String medWithBrackets(String text, String details);
+
+  /// No description provided for @medMissedThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No doses missed this week} =1{1 dose missed this week} other{{count} doses missed this week}}'**
+  String medMissedThisWeek(int count);
+
+  /// No description provided for @medMissedInLastDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{None missed in the last {days} days} other{{count} missed in the last {days} days}}'**
+  String medMissedInLastDays(int count, int days);
+
+  /// No description provided for @medDoseChartSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Last {days} days: {taken} taken, {missed} missed, {skipped} skipped'**
+  String medDoseChartSummary(int days, int taken, int missed, int skipped);
+
+  /// No description provided for @medTakenOfTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{taken} of {total} taken'**
+  String medTakenOfTotal(int taken, int total);
+
+  /// No description provided for @medWeekCountsLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Week of {week}: {taken} of {total}'**
+  String medWeekCountsLine(String week, int taken, int total);
+
+  /// No description provided for @medNoMissedInLastDays.
+  ///
+  /// In en, this message translates to:
+  /// **'No missed doses in the last {days} days.'**
+  String medNoMissedInLastDays(int days);
+
+  /// No description provided for @medReminderKindFollowUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow-up visit'**
+  String get medReminderKindFollowUp;
+
+  /// No description provided for @medReminderKindRepeatTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat test'**
+  String get medReminderKindRepeatTest;
+
+  /// No description provided for @medReminderKindCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get medReminderKindCustom;
+
+  /// No description provided for @medNotifMedicineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine reminder'**
+  String get medNotifMedicineTitle;
+
+  /// No description provided for @medNotifHiddenMedicineBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Time for a medicine. Open the app to see which.'**
+  String get medNotifHiddenMedicineBody;
+
+  /// No description provided for @medNotifReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Health reminder'**
+  String get medNotifReminderTitle;
+
+  /// No description provided for @medNotifHiddenReminderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You have a reminder. Open the app to see it.'**
+  String get medNotifHiddenReminderBody;
+
+  /// No description provided for @medNotifAppointmentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment reminder'**
+  String get medNotifAppointmentTitle;
+
+  /// No description provided for @medNotifMissedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed doses today'**
+  String get medNotifMissedTitle;
+
+  /// No description provided for @medNotifMissedBodyHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 dose today was not marked as taken. Open the app to see which.} other{{count} doses today were not marked as taken. Open the app to see which.}}'**
+  String medNotifMissedBodyHidden(int count);
+
+  /// No description provided for @medNotifMissedBodyNames.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 dose today was not marked as taken: {names}.} other{{count} doses today were not marked as taken: {names}.}}'**
+  String medNotifMissedBodyNames(int count, String names);
+
+  /// No description provided for @medNotifPrescribedByOn.
+  ///
+  /// In en, this message translates to:
+  /// **'as prescribed by {doctor} on {date}'**
+  String medNotifPrescribedByOn(String doctor, String date);
+
+  /// No description provided for @medNotifPrescribedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'as prescribed by {doctor}'**
+  String medNotifPrescribedBy(String doctor);
+
+  /// No description provided for @medNotifPrescribedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'as prescribed on {date}'**
+  String medNotifPrescribedOn(String date);
+
+  /// No description provided for @medNotifMedicineBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder: {medicine}'**
+  String medNotifMedicineBody(String medicine);
+
+  /// No description provided for @medNotifMedicineBodyWithOrigin.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder: {medicine} ({origin})'**
+  String medNotifMedicineBodyWithOrigin(String medicine, String origin);
+
+  /// No description provided for @medVisitInMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, =1{in 1 minute} other{in {minutes} minutes}}'**
+  String medVisitInMinutes(int minutes);
+
+  /// No description provided for @medVisitInHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours, plural, =1{in 1 hour} other{in {hours} hours}}'**
+  String medVisitInHours(int hours);
+
+  /// No description provided for @medVisitTodayAt.
+  ///
+  /// In en, this message translates to:
+  /// **'today at {time}'**
+  String medVisitTodayAt(String time);
+
+  /// No description provided for @medVisitToday.
+  ///
+  /// In en, this message translates to:
+  /// **'today'**
+  String get medVisitToday;
+
+  /// No description provided for @medVisitTomorrowAt.
+  ///
+  /// In en, this message translates to:
+  /// **'tomorrow at {time}'**
+  String medVisitTomorrowAt(String time);
+
+  /// No description provided for @medVisitTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'tomorrow'**
+  String get medVisitTomorrow;
+
+  /// No description provided for @medVisitOnDateAt.
+  ///
+  /// In en, this message translates to:
+  /// **'on {date} at {time}'**
+  String medVisitOnDateAt(String date, String time);
+
+  /// No description provided for @medVisitOnDate.
+  ///
+  /// In en, this message translates to:
+  /// **'on {date}'**
+  String medVisitOnDate(String date);
+
+  /// No description provided for @medNotifVisitBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Doctor visit {when}'**
+  String medNotifVisitBody(String when);
+
+  /// No description provided for @medNotifActionTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken'**
+  String get medNotifActionTaken;
+
+  /// No description provided for @medNotifActionSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get medNotifActionSkip;
+
+  /// No description provided for @medNotifChannelReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get medNotifChannelReminders;
+
+  /// No description provided for @medNotifChannelRemindersDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine, follow-up and repeat-test reminders you set up'**
+  String get medNotifChannelRemindersDescription;
+
+  /// No description provided for @medNotifChannelAlarms.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine alarms'**
+  String get medNotifChannelAlarms;
+
+  /// No description provided for @medNotifChannelAlarmsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine reminders in alarm mode: they ring until you tap Taken or Skip'**
+  String get medNotifChannelAlarmsDescription;
+
   /// No description provided for @onboardingWelcomeTitle.
   ///
   /// In en, this message translates to:

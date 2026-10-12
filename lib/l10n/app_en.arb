@@ -104,6 +104,319 @@
   "moreMedicineHistory": "Medicine history",
   "moreEmergencyCard": "Emergency card",
   "moreShareWithDoctor": "Share with doctor",
+  "medDoseStatusTaken": "Taken",
+  "medDoseStatusSkipped": "Skipped",
+  "medDoseStatusMissed": "Missed",
+  "medDayPartMorning": "Morning",
+  "medDayPartAfternoon": "Afternoon",
+  "medDayPartEvening": "Evening",
+  "medDayPartNight": "Night",
+  "medAdherenceNoneYet": "No doses to count in the last {days} days yet.",
+  "@medAdherenceNoneYet": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "medAdherenceLine": "{total, plural, =1{{taken} of {total} dose taken in the last {days} days} other{{taken} of {total} doses taken in the last {days} days}}",
+  "@medAdherenceLine": {
+    "placeholders": {
+      "taken": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "medSummaryDoseLine": "Doses taken in the last {days} days: {taken} of {total}",
+  "@medSummaryDoseLine": {
+    "placeholders": {
+      "taken": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "medDayStatusAllTaken": "All taken",
+  "medDayStatusNoneMissed": "None missed",
+  "medDayStatusSomeMissed": "Some missed",
+  "medDayStatusAllMissed": "All missed",
+  "medDayStatusNothingDue": "Nothing due",
+  "medDayStatusInProgress": "In progress",
+  "medCountTaken": "{count} taken",
+  "@medCountTaken": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "medCountSkipped": "{count} skipped",
+  "@medCountSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "medCountMissed": "{count} missed",
+  "@medCountMissed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "medCountStillDue": "{count} still due",
+  "@medCountStillDue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "medLabelWithDetails": "{label}: {details}",
+  "@medLabelWithDetails": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "details": {
+        "type": "String"
+      }
+    }
+  },
+  "medWithBrackets": "{text} ({details})",
+  "@medWithBrackets": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      },
+      "details": {
+        "type": "String"
+      }
+    }
+  },
+  "medMissedThisWeek": "{count, plural, =0{No doses missed this week} =1{1 dose missed this week} other{{count} doses missed this week}}",
+  "@medMissedThisWeek": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "medMissedInLastDays": "{count, plural, =0{None missed in the last {days} days} other{{count} missed in the last {days} days}}",
+  "@medMissedInLastDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "medDoseChartSummary": "Last {days} days: {taken} taken, {missed} missed, {skipped} skipped",
+  "@medDoseChartSummary": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "taken": {
+        "type": "int"
+      },
+      "missed": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "medTakenOfTotal": "{taken} of {total} taken",
+  "@medTakenOfTotal": {
+    "placeholders": {
+      "taken": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "medWeekCountsLine": "Week of {week}: {taken} of {total}",
+  "@medWeekCountsLine": {
+    "placeholders": {
+      "week": {
+        "type": "String"
+      },
+      "taken": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "medNoMissedInLastDays": "No missed doses in the last {days} days.",
+  "@medNoMissedInLastDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "medReminderKindFollowUp": "Follow-up visit",
+  "medReminderKindRepeatTest": "Repeat test",
+  "medReminderKindCustom": "Reminder",
+  "medNotifMedicineTitle": "Medicine reminder",
+  "medNotifHiddenMedicineBody": "Time for a medicine. Open the app to see which.",
+  "medNotifReminderTitle": "Health reminder",
+  "medNotifHiddenReminderBody": "You have a reminder. Open the app to see it.",
+  "medNotifAppointmentTitle": "Appointment reminder",
+  "medNotifMissedTitle": "Missed doses today",
+  "medNotifMissedBodyHidden": "{count, plural, =1{1 dose today was not marked as taken. Open the app to see which.} other{{count} doses today were not marked as taken. Open the app to see which.}}",
+  "@medNotifMissedBodyHidden": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "medNotifMissedBodyNames": "{count, plural, =1{1 dose today was not marked as taken: {names}.} other{{count} doses today were not marked as taken: {names}.}}",
+  "@medNotifMissedBodyNames": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "medNotifPrescribedByOn": "as prescribed by {doctor} on {date}",
+  "@medNotifPrescribedByOn": {
+    "placeholders": {
+      "doctor": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "medNotifPrescribedBy": "as prescribed by {doctor}",
+  "@medNotifPrescribedBy": {
+    "placeholders": {
+      "doctor": {
+        "type": "String"
+      }
+    }
+  },
+  "medNotifPrescribedOn": "as prescribed on {date}",
+  "@medNotifPrescribedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "medNotifMedicineBody": "Reminder: {medicine}",
+  "@medNotifMedicineBody": {
+    "placeholders": {
+      "medicine": {
+        "type": "String"
+      }
+    }
+  },
+  "medNotifMedicineBodyWithOrigin": "Reminder: {medicine} ({origin})",
+  "@medNotifMedicineBodyWithOrigin": {
+    "placeholders": {
+      "medicine": {
+        "type": "String"
+      },
+      "origin": {
+        "type": "String"
+      }
+    }
+  },
+  "medVisitInMinutes": "{minutes, plural, =1{in 1 minute} other{in {minutes} minutes}}",
+  "@medVisitInMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "medVisitInHours": "{hours, plural, =1{in 1 hour} other{in {hours} hours}}",
+  "@medVisitInHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "medVisitTodayAt": "today at {time}",
+  "@medVisitTodayAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "medVisitToday": "today",
+  "medVisitTomorrowAt": "tomorrow at {time}",
+  "@medVisitTomorrowAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "medVisitTomorrow": "tomorrow",
+  "medVisitOnDateAt": "on {date} at {time}",
+  "@medVisitOnDateAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "medVisitOnDate": "on {date}",
+  "@medVisitOnDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "medNotifVisitBody": "Doctor visit {when}",
+  "@medNotifVisitBody": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "medNotifActionTaken": "Taken",
+  "medNotifActionSkip": "Skip",
+  "medNotifChannelReminders": "Reminders",
+  "medNotifChannelRemindersDescription": "Medicine, follow-up and repeat-test reminders you set up",
+  "medNotifChannelAlarms": "Medicine alarms",
+  "medNotifChannelAlarmsDescription": "Medicine reminders in alarm mode: they ring until you tap Taken or Skip",
   "onboardingWelcomeTitle": "Welcome to {appName}",
   "@onboardingWelcomeTitle": {
     "placeholders": {
