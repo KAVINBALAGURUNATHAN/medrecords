@@ -185,7 +185,10 @@ class _LegendItem extends StatelessWidget {
         children: [
           CustomPaint(size: const Size(18, 18), painter: _SwatchPainter(kind)),
           const SizedBox(width: 6),
-          Text(label, style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+          // Long words (Tamil at large text sizes) wrap instead of overflowing.
+          Flexible(
+            child: Text(label, style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+          ),
         ],
       );
 }
