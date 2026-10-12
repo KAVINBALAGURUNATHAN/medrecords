@@ -214,7 +214,7 @@ class _DocumentRemindersSheetState extends State<DocumentRemindersSheet> {
     final times = DoseTime.normalize(p.times).map((t) => formatDoseTime(context, t)).join(', ');
     if (p.endDate == null) return times;
     final l = context.l10n;
-    return '$times · ${l.medUntilDate(formatShortDate(p.endDate!, locale: l.localeName))}';
+    return '$times · ${l.medPlanUntilDate(formatShortDate(p.endDate!, locale: l.localeName))}';
   }
 
   (String, String) _text(FoundReminder f) {

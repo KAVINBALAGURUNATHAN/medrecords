@@ -2374,6 +2374,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get medNoReminderTimes => 'No reminder times';
 
   @override
+  String medPlanTimesADay(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count times a day',
+      one: 'Once a day',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String medSinceDate(String date) {
     return 'Since $date';
   }
@@ -2587,6 +2598,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get medInstructionsHint => 'e.g. after food';
 
   @override
+  String get medPlanOnlyWhenNeeded => 'Only when needed (SOS)';
+
+  @override
   String get medOnlyWhenNeededSubtitle =>
       'No reminders; the medicine is listed as “as needed”.';
 
@@ -2794,6 +2808,11 @@ class AppLocalizationsEn extends AppLocalizations {
       one: 'Reminder removed.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String medPlanUntilDate(String date) {
+    return 'until $date';
   }
 
   @override

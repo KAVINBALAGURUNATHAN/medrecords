@@ -165,7 +165,7 @@ class _PlanSetupSheetState extends State<PlanSetupSheet> {
           const SizedBox(height: 8),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: Text(l.medOnlyWhenNeeded),
+            title: Text(l.medPlanOnlyWhenNeeded),
             subtitle: Text(l.medOnlyWhenNeededSubtitle),
             value: _asNeeded,
             onChanged: (v) => setState(() => _asNeeded = v),

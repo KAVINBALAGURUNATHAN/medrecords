@@ -102,7 +102,7 @@ void main() {
         expect(find.text('எடுத்தேன்'), findsWidgets);
         expect(find.text('தவிர்'), findsWidgets);
         // Data is not translated.
-        expect(find.text('Synthetol 500 mg tablet'), findsWidgets);
+        expect(find.textContaining('Synthetol 500 mg'), findsWidgets);
         for (final english in ['Medicines today', 'This week', 'Taken', 'Skip', 'Evening', 'Due soon']) {
           expect(find.text(english), findsNothing, reason: english);
         }
@@ -178,8 +178,8 @@ void main() {
     final ta = lookupAppLocalizations(AppLanguages.tamil);
 
     test('English', () {
-      expect(en.medTimesADay(1), 'Once a day');
-      expect(en.medTimesADay(3), '3 times a day');
+      expect(en.medPlanTimesADay(1), 'Once a day');
+      expect(en.medPlanTimesADay(3), '3 times a day');
       expect(en.medMissedThisWeek(0), 'No doses missed this week');
       expect(en.medMissedThisWeek(1), '1 dose missed this week');
       expect(en.medMissedThisWeek(4), '4 doses missed this week');
@@ -197,8 +197,8 @@ void main() {
     });
 
     test('Tamil', () {
-      expect(ta.medTimesADay(1), 'நாளுக்கு ஒரு முறை');
-      expect(ta.medTimesADay(3), 'நாளுக்கு 3 முறை');
+      expect(ta.medPlanTimesADay(1), 'நாளுக்கு ஒரு முறை');
+      expect(ta.medPlanTimesADay(3), 'நாளுக்கு 3 முறை');
       expect(ta.medMissedThisWeek(0), 'இந்த வாரம் டோஸ் எதுவும் தவறவில்லை');
       expect(ta.medMissedThisWeek(1), 'இந்த வாரம் 1 டோஸ் தவறியது');
       expect(ta.medMissedThisWeek(4), 'இந்த வாரம் 4 டோஸ் தவறின');

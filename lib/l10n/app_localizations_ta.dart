@@ -2381,6 +2381,17 @@ class AppLocalizationsTa extends AppLocalizations {
   String get medNoReminderTimes => 'நினைவூட்டல் நேரம் இல்லை';
 
   @override
+  String medPlanTimesADay(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'நாளுக்கு $count முறை',
+      one: 'நாளுக்கு ஒரு முறை',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String medSinceDate(String date) {
     return '$date முதல்';
   }
@@ -2597,6 +2608,9 @@ class AppLocalizationsTa extends AppLocalizations {
   String get medInstructionsHint => 'எ.கா. சாப்பாட்டுக்குப் பின்';
 
   @override
+  String get medPlanOnlyWhenNeeded => 'தேவைப்படும்போது மட்டும் (SOS)';
+
+  @override
   String get medOnlyWhenNeededSubtitle =>
       'நினைவூட்டல் இல்லை; மருந்து “தேவைப்படும்போது” என்று காட்டப்படும்.';
 
@@ -2806,6 +2820,11 @@ class AppLocalizationsTa extends AppLocalizations {
       one: 'நினைவூட்டல் நீக்கப்பட்டது.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String medPlanUntilDate(String date) {
+    return '$date வரை';
   }
 
   @override

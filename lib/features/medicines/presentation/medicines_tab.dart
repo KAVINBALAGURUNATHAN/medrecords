@@ -197,7 +197,7 @@ class PlanCard extends StatelessWidget {
         byPart.putIfAbsent(DayPart.of(t.hour), () => []).add(formatDoseTime(context, t).replaceAll(' ', ' '));
       }
     }
-    final perDay = l.medTimesADay(plan.times.length);
+    final perDay = l.medPlanTimesADay(plan.times.length);
     final dates = plan.endDate == null
         ? l.medSinceDate(formatLongDate(plan.startDate, locale: l.localeName))
         : l.medDateRange(

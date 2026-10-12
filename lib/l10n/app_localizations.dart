@@ -3824,6 +3824,12 @@ abstract class AppLocalizations {
   /// **'No reminder times'**
   String get medNoReminderTimes;
 
+  /// No description provided for @medPlanTimesADay.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Once a day} other{{count} times a day}}'**
+  String medPlanTimesADay(int count);
+
   /// No description provided for @medSinceDate.
   ///
   /// In en, this message translates to:
@@ -4172,6 +4178,12 @@ abstract class AppLocalizations {
   /// **'e.g. after food'**
   String get medInstructionsHint;
 
+  /// No description provided for @medPlanOnlyWhenNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Only when needed (SOS)'**
+  String get medPlanOnlyWhenNeeded;
+
   /// No description provided for @medOnlyWhenNeededSubtitle.
   ///
   /// In en, this message translates to:
@@ -4447,6 +4459,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{Reminder removed.} other{Reminders removed.}}'**
   String medRemindersRemoved(int count);
+
+  /// No description provided for @medPlanUntilDate.
+  ///
+  /// In en, this message translates to:
+  /// **'until {date}'**
+  String medPlanUntilDate(String date);
 
   /// No description provided for @medTimesNotClear.
   ///

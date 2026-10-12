@@ -463,8 +463,8 @@
   "medChangeError": "Unable to change this medicine. Please try again.",
   "medAsNeededNoReminders": "As needed — no reminders",
   "medNoReminderTimes": "No reminder times",
-  "medTimesADay": "{count, plural, =1{Once a day} other{{count} times a day}}",
-  "@medTimesADay": {
+  "medPlanTimesADay": "{count, plural, =1{Once a day} other{{count} times a day}}",
+  "@medPlanTimesADay": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -626,7 +626,7 @@
   "medDoseHint": "e.g. 1 tablet",
   "medInstructionsOptional": "Instructions (optional)",
   "medInstructionsHint": "e.g. after food",
-  "medOnlyWhenNeeded": "Only when needed (SOS)",
+  "medPlanOnlyWhenNeeded": "Only when needed (SOS)",
   "medOnlyWhenNeededSubtitle": "No reminders; the medicine is listed as “as needed”.",
   "medReminderTimesSuggested": "Reminder times (suggested)",
   "medReminderTimes": "Reminder times",
@@ -809,8 +809,8 @@
       }
     }
   },
-  "medUntilDate": "until {date}",
-  "@medUntilDate": {
+  "medPlanUntilDate": "until {date}",
+  "@medPlanUntilDate": {
     "placeholders": {
       "date": {
         "type": "String"
