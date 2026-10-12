@@ -10,6 +10,7 @@ import '../../medicines/domain/dose_log.dart';
 import '../../people/domain/person.dart' show isMeRelation;
 import '../domain/summary_text.dart';
 import 'doctor_summary_pdf_fonts.dart';
+import 'shaped_pdf_text.dart';
 import '../../../l10n/l10n.dart';
 
 /// Unicode characters the built-in PDF fonts can draw through
@@ -37,8 +38,14 @@ const unsupportedCharPlaceholder = '?';
 /// [fallbackSupports] is true (bundled Tamil / Devanagari), can draw.
 /// Other characters (emoji, other scripts…) become
 /// [unsupportedCharPlaceholder]; the PDF then carries a note to check the
-/// originals. Never throws.
-({String text, bool replaced}) pdfSafeText(String input, {bool Function(int rune)? fallbackSupports}) {
+/// originals. With [keepUnicode] (text shaped by Flutter, see
+/// shaped_pdf_text.dart) typographic marks stay as Unicode instead of
+/// WinAnsi bytes. Never throws.
+({String text, bool replaced}) pdfSafeText(
+  String input, {
+  bool Function(int rune)? fallbackSupports,
+  bool keepUnicode = false,
+}) {
   final out = StringBuffer();
   var replaced = false;
   for (final rune in input.runes) {
@@ -47,7 +54,7 @@ const unsupportedCharPlaceholder = '?';
     } else if (fallbackSupports != null && rune > 0xFF && fallbackSupports(rune)) {
       out.writeCharCode(rune);
     } else if (_winAnsi[rune] case final code?) {
-      out.writeCharCode(code);
+      out.writeCharCode(keepUnicode ? rune : code);
     } else if (_lookAlikes[rune] case final s?) {
       out.write(s);
     } else if (rune == 0x09 || rune == 0x0D) {
@@ -79,30 +86,44 @@ pw.ThemeData summaryPdfTheme(SummaryPdfFonts? fonts) => pw.ThemeData.withFont(
       fontFallback: fonts?.regular ?? const [],
     );
 
-/// A4 PDF of [summary]. Latin text uses the PDF built-in Helvetica fonts;
-/// with [fonts] (see [SummaryPdfFonts.loadBundled]) Tamil and Devanagari
-/// text is drawn with the bundled Noto fonts instead of "?".
+/// A4 PDF of [summary]. Latin text uses the PDF built-in Helvetica fonts.
+/// With [fonts] (see [SummaryPdfFonts.loadBundled]) Tamil and Devanagari
+/// runs are shaped by Flutter's text engine and embedded as images (see
+/// shaped_pdf_text.dart); if that is unavailable they are drawn glyph by
+/// glyph with the bundled Noto fonts. Without [fonts] they become "?".
 Future<Uint8List> buildDoctorSummaryPdf(DoctorSummary summary, {SummaryPdfFonts? fonts}) async {
-  final pdf = buildDoctorSummaryDocument(summary, fonts: fonts);
-  return pdf.save();
+  if (fonts == null || !await loadShapingFonts()) {
+    return buildDoctorSummaryDocument(summary, fonts: fonts).save();
+  }
+  final shaped = ShapedTextCache();
+  // Pass 1 records each complex-script run with the width layout gives it;
+  // the runs are rasterised; pass 2 finds them all. Widths never depend on
+  // the runs' heights, so a third pass is only a safety net.
+  for (var pass = 0;; pass++) {
+    final bytes = await buildDoctorSummaryDocument(summary, fonts: fonts, shaped: shaped).save();
+    if (!shaped.hasPending || pass == 2) return bytes;
+    await shaped.rasterisePending();
+  }
 }
 
 /// The summary as a [pw.Document] (before saving), see [buildDoctorSummaryPdf].
 /// Headings and labels are in the app's language ([currentL10n]); Tamil
-/// needs [fonts] (Noto Sans Tamil fallback). Note: the pdf package does not
-/// shape complex scripts, so some Tamil vowel signs and conjuncts can look
-/// different from the app (letters stay readable).
-pw.Document buildDoctorSummaryDocument(DoctorSummary summary, {SummaryPdfFonts? fonts}) {
+/// needs [fonts] (Noto Sans Tamil). With [shaped], text runs containing
+/// Tamil / Devanagari are taken from that cache as shaped images (and
+/// recorded there when missing); Latin-only text is always PDF text.
+pw.Document buildDoctorSummaryDocument(DoctorSummary summary, {SummaryPdfFonts? fonts, ShapedTextCache? shaped}) {
   final l = currentL10n;
   var replaced = false;
   final boldFallback = fonts?.bold ?? const <pw.Font>[];
-  String t(String s) {
-    final r = pdfSafeText(s, fallbackSupports: fonts?.supports);
+  String t(String s, {bool keepUnicode = false}) {
+    final r = pdfSafeText(s, fallbackSupports: fonts?.supports, keepUnicode: keepUnicode);
     if (r.replaced) replaced = true;
     return r.text;
   }
 
-  pw.Widget text(String s, {double size = 10, bool bold = false, PdfColor? color}) => pw.Text(
+  bool shape(String s) => shaped != null && needsShaping(s);
+
+  pw.Widget plainText(String s, {double size = 10, bool bold = false, PdfColor? color}) => pw.Text(
         t(s),
         style: pw.TextStyle(
           fontSize: size,
@@ -111,6 +132,14 @@ pw.Document buildDoctorSummaryDocument(DoctorSummary summary, {SummaryPdfFonts? 
           color: color ?? _navy,
         ),
       );
+
+  pw.Widget text(String s, {double size = 10, bool bold = false, PdfColor? color}) => shape(s)
+      ? shaped!.widget(
+          [ShapedSpan(t(s, keepUnicode: true), bold: bold, color: color ?? _navy)],
+          size,
+          plainText(s, size: size, bold: bold, color: color),
+        )
+      : plainText(s, size: size, bold: bold, color: color);
 
   pw.Widget section(String title) => pw.Padding(
         padding: const pw.EdgeInsets.only(top: 16, bottom: 6),
@@ -130,9 +159,7 @@ pw.Document buildDoctorSummaryDocument(DoctorSummary summary, {SummaryPdfFonts? 
         child: text(s, size: 9, bold: bold, color: color),
       );
 
-  pw.Widget field(String label, String value) => pw.Padding(
-        padding: const pw.EdgeInsets.only(bottom: 3),
-        child: pw.RichText(
+  pw.Widget plainField(String label, String value) => pw.RichText(
           text: pw.TextSpan(
             style: const pw.TextStyle(fontSize: 10, color: _navy),
             children: [
@@ -140,7 +167,20 @@ pw.Document buildDoctorSummaryDocument(DoctorSummary summary, {SummaryPdfFonts? 
               pw.TextSpan(text: t(value)),
             ],
           ),
-        ),
+        );
+
+  pw.Widget field(String label, String value) => pw.Padding(
+        padding: const pw.EdgeInsets.only(bottom: 3),
+        child: shape('$label$value')
+            ? shaped!.widget(
+                [
+                  ShapedSpan(t('$label: ', keepUnicode: true), bold: true, color: _navy), // l10n-ignore: label is already localized
+                  ShapedSpan(t(value, keepUnicode: true), color: _navy),
+                ],
+                10,
+                plainField(label, value),
+              )
+            : plainField(label, value),
       );
 
   final s = summary;
@@ -169,8 +209,8 @@ pw.Document buildDoctorSummaryDocument(DoctorSummary summary, {SummaryPdfFonts? 
           0: pw.FlexColumnWidth(2.2),
           1: pw.FlexColumnWidth(2),
           2: pw.FlexColumnWidth(1.5),
-          3: pw.FlexColumnWidth(0.8),
-          4: pw.FlexColumnWidth(3.2),
+          3: pw.FlexColumnWidth(1.1), // room for one word, also in Tamil
+          4: pw.FlexColumnWidth(2.9),
         },
         children: [
           pw.TableRow(
@@ -294,7 +334,8 @@ pw.Document buildDoctorSummaryDocument(DoctorSummary summary, {SummaryPdfFonts? 
       child: pw.Row(
         mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
         children: [
-          text(summaryDisclaimer, size: 8, color: _muted),
+          pw.Expanded(child: text(summaryDisclaimer, size: 8, color: _muted)),
+          pw.SizedBox(width: 12),
           text(l.sumPage(context.pageNumber, context.pagesCount), size: 8, color: _muted),
         ],
       ),
