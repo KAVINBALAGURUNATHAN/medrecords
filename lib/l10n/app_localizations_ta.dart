@@ -202,7 +202,12 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String medAdherenceLine(int taken, int total, int days) {
-    return 'கடந்த $days நாட்களில் $total டோஸில் $taken எடுக்கப்பட்டது';
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'கடந்த $days நாட்களில் $total டோஸில் $taken எடுக்கப்பட்டது',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -380,12 +385,22 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String medVisitInMinutes(int minutes) {
-    return 'இன்னும் $minutes நிமிடத்தில்';
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'இன்னும் $minutes நிமிடத்தில்',
+    );
+    return '$_temp0';
   }
 
   @override
   String medVisitInHours(int hours) {
-    return 'இன்னும் $hours மணி நேரத்தில்';
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: 'இன்னும் $hours மணி நேரத்தில்',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1492,7 +1507,13 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String trendsChartSemantics(String name, int count, String from, String to) {
-    return '$name வரைபடம்: $from முதல் $to வரை $count முடிவுகள். மதிப்புகள் கீழே உள்ளன.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$name வரைபடம்: $from முதல் $to வரை $count முடிவுகள். மதிப்புகள் கீழே உள்ளன.',
+    );
+    return '$_temp0';
   }
 
   @override

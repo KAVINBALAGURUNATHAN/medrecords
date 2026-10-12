@@ -12,7 +12,7 @@
   "trendsResultsCount": "{count, plural, =1{1 முடிவு} other{{count} முடிவுகள்}}",
   "trendsShadedRange": "நிழலிட்ட பகுதி: கடைசி ரிப்போர்ட்டில் உள்ள சாதாரண அளவு ({range})",
   "trendsLatestRange": "கடைசி சாதாரண அளவு: {range}",
-  "trendsChartSemantics": "{name} வரைபடம்: {from} முதல் {to} வரை {count} முடிவுகள். மதிப்புகள் கீழே உள்ளன.",
+  "trendsChartSemantics": "{count, plural, other{{name} வரைபடம்: {from} முதல் {to} வரை {count} முடிவுகள். மதிப்புகள் கீழே உள்ளன.}}",
   "trendsDoseHistoryLoadError": "டோஸ் வரலாற்றைக் காட்ட முடியவில்லை.",
   "trendsEveryone": "அனைவரும்",
   "trendsNoDosesTitle": "காட்ட இன்னும் டோஸ் இல்லை",
