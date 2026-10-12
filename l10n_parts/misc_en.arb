@@ -274,5 +274,263 @@
         "type": "int"
       }
     }
-  }
+  },
+  "aboutPrivacyPolicy": "Privacy policy",
+  "aboutPrivacySubtitle": "What the app stores, and where",
+  "aboutLicences": "Open-source licences",
+  "aboutVersion": "Version {version}",
+  "@aboutVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "ppTitle": "{app} privacy policy",
+  "@ppTitle": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "ppLastUpdated": "Last updated {date}",
+  "@ppLastUpdated": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ppPermissionsHeading": "Permissions (Android)",
+  "ppPermissionsIntro": "The app does not ask for camera, storage, location or contacts permissions. Photos and files come from the phone’s own camera and file pickers, which give the app only what you choose.",
+  "permInternetLabel": "Internet",
+  "permInternetReason": "Used only in builds that offer cloud reading, to send one document for cloud reading after you choose it. Your records are never uploaded otherwise.",
+  "permNetworkLabel": "View network connections",
+  "permNetworkReason": "Added by Google’s ML Kit text-recognition library (its data-transport component), which can check whether the phone is online. The app itself does not use it.",
+  "permBiometricLabel": "Fingerprint / face unlock",
+  "permBiometricReason": "For the optional app lock. The phone checks your fingerprint, face, PIN or pattern; the app never sees or stores them.",
+  "permFingerprintLabel": "Fingerprint unlock (older Android)",
+  "permFingerprintReason": "Added by Android’s biometric library: fingerprint unlock for the optional app lock on older Android versions. The phone checks your fingerprint; the app never sees or stores it.",
+  "permNotificationsLabel": "Notifications",
+  "permNotificationsReason": "For medicine and follow-up reminders you set up. You can refuse it; reminders are then only listed in the app.",
+  "permBootLabel": "Run at startup",
+  "permBootReason": "Puts your reminders back after the phone restarts. Nothing else runs at startup.",
+  "permFullScreenLabel": "Full-screen alerts",
+  "permFullScreenReason": "Only for the optional medicine alarm mode (off by default): a medicine reminder shows on the full screen and rings until you tap Taken or Skip. Asked for only when you turn alarm mode on. Nothing from your records is shown before you unlock the phone.",
+  "permVibrateLabel": "Vibration",
+  "permVibrateReason": "Added by the notifications library so a reminder can vibrate.",
+  "ppShortTitle": "In short",
+  "ppShort1": "{app} keeps your family’s medical records on this phone. There is no account, no advertising and no analytics. We (the developer) cannot see your records.",
+  "@ppShort1": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "ppStoredTitle": "What is stored, and where",
+  "ppStored1": "Documents you add (photos, PDFs, files shared from other apps), the details you or the app fill in (dates, doctors, tests, medicines), family members, emergency cards, reminders and the doses you mark as taken or skipped are stored only in this app’s private storage on this phone.",
+  "ppStored2": "The database is encrypted with SQLCipher and every document file with AES-256-GCM. The keys are protected by the phone’s secure key storage (Android Keystore, iOS Keychain).",
+  "ppStored3": "Records are excluded from the phone’s automatic device and cloud backups. Encryption cannot protect records on a rooted, jailbroken or otherwise compromised phone.",
+  "ppReadingTitle": "How documents are read",
+  "ppReading1": "Text is read from documents on the phone: PDF text directly, and photos with on-device text recognition. The app then suggests details for you to check.",
+  "ppReadingCloud": "Optional cloud reading: only when you tap “Read with cloud AI” for a document and agree, that one document’s extracted text (or its photo, when the text is unusable) is sent to the developer’s server, which passes it to an AI provider to be read and returns the details. The server does not store the document and does not log its content. The AI provider receives the document under its own terms. Cloud reading is off unless you choose it.",
+  "ppReadingNoCloud": "Cloud reading is not available in this version: no document leaves the phone to be read.",
+  "ppBackupsTitle": "Backups",
+  "ppBackups1": "Backups are made only when you ask. A backup is a single .mrbak file encrypted with a password you choose (Argon2id and AES-256-GCM). You choose where it goes: saved on the phone or shared to an app or location you pick. Anyone with the file and the password can open it; the developer cannot recover a forgotten password.",
+  "ppLockTitle": "App lock",
+  "ppLock1": "App lock is optional and off by default. It uses the phone’s own fingerprint, face, PIN or pattern. The app never sees or stores them. It can also hide the app in recent apps and block screenshots on Android.",
+  "ppNotificationsTitle": "Notifications",
+  "ppNotifications1": "Reminders are shown as phone notifications, which can appear on the lock screen. Medicine names are hidden in notifications by default; you can choose to show them in Settings.",
+  "ppNotifications2": "Medicine reminders have Taken and Skip buttons. A tap on them while the app is closed is kept in the phone’s secure storage (only which reminder and when, no names) until the app next opens.",
+  "ppSharingTitle": "Sharing",
+  "ppSharing1": "The app shares something only when you tap Share: for example a doctor summary PDF, an emergency card or a backup file. You choose who receives it through your phone’s share menu.",
+  "ppTrackingTitle": "No tracking",
+  "ppTracking1": "The app contains no advertising, analytics or crash-reporting services, and keeps no logs in released versions.",
+  "ppAdviceTitle": "Not medical advice",
+  "ppAdvice1": "{app} stores and organises what your documents say. It does not diagnose or give medical advice. Always check with your doctor.",
+  "@ppAdvice1": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "ppDeletingTitle": "Deleting your data",
+  "ppDeleting1": "Deleting a record removes it and its file from the phone. Uninstalling the app deletes all records stored in it. Backup files you saved elsewhere stay where you put them.",
+  "ppChildrenTitle": "Children",
+  "ppChildren1": "Parents and carers can keep records for their children. All of it stays on the phone as described above.",
+  "ppContactTitle": "Contact",
+  "ppContact1": "Questions about privacy: {contact}. If this policy changes, the new version will be in the app and at the same web address.",
+  "@ppContact1": {
+    "placeholders": {
+      "contact": {
+        "type": "String"
+      }
+    }
+  },
+  "bkEncrypting": "Encrypting backup…",
+  "bkCreateFailed": "The backup could not be created. Please try again.",
+  "bkShareFailed": "Sharing failed. Try “Save to device” instead.",
+  "bkSaved": "Backup saved.",
+  "bkSaveFailed": "Saving failed. Try “Share” instead.",
+  "bkFileOpenFailed": "The file could not be opened.",
+  "bkChecking": "Checking backup…",
+  "bkWrongPasswordTitle": "Wrong password",
+  "bkWrongPasswordBody": "That password does not open this backup. Check it and try again.",
+  "bkRestoring": "Restoring…",
+  "bkRestoreComplete": "Restore complete: {counts}.",
+  "@bkRestoreComplete": {
+    "placeholders": {
+      "counts": {
+        "type": "String"
+      }
+    }
+  },
+  "bkRestoreFailed": "Restore failed. Your current records were not changed.",
+  "bkTitle": "Backup & restore",
+  "bkBackupHeader": "Backup",
+  "bkBackupIntro": "Saves all records, family members and document files into one file, encrypted with a password you choose. Keep it somewhere safe, for example on a computer or a USB drive. The app does not upload it anywhere.",
+  "bkCreate": "Create backup",
+  "bkReady": "Backup ready: {file}",
+  "@bkReady": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "bkShare": "Share…",
+  "bkSaveToDevice": "Save to device…",
+  "bkRestoreHeader": "Restore",
+  "bkRestoreIntro": "Opens a .mrbak backup file. You will see what it contains before anything is changed. Restoring replaces all records on this phone.",
+  "bkRestoreButton": "Restore from backup…",
+  "bkCountPeople": "{n, plural, =1{1 family member} other{{n} family members}}",
+  "@bkCountPeople": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bkCountFiles": "{n, plural, =1{1 document file} other{{n} document files}}",
+  "@bkCountFiles": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bkErrWrongPassword": "Wrong password. Check it and try again.",
+  "bkErrDamaged": "This backup file is damaged or was changed, so it cannot be restored. Your current records were not changed.",
+  "bkErrNewer": "This backup was made by a newer version of Medical Records. Update the app, then restore it.",
+  "bkErrInvalid": "This is not a Medical Records backup file.",
+  "bkErrUnreadable": "The backup could not be read. Your current records were not changed.",
+  "bkReplaceTitle": "Replace all records?",
+  "bkContains": "Backup from {date} contains:",
+  "@bkContains": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bkReplaceWarning": "This replaces all records on this phone. Records added since the backup will be removed.",
+  "bkReplace": "Replace",
+  "bkChoosePassword": "Choose a backup password",
+  "bkPasswordWarning": "This password cannot be recovered. Without it the backup cannot be opened, by you or by anyone else. Anyone who knows it can open the backup.",
+  "bkPasswordLabel": "Password (at least 8 characters)",
+  "bkShowPassword": "Show password",
+  "bkHidePassword": "Hide password",
+  "bkPasswordTooShort": "Use at least {n} characters",
+  "@bkPasswordTooShort": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bkPasswordRepeat": "Enter the password again",
+  "bkPasswordMismatch": "The passwords do not match",
+  "bkPasswordTitle": "Backup password",
+  "bkPasswordUsed": "Password used for this backup",
+  "bkOpen": "Open backup",
+  "bkShareTitle": "MedRecords backup",
+  "bkSaveDialogTitle": "Save backup",
+  "lockDelayImmediately": "Immediately",
+  "lockDelayOneMinute": "After 1 minute",
+  "lockDelayFiveMinutes": "After 5 minutes",
+  "lockReasonEnable": "Confirm to turn on app lock",
+  "lockReasonDisable": "Confirm to turn off app lock",
+  "lockReasonUnlock": "Unlock Medical Records",
+  "secBackupTitle": "Backup & restore",
+  "secBackupSubtitle": "Encrypted with a password you choose",
+  "secNoScreenLockTitle": "Set up a screen lock first",
+  "secNoScreenLockBody": "App lock uses your phone’s own fingerprint, face unlock, PIN, pattern or password. This phone has none set up, so app lock was not turned on.\n\nAdd a screen lock in your phone’s Settings, then try again.",
+  "secTooManyAttempts": "Too many attempts. Try again in a moment.",
+  "secEnableFailed": "App lock could not be turned on. Please try again.",
+  "secAppLock": "App lock",
+  "secAppLockSubtitle": "Unlock with your fingerprint, face, or phone PIN / pattern",
+  "secLockAgain": "Lock again after leaving the app",
+  "secHideRecents": "Hide in recent apps",
+  "secHideRecentsIos": "Covers the app in the app switcher. Screenshots are not blocked on iPhone.",
+  "secHideRecentsAndroid": "Shows a blank preview in recent apps and blocks screenshots.",
+  "lockTooManyAttempts": "Too many attempts. Wait a moment, or unlock your phone first, then try again.",
+  "lockNoScreenLock": "This phone no longer has a screen lock. Set a PIN, pattern or password in the phone’s settings to unlock.",
+  "lockCheckFailed": "Could not check your identity. Please try again.",
+  "lockTitle": "Medical Records is locked",
+  "lockBody": "Use your fingerprint, face, or phone PIN, pattern or password to open your records.",
+  "lockUnlock": "Unlock",
+  "lockUnlocking": "Unlocking…",
+  "shareUnsupported": "Medical Records can import PDFs and photos (JPG, PNG, WebP).",
+  "shareFailed": "Unable to open a shared file. Please try sharing it again.",
+  "shareSavedCount": "{n, plural, =1{Record saved} other{{n} records saved}}",
+  "@shareSavedCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "shareAddDocuments": "Add {n} documents",
+  "@shareAddDocuments": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "shareNext": "Next: document {n} of {total}.",
+  "@shareNext": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "shareCheckEach": "You will check each one before it is saved.",
+  "sharePdfN": "PDF {n}",
+  "@sharePdfN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sharePhotoN": "Photo {n}",
+  "@sharePhotoN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "shareReviewNext": "Review next",
+  "shareReviewOneByOne": "Review one by one",
+  "shareStop": "Stop",
+  "shareFilesStay": "Files stay on this device."
 }

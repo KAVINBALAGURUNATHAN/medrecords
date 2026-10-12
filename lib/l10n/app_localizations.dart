@@ -2054,6 +2054,822 @@ abstract class AppLocalizations {
   /// **'Page {page}/{pages}'**
   String sumPage(int page, int pages);
 
+  /// No description provided for @aboutPrivacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get aboutPrivacyPolicy;
+
+  /// No description provided for @aboutPrivacySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What the app stores, and where'**
+  String get aboutPrivacySubtitle;
+
+  /// No description provided for @aboutLicences.
+  ///
+  /// In en, this message translates to:
+  /// **'Open-source licences'**
+  String get aboutLicences;
+
+  /// No description provided for @aboutVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String aboutVersion(String version);
+
+  /// No description provided for @ppTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{app} privacy policy'**
+  String ppTitle(String app);
+
+  /// No description provided for @ppLastUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Last updated {date}'**
+  String ppLastUpdated(String date);
+
+  /// No description provided for @ppPermissionsHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions (Android)'**
+  String get ppPermissionsHeading;
+
+  /// No description provided for @ppPermissionsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'The app does not ask for camera, storage, location or contacts permissions. Photos and files come from the phone’s own camera and file pickers, which give the app only what you choose.'**
+  String get ppPermissionsIntro;
+
+  /// No description provided for @permInternetLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Internet'**
+  String get permInternetLabel;
+
+  /// No description provided for @permInternetReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Used only in builds that offer cloud reading, to send one document for cloud reading after you choose it. Your records are never uploaded otherwise.'**
+  String get permInternetReason;
+
+  /// No description provided for @permNetworkLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'View network connections'**
+  String get permNetworkLabel;
+
+  /// No description provided for @permNetworkReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Added by Google’s ML Kit text-recognition library (its data-transport component), which can check whether the phone is online. The app itself does not use it.'**
+  String get permNetworkReason;
+
+  /// No description provided for @permBiometricLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Fingerprint / face unlock'**
+  String get permBiometricLabel;
+
+  /// No description provided for @permBiometricReason.
+  ///
+  /// In en, this message translates to:
+  /// **'For the optional app lock. The phone checks your fingerprint, face, PIN or pattern; the app never sees or stores them.'**
+  String get permBiometricReason;
+
+  /// No description provided for @permFingerprintLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Fingerprint unlock (older Android)'**
+  String get permFingerprintLabel;
+
+  /// No description provided for @permFingerprintReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Added by Android’s biometric library: fingerprint unlock for the optional app lock on older Android versions. The phone checks your fingerprint; the app never sees or stores it.'**
+  String get permFingerprintReason;
+
+  /// No description provided for @permNotificationsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get permNotificationsLabel;
+
+  /// No description provided for @permNotificationsReason.
+  ///
+  /// In en, this message translates to:
+  /// **'For medicine and follow-up reminders you set up. You can refuse it; reminders are then only listed in the app.'**
+  String get permNotificationsReason;
+
+  /// No description provided for @permBootLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Run at startup'**
+  String get permBootLabel;
+
+  /// No description provided for @permBootReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Puts your reminders back after the phone restarts. Nothing else runs at startup.'**
+  String get permBootReason;
+
+  /// No description provided for @permFullScreenLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Full-screen alerts'**
+  String get permFullScreenLabel;
+
+  /// No description provided for @permFullScreenReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Only for the optional medicine alarm mode (off by default): a medicine reminder shows on the full screen and rings until you tap Taken or Skip. Asked for only when you turn alarm mode on. Nothing from your records is shown before you unlock the phone.'**
+  String get permFullScreenReason;
+
+  /// No description provided for @permVibrateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Vibration'**
+  String get permVibrateLabel;
+
+  /// No description provided for @permVibrateReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Added by the notifications library so a reminder can vibrate.'**
+  String get permVibrateReason;
+
+  /// No description provided for @ppShortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'In short'**
+  String get ppShortTitle;
+
+  /// No description provided for @ppShort1.
+  ///
+  /// In en, this message translates to:
+  /// **'{app} keeps your family’s medical records on this phone. There is no account, no advertising and no analytics. We (the developer) cannot see your records.'**
+  String ppShort1(String app);
+
+  /// No description provided for @ppStoredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What is stored, and where'**
+  String get ppStoredTitle;
+
+  /// No description provided for @ppStored1.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents you add (photos, PDFs, files shared from other apps), the details you or the app fill in (dates, doctors, tests, medicines), family members, emergency cards, reminders and the doses you mark as taken or skipped are stored only in this app’s private storage on this phone.'**
+  String get ppStored1;
+
+  /// No description provided for @ppStored2.
+  ///
+  /// In en, this message translates to:
+  /// **'The database is encrypted with SQLCipher and every document file with AES-256-GCM. The keys are protected by the phone’s secure key storage (Android Keystore, iOS Keychain).'**
+  String get ppStored2;
+
+  /// No description provided for @ppStored3.
+  ///
+  /// In en, this message translates to:
+  /// **'Records are excluded from the phone’s automatic device and cloud backups. Encryption cannot protect records on a rooted, jailbroken or otherwise compromised phone.'**
+  String get ppStored3;
+
+  /// No description provided for @ppReadingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How documents are read'**
+  String get ppReadingTitle;
+
+  /// No description provided for @ppReading1.
+  ///
+  /// In en, this message translates to:
+  /// **'Text is read from documents on the phone: PDF text directly, and photos with on-device text recognition. The app then suggests details for you to check.'**
+  String get ppReading1;
+
+  /// No description provided for @ppReadingCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional cloud reading: only when you tap “Read with cloud AI” for a document and agree, that one document’s extracted text (or its photo, when the text is unusable) is sent to the developer’s server, which passes it to an AI provider to be read and returns the details. The server does not store the document and does not log its content. The AI provider receives the document under its own terms. Cloud reading is off unless you choose it.'**
+  String get ppReadingCloud;
+
+  /// No description provided for @ppReadingNoCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud reading is not available in this version: no document leaves the phone to be read.'**
+  String get ppReadingNoCloud;
+
+  /// No description provided for @ppBackupsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backups'**
+  String get ppBackupsTitle;
+
+  /// No description provided for @ppBackups1.
+  ///
+  /// In en, this message translates to:
+  /// **'Backups are made only when you ask. A backup is a single .mrbak file encrypted with a password you choose (Argon2id and AES-256-GCM). You choose where it goes: saved on the phone or shared to an app or location you pick. Anyone with the file and the password can open it; the developer cannot recover a forgotten password.'**
+  String get ppBackups1;
+
+  /// No description provided for @ppLockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock'**
+  String get ppLockTitle;
+
+  /// No description provided for @ppLock1.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock is optional and off by default. It uses the phone’s own fingerprint, face, PIN or pattern. The app never sees or stores them. It can also hide the app in recent apps and block screenshots on Android.'**
+  String get ppLock1;
+
+  /// No description provided for @ppNotificationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get ppNotificationsTitle;
+
+  /// No description provided for @ppNotifications1.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders are shown as phone notifications, which can appear on the lock screen. Medicine names are hidden in notifications by default; you can choose to show them in Settings.'**
+  String get ppNotifications1;
+
+  /// No description provided for @ppNotifications2.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine reminders have Taken and Skip buttons. A tap on them while the app is closed is kept in the phone’s secure storage (only which reminder and when, no names) until the app next opens.'**
+  String get ppNotifications2;
+
+  /// No description provided for @ppSharingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing'**
+  String get ppSharingTitle;
+
+  /// No description provided for @ppSharing1.
+  ///
+  /// In en, this message translates to:
+  /// **'The app shares something only when you tap Share: for example a doctor summary PDF, an emergency card or a backup file. You choose who receives it through your phone’s share menu.'**
+  String get ppSharing1;
+
+  /// No description provided for @ppTrackingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No tracking'**
+  String get ppTrackingTitle;
+
+  /// No description provided for @ppTracking1.
+  ///
+  /// In en, this message translates to:
+  /// **'The app contains no advertising, analytics or crash-reporting services, and keeps no logs in released versions.'**
+  String get ppTracking1;
+
+  /// No description provided for @ppAdviceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not medical advice'**
+  String get ppAdviceTitle;
+
+  /// No description provided for @ppAdvice1.
+  ///
+  /// In en, this message translates to:
+  /// **'{app} stores and organises what your documents say. It does not diagnose or give medical advice. Always check with your doctor.'**
+  String ppAdvice1(String app);
+
+  /// No description provided for @ppDeletingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting your data'**
+  String get ppDeletingTitle;
+
+  /// No description provided for @ppDeleting1.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting a record removes it and its file from the phone. Uninstalling the app deletes all records stored in it. Backup files you saved elsewhere stay where you put them.'**
+  String get ppDeleting1;
+
+  /// No description provided for @ppChildrenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Children'**
+  String get ppChildrenTitle;
+
+  /// No description provided for @ppChildren1.
+  ///
+  /// In en, this message translates to:
+  /// **'Parents and carers can keep records for their children. All of it stays on the phone as described above.'**
+  String get ppChildren1;
+
+  /// No description provided for @ppContactTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact'**
+  String get ppContactTitle;
+
+  /// No description provided for @ppContact1.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions about privacy: {contact}. If this policy changes, the new version will be in the app and at the same web address.'**
+  String ppContact1(String contact);
+
+  /// No description provided for @bkEncrypting.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypting backup…'**
+  String get bkEncrypting;
+
+  /// No description provided for @bkCreateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup could not be created. Please try again.'**
+  String get bkCreateFailed;
+
+  /// No description provided for @bkShareFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing failed. Try “Save to device” instead.'**
+  String get bkShareFailed;
+
+  /// No description provided for @bkSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup saved.'**
+  String get bkSaved;
+
+  /// No description provided for @bkSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving failed. Try “Share” instead.'**
+  String get bkSaveFailed;
+
+  /// No description provided for @bkFileOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be opened.'**
+  String get bkFileOpenFailed;
+
+  /// No description provided for @bkChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking backup…'**
+  String get bkChecking;
+
+  /// No description provided for @bkWrongPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong password'**
+  String get bkWrongPasswordTitle;
+
+  /// No description provided for @bkWrongPasswordBody.
+  ///
+  /// In en, this message translates to:
+  /// **'That password does not open this backup. Check it and try again.'**
+  String get bkWrongPasswordBody;
+
+  /// No description provided for @bkRestoring.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring…'**
+  String get bkRestoring;
+
+  /// No description provided for @bkRestoreComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore complete: {counts}.'**
+  String bkRestoreComplete(String counts);
+
+  /// No description provided for @bkRestoreFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore failed. Your current records were not changed.'**
+  String get bkRestoreFailed;
+
+  /// No description provided for @bkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup & restore'**
+  String get bkTitle;
+
+  /// No description provided for @bkBackupHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup'**
+  String get bkBackupHeader;
+
+  /// No description provided for @bkBackupIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Saves all records, family members and document files into one file, encrypted with a password you choose. Keep it somewhere safe, for example on a computer or a USB drive. The app does not upload it anywhere.'**
+  String get bkBackupIntro;
+
+  /// No description provided for @bkCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create backup'**
+  String get bkCreate;
+
+  /// No description provided for @bkReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup ready: {file}'**
+  String bkReady(String file);
+
+  /// No description provided for @bkShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share…'**
+  String get bkShare;
+
+  /// No description provided for @bkSaveToDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to device…'**
+  String get bkSaveToDevice;
+
+  /// No description provided for @bkRestoreHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get bkRestoreHeader;
+
+  /// No description provided for @bkRestoreIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens a .mrbak backup file. You will see what it contains before anything is changed. Restoring replaces all records on this phone.'**
+  String get bkRestoreIntro;
+
+  /// No description provided for @bkRestoreButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from backup…'**
+  String get bkRestoreButton;
+
+  /// No description provided for @bkCountPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 family member} other{{n} family members}}'**
+  String bkCountPeople(int n);
+
+  /// No description provided for @bkCountFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 document file} other{{n} document files}}'**
+  String bkCountFiles(int n);
+
+  /// No description provided for @bkErrWrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong password. Check it and try again.'**
+  String get bkErrWrongPassword;
+
+  /// No description provided for @bkErrDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup file is damaged or was changed, so it cannot be restored. Your current records were not changed.'**
+  String get bkErrDamaged;
+
+  /// No description provided for @bkErrNewer.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup was made by a newer version of Medical Records. Update the app, then restore it.'**
+  String get bkErrNewer;
+
+  /// No description provided for @bkErrInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a Medical Records backup file.'**
+  String get bkErrInvalid;
+
+  /// No description provided for @bkErrUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup could not be read. Your current records were not changed.'**
+  String get bkErrUnreadable;
+
+  /// No description provided for @bkReplaceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace all records?'**
+  String get bkReplaceTitle;
+
+  /// No description provided for @bkContains.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup from {date} contains:'**
+  String bkContains(String date);
+
+  /// No description provided for @bkReplaceWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This replaces all records on this phone. Records added since the backup will be removed.'**
+  String get bkReplaceWarning;
+
+  /// No description provided for @bkReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get bkReplace;
+
+  /// No description provided for @bkChoosePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a backup password'**
+  String get bkChoosePassword;
+
+  /// No description provided for @bkPasswordWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This password cannot be recovered. Without it the backup cannot be opened, by you or by anyone else. Anyone who knows it can open the backup.'**
+  String get bkPasswordWarning;
+
+  /// No description provided for @bkPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Password (at least 8 characters)'**
+  String get bkPasswordLabel;
+
+  /// No description provided for @bkShowPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get bkShowPassword;
+
+  /// No description provided for @bkHidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get bkHidePassword;
+
+  /// No description provided for @bkPasswordTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least {n} characters'**
+  String bkPasswordTooShort(int n);
+
+  /// No description provided for @bkPasswordRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the password again'**
+  String get bkPasswordRepeat;
+
+  /// No description provided for @bkPasswordMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The passwords do not match'**
+  String get bkPasswordMismatch;
+
+  /// No description provided for @bkPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup password'**
+  String get bkPasswordTitle;
+
+  /// No description provided for @bkPasswordUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Password used for this backup'**
+  String get bkPasswordUsed;
+
+  /// No description provided for @bkOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open backup'**
+  String get bkOpen;
+
+  /// No description provided for @bkShareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'MedRecords backup'**
+  String get bkShareTitle;
+
+  /// No description provided for @bkSaveDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save backup'**
+  String get bkSaveDialogTitle;
+
+  /// No description provided for @lockDelayImmediately.
+  ///
+  /// In en, this message translates to:
+  /// **'Immediately'**
+  String get lockDelayImmediately;
+
+  /// No description provided for @lockDelayOneMinute.
+  ///
+  /// In en, this message translates to:
+  /// **'After 1 minute'**
+  String get lockDelayOneMinute;
+
+  /// No description provided for @lockDelayFiveMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'After 5 minutes'**
+  String get lockDelayFiveMinutes;
+
+  /// No description provided for @lockReasonEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm to turn on app lock'**
+  String get lockReasonEnable;
+
+  /// No description provided for @lockReasonDisable.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm to turn off app lock'**
+  String get lockReasonDisable;
+
+  /// No description provided for @lockReasonUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock Medical Records'**
+  String get lockReasonUnlock;
+
+  /// No description provided for @secBackupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup & restore'**
+  String get secBackupTitle;
+
+  /// No description provided for @secBackupSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted with a password you choose'**
+  String get secBackupSubtitle;
+
+  /// No description provided for @secNoScreenLockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up a screen lock first'**
+  String get secNoScreenLockTitle;
+
+  /// No description provided for @secNoScreenLockBody.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock uses your phone’s own fingerprint, face unlock, PIN, pattern or password. This phone has none set up, so app lock was not turned on.\n\nAdd a screen lock in your phone’s Settings, then try again.'**
+  String get secNoScreenLockBody;
+
+  /// No description provided for @secTooManyAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Try again in a moment.'**
+  String get secTooManyAttempts;
+
+  /// No description provided for @secEnableFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock could not be turned on. Please try again.'**
+  String get secEnableFailed;
+
+  /// No description provided for @secAppLock.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock'**
+  String get secAppLock;
+
+  /// No description provided for @secAppLockSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock with your fingerprint, face, or phone PIN / pattern'**
+  String get secAppLockSubtitle;
+
+  /// No description provided for @secLockAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock again after leaving the app'**
+  String get secLockAgain;
+
+  /// No description provided for @secHideRecents.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide in recent apps'**
+  String get secHideRecents;
+
+  /// No description provided for @secHideRecentsIos.
+  ///
+  /// In en, this message translates to:
+  /// **'Covers the app in the app switcher. Screenshots are not blocked on iPhone.'**
+  String get secHideRecentsIos;
+
+  /// No description provided for @secHideRecentsAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows a blank preview in recent apps and blocks screenshots.'**
+  String get secHideRecentsAndroid;
+
+  /// No description provided for @lockTooManyAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Wait a moment, or unlock your phone first, then try again.'**
+  String get lockTooManyAttempts;
+
+  /// No description provided for @lockNoScreenLock.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone no longer has a screen lock. Set a PIN, pattern or password in the phone’s settings to unlock.'**
+  String get lockNoScreenLock;
+
+  /// No description provided for @lockCheckFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check your identity. Please try again.'**
+  String get lockCheckFailed;
+
+  /// No description provided for @lockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Medical Records is locked'**
+  String get lockTitle;
+
+  /// No description provided for @lockBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Use your fingerprint, face, or phone PIN, pattern or password to open your records.'**
+  String get lockBody;
+
+  /// No description provided for @lockUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get lockUnlock;
+
+  /// No description provided for @lockUnlocking.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlocking…'**
+  String get lockUnlocking;
+
+  /// No description provided for @shareUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Medical Records can import PDFs and photos (JPG, PNG, WebP).'**
+  String get shareUnsupported;
+
+  /// No description provided for @shareFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to open a shared file. Please try sharing it again.'**
+  String get shareFailed;
+
+  /// No description provided for @shareSavedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{Record saved} other{{n} records saved}}'**
+  String shareSavedCount(int n);
+
+  /// No description provided for @shareAddDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {n} documents'**
+  String shareAddDocuments(int n);
+
+  /// No description provided for @shareNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: document {n} of {total}.'**
+  String shareNext(int n, int total);
+
+  /// No description provided for @shareCheckEach.
+  ///
+  /// In en, this message translates to:
+  /// **'You will check each one before it is saved.'**
+  String get shareCheckEach;
+
+  /// No description provided for @sharePdfN.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF {n}'**
+  String sharePdfN(int n);
+
+  /// No description provided for @sharePhotoN.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo {n}'**
+  String sharePhotoN(int n);
+
+  /// No description provided for @shareReviewNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Review next'**
+  String get shareReviewNext;
+
+  /// No description provided for @shareReviewOneByOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Review one by one'**
+  String get shareReviewOneByOne;
+
+  /// No description provided for @shareStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get shareStop;
+
+  /// No description provided for @shareFilesStay.
+  ///
+  /// In en, this message translates to:
+  /// **'Files stay on this device.'**
+  String get shareFilesStay;
+
   /// No description provided for @onboardingWelcomeTitle.
   ///
   /// In en, this message translates to:

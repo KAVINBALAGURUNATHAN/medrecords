@@ -1199,6 +1199,516 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
+  String get aboutPrivacyPolicy => 'தனியுரிமைக் கொள்கை';
+
+  @override
+  String get aboutPrivacySubtitle => 'ஆப் எதைச் சேமிக்கிறது, எங்கே';
+
+  @override
+  String get aboutLicences => 'ஓப்பன்-சோர்ஸ் உரிமங்கள்';
+
+  @override
+  String aboutVersion(String version) {
+    return 'பதிப்பு $version';
+  }
+
+  @override
+  String ppTitle(String app) {
+    return '$app தனியுரிமைக் கொள்கை';
+  }
+
+  @override
+  String ppLastUpdated(String date) {
+    return 'கடைசியாக மாற்றியது: $date';
+  }
+
+  @override
+  String get ppPermissionsHeading => 'அனுமதிகள் (Android)';
+
+  @override
+  String get ppPermissionsIntro =>
+      'கேமரா, சேமிப்பகம், இருப்பிடம், தொடர்புகள் ஆகிய அனுமதிகளை ஆப் கேட்பதில்லை. புகைப்படங்களும் கோப்புகளும் ஃபோனின் சொந்த கேமரா மற்றும் கோப்புத் தேர்வு மூலம் வருகின்றன; நீங்கள் தேர்ந்தெடுப்பது மட்டுமே ஆப்புக்குக் கிடைக்கும்.';
+
+  @override
+  String get permInternetLabel => 'இணையம்';
+
+  @override
+  String get permInternetReason =>
+      'கிளவுட் வாசிப்பு உள்ள பதிப்புகளில் மட்டும், நீங்கள் தேர்ந்தெடுத்த ஒரு ஆவணத்தைக் கிளவுட்டில் படிக்க அனுப்பப் பயன்படுகிறது. வேறு எப்போதும் உங்கள் பதிவுகள் பதிவேற்றப்படுவதில்லை.';
+
+  @override
+  String get permNetworkLabel => 'நெட்வொர்க் இணைப்புகளைப் பார்த்தல்';
+
+  @override
+  String get permNetworkReason =>
+      'Google-இன் ML Kit எழுத்து அறியும் லைப்ரரி (அதன் data-transport பகுதி) சேர்த்தது; ஃபோன் இணையத்தில் உள்ளதா என்று அது பார்க்கலாம். ஆப் தானாக இதைப் பயன்படுத்துவதில்லை.';
+
+  @override
+  String get permBiometricLabel => 'கைரேகை / முகம் மூலம் திறத்தல்';
+
+  @override
+  String get permBiometricReason =>
+      'விருப்பமான ஆப் பூட்டுக்காக. உங்கள் கைரேகை, முகம், PIN அல்லது pattern-ஐ ஃபோன் சரிபார்க்கிறது; ஆப் அவற்றைப் பார்ப்பதோ சேமிப்பதோ இல்லை.';
+
+  @override
+  String get permFingerprintLabel => 'கைரேகை மூலம் திறத்தல் (பழைய Android)';
+
+  @override
+  String get permFingerprintReason =>
+      'Android-இன் biometric லைப்ரரி சேர்த்தது: பழைய Android பதிப்புகளில் விருப்பமான ஆப் பூட்டுக்குக் கைரேகை. உங்கள் கைரேகையை ஃபோன் சரிபார்க்கிறது; ஆப் அதைப் பார்ப்பதோ சேமிப்பதோ இல்லை.';
+
+  @override
+  String get permNotificationsLabel => 'அறிவிப்புகள்';
+
+  @override
+  String get permNotificationsReason =>
+      'நீங்கள் அமைக்கும் மருந்து மற்றும் மறு வருகை நினைவூட்டல்களுக்காக. இதை மறுக்கலாம்; அப்போது நினைவூட்டல்கள் ஆப்பில் மட்டும் காட்டப்படும்.';
+
+  @override
+  String get permBootLabel => 'ஃபோன் தொடங்கும்போது இயங்குதல்';
+
+  @override
+  String get permBootReason =>
+      'ஃபோன் மீண்டும் தொடங்கிய பின் உங்கள் நினைவூட்டல்களை மீண்டும் அமைக்கிறது. வேறு எதுவும் இயங்காது.';
+
+  @override
+  String get permFullScreenLabel => 'முழுத் திரை அலர்ட்';
+
+  @override
+  String get permFullScreenReason =>
+      'விருப்பமான மருந்து அலாரம் முறைக்கு மட்டும் (இயல்பாக அணைந்திருக்கும்): மருந்து நினைவூட்டல் முழுத் திரையில் தெரிந்து, “எடுத்தேன்” அல்லது “தவிர்” தட்டும் வரை ஒலிக்கும். அலாரம் முறையை இயக்கும்போது மட்டுமே கேட்கப்படும். ஃபோனைத் திறக்கும் முன் உங்கள் பதிவுகளிலிருந்து எதுவும் காட்டப்படாது.';
+
+  @override
+  String get permVibrateLabel => 'அதிர்வு';
+
+  @override
+  String get permVibrateReason =>
+      'நினைவூட்டல் அதிரும்படி notifications லைப்ரரி சேர்த்தது.';
+
+  @override
+  String get ppShortTitle => 'சுருக்கமாக';
+
+  @override
+  String ppShort1(String app) {
+    return '$app உங்கள் குடும்பத்தின் மருத்துவப் பதிவுகளை இந்த ஃபோனிலேயே வைக்கிறது. கணக்கு இல்லை, விளம்பரம் இல்லை, பயன்பாட்டுக் கண்காணிப்பு இல்லை. நாங்கள் (டெவலப்பர்) உங்கள் பதிவுகளைப் பார்க்க முடியாது.';
+  }
+
+  @override
+  String get ppStoredTitle => 'எது சேமிக்கப்படுகிறது, எங்கே';
+
+  @override
+  String get ppStored1 =>
+      'நீங்கள் சேர்க்கும் ஆவணங்கள் (புகைப்படங்கள், PDF-கள், மற்ற ஆப்புகளிலிருந்து பகிர்ந்த கோப்புகள்), நீங்களோ ஆப்போ நிரப்பும் விவரங்கள் (தேதிகள், டாக்டர்கள், பரிசோதனைகள், மருந்துகள்), குடும்ப உறுப்பினர்கள், அவசர அட்டைகள், நினைவூட்டல்கள், எடுத்த / தவிர்த்த டோஸ்கள் — இவை அனைத்தும் இந்த ஃபோனில் இந்த ஆப்பின் தனிப்பட்ட சேமிப்பகத்தில் மட்டுமே சேமிக்கப்படும்.';
+
+  @override
+  String get ppStored2 =>
+      'தரவுத்தளம் SQLCipher மூலமும், ஒவ்வொரு ஆவணக் கோப்பும் AES-256-GCM மூலமும் பூட்டப்பட்டுள்ளன (encrypted). சாவிகள் ஃபோனின் பாதுகாப்பான சாவி சேமிப்பில் (Android Keystore, iOS Keychain) பாதுகாக்கப்படுகின்றன.';
+
+  @override
+  String get ppStored3 =>
+      'ஃபோனின் தானியங்கி சாதன மற்றும் கிளவுட் பேக்கப்புகளில் பதிவுகள் சேர்க்கப்படுவதில்லை. root / jailbreak செய்யப்பட்ட அல்லது பாதுகாப்பு உடைந்த ஃபோனில் பூட்டு (encryption) பதிவுகளைப் பாதுகாக்க முடியாது.';
+
+  @override
+  String get ppReadingTitle => 'ஆவணங்கள் எப்படிப் படிக்கப்படுகின்றன';
+
+  @override
+  String get ppReading1 =>
+      'ஆவணங்களிலிருந்து எழுத்துகள் ஃபோனிலேயே படிக்கப்படுகின்றன: PDF எழுத்து நேரடியாக, புகைப்படங்கள் ஃபோனுக்குள் இருக்கும் எழுத்து அறிதல் மூலம். பிறகு நீங்கள் சரிபார்க்க ஆப் விவரங்களைப் பரிந்துரைக்கிறது.';
+
+  @override
+  String get ppReadingCloud =>
+      'விருப்பமான கிளவுட் வாசிப்பு: ஒரு ஆவணத்திற்கு “Read with cloud AI” என்பதைத் தட்டி நீங்கள் ஒப்புக்கொண்டால் மட்டுமே, அந்த ஒரு ஆவணத்தின் எழுத்து (எழுத்து பயன்படாவிட்டால் அதன் புகைப்படம்) டெவலப்பரின் சர்வருக்கு அனுப்பப்படும்; சர்வர் அதை ஒரு AI நிறுவனத்திடம் படிக்கக் கொடுத்து விவரங்களைத் திருப்பித் தரும். சர்வர் ஆவணத்தைச் சேமிப்பதில்லை, அதன் உள்ளடக்கத்தைப் பதிவு செய்வதில்லை. AI நிறுவனம் தன் சொந்த நிபந்தனைகளின்படி ஆவணத்தைப் பெறும். நீங்கள் தேர்ந்தெடுக்காவிட்டால் கிளவுட் வாசிப்பு அணைந்தே இருக்கும்.';
+
+  @override
+  String get ppReadingNoCloud =>
+      'இந்தப் பதிப்பில் கிளவுட் வாசிப்பு இல்லை: படிப்பதற்காக எந்த ஆவணமும் ஃபோனை விட்டு வெளியே செல்லாது.';
+
+  @override
+  String get ppBackupsTitle => 'பேக்கப்';
+
+  @override
+  String get ppBackups1 =>
+      'நீங்கள் கேட்கும்போது மட்டுமே பேக்கப் எடுக்கப்படும். பேக்கப் என்பது நீங்கள் தேர்ந்தெடுக்கும் கடவுச்சொல்லால் பூட்டப்பட்ட (Argon2id, AES-256-GCM) ஒரு .mrbak கோப்பு. அது எங்கே போகும் என்பதை நீங்களே தேர்ந்தெடுக்கிறீர்கள்: ஃபோனில் சேமிக்கலாம் அல்லது நீங்கள் தேர்ந்தெடுக்கும் ஆப் / இடத்திற்குப் பகிரலாம். கோப்பும் கடவுச்சொல்லும் உள்ள எவரும் அதைத் திறக்கலாம்; மறந்த கடவுச்சொல்லை டெவலப்பரால் மீட்க முடியாது.';
+
+  @override
+  String get ppLockTitle => 'ஆப் பூட்டு';
+
+  @override
+  String get ppLock1 =>
+      'ஆப் பூட்டு விருப்பமானது, இயல்பாக அணைந்திருக்கும். அது ஃபோனின் சொந்த கைரேகை, முகம், PIN அல்லது pattern-ஐப் பயன்படுத்துகிறது. ஆப் அவற்றைப் பார்ப்பதோ சேமிப்பதோ இல்லை. சமீபத்திய ஆப்ஸ் பட்டியலில் ஆப்பை மறைக்கவும், Android-இல் ஸ்கிரீன்ஷாட்டைத் தடுக்கவும் முடியும்.';
+
+  @override
+  String get ppNotificationsTitle => 'அறிவிப்புகள்';
+
+  @override
+  String get ppNotifications1 =>
+      'நினைவூட்டல்கள் ஃபோன் அறிவிப்புகளாகக் காட்டப்படும்; அவை பூட்டுத் திரையிலும் தெரியலாம். இயல்பாக அறிவிப்புகளில் மருந்துப் பெயர்கள் மறைக்கப்படும்; அமைப்புகளில் அவற்றைக் காட்டத் தேர்வு செய்யலாம்.';
+
+  @override
+  String get ppNotifications2 =>
+      'மருந்து நினைவூட்டல்களில் “எடுத்தேன்”, “தவிர்” பொத்தான்கள் உள்ளன. ஆப் மூடியிருக்கும்போது அவற்றைத் தட்டினால், அடுத்த முறை ஆப் திறக்கும் வரை அது ஃபோனின் பாதுகாப்பான சேமிப்பில் வைக்கப்படும் (எந்த நினைவூட்டல், எப்போது என்பது மட்டும்; பெயர்கள் இல்லை).';
+
+  @override
+  String get ppSharingTitle => 'பகிர்தல்';
+
+  @override
+  String get ppSharing1 =>
+      'நீங்கள் “பகிர்” தட்டும்போது மட்டுமே ஆப் எதையும் பகிரும்: உதாரணமாக டாக்டருக்கான சுருக்க PDF, அவசர அட்டை அல்லது பேக்கப் கோப்பு. யாருக்கு அனுப்புவது என்பதை ஃபோனின் பகிர்வு மெனுவில் நீங்களே தேர்ந்தெடுக்கிறீர்கள்.';
+
+  @override
+  String get ppTrackingTitle => 'கண்காணிப்பு இல்லை';
+
+  @override
+  String get ppTracking1 =>
+      'ஆப்பில் விளம்பரம், பயன்பாட்டுக் கண்காணிப்பு, crash-reporting சேவைகள் எதுவும் இல்லை; வெளியிடப்பட்ட பதிப்புகளில் பதிவுக் குறிப்புகள் (logs) வைக்கப்படுவதில்லை.';
+
+  @override
+  String get ppAdviceTitle => 'மருத்துவ ஆலோசனை அல்ல';
+
+  @override
+  String ppAdvice1(String app) {
+    return '$app உங்கள் ஆவணங்களில் உள்ளதைச் சேமித்து ஒழுங்குபடுத்துகிறது. அது நோயைக் கண்டறிவதோ மருத்துவ ஆலோசனை தருவதோ இல்லை. எப்போதும் உங்கள் டாக்டரிடம் கேளுங்கள்.';
+  }
+
+  @override
+  String get ppDeletingTitle => 'உங்கள் தரவை நீக்குதல்';
+
+  @override
+  String get ppDeleting1 =>
+      'ஒரு பதிவை நீக்கினால் அதுவும் அதன் கோப்பும் ஃபோனிலிருந்து நீங்கும். ஆப்பை அன்இன்ஸ்டால் செய்தால் அதில் உள்ள எல்லாப் பதிவுகளும் நீங்கும். வேறு இடத்தில் சேமித்த பேக்கப் கோப்புகள் அங்கேயே இருக்கும்.';
+
+  @override
+  String get ppChildrenTitle => 'குழந்தைகள்';
+
+  @override
+  String get ppChildren1 =>
+      'பெற்றோரும் பராமரிப்பவர்களும் குழந்தைகளின் பதிவுகளை வைக்கலாம். மேலே சொன்னபடி அனைத்தும் ஃபோனிலேயே இருக்கும்.';
+
+  @override
+  String get ppContactTitle => 'தொடர்பு';
+
+  @override
+  String ppContact1(String contact) {
+    return 'தனியுரிமை பற்றிய கேள்விகளுக்கு: $contact. இந்தக் கொள்கை மாறினால், புதிய பதிப்பு ஆப்பிலும் அதே இணைய முகவரியிலும் இருக்கும்.';
+  }
+
+  @override
+  String get bkEncrypting => 'பேக்கப் பூட்டப்படுகிறது…';
+
+  @override
+  String get bkCreateFailed =>
+      'பேக்கப் உருவாக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get bkShareFailed =>
+      'பகிர முடியவில்லை. பதிலாக “சாதனத்தில் சேமி” முயற்சிக்கவும்.';
+
+  @override
+  String get bkSaved => 'பேக்கப் சேமிக்கப்பட்டது.';
+
+  @override
+  String get bkSaveFailed =>
+      'சேமிக்க முடியவில்லை. பதிலாக “பகிர்” முயற்சிக்கவும்.';
+
+  @override
+  String get bkFileOpenFailed => 'கோப்பைத் திறக்க முடியவில்லை.';
+
+  @override
+  String get bkChecking => 'பேக்கப் சரிபார்க்கப்படுகிறது…';
+
+  @override
+  String get bkWrongPasswordTitle => 'தவறான கடவுச்சொல்';
+
+  @override
+  String get bkWrongPasswordBody =>
+      'அந்தக் கடவுச்சொல்லால் இந்த பேக்கப்பைத் திறக்க முடியவில்லை. சரிபார்த்து மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get bkRestoring => 'மீட்டெடுக்கப்படுகிறது…';
+
+  @override
+  String bkRestoreComplete(String counts) {
+    return 'மீட்டெடுப்பு முடிந்தது: $counts.';
+  }
+
+  @override
+  String get bkRestoreFailed =>
+      'மீட்டெடுக்க முடியவில்லை. உங்கள் தற்போதைய பதிவுகள் மாறவில்லை.';
+
+  @override
+  String get bkTitle => 'பேக்கப் & மீட்டெடுப்பு';
+
+  @override
+  String get bkBackupHeader => 'பேக்கப்';
+
+  @override
+  String get bkBackupIntro =>
+      'எல்லாப் பதிவுகள், குடும்ப உறுப்பினர்கள், ஆவணக் கோப்புகளை ஒரே கோப்பில் சேமிக்கிறது; நீங்கள் தேர்ந்தெடுக்கும் கடவுச்சொல்லால் அது பூட்டப்படும். அதைப் பாதுகாப்பான இடத்தில் வையுங்கள், உதாரணமாகக் கணினியில் அல்லது USB டிரைவில். ஆப் அதை எங்கும் பதிவேற்றாது.';
+
+  @override
+  String get bkCreate => 'பேக்கப் உருவாக்கு';
+
+  @override
+  String bkReady(String file) {
+    return 'பேக்கப் தயார்: $file';
+  }
+
+  @override
+  String get bkShare => 'பகிர்…';
+
+  @override
+  String get bkSaveToDevice => 'சாதனத்தில் சேமி…';
+
+  @override
+  String get bkRestoreHeader => 'மீட்டெடு';
+
+  @override
+  String get bkRestoreIntro =>
+      '.mrbak பேக்கப் கோப்பைத் திறக்கிறது. எதுவும் மாறுவதற்கு முன் அதில் என்ன உள்ளது என்று காட்டப்படும். மீட்டெடுத்தால் இந்த ஃபோனில் உள்ள எல்லாப் பதிவுகளும் மாற்றப்படும்.';
+
+  @override
+  String get bkRestoreButton => 'பேக்கப்பிலிருந்து மீட்டெடு…';
+
+  @override
+  String bkCountPeople(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n குடும்ப உறுப்பினர்கள்',
+      one: '1 குடும்ப உறுப்பினர்',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bkCountFiles(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n ஆவணக் கோப்புகள்',
+      one: '1 ஆவணக் கோப்பு',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bkErrWrongPassword =>
+      'தவறான கடவுச்சொல். சரிபார்த்து மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get bkErrDamaged =>
+      'இந்த பேக்கப் கோப்பு சேதமடைந்துள்ளது அல்லது மாற்றப்பட்டுள்ளது; அதனால் மீட்டெடுக்க முடியாது. உங்கள் தற்போதைய பதிவுகள் மாறவில்லை.';
+
+  @override
+  String get bkErrNewer =>
+      'இந்த பேக்கப் Medical Records-இன் புதிய பதிப்பில் எடுக்கப்பட்டது. ஆப்பைப் புதுப்பித்து, பிறகு மீட்டெடுங்கள்.';
+
+  @override
+  String get bkErrInvalid => 'இது Medical Records பேக்கப் கோப்பு அல்ல.';
+
+  @override
+  String get bkErrUnreadable =>
+      'பேக்கப்பைப் படிக்க முடியவில்லை. உங்கள் தற்போதைய பதிவுகள் மாறவில்லை.';
+
+  @override
+  String get bkReplaceTitle => 'எல்லாப் பதிவுகளையும் மாற்றவா?';
+
+  @override
+  String bkContains(String date) {
+    return '$date பேக்கப்பில் இருப்பவை:';
+  }
+
+  @override
+  String get bkReplaceWarning =>
+      'இது இந்த ஃபோனில் உள்ள எல்லாப் பதிவுகளையும் மாற்றும். பேக்கப்புக்குப் பின் சேர்த்த பதிவுகள் நீக்கப்படும்.';
+
+  @override
+  String get bkReplace => 'மாற்று';
+
+  @override
+  String get bkChoosePassword => 'பேக்கப் கடவுச்சொல்லைத் தேர்ந்தெடுங்கள்';
+
+  @override
+  String get bkPasswordWarning =>
+      'இந்தக் கடவுச்சொல்லை மீட்க முடியாது. அது இல்லாமல் நீங்களோ வேறு யாருமோ பேக்கப்பைத் திறக்க முடியாது. அதைத் தெரிந்த எவரும் பேக்கப்பைத் திறக்கலாம்.';
+
+  @override
+  String get bkPasswordLabel => 'கடவுச்சொல் (குறைந்தது 8 எழுத்துகள்)';
+
+  @override
+  String get bkShowPassword => 'கடவுச்சொல்லைக் காட்டு';
+
+  @override
+  String get bkHidePassword => 'கடவுச்சொல்லை மறை';
+
+  @override
+  String bkPasswordTooShort(int n) {
+    return 'குறைந்தது $n எழுத்துகள் வேண்டும்';
+  }
+
+  @override
+  String get bkPasswordRepeat => 'கடவுச்சொல்லை மீண்டும் உள்ளிடுங்கள்';
+
+  @override
+  String get bkPasswordMismatch => 'கடவுச்சொற்கள் ஒன்றாக இல்லை';
+
+  @override
+  String get bkPasswordTitle => 'பேக்கப் கடவுச்சொல்';
+
+  @override
+  String get bkPasswordUsed => 'இந்த பேக்கப்புக்குப் பயன்படுத்திய கடவுச்சொல்';
+
+  @override
+  String get bkOpen => 'பேக்கப்பைத் திற';
+
+  @override
+  String get bkShareTitle => 'MedRecords பேக்கப்';
+
+  @override
+  String get bkSaveDialogTitle => 'பேக்கப்பைச் சேமி';
+
+  @override
+  String get lockDelayImmediately => 'உடனே';
+
+  @override
+  String get lockDelayOneMinute => '1 நிமிடம் கழித்து';
+
+  @override
+  String get lockDelayFiveMinutes => '5 நிமிடம் கழித்து';
+
+  @override
+  String get lockReasonEnable => 'ஆப் பூட்டை இயக்க உறுதிசெய்யுங்கள்';
+
+  @override
+  String get lockReasonDisable => 'ஆப் பூட்டை அணைக்க உறுதிசெய்யுங்கள்';
+
+  @override
+  String get lockReasonUnlock => 'Medical Records-ஐத் திற';
+
+  @override
+  String get secBackupTitle => 'பேக்கப் & மீட்டெடுப்பு';
+
+  @override
+  String get secBackupSubtitle =>
+      'நீங்கள் தேர்ந்தெடுக்கும் கடவுச்சொல்லால் பூட்டப்படும்';
+
+  @override
+  String get secNoScreenLockTitle => 'முதலில் திரைப் பூட்டை அமையுங்கள்';
+
+  @override
+  String get secNoScreenLockBody =>
+      'ஆப் பூட்டு உங்கள் ஃபோனின் சொந்த கைரேகை, முகம், PIN, pattern அல்லது கடவுச்சொல்லைப் பயன்படுத்துகிறது. இந்த ஃபோனில் எதுவும் அமைக்கப்படவில்லை, அதனால் ஆப் பூட்டு இயக்கப்படவில்லை.\n\nஃபோனின் Settings-இல் திரைப் பூட்டைச் சேர்த்து, மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get secTooManyAttempts =>
+      'பல முறை முயன்றுவிட்டீர்கள். சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get secEnableFailed =>
+      'ஆப் பூட்டை இயக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get secAppLock => 'ஆப் பூட்டு';
+
+  @override
+  String get secAppLockSubtitle =>
+      'கைரேகை, முகம், அல்லது ஃபோன் PIN / pattern மூலம் திறக்கலாம்';
+
+  @override
+  String get secLockAgain => 'ஆப்பை விட்டு வெளியேறிய பின் மீண்டும் பூட்டு';
+
+  @override
+  String get secHideRecents => 'சமீபத்திய ஆப்ஸ் பட்டியலில் மறை';
+
+  @override
+  String get secHideRecentsIos =>
+      'ஆப் மாற்றும் திரையில் ஆப்பை மறைக்கிறது. iPhone-இல் ஸ்கிரீன்ஷாட் தடுக்கப்படாது.';
+
+  @override
+  String get secHideRecentsAndroid =>
+      'சமீபத்திய ஆப்ஸ் பட்டியலில் வெற்று முன்னோட்டம் காட்டி, ஸ்கிரீன்ஷாட்டைத் தடுக்கிறது.';
+
+  @override
+  String get lockTooManyAttempts =>
+      'பல முறை முயன்றுவிட்டீர்கள். சிறிது காத்திருங்கள், அல்லது முதலில் ஃபோனைத் திறந்து, பிறகு மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get lockNoScreenLock =>
+      'இந்த ஃபோனில் இப்போது திரைப் பூட்டு இல்லை. திறக்க, ஃபோனின் settings-இல் PIN, pattern அல்லது கடவுச்சொல்லை அமையுங்கள்.';
+
+  @override
+  String get lockCheckFailed =>
+      'உங்களைச் சரிபார்க்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get lockTitle => 'Medical Records பூட்டப்பட்டுள்ளது';
+
+  @override
+  String get lockBody =>
+      'உங்கள் பதிவுகளைத் திறக்க கைரேகை, முகம், அல்லது ஃபோன் PIN, pattern, கடவுச்சொல்லைப் பயன்படுத்துங்கள்.';
+
+  @override
+  String get lockUnlock => 'திற';
+
+  @override
+  String get lockUnlocking => 'திறக்கிறது…';
+
+  @override
+  String get shareUnsupported =>
+      'Medical Records-இல் PDF-களையும் புகைப்படங்களையும் (JPG, PNG, WebP) மட்டுமே சேர்க்க முடியும்.';
+
+  @override
+  String get shareFailed =>
+      'பகிர்ந்த கோப்பைத் திறக்க முடியவில்லை. மீண்டும் பகிர்ந்து பாருங்கள்.';
+
+  @override
+  String shareSavedCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n பதிவுகள் சேமிக்கப்பட்டன',
+      one: 'பதிவு சேமிக்கப்பட்டது',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shareAddDocuments(int n) {
+    return '$n ஆவணங்களைச் சேர்';
+  }
+
+  @override
+  String shareNext(int n, int total) {
+    return 'அடுத்தது: $total-இல் $n-வது ஆவணம்.';
+  }
+
+  @override
+  String get shareCheckEach =>
+      'ஒவ்வொன்றையும் சேமிக்கும் முன் நீங்கள் சரிபார்ப்பீர்கள்.';
+
+  @override
+  String sharePdfN(int n) {
+    return 'PDF $n';
+  }
+
+  @override
+  String sharePhotoN(int n) {
+    return 'புகைப்படம் $n';
+  }
+
+  @override
+  String get shareReviewNext => 'அடுத்ததைச் சரிபார்';
+
+  @override
+  String get shareReviewOneByOne => 'ஒவ்வொன்றாகச் சரிபார்';
+
+  @override
+  String get shareStop => 'நிறுத்து';
+
+  @override
+  String get shareFilesStay => 'கோப்புகள் இந்தச் சாதனத்திலேயே இருக்கும்.';
+
+  @override
   String onboardingWelcomeTitle(String appName) {
     return '$appName-க்கு வரவேற்கிறோம்';
   }

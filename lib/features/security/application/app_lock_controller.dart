@@ -6,16 +6,25 @@ import '../../../core/security/secret_store.dart';
 import '../../../core/utils/app_clock.dart';
 import '../data/device_authenticator.dart';
 import '../data/secure_window.dart';
+import '../../../l10n/l10n.dart';
 
 /// How long the app may stay in the background before it locks again.
 enum LockDelay {
-  immediately(Duration.zero, 'Immediately'),
-  oneMinute(Duration(minutes: 1), 'After 1 minute'),
-  fiveMinutes(Duration(minutes: 5), 'After 5 minutes');
+  immediately(Duration.zero),
+  oneMinute(Duration(minutes: 1)),
+  fiveMinutes(Duration(minutes: 5));
 
-  const LockDelay(this.duration, this.label);
+  const LockDelay(this.duration);
   final Duration duration;
-  final String label;
+
+  /// "Immediately", "After 1 minute", ... in the app's language.
+  String get label => labelIn(currentL10n);
+
+  String labelIn(AppLocalizations l) => switch (this) {
+        immediately => l.lockDelayImmediately,
+        oneMinute => l.lockDelayOneMinute,
+        fiveMinutes => l.lockDelayFiveMinutes,
+      };
 }
 
 enum EnableLockResult { enabled, noDeviceLock, cancelled, lockedOut, error }
@@ -89,7 +98,7 @@ class AppLockController extends ChangeNotifier {
   /// Turns the lock on after the user proves the device lock works.
   Future<EnableLockResult> enable() async {
     if (!await _auth.isAvailable()) return EnableLockResult.noDeviceLock;
-    final result = await _authenticate('Confirm to turn on app lock');
+    final result = await _authenticate(currentL10n.lockReasonEnable);
     switch (result) {
       case DeviceAuthResult.success:
         break;
@@ -111,7 +120,7 @@ class AppLockController extends ChangeNotifier {
 
   /// Turning the lock off needs the device lock too.
   Future<bool> disable() async {
-    final result = await _authenticate('Confirm to turn off app lock');
+    final result = await _authenticate(currentL10n.lockReasonDisable);
     if (result != DeviceAuthResult.success) return false;
     _enabled = false;
     _locked = false;
@@ -131,7 +140,7 @@ class AppLockController extends ChangeNotifier {
   }
 
   Future<DeviceAuthResult> unlock() async {
-    final result = await _authenticate('Unlock Medical Records');
+    final result = await _authenticate(currentL10n.lockReasonUnlock);
     if (result == DeviceAuthResult.success) {
       _locked = false;
       _backgroundedAt = null;

@@ -1194,6 +1194,510 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get aboutPrivacyPolicy => 'Privacy policy';
+
+  @override
+  String get aboutPrivacySubtitle => 'What the app stores, and where';
+
+  @override
+  String get aboutLicences => 'Open-source licences';
+
+  @override
+  String aboutVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String ppTitle(String app) {
+    return '$app privacy policy';
+  }
+
+  @override
+  String ppLastUpdated(String date) {
+    return 'Last updated $date';
+  }
+
+  @override
+  String get ppPermissionsHeading => 'Permissions (Android)';
+
+  @override
+  String get ppPermissionsIntro =>
+      'The app does not ask for camera, storage, location or contacts permissions. Photos and files come from the phone’s own camera and file pickers, which give the app only what you choose.';
+
+  @override
+  String get permInternetLabel => 'Internet';
+
+  @override
+  String get permInternetReason =>
+      'Used only in builds that offer cloud reading, to send one document for cloud reading after you choose it. Your records are never uploaded otherwise.';
+
+  @override
+  String get permNetworkLabel => 'View network connections';
+
+  @override
+  String get permNetworkReason =>
+      'Added by Google’s ML Kit text-recognition library (its data-transport component), which can check whether the phone is online. The app itself does not use it.';
+
+  @override
+  String get permBiometricLabel => 'Fingerprint / face unlock';
+
+  @override
+  String get permBiometricReason =>
+      'For the optional app lock. The phone checks your fingerprint, face, PIN or pattern; the app never sees or stores them.';
+
+  @override
+  String get permFingerprintLabel => 'Fingerprint unlock (older Android)';
+
+  @override
+  String get permFingerprintReason =>
+      'Added by Android’s biometric library: fingerprint unlock for the optional app lock on older Android versions. The phone checks your fingerprint; the app never sees or stores it.';
+
+  @override
+  String get permNotificationsLabel => 'Notifications';
+
+  @override
+  String get permNotificationsReason =>
+      'For medicine and follow-up reminders you set up. You can refuse it; reminders are then only listed in the app.';
+
+  @override
+  String get permBootLabel => 'Run at startup';
+
+  @override
+  String get permBootReason =>
+      'Puts your reminders back after the phone restarts. Nothing else runs at startup.';
+
+  @override
+  String get permFullScreenLabel => 'Full-screen alerts';
+
+  @override
+  String get permFullScreenReason =>
+      'Only for the optional medicine alarm mode (off by default): a medicine reminder shows on the full screen and rings until you tap Taken or Skip. Asked for only when you turn alarm mode on. Nothing from your records is shown before you unlock the phone.';
+
+  @override
+  String get permVibrateLabel => 'Vibration';
+
+  @override
+  String get permVibrateReason =>
+      'Added by the notifications library so a reminder can vibrate.';
+
+  @override
+  String get ppShortTitle => 'In short';
+
+  @override
+  String ppShort1(String app) {
+    return '$app keeps your family’s medical records on this phone. There is no account, no advertising and no analytics. We (the developer) cannot see your records.';
+  }
+
+  @override
+  String get ppStoredTitle => 'What is stored, and where';
+
+  @override
+  String get ppStored1 =>
+      'Documents you add (photos, PDFs, files shared from other apps), the details you or the app fill in (dates, doctors, tests, medicines), family members, emergency cards, reminders and the doses you mark as taken or skipped are stored only in this app’s private storage on this phone.';
+
+  @override
+  String get ppStored2 =>
+      'The database is encrypted with SQLCipher and every document file with AES-256-GCM. The keys are protected by the phone’s secure key storage (Android Keystore, iOS Keychain).';
+
+  @override
+  String get ppStored3 =>
+      'Records are excluded from the phone’s automatic device and cloud backups. Encryption cannot protect records on a rooted, jailbroken or otherwise compromised phone.';
+
+  @override
+  String get ppReadingTitle => 'How documents are read';
+
+  @override
+  String get ppReading1 =>
+      'Text is read from documents on the phone: PDF text directly, and photos with on-device text recognition. The app then suggests details for you to check.';
+
+  @override
+  String get ppReadingCloud =>
+      'Optional cloud reading: only when you tap “Read with cloud AI” for a document and agree, that one document’s extracted text (or its photo, when the text is unusable) is sent to the developer’s server, which passes it to an AI provider to be read and returns the details. The server does not store the document and does not log its content. The AI provider receives the document under its own terms. Cloud reading is off unless you choose it.';
+
+  @override
+  String get ppReadingNoCloud =>
+      'Cloud reading is not available in this version: no document leaves the phone to be read.';
+
+  @override
+  String get ppBackupsTitle => 'Backups';
+
+  @override
+  String get ppBackups1 =>
+      'Backups are made only when you ask. A backup is a single .mrbak file encrypted with a password you choose (Argon2id and AES-256-GCM). You choose where it goes: saved on the phone or shared to an app or location you pick. Anyone with the file and the password can open it; the developer cannot recover a forgotten password.';
+
+  @override
+  String get ppLockTitle => 'App lock';
+
+  @override
+  String get ppLock1 =>
+      'App lock is optional and off by default. It uses the phone’s own fingerprint, face, PIN or pattern. The app never sees or stores them. It can also hide the app in recent apps and block screenshots on Android.';
+
+  @override
+  String get ppNotificationsTitle => 'Notifications';
+
+  @override
+  String get ppNotifications1 =>
+      'Reminders are shown as phone notifications, which can appear on the lock screen. Medicine names are hidden in notifications by default; you can choose to show them in Settings.';
+
+  @override
+  String get ppNotifications2 =>
+      'Medicine reminders have Taken and Skip buttons. A tap on them while the app is closed is kept in the phone’s secure storage (only which reminder and when, no names) until the app next opens.';
+
+  @override
+  String get ppSharingTitle => 'Sharing';
+
+  @override
+  String get ppSharing1 =>
+      'The app shares something only when you tap Share: for example a doctor summary PDF, an emergency card or a backup file. You choose who receives it through your phone’s share menu.';
+
+  @override
+  String get ppTrackingTitle => 'No tracking';
+
+  @override
+  String get ppTracking1 =>
+      'The app contains no advertising, analytics or crash-reporting services, and keeps no logs in released versions.';
+
+  @override
+  String get ppAdviceTitle => 'Not medical advice';
+
+  @override
+  String ppAdvice1(String app) {
+    return '$app stores and organises what your documents say. It does not diagnose or give medical advice. Always check with your doctor.';
+  }
+
+  @override
+  String get ppDeletingTitle => 'Deleting your data';
+
+  @override
+  String get ppDeleting1 =>
+      'Deleting a record removes it and its file from the phone. Uninstalling the app deletes all records stored in it. Backup files you saved elsewhere stay where you put them.';
+
+  @override
+  String get ppChildrenTitle => 'Children';
+
+  @override
+  String get ppChildren1 =>
+      'Parents and carers can keep records for their children. All of it stays on the phone as described above.';
+
+  @override
+  String get ppContactTitle => 'Contact';
+
+  @override
+  String ppContact1(String contact) {
+    return 'Questions about privacy: $contact. If this policy changes, the new version will be in the app and at the same web address.';
+  }
+
+  @override
+  String get bkEncrypting => 'Encrypting backup…';
+
+  @override
+  String get bkCreateFailed =>
+      'The backup could not be created. Please try again.';
+
+  @override
+  String get bkShareFailed => 'Sharing failed. Try “Save to device” instead.';
+
+  @override
+  String get bkSaved => 'Backup saved.';
+
+  @override
+  String get bkSaveFailed => 'Saving failed. Try “Share” instead.';
+
+  @override
+  String get bkFileOpenFailed => 'The file could not be opened.';
+
+  @override
+  String get bkChecking => 'Checking backup…';
+
+  @override
+  String get bkWrongPasswordTitle => 'Wrong password';
+
+  @override
+  String get bkWrongPasswordBody =>
+      'That password does not open this backup. Check it and try again.';
+
+  @override
+  String get bkRestoring => 'Restoring…';
+
+  @override
+  String bkRestoreComplete(String counts) {
+    return 'Restore complete: $counts.';
+  }
+
+  @override
+  String get bkRestoreFailed =>
+      'Restore failed. Your current records were not changed.';
+
+  @override
+  String get bkTitle => 'Backup & restore';
+
+  @override
+  String get bkBackupHeader => 'Backup';
+
+  @override
+  String get bkBackupIntro =>
+      'Saves all records, family members and document files into one file, encrypted with a password you choose. Keep it somewhere safe, for example on a computer or a USB drive. The app does not upload it anywhere.';
+
+  @override
+  String get bkCreate => 'Create backup';
+
+  @override
+  String bkReady(String file) {
+    return 'Backup ready: $file';
+  }
+
+  @override
+  String get bkShare => 'Share…';
+
+  @override
+  String get bkSaveToDevice => 'Save to device…';
+
+  @override
+  String get bkRestoreHeader => 'Restore';
+
+  @override
+  String get bkRestoreIntro =>
+      'Opens a .mrbak backup file. You will see what it contains before anything is changed. Restoring replaces all records on this phone.';
+
+  @override
+  String get bkRestoreButton => 'Restore from backup…';
+
+  @override
+  String bkCountPeople(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n family members',
+      one: '1 family member',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bkCountFiles(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n document files',
+      one: '1 document file',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bkErrWrongPassword => 'Wrong password. Check it and try again.';
+
+  @override
+  String get bkErrDamaged =>
+      'This backup file is damaged or was changed, so it cannot be restored. Your current records were not changed.';
+
+  @override
+  String get bkErrNewer =>
+      'This backup was made by a newer version of Medical Records. Update the app, then restore it.';
+
+  @override
+  String get bkErrInvalid => 'This is not a Medical Records backup file.';
+
+  @override
+  String get bkErrUnreadable =>
+      'The backup could not be read. Your current records were not changed.';
+
+  @override
+  String get bkReplaceTitle => 'Replace all records?';
+
+  @override
+  String bkContains(String date) {
+    return 'Backup from $date contains:';
+  }
+
+  @override
+  String get bkReplaceWarning =>
+      'This replaces all records on this phone. Records added since the backup will be removed.';
+
+  @override
+  String get bkReplace => 'Replace';
+
+  @override
+  String get bkChoosePassword => 'Choose a backup password';
+
+  @override
+  String get bkPasswordWarning =>
+      'This password cannot be recovered. Without it the backup cannot be opened, by you or by anyone else. Anyone who knows it can open the backup.';
+
+  @override
+  String get bkPasswordLabel => 'Password (at least 8 characters)';
+
+  @override
+  String get bkShowPassword => 'Show password';
+
+  @override
+  String get bkHidePassword => 'Hide password';
+
+  @override
+  String bkPasswordTooShort(int n) {
+    return 'Use at least $n characters';
+  }
+
+  @override
+  String get bkPasswordRepeat => 'Enter the password again';
+
+  @override
+  String get bkPasswordMismatch => 'The passwords do not match';
+
+  @override
+  String get bkPasswordTitle => 'Backup password';
+
+  @override
+  String get bkPasswordUsed => 'Password used for this backup';
+
+  @override
+  String get bkOpen => 'Open backup';
+
+  @override
+  String get bkShareTitle => 'MedRecords backup';
+
+  @override
+  String get bkSaveDialogTitle => 'Save backup';
+
+  @override
+  String get lockDelayImmediately => 'Immediately';
+
+  @override
+  String get lockDelayOneMinute => 'After 1 minute';
+
+  @override
+  String get lockDelayFiveMinutes => 'After 5 minutes';
+
+  @override
+  String get lockReasonEnable => 'Confirm to turn on app lock';
+
+  @override
+  String get lockReasonDisable => 'Confirm to turn off app lock';
+
+  @override
+  String get lockReasonUnlock => 'Unlock Medical Records';
+
+  @override
+  String get secBackupTitle => 'Backup & restore';
+
+  @override
+  String get secBackupSubtitle => 'Encrypted with a password you choose';
+
+  @override
+  String get secNoScreenLockTitle => 'Set up a screen lock first';
+
+  @override
+  String get secNoScreenLockBody =>
+      'App lock uses your phone’s own fingerprint, face unlock, PIN, pattern or password. This phone has none set up, so app lock was not turned on.\n\nAdd a screen lock in your phone’s Settings, then try again.';
+
+  @override
+  String get secTooManyAttempts => 'Too many attempts. Try again in a moment.';
+
+  @override
+  String get secEnableFailed =>
+      'App lock could not be turned on. Please try again.';
+
+  @override
+  String get secAppLock => 'App lock';
+
+  @override
+  String get secAppLockSubtitle =>
+      'Unlock with your fingerprint, face, or phone PIN / pattern';
+
+  @override
+  String get secLockAgain => 'Lock again after leaving the app';
+
+  @override
+  String get secHideRecents => 'Hide in recent apps';
+
+  @override
+  String get secHideRecentsIos =>
+      'Covers the app in the app switcher. Screenshots are not blocked on iPhone.';
+
+  @override
+  String get secHideRecentsAndroid =>
+      'Shows a blank preview in recent apps and blocks screenshots.';
+
+  @override
+  String get lockTooManyAttempts =>
+      'Too many attempts. Wait a moment, or unlock your phone first, then try again.';
+
+  @override
+  String get lockNoScreenLock =>
+      'This phone no longer has a screen lock. Set a PIN, pattern or password in the phone’s settings to unlock.';
+
+  @override
+  String get lockCheckFailed =>
+      'Could not check your identity. Please try again.';
+
+  @override
+  String get lockTitle => 'Medical Records is locked';
+
+  @override
+  String get lockBody =>
+      'Use your fingerprint, face, or phone PIN, pattern or password to open your records.';
+
+  @override
+  String get lockUnlock => 'Unlock';
+
+  @override
+  String get lockUnlocking => 'Unlocking…';
+
+  @override
+  String get shareUnsupported =>
+      'Medical Records can import PDFs and photos (JPG, PNG, WebP).';
+
+  @override
+  String get shareFailed =>
+      'Unable to open a shared file. Please try sharing it again.';
+
+  @override
+  String shareSavedCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n records saved',
+      one: 'Record saved',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shareAddDocuments(int n) {
+    return 'Add $n documents';
+  }
+
+  @override
+  String shareNext(int n, int total) {
+    return 'Next: document $n of $total.';
+  }
+
+  @override
+  String get shareCheckEach => 'You will check each one before it is saved.';
+
+  @override
+  String sharePdfN(int n) {
+    return 'PDF $n';
+  }
+
+  @override
+  String sharePhotoN(int n) {
+    return 'Photo $n';
+  }
+
+  @override
+  String get shareReviewNext => 'Review next';
+
+  @override
+  String get shareReviewOneByOne => 'Review one by one';
+
+  @override
+  String get shareStop => 'Stop';
+
+  @override
+  String get shareFilesStay => 'Files stay on this device.';
+
+  @override
   String onboardingWelcomeTitle(String appName) {
     return 'Welcome to $appName';
   }
