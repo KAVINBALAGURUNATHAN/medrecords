@@ -25,9 +25,10 @@ const summaryPdfFontLicences = {
 
 /// Fallback fonts for the doctor-summary PDF.
 ///
-/// Note: the pdf package draws characters one by one; it does not do full
-/// complex-script shaping. Tamil / Hindi letters are shown (no "?"), but
-/// some conjuncts and vowel signs may be placed less neatly than in the app.
+/// Tamil / Devanagari runs are normally shaped by Flutter's text engine and
+/// embedded as images (shaped_pdf_text.dart). These PDF fonts are the
+/// fallback when that is not possible: the pdf package then draws the
+/// characters one by one, without complex-script shaping.
 class SummaryPdfFonts {
   SummaryPdfFonts._(this.regular, this.bold, this._supported);
 

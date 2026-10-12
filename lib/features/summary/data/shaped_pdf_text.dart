@@ -54,7 +54,7 @@ class ShapedSpan {
 /// A rasterised run: straight (non-premultiplied) RGBA pixels and its size
 /// in PDF points.
 class ShapedImage {
-  ShapedImage._(this.image, this.width, this.height, this.pixelWidth, this.pixelHeight);
+  ShapedImage._(this.image, this.width, this.height, this.pixelWidth, this.pixelHeight, this.baselineShift);
 
   /// Shared by every use of the run, so the PDF embeds it once.
   final pw.ImageProvider image;
@@ -64,6 +64,12 @@ class ShapedImage {
 
   /// Size in pixels.
   final int pixelWidth, pixelHeight;
+
+  /// How far (points) the first baseline sits below where Helvetica text of
+  /// the same size would have it (the Noto fonts have taller line metrics).
+  /// The image is drawn this much higher, so shaped and plain cells in a
+  /// table row share their baseline.
+  final double baselineShift;
 }
 
 class _Request {
@@ -72,6 +78,10 @@ class _Request {
   final double fontSize;
   final double maxWidth; // double.infinity: not wrapped
 }
+
+/// Ascent of the PDF built-in Helvetica (em), where pw.Text puts its
+/// first baseline.
+const _helveticaAscent = 0.931;
 
 /// dart:ui font families registered by [loadShapingFonts].
 const shapingFontFamilies = (
@@ -151,10 +161,18 @@ class ShapedTextCache {
           final maxWidth = constraints?.maxWidth ?? double.infinity;
           final hit = lookup(spans, fontSize, maxWidth);
           if (hit == null) return fallback;
+          final image = pw.Image(hit.image, width: hit.width, height: hit.height, fit: pw.BoxFit.fill);
+          // Takes up the height minus the shift; the image overflows upwards
+          // into the space above (padding), keeping the baseline in line.
           return pw.SizedBox(
             width: hit.width,
-            height: hit.height,
-            child: pw.Image(hit.image, width: hit.width, height: hit.height, fit: pw.BoxFit.fill),
+            height: hit.height - hit.baselineShift,
+            child: pw.OverflowBox(
+              alignment: pw.Alignment.bottomLeft,
+              minHeight: hit.height,
+              maxHeight: hit.height,
+              child: image,
+            ),
           );
         },
       );
@@ -230,6 +248,7 @@ class ShapedTextCache {
         ph / scale,
         pw_,
         ph,
+        (paragraph.alphabeticBaseline - _helveticaAscent * r.fontSize).clamp(0.0, 0.25 * r.fontSize),
       );
     } finally {
       image.dispose();

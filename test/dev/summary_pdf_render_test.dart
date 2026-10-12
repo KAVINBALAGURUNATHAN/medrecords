@@ -81,13 +81,20 @@ void main() {
     var n = 0;
     for (final page in doc.pages) {
       n++;
-      const scale = 2.0;
+      const scale = 3.0;
       final w = (page.width * scale).round(), h = (page.height * scale).round();
       final r = (await page.render(
           fullWidth: w.toDouble(), fullHeight: h.toDouble(), width: w, height: h, backgroundColor: 0xFFFFFFFF))!;
       final image = img.Image.fromBytes(
           width: r.width, height: r.height, bytes: r.pixels.buffer, numChannels: 4, order: img.ChannelOrder.bgra);
       File('${dir.path}/page$n.png').writeAsBytesSync(img.encodePng(image));
+      // Close-up of the documents table (bottom half of page 1).
+      if (n == 1) {
+        final crop = img.copyCrop(image, x: 0, y: image.height * 7 ~/ 10, width: image.width, height: image.height ~/ 5);
+        File('${dir.path}/page1_table_closeup.png').writeAsBytesSync(img.encodePng(crop));
+        final rows = img.copyCrop(image, x: image.width ~/ 15, y: image.height * 73 ~/ 100, width: image.width * 4 ~/ 10, height: image.height ~/ 12);
+        File('${dir.path}/page1_rows_zoom.png').writeAsBytesSync(img.encodePng(rows));
+      }
       r.dispose();
     }
     await doc.dispose();
