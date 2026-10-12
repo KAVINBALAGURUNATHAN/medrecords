@@ -18,6 +18,7 @@ import '../domain/emergency_text.dart';
 import 'emergency_card_view.dart';
 import 'emergency_edit_screen.dart';
 import 'text_preview_screen.dart';
+import '../../../l10n/l10n.dart';
 
 /// One person's emergency card, with a person picker ("Me" first). Behind
 /// the app lock like every other screen.
@@ -79,6 +80,7 @@ class _EmergencyCardScreenState extends State<EmergencyCardScreen> {
 
   Future<void> _call(String phone) async {
     final messenger = ScaffoldMessenger.of(context);
+    final failed = context.l10n.emergCallFailed;
     final uri = telUri(phone);
     var ok = false;
     if (uri != null) {
@@ -89,24 +91,24 @@ class _EmergencyCardScreenState extends State<EmergencyCardScreen> {
       }
     }
     if (!ok) {
-      messenger.showSnackBar(const SnackBar(
-        content: Text('Could not open the phone app. The number is shown on the card.'),
+      messenger.showSnackBar(SnackBar(
+        content: Text(failed),
       ));
     }
   }
 
   void _openShare(EmergencyCard card) {
     final text = emergencyCardText(card);
+    final l = context.l10n;
     Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => TextPreviewScreen(
-        title: 'Share card',
-        intro: 'This is the text that will be shared. You choose the app '
-            'and the person in the next step. MedRecords uploads nothing.',
+        title: l.emergShareTitle,
+        intro: l.emergShareIntro,
         text: text,
-        actionLabel: widget.sharer.canShare ? 'Share' : null,
+        actionLabel: widget.sharer.canShare ? l.emergShare : null,
         actionIcon: Icons.ios_share,
         onAction: (origin) async {
-          await widget.sharer.share(text, subject: 'Emergency information', origin: origin);
+          await widget.sharer.share(text, subject: l.emergShareSubject, origin: origin);
           AppLogger.event('emergency_card_shared');
         },
       ),
@@ -115,16 +117,16 @@ class _EmergencyCardScreenState extends State<EmergencyCardScreen> {
 
   void _openCopy(EmergencyCard card) {
     final text = emergencyCardText(card);
+    final l = context.l10n;
     Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => TextPreviewScreen(
-        title: 'Copy to phone\'s emergency info',
-        intro: 'MedRecords cannot change your phone\'s emergency information. '
-            'Copy this text and paste it there yourself:',
+        title: l.emergCopyTitle,
+        intro: l.emergCopyIntro,
         steps: phoneEmergencyInfoSteps,
         text: text,
-        actionLabel: 'Copy',
+        actionLabel: l.emergCopy,
         actionIcon: Icons.copy,
-        doneMessage: 'Copied. Now paste it into your phone\'s emergency information.',
+        doneMessage: l.emergCopied,
         onAction: (_) async {
           await widget.sharer.copy(text);
           AppLogger.event('emergency_card_copied');
@@ -160,7 +162,7 @@ class _EmergencyCardScreenState extends State<EmergencyCardScreen> {
     final error = peopleSnap.error ?? cardsSnap.error ?? docsSnap.error ?? plansSnap.error;
     if (error != null) {
       AppLogger.error('emergency_load', error);
-      return _scaffold(body: const ErrorState(message: 'Unable to load the emergency card.'));
+      return _scaffold(body: ErrorState(message: context.l10n.emergLoadError));
     }
     final people = peopleSnap.data;
     final cards = cardsSnap.data;
@@ -173,12 +175,11 @@ class _EmergencyCardScreenState extends State<EmergencyCardScreen> {
       return _scaffold(
         body: EmptyState(
           icon: Icons.person_add_alt_outlined,
-          title: 'Add a family member first',
-          message: 'An emergency card belongs to one person. Add yourself '
-              '(relation "Me") or a family member.',
+          title: context.l10n.emergNoPeopleTitle,
+          message: context.l10n.emergNoPeopleMessage,
           action: AppScope.of(context).people == null
               ? null
-              : PrimaryButton(label: 'Add person', icon: Icons.add, onPressed: _addPerson),
+              : PrimaryButton(label: context.l10n.peopleAddPerson, icon: Icons.add, onPressed: _addPerson),
         ),
       );
     }
@@ -200,7 +201,7 @@ class _EmergencyCardScreenState extends State<EmergencyCardScreen> {
           if (ordered.length > 1) ...[
             Semantics(
               container: true,
-              label: 'Whose card',
+              label: context.l10n.emergWhoseCard,
               child: Wrap(
                 spacing: 8,
                 runSpacing: 8,
@@ -221,21 +222,21 @@ class _EmergencyCardScreenState extends State<EmergencyCardScreen> {
           const SizedBox(height: 16),
           if (details == null)
             PrimaryButton(
-              label: 'Fill in emergency card',
+              label: context.l10n.emergFillIn,
               icon: Icons.edit_outlined,
               onPressed: () => _edit(person, null),
             )
           else
             SecondaryButton(
-              label: 'Edit card',
+              label: context.l10n.emergEditCard,
               icon: Icons.edit_outlined,
               onPressed: () => _edit(person, details),
             ),
           const SizedBox(height: 12),
-          SecondaryButton(label: 'Share card', icon: Icons.ios_share, onPressed: () => _openShare(card)),
+          SecondaryButton(label: context.l10n.emergShareTitle, icon: Icons.ios_share, onPressed: () => _openShare(card)),
           const SizedBox(height: 12),
           SecondaryButton(
-            label: 'Copy to phone\'s emergency info',
+            label: context.l10n.emergCopyTitle,
             icon: Icons.copy,
             onPressed: () => _openCopy(card),
           ),
@@ -251,17 +252,17 @@ class _EmergencyCardScreenState extends State<EmergencyCardScreen> {
 
   Widget _scaffold({required Widget body, VoidCallback? editTarget}) => Scaffold(
         appBar: AppBar(
-          title: const Text('Emergency card'),
+          title: Text(context.l10n.emergTitle),
           actions: [
             if (editTarget != null)
               // Labelled: an icon alone is easy to miss.
               Tooltip(
-                message: 'Edit emergency card',
+                message: context.l10n.emergEditTooltip,
                 excludeFromSemantics: true,
                 child: TextButton.icon(
                   onPressed: editTarget,
                   icon: const Icon(Icons.edit_outlined),
-                  label: Semantics(label: 'Edit emergency card', excludeSemantics: true, child: const Text('Edit')),
+                  label: Semantics(label: context.l10n.emergEditTooltip, excludeSemantics: true, child: Text(context.l10n.edit)),
                 ),
               ),
               const SizedBox(width: 4),

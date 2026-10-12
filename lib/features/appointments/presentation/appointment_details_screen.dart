@@ -13,6 +13,7 @@ import '../../documents/domain/medical_document.dart';
 import '../../documents/presentation/document_details_screen.dart';
 import '../../documents/presentation/document_viewer_screen.dart';
 import '../../people/domain/person.dart';
+import '../../../l10n/l10n.dart';
 import '../domain/appointment.dart';
 import '../domain/appointment_prefill.dart' show sourceDocumentLabel;
 import 'appointment_form_screen.dart';
@@ -58,13 +59,12 @@ class _AppointmentDetailsScreenState extends State<AppointmentDetailsScreen> {
       );
 
   Future<void> _delete(Appointment a) async {
+    final l = context.l10n;
     final confirmed = await showConfirmationDialog(
       context,
-      title: 'Delete this appointment?',
-      message: a.reminderEnabled
-          ? 'The appointment and its reminder will be removed. Your records are not changed.'
-          : 'The appointment will be removed. Your records are not changed.',
-      confirmLabel: 'Delete',
+      title: l.apptDeleteTitle,
+      message: a.reminderEnabled ? l.apptDeleteWithReminder : l.apptDeleteMessage,
+      confirmLabel: l.delete,
       destructive: true,
     );
     if (!confirmed || !mounted) return;
@@ -78,12 +78,12 @@ class _AppointmentDetailsScreenState extends State<AppointmentDetailsScreen> {
       // the saved appointments.
       await repo.delete(a.id);
       navigator.pop();
-      messenger.showSnackBar(const SnackBar(content: Text('Appointment deleted.')));
+      messenger.showSnackBar(SnackBar(content: Text(l.apptDeleted)));
     } catch (e) {
       AppLogger.error('appointment_delete', e);
       if (!mounted) return;
       setState(() => _deleting = false);
-      messenger.showSnackBar(const SnackBar(content: Text('Unable to delete. Please try again.')));
+      messenger.showSnackBar(SnackBar(content: Text(l.apptDeleteFailed)));
     }
   }
 
@@ -94,17 +94,17 @@ class _AppointmentDetailsScreenState extends State<AppointmentDetailsScreen> {
       builder: (context, snap) {
         final a = snap.data;
         if (snap.hasError) {
-          return Scaffold(appBar: AppBar(), body: const ErrorState(message: 'Unable to load this appointment.'));
+          return Scaffold(appBar: AppBar(), body: ErrorState(message: context.l10n.apptLoadOneError));
         }
         if (a == null) {
           return Scaffold(
-            appBar: AppBar(title: const Text('Appointment')),
+            appBar: AppBar(title: Text(context.l10n.apptSingle)),
             body: snap.connectionState == ConnectionState.waiting
                 ? const LoadingState()
-                : const EmptyState(
+                : EmptyState(
                     icon: Icons.event_busy_outlined,
-                    title: 'Appointment not found',
-                    message: 'It may have been deleted.',
+                    title: context.l10n.apptNotFound,
+                    message: context.l10n.apptMaybeDeleted,
                   ),
           );
         }
@@ -115,53 +115,54 @@ class _AppointmentDetailsScreenState extends State<AppointmentDetailsScreen> {
 
   Widget _scaffold(BuildContext context, Appointment a) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     final draft = a.toDraft();
     final time = a.time;
     // Each action once: Edit in the app bar, Delete in the ⋮ menu, and the
     // reminder (the one main action) in its own row.
     final fields = <Widget>[
-      if (_has(a.doctor)) MetadataRow(label: 'Doctor', value: a.doctor),
-      if (_has(a.hospital)) MetadataRow(label: 'Hospital / clinic', value: a.hospital),
+      if (_has(a.doctor)) MetadataRow(label: l.apptDoctor, value: a.doctor),
+      if (_has(a.hospital)) MetadataRow(label: l.apptHospital, value: a.hospital),
       if (_people != null)
         StreamBuilder<List<Person>>(
           stream: _people,
           builder: (context, snap) => MetadataRow(
-            label: 'Family member',
+            label: l.peopleFamilyMember,
             value: a.personId == null
-                ? 'Unassigned'
+                ? l.peopleUnassigned
                 : snap.data?.where((p) => p.id == a.personId).firstOrNull?.displayName,
           ),
         ),
-      if (_has(a.notes)) MetadataRow(label: 'Notes', value: a.notes),
+      if (_has(a.notes)) MetadataRow(label: l.apptNotes, value: a.notes),
     ];
     return Scaffold(
       backgroundColor: AppColors.card,
       appBar: AppBar(
         backgroundColor: AppColors.card,
-        title: const Text('Appointment'),
+        title: Text(l.apptSingle),
         actions: [
           Tooltip(
-            message: 'Edit appointment',
+            message: l.apptEdit,
             excludeFromSemantics: true,
             child: TextButton.icon(
               onPressed: _deleting ? null : () => _edit(a),
               icon: const Icon(Icons.edit_outlined),
-              label: const Text('Edit'),
+              label: Text(l.edit),
             ),
           ),
           PopupMenuButton<String>(
-            tooltip: 'More options',
+            tooltip: l.apptMoreOptions,
             enabled: !_deleting,
             icon: const Icon(Icons.more_vert, color: AppColors.primary),
             onSelected: (_) => _delete(a),
-            itemBuilder: (context) => const [
+            itemBuilder: (context) => [
               PopupMenuItem<String>(
                 value: 'delete',
                 child: Row(
                   children: [
-                    Icon(Icons.delete_outline, color: AppColors.errorStrong),
-                    SizedBox(width: AppSpacing.md),
-                    Flexible(child: Text('Delete appointment', style: TextStyle(color: AppColors.errorStrong))),
+                    const Icon(Icons.delete_outline, color: AppColors.errorStrong),
+                    const SizedBox(width: AppSpacing.md),
+                    Flexible(child: Text(l.apptDeleteAction, style: const TextStyle(color: AppColors.errorStrong))),
                   ],
                 ),
               ),
@@ -183,7 +184,7 @@ class _AppointmentDetailsScreenState extends State<AppointmentDetailsScreen> {
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            time == null ? 'Time not set' : formatClockTime12(time),
+            time == null ? l.apptTimeNotSet : formatClockTime12(time),
             style: time == null
                 ? theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w400, color: AppColors.textSecondary)
                 : theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600, color: AppColors.text),
@@ -206,14 +207,15 @@ class _AppointmentDetailsScreenState extends State<AppointmentDetailsScreen> {
   /// "Reminder: 1 day before, 9:00 AM" with Change, or the main button
   /// "Set reminder" when there is none.
   Widget _reminder(BuildContext context, Appointment a, AppointmentDraft draft) {
+    final l = context.l10n;
     if (!a.reminderEnabled) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('No reminder set', style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary)),
+          Text(l.apptNoReminderSet, style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary)),
           const SizedBox(height: AppSpacing.sm),
           PrimaryButton(
-            label: 'Set reminder',
+            label: l.apptSetReminder,
             icon: Icons.alarm_add_outlined,
             onPressed: _deleting ? null : () => _edit(a, reminder: true),
           ),
@@ -226,13 +228,13 @@ class _AppointmentDetailsScreenState extends State<AppointmentDetailsScreen> {
         const SizedBox(width: AppSpacing.md),
         Expanded(
           child: Text(
-            reminderSummary(draft),
+            reminderSummary(draft, l10n: l),
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600, color: AppColors.text),
           ),
         ),
         TextButton(
           onPressed: _deleting ? null : () => _edit(a, reminder: true),
-          child: Semantics(label: 'Change reminder', excludeSemantics: true, child: const Text('Change')),
+          child: Semantics(label: l.apptChangeReminder, excludeSemantics: true, child: Text(l.change)),
         ),
       ],
     );
@@ -240,9 +242,10 @@ class _AppointmentDetailsScreenState extends State<AppointmentDetailsScreen> {
 
   Widget _sourceBlock(BuildContext context, Appointment a) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     if (a.sourceDocumentId == null) {
       return Text(
-        a.sourceDocumentDeleted ? 'Source document deleted' : 'Added by you (no source document)',
+        a.sourceDocumentDeleted ? l.apptSourceDeleted : l.apptAddedByYou,
         style: theme.textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary),
       );
     }
@@ -253,7 +256,7 @@ class _AppointmentDetailsScreenState extends State<AppointmentDetailsScreen> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Source document', style: AppTheme.fieldLabel),
+            Text(l.apptSourceDocument, style: AppTheme.fieldLabel),
             const SizedBox(height: AppSpacing.xs),
             // The document as it is now ("Prescription — date not
             // specified" until its date is known).
@@ -269,12 +272,12 @@ class _AppointmentDetailsScreenState extends State<AppointmentDetailsScreen> {
                     style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4)),
                     onPressed: () => Navigator.of(context)
                         .push(MaterialPageRoute<void>(builder: (_) => DocumentDetailsScreen(document: doc))),
-                    child: const Text('Open record'),
+                    child: Text(l.apptOpenRecord),
                   ),
                   TextButton(
                     onPressed: () => Navigator.of(context)
                         .push(MaterialPageRoute<void>(builder: (_) => DocumentViewerScreen(document: doc))),
-                    child: const Text('View original document'),
+                    child: Text(l.apptViewOriginal),
                   ),
                 ],
               ),

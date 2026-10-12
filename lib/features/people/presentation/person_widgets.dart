@@ -7,12 +7,14 @@ import '../../../core/widgets/confirmation_dialog.dart';
 import '../../../core/widgets/option_chip.dart';
 import '../domain/person.dart';
 import '../domain/person_repository.dart';
+import '../../../l10n/l10n.dart';
 
-/// Label for a filter chip / picker entry.
-String personFilterLabel(PersonFilter filter, List<Person> people, {String allLabel = 'All'}) {
-  if (filter.isAll) return allLabel;
-  if (filter.isUnassigned) return 'Unassigned';
-  return people.where((p) => p.id == filter.personId).firstOrNull?.name ?? 'Unknown';
+/// Label for a filter chip / picker entry. [allLabel] defaults to "All".
+String personFilterLabel(PersonFilter filter, List<Person> people, {String? allLabel, AppLocalizations? l10n}) {
+  final l = l10n ?? currentL10n;
+  if (filter.isAll) return allLabel ?? l.peopleAll;
+  if (filter.isUnassigned) return l.peopleUnassigned;
+  return people.where((p) => p.id == filter.personId).firstOrNull?.name ?? l.peopleUnknown;
 }
 
 /// A horizontally scrolling row of chips: All, each person, Unassigned,
@@ -28,7 +30,7 @@ class PersonSwitcher extends StatelessWidget {
     this.onManage,
     this.includeAll = true,
     this.leading,
-    this.allLabel = 'All',
+    this.allLabel,
   });
 
   final List<Person> people;
@@ -38,14 +40,15 @@ class PersonSwitcher extends StatelessWidget {
   final VoidCallback? onManage;
   final bool includeAll;
 
-  /// Label of the "everyone" chip.
-  final String allLabel;
+  /// Label of the "everyone" chip ("All" when null).
+  final String? allLabel;
 
   /// Shown first in the row (e.g. the Emergency card button).
   final Widget? leading;
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final options = [
       if (includeAll) PersonFilter.all,
       for (final p in people) PersonFilter.person(p.id),
@@ -53,7 +56,7 @@ class PersonSwitcher extends StatelessWidget {
     ];
     return Semantics(
       container: true,
-      label: 'Family member',
+      label: l.peopleFamilyMember,
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -64,7 +67,7 @@ class PersonSwitcher extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(right: 8),
                 child: OptionChip(
-                  label: personFilterLabel(option, people, allLabel: allLabel),
+                  label: personFilterLabel(option, people, allLabel: allLabel, l10n: l),
                   icon: option.isAll
                       ? Icons.groups_outlined
                       : option.isUnassigned
@@ -79,8 +82,8 @@ class PersonSwitcher extends StatelessWidget {
                 padding: const EdgeInsets.only(right: 8),
                 child: ActionChip(
                   avatar: const Icon(Icons.add, size: 18, color: AppColors.primary),
-                  label: const Text('Add person'),
-                  tooltip: 'Add a family member',
+                  label: Text(l.peopleAddPerson),
+                  tooltip: l.peopleAddTooltip,
                   materialTapTargetSize: MaterialTapTargetSize.padded,
                   onPressed: onAdd,
                 ),
@@ -88,8 +91,8 @@ class PersonSwitcher extends StatelessWidget {
             if (onManage != null && people.isNotEmpty)
               ActionChip(
                 avatar: const Icon(Icons.edit_outlined, size: 18, color: AppColors.primary),
-                label: const Text('Edit people'),
-                tooltip: 'Rename or remove family members',
+                label: Text(l.peopleEditPeople),
+                tooltip: l.peopleEditTooltip,
                 materialTapTargetSize: MaterialTapTargetSize.padded,
                 onPressed: onManage,
               ),
@@ -100,11 +103,12 @@ class PersonSwitcher extends StatelessWidget {
   }
 }
 
-/// Quick picks; any other relation can be typed.
-const _relationSuggestions = [
-  'Me', 'Mother', 'Father', 'Grandmother', 'Grandfather', 'Spouse', //
-  'Son', 'Daughter', 'Brother', 'Sister',
-];
+/// Quick picks in the app's language; the label the user taps is what is
+/// stored (any other relation can be typed).
+List<String> _relationSuggestions(AppLocalizations l) => [
+      l.relationMe, l.relationMother, l.relationFather, l.relationGrandmother, l.relationGrandfather, //
+      l.relationSpouse, l.relationSon, l.relationDaughter, l.relationBrother, l.relationSister,
+    ];
 
 /// Asks for a name and optional relation. Returns null when cancelled.
 Future<({String name, String? relation})?> showPersonDialog(BuildContext context, {Person? existing}) {
@@ -147,8 +151,9 @@ class _PersonDialogState extends State<_PersonDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return AlertDialog(
-      title: Text(widget.existing == null ? 'Add family member' : 'Edit family member'),
+      title: Text(widget.existing == null ? l.peopleAddTitle : l.peopleEditTitle),
       content: SingleChildScrollView(
         // Room above the first field so its floating label is not cut off.
         padding: const EdgeInsets.only(top: 8),
@@ -161,7 +166,7 @@ class _PersonDialogState extends State<_PersonDialog> {
               autofocus: true,
               maxLength: 100,
               textCapitalization: TextCapitalization.words,
-              decoration: InputDecoration(labelText: 'Name', errorText: _showError ? 'Enter a name' : null),
+              decoration: InputDecoration(labelText: l.peopleName, errorText: _showError ? l.peopleEnterName : null),
               onChanged: (_) {
                 if (_showError) setState(() => _showError = false);
               },
@@ -170,17 +175,17 @@ class _PersonDialogState extends State<_PersonDialog> {
             TextField(
               controller: _relation,
               textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(labelText: 'Relation (optional)', hintText: 'e.g. Me, Mother'),
+              decoration: InputDecoration(labelText: l.peopleRelationOptional, hintText: l.peopleRelationHint),
               onSubmitted: (_) => _submit(),
             ),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
               children: [
-                for (final r in _relationSuggestions)
+                for (final r in _relationSuggestions(l))
                   ActionChip(
                     label: Text(r),
-                    tooltip: 'Relation: $r',
+                    tooltip: l.peopleRelationTooltip(r),
                     materialTapTargetSize: MaterialTapTargetSize.padded,
                     onPressed: () => setState(() => _relation.text = r),
                   ),
@@ -193,12 +198,12 @@ class _PersonDialogState extends State<_PersonDialog> {
         OutlinedButton(
           style: OutlinedButton.styleFrom(minimumSize: const Size(64, 48)),
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(l.cancel),
         ),
         FilledButton(
           style: FilledButton.styleFrom(minimumSize: const Size(64, 48)),
           onPressed: _submit,
-          child: const Text('Save'),
+          child: Text(l.save),
         ),
       ],
     );
@@ -209,13 +214,14 @@ class _PersonDialogState extends State<_PersonDialog> {
 /// or saving failed (the user sees a message).
 Future<Person?> addPersonFlow(BuildContext context, PersonRepository repository) async {
   final messenger = ScaffoldMessenger.of(context);
+  final failed = context.l10n.peopleAddFailed;
   final input = await showPersonDialog(context);
   if (input == null) return null;
   try {
     return await repository.add(name: input.name, relation: input.relation);
   } catch (e) {
     AppLogger.error('person_add', e);
-    messenger.showSnackBar(const SnackBar(content: Text('Unable to add this person. Please try again.')));
+    messenger.showSnackBar(SnackBar(content: Text(failed)));
     return null;
   }
 }
@@ -230,15 +236,16 @@ Future<void> showManagePeopleSheet(BuildContext context, {required PersonReposit
       builder: (context, snapshot) {
         final people = snapshot.data ?? const <Person>[];
         final theme = Theme.of(context);
+        final l = context.l10n;
         return SafeArea(
           child: ListView(
             shrinkWrap: true,
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             children: [
-              Semantics(header: true, child: Text('Family members', style: theme.textTheme.titleLarge)),
+              Semantics(header: true, child: Text(l.peopleFamilyMembers, style: theme.textTheme.titleLarge)),
               const SizedBox(height: 4),
               Text(
-                'Removing a person keeps their records; they move to Unassigned.',
+                l.peopleRemovingNote,
                 style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
               ),
               const SizedBox(height: 8),
@@ -251,7 +258,7 @@ Future<void> showManagePeopleSheet(BuildContext context, {required PersonReposit
                       const SizedBox(width: 12),
                       Expanded(child: Text(p.displayName, style: theme.textTheme.bodyLarge)),
                       IconButton(
-                        tooltip: 'Rename ${p.name}',
+                        tooltip: l.peopleRename(p.name),
                         color: AppColors.primary,
                         icon: const Icon(Icons.edit_outlined),
                         onPressed: () async {
@@ -261,15 +268,15 @@ Future<void> showManagePeopleSheet(BuildContext context, {required PersonReposit
                         },
                       ),
                       IconButton(
-                        tooltip: 'Remove ${p.name}',
+                        tooltip: l.peopleRemove(p.name),
                         color: AppColors.error,
                         icon: const Icon(Icons.delete_outline),
                         onPressed: () async {
                           final ok = await showConfirmationDialog(
                             context,
-                            title: 'Remove ${p.name}?',
-                            message: 'Their records stay in the app and move to Unassigned. Their emergency card, if any, is deleted.',
-                            confirmLabel: 'Remove',
+                            title: l.peopleRemoveTitle(p.name),
+                            message: l.peopleRemoveMessage,
+                            confirmLabel: l.remove,
                             destructive: true,
                           );
                           if (ok) await repository.delete(p.id);
@@ -301,6 +308,7 @@ Future<PersonFilter?> showPersonPicker(
       builder: (context, snapshot) {
         final people = snapshot.data ?? const <Person>[];
         final theme = Theme.of(context);
+        final l = context.l10n;
         Widget option(PersonFilter value, String label, IconData icon) {
           final selected = value == current;
           return ListTile(
@@ -308,7 +316,7 @@ Future<PersonFilter?> showPersonPicker(
             leading: Icon(icon, color: AppColors.primary),
             title: Text(label),
             selected: selected,
-            trailing: selected ? const Icon(Icons.check, color: AppColors.primary, semanticLabel: 'Selected') : null,
+            trailing: selected ? Icon(Icons.check, color: AppColors.primary, semanticLabel: l.peopleSelected) : null,
             onTap: () => Navigator.pop(sheetContext, value),
           );
         }
@@ -320,14 +328,14 @@ Future<PersonFilter?> showPersonPicker(
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: Semantics(header: true, child: Text('Whose record is this?', style: theme.textTheme.titleLarge)),
+                child: Semantics(header: true, child: Text(l.peopleWhoseRecord, style: theme.textTheme.titleLarge)),
               ),
               for (final p in people) option(PersonFilter.person(p.id), p.displayName, Icons.person_outline),
-              option(PersonFilter.unassigned, 'Unassigned', Icons.help_outline),
+              option(PersonFilter.unassigned, l.peopleUnassigned, Icons.help_outline),
               ListTile(
                 minTileHeight: 56,
                 leading: const Icon(Icons.add, color: AppColors.primary),
-                title: const Text('Add person'),
+                title: Text(l.peopleAddPerson),
                 onTap: () async {
                   final person = await addPersonFlow(context, repository);
                   if (person != null && sheetContext.mounted) {
@@ -337,7 +345,7 @@ Future<PersonFilter?> showPersonPicker(
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                child: SecondaryButton(label: 'Cancel', onPressed: () => Navigator.pop(sheetContext)),
+                child: SecondaryButton(label: l.cancel, onPressed: () => Navigator.pop(sheetContext)),
               ),
             ],
           ),

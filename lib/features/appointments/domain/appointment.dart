@@ -1,6 +1,7 @@
 import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/clock_time.dart';
 import '../../../core/utils/date_format.dart';
+import '../../../l10n/l10n.dart';
 import '../../medicines/domain/medication_plan.dart' show dateOnly;
 
 export '../../medicines/domain/medication_plan.dart' show dateOnly;
@@ -9,18 +10,26 @@ export '../../medicines/domain/medication_plan.dart' show dateOnly;
 enum ReminderOffset {
   /// On the day of the appointment, at a time the user picks (by default
   /// 2 hours before a set time, or 8:00 AM without one).
-  sameDay('same_day', 'Same day'),
+  sameDay('same_day'),
 
   /// The day before, at a time the user picks (9:00 AM by default).
-  dayBefore('day_before', '1 day before'),
+  dayBefore('day_before'),
 
   /// Any date and time the user picks.
-  custom('custom', 'Custom');
+  custom('custom');
 
-  const ReminderOffset(this.dbValue, this.label);
+  const ReminderOffset(this.dbValue);
 
   final String dbValue;
-  final String label;
+
+  /// "Same day", "1 day before", "Custom" in the app's language.
+  String get label => labelIn(currentL10n);
+
+  String labelIn(AppLocalizations l) => switch (this) {
+        sameDay => l.reminderOffsetSameDay,
+        dayBefore => l.reminderOffsetDayBefore,
+        custom => l.reminderOffsetCustom,
+      };
 
   static ReminderOffset? fromDb(String? value) => values.where((o) => o.dbValue == value).firstOrNull;
 }
@@ -180,15 +189,17 @@ DateTime? appointmentAlertAt({
 }
 
 /// "Reminder: 1 day before, 9:00 AM" / "Reminder off".
-String reminderSummary(AppointmentDraft a) {
+String reminderSummary(AppointmentDraft a, {AppLocalizations? l10n}) {
+  final l = l10n ?? currentL10n;
   final at = a.reminderAlertAt;
-  if (at == null) return 'Reminder off';
+  if (at == null) return l.apptReminderOff;
   final clock = formatClockTime12(
-      '${at.hour.toString().padLeft(2, '0')}:${at.minute.toString().padLeft(2, '0')}');
+      '${at.hour.toString().padLeft(2, '0')}:${at.minute.toString().padLeft(2, '0')}',
+      l10n: l);
   return switch (a.reminderOffset!) {
-    ReminderOffset.sameDay => 'Reminder: same day, $clock',
-    ReminderOffset.dayBefore => 'Reminder: 1 day before, $clock',
-    ReminderOffset.custom => 'Reminder: ${formatShortDate(at)}, $clock',
+    ReminderOffset.sameDay => l.apptReminderSummarySameDay(clock),
+    ReminderOffset.dayBefore => l.apptReminderSummaryDayBefore(clock),
+    ReminderOffset.custom => l.apptReminderSummaryCustom(formatShortDate(at, locale: l.localeName), clock),
   };
 }
 
@@ -198,23 +209,24 @@ String reminderSummary(AppointmentDraft a) {
 ///
 /// "Appointment tomorrow at 10:00 AM." / "Appointment today." /
 /// "Appointment on 12 Oct 2026 at 10:00 AM."
-String appointmentNotificationBody(AppointmentDraft a, DateTime at, {required bool showNames}) {
+/// In the language the user picked ([currentL10n]) unless [l10n] is given.
+String appointmentNotificationBody(AppointmentDraft a, DateTime at, {required bool showNames, AppLocalizations? l10n}) {
+  final l = l10n ?? currentL10n;
   final days = DateTime.utc(a.date.year, a.date.month, a.date.day)
       .difference(DateTime.utc(at.year, at.month, at.day))
       .inDays;
   final time = normalizeClockTime(a.time);
-  final atTime = time == null ? '' : ' at ${formatClockTime12(time)}';
   final when = switch (days) {
-    0 => 'today',
-    1 => 'tomorrow',
-    _ => 'on ${formatShortDate(a.date)}',
+    0 => l.apptNotifWhenToday,
+    1 => l.apptNotifWhenTomorrow,
+    _ => l.apptNotifWhenOn(formatShortDate(a.date, locale: l.localeName)),
   };
   final names = [
     for (final n in [a.doctor, a.hospital])
       if (n != null && n.trim().isNotEmpty) n.trim(),
   ];
   final who = showNames && names.isNotEmpty ? ' (${names.join(', ')})' : '';
-  return 'Appointment $when$atTime$who.';
+  return time == null ? l.apptNotifBody(when, who) : l.apptNotifBodyAt(when, formatClockTime12(time, l10n: l), who);
 }
 
 /// A question asked before saving an appointment whose date looks wrong.
@@ -234,28 +246,30 @@ List<AppointmentDateWarning> appointmentDateWarnings(
   DateTime? sourceDocumentDate,
   DateTime? previousDate,
   DateTime? now,
+  AppLocalizations? l10n,
 }) {
+  final l = l10n ?? currentL10n;
   final day = dateOnly(draft.date);
   final today = dateOnly(now ?? appNow());
   final unchanged = previousDate != null && dateOnly(previousDate) == day;
   return [
     if (sourceDocumentDate != null && day.isBefore(dateOnly(sourceDocumentDate)) && !unchanged)
       (
-        title: 'Before the document date',
-        message: 'This appointment is before the document date (${formatShortDate(sourceDocumentDate)}). Save anyway?',
-        confirmLabel: 'Save anyway',
+        title: l.apptWarnBeforeDocTitle,
+        message: l.apptWarnBeforeDoc(formatShortDate(sourceDocumentDate, locale: l.localeName)),
+        confirmLabel: l.apptSaveAnyway,
       ),
     if (day.isBefore(today) && !unchanged)
       (
-        title: 'Date has passed',
-        message: 'This date has passed. Save as a past appointment?',
-        confirmLabel: 'Save as past',
+        title: l.apptWarnPastTitle,
+        message: l.apptWarnPast,
+        confirmLabel: l.apptSaveAsPast,
       ),
   ];
 }
 
 /// Shown when saving an appointment whose reminder can no longer fire.
-const reminderPassedMessage = 'The reminder time has already passed; no notification will be sent.';
+String get reminderPassedMessage => currentL10n.apptReminderPassed;
 
 /// True when [draft] has a reminder whose alert time is not after [now].
 bool reminderAlreadyPassed(AppointmentDraft draft, {DateTime? now}) {

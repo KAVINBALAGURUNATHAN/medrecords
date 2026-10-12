@@ -10,6 +10,708 @@ class AppLocalizationsTa extends AppLocalizations {
   AppLocalizationsTa([String locale = 'ta']) : super(locale);
 
   @override
+  String get reminderOffsetSameDay => 'அதே நாள்';
+
+  @override
+  String get reminderOffsetDayBefore => '1 நாள் முன்';
+
+  @override
+  String get reminderOffsetCustom => 'வேறு நாள், நேரம்';
+
+  @override
+  String get apptReminderOff => 'நினைவூட்டல் இல்லை';
+
+  @override
+  String apptReminderSummarySameDay(String time) {
+    return 'நினைவூட்டல்: அதே நாள், $time';
+  }
+
+  @override
+  String apptReminderSummaryDayBefore(String time) {
+    return 'நினைவூட்டல்: 1 நாள் முன், $time';
+  }
+
+  @override
+  String apptReminderSummaryCustom(String date, String time) {
+    return 'நினைவூட்டல்: $date, $time';
+  }
+
+  @override
+  String get apptNotifWhenToday => 'இன்று';
+
+  @override
+  String get apptNotifWhenTomorrow => 'நாளை';
+
+  @override
+  String apptNotifWhenOn(String date) {
+    return '$date அன்று';
+  }
+
+  @override
+  String apptNotifBody(String when, String who) {
+    return '$when டாக்டர் சந்திப்பு உள்ளது$who.';
+  }
+
+  @override
+  String apptNotifBodyAt(String when, String time, String who) {
+    return '$when $time மணிக்கு டாக்டர் சந்திப்பு உள்ளது$who.';
+  }
+
+  @override
+  String get apptWarnBeforeDocTitle => 'ஆவணத் தேதிக்கு முன்';
+
+  @override
+  String apptWarnBeforeDoc(String date) {
+    return 'இந்தச் சந்திப்பு ஆவணத் தேதிக்கு ($date) முன் உள்ளது. இருந்தாலும் சேமிக்கவா?';
+  }
+
+  @override
+  String get apptSaveAnyway => 'இருந்தாலும் சேமி';
+
+  @override
+  String get apptWarnPastTitle => 'தேதி கடந்துவிட்டது';
+
+  @override
+  String get apptWarnPast =>
+      'இந்தத் தேதி கடந்துவிட்டது. முடிந்த சந்திப்பாகச் சேமிக்கவா?';
+
+  @override
+  String get apptSaveAsPast => 'முடிந்ததாகச் சேமி';
+
+  @override
+  String get apptReminderPassed =>
+      'நினைவூட்டல் நேரம் ஏற்கனவே கடந்துவிட்டது; அறிவிப்பு எதுவும் வராது.';
+
+  @override
+  String get apptDateNotSpecified => 'தேதி குறிப்பிடப்படவில்லை';
+
+  @override
+  String apptFollowUpFrom(String source) {
+    return 'மறு வருகை — $source';
+  }
+
+  @override
+  String apptSuggestionNote(String basis) {
+    return 'பரிந்துரைக்கப்பட்ட தேதி. $basis. உங்கள் டாக்டரிடம் சரிபாருங்கள்.';
+  }
+
+  @override
+  String apptNextVisit(String when) {
+    return 'அடுத்த வருகை: $when';
+  }
+
+  @override
+  String apptSuggestedDate(String date) {
+    return 'பரிந்துரைக்கப்பட்ட தேதி: $date';
+  }
+
+  @override
+  String get apptSuggestionUnavailable =>
+      'பரிந்துரைக்கப்பட்ட தேதி இல்லை — ஆவணத்தின் தேதி தெரியவில்லை';
+
+  @override
+  String get apptFollowUp => 'மறு வருகை';
+
+  @override
+  String apptAsWritten(String text) {
+    return 'எழுதியபடி: “$text”';
+  }
+
+  @override
+  String get apptCheckOriginal => 'அசல் ஆவணத்துடன் இதைச் சரிபாருங்கள்.';
+
+  @override
+  String get apptSchedule => 'சந்திப்பை ஏற்பாடு செய்';
+
+  @override
+  String get apptNoFollowUp => 'இந்தப் பதிவில் அடுத்த வருகை எழுதப்படவில்லை';
+
+  @override
+  String apptScheduled(String when) {
+    return 'சந்திப்பு ஏற்பாடு செய்யப்பட்டது: $when';
+  }
+
+  @override
+  String get apptViewAppointment => 'சந்திப்பைப் பார்';
+
+  @override
+  String get apptTitle => 'டாக்டர் சந்திப்புகள்';
+
+  @override
+  String get apptNew => 'புதிய சந்திப்பு';
+
+  @override
+  String get apptNewTooltip => 'புதிய சந்திப்பைச் சேர்';
+
+  @override
+  String get apptLoadError => 'உங்கள் சந்திப்புகளைக் காட்ட முடியவில்லை.';
+
+  @override
+  String get apptEmptyTitle => 'இன்னும் சந்திப்புகள் இல்லை';
+
+  @override
+  String apptEmptyFor(String name) {
+    return '$name — சந்திப்புகள் இல்லை';
+  }
+
+  @override
+  String get apptEmptyMessage =>
+      'டாக்டர் சந்திப்பைச் சேருங்கள், அல்லது ஒரு பதிவைத் திறந்து “சந்திப்பை ஏற்பாடு செய்” என்பதைத் தட்டுங்கள்.';
+
+  @override
+  String get apptUpcoming => 'வரவிருப்பவை';
+
+  @override
+  String get apptPast => 'முடிந்தவை';
+
+  @override
+  String get apptNoUpcoming => 'வரவிருக்கும் சந்திப்புகள் இல்லை.';
+
+  @override
+  String get apptTimeNotSet => 'நேரம் குறிக்கவில்லை';
+
+  @override
+  String apptForPerson(String name) {
+    return 'நபர்: $name';
+  }
+
+  @override
+  String get apptNoReminder => 'நினைவூட்டல் இல்லை';
+
+  @override
+  String apptViewOn(String date) {
+    return '$date சந்திப்பைப் பார்';
+  }
+
+  @override
+  String get apptView => 'பார்';
+
+  @override
+  String get apptDeleteTitle => 'இந்தச் சந்திப்பை நீக்கவா?';
+
+  @override
+  String get apptDeleteWithReminder =>
+      'சந்திப்பும் அதன் நினைவூட்டலும் நீக்கப்படும். உங்கள் பதிவுகள் மாறாது.';
+
+  @override
+  String get apptDeleteMessage =>
+      'சந்திப்பு நீக்கப்படும். உங்கள் பதிவுகள் மாறாது.';
+
+  @override
+  String get apptDeleted => 'சந்திப்பு நீக்கப்பட்டது.';
+
+  @override
+  String get apptDeleteFailed => 'நீக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get apptLoadOneError => 'இந்தச் சந்திப்பைக் காட்ட முடியவில்லை.';
+
+  @override
+  String get apptSingle => 'சந்திப்பு';
+
+  @override
+  String get apptNotFound => 'சந்திப்பு கிடைக்கவில்லை';
+
+  @override
+  String get apptMaybeDeleted => 'அது நீக்கப்பட்டிருக்கலாம்.';
+
+  @override
+  String get apptDoctor => 'டாக்டர்';
+
+  @override
+  String get apptHospital => 'மருத்துவமனை / கிளினிக்';
+
+  @override
+  String get apptNotes => 'குறிப்புகள்';
+
+  @override
+  String get apptEdit => 'சந்திப்பைத் திருத்து';
+
+  @override
+  String get apptMoreOptions => 'மேலும் விருப்பங்கள்';
+
+  @override
+  String get apptDeleteAction => 'சந்திப்பை நீக்கு';
+
+  @override
+  String get apptNoReminderSet => 'நினைவூட்டல் அமைக்கவில்லை';
+
+  @override
+  String get apptSetReminder => 'நினைவூட்டல் அமை';
+
+  @override
+  String get apptChangeReminder => 'நினைவூட்டலை மாற்று';
+
+  @override
+  String get apptSourceDeleted => 'மூல ஆவணம் நீக்கப்பட்டது';
+
+  @override
+  String get apptAddedByYou => 'நீங்கள் சேர்த்தது (மூல ஆவணம் இல்லை)';
+
+  @override
+  String get apptSourceDocument => 'மூல ஆவணம்';
+
+  @override
+  String get apptOpenRecord => 'பதிவைத் திற';
+
+  @override
+  String get apptViewOriginal => 'அசல் ஆவணத்தைப் பார்';
+
+  @override
+  String get apptDateHelp => 'சந்திப்பு தேதி';
+
+  @override
+  String get apptTimeHelp => 'சந்திப்பு நேரம்';
+
+  @override
+  String get apptReminderTimeHelp => 'நினைவூட்டல் நேரம்';
+
+  @override
+  String get apptReminderDateHelp => 'நினைவூட்டல் தேதி';
+
+  @override
+  String get apptSaved => 'சந்திப்பு சேமிக்கப்பட்டது.';
+
+  @override
+  String get apptChangesSaved => 'மாற்றங்கள் சேமிக்கப்பட்டன.';
+
+  @override
+  String get apptNotificationsOff =>
+      'இந்த ஆப்பிற்கு அறிவிப்புகள் அணைக்கப்பட்டுள்ளன, எனவே நினைவூட்டல் இங்கே மட்டும் காட்டப்படும்.';
+
+  @override
+  String get apptSaveFailed => 'சேமிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get apptDate => 'தேதி';
+
+  @override
+  String get apptChooseADate => 'தேதியைத் தேர்ந்தெடுங்கள்';
+
+  @override
+  String get apptChooseDate => 'தேதியைத் தேர்ந்தெடு';
+
+  @override
+  String get apptChangeDate => 'தேதியை மாற்று';
+
+  @override
+  String get apptDateError => 'சந்திப்பு தேதியைத் தேர்ந்தெடுங்கள்.';
+
+  @override
+  String get apptTime => 'நேரம்';
+
+  @override
+  String get apptNotSet => 'குறிக்கவில்லை';
+
+  @override
+  String get apptSetTime => 'நேரம் குறி';
+
+  @override
+  String get apptChangeTime => 'நேரத்தை மாற்று';
+
+  @override
+  String get apptClear => 'அழி';
+
+  @override
+  String get apptChangePerson => 'குடும்ப உறுப்பினரை மாற்று';
+
+  @override
+  String get apptSave => 'சந்திப்பைச் சேமி';
+
+  @override
+  String get apptReminder => 'நினைவூட்டல்';
+
+  @override
+  String get apptReminderOnSubtitle => 'சந்திப்புக்கு முன் ஒரு அறிவிப்பு';
+
+  @override
+  String get apptOff => 'இல்லை';
+
+  @override
+  String get apptChooseDateTime => 'தேதி, நேரத்தைத் தேர்ந்தெடுங்கள்';
+
+  @override
+  String apptReminderTimeIs(String time) {
+    return 'நினைவூட்டல் நேரம்: $time';
+  }
+
+  @override
+  String get apptOnTheDay => 'சந்திப்பு நாளன்று';
+
+  @override
+  String get apptTheDayBefore => 'முந்தைய நாள்';
+
+  @override
+  String apptSourceLine(String label) {
+    return 'மூலம்: $label';
+  }
+
+  @override
+  String get peopleAll => 'அனைவரும்';
+
+  @override
+  String get peopleUnassigned => 'ஒதுக்கப்படாதவை';
+
+  @override
+  String get peopleUnknown => 'தெரியவில்லை';
+
+  @override
+  String get peopleFamilyMember => 'குடும்ப உறுப்பினர்';
+
+  @override
+  String get peopleAddPerson => 'நபரைச் சேர்';
+
+  @override
+  String get peopleAddTooltip => 'குடும்ப உறுப்பினரைச் சேர்';
+
+  @override
+  String get peopleEditPeople => 'நபர்களைத் திருத்து';
+
+  @override
+  String get peopleEditTooltip =>
+      'குடும்ப உறுப்பினர்களின் பெயரை மாற்று அல்லது நீக்கு';
+
+  @override
+  String get peopleAddTitle => 'குடும்ப உறுப்பினரைச் சேர்';
+
+  @override
+  String get peopleEditTitle => 'குடும்ப உறுப்பினரைத் திருத்து';
+
+  @override
+  String get peopleName => 'பெயர்';
+
+  @override
+  String get peopleEnterName => 'பெயரை உள்ளிடுங்கள்';
+
+  @override
+  String get peopleRelationOptional => 'உறவு (விருப்பப்பட்டால்)';
+
+  @override
+  String get peopleRelationHint => 'எ.கா. நான், அம்மா';
+
+  @override
+  String peopleRelationTooltip(String relation) {
+    return 'உறவு: $relation';
+  }
+
+  @override
+  String get relationMe => 'நான்';
+
+  @override
+  String get relationMother => 'அம்மா';
+
+  @override
+  String get relationFather => 'அப்பா';
+
+  @override
+  String get relationGrandmother => 'பாட்டி';
+
+  @override
+  String get relationGrandfather => 'தாத்தா';
+
+  @override
+  String get relationSpouse => 'கணவன் / மனைவி';
+
+  @override
+  String get relationSon => 'மகன்';
+
+  @override
+  String get relationDaughter => 'மகள்';
+
+  @override
+  String get relationBrother => 'சகோதரன்';
+
+  @override
+  String get relationSister => 'சகோதரி';
+
+  @override
+  String get peopleAddFailed =>
+      'இவரைச் சேர்க்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get peopleFamilyMembers => 'குடும்ப உறுப்பினர்கள்';
+
+  @override
+  String get peopleRemovingNote =>
+      'ஒருவரை நீக்கினாலும் அவரது பதிவுகள் இருக்கும்; அவை “ஒதுக்கப்படாதவை” பகுதிக்குச் செல்லும்.';
+
+  @override
+  String peopleRename(String name) {
+    return '$name — பெயரை மாற்று';
+  }
+
+  @override
+  String peopleRemove(String name) {
+    return '$name — நீக்கு';
+  }
+
+  @override
+  String peopleRemoveTitle(String name) {
+    return '$name அவர்களை நீக்கவா?';
+  }
+
+  @override
+  String get peopleRemoveMessage =>
+      'அவரது பதிவுகள் ஆப்பில் இருக்கும்; அவை “ஒதுக்கப்படாதவை” பகுதிக்குச் செல்லும். அவசர அட்டை இருந்தால் அது நீக்கப்படும்.';
+
+  @override
+  String get peopleSelected => 'தேர்ந்தெடுக்கப்பட்டது';
+
+  @override
+  String get peopleWhoseRecord => 'இது யாருடைய பதிவு?';
+
+  @override
+  String get emergCallFailed =>
+      'ஃபோன் ஆப்பைத் திறக்க முடியவில்லை. எண் அட்டையில் உள்ளது.';
+
+  @override
+  String get emergShareTitle => 'அட்டையைப் பகிர்';
+
+  @override
+  String get emergShareIntro =>
+      'பகிரப்படும் உரை இதுதான். அடுத்த படியில் ஆப்பையும் நபரையும் நீங்களே தேர்ந்தெடுப்பீர்கள். MedRecords எதையும் பதிவேற்றாது.';
+
+  @override
+  String get emergShare => 'பகிர்';
+
+  @override
+  String get emergShareSubject => 'அவசரத் தகவல்';
+
+  @override
+  String get emergCopyTitle => 'ஃபோனின் அவசரத் தகவலுக்கு நகலெடு';
+
+  @override
+  String get emergCopyIntro =>
+      'MedRecords உங்கள் ஃபோனின் அவசரத் தகவலை மாற்ற முடியாது. இந்த உரையை நகலெடுத்து, அங்கே நீங்களே ஒட்டுங்கள்:';
+
+  @override
+  String get emergCopy => 'நகலெடு';
+
+  @override
+  String get emergCopied =>
+      'நகலெடுக்கப்பட்டது. இப்போது உங்கள் ஃபோனின் அவசரத் தகவலில் ஒட்டுங்கள்.';
+
+  @override
+  String get emergLoadError => 'அவசர அட்டையைக் காட்ட முடியவில்லை.';
+
+  @override
+  String get emergNoPeopleTitle => 'முதலில் ஒரு குடும்ப உறுப்பினரைச் சேருங்கள்';
+
+  @override
+  String get emergNoPeopleMessage =>
+      'ஒரு அவசர அட்டை ஒருவருக்கு மட்டுமே. உங்களை (உறவு “நான்”) அல்லது ஒரு குடும்ப உறுப்பினரைச் சேருங்கள்.';
+
+  @override
+  String get emergWhoseCard => 'யாருடைய அட்டை';
+
+  @override
+  String get emergFillIn => 'அவசர அட்டையை நிரப்பு';
+
+  @override
+  String get emergEditCard => 'அட்டையைத் திருத்து';
+
+  @override
+  String get emergTitle => 'அவசர அட்டை';
+
+  @override
+  String get emergEditTooltip => 'அவசர அட்டையைத் திருத்து';
+
+  @override
+  String get emergHeader => 'அவசரம்';
+
+  @override
+  String get emergAge => 'வயது';
+
+  @override
+  String get emergSex => 'பாலினம்';
+
+  @override
+  String get emergBloodGroup => 'இரத்த வகை';
+
+  @override
+  String get emergConditions => 'உடல்நலப் பிரச்சினைகள்';
+
+  @override
+  String get emergCurrentMedicines => 'இப்போதைய மருந்துகள்';
+
+  @override
+  String get emergRecentlyPrescribed => 'சமீபத்தில் எழுதப்பட்ட மருந்துகள்';
+
+  @override
+  String emergRecentSource(int days) {
+    return 'சேமித்த மருந்துச் சீட்டுகளிலிருந்து (கடைசி $days நாட்கள்)';
+  }
+
+  @override
+  String get emergImplants => 'உடலில் பொருத்திய கருவிகள்';
+
+  @override
+  String emergContactN(int n) {
+    return 'அவசரத் தொடர்பு $n';
+  }
+
+  @override
+  String get emergContact => 'அவசரத் தொடர்பு';
+
+  @override
+  String get emergDoctor => 'டாக்டர்';
+
+  @override
+  String get emergNotes => 'குறிப்புகள்';
+
+  @override
+  String get emergEmpty => 'இன்னும் அவசரத் தகவல் எதுவும் உள்ளிடவில்லை.';
+
+  @override
+  String get emergAsWrittenUndated => 'தேதி இல்லாத ஆவணத்தில் எழுதியபடி';
+
+  @override
+  String emergAsWrittenOn(String date) {
+    return '$date அன்று எழுதியபடி';
+  }
+
+  @override
+  String emergAllergy(String text) {
+    return 'ஒவ்வாமை: $text';
+  }
+
+  @override
+  String get emergAllergies => 'ஒவ்வாமைகள் (அலர்ஜி)';
+
+  @override
+  String emergPhoneOf(String who, String phone) {
+    return '$who — ஃபோன் எண்: $phone';
+  }
+
+  @override
+  String get emergCall => 'அழை';
+
+  @override
+  String emergCallWho(String who, String phone) {
+    return '$who அவர்களை அழை, $phone';
+  }
+
+  @override
+  String get emergCurrentSource =>
+      'MedRecords-இல் அமைத்த மருந்துத் திட்டங்களிலிருந்து';
+
+  @override
+  String emergRecentlyPrescribedSource(int days) {
+    return 'சமீபத்தில் எழுதப்பட்ட மருந்துகள் (கடைசி $days நாட்கள்), சேமித்த மருந்துச் சீட்டுகளிலிருந்து';
+  }
+
+  @override
+  String get emergFooter =>
+      'MedRecords-இல் பயனர் உள்ளிட்டது. டாக்டர் சரிபார்க்கவில்லை.';
+
+  @override
+  String emergLastUpdated(String date) {
+    return 'கடைசியாக மாற்றியது: $date';
+  }
+
+  @override
+  String emergAsPrescribedOn(String date) {
+    return '($date அன்று எழுதப்பட்டது)';
+  }
+
+  @override
+  String get emergTextHeading => 'அவசரத் தகவல்';
+
+  @override
+  String get emergTextAllergies => 'ஒவ்வாமைகள் (அலர்ஜி)';
+
+  @override
+  String get emergTextCurrent =>
+      'இப்போதைய மருந்துகள் (MedRecords-இல் அமைத்த மருந்துத் திட்டங்களிலிருந்து):';
+
+  @override
+  String get emergTextContacts => 'அவசரத் தொடர்புகள்:';
+
+  @override
+  String get emergOnlyWhenNeeded => 'தேவைப்படும்போது மட்டும்';
+
+  @override
+  String get emergStep1 => 'கீழே உள்ள “நகலெடு” பொத்தானைத் தட்டுங்கள்.';
+
+  @override
+  String get emergStep2 =>
+      'ஃபோனின் Settings → Safety & emergency → Medical information-ஐத் திறங்கள் (சில ஃபோன்களில்: Settings → About phone → Emergency information; iPhone-இல் Health ஆப்பின் Medical ID).';
+
+  @override
+  String get emergStep3 =>
+      'வேண்டிய இடத்தில் (உதாரணமாக Medical notes) ஒட்டி, சேமியுங்கள்.';
+
+  @override
+  String get emergActionFailed => 'அது நடக்கவில்லை. மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get emergSaved => 'அவசர அட்டை சேமிக்கப்பட்டது';
+
+  @override
+  String get emergClearTitle => 'அவசர அட்டையை அழிக்கவா?';
+
+  @override
+  String emergClearMessage(String name) {
+    return '$name அவர்களுக்கு நீங்கள் உள்ளிட்ட எல்லாத் தகவலும் அழிக்கப்படும். பதிவுகளும் மருந்துகளும் மாறாது.';
+  }
+
+  @override
+  String get emergClear => 'அழி';
+
+  @override
+  String emergEditTitle(String name) {
+    return 'அவசர அட்டை — $name';
+  }
+
+  @override
+  String get emergClearAll => 'எல்லாம் அழி';
+
+  @override
+  String get emergEditIntro =>
+      'நீங்கள் இங்கே எழுதுவது மட்டுமே அட்டையில் தெரியும். ஒரு பகுதியை மறைக்க அதைக் காலியாக விடுங்கள்.';
+
+  @override
+  String emergBloodGroupTooltip(String group) {
+    return 'இரத்த வகை $group';
+  }
+
+  @override
+  String get emergNotSet => 'குறிக்கவில்லை';
+
+  @override
+  String get emergBloodNotSet => 'இரத்த வகை குறிக்கவில்லை';
+
+  @override
+  String get emergBloodUnknown => 'தெரியாது';
+
+  @override
+  String get emergHealth => 'உடல்நலம்';
+
+  @override
+  String get emergAllergiesHint => 'எ.கா. Penicillin';
+
+  @override
+  String get emergConditionsHint => 'எ.கா. சர்க்கரை நோய் (Type 2)';
+
+  @override
+  String get emergImplantsHint => 'எ.கா. பேஸ்மேக்கர்';
+
+  @override
+  String get emergPhone => 'ஃபோன் எண்';
+
+  @override
+  String get emergRelation => 'உறவு';
+
+  @override
+  String get emergDoctorName => 'டாக்டரின் பெயர்';
+
+  @override
+  String get emergDoctorPhone => 'டாக்டரின் ஃபோன் எண்';
+
+  @override
+  String get emergSaving => 'சேமிக்கிறது…';
+
+  @override
   String get appTitle => 'மருத்துவப் பதிவுகள்';
 
   @override

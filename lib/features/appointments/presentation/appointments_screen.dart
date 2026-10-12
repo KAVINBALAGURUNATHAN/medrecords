@@ -9,6 +9,7 @@ import '../../../core/utils/date_format.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/states.dart';
 import '../../people/domain/person.dart';
+import '../../../l10n/l10n.dart';
 import '../../people/presentation/person_widgets.dart';
 import '../domain/appointment.dart';
 import 'appointment_flows.dart';
@@ -40,13 +41,14 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('Appointments')),
+      appBar: AppBar(title: Text(l.apptTitle)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _new,
         icon: const Icon(Icons.add),
-        label: const Text('New appointment'),
-        tooltip: 'Add a new appointment',
+        label: Text(l.apptNew),
+        tooltip: l.apptNewTooltip,
       ),
       body: StreamBuilder<List<Person>>(
         stream: _people,
@@ -55,7 +57,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
           builder: (context, snap) {
             if (snap.hasError) {
               AppLogger.error('appointments_load', snap.error!);
-              return const ErrorState(message: 'Unable to load your appointments.');
+              return ErrorState(message: l.apptLoadError);
             }
             final all = snap.data;
             if (all == null) return const LoadingState();
@@ -85,25 +87,25 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                   child: mine.isEmpty
                       ? EmptyState(
                           icon: Icons.event_outlined,
-                          title: all.isEmpty ? 'No appointments yet' : 'No appointments for ${personFilterLabel(_person, people ?? const [])}',
-                          message: 'Add a doctor appointment, or open a record and tap “Schedule appointment”.',
-                          action: PrimaryButton(label: 'New appointment', icon: Icons.add, onPressed: _new),
+                          title: all.isEmpty ? l.apptEmptyTitle : l.apptEmptyFor(personFilterLabel(_person, people ?? const [], l10n: l)),
+                          message: l.apptEmptyMessage,
+                          action: PrimaryButton(label: l.apptNew, icon: Icons.add, onPressed: _new),
                         )
                       : ListView(
                           padding: const EdgeInsets.fromLTRB(16, 4, 16, AppSpacing.fabClearance),
                           children: [
-                            _Header('Upcoming', first: true),
+                            _Header(l.apptUpcoming, first: true),
                             if (upcoming.isEmpty)
                               Padding(
                                 padding: const EdgeInsets.only(bottom: 12),
                                 child: Text(
-                                  'No upcoming appointments.',
+                                  l.apptNoUpcoming,
                                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary),
                                 ),
                               ),
                             for (final a in upcoming) AppointmentCard(appointment: a, personName: names[a.personId]),
                             if (past.isNotEmpty) ...[
-                              _Header('Past'),
+                              _Header(l.apptPast),
                               for (final a in past) AppointmentCard(appointment: a, personName: names[a.personId]),
                             ],
                           ],
@@ -147,6 +149,7 @@ class AppointmentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     final a = appointment;
     final who = [
       for (final s in [a.doctor, a.hospital])
@@ -171,7 +174,7 @@ class AppointmentCard extends StatelessWidget {
                   style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: AppColors.navy),
                 ),
                 Text(
-                  a.time == null ? 'Time not set' : formatClockTime12(a.time!),
+                  a.time == null ? l.apptTimeNotSet : formatClockTime12(a.time!),
                   style: a.time == null ? muted : theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
                 ),
                 // Empty doctor / hospital are left out, not shown as a blank.
@@ -179,7 +182,7 @@ class AppointmentCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(who.join(' · '), style: AppTheme.fieldValue.copyWith(fontSize: 17)),
                 ],
-                if (personName != null) Text('For $personName', style: muted),
+                if (personName != null) Text(l.apptForPerson(personName!), style: muted),
                 const SizedBox(height: 8),
                 Wrap(
                   crossAxisAlignment: WrapCrossAlignment.center,
@@ -191,15 +194,15 @@ class AppointmentCard extends StatelessWidget {
                       children: [
                         Icon(a.reminderEnabled ? Icons.alarm_on : Icons.alarm_off, size: 20, color: AppColors.primary),
                         const SizedBox(width: 4),
-                        Flexible(child: Text(a.reminderEnabled ? reminderSummary(a.toDraft()) : 'No reminder', style: muted)),
+                        Flexible(child: Text(a.reminderEnabled ? reminderSummary(a.toDraft(), l10n: l) : l.apptNoReminder, style: muted)),
                       ],
                     ),
                     TextButton(
                       onPressed: () => openAppointment(context, a.id),
                       child: Semantics(
-                        label: 'View appointment on ${formatLongDate(a.date)}',
+                        label: l.apptViewOn(formatLongDate(a.date)),
                         excludeSemantics: true,
-                        child: const Text('View'),
+                        child: Text(l.apptView),
                       ),
                     ),
                   ],

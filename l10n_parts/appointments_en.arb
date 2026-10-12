@@ -1,0 +1,470 @@
+{
+  "reminderOffsetSameDay": "Same day",
+  "reminderOffsetDayBefore": "1 day before",
+  "reminderOffsetCustom": "Custom",
+  "apptReminderOff": "Reminder off",
+  "apptReminderSummarySameDay": "Reminder: same day, {time}",
+  "@apptReminderSummarySameDay": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "apptReminderSummaryDayBefore": "Reminder: 1 day before, {time}",
+  "@apptReminderSummaryDayBefore": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "apptReminderSummaryCustom": "Reminder: {date}, {time}",
+  "@apptReminderSummaryCustom": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "apptNotifWhenToday": "today",
+  "@apptNotifWhenToday": {
+    "description": "Inside the appointment notification: 'Appointment today'."
+  },
+  "apptNotifWhenTomorrow": "tomorrow",
+  "apptNotifWhenOn": "on {date}",
+  "@apptNotifWhenOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "apptNotifBody": "Appointment {when}{who}.",
+  "@apptNotifBody": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "who": {
+        "type": "String"
+      }
+    },
+    "description": "Notification text. {who} is empty or ' (Dr. A, City Hospital)'."
+  },
+  "apptNotifBodyAt": "Appointment {when} at {time}{who}.",
+  "@apptNotifBodyAt": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "apptWarnBeforeDocTitle": "Before the document date",
+  "apptWarnBeforeDoc": "This appointment is before the document date ({date}). Save anyway?",
+  "@apptWarnBeforeDoc": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "apptSaveAnyway": "Save anyway",
+  "apptWarnPastTitle": "Date has passed",
+  "apptWarnPast": "This date has passed. Save as a past appointment?",
+  "apptSaveAsPast": "Save as past",
+  "apptReminderPassed": "The reminder time has already passed; no notification will be sent.",
+  "apptDateNotSpecified": "date not specified",
+  "apptFollowUpFrom": "Follow-up from {source}",
+  "@apptFollowUpFrom": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    },
+    "description": "Default notes of an appointment scheduled from a document."
+  },
+  "apptSuggestionNote": "Suggested date. {basis}. Check it with your doctor.",
+  "@apptSuggestionNote": {
+    "placeholders": {
+      "basis": {
+        "type": "String"
+      }
+    }
+  },
+  "apptNextVisit": "Next visit: {when}",
+  "@apptNextVisit": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "apptSuggestedDate": "Suggested: {date}",
+  "@apptSuggestedDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "apptSuggestionUnavailable": "Suggested date not available — the document date is not known",
+  "apptFollowUp": "Follow-up",
+  "apptAsWritten": "As written: “{text}”",
+  "@apptAsWritten": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "apptCheckOriginal": "Check this against the original document.",
+  "apptSchedule": "Schedule appointment",
+  "apptNoFollowUp": "No next visit written on this record",
+  "apptScheduled": "Appointment scheduled: {when}",
+  "@apptScheduled": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "apptViewAppointment": "View appointment",
+  "apptTitle": "Appointments",
+  "apptNew": "New appointment",
+  "apptNewTooltip": "Add a new appointment",
+  "apptLoadError": "Unable to load your appointments.",
+  "apptEmptyTitle": "No appointments yet",
+  "apptEmptyFor": "No appointments for {name}",
+  "@apptEmptyFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "apptEmptyMessage": "Add a doctor appointment, or open a record and tap “Schedule appointment”.",
+  "apptUpcoming": "Upcoming",
+  "apptPast": "Past",
+  "apptNoUpcoming": "No upcoming appointments.",
+  "apptTimeNotSet": "Time not set",
+  "apptForPerson": "For {name}",
+  "@apptForPerson": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "apptNoReminder": "No reminder",
+  "apptViewOn": "View appointment on {date}",
+  "@apptViewOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "apptView": "View",
+  "apptDeleteTitle": "Delete this appointment?",
+  "apptDeleteWithReminder": "The appointment and its reminder will be removed. Your records are not changed.",
+  "apptDeleteMessage": "The appointment will be removed. Your records are not changed.",
+  "apptDeleted": "Appointment deleted.",
+  "apptDeleteFailed": "Unable to delete. Please try again.",
+  "apptLoadOneError": "Unable to load this appointment.",
+  "apptSingle": "Appointment",
+  "apptNotFound": "Appointment not found",
+  "apptMaybeDeleted": "It may have been deleted.",
+  "apptDoctor": "Doctor",
+  "apptHospital": "Hospital / clinic",
+  "apptNotes": "Notes",
+  "apptEdit": "Edit appointment",
+  "apptMoreOptions": "More options",
+  "apptDeleteAction": "Delete appointment",
+  "apptNoReminderSet": "No reminder set",
+  "apptSetReminder": "Set reminder",
+  "apptChangeReminder": "Change reminder",
+  "apptSourceDeleted": "Source document deleted",
+  "apptAddedByYou": "Added by you (no source document)",
+  "apptSourceDocument": "Source document",
+  "apptOpenRecord": "Open record",
+  "apptViewOriginal": "View original document",
+  "apptDateHelp": "Appointment date",
+  "apptTimeHelp": "Appointment time",
+  "apptReminderTimeHelp": "Reminder time",
+  "apptReminderDateHelp": "Reminder date",
+  "apptSaved": "Appointment saved.",
+  "apptChangesSaved": "Changes saved.",
+  "apptNotificationsOff": "Notifications are off for this app, so the reminder is only listed here.",
+  "apptSaveFailed": "Unable to save. Please try again.",
+  "apptDate": "Date",
+  "apptChooseADate": "Choose a date",
+  "apptChooseDate": "Choose date",
+  "apptChangeDate": "Change date",
+  "apptDateError": "Choose the appointment date.",
+  "apptTime": "Time",
+  "apptNotSet": "Not set",
+  "apptSetTime": "Set time",
+  "apptChangeTime": "Change time",
+  "apptClear": "Clear",
+  "apptChangePerson": "Change family member",
+  "apptSave": "Save appointment",
+  "apptReminder": "Reminder",
+  "apptReminderOnSubtitle": "A notification before the appointment",
+  "apptOff": "Off",
+  "apptChooseDateTime": "Choose date and time",
+  "apptReminderTimeIs": "Reminder time: {time}",
+  "@apptReminderTimeIs": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "apptOnTheDay": "On the day of the appointment",
+  "apptTheDayBefore": "The day before",
+  "apptSourceLine": "Source: {label}",
+  "@apptSourceLine": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "peopleAll": "All",
+  "peopleUnassigned": "Unassigned",
+  "peopleUnknown": "Unknown",
+  "peopleFamilyMember": "Family member",
+  "peopleAddPerson": "Add person",
+  "peopleAddTooltip": "Add a family member",
+  "peopleEditPeople": "Edit people",
+  "peopleEditTooltip": "Rename or remove family members",
+  "peopleAddTitle": "Add family member",
+  "peopleEditTitle": "Edit family member",
+  "peopleName": "Name",
+  "peopleEnterName": "Enter a name",
+  "peopleRelationOptional": "Relation (optional)",
+  "peopleRelationHint": "e.g. Me, Mother",
+  "peopleRelationTooltip": "Relation: {relation}",
+  "@peopleRelationTooltip": {
+    "placeholders": {
+      "relation": {
+        "type": "String"
+      }
+    }
+  },
+  "relationMe": "Me",
+  "@relationMe": {
+    "description": "Relation suggestion; the shown label is stored as typed."
+  },
+  "relationMother": "Mother",
+  "relationFather": "Father",
+  "relationGrandmother": "Grandmother",
+  "relationGrandfather": "Grandfather",
+  "relationSpouse": "Spouse",
+  "relationSon": "Son",
+  "relationDaughter": "Daughter",
+  "relationBrother": "Brother",
+  "relationSister": "Sister",
+  "peopleAddFailed": "Unable to add this person. Please try again.",
+  "peopleFamilyMembers": "Family members",
+  "peopleRemovingNote": "Removing a person keeps their records; they move to Unassigned.",
+  "peopleRename": "Rename {name}",
+  "@peopleRename": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "peopleRemove": "Remove {name}",
+  "@peopleRemove": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "peopleRemoveTitle": "Remove {name}?",
+  "@peopleRemoveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "peopleRemoveMessage": "Their records stay in the app and move to Unassigned. Their emergency card, if any, is deleted.",
+  "peopleSelected": "Selected",
+  "peopleWhoseRecord": "Whose record is this?",
+  "emergCallFailed": "Could not open the phone app. The number is shown on the card.",
+  "emergShareTitle": "Share card",
+  "emergShareIntro": "This is the text that will be shared. You choose the app and the person in the next step. MedRecords uploads nothing.",
+  "emergShare": "Share",
+  "emergShareSubject": "Emergency information",
+  "emergCopyTitle": "Copy to phone's emergency info",
+  "emergCopyIntro": "MedRecords cannot change your phone's emergency information. Copy this text and paste it there yourself:",
+  "emergCopy": "Copy",
+  "emergCopied": "Copied. Now paste it into your phone's emergency information.",
+  "emergLoadError": "Unable to load the emergency card.",
+  "emergNoPeopleTitle": "Add a family member first",
+  "emergNoPeopleMessage": "An emergency card belongs to one person. Add yourself (relation \"Me\") or a family member.",
+  "emergWhoseCard": "Whose card",
+  "emergFillIn": "Fill in emergency card",
+  "emergEditCard": "Edit card",
+  "emergTitle": "Emergency card",
+  "emergEditTooltip": "Edit emergency card",
+  "emergHeader": "Emergency",
+  "emergAge": "Age",
+  "emergSex": "Sex",
+  "emergBloodGroup": "Blood group",
+  "emergConditions": "Conditions",
+  "emergCurrentMedicines": "Current medicines",
+  "emergRecentlyPrescribed": "Recently prescribed",
+  "emergRecentSource": "From saved prescriptions (last {days} days)",
+  "@emergRecentSource": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "emergImplants": "Implants / devices",
+  "emergContactN": "Emergency contact {n}",
+  "@emergContactN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "emergContact": "Emergency contact",
+  "emergDoctor": "Doctor",
+  "emergNotes": "Notes",
+  "emergEmpty": "No emergency information entered yet.",
+  "emergAsWrittenUndated": "As written on an undated document",
+  "emergAsWrittenOn": "As written on {date}",
+  "@emergAsWrittenOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "emergAllergy": "Allergy: {text}",
+  "@emergAllergy": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "emergAllergies": "Allergies",
+  "emergPhoneOf": "Phone number of {who}: {phone}",
+  "@emergPhoneOf": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "emergCall": "Call",
+  "emergCallWho": "Call {who}, {phone}",
+  "@emergCallWho": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "emergCurrentSource": "From medicine plans set up in MedRecords",
+  "emergRecentlyPrescribedSource": "Recently prescribed (last {days} days), from saved prescriptions",
+  "@emergRecentlyPrescribedSource": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "emergFooter": "Entered by the user in MedRecords. Not checked by a doctor.",
+  "emergLastUpdated": "Last updated {date}",
+  "@emergLastUpdated": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "emergAsPrescribedOn": "(as prescribed on {date})",
+  "@emergAsPrescribedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "emergTextHeading": "EMERGENCY INFORMATION",
+  "emergTextAllergies": "ALLERGIES",
+  "emergTextCurrent": "Current medicines (from medicine plans set up in MedRecords):",
+  "emergTextContacts": "Emergency contacts:",
+  "emergOnlyWhenNeeded": "only when needed",
+  "emergStep1": "Tap Copy below.",
+  "emergStep2": "Open the phone's Settings → Safety & emergency → Medical information (on some phones: Settings → About phone → Emergency information, or the Health app's Medical ID on iPhone).",
+  "emergStep3": "Paste into the field you want, for example Medical notes, and save.",
+  "emergActionFailed": "That did not work. Please try again.",
+  "emergSaved": "Emergency card saved",
+  "emergClearTitle": "Clear the emergency card?",
+  "emergClearMessage": "Every field you entered for {name} is removed. Records and medicines are not changed.",
+  "@emergClearMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "emergClear": "Clear",
+  "emergEditTitle": "Emergency card — {name}",
+  "@emergEditTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "emergClearAll": "Clear all",
+  "emergEditIntro": "Only what you type here is shown on the card. Leave a field empty to hide it.",
+  "emergBloodGroupTooltip": "Blood group {group}",
+  "@emergBloodGroupTooltip": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "emergNotSet": "Not set",
+  "emergBloodNotSet": "Blood group not set",
+  "emergBloodUnknown": "Unknown",
+  "emergHealth": "Health",
+  "emergAllergiesHint": "e.g. Penicillin",
+  "emergConditionsHint": "e.g. Type 2 diabetes",
+  "emergImplantsHint": "e.g. Pacemaker",
+  "emergPhone": "Phone",
+  "emergRelation": "Relation",
+  "emergDoctorName": "Doctor's name",
+  "emergDoctorPhone": "Doctor's phone",
+  "emergSaving": "Saving…"
+}

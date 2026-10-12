@@ -8,6 +8,7 @@ import '../../../core/widgets/medical_disclaimer.dart';
 import '../../people/domain/person.dart';
 import '../domain/emergency_details.dart';
 import '../domain/emergency_repository.dart';
+import '../../../l10n/l10n.dart';
 
 /// Fill in or clear every field of a person's emergency card. Values are
 /// saved exactly as typed (only surrounding spaces are trimmed).
@@ -85,14 +86,15 @@ class _EmergencyEditScreenState extends State<EmergencyEditScreen> {
   Future<void> _save() async {
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
+    final l = context.l10n;
     setState(() => _saving = true);
     try {
       await widget.repository.save(widget.person.id, _draft());
       navigator.pop();
-      messenger.showSnackBar(const SnackBar(content: Text('Emergency card saved')));
+      messenger.showSnackBar(SnackBar(content: Text(l.emergSaved)));
     } catch (e) {
       AppLogger.error('emergency_save', e);
-      messenger.showSnackBar(const SnackBar(content: Text('Unable to save. Please try again.')));
+      messenger.showSnackBar(SnackBar(content: Text(l.apptSaveFailed)));
       if (mounted) setState(() => _saving = false);
     }
   }
@@ -100,10 +102,9 @@ class _EmergencyEditScreenState extends State<EmergencyEditScreen> {
   Future<void> _clearAll() async {
     final ok = await showConfirmationDialog(
       context,
-      title: 'Clear the emergency card?',
-      message: 'Every field you entered for ${widget.person.name} is removed. '
-          'Records and medicines are not changed.',
-      confirmLabel: 'Clear',
+      title: context.l10n.emergClearTitle,
+      message: context.l10n.emergClearMessage(widget.person.name),
+      confirmLabel: context.l10n.emergClear,
       destructive: true,
     );
     if (!ok || !mounted) return;
@@ -138,11 +139,12 @@ class _EmergencyEditScreenState extends State<EmergencyEditScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     return Scaffold(
       appBar: AppBar(
-        title: Text('Emergency card — ${widget.person.name}'),
+        title: Text(l.emergEditTitle(widget.person.name)),
         actions: [
-          TextButton(onPressed: _saving ? null : _clearAll, child: const Text('Clear all')),
+          TextButton(onPressed: _saving ? null : _clearAll, child: Text(l.emergClearAll)),
           const SizedBox(width: 4),
         ],
       ),
@@ -150,29 +152,29 @@ class _EmergencyEditScreenState extends State<EmergencyEditScreen> {
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
           Text(
-            'Only what you type here is shown on the card. Leave a field empty to hide it.',
+            l.emergEditIntro,
             style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
           ),
-          _heading('Blood group'),
+          _heading(l.emergBloodGroup),
           const SizedBox(height: 8),
           Semantics(
             container: true,
-            label: 'Blood group',
+            label: l.emergBloodGroup,
             child: Wrap(
               spacing: 8,
               runSpacing: 8,
               children: [
                 for (final g in BloodGroup.values)
                   ChoiceChip(
-                    label: Text(g.label),
-                    tooltip: 'Blood group ${g.label}',
+                    label: Text(g.displayLabel),
+                    tooltip: l.emergBloodGroupTooltip(g.displayLabel),
                     selected: _bloodGroup == g,
                     materialTapTargetSize: MaterialTapTargetSize.padded,
                     onSelected: (on) => setState(() => _bloodGroup = on ? g : null),
                   ),
                 ChoiceChip(
-                  label: const Text('Not set'),
-                  tooltip: 'Blood group not set',
+                  label: Text(l.emergNotSet),
+                  tooltip: l.emergBloodNotSet,
                   selected: _bloodGroup == null,
                   materialTapTargetSize: MaterialTapTargetSize.padded,
                   onSelected: (_) => setState(() => _bloodGroup = null),
@@ -180,23 +182,23 @@ class _EmergencyEditScreenState extends State<EmergencyEditScreen> {
               ],
             ),
           ),
-          _heading('Health'),
-          _field(_F.allergies, 'Allergies', hint: 'e.g. Penicillin', multiline: true),
-          _field(_F.conditions, 'Conditions', hint: 'e.g. Type 2 diabetes', multiline: true),
-          _field(_F.implants, 'Implants / devices', hint: 'e.g. Pacemaker', multiline: true),
-          _heading('Emergency contact 1'),
-          _field(_F.c1Name, 'Name'),
-          _field(_F.c1Phone, 'Phone', phone: true),
-          _field(_F.c1Relation, 'Relation'),
-          _heading('Emergency contact 2'),
-          _field(_F.c2Name, 'Name'),
-          _field(_F.c2Phone, 'Phone', phone: true),
-          _field(_F.c2Relation, 'Relation'),
-          _heading('Doctor'),
-          _field(_F.doctorName, 'Doctor\'s name'),
-          _field(_F.doctorPhone, 'Doctor\'s phone', phone: true),
-          _heading('Notes'),
-          _field(_F.notes, 'Notes', multiline: true),
+          _heading(l.emergHealth),
+          _field(_F.allergies, l.emergAllergies, hint: l.emergAllergiesHint, multiline: true),
+          _field(_F.conditions, l.emergConditions, hint: l.emergConditionsHint, multiline: true),
+          _field(_F.implants, l.emergImplants, hint: l.emergImplantsHint, multiline: true),
+          _heading(l.emergContactN(1)),
+          _field(_F.c1Name, l.peopleName),
+          _field(_F.c1Phone, l.emergPhone, phone: true),
+          _field(_F.c1Relation, l.emergRelation),
+          _heading(l.emergContactN(2)),
+          _field(_F.c2Name, l.peopleName),
+          _field(_F.c2Phone, l.emergPhone, phone: true),
+          _field(_F.c2Relation, l.emergRelation),
+          _heading(l.emergDoctor),
+          _field(_F.doctorName, l.emergDoctorName),
+          _field(_F.doctorPhone, l.emergDoctorPhone, phone: true),
+          _heading(l.emergNotes),
+          _field(_F.notes, l.emergNotes, multiline: true),
           const MedicalDisclaimer(padding: EdgeInsets.only(top: 16)),
         ],
       ),
@@ -204,10 +206,10 @@ class _EmergencyEditScreenState extends State<EmergencyEditScreen> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
           child: PrimaryButton(
-            label: 'Save',
+            label: l.save,
             icon: Icons.check,
             loading: _saving,
-            loadingLabel: 'Saving…',
+            loadingLabel: l.emergSaving,
             onPressed: _save,
           ),
         ),

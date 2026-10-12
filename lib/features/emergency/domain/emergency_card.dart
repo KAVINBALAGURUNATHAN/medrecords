@@ -9,6 +9,7 @@ import '../../medicines/domain/medication_plan.dart';
 import '../../people/domain/person.dart';
 import '../../summary/domain/doctor_summary.dart';
 import 'emergency_details.dart';
+import '../../../l10n/l10n.dart';
 
 /// A medicine from an active medicine plan the user set up.
 class CardMedicine {
@@ -20,7 +21,7 @@ class CardMedicine {
   final bool asNeeded;
 
   /// "1 tablet · after food · only when needed".
-  String get details => [?dosage, ?instructions, if (asNeeded) 'only when needed'].join(' · ');
+  String get details => [?dosage, ?instructions, if (asNeeded) currentL10n.emergOnlyWhenNeeded].join(' · ');
 }
 
 class EmergencyCard {

@@ -1,3 +1,5 @@
+import '../../../l10n/l10n.dart';
+
 /// Blood groups the user can pick. Stored as [label].
 enum BloodGroup {
   aPos('A+'),
@@ -12,7 +14,11 @@ enum BloodGroup {
 
   const BloodGroup(this.label);
 
+  /// Stored value (A+ … O-, Unknown); not translated.
   final String label;
+
+  /// What the user sees: "Unknown" in the app's language, the group as is.
+  String get displayLabel => this == unknown ? currentL10n.emergBloodUnknown : label;
 
   static BloodGroup? fromLabel(String? label) =>
       values.where((g) => g.label == label).firstOrNull;

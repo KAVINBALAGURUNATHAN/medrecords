@@ -98,6 +98,1230 @@ abstract class AppLocalizations {
     Locale('ta'),
   ];
 
+  /// No description provided for @reminderOffsetSameDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Same day'**
+  String get reminderOffsetSameDay;
+
+  /// No description provided for @reminderOffsetDayBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'1 day before'**
+  String get reminderOffsetDayBefore;
+
+  /// No description provided for @reminderOffsetCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get reminderOffsetCustom;
+
+  /// No description provided for @apptReminderOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder off'**
+  String get apptReminderOff;
+
+  /// No description provided for @apptReminderSummarySameDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder: same day, {time}'**
+  String apptReminderSummarySameDay(String time);
+
+  /// No description provided for @apptReminderSummaryDayBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder: 1 day before, {time}'**
+  String apptReminderSummaryDayBefore(String time);
+
+  /// No description provided for @apptReminderSummaryCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder: {date}, {time}'**
+  String apptReminderSummaryCustom(String date, String time);
+
+  /// Inside the appointment notification: 'Appointment today'.
+  ///
+  /// In en, this message translates to:
+  /// **'today'**
+  String get apptNotifWhenToday;
+
+  /// No description provided for @apptNotifWhenTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'tomorrow'**
+  String get apptNotifWhenTomorrow;
+
+  /// No description provided for @apptNotifWhenOn.
+  ///
+  /// In en, this message translates to:
+  /// **'on {date}'**
+  String apptNotifWhenOn(String date);
+
+  /// Notification text. {who} is empty or ' (Dr. A, City Hospital)'.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment {when}{who}.'**
+  String apptNotifBody(String when, String who);
+
+  /// No description provided for @apptNotifBodyAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment {when} at {time}{who}.'**
+  String apptNotifBodyAt(String when, String time, String who);
+
+  /// No description provided for @apptWarnBeforeDocTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Before the document date'**
+  String get apptWarnBeforeDocTitle;
+
+  /// No description provided for @apptWarnBeforeDoc.
+  ///
+  /// In en, this message translates to:
+  /// **'This appointment is before the document date ({date}). Save anyway?'**
+  String apptWarnBeforeDoc(String date);
+
+  /// No description provided for @apptSaveAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Save anyway'**
+  String get apptSaveAnyway;
+
+  /// No description provided for @apptWarnPastTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Date has passed'**
+  String get apptWarnPastTitle;
+
+  /// No description provided for @apptWarnPast.
+  ///
+  /// In en, this message translates to:
+  /// **'This date has passed. Save as a past appointment?'**
+  String get apptWarnPast;
+
+  /// No description provided for @apptSaveAsPast.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as past'**
+  String get apptSaveAsPast;
+
+  /// No description provided for @apptReminderPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'The reminder time has already passed; no notification will be sent.'**
+  String get apptReminderPassed;
+
+  /// No description provided for @apptDateNotSpecified.
+  ///
+  /// In en, this message translates to:
+  /// **'date not specified'**
+  String get apptDateNotSpecified;
+
+  /// Default notes of an appointment scheduled from a document.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow-up from {source}'**
+  String apptFollowUpFrom(String source);
+
+  /// No description provided for @apptSuggestionNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested date. {basis}. Check it with your doctor.'**
+  String apptSuggestionNote(String basis);
+
+  /// No description provided for @apptNextVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Next visit: {when}'**
+  String apptNextVisit(String when);
+
+  /// No description provided for @apptSuggestedDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested: {date}'**
+  String apptSuggestedDate(String date);
+
+  /// No description provided for @apptSuggestionUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested date not available — the document date is not known'**
+  String get apptSuggestionUnavailable;
+
+  /// No description provided for @apptFollowUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow-up'**
+  String get apptFollowUp;
+
+  /// No description provided for @apptAsWritten.
+  ///
+  /// In en, this message translates to:
+  /// **'As written: “{text}”'**
+  String apptAsWritten(String text);
+
+  /// No description provided for @apptCheckOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Check this against the original document.'**
+  String get apptCheckOriginal;
+
+  /// No description provided for @apptSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule appointment'**
+  String get apptSchedule;
+
+  /// No description provided for @apptNoFollowUp.
+  ///
+  /// In en, this message translates to:
+  /// **'No next visit written on this record'**
+  String get apptNoFollowUp;
+
+  /// No description provided for @apptScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment scheduled: {when}'**
+  String apptScheduled(String when);
+
+  /// No description provided for @apptViewAppointment.
+  ///
+  /// In en, this message translates to:
+  /// **'View appointment'**
+  String get apptViewAppointment;
+
+  /// No description provided for @apptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointments'**
+  String get apptTitle;
+
+  /// No description provided for @apptNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New appointment'**
+  String get apptNew;
+
+  /// No description provided for @apptNewTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a new appointment'**
+  String get apptNewTooltip;
+
+  /// No description provided for @apptLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load your appointments.'**
+  String get apptLoadError;
+
+  /// No description provided for @apptEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No appointments yet'**
+  String get apptEmptyTitle;
+
+  /// No description provided for @apptEmptyFor.
+  ///
+  /// In en, this message translates to:
+  /// **'No appointments for {name}'**
+  String apptEmptyFor(String name);
+
+  /// No description provided for @apptEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a doctor appointment, or open a record and tap “Schedule appointment”.'**
+  String get apptEmptyMessage;
+
+  /// No description provided for @apptUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get apptUpcoming;
+
+  /// No description provided for @apptPast.
+  ///
+  /// In en, this message translates to:
+  /// **'Past'**
+  String get apptPast;
+
+  /// No description provided for @apptNoUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'No upcoming appointments.'**
+  String get apptNoUpcoming;
+
+  /// No description provided for @apptTimeNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Time not set'**
+  String get apptTimeNotSet;
+
+  /// No description provided for @apptForPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'For {name}'**
+  String apptForPerson(String name);
+
+  /// No description provided for @apptNoReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'No reminder'**
+  String get apptNoReminder;
+
+  /// No description provided for @apptViewOn.
+  ///
+  /// In en, this message translates to:
+  /// **'View appointment on {date}'**
+  String apptViewOn(String date);
+
+  /// No description provided for @apptView.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get apptView;
+
+  /// No description provided for @apptDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this appointment?'**
+  String get apptDeleteTitle;
+
+  /// No description provided for @apptDeleteWithReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'The appointment and its reminder will be removed. Your records are not changed.'**
+  String get apptDeleteWithReminder;
+
+  /// No description provided for @apptDeleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The appointment will be removed. Your records are not changed.'**
+  String get apptDeleteMessage;
+
+  /// No description provided for @apptDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment deleted.'**
+  String get apptDeleted;
+
+  /// No description provided for @apptDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to delete. Please try again.'**
+  String get apptDeleteFailed;
+
+  /// No description provided for @apptLoadOneError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load this appointment.'**
+  String get apptLoadOneError;
+
+  /// No description provided for @apptSingle.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment'**
+  String get apptSingle;
+
+  /// No description provided for @apptNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment not found'**
+  String get apptNotFound;
+
+  /// No description provided for @apptMaybeDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'It may have been deleted.'**
+  String get apptMaybeDeleted;
+
+  /// No description provided for @apptDoctor.
+  ///
+  /// In en, this message translates to:
+  /// **'Doctor'**
+  String get apptDoctor;
+
+  /// No description provided for @apptHospital.
+  ///
+  /// In en, this message translates to:
+  /// **'Hospital / clinic'**
+  String get apptHospital;
+
+  /// No description provided for @apptNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get apptNotes;
+
+  /// No description provided for @apptEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit appointment'**
+  String get apptEdit;
+
+  /// No description provided for @apptMoreOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get apptMoreOptions;
+
+  /// No description provided for @apptDeleteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete appointment'**
+  String get apptDeleteAction;
+
+  /// No description provided for @apptNoReminderSet.
+  ///
+  /// In en, this message translates to:
+  /// **'No reminder set'**
+  String get apptNoReminderSet;
+
+  /// No description provided for @apptSetReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Set reminder'**
+  String get apptSetReminder;
+
+  /// No description provided for @apptChangeReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Change reminder'**
+  String get apptChangeReminder;
+
+  /// No description provided for @apptSourceDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Source document deleted'**
+  String get apptSourceDeleted;
+
+  /// No description provided for @apptAddedByYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Added by you (no source document)'**
+  String get apptAddedByYou;
+
+  /// No description provided for @apptSourceDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Source document'**
+  String get apptSourceDocument;
+
+  /// No description provided for @apptOpenRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Open record'**
+  String get apptOpenRecord;
+
+  /// No description provided for @apptViewOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'View original document'**
+  String get apptViewOriginal;
+
+  /// No description provided for @apptDateHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment date'**
+  String get apptDateHelp;
+
+  /// No description provided for @apptTimeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment time'**
+  String get apptTimeHelp;
+
+  /// No description provided for @apptReminderTimeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder time'**
+  String get apptReminderTimeHelp;
+
+  /// No description provided for @apptReminderDateHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder date'**
+  String get apptReminderDateHelp;
+
+  /// No description provided for @apptSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment saved.'**
+  String get apptSaved;
+
+  /// No description provided for @apptChangesSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes saved.'**
+  String get apptChangesSaved;
+
+  /// No description provided for @apptNotificationsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off for this app, so the reminder is only listed here.'**
+  String get apptNotificationsOff;
+
+  /// No description provided for @apptSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to save. Please try again.'**
+  String get apptSaveFailed;
+
+  /// No description provided for @apptDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get apptDate;
+
+  /// No description provided for @apptChooseADate.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a date'**
+  String get apptChooseADate;
+
+  /// No description provided for @apptChooseDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose date'**
+  String get apptChooseDate;
+
+  /// No description provided for @apptChangeDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Change date'**
+  String get apptChangeDate;
+
+  /// No description provided for @apptDateError.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the appointment date.'**
+  String get apptDateError;
+
+  /// No description provided for @apptTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get apptTime;
+
+  /// No description provided for @apptNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get apptNotSet;
+
+  /// No description provided for @apptSetTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Set time'**
+  String get apptSetTime;
+
+  /// No description provided for @apptChangeTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Change time'**
+  String get apptChangeTime;
+
+  /// No description provided for @apptClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get apptClear;
+
+  /// No description provided for @apptChangePerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Change family member'**
+  String get apptChangePerson;
+
+  /// No description provided for @apptSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save appointment'**
+  String get apptSave;
+
+  /// No description provided for @apptReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get apptReminder;
+
+  /// No description provided for @apptReminderOnSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A notification before the appointment'**
+  String get apptReminderOnSubtitle;
+
+  /// No description provided for @apptOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get apptOff;
+
+  /// No description provided for @apptChooseDateTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose date and time'**
+  String get apptChooseDateTime;
+
+  /// No description provided for @apptReminderTimeIs.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder time: {time}'**
+  String apptReminderTimeIs(String time);
+
+  /// No description provided for @apptOnTheDay.
+  ///
+  /// In en, this message translates to:
+  /// **'On the day of the appointment'**
+  String get apptOnTheDay;
+
+  /// No description provided for @apptTheDayBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'The day before'**
+  String get apptTheDayBefore;
+
+  /// No description provided for @apptSourceLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Source: {label}'**
+  String apptSourceLine(String label);
+
+  /// No description provided for @peopleAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get peopleAll;
+
+  /// No description provided for @peopleUnassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Unassigned'**
+  String get peopleUnassigned;
+
+  /// No description provided for @peopleUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get peopleUnknown;
+
+  /// No description provided for @peopleFamilyMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Family member'**
+  String get peopleFamilyMember;
+
+  /// No description provided for @peopleAddPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Add person'**
+  String get peopleAddPerson;
+
+  /// No description provided for @peopleAddTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a family member'**
+  String get peopleAddTooltip;
+
+  /// No description provided for @peopleEditPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit people'**
+  String get peopleEditPeople;
+
+  /// No description provided for @peopleEditTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename or remove family members'**
+  String get peopleEditTooltip;
+
+  /// No description provided for @peopleAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add family member'**
+  String get peopleAddTitle;
+
+  /// No description provided for @peopleEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit family member'**
+  String get peopleEditTitle;
+
+  /// No description provided for @peopleName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get peopleName;
+
+  /// No description provided for @peopleEnterName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name'**
+  String get peopleEnterName;
+
+  /// No description provided for @peopleRelationOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Relation (optional)'**
+  String get peopleRelationOptional;
+
+  /// No description provided for @peopleRelationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Me, Mother'**
+  String get peopleRelationHint;
+
+  /// No description provided for @peopleRelationTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Relation: {relation}'**
+  String peopleRelationTooltip(String relation);
+
+  /// Relation suggestion; the shown label is stored as typed.
+  ///
+  /// In en, this message translates to:
+  /// **'Me'**
+  String get relationMe;
+
+  /// No description provided for @relationMother.
+  ///
+  /// In en, this message translates to:
+  /// **'Mother'**
+  String get relationMother;
+
+  /// No description provided for @relationFather.
+  ///
+  /// In en, this message translates to:
+  /// **'Father'**
+  String get relationFather;
+
+  /// No description provided for @relationGrandmother.
+  ///
+  /// In en, this message translates to:
+  /// **'Grandmother'**
+  String get relationGrandmother;
+
+  /// No description provided for @relationGrandfather.
+  ///
+  /// In en, this message translates to:
+  /// **'Grandfather'**
+  String get relationGrandfather;
+
+  /// No description provided for @relationSpouse.
+  ///
+  /// In en, this message translates to:
+  /// **'Spouse'**
+  String get relationSpouse;
+
+  /// No description provided for @relationSon.
+  ///
+  /// In en, this message translates to:
+  /// **'Son'**
+  String get relationSon;
+
+  /// No description provided for @relationDaughter.
+  ///
+  /// In en, this message translates to:
+  /// **'Daughter'**
+  String get relationDaughter;
+
+  /// No description provided for @relationBrother.
+  ///
+  /// In en, this message translates to:
+  /// **'Brother'**
+  String get relationBrother;
+
+  /// No description provided for @relationSister.
+  ///
+  /// In en, this message translates to:
+  /// **'Sister'**
+  String get relationSister;
+
+  /// No description provided for @peopleAddFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to add this person. Please try again.'**
+  String get peopleAddFailed;
+
+  /// No description provided for @peopleFamilyMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Family members'**
+  String get peopleFamilyMembers;
+
+  /// No description provided for @peopleRemovingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Removing a person keeps their records; they move to Unassigned.'**
+  String get peopleRemovingNote;
+
+  /// No description provided for @peopleRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename {name}'**
+  String peopleRename(String name);
+
+  /// No description provided for @peopleRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String peopleRemove(String name);
+
+  /// No description provided for @peopleRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String peopleRemoveTitle(String name);
+
+  /// No description provided for @peopleRemoveMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Their records stay in the app and move to Unassigned. Their emergency card, if any, is deleted.'**
+  String get peopleRemoveMessage;
+
+  /// No description provided for @peopleSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected'**
+  String get peopleSelected;
+
+  /// No description provided for @peopleWhoseRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Whose record is this?'**
+  String get peopleWhoseRecord;
+
+  /// No description provided for @emergCallFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the phone app. The number is shown on the card.'**
+  String get emergCallFailed;
+
+  /// No description provided for @emergShareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share card'**
+  String get emergShareTitle;
+
+  /// No description provided for @emergShareIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the text that will be shared. You choose the app and the person in the next step. MedRecords uploads nothing.'**
+  String get emergShareIntro;
+
+  /// No description provided for @emergShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get emergShare;
+
+  /// No description provided for @emergShareSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency information'**
+  String get emergShareSubject;
+
+  /// No description provided for @emergCopyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy to phone\'s emergency info'**
+  String get emergCopyTitle;
+
+  /// No description provided for @emergCopyIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'MedRecords cannot change your phone\'s emergency information. Copy this text and paste it there yourself:'**
+  String get emergCopyIntro;
+
+  /// No description provided for @emergCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get emergCopy;
+
+  /// No description provided for @emergCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied. Now paste it into your phone\'s emergency information.'**
+  String get emergCopied;
+
+  /// No description provided for @emergLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load the emergency card.'**
+  String get emergLoadError;
+
+  /// No description provided for @emergNoPeopleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a family member first'**
+  String get emergNoPeopleTitle;
+
+  /// No description provided for @emergNoPeopleMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'An emergency card belongs to one person. Add yourself (relation \"Me\") or a family member.'**
+  String get emergNoPeopleMessage;
+
+  /// No description provided for @emergWhoseCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Whose card'**
+  String get emergWhoseCard;
+
+  /// No description provided for @emergFillIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in emergency card'**
+  String get emergFillIn;
+
+  /// No description provided for @emergEditCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit card'**
+  String get emergEditCard;
+
+  /// No description provided for @emergTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency card'**
+  String get emergTitle;
+
+  /// No description provided for @emergEditTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit emergency card'**
+  String get emergEditTooltip;
+
+  /// No description provided for @emergHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency'**
+  String get emergHeader;
+
+  /// No description provided for @emergAge.
+  ///
+  /// In en, this message translates to:
+  /// **'Age'**
+  String get emergAge;
+
+  /// No description provided for @emergSex.
+  ///
+  /// In en, this message translates to:
+  /// **'Sex'**
+  String get emergSex;
+
+  /// No description provided for @emergBloodGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood group'**
+  String get emergBloodGroup;
+
+  /// No description provided for @emergConditions.
+  ///
+  /// In en, this message translates to:
+  /// **'Conditions'**
+  String get emergConditions;
+
+  /// No description provided for @emergCurrentMedicines.
+  ///
+  /// In en, this message translates to:
+  /// **'Current medicines'**
+  String get emergCurrentMedicines;
+
+  /// No description provided for @emergRecentlyPrescribed.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently prescribed'**
+  String get emergRecentlyPrescribed;
+
+  /// No description provided for @emergRecentSource.
+  ///
+  /// In en, this message translates to:
+  /// **'From saved prescriptions (last {days} days)'**
+  String emergRecentSource(int days);
+
+  /// No description provided for @emergImplants.
+  ///
+  /// In en, this message translates to:
+  /// **'Implants / devices'**
+  String get emergImplants;
+
+  /// No description provided for @emergContactN.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency contact {n}'**
+  String emergContactN(int n);
+
+  /// No description provided for @emergContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency contact'**
+  String get emergContact;
+
+  /// No description provided for @emergDoctor.
+  ///
+  /// In en, this message translates to:
+  /// **'Doctor'**
+  String get emergDoctor;
+
+  /// No description provided for @emergNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get emergNotes;
+
+  /// No description provided for @emergEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No emergency information entered yet.'**
+  String get emergEmpty;
+
+  /// No description provided for @emergAsWrittenUndated.
+  ///
+  /// In en, this message translates to:
+  /// **'As written on an undated document'**
+  String get emergAsWrittenUndated;
+
+  /// No description provided for @emergAsWrittenOn.
+  ///
+  /// In en, this message translates to:
+  /// **'As written on {date}'**
+  String emergAsWrittenOn(String date);
+
+  /// No description provided for @emergAllergy.
+  ///
+  /// In en, this message translates to:
+  /// **'Allergy: {text}'**
+  String emergAllergy(String text);
+
+  /// No description provided for @emergAllergies.
+  ///
+  /// In en, this message translates to:
+  /// **'Allergies'**
+  String get emergAllergies;
+
+  /// No description provided for @emergPhoneOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number of {who}: {phone}'**
+  String emergPhoneOf(String who, String phone);
+
+  /// No description provided for @emergCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get emergCall;
+
+  /// No description provided for @emergCallWho.
+  ///
+  /// In en, this message translates to:
+  /// **'Call {who}, {phone}'**
+  String emergCallWho(String who, String phone);
+
+  /// No description provided for @emergCurrentSource.
+  ///
+  /// In en, this message translates to:
+  /// **'From medicine plans set up in MedRecords'**
+  String get emergCurrentSource;
+
+  /// No description provided for @emergRecentlyPrescribedSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently prescribed (last {days} days), from saved prescriptions'**
+  String emergRecentlyPrescribedSource(int days);
+
+  /// No description provided for @emergFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Entered by the user in MedRecords. Not checked by a doctor.'**
+  String get emergFooter;
+
+  /// No description provided for @emergLastUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Last updated {date}'**
+  String emergLastUpdated(String date);
+
+  /// No description provided for @emergAsPrescribedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'(as prescribed on {date})'**
+  String emergAsPrescribedOn(String date);
+
+  /// No description provided for @emergTextHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'EMERGENCY INFORMATION'**
+  String get emergTextHeading;
+
+  /// No description provided for @emergTextAllergies.
+  ///
+  /// In en, this message translates to:
+  /// **'ALLERGIES'**
+  String get emergTextAllergies;
+
+  /// No description provided for @emergTextCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current medicines (from medicine plans set up in MedRecords):'**
+  String get emergTextCurrent;
+
+  /// No description provided for @emergTextContacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency contacts:'**
+  String get emergTextContacts;
+
+  /// No description provided for @emergOnlyWhenNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'only when needed'**
+  String get emergOnlyWhenNeeded;
+
+  /// No description provided for @emergStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Copy below.'**
+  String get emergStep1;
+
+  /// No description provided for @emergStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the phone\'s Settings → Safety & emergency → Medical information (on some phones: Settings → About phone → Emergency information, or the Health app\'s Medical ID on iPhone).'**
+  String get emergStep2;
+
+  /// No description provided for @emergStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste into the field you want, for example Medical notes, and save.'**
+  String get emergStep3;
+
+  /// No description provided for @emergActionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'That did not work. Please try again.'**
+  String get emergActionFailed;
+
+  /// No description provided for @emergSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency card saved'**
+  String get emergSaved;
+
+  /// No description provided for @emergClearTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the emergency card?'**
+  String get emergClearTitle;
+
+  /// No description provided for @emergClearMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Every field you entered for {name} is removed. Records and medicines are not changed.'**
+  String emergClearMessage(String name);
+
+  /// No description provided for @emergClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get emergClear;
+
+  /// No description provided for @emergEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency card — {name}'**
+  String emergEditTitle(String name);
+
+  /// No description provided for @emergClearAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all'**
+  String get emergClearAll;
+
+  /// No description provided for @emergEditIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Only what you type here is shown on the card. Leave a field empty to hide it.'**
+  String get emergEditIntro;
+
+  /// No description provided for @emergBloodGroupTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood group {group}'**
+  String emergBloodGroupTooltip(String group);
+
+  /// No description provided for @emergNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get emergNotSet;
+
+  /// No description provided for @emergBloodNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood group not set'**
+  String get emergBloodNotSet;
+
+  /// No description provided for @emergBloodUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get emergBloodUnknown;
+
+  /// No description provided for @emergHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Health'**
+  String get emergHealth;
+
+  /// No description provided for @emergAllergiesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Penicillin'**
+  String get emergAllergiesHint;
+
+  /// No description provided for @emergConditionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Type 2 diabetes'**
+  String get emergConditionsHint;
+
+  /// No description provided for @emergImplantsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Pacemaker'**
+  String get emergImplantsHint;
+
+  /// No description provided for @emergPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get emergPhone;
+
+  /// No description provided for @emergRelation.
+  ///
+  /// In en, this message translates to:
+  /// **'Relation'**
+  String get emergRelation;
+
+  /// No description provided for @emergDoctorName.
+  ///
+  /// In en, this message translates to:
+  /// **'Doctor\'s name'**
+  String get emergDoctorName;
+
+  /// No description provided for @emergDoctorPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Doctor\'s phone'**
+  String get emergDoctorPhone;
+
+  /// No description provided for @emergSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving…'**
+  String get emergSaving;
+
   /// App name (task switcher).
   ///
   /// In en, this message translates to:

@@ -3,6 +3,7 @@ import '../../../core/utils/date_format.dart';
 import '../../documents/domain/doctor_name.dart';
 import '../../documents/domain/follow_up.dart';
 import '../../documents/domain/medical_document.dart';
+import '../../../l10n/l10n.dart';
 
 /// What the appointment form starts with when scheduling from a document.
 /// Everything comes from THIS document only; nothing is saved here.
@@ -44,7 +45,7 @@ class AppointmentPrefill {
 /// when the document date is not known.
 String sourceDocumentLabel(MedicalDocument doc) {
   final d = doc.documentDate;
-  return '${doc.type.label} — ${d == null ? 'date not specified' : formatShortDate(d)}';
+  return '${doc.type.label} — ${d == null ? currentL10n.apptDateNotSpecified : formatShortDate(d)}';
 }
 
 /// Pre-fills an appointment from [doc]'s follow-up information.
@@ -68,7 +69,7 @@ AppointmentPrefill appointmentPrefillFrom(MedicalDocument doc) {
     if (s != null) {
       date = s;
       suggested = true;
-      note = 'Suggested date. ${suggestionBasis(info, doc.documentDate!)}. Check it with your doctor.';
+      note = currentL10n.apptSuggestionNote(suggestionBasis(info, doc.documentDate!));
     }
   }
   final label = sourceDocumentLabel(doc);
@@ -81,7 +82,7 @@ AppointmentPrefill appointmentPrefillFrom(MedicalDocument doc) {
     personId: doc.personId,
     // "Follow-up from Prescription — 15 Sep 2026" (the type only without
     // a document date).
-    notes: doc.documentDate == null ? 'Follow-up from ${doc.type.label}' : 'Follow-up from $label',
+    notes: currentL10n.apptFollowUpFrom(doc.documentDate == null ? doc.type.label : label),
     sourceDocumentId: doc.id,
     sourceDocumentLabel: label,
     suggestionNote: note,
