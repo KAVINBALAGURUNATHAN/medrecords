@@ -1,0 +1,307 @@
+{
+  "@@locale": "en",
+  "addRecordImportFailed": "Unable to import this file.",
+  "addRecordUnsupportedFormat": "Only PDF files and images (JPG, PNG or WebP) are supported.",
+  "addRecordCameraFailed": "Unable to open the camera.",
+  "addRecordCameraPermission": "Check that camera access is allowed for this app in your device settings.",
+  "addRecordPreparing": "Preparing document…",
+  "addRecordTitle": "Add Medical Record",
+  "addRecordWhere": "Where is the report?",
+  "addRecordScanCamera": "Scan with camera",
+  "addRecordScanCameraHint": "Take a photo of a paper report.",
+  "addRecordChoosePdf": "Choose PDF",
+  "addRecordChoosePdfHint": "A report saved as a PDF file.",
+  "addRecordChoosePhoto": "Choose photo from gallery",
+  "addRecordChoosePhotoHint": "A photo already on this phone (JPG, PNG or WebP).",
+  "addRecordPrivateCopy": "A copy is saved in this app’s private storage on this device.",
+  "medFormTablet": "Tablet",
+  "medFormCapsule": "Capsule",
+  "medFormSyrup": "Syrup",
+  "medFormSuspension": "Suspension",
+  "medFormInjection": "Injection",
+  "medFormEyeDrops": "Eye drops",
+  "medFormEarDrops": "Ear drops",
+  "medFormNasalDrops": "Nose drops",
+  "medFormDrops": "Drops",
+  "medFormOintment": "Ointment",
+  "medFormCream": "Cream",
+  "medFormGel": "Gel",
+  "medFormLotion": "Lotion",
+  "medFormInhaler": "Inhaler",
+  "medFormNasalSpray": "Nasal spray",
+  "medFormSachet": "Sachet",
+  "medFormPowder": "Powder",
+  "medSlotMorning": "Morning",
+  "medSlotAfternoon": "Afternoon",
+  "medSlotEvening": "Evening",
+  "medSlotNight": "Night",
+  "medSlotMorningPhrase": "in the morning",
+  "medSlotAfternoonPhrase": "in the afternoon",
+  "medSlotEveningPhrase": "in the evening",
+  "medSlotNightPhrase": "at night",
+  "medUnitTablet": "{n} tablet",
+  "@medUnitTablet": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "medUnitTablets": "{n} tablets",
+  "@medUnitTablets": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "medUnitCapsule": "{n} capsule",
+  "@medUnitCapsule": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "medUnitCapsules": "{n} capsules",
+  "@medUnitCapsules": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "medUnitPuff": "{n} puff",
+  "@medUnitPuff": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "medUnitPuffs": "{n} puffs",
+  "@medUnitPuffs": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "medUnitDrop": "{n} drop",
+  "@medUnitDrop": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "medUnitDrops": "{n} drops",
+  "@medUnitDrops": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "medUnitSpray": "{n} spray",
+  "@medUnitSpray": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "medUnitSprays": "{n} sprays",
+  "@medUnitSprays": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "medUnitSachet": "{n} sachet",
+  "@medUnitSachet": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "medUnitSachets": "{n} sachets",
+  "@medUnitSachets": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "medUnitUnits": "{n} units",
+  "@medUnitUnits": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "medSlotDose": "{amount} {slot}",
+  "@medSlotDose": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "medListAnd": "{first} and {last}",
+  "@medListAnd": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "medWithAmount": "{amount} {schedule}",
+  "@medWithAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "schedule": {
+        "type": "String"
+      }
+    }
+  },
+  "medOnlyWhenNeeded": "Only when needed{tag}",
+  "medStat": "One dose straight away{tag}",
+  "medEveryHours": "{n, plural, =1{Every hour} other{Every {n} hours}}",
+  "@medEveryHours": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "medOnceAWeek": "Once a week",
+  "medEveryOtherDay": "Every other day",
+  "medBedtimeOnce": "Once a day at bedtime",
+  "medBedtimeAmount": "{amount} at bedtime, once a day",
+  "@medBedtimeAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "medTimesADay": "{n, plural, =1{Once a day} =2{Twice a day} other{{n} times a day}}",
+  "@medTimesADay": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "medBeforeFood": "Before food",
+  "medAfterFood": "After food",
+  "medWithFood": "With food",
+  "medEmptyStomach": "On an empty stomach",
+  "medFoodBefore": "{what, select, breakfast{Before breakfast} lunch{Before lunch} dinner{Before dinner} other{Before {what}}}",
+  "@medFoodBefore": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "medFoodAfter": "{what, select, breakfast{After breakfast} lunch{After lunch} dinner{After dinner} other{After {what}}}",
+  "@medFoodAfter": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "medFoodWith": "{what, select, milk{With milk} other{With {what}}}",
+  "@medFoodWith": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "medForDays": "{n, plural, =1{For 1 day} other{For {n} days}}",
+  "@medForDays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "medForWeeks": "{n, plural, =1{For 1 week} other{For {n} weeks}}",
+  "@medForWeeks": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "medForMonths": "{n, plural, =1{For 1 month} other{For {n} months}}",
+  "@medForMonths": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "medTillNextVisit": "Till your next doctor visit",
+  "medContinueUntilDoctor": "Continue until your doctor says",
+  "medUntilDate": "{duration}, until {date}",
+  "@medUntilDate": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "medRouteEye": "Put in the eye",
+  "medRouteEar": "Put in the ear",
+  "medRouteNose": "Use in the nose",
+  "medRouteSkin": "Apply on the skin",
+  "medOnPrescription": "On prescription: {original}",
+  "@medOnPrescription": {
+    "placeholders": {
+      "original": {
+        "type": "String"
+      }
+    }
+  },
+  "medCount": "{n, plural, =1{1 medicine} other{{n} medicines}}",
+  "@medCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@medOnlyWhenNeeded": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "@medStat": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  }
+}

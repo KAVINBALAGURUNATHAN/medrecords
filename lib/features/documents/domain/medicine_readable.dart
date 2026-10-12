@@ -1,4 +1,5 @@
 import '../../../core/utils/date_format.dart';
+import '../../../l10n/l10n.dart';
 import '../../medicines/domain/dose_time.dart';
 import '../../medicines/domain/schedule_suggestions.dart';
 import 'medical_details.dart';
@@ -29,9 +30,34 @@ enum MedicineForm {
   sachet('Sachet', 'sachet'),
   powder('Powder', null);
 
-  const MedicineForm(this.label, this.unit);
+  const MedicineForm(this.englishLabel, this.unit);
 
-  final String label;
+  /// "Tablet": English, for matching words in the medicine name.
+  final String englishLabel;
+
+  /// The form's name in the user's language, for display.
+  String get label {
+    final l = currentL10n;
+    return switch (this) {
+      tablet => l.medFormTablet,
+      capsule => l.medFormCapsule,
+      syrup => l.medFormSyrup,
+      suspension => l.medFormSuspension,
+      injection => l.medFormInjection,
+      eyeDrops => l.medFormEyeDrops,
+      earDrops => l.medFormEarDrops,
+      nasalDrops => l.medFormNasalDrops,
+      drops => l.medFormDrops,
+      ointment => l.medFormOintment,
+      cream => l.medFormCream,
+      gel => l.medFormGel,
+      lotion => l.medFormLotion,
+      inhaler => l.medFormInhaler,
+      nasalSpray => l.medFormNasalSpray,
+      sachet => l.medFormSachet,
+      powder => l.medFormPowder,
+    };
+  }
 
   /// What one counted dose is called ("1 tablet", "2 puffs"); null when
   /// a bare number would not say what it counts.
@@ -44,14 +70,26 @@ enum MedicineForm {
 
 /// A part of the day on the "when to take" strip.
 enum DoseSlot {
-  morning('Morning', 'in the morning'),
-  afternoon('Afternoon', 'in the afternoon'),
-  evening('Evening', 'in the evening'),
-  night('Night', 'at night');
+  morning,
+  afternoon,
+  evening,
+  night;
 
-  const DoseSlot(this.label, this.phrase);
-  final String label;
-  final String phrase;
+  /// "Morning" (in the user's language).
+  String get label => switch (this) {
+    morning => currentL10n.medSlotMorning,
+    afternoon => currentL10n.medSlotAfternoon,
+    evening => currentL10n.medSlotEvening,
+    night => currentL10n.medSlotNight,
+  };
+
+  /// "in the morning" (in the user's language).
+  String get phrase => switch (this) {
+    morning => currentL10n.medSlotMorningPhrase,
+    afternoon => currentL10n.medSlotAfternoonPhrase,
+    evening => currentL10n.medSlotEveningPhrase,
+    night => currentL10n.medSlotNightPhrase,
+  };
 }
 
 /// One column of the strip: [taken] or not, with the amount when written.
@@ -117,13 +155,13 @@ class ReadableMedicine {
     final d = duration;
     if (d == null) return null;
     final end = endDate;
-    return end == null ? d : '$d, until ${formatShortDate(end)}';
+    return end == null ? d : currentL10n.medUntilDate(d, formatShortDate(end));
   }
 
   /// "Dolo 650 tablet".
   String get nameWithForm {
     final f = form;
-    if (f == null || displayName.toLowerCase().contains(f.label.toLowerCase())) return displayName;
+    if (f == null || displayName.toLowerCase().contains(f.englishLabel.toLowerCase())) return displayName;
     return '$displayName ${f.label.toLowerCase()}';
   }
 
@@ -137,12 +175,12 @@ class ReadableMedicine {
       ?route,
       ?instructions,
     ];
-    return '${parts.map(_sentence).join(' ')} On prescription: $original';
+    return '${parts.map(_sentence).join(' ')} ${currentL10n.medOnPrescription(original)}';
   }
 
   String _longDuration() {
     final end = endDate;
-    return end == null ? duration! : '$duration, until ${formatLongDate(end)}';
+    return end == null ? duration! : currentL10n.medUntilDate(duration!, formatLongDate(end));
   }
 }
 
@@ -273,16 +311,31 @@ _Amount? _amountFromDosage(String? dosage, MedicineForm? form) {
 }
 
 /// Short text for a strip column: "1", "½", "5 ml".
-String _stripText(_Amount a) => a.unit != null && _measures.contains(a.unit) ? '${a.n} ${a.unit}' : a.n;
+String _stripText(_Amount a) => a.unit != null && _measures.contains(a.unit) ? _unitText(a.n, a.unit!, plural: true) : a.n;
+
+/// "2 tablets", "5 ml", "2 units" in the user's language.
+String _unitText(String n, String unit, {required bool plural}) {
+  final l = currentL10n;
+  return switch (unit) {
+    'tablet' => plural ? l.medUnitTablets(n) : l.medUnitTablet(n),
+    'capsule' => plural ? l.medUnitCapsules(n) : l.medUnitCapsule(n),
+    'puff' => plural ? l.medUnitPuffs(n) : l.medUnitPuff(n),
+    'drop' => plural ? l.medUnitDrops(n) : l.medUnitDrop(n),
+    'spray' => plural ? l.medUnitSprays(n) : l.medUnitSpray(n),
+    'sachet' => plural ? l.medUnitSachets(n) : l.medUnitSachet(n),
+    'units' => l.medUnitUnits(n),
+    _ => '$n $unit', // ml, tsp, tbsp, IU: abbreviations, not translated
+  };
+}
 
 /// "1 tablet", "2 tablets", "½ tablet", "5 ml"; [noun] false gives "1".
 String _spoken(_Amount a, {bool noun = true}) {
   final unit = a.unit;
   if (unit == null) return a.n;
-  if (_measures.contains(unit)) return '${a.n} $unit';
+  if (_measures.contains(unit)) return _unitText(a.n, unit, plural: true);
   if (!noun) return a.n;
   final plural = RegExp(r'^\d+(\.\d+)?$').hasMatch(a.n) ? double.parse(a.n) > 1 : a.n.startsWith('1½');
-  return '${a.n} $unit${plural ? 's' : ''}';
+  return _unitText(a.n, unit, plural: plural);
 }
 
 String _capitalise(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
@@ -291,11 +344,11 @@ String _capitalise(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring
 String _slotSentence(List<(DoseSlot, _Amount?)> taken) {
   final parts = [
     for (final (i, (slot, amount)) in taken.indexed)
-      amount == null ? slot.phrase : '${_spoken(amount, noun: i == 0)} ${slot.phrase}',
+      amount == null ? slot.phrase : currentL10n.medSlotDose(_spoken(amount, noun: i == 0), slot.phrase),
   ];
   final joined = parts.length == 1
       ? parts.single
-      : '${parts.sublist(0, parts.length - 1).join(', ')} and ${parts.last}';
+      : currentL10n.medListAnd(parts.sublist(0, parts.length - 1).join(', '), parts.last);
   return _capitalise(joined);
 }
 
@@ -349,7 +402,8 @@ _Schedule _schedule(String written, String? dosage, MedicineForm? form, {require
   final text = _norm(written);
   if (text.isEmpty) return _none;
   final perDose = _amountFromDosage(dosage, form);
-  String withAmount(String s) => perDose == null ? _capitalise(s) : '${_spoken(perDose)} ${s.toLowerCase()}';
+  final l = currentL10n;
+  String withAmount(String s) => perDose == null ? _capitalise(s) : l.medWithAmount(_spoken(perDose), s.toLowerCase());
 
   if (_asNeeded.hasMatch(text)) {
     final tag = text.contains(RegExp(r'\bsos\b'))
@@ -357,11 +411,11 @@ _Schedule _schedule(String written, String? dosage, MedicineForm? form, {require
         : text.contains(RegExp(r'\bprn\b'))
         ? ' (PRN)'
         : '';
-    return (doses: const [], sentence: 'Only when needed$tag');
+    return (doses: const [], sentence: l.medOnlyWhenNeeded(tag));
   }
   if (_stat.hasMatch(text)) {
     final tag = text.contains(RegExp(r'\bstat\b')) ? ' (STAT)' : '';
-    return (doses: const [], sentence: 'One dose straight away$tag');
+    return (doses: const [], sentence: l.medStat(tag));
   }
 
   final parts = dosePatternParts(written);
@@ -373,10 +427,10 @@ _Schedule _schedule(String written, String? dosage, MedicineForm? form, {require
   if (hours != null) {
     final n = int.parse(hours.group(1) ?? hours.group(2)!);
     if (n < 1 || n > 72) return _none;
-    return (doses: const [], sentence: withAmount(n == 1 ? 'Every hour' : 'Every $n hours'));
+    return (doses: const [], sentence: withAmount(l.medEveryHours(n)));
   }
-  if (_weekly.hasMatch(text)) return (doses: const [], sentence: withAmount('Once a week'));
-  if (_alternate.hasMatch(text)) return (doses: const [], sentence: withAmount('Every other day'));
+  if (_weekly.hasMatch(text)) return (doses: const [], sentence: withAmount(l.medOnceAWeek));
+  if (_alternate.hasMatch(text)) return (doses: const [], sentence: withAmount(l.medEveryOtherDay));
 
   final slotWords = {for (final m in _slotWord.allMatches(text)) _slotKey(m[1]!)};
   if (slotWords.isNotEmpty) {
@@ -388,7 +442,7 @@ _Schedule _schedule(String written, String? dosage, MedicineForm? form, {require
     final taken = {for (final s in slots) s: perDose};
     final doses = _columns(taken, fourSlots: taken.containsKey(DoseSlot.evening));
     if (slots.length == 1 && slots.single == DoseSlot.night && _bedtime.hasMatch(text)) {
-      final s = perDose == null ? 'Once a day at bedtime' : '${_spoken(perDose)} at bedtime, once a day';
+      final s = perDose == null ? l.medBedtimeOnce : l.medBedtimeAmount(_spoken(perDose));
       return (doses: doses, sentence: _capitalise(s));
     }
     return (doses: doses, sentence: _slotSentence([for (final s in slots) (s, perDose)]));
@@ -405,13 +459,7 @@ _Schedule _schedule(String written, String? dosage, MedicineForm? form, {require
     [final c] => c,
     _ => null,
   };
-  final phrase = switch (count) {
-    1 => 'Once a day',
-    2 => 'Twice a day',
-    3 => '3 times a day',
-    4 => '4 times a day',
-    _ => null,
-  };
+  final phrase = count == null ? null : l.medTimesADay(count);
   return (doses: const [], sentence: phrase == null ? null : withAmount(phrase));
 }
 
@@ -457,22 +505,29 @@ final _withFood = RegExp(r'\b(with (food|meals?|milk))\b');
 /// "After food" etc.; null when none is written or two disagree.
 String? _food(String text) {
   final found = <String>{};
+  final l = currentL10n;
   String phrase(RegExpMatch m, String abbreviation) {
     final w = m[0]!;
     if (w.contains(' ') && !w.endsWith('food') && !w.endsWith('foods')) {
-      return w.contains('empty') ? 'On an empty stomach' : _capitalise(w);
+      if (w.contains('empty')) return l.medEmptyStomach;
+      final what = w.substring(w.indexOf(' ') + 1);
+      return w.startsWith('before')
+          ? l.medFoodBefore(what)
+          : w.startsWith('after')
+          ? l.medFoodAfter(what)
+          : l.medFoodWith(what);
     }
     return abbreviation;
   }
 
   for (final m in _beforeFood.allMatches(text)) {
-    found.add(phrase(m, 'Before food'));
+    found.add(phrase(m, l.medBeforeFood));
   }
   for (final m in _afterFood.allMatches(text)) {
-    found.add(phrase(m, 'After food'));
+    found.add(phrase(m, l.medAfterFood));
   }
   for (final m in _withFood.allMatches(text)) {
-    found.add(phrase(m, 'With food'));
+    found.add(phrase(m, l.medWithFood));
   }
   return found.length == 1 ? found.single : null;
 }
@@ -490,23 +545,26 @@ typedef _Duration = ({String? text, DateTime? end, String? matched});
 
 String _periodText((int, CourseUnit) p) {
   final (n, unit) = p;
-  final word = switch (unit) { CourseUnit.day => 'day', CourseUnit.week => 'week', CourseUnit.month => 'month' };
-  return 'For $n $word${n == 1 ? '' : 's'}';
+  return switch (unit) {
+    CourseUnit.day => currentL10n.medForDays(n),
+    CourseUnit.week => currentL10n.medForWeeks(n),
+    CourseUnit.month => currentL10n.medForMonths(n),
+  };
 }
 
 _Duration _duration(String? written, String otherText, DateTime? prescribedOn) {
   const none = (text: null, end: null, matched: null);
   final d = _norm(written ?? '');
   if (d.isNotEmpty) {
-    if (_nextVisit.hasMatch(d)) return (text: 'Till your next doctor visit', end: null, matched: null);
-    if (_continue.hasMatch(d)) return (text: 'Continue until your doctor says', end: null, matched: null);
+    if (_nextVisit.hasMatch(d)) return (text: currentL10n.medTillNextVisit, end: null, matched: null);
+    if (_continue.hasMatch(d)) return (text: currentL10n.medContinueUntilDoctor, end: null, matched: null);
     final p = coursePeriod(d);
     if (p == null) return none;
     return (text: _periodText(p), end: suggestEndDate(d, prescribedOn), matched: null);
   }
   final o = _norm(otherText);
   if (_nextVisit.firstMatch(o) case final m?) {
-    return (text: 'Till your next doctor visit', end: null, matched: m[0]);
+    return (text: currentL10n.medTillNextVisit, end: null, matched: m[0]);
   }
   final periods = _periodInText.allMatches(o).toList();
   if (periods.length != 1) return none;
@@ -520,10 +578,10 @@ final _notSkin = RegExp(r'\b(eye|ophthalmic|ear|otic|nasal|nose|rectal|vaginal|o
 String? _route(MedicineForm? form, String name) {
   final n = name.toLowerCase();
   return switch (form) {
-    MedicineForm.eyeDrops => 'Put in the eye',
-    MedicineForm.earDrops => 'Put in the ear',
-    MedicineForm.nasalDrops || MedicineForm.nasalSpray => 'Use in the nose',
-    final f? when f.isSkin && !_notSkin.hasMatch(n) => 'Apply on the skin',
+    MedicineForm.eyeDrops => currentL10n.medRouteEye,
+    MedicineForm.earDrops => currentL10n.medRouteEar,
+    MedicineForm.nasalDrops || MedicineForm.nasalSpray => currentL10n.medRouteNose,
+    final f? when f.isSkin && !_notSkin.hasMatch(n) => currentL10n.medRouteSkin,
     _ => null,
   };
 }
@@ -614,5 +672,5 @@ String medicinesSummaryLine(List<Medicine> medicines) {
   final n = medicines.length;
   final names = [for (final m in medicines.take(2)) shortMedicineName(m)];
   final more = n - names.length;
-  return '${n == 1 ? '1 medicine' : '$n medicines'}: ${names.join(', ')}${more > 0 ? ', +$more' : ''}';
+  return '${currentL10n.medCount(n)}: ${names.join(', ')}${more > 0 ? ', +$more' : ''}';
 }

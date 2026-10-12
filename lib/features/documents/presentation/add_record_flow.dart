@@ -6,6 +6,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/confirmation_dialog.dart';
 import '../data/document_picker.dart';
 import '../domain/document_repository.dart';
+import '../../../l10n/l10n.dart';
 import 'review_document_screen.dart';
 
 /// Add Medical Record: choose a source, pick the file, review, save.
@@ -30,8 +31,8 @@ Future<bool> startAddRecordFlow(BuildContext context) async {
       if (!context.mounted) return false;
       final retry = await showErrorDialog(
         context,
-        title: 'Unable to import this file.',
-        message: 'Only PDF files and images (JPG, PNG or WebP) are supported.',
+        title: context.l10n.addRecordImportFailed,
+        message: context.l10n.addRecordUnsupportedFormat,
       );
       if (retry && context.mounted) continue;
       return false;
@@ -42,9 +43,9 @@ Future<bool> startAddRecordFlow(BuildContext context) async {
       final camera = source == DocumentSource.camera;
       final retry = await showErrorDialog(
         context,
-        title: camera ? 'Unable to open the camera.' : 'Unable to import this file.',
+        title: camera ? context.l10n.addRecordCameraFailed : context.l10n.addRecordImportFailed,
         message: camera
-            ? 'Check that camera access is allowed for this app in your device settings.'
+            ? context.l10n.addRecordCameraPermission
             : null,
       );
       if (retry && context.mounted) continue;
@@ -78,12 +79,12 @@ _Overlay _showPreparingOverlay(BuildContext context) {
               padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
               child: Semantics(
                 liveRegion: true,
-                child: const Column(
+                child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    CircularProgressIndicator(),
-                    SizedBox(height: 16),
-                    Text('Preparing document…'),
+                    const CircularProgressIndicator(),
+                    const SizedBox(height: 16),
+                    Text(context.l10n.addRecordPreparing),
                   ],
                 ),
               ),
@@ -128,34 +129,34 @@ class _AddRecordSheet extends StatelessWidget {
             Semantics(
               header: true,
               child: Text(
-                'Add Medical Record',
+                context.l10n.addRecordTitle,
                 style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
               ),
             ),
             const SizedBox(height: 4),
             Text(
-              'Where is the report?',
+              context.l10n.addRecordWhere,
               style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
             ),
-            const SizedBox(height: 16),
+            const const SizedBox(height: 16),
             if (canScan)
-              const _SourceOption(
+              _SourceOption(
                 source: DocumentSource.camera,
                 icon: Icons.photo_camera_outlined,
-                title: 'Scan with camera',
-                subtitle: 'Take a photo of a paper report.',
+                title: context.l10n.addRecordScanCamera,
+                subtitle: context.l10n.addRecordScanCameraHint,
               ),
-            const _SourceOption(
+            _SourceOption(
               source: DocumentSource.pdf,
               icon: Icons.picture_as_pdf_outlined,
-              title: 'Choose PDF',
-              subtitle: 'A report saved as a PDF file.',
+              title: context.l10n.addRecordChoosePdf,
+              subtitle: context.l10n.addRecordChoosePdfHint,
             ),
-            const _SourceOption(
+            _SourceOption(
               source: DocumentSource.image,
               icon: Icons.photo_library_outlined,
-              title: 'Choose photo from gallery',
-              subtitle: 'A photo already on this phone (JPG, PNG or WebP).',
+              title: context.l10n.addRecordChoosePhoto,
+              subtitle: context.l10n.addRecordChoosePhotoHint,
             ),
             const SizedBox(height: 8),
             Row(
@@ -167,7 +168,7 @@ class _AddRecordSheet extends StatelessWidget {
                 const SizedBox(width: 6),
                 Flexible(
                   child: Text(
-                    'A copy is saved in this app’s private storage on this device.',
+                    context.l10n.addRecordPrivateCopy,
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
                   ),
@@ -183,7 +184,7 @@ class _AddRecordSheet extends StatelessWidget {
 
 /// One large, easy-to-hit choice: icon, title and a one-line hint.
 class _SourceOption extends StatelessWidget {
-  const _SourceOption({
+  _SourceOption({
     required this.source,
     required this.icon,
     required this.title,
