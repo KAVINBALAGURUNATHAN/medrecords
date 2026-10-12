@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/date_format.dart';
 import '../domain/dose_time.dart';
+import '../../../l10n/l10n.dart';
 
 /// "8:00 AM" or "08:00", following the phone's 12/24-hour setting.
 String formatDoseTime(BuildContext context, DoseTime t) =>
@@ -13,7 +14,7 @@ String formatDoseTime(BuildContext context, DoseTime t) =>
 
 /// "29 May 2026, 9:00 AM"
 String formatDueAt(BuildContext context, DateTime d) =>
-    '${formatLongDate(d)}, ${formatDoseTime(context, DoseTime(d.hour, d.minute))}';
+    '${formatLongDate(d, locale: context.l10n.localeName)}, ${formatDoseTime(context, DoseTime(d.hour, d.minute))}';
 
 /// A light-blue note marking values that are only suggestions.
 class SuggestionNote extends StatelessWidget {
@@ -51,7 +52,7 @@ class DateRow extends StatelessWidget {
     required this.value,
     required this.onTap,
     this.onClear,
-    this.clearLabel = 'Clear',
+    this.clearLabel,
     this.icon = Icons.event_outlined,
   });
 
@@ -59,7 +60,8 @@ class DateRow extends StatelessWidget {
   final String value;
   final VoidCallback onTap;
   final VoidCallback? onClear;
-  final String clearLabel;
+  /// Tooltip of the clear button; "Clear" when null.
+  final String? clearLabel;
   final IconData icon;
 
   @override
@@ -79,7 +81,7 @@ class DateRow extends StatelessWidget {
                 borderRadius: radius,
                 child: Semantics(
                   button: true,
-                  label: '$label: $value. Change',
+                  label: context.l10n.medDateRowSemantics(label, value),
                   excludeSemantics: true,
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(minHeight: 56),
@@ -104,7 +106,7 @@ class DateRow extends StatelessWidget {
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            'Change',
+                            context.l10n.change,
                             style: theme.textTheme.labelLarge?.copyWith(
                               color: AppColors.primary,
                               fontWeight: FontWeight.w600,
@@ -119,7 +121,7 @@ class DateRow extends StatelessWidget {
             ),
           ),
           if (onClear != null)
-            IconButton(tooltip: clearLabel, icon: const Icon(Icons.close), onPressed: onClear),
+            IconButton(tooltip: clearLabel ?? context.l10n.medClear, icon: const Icon(Icons.close), onPressed: onClear),
         ],
       ),
     );

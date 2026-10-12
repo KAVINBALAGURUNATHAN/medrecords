@@ -10,6 +10,7 @@ import '../domain/prescription_prefill.dart';
 import '../domain/reminder.dart';
 import 'reminder_flows.dart';
 import 'reminder_widgets.dart';
+import '../../../l10n/l10n.dart';
 
 /// Rebuilds with the saved plans and reminders. Builds nothing when the
 /// medicines feature is not available.
@@ -64,11 +65,12 @@ class MedicineReminderAction extends StatelessWidget {
         .firstOrNull;
     if (plan != null) {
       final status = plan.statusOn(appNow());
+      final l = context.l10n;
       final text = switch (status) {
-        PlanStatus.finished => 'Course finished',
-        PlanStatus.paused => 'Reminders paused',
-        PlanStatus.active when plan.asNeeded => 'Listed as needed — no reminders',
-        PlanStatus.active => 'Reminders: ${plan.times.map((t) => formatDoseTime(context, t)).join(', ')}',
+        PlanStatus.finished => l.medCourseFinished,
+        PlanStatus.paused => l.medRemindersPaused,
+        PlanStatus.active when plan.asNeeded => l.medListedAsNeeded,
+        PlanStatus.active => l.medRemindersAt(plan.times.map((t) => formatDoseTime(context, t)).join(', ')),
       };
       return Row(
         children: [
@@ -77,7 +79,7 @@ class MedicineReminderAction extends StatelessWidget {
           Expanded(child: Text(text, style: Theme.of(context).textTheme.bodyMedium)),
           TextButton(
             onPressed: () => editPlan(context, plan),
-            child: Semantics(label: 'Edit reminders for ${medicine.name}', excludeSemantics: true, child: const Text('Edit')),
+            child: Semantics(label: l.medEditRemindersFor(medicine.name), excludeSemantics: true, child: Text(l.edit)),
           ),
         ],
       );
@@ -89,9 +91,9 @@ class MedicineReminderAction extends StatelessWidget {
         style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4)),
         icon: const Icon(Icons.alarm_add_outlined),
         label: Semantics(
-          label: 'Set up reminders for ${medicine.name}',
+          label: context.l10n.medSetUpRemindersFor(medicine.name),
           excludeSemantics: true,
-          child: const Text('Set up reminders'),
+          child: Text(context.l10n.medSetUpReminders),
         ),
         onPressed: () => setUpRemindersFromPrescription(context, document, medicine),
       ),
@@ -114,23 +116,19 @@ class RepeatTestReminderAction extends StatelessWidget {
     if (existing != null) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-        child: _SetText('Repeat-test reminder set for ${formatDueAt(context, existing.dueAt)}'),
+        child: _SetText(context.l10n.medRepeatTestSetFor(formatDueAt(context, existing.dueAt))),
       );
     }
     return Tooltip(
-      message: _repeatHint(document.labResults.length),
+      message: context.l10n.medRepeatTestHint(document.labResults.length),
       child: TextButton.icon(
         icon: const Icon(Icons.alarm_add_outlined),
-        label: const Text('Remind me to repeat this report'),
+        label: Text(context.l10n.medRemindRepeatReport),
         onPressed: () => remindRepeatTest(context, document),
       ),
     );
   }
 }
-
-String _repeatHint(int tests) => tests == 1
-    ? 'One reminder to get this test done again, for example in 3 months.'
-    : 'One reminder to get all $tests tests in this report done again, for example in 3 months.';
 
 class _SetText extends StatelessWidget {
   const _SetText(this.text);

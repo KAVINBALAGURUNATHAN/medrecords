@@ -12,6 +12,7 @@ import '../../people/domain/person.dart';
 import '../domain/reminder.dart';
 import 'reminder_flows.dart';
 import 'reminder_widgets.dart';
+import '../../../l10n/l10n.dart';
 
 /// Upcoming and done one-off reminders.
 class RemindersTab extends StatelessWidget {
@@ -28,35 +29,35 @@ class RemindersTab extends StatelessWidget {
     final upcoming = reminders.where((r) => !r.done).toList();
     final done = reminders.where((r) => r.done).toList().reversed.toList();
     final names = {for (final p in people) p.id: p.name};
+    final l = context.l10n;
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
       children: [
-        const SectionHeader('Upcoming'),
+        SectionHeader(l.medUpcoming),
         if (upcoming.isEmpty)
-          const EmptyNote(
+          EmptyNote(
             icon: Icons.alarm_outlined,
-            title: 'No reminders yet',
-            message: 'Add one here. You can also add one from a record that has a next visit date or '
-                'test results.',
+            title: l.medNoRemindersTitle,
+            message: l.medNoRemindersMessage,
           ),
         for (final r in upcoming) ReminderTile(reminder: r, personName: person.isAll ? names[r.personId] : null),
         const SizedBox(height: 8),
         // The main action when there is nothing yet.
         if (upcoming.isEmpty)
           PrimaryButton(
-            label: 'Add a reminder',
+            label: l.medAddReminder,
             icon: Icons.add_alarm_outlined,
             onPressed: () => addCustomReminder(context, personId: person.personId),
           )
         else
           SecondaryButton(
-            label: 'Add a reminder',
+            label: l.medAddReminder,
             icon: Icons.add_alarm_outlined,
             onPressed: () => addCustomReminder(context, personId: person.personId),
           ),
         if (done.isNotEmpty) ...[
           const SizedBox(height: 24),
-          const SectionHeader('Done'),
+          SectionHeader(l.medDoneSection),
           for (final r in done) ReminderTile(reminder: r, personName: person.isAll ? names[r.personId] : null),
         ],
       ],
@@ -76,7 +77,7 @@ class ReminderTile extends StatelessWidget {
       await action();
     } catch (e) {
       AppLogger.error('reminder_action', e);
-      messenger.showSnackBar(const SnackBar(content: Text('Unable to change this reminder. Please try again.')));
+      messenger.showSnackBar(SnackBar(content: Text(currentL10n.medReminderChangeError)));
     }
   }
 
@@ -85,6 +86,7 @@ class ReminderTile extends StatelessWidget {
     final theme = Theme.of(context);
     final repo = AppScope.of(context).medicines;
     final r = reminder;
+    final l = context.l10n;
     final past = !r.done && r.dueAt.isBefore(appNow());
     final icon = switch (r.kind) {
       ReminderKind.followUp => Icons.event_available_outlined,
@@ -92,9 +94,9 @@ class ReminderTile extends StatelessWidget {
       ReminderKind.custom => Icons.alarm,
     };
     final details = [
-      r.kind.label,
+      r.kind.labelIn(l),
       formatDueAt(context, r.dueAt),
-      if (!r.notify) 'no notification',
+      if (!r.notify) l.medNoNotification,
       ?personName,
     ].join(' · ');
     return Card(
@@ -106,7 +108,7 @@ class ReminderTile extends StatelessWidget {
           children: [
             Checkbox(
               value: r.done,
-              semanticLabel: r.done ? 'Mark ${r.title} as not done' : 'Mark ${r.title} as done',
+              semanticLabel: r.done ? l.medMarkNotDone(r.title) : l.medMarkDone(r.title),
               onChanged: repo == null ? null : (v) => _run(context, () => repo.setReminderDone(r.id, v ?? false)),
             ),
             ExcludeSemantics(child: Icon(icon, color: AppColors.primary)),
@@ -127,14 +129,14 @@ class ReminderTile extends StatelessWidget {
                       ),
                       Text(details, style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary)),
                       if (past)
-                        Text('Date passed', style: theme.textTheme.labelLarge?.copyWith(color: AppColors.errorStrong)),
+                        Text(l.medDatePassed, style: theme.textTheme.labelLarge?.copyWith(color: AppColors.errorStrong)),
                     ],
                   ),
                 ),
               ),
             ),
             IconButton(
-              tooltip: 'Delete reminder ${r.title}',
+              tooltip: l.medDeleteReminderTooltip(r.title),
               color: AppColors.error,
               icon: const Icon(Icons.delete_outline),
               onPressed: repo == null
@@ -142,9 +144,9 @@ class ReminderTile extends StatelessWidget {
                   : () async {
                       final ok = await showConfirmationDialog(
                         context,
-                        title: 'Delete this reminder?',
+                        title: l.medDeleteReminderTitle,
                         message: r.title,
-                        confirmLabel: 'Delete',
+                        confirmLabel: l.delete,
                         destructive: true,
                       );
                       if (ok && context.mounted) await _run(context, () => repo.deleteReminder(r.id));

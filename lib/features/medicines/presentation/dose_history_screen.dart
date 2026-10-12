@@ -8,6 +8,7 @@ import '../../../core/widgets/states.dart';
 import '../domain/dose_log.dart';
 import '../domain/medication_plan.dart';
 import 'dose_widgets.dart';
+import '../../../l10n/l10n.dart';
 
 /// Days shown in a medicine's dose history.
 const doseHistoryDays = 30;
@@ -41,11 +42,11 @@ class _DoseHistoryScreenState extends State<DoseHistoryScreen> {
   Widget build(BuildContext context) {
     final name = readablePlanName(widget.plan);
     return Scaffold(
-      appBar: AppBar(title: Text('Dose history — $name')),
+      appBar: AppBar(title: Text(context.l10n.medDoseHistoryTitle(name))),
       body: StreamBuilder<List<DoseEntry>>(
         stream: _entries,
         builder: (context, snap) {
-          if (snap.hasError) return const ErrorState(message: 'Unable to load the dose history.');
+          if (snap.hasError) return ErrorState(message: context.l10n.medDoseHistoryLoadError);
           final entries = snap.data;
           if (entries == null) return const LoadingState();
           final now = appNow();
@@ -69,6 +70,7 @@ class _HistoryList extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final counts = DoseSchedule.countsOf(doses, now);
+    final l = context.l10n;
     final byDay = <DateTime, List<PlannedDose>>{};
     for (final d in doses.reversed) {
       byDay.putIfAbsent(dateOnly(d.scheduledAt), () => []).add(d);
@@ -76,31 +78,30 @@ class _HistoryList extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
       children: [
-        Text('Last $doseHistoryDays days', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+        Text(l.medLastDays(doseHistoryDays), style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
           runSpacing: 8,
           children: [
-            _CountChip(state: DoseState.taken, label: 'Taken', count: counts.taken),
-            _CountChip(state: DoseState.skipped, label: 'Skipped', count: counts.skipped),
-            _CountChip(state: DoseState.missed, label: 'Missed', count: counts.missed),
+            _CountChip(state: DoseState.taken, label: l.medDoseStatusTaken, count: counts.taken),
+            _CountChip(state: DoseState.skipped, label: l.medDoseStatusSkipped, count: counts.skipped),
+            _CountChip(state: DoseState.missed, label: l.medDoseStatusMissed, count: counts.missed),
           ],
         ),
         const SizedBox(height: 8),
-        Text(adherenceLine(counts, days: doseHistoryDays), style: theme.textTheme.bodyLarge),
+        Text(adherenceLine(counts, days: doseHistoryDays, l10n: l), style: theme.textTheme.bodyLarge),
         const SizedBox(height: 4),
         Text(
-          'Missed means the dose was not marked within ${DoseSchedule.graceWindow.inHours} hours of its time. '
-          'Days before reminders were set up or while they were paused are not counted.',
+          l.medMissedExplanation(DoseSchedule.graceWindow.inHours),
           style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
         ),
         const SizedBox(height: 16),
         if (doses.isEmpty)
-          const EmptyNote(
+          EmptyNote(
             icon: Icons.history,
-            title: 'No doses yet',
-            message: 'Doses appear here once their time has passed.',
+            title: l.medNoDosesYet,
+            message: l.medNoDosesYetMessage,
           ),
         for (final MapEntry(key: day, value: list) in byDay.entries) ...[
           Padding(
@@ -108,7 +109,7 @@ class _HistoryList extends StatelessWidget {
             child: Semantics(
               header: true,
               child: Text(
-                [?relativePastDay(day, now: now), formatLongDate(day)].join(', '),
+                [?relativePastDay(day, now: now, l10n: l), formatLongDate(day, locale: l.localeName)].join(', '),
                 style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
               ),
             ),
@@ -161,7 +162,7 @@ class _CountChip extends StatelessWidget {
         children: [
           ExcludeSemantics(child: Icon(doseStateIcon(state), color: color)),
           const SizedBox(width: 6),
-          Text('$label: $count', style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
+          Text(context.l10n.medLabelWithDetails(label, '$count'), style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
         ],
       ),
     );

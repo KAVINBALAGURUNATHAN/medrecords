@@ -7,6 +7,7 @@ import '../../../core/widgets/buttons.dart';
 import '../domain/dose_time.dart';
 import '../domain/medication_plan.dart';
 import 'reminder_widgets.dart';
+import '../../../l10n/l10n.dart';
 
 /// What the setup sheet shows as suggested from the prescription.
 class PlanSuggestionInfo {
@@ -69,7 +70,7 @@ class _PlanSetupSheetState extends State<PlanSetupSheet> {
     final picked = await showTimePicker(
       context: context,
       initialTime: TimeOfDay(hour: current.hour, minute: current.minute),
-      helpText: index == null ? 'Add reminder time' : 'Change reminder time',
+      helpText: index == null ? context.l10n.medAddReminderTime : context.l10n.medChangeReminderTime,
     );
     if (picked == null || !mounted) return;
     setState(() {
@@ -87,7 +88,7 @@ class _PlanSetupSheetState extends State<PlanSetupSheet> {
       initialDate: initial,
       firstDate: DateTime(2000),
       lastDate: DateTime(2100),
-      helpText: start ? 'Start date' : 'Last day of reminders',
+      helpText: start ? context.l10n.medStartDate : context.l10n.medLastDayOfReminders,
     );
     if (picked == null || !mounted) return;
     setState(() {
@@ -128,6 +129,7 @@ class _PlanSetupSheetState extends State<PlanSetupSheet> {
     final s = widget.suggestion;
     final today = dateOnly(appNow());
     final endPassed = _end != null && _end!.isBefore(today);
+    final l = context.l10n;
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: ListView(
@@ -136,13 +138,12 @@ class _PlanSetupSheetState extends State<PlanSetupSheet> {
         children: [
           Semantics(
             header: true,
-            child: Text(widget.editing ? 'Edit reminders' : 'Set up reminders', style: theme.textTheme.titleLarge),
+            child: Text(widget.editing ? l.medEditReminders : l.medSetUpReminders, style: theme.textTheme.titleLarge),
           ),
           const SizedBox(height: 8),
           if (s != null) ...[
             SuggestionNote(
-              text: 'Suggested from the prescription — check with the prescription/doctor.'
-                  '${_written(s)}',
+              text: l.medSuggestedFromPrescription + _written(s, l),
             ),
             const SizedBox(height: 12),
           ],
@@ -150,35 +151,35 @@ class _PlanSetupSheetState extends State<PlanSetupSheet> {
             controller: _name,
             textCapitalization: TextCapitalization.sentences,
             maxLength: 200,
-            decoration: InputDecoration(labelText: 'Medicine', errorText: _nameError ? 'Enter the medicine name' : null),
+            decoration: InputDecoration(labelText: l.medMedicineField, errorText: _nameError ? l.medMedicineNameMissing : null),
             onChanged: (_) {
               if (_nameError) setState(() => _nameError = false);
             },
           ),
-          TextField(controller: _dosage, decoration: const InputDecoration(labelText: 'Dose (optional)', hintText: 'e.g. 1 tablet')),
+          TextField(controller: _dosage, decoration: InputDecoration(labelText: l.medDoseOptional, hintText: l.medDoseHint)),
           const SizedBox(height: 12),
           TextField(
             controller: _instructions,
-            decoration: const InputDecoration(labelText: 'Instructions (optional)', hintText: 'e.g. after food'),
+            decoration: InputDecoration(labelText: l.medInstructionsOptional, hintText: l.medInstructionsHint),
           ),
           const SizedBox(height: 8),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Only when needed (SOS)'),
-            subtitle: const Text('No reminders; the medicine is listed as “as needed”.'),
+            title: Text(l.medOnlyWhenNeeded),
+            subtitle: Text(l.medOnlyWhenNeededSubtitle),
             value: _asNeeded,
             onChanged: (v) => setState(() => _asNeeded = v),
           ),
           if (!_asNeeded) ...[
             const SizedBox(height: 4),
             Text(
-              s != null && s.timesSuggested ? 'Reminder times (suggested)' : 'Reminder times',
+              s != null && s.timesSuggested ? l.medReminderTimesSuggested : l.medReminderTimes,
               style: theme.textTheme.titleSmall,
             ),
             const SizedBox(height: 4),
             if (_times.isEmpty)
               Text(
-                'No times yet. Add the times you take this medicine to get reminders.',
+                l.medNoTimesYet,
                 style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
               ),
             Wrap(
@@ -187,15 +188,15 @@ class _PlanSetupSheetState extends State<PlanSetupSheet> {
                 for (final (i, t) in _times.indexed)
                   InputChip(
                     label: Text(formatDoseTime(context, t)),
-                    tooltip: 'Change ${formatDoseTime(context, t)}',
+                    tooltip: l.medChangeTimeTooltip(formatDoseTime(context, t)),
                     materialTapTargetSize: MaterialTapTargetSize.padded,
                     onPressed: () => _editTime(i),
                     onDeleted: () => setState(() => _times = [..._times]..removeAt(i)),
-                    deleteButtonTooltipMessage: 'Remove ${formatDoseTime(context, t)}',
+                    deleteButtonTooltipMessage: l.medRemoveTimeTooltip(formatDoseTime(context, t)),
                   ),
                 ActionChip(
                   avatar: const Icon(Icons.add, size: 18, color: AppColors.primary),
-                  label: const Text('Add time'),
+                  label: Text(l.medAddTime),
                   materialTapTargetSize: MaterialTapTargetSize.padded,
                   onPressed: () => _editTime(null),
                 ),
@@ -203,42 +204,41 @@ class _PlanSetupSheetState extends State<PlanSetupSheet> {
             ),
           ],
           const SizedBox(height: 8),
-          DateRow(label: 'Start date', value: formatLongDate(_start), onTap: () => _pickDate(start: true)),
+          DateRow(label: l.medStartDate, value: formatLongDate(_start, locale: l.localeName), onTap: () => _pickDate(start: true)),
           DateRow(
-            label: s != null && s.endDateSuggested ? 'Last day (suggested)' : 'Last day',
-            value: _end == null ? 'No end date' : formatLongDate(_end!),
+            label: s != null && s.endDateSuggested ? l.medLastDaySuggested : l.medLastDay,
+            value: _end == null ? l.medNoEndDate : formatLongDate(_end!, locale: l.localeName),
             onTap: () => _pickDate(start: false),
             onClear: _end == null ? null : () => setState(() => _end = null),
-            clearLabel: 'Remove end date',
+            clearLabel: l.medRemoveEndDate,
           ),
           if (endPassed)
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text(
-                'This last day has passed, so no reminders will be shown.',
+                l.medLastDayPassed,
                 style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.errorStrong),
               ),
             ),
           const SizedBox(height: 12),
           Text(
-            'Reminders repeat what you enter here. They are not medical advice; '
-            'follow your doctor’s instructions.',
+            l.medSetupDisclaimer,
             style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
           ),
           const SizedBox(height: 16),
-          PrimaryButton(label: 'Save', icon: Icons.check, onPressed: _save),
+          PrimaryButton(label: l.save, icon: Icons.check, onPressed: _save),
           const SizedBox(height: 8),
-          SecondaryButton(label: 'Cancel', onPressed: () => Navigator.pop(context)),
+          SecondaryButton(label: l.cancel, onPressed: () => Navigator.pop(context)),
         ],
       ),
     );
   }
 
-  static String _written(PlanSuggestionInfo s) {
+  static String _written(PlanSuggestionInfo s, AppLocalizations l) {
     final parts = [
       if (s.writtenFrequency case final f? when f.trim().isNotEmpty) f.trim(),
       if (s.writtenDuration case final d? when d.trim().isNotEmpty) d.trim(),
     ];
-    return parts.isEmpty ? '' : ' Written: “${parts.join(' · ')}”.';
+    return parts.isEmpty ? '' : l.medWrittenOnPrescription(parts.join(' · '));
   }
 }
