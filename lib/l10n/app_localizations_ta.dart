@@ -80,7 +80,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get apptReminderPassed =>
-      'நினைவூட்டல் நேரம் ஏற்கனவே கடந்துவிட்டது; அறிவிப்பு எதுவும் வராது.';
+      'நினைவூட்டல் நேரம் ஏற்கெனவே கடந்துவிட்டது; அறிவிப்பு எதுவும் வராது.';
 
   @override
   String get apptDateNotSpecified => 'தேதி குறிப்பிடப்படவில்லை';
@@ -118,17 +118,17 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get apptCheckOriginal => 'அசல் ஆவணத்துடன் இதைச் சரிபாருங்கள்.';
+  String get apptCheckOriginal => 'இதை அசல் ஆவணத்துடன் ஒப்பிட்டுப் பாருங்கள்.';
 
   @override
-  String get apptSchedule => 'சந்திப்பை ஏற்பாடு செய்';
+  String get apptSchedule => 'சந்திப்பை அமை';
 
   @override
   String get apptNoFollowUp => 'இந்தப் பதிவில் அடுத்த வருகை எழுதப்படவில்லை';
 
   @override
   String apptScheduled(String when) {
-    return 'சந்திப்பு ஏற்பாடு செய்யப்பட்டது: $when';
+    return 'சந்திப்பு அமைக்கப்பட்டது: $when';
   }
 
   @override
@@ -151,12 +151,12 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String apptEmptyFor(String name) {
-    return '$name — சந்திப்புகள் இல்லை';
+    return '$name-க்கு சந்திப்புகள் இல்லை';
   }
 
   @override
   String get apptEmptyMessage =>
-      'டாக்டர் சந்திப்பைச் சேருங்கள், அல்லது ஒரு பதிவைத் திறந்து “சந்திப்பை ஏற்பாடு செய்” என்பதைத் தட்டுங்கள்.';
+      'டாக்டர் சந்திப்பைச் சேருங்கள், அல்லது ஒரு பதிவைத் திறந்து “சந்திப்பை அமை” என்பதைத் தட்டுங்கள்.';
 
   @override
   String get apptUpcoming => 'வரவிருப்பவை';
@@ -168,11 +168,11 @@ class AppLocalizationsTa extends AppLocalizations {
   String get apptNoUpcoming => 'வரவிருக்கும் சந்திப்புகள் இல்லை.';
 
   @override
-  String get apptTimeNotSet => 'நேரம் குறிக்கவில்லை';
+  String get apptTimeNotSet => 'நேரம் அமைக்கவில்லை';
 
   @override
   String apptForPerson(String name) {
-    return 'நபர்: $name';
+    return '$name-க்கு';
   }
 
   @override
@@ -201,7 +201,8 @@ class AppLocalizationsTa extends AppLocalizations {
   String get apptDeleted => 'சந்திப்பு நீக்கப்பட்டது.';
 
   @override
-  String get apptDeleteFailed => 'நீக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
+  String get apptDeleteFailed =>
+      'நீக்க முடியவில்லை. மீண்டும் முயற்சி செய்யுங்கள்.';
 
   @override
   String get apptLoadOneError => 'இந்தச் சந்திப்பைக் காட்ட முடியவில்லை.';
@@ -277,10 +278,11 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get apptNotificationsOff =>
-      'இந்த ஆப்பிற்கு அறிவிப்புகள் அணைக்கப்பட்டுள்ளன, எனவே நினைவூட்டல் இங்கே மட்டும் காட்டப்படும்.';
+      'இந்த ஆப்புக்கு அறிவிப்புகள் அணைக்கப்பட்டுள்ளன, எனவே நினைவூட்டல் இங்கே மட்டும் காட்டப்படும்.';
 
   @override
-  String get apptSaveFailed => 'சேமிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
+  String get apptSaveFailed =>
+      'சேமிக்க முடியவில்லை. மீண்டும் முயற்சி செய்யுங்கள்.';
 
   @override
   String get apptDate => 'தேதி';
@@ -301,10 +303,10 @@ class AppLocalizationsTa extends AppLocalizations {
   String get apptTime => 'நேரம்';
 
   @override
-  String get apptNotSet => 'குறிக்கவில்லை';
+  String get apptNotSet => 'அமைக்கவில்லை';
 
   @override
-  String get apptSetTime => 'நேரம் குறி';
+  String get apptSetTime => 'நேரம் அமை';
 
   @override
   String get apptChangeTime => 'நேரத்தை மாற்று';
@@ -381,7 +383,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get peopleName => 'பெயர்';
 
   @override
-  String get peopleEnterName => 'பெயரை உள்ளிடுங்கள்';
+  String get peopleEnterName => 'பெயரை எழுதுங்கள்';
 
   @override
   String get peopleRelationOptional => 'உறவு (விருப்பப்பட்டால்)';
@@ -426,7 +428,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get peopleAddFailed =>
-      'இவரைச் சேர்க்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
+      'இவரைச் சேர்க்க முடியவில்லை. மீண்டும் முயற்சி செய்யுங்கள்.';
 
   @override
   String get peopleFamilyMembers => 'குடும்ப உறுப்பினர்கள்';
@@ -462,14 +464,14 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get emergCallFailed =>
-      'ஃபோன் ஆப்பைத் திறக்க முடியவில்லை. எண் அட்டையில் உள்ளது.';
+      'போன் ஆப்பைத் திறக்க முடியவில்லை. எண் அட்டையில் உள்ளது.';
 
   @override
   String get emergShareTitle => 'அட்டையைப் பகிர்';
 
   @override
   String get emergShareIntro =>
-      'பகிரப்படும் உரை இதுதான். அடுத்த படியில் ஆப்பையும் நபரையும் நீங்களே தேர்ந்தெடுப்பீர்கள். MedRecords எதையும் பதிவேற்றாது.';
+      'பகிரப்படும் தகவல் இதுதான். அடுத்த படியில் ஆப்பையும் நபரையும் நீங்களே தேர்ந்தெடுப்பீர்கள். MedRecords எதையும் வெளியே அனுப்பாது.';
 
   @override
   String get emergShare => 'பகிர்';
@@ -478,18 +480,18 @@ class AppLocalizationsTa extends AppLocalizations {
   String get emergShareSubject => 'அவசரத் தகவல்';
 
   @override
-  String get emergCopyTitle => 'ஃபோனின் அவசரத் தகவலுக்கு நகலெடு';
+  String get emergCopyTitle => 'போனின் அவசரத் தகவலுக்கு நகலெடு';
 
   @override
   String get emergCopyIntro =>
-      'MedRecords உங்கள் ஃபோனின் அவசரத் தகவலை மாற்ற முடியாது. இந்த உரையை நகலெடுத்து, அங்கே நீங்களே ஒட்டுங்கள்:';
+      'MedRecords உங்கள் போனின் அவசரத் தகவலை மாற்ற முடியாது. இந்தத் தகவலை நகலெடுத்து, அங்கே நீங்களே ஒட்டுங்கள்:';
 
   @override
   String get emergCopy => 'நகலெடு';
 
   @override
   String get emergCopied =>
-      'நகலெடுக்கப்பட்டது. இப்போது உங்கள் ஃபோனின் அவசரத் தகவலில் ஒட்டுங்கள்.';
+      'நகலெடுக்கப்பட்டது. இப்போது உங்கள் போனின் அவசரத் தகவலில் ஒட்டுங்கள்.';
 
   @override
   String get emergLoadError => 'அவசர அட்டையைக் காட்ட முடியவில்லை.';
@@ -539,7 +541,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String emergRecentSource(int days) {
-    return 'சேமித்த மருந்துச் சீட்டுகளிலிருந்து (கடைசி $days நாட்கள்)';
+    return 'சேமித்த மருந்துச் சீட்டுகளிலிருந்து (கடந்த $days நாட்கள்)';
   }
 
   @override
@@ -560,7 +562,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get emergNotes => 'குறிப்புகள்';
 
   @override
-  String get emergEmpty => 'இன்னும் அவசரத் தகவல் எதுவும் உள்ளிடவில்லை.';
+  String get emergEmpty => 'இன்னும் அவசரத் தகவல் எதுவும் எழுதவில்லை.';
 
   @override
   String get emergAsWrittenUndated => 'தேதி இல்லாத ஆவணத்தில் எழுதியபடி';
@@ -580,7 +582,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String emergPhoneOf(String who, String phone) {
-    return '$who — ஃபோன் எண்: $phone';
+    return '$who — போன் எண்: $phone';
   }
 
   @override
@@ -597,12 +599,12 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String emergRecentlyPrescribedSource(int days) {
-    return 'சமீபத்தில் எழுதப்பட்ட மருந்துகள் (கடைசி $days நாட்கள்), சேமித்த மருந்துச் சீட்டுகளிலிருந்து';
+    return 'சமீபத்தில் எழுதப்பட்ட மருந்துகள் (கடந்த $days நாட்கள்), சேமித்த மருந்துச் சீட்டுகளிலிருந்து';
   }
 
   @override
   String get emergFooter =>
-      'MedRecords-இல் பயனர் உள்ளிட்டது. டாக்டர் சரிபார்க்கவில்லை.';
+      'MedRecords-இல் பயனர் எழுதியது. டாக்டர் சரிபார்க்கவில்லை.';
 
   @override
   String emergLastUpdated(String date) {
@@ -611,7 +613,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String emergAsPrescribedOn(String date) {
-    return '($date அன்று எழுதப்பட்டது)';
+    return '($date அன்று எழுதியபடி)';
   }
 
   @override
@@ -631,18 +633,18 @@ class AppLocalizationsTa extends AppLocalizations {
   String get emergOnlyWhenNeeded => 'தேவைப்படும்போது மட்டும்';
 
   @override
-  String get emergStep1 => 'கீழே உள்ள “நகலெடு” பொத்தானைத் தட்டுங்கள்.';
+  String get emergStep1 => 'கீழே உள்ள “நகலெடு” பட்டனைத் தட்டுங்கள்.';
 
   @override
   String get emergStep2 =>
-      'ஃபோனின் Settings → Safety & emergency → Medical information-ஐத் திறங்கள் (சில ஃபோன்களில்: Settings → About phone → Emergency information; iPhone-இல் Health ஆப்பின் Medical ID).';
+      'போனின் Settings → Safety & emergency → Medical information-ஐத் திறங்கள் (சில போன்களில்: Settings → About phone → Emergency information; iPhone-இல் Health ஆப்பின் Medical ID).';
 
   @override
   String get emergStep3 =>
       'வேண்டிய இடத்தில் (உதாரணமாக Medical notes) ஒட்டி, சேமியுங்கள்.';
 
   @override
-  String get emergActionFailed => 'அது நடக்கவில்லை. மீண்டும் முயற்சிக்கவும்.';
+  String get emergActionFailed => 'முடியவில்லை. மீண்டும் முயற்சி செய்யுங்கள்.';
 
   @override
   String get emergSaved => 'அவசர அட்டை சேமிக்கப்பட்டது';
@@ -652,7 +654,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String emergClearMessage(String name) {
-    return '$name அவர்களுக்கு நீங்கள் உள்ளிட்ட எல்லாத் தகவலும் அழிக்கப்படும். பதிவுகளும் மருந்துகளும் மாறாது.';
+    return '$name அவர்களுக்கு நீங்கள் எழுதிய எல்லாத் தகவலும் அழிக்கப்படும். பதிவுகளும் மருந்துகளும் மாறாது.';
   }
 
   @override
@@ -676,10 +678,10 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get emergNotSet => 'குறிக்கவில்லை';
+  String get emergNotSet => 'குறிப்பிடவில்லை';
 
   @override
-  String get emergBloodNotSet => 'இரத்த வகை குறிக்கவில்லை';
+  String get emergBloodNotSet => 'இரத்த வகை குறிப்பிடவில்லை';
 
   @override
   String get emergBloodUnknown => 'தெரியாது';
@@ -697,7 +699,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get emergImplantsHint => 'எ.கா. பேஸ்மேக்கர்';
 
   @override
-  String get emergPhone => 'ஃபோன் எண்';
+  String get emergPhone => 'போன் எண்';
 
   @override
   String get emergRelation => 'உறவு';
@@ -706,7 +708,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get emergDoctorName => 'டாக்டரின் பெயர்';
 
   @override
-  String get emergDoctorPhone => 'டாக்டரின் ஃபோன் எண்';
+  String get emergDoctorPhone => 'டாக்டரின் போன் எண்';
 
   @override
   String get emergSaving => 'சேமிக்கிறது…';
@@ -1170,7 +1172,7 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get medTillNextVisit => 'அடுத்த டாக்டர் வருகை வரை';
+  String get medTillNextVisit => 'அடுத்த வருகை வரை';
 
   @override
   String get medContinueUntilDoctor => 'டாக்டர் சொல்லும் வரை தொடருங்கள்';
@@ -1283,7 +1285,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get docSuggestionUnavailable =>
-      'பரிந்துரைத் தேதி இல்லை — ஆவணத் தேதி தெரியவில்லை';
+      'பரிந்துரைக்கப்பட்ட தேதி இல்லை — ஆவணத்தின் தேதி தெரியவில்லை';
 
   @override
   String docNextVisit(String when) {
@@ -1292,7 +1294,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String docSuggestedDate(String date) {
-    return 'பரிந்துரைத் தேதி: $date';
+    return 'பரிந்துரைக்கப்பட்ட தேதி: $date';
   }
 
   @override
@@ -1308,15 +1310,14 @@ class AppLocalizationsTa extends AppLocalizations {
       'இதை அசல் ஆவணத்துடன் ஒப்பிட்டுப் பாருங்கள்.';
 
   @override
-  String get docScheduleAppointment => 'சந்திப்பைத் திட்டமிடு';
+  String get docScheduleAppointment => 'சந்திப்பை அமை';
 
   @override
-  String get docNoFollowUp =>
-      'இந்தப் பதிவில் அடுத்த வருகை பற்றி எதுவும் எழுதப்படவில்லை';
+  String get docNoFollowUp => 'இந்தப் பதிவில் அடுத்த வருகை எழுதப்படவில்லை';
 
   @override
   String docAppointmentScheduled(String when) {
-    return 'சந்திப்பு திட்டமிடப்பட்டது: $when';
+    return 'சந்திப்பு அமைக்கப்பட்டது: $when';
   }
 
   @override
@@ -1335,7 +1336,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get dateFilterThisYear => 'இந்த ஆண்டு';
 
   @override
-  String get dateFilterCustom => 'நீங்கள் தேர்வு செய்த தேதிகள்';
+  String get dateFilterCustom => 'தேர்ந்தெடுத்த தேதிகள்';
 
   @override
   String get docFileImage => 'படம்';
@@ -1388,17 +1389,17 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String labSemRange(String range) {
-    return 'ரிப்போர்ட்டில் உள்ள அளவு $range';
+    return 'ரிப்போர்ட்டில் உள்ள வரம்பு $range';
   }
 
   @override
-  String get labSemHigh => 'அச்சிட்ட அளவை விட அதிகம்';
+  String get labSemHigh => 'அச்சிட்ட வரம்பை விட அதிகம்';
 
   @override
-  String get labSemLow => 'அச்சிட்ட அளவை விட குறைவு';
+  String get labSemLow => 'அச்சிட்ட வரம்பை விடக் குறைவு';
 
   @override
-  String get labSemWithin => 'அச்சிட்ட அளவுக்குள் உள்ளது';
+  String get labSemWithin => 'அச்சிட்ட வரம்புக்குள் உள்ளது';
 
   @override
   String labSemFlag(String flag) {
@@ -1420,7 +1421,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get labColUnit => 'அலகு';
 
   @override
-  String get labColRange => 'ரிப்போர்ட்டில் உள்ள அளவு';
+  String get labColRange => 'ரிப்போர்ட்டில் உள்ள வரம்பு';
 
   @override
   String get labColMethod => 'முறை';
@@ -1441,11 +1442,11 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get labWithinRange => 'அளவுக்குள் உள்ளது';
+  String get labWithinRange => 'வரம்புக்குள் உள்ளது';
 
   @override
   String labRangeOnReport(String range) {
-    return 'ரிப்போர்ட்டில் உள்ள அளவு: $range';
+    return 'ரிப்போர்ட்டில் உள்ள வரம்பு: $range';
   }
 
   @override
@@ -1525,7 +1526,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get detDeleteRecord => 'பதிவை நீக்கு';
 
   @override
-  String get detDiagnosis => 'நோய் கண்டறிதல்';
+  String get detDiagnosis => 'நோயறிதல்';
 
   @override
   String get detTestResults => 'பரிசோதனை முடிவுகள்';
@@ -1567,7 +1568,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get detReadOcr => 'இந்த போனில் படத்திலிருந்து படிக்கப்பட்டன (OCR)';
 
   @override
-  String get detEnteredManually => 'விவரங்கள் கையால் நிரப்பப்பட்டன.';
+  String get detEnteredManually => 'விவரங்களை நீங்களே எழுதினீர்கள்.';
 
   @override
   String get detByOnDeviceAi => ', போனில் உள்ள AI பரிந்துரைத்தது';
@@ -1673,7 +1674,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get tlRecordSaved => 'பதிவு சேமிக்கப்பட்டது';
 
   @override
-  String get tlLoadError => 'உங்கள் பதிவுகளைத் திறக்க முடியவில்லை.';
+  String get tlLoadError => 'உங்கள் பதிவுகளைக் காட்ட முடியவில்லை.';
 
   @override
   String get tlNoUnassigned => 'யாருக்கும் ஒதுக்கப்படாத பதிவுகள் இல்லை';
@@ -1746,7 +1747,7 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get tlClearAll => 'எல்லாவற்றையும் அழி';
+  String get tlClearAll => 'எல்லாம் அழி';
 
   @override
   String get tlEmergency => 'அவசரம்';
@@ -1755,7 +1756,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get tlOpenEmergency => 'அவசர அட்டையைத் திற';
 
   @override
-  String get tlTimeNotSet => 'நேரம் குறிக்கப்படவில்லை';
+  String get tlTimeNotSet => 'நேரம் அமைக்கவில்லை';
 
   @override
   String tlFromDocument(String label) {
@@ -1772,7 +1773,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get tlAll => 'எல்லாம்';
 
   @override
-  String get tlCustomEllipsis => 'நீங்களே தேதிகளைத் தேர்ந்தெடுங்கள்…';
+  String get tlCustomEllipsis => 'தேதிகளைத் தேர்ந்தெடு…';
 
   @override
   String get tlReset => 'மீட்டமை';
@@ -1785,7 +1786,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get srchEmptyHint =>
-      'டாக்டர், மருத்துவமனை, பரிசோதனை அல்லது மருந்தின் பெயரை, அல்லது பதிவில் உள்ள எந்தச் சொல்லையும் தட்டச்சு செய்யுங்கள்.';
+      'டாக்டர், மருத்துவமனை, பரிசோதனை அல்லது மருந்தின் பெயரை, அல்லது பதிவில் உள்ள எந்தச் சொல்லையும் எழுதுங்கள்.';
 
   @override
   String get srchError => 'இப்போது தேட முடியவில்லை.';
@@ -1886,7 +1887,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get moreTitle => 'மேலும்';
 
   @override
-  String get moreTrends => 'மாற்றங்கள் (Trends)';
+  String get moreTrends => 'மாற்றங்கள்';
 
   @override
   String get moreMedicineHistory => 'மருந்து வரலாறு';
@@ -2021,7 +2022,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String medWeekCountsLine(String week, int taken, int total) {
-    return '$week முதல் ஒரு வாரம்: $total-இல் $taken';
+    return '$week தொடங்கும் வாரம்: $total-இல் $taken';
   }
 
   @override
@@ -2043,14 +2044,14 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get medNotifHiddenMedicineBody =>
-      'மருந்து எடுக்கும் நேரம். எந்த மருந்து என்று பார்க்க ஆப்பைத் திறக்கவும்.';
+      'மருந்து எடுக்கும் நேரம். எந்த மருந்து என்று பார்க்க ஆப்பைத் திறங்கள்.';
 
   @override
   String get medNotifReminderTitle => 'உடல்நல நினைவூட்டல்';
 
   @override
   String get medNotifHiddenReminderBody =>
-      'உங்களுக்கு ஒரு நினைவூட்டல் உள்ளது. பார்க்க ஆப்பைத் திறக்கவும்.';
+      'உங்களுக்கு ஒரு நினைவூட்டல் உள்ளது. பார்க்க ஆப்பைத் திறங்கள்.';
 
   @override
   String get medNotifAppointmentTitle => 'டாக்டர் சந்திப்பு நினைவூட்டல்';
@@ -2064,8 +2065,8 @@ class AppLocalizationsTa extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'இன்று $count டோஸ் எடுத்ததாகக் குறிக்கப்படவில்லை. எவை என்று பார்க்க ஆப்பைத் திறக்கவும்.',
-      one: 'இன்று 1 டோஸ் எடுத்ததாகக் குறிக்கப்படவில்லை. எது என்று பார்க்க ஆப்பைத் திறக்கவும்.',
+          'இன்று $count டோஸ் எடுத்ததாகக் குறிக்கப்படவில்லை. எவை என்று பார்க்க ஆப்பைத் திறங்கள்.',
+      one: 'இன்று 1 டோஸ் எடுத்ததாகக் குறிக்கப்படவில்லை. எது என்று பார்க்க ஆப்பைத் திறங்கள்.',
     );
     return '$_temp0';
   }
@@ -2325,11 +2326,11 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get medNoRemindersAddHint =>
-      'மருந்து எடுக்கும் நேரத்தில் நினைவூட்டல் பெற, ஒரு மருந்தைச் சேர்க்கவும்.';
+      'மருந்து எடுக்கும் நேரத்தில் நினைவூட்டல் பெற, ஒரு மருந்தைச் சேருங்கள்.';
 
   @override
   String get medNoRemindersSetUpHint =>
-      'கீழே சமீபத்தில் எழுதப்பட்ட மருந்தில் “நினைவூட்டல் அமை” என்பதைத் தட்டவும், அல்லது நீங்களே ஒன்றைச் சேர்க்கவும்.';
+      'கீழே சமீபத்தில் எழுதப்பட்ட மருந்தில் “நினைவூட்டல் அமை” என்பதைத் தட்டுங்கள், அல்லது நீங்களே ஒன்றைச் சேருங்கள்.';
 
   @override
   String get medAddMedicine => 'மருந்தைச் சேர்';
@@ -2351,7 +2352,7 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get medCourseFinishedQuestion => 'மருந்து காலம் முடிந்ததா?';
+  String get medCourseFinishedQuestion => 'மருந்து முடிந்ததா?';
 
   @override
   String medCourseFinishedMessage(String name) {
@@ -2359,7 +2360,7 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get medCourseFinished => 'மருந்து காலம் முடிந்தது';
+  String get medCourseFinished => 'மருந்து முடிந்தது';
 
   @override
   String medDeletePlanTitle(String name) {
@@ -2385,8 +2386,8 @@ class AppLocalizationsTa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'நாளுக்கு $count முறை',
-      one: 'நாளுக்கு ஒரு முறை',
+      other: 'தினமும் $count முறை',
+      one: 'தினமும் ஒரு முறை',
     );
     return '$_temp0';
   }
@@ -2445,7 +2446,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get medNoRemindersMessage =>
-      'இங்கே ஒன்றைச் சேர்க்கவும். அடுத்த வருகைத் தேதி அல்லது பரிசோதனை முடிவுகள் உள்ள பதிவிலிருந்தும் சேர்க்கலாம்.';
+      'இங்கே ஒன்றைச் சேருங்கள். அடுத்த வருகைத் தேதி அல்லது பரிசோதனை முடிவுகள் உள்ள பதிவிலிருந்தும் சேர்க்கலாம்.';
 
   @override
   String get medAddReminder => 'நினைவூட்டல் சேர்';
@@ -2507,15 +2508,15 @@ class AppLocalizationsTa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       months,
       locale: localeName,
-      other: '$months மாதங்களில்',
-      one: '1 மாதத்தில்',
+      other: '$months மாதம் கழித்து',
+      one: '1 மாதம் கழித்து',
     );
     return '$_temp0';
   }
 
   @override
   String get medRepeatTestNote =>
-      'எப்போது நினைவூட்ட வேண்டும் என்று தேர்ந்தெடுக்கவும். இந்தப் பரிசோதனையை எப்போது மீண்டும் செய்ய வேண்டும் என்று உங்கள் டாக்டரிடம் கேளுங்கள்.';
+      'எப்போது நினைவூட்ட வேண்டும் என்று தேர்ந்தெடுங்கள். இந்தப் பரிசோதனையை எப்போது மீண்டும் செய்ய வேண்டும் என்று உங்கள் டாக்டரிடம் கேளுங்கள்.';
 
   @override
   String medRepeatTitle(String title) {
@@ -2533,7 +2534,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get medReminderPastError =>
-      'வரும் நாளில் ஒரு தேதியையும் நேரத்தையும் தேர்ந்தெடுக்கவும்.';
+      'இனி வரும் ஒரு தேதியையும் நேரத்தையும் தேர்ந்தெடுங்கள்.';
 
   @override
   String get medRemindMe => 'எனக்கு நினைவூட்டு';
@@ -2596,13 +2597,13 @@ class AppLocalizationsTa extends AppLocalizations {
   String get medMedicineNameMissing => 'மருந்தின் பெயரை எழுதுங்கள்';
 
   @override
-  String get medDoseOptional => 'மருந்து அளவு (விருப்பம்)';
+  String get medDoseOptional => 'மருந்து அளவு (விருப்பப்பட்டால்)';
 
   @override
   String get medDoseHint => 'எ.கா. 1 மாத்திரை';
 
   @override
-  String get medInstructionsOptional => 'குறிப்புகள் (விருப்பம்)';
+  String get medInstructionsOptional => 'அறிவுரைகள் (விருப்பப்பட்டால்)';
 
   @override
   String get medInstructionsHint => 'எ.கா. சாப்பாட்டுக்குப் பின்';
@@ -2622,7 +2623,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get medNoTimesYet =>
-      'இன்னும் நேரம் இல்லை. நினைவூட்டல் பெற, இந்த மருந்தை எடுக்கும் நேரங்களைச் சேர்க்கவும்.';
+      'இன்னும் நேரம் இல்லை. நினைவூட்டல் பெற, இந்த மருந்தை எடுக்கும் நேரங்களைச் சேருங்கள்.';
 
   @override
   String medChangeTimeTooltip(String time) {
@@ -2732,7 +2733,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String medWeekOf(String week) {
-    return '$week வாரம்:';
+    return '$week தொடங்கும் வாரம்: ';
   }
 
   @override
@@ -2829,21 +2830,21 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get medTimesNotClear =>
-      'மருந்துச் சீட்டில் நேரங்கள் தெளிவாக இல்லை. “நேரம் அமை” என்பதைத் தட்டவும்.';
+      'மருந்துச் சீட்டில் நேரங்கள் தெளிவாக இல்லை. “நேரம் அமை” என்பதைத் தட்டுங்கள்.';
 
   @override
   String get medFollowUp => 'மறு வருகை';
 
   @override
-  String get medSetRemindersTitle => 'நினைவூட்டல்கள் அமை';
+  String get medSetRemindersTitle => 'நினைவூட்டல் அமை';
 
   @override
   String get medFoundInRecordReminders =>
-      'இந்தப் பதிவில் கிடைத்தவை. வேண்டாதவற்றின் டிக்கை எடுங்கள்; மாற்ற ஒன்றைத் தட்டவும்.';
+      'இந்தப் பதிவில் கிடைத்தவை. வேண்டாதவற்றின் டிக்கை எடுத்துவிடுங்கள்; மாற்ற, அதைத் தட்டுங்கள்.';
 
   @override
   String get medFoundInRecordFollowUp =>
-      'இந்தப் பதிவில் கிடைத்தது. இதற்கு ஒரு டாக்டர் சந்திப்பை அமைக்கலாம்.';
+      'இந்தப் பதிவில் கிடைத்தது. இதற்கு ஒரு சந்திப்பை அமைக்கலாம்.';
 
   @override
   String medTurnOnReminders(int count) {
@@ -2857,7 +2858,7 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get medScheduleAppointment => 'டாக்டர் சந்திப்பை அமை';
+  String get medScheduleAppointment => 'சந்திப்பை அமை';
 
   @override
   String get medSetTimes => 'நேரம் அமை';
@@ -2890,12 +2891,12 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String sumPrescribedOn(String date) {
-    return '$date அன்று எழுதப்பட்டது';
+    return '$date அன்று எழுதியபடி';
   }
 
   @override
   String sumPrescribedOnBy(String date, String doctor) {
-    return '$date அன்று $doctor எழுதியது';
+    return '$date அன்று $doctor எழுதியபடி';
   }
 
   @override
@@ -2961,7 +2962,7 @@ class AppLocalizationsTa extends AppLocalizations {
     String diagnoses,
     String documents,
   ) {
-    return 'PDF-இல் இருப்பவை: எழுதியபடி நோயாளி விவரங்கள், $tests, கடைசி $days நாட்களில் எழுதப்பட்ட $medicines, ஆவணங்களில் எழுதிய $diagnoses, மற்றும் $documents பட்டியல். அசல் கோப்புகள் இணைக்கப்படாது.';
+    return 'PDF-இல் இருப்பவை: எழுதியபடி நோயாளி விவரங்கள், $tests, கடந்த $days நாட்களில் எழுதப்பட்ட $medicines, ஆவணங்களில் எழுதிய $diagnoses, மற்றும் $documents பட்டியல். அசல் கோப்புகள் இணைக்கப்படாது.';
   }
 
   @override
@@ -2969,7 +2970,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String sumItemMedicines(String medicines, int days) {
-    return 'கடைசி $days நாட்களில் எழுதப்பட்ட $medicines';
+    return 'கடந்த $days நாட்களில் எழுதப்பட்ட $medicines';
   }
 
   @override
@@ -3002,11 +3003,11 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String sumMissedLine(String name, int missed, int total) {
-    return '$name: $total டோஸ்களில் $missed தவறியது';
+    return '$name: $total டோஸில் $missed தவறியது';
   }
 
   @override
-  String get sumMissedHeading => 'மருந்து வாரியாகத் தவறிய டோஸ்கள்';
+  String get sumMissedHeading => 'மருந்து வாரியாகத் தவறிய டோஸ்';
 
   @override
   String get sumDoseSourceNote =>
@@ -3041,14 +3042,14 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get sumPdfFailed =>
-      'PDF உருவாக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
+      'PDF உருவாக்க முடியவில்லை. மீண்டும் முயற்சி செய்யுங்கள்.';
 
   @override
   String get sumLoadError => 'உங்கள் பதிவுகளைக் காட்ட முடியவில்லை.';
 
   @override
   String sumNoRecordsFor(String name) {
-    return '$name — பதிவுகள் இல்லை';
+    return '$name-க்கு பதிவுகள் இல்லை';
   }
 
   @override
@@ -3073,11 +3074,11 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get sumNothingUploaded =>
-      'எதுவும் பதிவேற்றப்படாது. “PDF-ஐப் பகிர்” உங்கள் ஃபோனின் பகிர்வு மெனுவைத் திறக்கும்; யாருக்கு அனுப்புவது என்பதை நீங்களே தேர்ந்தெடுப்பீர்கள்.';
+      'எதுவும் வெளியே அனுப்பப்படாது. “PDF-ஐப் பகிர்” உங்கள் போனின் பகிர்வு மெனுவைத் திறக்கும்; யாருக்கு அனுப்புவது என்பதை நீங்களே தேர்ந்தெடுப்பீர்கள்.';
 
   @override
   String get sumSharingUnavailable =>
-      'இந்தச் சாதனத்தில் பகிர முடியாது. சுருக்கத்தில் என்ன இருக்கும் என்பதை இந்த முன்னோட்டம் காட்டுகிறது.';
+      'இந்த போனில் பகிர முடியாது. சுருக்கத்தில் என்ன இருக்கும் என்பதை இந்த முன்னோட்டம் காட்டுகிறது.';
 
   @override
   String get sumPatient => 'நோயாளி';
@@ -3119,12 +3120,12 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String sumMedicinesNote(int days) {
-    return 'கடைசி $days நாட்களின் மருந்துச் சீட்டுகளிலிருந்து. இவை இன்னும் எடுக்கப்படுகின்றனவா என்பதை இது காட்டாது.';
+    return 'கடந்த $days நாட்களில் தேதியிட்ட மருந்துச் சீட்டுகளிலிருந்து. இவை இன்னும் எடுக்கப்படுகின்றனவா என்பதை இது காட்டாது.';
   }
 
   @override
   String sumNoMedicines(int days) {
-    return 'கடைசி $days நாட்களின் மருந்துச் சீட்டுகளில் மருந்துகள் இல்லை.';
+    return 'கடந்த $days நாட்களின் மருந்துச் சீட்டுகளில் மருந்துகள் இல்லை.';
   }
 
   @override
@@ -3213,35 +3214,35 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get ppPermissionsIntro =>
-      'கேமரா, சேமிப்பகம், இருப்பிடம், தொடர்புகள் ஆகிய அனுமதிகளை ஆப் கேட்பதில்லை. புகைப்படங்களும் கோப்புகளும் ஃபோனின் சொந்த கேமரா மற்றும் கோப்புத் தேர்வு மூலம் வருகின்றன; நீங்கள் தேர்ந்தெடுப்பது மட்டுமே ஆப்புக்குக் கிடைக்கும்.';
+      'கேமரா, சேமிப்பகம், இருப்பிடம், தொடர்புகள் ஆகிய அனுமதிகளை ஆப் கேட்பதில்லை. புகைப்படங்களும் கோப்புகளும் போனின் சொந்த கேமரா மற்றும் கோப்புத் தேர்வு மூலம் வருகின்றன; நீங்கள் தேர்ந்தெடுப்பது மட்டுமே ஆப்புக்குக் கிடைக்கும்.';
 
   @override
   String get permInternetLabel => 'இணையம்';
 
   @override
   String get permInternetReason =>
-      'கிளவுட் வாசிப்பு உள்ள பதிப்புகளில் மட்டும், நீங்கள் தேர்ந்தெடுத்த ஒரு ஆவணத்தைக் கிளவுட்டில் படிக்க அனுப்பப் பயன்படுகிறது. வேறு எப்போதும் உங்கள் பதிவுகள் பதிவேற்றப்படுவதில்லை.';
+      'கிளவுட் வாசிப்பு உள்ள பதிப்புகளில் மட்டும், நீங்கள் தேர்ந்தெடுத்த ஒரு ஆவணத்தைக் கிளவுட்டில் படிக்க அனுப்பப் பயன்படுகிறது. வேறு எப்போதும் உங்கள் பதிவுகள் அனுப்பப்படுவதில்லை.';
 
   @override
   String get permNetworkLabel => 'நெட்வொர்க் இணைப்புகளைப் பார்த்தல்';
 
   @override
   String get permNetworkReason =>
-      'Google-இன் ML Kit எழுத்து அறியும் லைப்ரரி (அதன் data-transport பகுதி) சேர்த்தது; ஃபோன் இணையத்தில் உள்ளதா என்று அது பார்க்கலாம். ஆப் தானாக இதைப் பயன்படுத்துவதில்லை.';
+      'Google-இன் ML Kit எழுத்து அறியும் லைப்ரரி (அதன் data-transport பகுதி) இதைச் சேர்த்தது; போன் இணையத்தில் உள்ளதா என்று அது பார்க்கலாம். ஆப் இதைப் பயன்படுத்துவதில்லை.';
 
   @override
   String get permBiometricLabel => 'கைரேகை / முகம் மூலம் திறத்தல்';
 
   @override
   String get permBiometricReason =>
-      'விருப்பமான ஆப் பூட்டுக்காக. உங்கள் கைரேகை, முகம், PIN அல்லது pattern-ஐ ஃபோன் சரிபார்க்கிறது; ஆப் அவற்றைப் பார்ப்பதோ சேமிப்பதோ இல்லை.';
+      'விருப்பமான ஆப் பூட்டுக்காக. உங்கள் கைரேகை, முகம், PIN அல்லது பேட்டர்ன்-ஐ போன் சரிபார்க்கிறது; ஆப் அவற்றைப் பார்ப்பதோ சேமிப்பதோ இல்லை.';
 
   @override
   String get permFingerprintLabel => 'கைரேகை மூலம் திறத்தல் (பழைய Android)';
 
   @override
   String get permFingerprintReason =>
-      'Android-இன் biometric லைப்ரரி சேர்த்தது: பழைய Android பதிப்புகளில் விருப்பமான ஆப் பூட்டுக்குக் கைரேகை. உங்கள் கைரேகையை ஃபோன் சரிபார்க்கிறது; ஆப் அதைப் பார்ப்பதோ சேமிப்பதோ இல்லை.';
+      'Android-இன் biometric லைப்ரரி சேர்த்தது: பழைய Android பதிப்புகளில் விருப்பமான ஆப் பூட்டுக்குக் கைரேகை. உங்கள் கைரேகையை போன் சரிபார்க்கிறது; ஆப் அதைப் பார்ப்பதோ சேமிப்பதோ இல்லை.';
 
   @override
   String get permNotificationsLabel => 'அறிவிப்புகள்';
@@ -3251,32 +3252,32 @@ class AppLocalizationsTa extends AppLocalizations {
       'நீங்கள் அமைக்கும் மருந்து மற்றும் மறு வருகை நினைவூட்டல்களுக்காக. இதை மறுக்கலாம்; அப்போது நினைவூட்டல்கள் ஆப்பில் மட்டும் காட்டப்படும்.';
 
   @override
-  String get permBootLabel => 'ஃபோன் தொடங்கும்போது இயங்குதல்';
+  String get permBootLabel => 'போன் தொடங்கும்போது இயங்குதல்';
 
   @override
   String get permBootReason =>
-      'ஃபோன் மீண்டும் தொடங்கிய பின் உங்கள் நினைவூட்டல்களை மீண்டும் அமைக்கிறது. வேறு எதுவும் இயங்காது.';
+      'போன் மீண்டும் தொடங்கிய பின் உங்கள் நினைவூட்டல்களை மீண்டும் அமைக்கிறது. வேறு எதுவும் இயங்காது.';
 
   @override
-  String get permFullScreenLabel => 'முழுத் திரை அலர்ட்';
+  String get permFullScreenLabel => 'முழுத் திரை எச்சரிக்கைகள்';
 
   @override
   String get permFullScreenReason =>
-      'விருப்பமான மருந்து அலாரம் முறைக்கு மட்டும் (இயல்பாக அணைந்திருக்கும்): மருந்து நினைவூட்டல் முழுத் திரையில் தெரிந்து, “எடுத்தேன்” அல்லது “தவிர்” தட்டும் வரை ஒலிக்கும். அலாரம் முறையை இயக்கும்போது மட்டுமே கேட்கப்படும். ஃபோனைத் திறக்கும் முன் உங்கள் பதிவுகளிலிருந்து எதுவும் காட்டப்படாது.';
+      'விருப்பமான மருந்து அலாரம் முறைக்கு மட்டும் (இயல்பாக அணைந்திருக்கும்): மருந்து நினைவூட்டல் முழுத் திரையில் தெரிந்து, “எடுத்தேன்” அல்லது “தவிர்” தட்டும் வரை ஒலிக்கும். அலாரம் முறையை இயக்கும்போது மட்டுமே கேட்கப்படும். போனைத் திறக்கும் முன் உங்கள் பதிவுகளிலிருந்து எதுவும் காட்டப்படாது.';
 
   @override
   String get permVibrateLabel => 'அதிர்வு';
 
   @override
   String get permVibrateReason =>
-      'நினைவூட்டல் அதிரும்படி notifications லைப்ரரி சேர்த்தது.';
+      'நினைவூட்டல் வரும்போது போன் அதிர, அறிவிப்பு (notifications) லைப்ரரி இதைச் சேர்த்தது.';
 
   @override
   String get ppShortTitle => 'சுருக்கமாக';
 
   @override
   String ppShort1(String app) {
-    return '$app உங்கள் குடும்பத்தின் மருத்துவப் பதிவுகளை இந்த ஃபோனிலேயே வைக்கிறது. கணக்கு இல்லை, விளம்பரம் இல்லை, பயன்பாட்டுக் கண்காணிப்பு இல்லை. நாங்கள் (டெவலப்பர்) உங்கள் பதிவுகளைப் பார்க்க முடியாது.';
+    return '$app உங்கள் குடும்பத்தின் மருத்துவப் பதிவுகளை இந்த போனிலேயே வைக்கிறது. கணக்கு இல்லை, விளம்பரம் இல்லை, பயன்பாட்டுக் கண்காணிப்பு இல்லை. நாங்கள் (டெவலப்பர்) உங்கள் பதிவுகளைப் பார்க்க முடியாது.';
   }
 
   @override
@@ -3284,62 +3285,62 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get ppStored1 =>
-      'நீங்கள் சேர்க்கும் ஆவணங்கள் (புகைப்படங்கள், PDF-கள், மற்ற ஆப்புகளிலிருந்து பகிர்ந்த கோப்புகள்), நீங்களோ ஆப்போ நிரப்பும் விவரங்கள் (தேதிகள், டாக்டர்கள், பரிசோதனைகள், மருந்துகள்), குடும்ப உறுப்பினர்கள், அவசர அட்டைகள், நினைவூட்டல்கள், எடுத்த / தவிர்த்த டோஸ்கள் — இவை அனைத்தும் இந்த ஃபோனில் இந்த ஆப்பின் தனிப்பட்ட சேமிப்பகத்தில் மட்டுமே சேமிக்கப்படும்.';
+      'நீங்கள் சேர்க்கும் ஆவணங்கள் (புகைப்படங்கள், PDF-கள், மற்ற ஆப்புகளிலிருந்து பகிர்ந்த கோப்புகள்), நீங்களோ ஆப்போ நிரப்பும் விவரங்கள் (தேதிகள், டாக்டர்கள், பரிசோதனைகள், மருந்துகள்), குடும்ப உறுப்பினர்கள், அவசர அட்டைகள், நினைவூட்டல்கள், எடுத்த / தவிர்த்த டோஸ் — இவை அனைத்தும் இந்த போனில் இந்த ஆப்பின் தனிப்பட்ட சேமிப்பில் மட்டுமே சேமிக்கப்படும்.';
 
   @override
   String get ppStored2 =>
-      'தரவுத்தளம் SQLCipher மூலமும், ஒவ்வொரு ஆவணக் கோப்பும் AES-256-GCM மூலமும் பூட்டப்பட்டுள்ளன (encrypted). சாவிகள் ஃபோனின் பாதுகாப்பான சாவி சேமிப்பில் (Android Keystore, iOS Keychain) பாதுகாக்கப்படுகின்றன.';
+      'டேட்டாபேஸ் SQLCipher மூலமும், ஒவ்வொரு ஆவணக் கோப்பும் AES-256-GCM மூலமும் பூட்டப்பட்டுள்ளன (encrypted). சாவிகள் போனின் பாதுகாப்பான சாவி சேமிப்பில் (Android Keystore, iOS Keychain) பாதுகாக்கப்படுகின்றன.';
 
   @override
   String get ppStored3 =>
-      'ஃபோனின் தானியங்கி சாதன மற்றும் கிளவுட் பேக்கப்புகளில் பதிவுகள் சேர்க்கப்படுவதில்லை. root / jailbreak செய்யப்பட்ட அல்லது பாதுகாப்பு உடைந்த ஃபோனில் பூட்டு (encryption) பதிவுகளைப் பாதுகாக்க முடியாது.';
+      'போன் தானாக எடுக்கும் பேக்கப்புகளில் (போனிலோ கிளவுடிலோ) பதிவுகள் சேர்க்கப்படுவதில்லை. root / jailbreak செய்யப்பட்ட அல்லது பாதுகாப்பு உடைந்த போனில் பூட்டு (encryption) பதிவுகளைப் பாதுகாக்க முடியாது.';
 
   @override
   String get ppReadingTitle => 'ஆவணங்கள் எப்படிப் படிக்கப்படுகின்றன';
 
   @override
   String get ppReading1 =>
-      'ஆவணங்களிலிருந்து எழுத்துகள் ஃபோனிலேயே படிக்கப்படுகின்றன: PDF எழுத்து நேரடியாக, புகைப்படங்கள் ஃபோனுக்குள் இருக்கும் எழுத்து அறிதல் மூலம். பிறகு நீங்கள் சரிபார்க்க ஆப் விவரங்களைப் பரிந்துரைக்கிறது.';
+      'ஆவணங்களிலிருந்து எழுத்துகள் போனிலேயே படிக்கப்படுகின்றன: PDF எழுத்து நேரடியாக, புகைப்படங்கள் போனுக்குள் இருக்கும் எழுத்து அறிதல் மூலம். பிறகு நீங்கள் சரிபார்க்க ஆப் விவரங்களைப் பரிந்துரைக்கிறது.';
 
   @override
   String get ppReadingCloud =>
-      'விருப்பமான கிளவுட் வாசிப்பு: ஒரு ஆவணத்திற்கு “Read with cloud AI” என்பதைத் தட்டி நீங்கள் ஒப்புக்கொண்டால் மட்டுமே, அந்த ஒரு ஆவணத்தின் எழுத்து (எழுத்து பயன்படாவிட்டால் அதன் புகைப்படம்) டெவலப்பரின் சர்வருக்கு அனுப்பப்படும்; சர்வர் அதை ஒரு AI நிறுவனத்திடம் படிக்கக் கொடுத்து விவரங்களைத் திருப்பித் தரும். சர்வர் ஆவணத்தைச் சேமிப்பதில்லை, அதன் உள்ளடக்கத்தைப் பதிவு செய்வதில்லை. AI நிறுவனம் தன் சொந்த நிபந்தனைகளின்படி ஆவணத்தைப் பெறும். நீங்கள் தேர்ந்தெடுக்காவிட்டால் கிளவுட் வாசிப்பு அணைந்தே இருக்கும்.';
+      'விருப்பமான கிளவுட் வாசிப்பு: ஒரு ஆவணத்திற்கு “கிளவுட் AI மூலம் படி” என்பதைத் தட்டி நீங்கள் ஒப்புக்கொண்டால் மட்டுமே, அந்த ஒரு ஆவணத்திலிருந்து படித்த எழுத்து (எழுத்து பயன்படாவிட்டால் அதன் புகைப்படம்) டெவலப்பரின் சர்வருக்கு அனுப்பப்படும்; சர்வர் அதை ஒரு AI நிறுவனத்திடம் படிக்கக் கொடுத்து, விவரங்களைத் திருப்பித் தரும். சர்வர் ஆவணத்தைச் சேமிப்பதில்லை, அதன் உள்ளடக்கத்தைப் பதிவு (log) செய்வதுமில்லை. AI நிறுவனம் தன் சொந்த நிபந்தனைகளின்படி ஆவணத்தைப் பெறும். நீங்கள் தேர்ந்தெடுக்காவிட்டால் கிளவுட் வாசிப்பு அணைந்தே இருக்கும்.';
 
   @override
   String get ppReadingNoCloud =>
-      'இந்தப் பதிப்பில் கிளவுட் வாசிப்பு இல்லை: படிப்பதற்காக எந்த ஆவணமும் ஃபோனை விட்டு வெளியே செல்லாது.';
+      'இந்தப் பதிப்பில் கிளவுட் வாசிப்பு இல்லை: படிப்பதற்காக எந்த ஆவணமும் போனை விட்டு வெளியே செல்லாது.';
 
   @override
   String get ppBackupsTitle => 'பேக்கப்';
 
   @override
   String get ppBackups1 =>
-      'நீங்கள் கேட்கும்போது மட்டுமே பேக்கப் எடுக்கப்படும். பேக்கப் என்பது நீங்கள் தேர்ந்தெடுக்கும் கடவுச்சொல்லால் பூட்டப்பட்ட (Argon2id, AES-256-GCM) ஒரு .mrbak கோப்பு. அது எங்கே போகும் என்பதை நீங்களே தேர்ந்தெடுக்கிறீர்கள்: ஃபோனில் சேமிக்கலாம் அல்லது நீங்கள் தேர்ந்தெடுக்கும் ஆப் / இடத்திற்குப் பகிரலாம். கோப்பும் கடவுச்சொல்லும் உள்ள எவரும் அதைத் திறக்கலாம்; மறந்த கடவுச்சொல்லை டெவலப்பரால் மீட்க முடியாது.';
+      'நீங்கள் கேட்கும்போது மட்டுமே பேக்கப் எடுக்கப்படும். பேக்கப் என்பது நீங்கள் தேர்ந்தெடுக்கும் கடவுச்சொல்லால் பூட்டப்பட்ட (Argon2id, AES-256-GCM) ஒரு .mrbak கோப்பு. அது எங்கே போகும் என்பதை நீங்களே தேர்ந்தெடுக்கிறீர்கள்: போனில் சேமிக்கலாம் அல்லது நீங்கள் தேர்ந்தெடுக்கும் ஆப் / இடத்திற்குப் பகிரலாம். கோப்பும் கடவுச்சொல்லும் உள்ள எவரும் அதைத் திறக்கலாம்; மறந்த கடவுச்சொல்லை டெவலப்பரால் மீட்க முடியாது.';
 
   @override
   String get ppLockTitle => 'ஆப் பூட்டு';
 
   @override
   String get ppLock1 =>
-      'ஆப் பூட்டு விருப்பமானது, இயல்பாக அணைந்திருக்கும். அது ஃபோனின் சொந்த கைரேகை, முகம், PIN அல்லது pattern-ஐப் பயன்படுத்துகிறது. ஆப் அவற்றைப் பார்ப்பதோ சேமிப்பதோ இல்லை. சமீபத்திய ஆப்ஸ் பட்டியலில் ஆப்பை மறைக்கவும், Android-இல் ஸ்கிரீன்ஷாட்டைத் தடுக்கவும் முடியும்.';
+      'ஆப் பூட்டு விருப்பமானது, இயல்பாக அணைந்திருக்கும். அது போனின் சொந்த கைரேகை, முகம், PIN அல்லது பேட்டர்ன்-ஐப் பயன்படுத்துகிறது. ஆப் அவற்றைப் பார்ப்பதோ சேமிப்பதோ இல்லை. சமீபத்திய ஆப்ஸ் பட்டியலில் ஆப்பை மறைக்கவும், Android-இல் ஸ்கிரீன்ஷாட்டைத் தடுக்கவும் முடியும்.';
 
   @override
   String get ppNotificationsTitle => 'அறிவிப்புகள்';
 
   @override
   String get ppNotifications1 =>
-      'நினைவூட்டல்கள் ஃபோன் அறிவிப்புகளாகக் காட்டப்படும்; அவை பூட்டுத் திரையிலும் தெரியலாம். இயல்பாக அறிவிப்புகளில் மருந்துப் பெயர்கள் மறைக்கப்படும்; அமைப்புகளில் அவற்றைக் காட்டத் தேர்வு செய்யலாம்.';
+      'நினைவூட்டல்கள் போன் அறிவிப்புகளாகக் காட்டப்படும்; அவை பூட்டுத் திரையிலும் தெரியலாம். இயல்பாக அறிவிப்புகளில் மருந்துப் பெயர்கள் மறைக்கப்படும்; அமைப்புகளில் அவற்றைக் காட்டத் தேர்ந்தெடுக்கலாம்.';
 
   @override
   String get ppNotifications2 =>
-      'மருந்து நினைவூட்டல்களில் “எடுத்தேன்”, “தவிர்” பொத்தான்கள் உள்ளன. ஆப் மூடியிருக்கும்போது அவற்றைத் தட்டினால், அடுத்த முறை ஆப் திறக்கும் வரை அது ஃபோனின் பாதுகாப்பான சேமிப்பில் வைக்கப்படும் (எந்த நினைவூட்டல், எப்போது என்பது மட்டும்; பெயர்கள் இல்லை).';
+      'மருந்து நினைவூட்டல்களில் “எடுத்தேன்”, “தவிர்” பட்டன்கள் உள்ளன. ஆப் மூடியிருக்கும்போது அவற்றைத் தட்டினால், அடுத்த முறை ஆப் திறக்கும் வரை அது போனின் பாதுகாப்பான சேமிப்பில் வைக்கப்படும் (எந்த நினைவூட்டல், எப்போது என்பது மட்டும்; பெயர்கள் இல்லை).';
 
   @override
   String get ppSharingTitle => 'பகிர்தல்';
 
   @override
   String get ppSharing1 =>
-      'நீங்கள் “பகிர்” தட்டும்போது மட்டுமே ஆப் எதையும் பகிரும்: உதாரணமாக டாக்டருக்கான சுருக்க PDF, அவசர அட்டை அல்லது பேக்கப் கோப்பு. யாருக்கு அனுப்புவது என்பதை ஃபோனின் பகிர்வு மெனுவில் நீங்களே தேர்ந்தெடுக்கிறீர்கள்.';
+      'நீங்கள் “பகிர்” தட்டும்போது மட்டுமே ஆப் எதையும் பகிரும்: உதாரணமாக டாக்டருக்கான சுருக்க PDF, அவசர அட்டை அல்லது பேக்கப் கோப்பு. யாருக்கு அனுப்புவது என்பதை போனின் பகிர்வு மெனுவில் நீங்களே தேர்ந்தெடுக்கிறீர்கள்.';
 
   @override
   String get ppTrackingTitle => 'கண்காணிப்பு இல்லை';
@@ -3349,26 +3350,26 @@ class AppLocalizationsTa extends AppLocalizations {
       'ஆப்பில் விளம்பரம், பயன்பாட்டுக் கண்காணிப்பு, crash-reporting சேவைகள் எதுவும் இல்லை; வெளியிடப்பட்ட பதிப்புகளில் பதிவுக் குறிப்புகள் (logs) வைக்கப்படுவதில்லை.';
 
   @override
-  String get ppAdviceTitle => 'மருத்துவ ஆலோசனை அல்ல';
+  String get ppAdviceTitle => 'இது மருத்துவ ஆலோசனை அல்ல';
 
   @override
   String ppAdvice1(String app) {
-    return '$app உங்கள் ஆவணங்களில் உள்ளதைச் சேமித்து ஒழுங்குபடுத்துகிறது. அது நோயைக் கண்டறிவதோ மருத்துவ ஆலோசனை தருவதோ இல்லை. எப்போதும் உங்கள் டாக்டரிடம் கேளுங்கள்.';
+    return '$app உங்கள் ஆவணங்களில் உள்ளதைச் சேமித்து ஒழுங்குபடுத்துகிறது. இது நோயைக் கண்டறிவதோ மருத்துவ ஆலோசனை தருவதோ இல்லை. எப்போதும் உங்கள் டாக்டரிடம் கேளுங்கள்.';
   }
 
   @override
-  String get ppDeletingTitle => 'உங்கள் தரவை நீக்குதல்';
+  String get ppDeletingTitle => 'உங்கள் தகவல்களை நீக்குதல்';
 
   @override
   String get ppDeleting1 =>
-      'ஒரு பதிவை நீக்கினால் அதுவும் அதன் கோப்பும் ஃபோனிலிருந்து நீங்கும். ஆப்பை அன்இன்ஸ்டால் செய்தால் அதில் உள்ள எல்லாப் பதிவுகளும் நீங்கும். வேறு இடத்தில் சேமித்த பேக்கப் கோப்புகள் அங்கேயே இருக்கும்.';
+      'ஒரு பதிவை நீக்கினால் அதுவும் அதன் கோப்பும் போனிலிருந்து நீங்கும். ஆப்பை அன்இன்ஸ்டால் செய்தால் அதில் உள்ள எல்லாப் பதிவுகளும் நீங்கும். வேறு இடத்தில் சேமித்த பேக்கப் கோப்புகள் அங்கேயே இருக்கும்.';
 
   @override
   String get ppChildrenTitle => 'குழந்தைகள்';
 
   @override
   String get ppChildren1 =>
-      'பெற்றோரும் பராமரிப்பவர்களும் குழந்தைகளின் பதிவுகளை வைக்கலாம். மேலே சொன்னபடி அனைத்தும் ஃபோனிலேயே இருக்கும்.';
+      'பெற்றோரும் பராமரிப்பவர்களும் குழந்தைகளின் பதிவுகளை வைக்கலாம். மேலே சொன்னபடி அனைத்தும் போனிலேயே இருக்கும்.';
 
   @override
   String get ppContactTitle => 'தொடர்பு';
@@ -3383,18 +3384,18 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get bkCreateFailed =>
-      'பேக்கப் உருவாக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
+      'பேக்கப் உருவாக்க முடியவில்லை. மீண்டும் முயற்சி செய்யுங்கள்.';
 
   @override
   String get bkShareFailed =>
-      'பகிர முடியவில்லை. பதிலாக “சாதனத்தில் சேமி” முயற்சிக்கவும்.';
+      'பகிர முடியவில்லை. பதிலாக “போனில் சேமி” என்பதை முயற்சி செய்யுங்கள்.';
 
   @override
   String get bkSaved => 'பேக்கப் சேமிக்கப்பட்டது.';
 
   @override
   String get bkSaveFailed =>
-      'சேமிக்க முடியவில்லை. பதிலாக “பகிர்” முயற்சிக்கவும்.';
+      'சேமிக்க முடியவில்லை. பதிலாக “பகிர்” என்பதை முயற்சி செய்யுங்கள்.';
 
   @override
   String get bkFileOpenFailed => 'கோப்பைத் திறக்க முடியவில்லை.';
@@ -3407,7 +3408,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get bkWrongPasswordBody =>
-      'அந்தக் கடவுச்சொல்லால் இந்த பேக்கப்பைத் திறக்க முடியவில்லை. சரிபார்த்து மீண்டும் முயற்சிக்கவும்.';
+      'அந்தக் கடவுச்சொல்லால் இந்த பேக்கப்பைத் திறக்க முடியவில்லை. சரிபார்த்து மீண்டும் முயற்சி செய்யுங்கள்.';
 
   @override
   String get bkRestoring => 'மீட்டெடுக்கப்படுகிறது…';
@@ -3429,7 +3430,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get bkBackupIntro =>
-      'எல்லாப் பதிவுகள், குடும்ப உறுப்பினர்கள், ஆவணக் கோப்புகளை ஒரே கோப்பில் சேமிக்கிறது; நீங்கள் தேர்ந்தெடுக்கும் கடவுச்சொல்லால் அது பூட்டப்படும். அதைப் பாதுகாப்பான இடத்தில் வையுங்கள், உதாரணமாகக் கணினியில் அல்லது USB டிரைவில். ஆப் அதை எங்கும் பதிவேற்றாது.';
+      'எல்லாப் பதிவுகள், குடும்ப உறுப்பினர்கள், ஆவணக் கோப்புகளை ஒரே கோப்பில் சேமிக்கிறது; நீங்கள் தேர்ந்தெடுக்கும் கடவுச்சொல்லால் அது பூட்டப்படும். அதைப் பாதுகாப்பான இடத்தில் வையுங்கள், உதாரணமாகக் கணினியில் அல்லது USB டிரைவில். ஆப் அதை எங்கும் அனுப்பாது.';
 
   @override
   String get bkCreate => 'பேக்கப் உருவாக்கு';
@@ -3443,14 +3444,14 @@ class AppLocalizationsTa extends AppLocalizations {
   String get bkShare => 'பகிர்…';
 
   @override
-  String get bkSaveToDevice => 'சாதனத்தில் சேமி…';
+  String get bkSaveToDevice => 'போனில் சேமி…';
 
   @override
   String get bkRestoreHeader => 'மீட்டெடு';
 
   @override
   String get bkRestoreIntro =>
-      '.mrbak பேக்கப் கோப்பைத் திறக்கிறது. எதுவும் மாறுவதற்கு முன் அதில் என்ன உள்ளது என்று காட்டப்படும். மீட்டெடுத்தால் இந்த ஃபோனில் உள்ள எல்லாப் பதிவுகளும் மாற்றப்படும்.';
+      '.mrbak பேக்கப் கோப்பைத் திறக்கிறது. எதுவும் மாறுவதற்கு முன் அதில் என்ன உள்ளது என்று காட்டப்படும். மீட்டெடுத்தால், இந்த போனில் இப்போது உள்ள எல்லாப் பதிவுகளுக்கும் பதிலாகப் பேக்கப்பில் உள்ளவை வைக்கப்படும்.';
 
   @override
   String get bkRestoreButton => 'பேக்கப்பிலிருந்து மீட்டெடு…';
@@ -3479,7 +3480,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get bkErrWrongPassword =>
-      'தவறான கடவுச்சொல். சரிபார்த்து மீண்டும் முயற்சிக்கவும்.';
+      'தவறான கடவுச்சொல். சரிபார்த்து மீண்டும் முயற்சி செய்யுங்கள்.';
 
   @override
   String get bkErrDamaged =>
@@ -3497,7 +3498,8 @@ class AppLocalizationsTa extends AppLocalizations {
       'பேக்கப்பைப் படிக்க முடியவில்லை. உங்கள் தற்போதைய பதிவுகள் மாறவில்லை.';
 
   @override
-  String get bkReplaceTitle => 'எல்லாப் பதிவுகளையும் மாற்றவா?';
+  String get bkReplaceTitle =>
+      'எல்லாப் பதிவுகளுக்கும் பதிலாகப் பேக்கப்பை வைக்கவா?';
 
   @override
   String bkContains(String date) {
@@ -3506,7 +3508,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get bkReplaceWarning =>
-      'இது இந்த ஃபோனில் உள்ள எல்லாப் பதிவுகளையும் மாற்றும். பேக்கப்புக்குப் பின் சேர்த்த பதிவுகள் நீக்கப்படும்.';
+      'இந்த போனில் உள்ள எல்லாப் பதிவுகளுக்கும் பதிலாகப் பேக்கப்பில் உள்ளவை வைக்கப்படும். பேக்கப் எடுத்த பிறகு சேர்த்த பதிவுகள் நீக்கப்படும்.';
 
   @override
   String get bkReplace => 'மாற்று';
@@ -3533,7 +3535,7 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get bkPasswordRepeat => 'கடவுச்சொல்லை மீண்டும் உள்ளிடுங்கள்';
+  String get bkPasswordRepeat => 'கடவுச்சொல்லை மீண்டும் எழுதுங்கள்';
 
   @override
   String get bkPasswordMismatch => 'கடவுச்சொற்கள் ஒன்றாக இல்லை';
@@ -3583,22 +3585,22 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get secNoScreenLockBody =>
-      'ஆப் பூட்டு உங்கள் ஃபோனின் சொந்த கைரேகை, முகம், PIN, pattern அல்லது கடவுச்சொல்லைப் பயன்படுத்துகிறது. இந்த ஃபோனில் எதுவும் அமைக்கப்படவில்லை, அதனால் ஆப் பூட்டு இயக்கப்படவில்லை.\n\nஃபோனின் Settings-இல் திரைப் பூட்டைச் சேர்த்து, மீண்டும் முயற்சிக்கவும்.';
+      'ஆப் பூட்டு உங்கள் போனின் சொந்த கைரேகை, முகம், PIN, பேட்டர்ன் அல்லது கடவுச்சொல்லைப் பயன்படுத்துகிறது. இந்த போனில் எதுவும் அமைக்கப்படவில்லை, அதனால் ஆப் பூட்டு இயக்கப்படவில்லை.\n\nபோனின் Settings-இல் திரைப் பூட்டைச் சேர்த்து, மீண்டும் முயற்சி செய்யுங்கள்.';
 
   @override
   String get secTooManyAttempts =>
-      'பல முறை முயன்றுவிட்டீர்கள். சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.';
+      'பல முறை முயன்றுவிட்டீர்கள். சிறிது நேரம் கழித்து மீண்டும் முயற்சி செய்யுங்கள்.';
 
   @override
   String get secEnableFailed =>
-      'ஆப் பூட்டை இயக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
+      'ஆப் பூட்டை இயக்க முடியவில்லை. மீண்டும் முயற்சி செய்யுங்கள்.';
 
   @override
   String get secAppLock => 'ஆப் பூட்டு';
 
   @override
   String get secAppLockSubtitle =>
-      'கைரேகை, முகம், அல்லது ஃபோன் PIN / pattern மூலம் திறக்கலாம்';
+      'கைரேகை, முகம், அல்லது போன் PIN / பேட்டர்ன் மூலம் திறக்கலாம்';
 
   @override
   String get secLockAgain => 'ஆப்பை விட்டு வெளியேறிய பின் மீண்டும் பூட்டு';
@@ -3616,22 +3618,22 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get lockTooManyAttempts =>
-      'பல முறை முயன்றுவிட்டீர்கள். சிறிது காத்திருங்கள், அல்லது முதலில் ஃபோனைத் திறந்து, பிறகு மீண்டும் முயற்சிக்கவும்.';
+      'பல முறை முயன்றுவிட்டீர்கள். சிறிது காத்திருங்கள், அல்லது முதலில் போனைத் திறந்து, பிறகு மீண்டும் முயற்சி செய்யுங்கள்.';
 
   @override
   String get lockNoScreenLock =>
-      'இந்த ஃபோனில் இப்போது திரைப் பூட்டு இல்லை. திறக்க, ஃபோனின் settings-இல் PIN, pattern அல்லது கடவுச்சொல்லை அமையுங்கள்.';
+      'இந்த போனில் இப்போது திரைப் பூட்டு இல்லை. திறக்க, போனின் Settings-இல் PIN, பேட்டர்ன் அல்லது கடவுச்சொல்லை அமையுங்கள்.';
 
   @override
   String get lockCheckFailed =>
-      'உங்களைச் சரிபார்க்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
+      'உங்களைச் சரிபார்க்க முடியவில்லை. மீண்டும் முயற்சி செய்யுங்கள்.';
 
   @override
   String get lockTitle => 'Medical Records பூட்டப்பட்டுள்ளது';
 
   @override
   String get lockBody =>
-      'உங்கள் பதிவுகளைத் திறக்க கைரேகை, முகம், அல்லது ஃபோன் PIN, pattern, கடவுச்சொல்லைப் பயன்படுத்துங்கள்.';
+      'உங்கள் பதிவுகளைத் திறக்க கைரேகை, முகம், அல்லது போன் PIN, பேட்டர்ன், கடவுச்சொல்லைப் பயன்படுத்துங்கள்.';
 
   @override
   String get lockUnlock => 'திற';
@@ -3646,7 +3648,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get onboardingWelcomeBody =>
-      'உங்கள் குடும்பத்தின் எல்லா மருத்துவப் பதிவுகளையும் ஒரே இடத்தில் வையுங்கள்: ரிப்போர்ட்கள், மருந்துச் சீட்டுகள், பில்கள், ஸ்கேன்கள் — நபர் வாரியாகவும் தேதி வாரியாகவும்.';
+      'உங்கள் குடும்பத்தின் எல்லா மருத்துவப் பதிவுகளையும் ஒரே இடத்தில் வையுங்கள்: ரிப்போர்ட்டுகள், மருந்துச் சீட்டுகள், பில்கள், ஸ்கேன்கள் — நபர் வாரியாகவும் தேதி வாரியாகவும்.';
 
   @override
   String get onboardingPrivateTitle => 'முழுக்க உங்களுக்கு மட்டும்';
@@ -3664,11 +3666,11 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String onboardingAdviceBody(String appName) {
-    return 'உங்கள் ஆவணங்களில் உள்ளதை $appName சேமித்து ஒழுங்குபடுத்துகிறது. இது நோயைக் கண்டறிவதோ மருத்துவ ஆலோசனை தருவதோ இல்லை. எப்போதும் உங்கள் டாக்டரிடம் கேளுங்கள்.';
+    return '$appName உங்கள் ஆவணங்களில் உள்ளதைச் சேமித்து ஒழுங்குபடுத்துகிறது. இது நோயைக் கண்டறிவதோ மருத்துவ ஆலோசனை தருவதோ இல்லை. எப்போதும் உங்கள் டாக்டரிடம் கேளுங்கள்.';
   }
 
   @override
-  String get onboardingSetupTitle => 'இது யாருக்காக?';
+  String get onboardingSetupTitle => 'இது யாருக்கு?';
 
   @override
   String get onboardingSetupBody =>
@@ -3704,7 +3706,7 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get onboardingNameLabel => 'உங்கள் பெயர் (விருப்பத்திற்கு)';
+  String get onboardingNameLabel => 'உங்கள் பெயர் (விருப்பப்பட்டால்)';
 
   @override
   String get onboardingNameHint => 'எ.கா. பிரியா';
@@ -3720,7 +3722,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get onboardingLockBody =>
-      'விருப்பத்திற்கு: ஒவ்வொரு முறை ஆப்பைத் திறக்கும்போதும் உங்கள் கைரேகை, முகம் அல்லது போன் PIN கேட்கும்.';
+      'விருப்பப்பட்டால்: ஒவ்வொரு முறை ஆப்பைத் திறக்கும்போதும் உங்கள் கைரேகை, முகம் அல்லது போன் PIN கேட்கும்.';
 
   @override
   String get onboardingLockTurnOn => 'ஆப் பூட்டை இயக்கு';
@@ -3767,7 +3769,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get rvReasonOddRange =>
-      'சாதாரண அளவு (ரேஞ்ச்) வழக்கத்துக்கு மாறாகத் தெரிகிறது. அசல் ஆவணத்துடன் ஒப்பிட்டுப் பாருங்கள்.';
+      'ரிப்போர்ட்டில் உள்ள வரம்பு வழக்கத்துக்கு மாறாகத் தெரிகிறது. அசல் ஆவணத்துடன் ஒப்பிட்டுப் பாருங்கள்.';
 
   @override
   String rvReasonSeveralDates(String dates) {
@@ -3781,12 +3783,12 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String rvAlsoOnPage(int page) {
-    return 'பக்கம் $page-லும் எழுதப்பட்டுள்ளது.';
+    return 'பக்கம் $page-இலும் எழுதப்பட்டுள்ளது.';
   }
 
   @override
   String rvAlsoOnPageDifferentDose(int page) {
-    return 'பக்கம் $page-ல் வேறு டோஸுடன் எழுதப்பட்டுள்ளது. எது சரி எனச் சரிபாருங்கள்.';
+    return 'பக்கம் $page-இலும் வேறு டோஸுடன் எழுதப்பட்டுள்ளது. எது சரி எனச் சரிபாருங்கள்.';
   }
 
   @override
@@ -3892,7 +3894,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get rvFieldUnit => 'அலகு';
 
   @override
-  String get rvFieldRange => 'ரேஞ்ச்';
+  String get rvFieldRange => 'வரம்பு';
 
   @override
   String get rvFieldMethod => 'முறை';
@@ -3964,7 +3966,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get rvReasonImpression =>
-      'இது \"impression\" பகுதியிலிருந்து எடுக்கப்பட்டது, நோய் கண்டறிதல் என்று குறிக்கப்படவில்லை. சரிபாருங்கள்.';
+      'இது \"impression\" பகுதியிலிருந்து எடுக்கப்பட்டது; நோயறிதல் என்று குறிக்கப்படவில்லை. சரிபாருங்கள்.';
 
   @override
   String get rvReasonSeveralHospitals =>
@@ -4358,14 +4360,13 @@ class AppLocalizationsTa extends AppLocalizations {
   String get rvSectionNotes => 'குறிப்புகள் & அடுத்த வருகை';
 
   @override
-  String get rvDiagnosisLabel =>
-      'நோய் கண்டறிதல் (ஆவணத்தில் எழுதியிருந்தால் மட்டும்)';
+  String get rvDiagnosisLabel => 'நோயறிதல் (ஆவணத்தில் எழுதியிருந்தால் மட்டும்)';
 
   @override
-  String get rvNextVisitLabel => 'அடுத்த டாக்டர் வருகை (மறு வருகைத் தேதி)';
+  String get rvNextVisitLabel => 'அடுத்த வருகை (மறு வருகைத் தேதி)';
 
   @override
-  String get rvNextVisitHelp => 'அடுத்த டாக்டர் வருகை';
+  String get rvNextVisitHelp => 'அடுத்த வருகை';
 
   @override
   String get rvVisitTime => 'வருகை நேரம்';
@@ -4419,7 +4420,7 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get rvVisitTimeHelp => 'டாக்டர் வருகை நேரம்';
+  String get rvVisitTimeHelp => 'வருகை நேரம்';
 
   @override
   String get rvNoTestsFound =>
@@ -4724,7 +4725,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get privacyPointEncrypted =>
-      'பதிவுகளும் ஆவணக் கோப்புகளும் இந்த ஆப்பின் தனிப்பட்ட இடத்தில் வைக்கப்பட்டு, இந்த போனில் பூட்டப்பட்டு (encrypted) இருக்கும். அவற்றின் சாவிகள் போனின் பாதுகாப்பான சாவி சேமிப்பில் இருக்கும்.';
+      'பதிவுகளும் ஆவணக் கோப்புகளும் இந்த ஆப்பின் தனிப்பட்ட சேமிப்பில் வைக்கப்பட்டு, இந்த போனில் பூட்டப்பட்டு (encrypted) இருக்கும். அவற்றின் சாவிகள் போனின் பாதுகாப்பான சாவி சேமிப்பில் இருக்கும்.';
 
   @override
   String get privacyPointNoBackups =>
@@ -4754,15 +4755,15 @@ class AppLocalizationsTa extends AppLocalizations {
   String get cloudAiHeader => 'கிளவுட் AI';
 
   @override
-  String get cloudAiTitle => 'கிளவுட் AI மூலம் படி (விருப்பத்திற்கு)';
+  String get cloudAiTitle => 'கிளவுட் AI மூலம் படி (விருப்பப்பட்டால்)';
 
   @override
   String get cloudAiWhat =>
-      'ஆப்பின் சொந்த படிப்பு சில விவரங்களை விட்டுவிட்டால் அல்லது புகைப்படம் தெளிவாக இல்லாவிட்டால், அந்த ஒரு ஆவணத்தைப் படித்து விவரங்களைப் பரிந்துரைக்க கிளவுட் AI-யிடம் கேட்கலாம். சேமிப்பதற்கு முன் எல்லாவற்றையும் நீங்களே சரிபார்த்து உறுதிசெய்வீர்கள்.';
+      'ஆப் போனிலேயே படிக்கும்போது சில விவரங்கள் விடுபட்டால் அல்லது புகைப்படம் தெளிவாக இல்லாவிட்டால், அந்த ஒரு ஆவணத்தை மட்டும் படித்து விவரங்களைப் பரிந்துரைக்கும்படி கிளவுட் AI-யிடம் கேட்கலாம். சேமிப்பதற்கு முன் எல்லாவற்றையும் நீங்களே சரிபார்த்து உறுதிசெய்வீர்கள்.';
 
   @override
   String get cloudAiWhen =>
-      'ஒரு ஆவணத்தில் “கிளவுட் AI மூலம் படி” (அல்லது “கையெழுத்தை கிளவுட் AI மூலம் படி”) என்பதைத் தட்டினால் மட்டுமே இது பயன்படும். தானாக எதுவும் அனுப்பப்படாது.';
+      'ஒரு ஆவணத்தில் “கிளவுட் AI மூலம் படி” (அல்லது “கிளவுட் AI மூலம் கையெழுத்தைப் படி”) என்பதைத் தட்டினால் மட்டுமே இது பயன்படும். தானாக எதுவும் அனுப்பப்படாது.';
 
   @override
   String get cloudAiSent =>
@@ -4815,7 +4816,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get todayNextAppointment => 'அடுத்த டாக்டர் சந்திப்பு';
 
   @override
-  String get todayDueSoon => 'விரைவில் வர இருப்பவை';
+  String get todayDueSoon => 'விரைவில் வருபவை';
 
   @override
   String todayNoRepeatTestsDue(int days) {
@@ -4857,7 +4858,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String todayMarkTaken(String name, String time) {
-    return '$time $name எடுத்ததாகக் குறி';
+    return '$time மணிக்கான $name: எடுத்ததாகக் குறி';
   }
 
   @override
@@ -4865,7 +4866,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String todayMarkSkipped(String name, String time) {
-    return '$time $name தவிர்த்ததாகக் குறி';
+    return '$time மணிக்கான $name: தவிர்த்ததாகக் குறி';
   }
 
   @override
@@ -4873,14 +4874,14 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String todayUndoDose(String name, String time) {
-    return '$time $name — செயல்தவிர்';
+    return '$time மணிக்கான $name: செயல்தவிர்';
   }
 
   @override
   String get todayUndoButton => 'செயல்தவிர்';
 
   @override
-  String get todayTimeNotSet => 'நேரம் அமைக்கப்படவில்லை';
+  String get todayTimeNotSet => 'நேரம் அமைக்கவில்லை';
 
   @override
   String todayForPerson(String name) {
@@ -4895,11 +4896,11 @@ class AppLocalizationsTa extends AppLocalizations {
       'வரவிருக்கும் டாக்டர் சந்திப்புகள் இல்லை';
 
   @override
-  String get todayAddReport => 'ரிப்போர்ட் சேர்';
+  String get todayAddReport => 'ரிப்போர்ட்டைச் சேர்';
 
   @override
   String get todayAddReportText =>
-      'மருந்துச் சீட்டு அல்லது லேப் ரிப்போர்ட்டைப் போட்டோ எடுங்கள், அல்லது ஒரு PDF-ஐத் தேர்ந்தெடுங்கள்.';
+      'மருந்துச் சீட்டு அல்லது லேப் ரிப்போர்ட்டைப் புகைப்படம் எடுங்கள், அல்லது ஒரு PDF-ஐத் தேர்ந்தெடுங்கள்.';
 
   @override
   String get todaySetRemindersText =>
@@ -4910,7 +4911,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get todayAddAppointmentText =>
-      'அடுத்த டாக்டர் வருகையை ஒரே இடத்தில் வைத்திருங்கள்.';
+      'அடுத்த டாக்டர் சந்திப்பை ஒரே இடத்தில் குறித்து வையுங்கள்.';
 
   @override
   String get todayWelcome => 'வணக்கம்! தொடங்கலாம்';
@@ -4944,11 +4945,11 @@ class AppLocalizationsTa extends AppLocalizations {
       'ஒரே பரிசோதனை, எண் முடிவுடன், தேதி உள்ள இரண்டு அல்லது அதற்கு மேற்பட்ட ரிப்போர்ட்டுகளில் இருந்தால், இங்கே ஒரு வரைபடம் தோன்றும்.';
 
   @override
-  String get trendsAddRecord => 'பதிவு சேர்';
+  String get trendsAddRecord => 'பதிவைச் சேர்';
 
   @override
   String get trendsFootnote =>
-      'தேதி உள்ள ரிப்போர்ட்டுகளில் எண்ணாக எழுதிய முடிவுகள் மட்டுமே காட்டப்படும். சாதாரண அளவுகள் லேபுக்கு லேப் மாறலாம்.';
+      'தேதி உள்ள ரிப்போர்ட்டுகளில் எண்ணாக எழுதிய முடிவுகள் மட்டுமே காட்டப்படும். ரிப்போர்ட்டில் உள்ள வரம்பு லேபுக்கு லேப் மாறலாம்.';
 
   @override
   String get trendsDiscussWithDoctor =>
@@ -4967,12 +4968,12 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String trendsShadedRange(String range) {
-    return 'நிழலிட்ட பகுதி: கடைசி ரிப்போர்ட்டில் உள்ள சாதாரண அளவு ($range)';
+    return 'நிழலிட்ட பகுதி: கடைசி ரிப்போர்ட்டில் உள்ள வரம்பு ($range)';
   }
 
   @override
   String trendsLatestRange(String range) {
-    return 'கடைசி சாதாரண அளவு: $range';
+    return 'கடைசி ரிப்போர்ட்டில் உள்ள வரம்பு: $range';
   }
 
   @override
@@ -4982,6 +4983,8 @@ class AppLocalizationsTa extends AppLocalizations {
       locale: localeName,
       other:
           '$name வரைபடம்: $from முதல் $to வரை $count முடிவுகள். மதிப்புகள் கீழே உள்ளன.',
+      one:
+          '$name வரைபடம்: $from முதல் $to வரை 1 முடிவு. மதிப்புகள் கீழே உள்ளன.',
     );
     return '$_temp0';
   }

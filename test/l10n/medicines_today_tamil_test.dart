@@ -114,7 +114,7 @@ void main() {
         expect(find.text('மருந்துகள்'), findsWidgets);
         expect(find.text('நினைவூட்டல்கள்'), findsOneWidget);
         expect(find.text('இப்போதைய மருந்துகள்'), findsOneWidget);
-        expect(find.textContaining('நாளுக்கு 2 முறை'), findsOneWidget);
+        expect(find.textContaining('தினமும் 2 முறை'), findsOneWidget);
         expect(find.textContaining('1 செப்டம்பர் 2026 முதல்'), findsOneWidget);
         expect(find.text('காலை'), findsOneWidget);
         expect(find.text('Synthetol 500 mg'), findsOneWidget);
@@ -162,7 +162,7 @@ void main() {
 
       final hidden = plan(showNames: false).first;
       expect(hidden.title, 'மருந்து நினைவூட்டல்');
-      expect(hidden.body, 'மருந்து எடுக்கும் நேரம். எந்த மருந்து என்று பார்க்க ஆப்பைத் திறக்கவும்.');
+      expect(hidden.body, 'மருந்து எடுக்கும் நேரம். எந்த மருந்து என்று பார்க்க ஆப்பைத் திறங்கள்.');
       expect(plan(showNames: true).first.body, 'நினைவூட்டல்: Synthetol 500 mg, 1 tablet');
       expect(DoseNotificationActions.takenLabel, 'எடுத்தேன்');
       expect(DoseNotificationActions.skipLabel, 'தவிர்');
@@ -197,8 +197,8 @@ void main() {
     });
 
     test('Tamil', () {
-      expect(ta.medPlanTimesADay(1), 'நாளுக்கு ஒரு முறை');
-      expect(ta.medPlanTimesADay(3), 'நாளுக்கு 3 முறை');
+      expect(ta.medPlanTimesADay(1), 'தினமும் ஒரு முறை');
+      expect(ta.medPlanTimesADay(3), 'தினமும் 3 முறை');
       expect(ta.medMissedThisWeek(0), 'இந்த வாரம் டோஸ் எதுவும் தவறவில்லை');
       expect(ta.medMissedThisWeek(1), 'இந்த வாரம் 1 டோஸ் தவறியது');
       expect(ta.medMissedThisWeek(4), 'இந்த வாரம் 4 டோஸ் தவறின');
