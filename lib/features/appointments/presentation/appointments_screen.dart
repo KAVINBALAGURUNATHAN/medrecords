@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart' show DateFormat;
 
 import '../../../app_scope.dart';
 import '../../../core/security/app_logger.dart';
@@ -7,6 +8,7 @@ import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/clock_time.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../core/widgets/buttons.dart';
+import '../../../core/widgets/motion.dart';
 import '../../../core/widgets/states.dart';
 import '../../people/domain/person.dart';
 import '../../../l10n/l10n.dart';
@@ -91,9 +93,12 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                           message: l.apptEmptyMessage,
                           action: PrimaryButton(label: l.apptNew, icon: AppIcons.add, onPressed: _new),
                         )
-                      : ListView(
-                          padding: const EdgeInsets.fromLTRB(16, 4, 16, AppSpacing.fabClearance),
+                      : StaggerScope(
+                          child: ListView(
+                          padding: const EdgeInsets.fromLTRB(
+                              AppSpacing.screen, AppSpacing.xs, AppSpacing.screen, AppSpacing.fabClearance),
                           children: [
+                            for (final (i, w) in <Widget>[
                             _Header(l.apptUpcoming, first: true),
                             if (upcoming.isEmpty)
                               Padding(
@@ -108,7 +113,10 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                               _Header(l.apptPast),
                               for (final a in past) AppointmentCard(appointment: a, personName: names[a.personId]),
                             ],
+                            ].indexed)
+                              StaggerItem(index: i, child: w),
                           ],
+                        ),
                         ),
                 ),
               ],
@@ -158,14 +166,20 @@ class AppointmentCard extends StatelessWidget {
     final muted = theme.textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary);
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
+      child: PressScale(
       child: Card(
-        elevation: 0,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: () => openAppointment(context, a.id),
           child: Padding(
             padding: const EdgeInsets.all(16),
-            child: Column(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                DateTile(date: a.date),
+                const SizedBox(width: AppSpacing.lg),
+                Expanded(
+                  child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
@@ -209,7 +223,51 @@ class AppointmentCard extends StatelessWidget {
                 ),
               ],
             ),
+                ),
+              ],
+            ),
           ),
+        ),
+      ),
+      ),
+    );
+  }
+}
+
+/// A calendar-style date: the day number large, the month short below it.
+/// Decorative (the full date is in the card's text).
+class DateTile extends StatelessWidget {
+  const DateTile({super.key, required this.date});
+
+  final DateTime date;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final locale = context.l10n.localeName;
+    return ExcludeSemantics(
+      child: Container(
+        width: 56,
+        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+        decoration: BoxDecoration(color: AppColors.lightBlue, borderRadius: BorderRadius.circular(AppRadius.control)),
+        child: Column(
+          children: [
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                '${date.day}',
+                style: theme.textTheme.titleLarge?.copyWith(color: AppColors.navy, height: 1.1),
+              ),
+            ),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                DateFormat('MMM', locale).format(date),
+                maxLines: 1,
+                style: theme.textTheme.labelMedium?.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700),
+              ),
+            ),
+          ],
         ),
       ),
     );

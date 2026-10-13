@@ -310,7 +310,7 @@ abstract final class AppTheme {
         // ThemeData's text theme has no sizes until Theme.of() localizes it,
         // so the size is set explicitly here.
         titleTextStyle: textTheme.titleLarge?.copyWith(
-          fontSize: 22,
+          fontSize: 21,
           height: 1.27,
           letterSpacing: 0,
           fontWeight: FontWeight.w700,
