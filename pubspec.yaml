@@ -61,6 +61,8 @@ dependencies:
   flutter_timezone: ^5.1.1
   url_launcher: ^6.3.3
   clock: ^1.1.3
+  # Material Symbols Rounded icons (Apache 2.0), used only via AppIcons.
+  material_symbols_icons: ^4.2960.0
 
 dev_dependencies:
   flutter_test:
@@ -96,26 +98,21 @@ flutter:
     # Curated medicine names for on-device spelling suggestions (no dosing).
     - assets/data/medicine_names.txt
 
-  # Static Roboto bundled so text looks the same on every phone. Android 15's
-  # system Roboto is a variable font, and Flutter draws its medium/bold
-  # weights condensed. OFL licence: assets/fonts/OFL-Roboto.txt.
+  # Plus Jakarta Sans (static weights, SIL OFL 1.1, licence in
+  # assets/fonts/OFL-PlusJakartaSans.txt): the app's UI font. Static files
+  # so every phone draws the same weights (Android 15's variable system
+  # font is drawn condensed by Flutter). Has tabular figures for times.
   fonts:
-    - family: AppRoboto
+    - family: PlusJakartaSans
       fonts:
-        - asset: assets/fonts/Roboto-Regular.ttf
-        - asset: assets/fonts/Roboto-Italic.ttf
-          style: italic
-        - asset: assets/fonts/Roboto-Medium.ttf
+        - asset: assets/fonts/PlusJakartaSans-Regular.ttf
+        - asset: assets/fonts/PlusJakartaSans-Medium.ttf
           weight: 500
-        - asset: assets/fonts/Roboto-MediumItalic.ttf
-          weight: 500
-          style: italic
-        - asset: assets/fonts/Roboto-Bold.ttf
+        - asset: assets/fonts/PlusJakartaSans-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/PlusJakartaSans-Bold.ttf
           weight: 700
-        - asset: assets/fonts/Roboto-BoldItalic.ttf
-          weight: 700
-          style: italic
-    # Tamil glyphs (AppRoboto has none): the theme's fontFamilyFallback, so
+    # Tamil glyphs (Plus Jakarta Sans has none): the theme's fontFamilyFallback, so
     # Tamil text looks the same on every phone. Same files as the PDF fonts.
     - family: NotoSansTamil
       fonts:

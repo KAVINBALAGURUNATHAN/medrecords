@@ -131,6 +131,20 @@ void main() {
       }
     }
 
+    test('status colours on their own soft tints and on cards', () {
+      for (final (name, fg, soft) in [
+        ('success', AppColors.success, AppColors.successSoft),
+        ('coral', AppColors.coral, AppColors.coralSoft),
+        ('amber', AppColors.amber, AppColors.amberSoft),
+      ]) {
+        expect(contrastRatio(fg, soft), greaterThanOrEqualTo(4.5), reason: '$name on its tint');
+        expect(contrastRatio(fg, AppColors.card), greaterThanOrEqualTo(4.5), reason: '$name on card');
+        expect(contrastRatio(fg, AppColors.background), greaterThanOrEqualTo(4.5), reason: '$name on background');
+      }
+      expect(contrastRatio(AppColors.navy, AppColors.successSoft), greaterThanOrEqualTo(4.5));
+      expect(contrastRatio(Colors.white, AppColors.success), greaterThanOrEqualTo(4.5));
+    });
+
     test('white on filled buttons', () {
       expect(contrastRatio(Colors.white, AppColors.primary), greaterThanOrEqualTo(4.5));
       expect(contrastRatio(Colors.white, AppColors.errorStrong), greaterThanOrEqualTo(4.5));
