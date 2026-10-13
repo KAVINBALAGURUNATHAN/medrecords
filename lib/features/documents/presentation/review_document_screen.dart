@@ -1846,10 +1846,14 @@ class _CheckPrompt extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
+        // Chip and Confirm share a line when they fit; with long words or
+        // large text, Confirm moves under the chip instead of squeezing it.
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 8,
           children: [
-            const Flexible(child: _StatusChip.check()),
-            const Spacer(),
+            const _StatusChip.check(),
             TextButton(
               focusNode: focusNode,
               onPressed: onConfirm,

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:medrecords/core/widgets/buttons.dart';
 import 'package:medrecords/app_scope.dart';
 import 'package:medrecords/core/theme/app_theme.dart';
 import 'package:medrecords/features/documents/data/local_document_search.dart';
@@ -228,9 +229,11 @@ void main() {
         await _pump(tester, DocumentDetailsScreen(document: _doc), tamil: true, scale: scale,
             translation: DocumentTranslation(translator: fake, glossary: _glossary));
         final scrollable = find.byType(Scrollable).first;
+        // Above the pinned "View original" bar (taller with large text).
+        final visibleBottom = tester.getRect(find.byType(PrimaryButton)).top - 24;
         for (var i = 0; i < 40; i++) {
           final buttons = find.text('தமிழில் காட்டு');
-          if (buttons.evaluate().isNotEmpty && tester.getCenter(buttons.first).dy < 700) {
+          if (buttons.evaluate().isNotEmpty && tester.getCenter(buttons.first).dy < visibleBottom) {
             await tester.tap(buttons.first);
             await tester.pumpAndSettle();
           } else {
