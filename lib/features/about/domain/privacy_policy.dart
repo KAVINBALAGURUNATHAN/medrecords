@@ -20,8 +20,10 @@ class AppPermission {
 List<AppPermission> get androidPermissions {
   final l = currentL10n;
   return [
-    AppPermission('android.permission.INTERNET', l.permInternetLabel, l.permInternetReason),
-    AppPermission('android.permission.ACCESS_NETWORK_STATE', l.permNetworkLabel, l.permNetworkReason),
+    // Reasons from l10n_parts/translate_*.arb: they also mention the
+    // one-time Tamil translation model download.
+    AppPermission('android.permission.INTERNET', l.permInternetLabel, l.permInternetReasonTr),
+    AppPermission('android.permission.ACCESS_NETWORK_STATE', l.permNetworkLabel, l.permNetworkReasonTr),
     AppPermission('android.permission.USE_BIOMETRIC', l.permBiometricLabel, l.permBiometricReason),
     AppPermission('android.permission.USE_FINGERPRINT', l.permFingerprintLabel, l.permFingerprintReason),
     AppPermission('android.permission.POST_NOTIFICATIONS', l.permNotificationsLabel, l.permNotificationsReason),
@@ -39,9 +41,9 @@ class PolicySection {
 }
 
 /// Date of the current policy text.
-final privacyPolicyUpdatedDate = DateTime(2026, 10, 8);
+final privacyPolicyUpdatedDate = DateTime(2026, 10, 13);
 
-/// "8 October 2026" (Tamil month names in Tamil).
+/// "13 October 2026" (Tamil month names in Tamil).
 String get privacyPolicyUpdated => formatLongDate(privacyPolicyUpdatedDate);
 
 /// The privacy policy, true for this build, in the app's language (Tamil
@@ -62,6 +64,7 @@ List<PolicySection> privacyPolicy({
     PolicySection(l.ppShortTitle, [l.ppShort1(AppInfo.name)]),
     PolicySection(l.ppStoredTitle, [l.ppStored1, l.ppStored2, l.ppStored3]),
     PolicySection(l.ppReadingTitle, [l.ppReading1, if (cloudReading) l.ppReadingCloud else l.ppReadingNoCloud]),
+    PolicySection(l.ppTranslateTitle, [l.ppTranslate1]),
     PolicySection(l.ppBackupsTitle, [l.ppBackups1]),
     PolicySection(l.ppLockTitle, [l.ppLock1]),
     PolicySection(l.ppNotificationsTitle, [l.ppNotifications1, l.ppNotifications2]),

@@ -14,6 +14,8 @@ import 'features/people/domain/person_repository.dart';
 import 'features/settings/application/language_settings.dart';
 import 'features/processing/application/document_processing_service.dart';
 import 'features/share_in/application/incoming_share_service.dart';
+import 'features/translate/application/document_translation.dart';
+import 'features/translate/domain/medical_glossary.dart';
 
 /// Hands app-wide dependencies to widgets. Screens only see the
 /// repository interface, never Drift or the file system.
@@ -33,6 +35,8 @@ class AppScope extends InheritedWidget {
     this.doseLog,
     this.doseActions,
     this.language,
+    this.glossary,
+    this.translation,
     this.picker = const DocumentPicker(),
     required super.child,
   });
@@ -80,6 +84,13 @@ class AppScope extends InheritedWidget {
   /// English / Tamil. Null (tests) keeps English and hides the language rows.
   final LanguageSettings? language;
 
+  /// Tamil names and meanings of medical words (shown in Tamil only).
+  /// Null hides them.
+  final MedicalGlossary? glossary;
+
+  /// "Show in Tamil" for document text (on-device). Null hides it.
+  final DocumentTranslation? translation;
+
   static AppScope of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<AppScope>()!;
 
@@ -98,5 +109,7 @@ class AppScope extends InheritedWidget {
       doseLog != oldWidget.doseLog ||
       doseActions != oldWidget.doseActions ||
       language != oldWidget.language ||
+      glossary != oldWidget.glossary ||
+      translation != oldWidget.translation ||
       picker != oldWidget.picker;
 }

@@ -7,6 +7,7 @@ import '../../domain/medical_details.dart';
 import '../../domain/medical_document.dart';
 import '../../domain/medicine_readable.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../translate/presentation/translation_widgets.dart';
 
 /// The "Medicines (N)" section of a record: one
 /// readable card per medicine, each with its reminder action.
@@ -36,6 +37,7 @@ class PrescriptionMedicinesSection extends StatelessWidget {
             PrescriptionMedicineCard(
               medicine: m,
               prescribedOn: doc.documentDate,
+              document: doc,
               footer: showReminders
                   ? MedicinesWatcher(
                       builder: (context, plans, _) => MedicineReminderAction(document: doc, medicine: m, plans: plans),
@@ -62,9 +64,13 @@ bool _has(String? s) => s != null && s.trim().isNotEmpty;
 /// food, how long, and the text exactly as printed to check against the
 /// paper. Pieces that could not be read show the written text instead.
 class PrescriptionMedicineCard extends StatelessWidget {
-  const PrescriptionMedicineCard({super.key, required this.medicine, this.prescribedOn, this.footer});
+  const PrescriptionMedicineCard({super.key, required this.medicine, this.prescribedOn, this.footer, this.document});
 
   final Medicine medicine;
+
+  /// The record, for "Show in Tamil" under written instructions (its
+  /// medicine names are kept as written). Null hides it.
+  final MedicalDocument? document;
 
   /// The prescription date, for the course end date.
   final DateTime? prescribedOn;
@@ -115,6 +121,8 @@ class PrescriptionMedicineCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Semantics(container: true, label: r.semanticsLabel, child: ExcludeSemantics(child: reading)),
+        // Outside the merged reading so the button can be reached.
+        if (document != null && r.instructions != null) ShowInTamil(text: r.instructions!, document: document),
         if (footer != null) Padding(padding: const EdgeInsets.only(top: AppSpacing.xs), child: footer!),
       ],
     );

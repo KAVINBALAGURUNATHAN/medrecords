@@ -7700,6 +7700,204 @@ abstract class AppLocalizations {
   /// **'Step {step}: {title}'**
   String todayStep(int step, String title);
 
+  /// Button under free text from a document (Tamil mode only).
+  ///
+  /// In en, this message translates to:
+  /// **'Show in Tamil'**
+  String get trShowInTamil;
+
+  /// No description provided for @trHideTranslation.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide translation'**
+  String get trHideTranslation;
+
+  /// No description provided for @trMachineLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Machine translation — may be inaccurate'**
+  String get trMachineLabel;
+
+  /// No description provided for @trUnsafe.
+  ///
+  /// In en, this message translates to:
+  /// **'This text could not be translated safely'**
+  String get trUnsafe;
+
+  /// No description provided for @trFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not translate. Try again later.'**
+  String get trFailed;
+
+  /// No description provided for @trTranslating.
+  ///
+  /// In en, this message translates to:
+  /// **'Translating on this phone…'**
+  String get trTranslating;
+
+  /// No description provided for @trDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading the Tamil model (about 30 MB)…'**
+  String get trDownloading;
+
+  /// No description provided for @trDownloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not download the Tamil model. Check the internet connection and try again.'**
+  String get trDownloadFailed;
+
+  /// No description provided for @trKeptAsWritten.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine names, numbers, doses, dates and test names are kept as written.'**
+  String get trKeptAsWritten;
+
+  /// No description provided for @trConsentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Download the Tamil translation model?'**
+  String get trConsentTitle;
+
+  /// No description provided for @trConsentSize.
+  ///
+  /// In en, this message translates to:
+  /// **'To translate, the phone needs a Tamil language model from Google ML Kit. It is downloaded once (about 30 MB). Wi-Fi is recommended.'**
+  String get trConsentSize;
+
+  /// No description provided for @trConsentOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'After that, translation happens on this phone. The text of your records is not sent anywhere.'**
+  String get trConsentOnPhone;
+
+  /// No description provided for @trConsentAccuracy.
+  ///
+  /// In en, this message translates to:
+  /// **'Machine translation can be wrong. The original text always stays on screen; check with your doctor.'**
+  String get trConsentAccuracy;
+
+  /// No description provided for @trConsentDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'You can delete the model in Settings → Language.'**
+  String get trConsentDelete;
+
+  /// No description provided for @trConsentDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get trConsentDownload;
+
+  /// No description provided for @trConsentNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get trConsentNotNow;
+
+  /// No description provided for @trMedicalWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Medical words'**
+  String get trMedicalWords;
+
+  /// No description provided for @trNameOnReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Name on report: {name}'**
+  String trNameOnReport(String name);
+
+  /// No description provided for @trMeaningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What it means'**
+  String get trMeaningTitle;
+
+  /// No description provided for @trGlossaryNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A general explanation of the word, not of your result. Ask your doctor about your results.'**
+  String get trGlossaryNote;
+
+  /// No description provided for @trGlossarySemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Tamil name: {tamil}. Tap for the meaning.'**
+  String trGlossarySemantics(String tamil);
+
+  /// No description provided for @trModelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tamil translation model'**
+  String get trModelTitle;
+
+  /// No description provided for @trModelDownloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded, on this phone (about 30 MB).'**
+  String get trModelDownloaded;
+
+  /// No description provided for @trModelNotDownloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Not downloaded. It is downloaded only when you tap “Show in Tamil” and agree.'**
+  String get trModelNotDownloaded;
+
+  /// No description provided for @trModelDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get trModelDelete;
+
+  /// No description provided for @trModelDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the Tamil translation model?'**
+  String get trModelDeleteTitle;
+
+  /// No description provided for @trModelDeleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'About 30 MB is freed. Your records are not changed. It can be downloaded again from “Show in Tamil”.'**
+  String get trModelDeleteMessage;
+
+  /// No description provided for @trModelDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Tamil translation model deleted'**
+  String get trModelDeleted;
+
+  /// No description provided for @trModelDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not delete the Tamil model'**
+  String get trModelDeleteFailed;
+
+  /// No description provided for @ppTranslateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tamil translation'**
+  String get ppTranslateTitle;
+
+  /// No description provided for @ppTranslate1.
+  ///
+  /// In en, this message translates to:
+  /// **'When the app is in Tamil, you can tap “Show in Tamil” under text from a document. The first time, and only after you agree, the phone downloads a Tamil language model from Google ML Kit (about 30 MB). Translation then happens on the phone: the text of your records is not sent anywhere. Medicine and test names, numbers, doses and dates are kept as written, the original text is always shown, and translations are kept only in memory until the app closes. You can delete the model in Settings → Language.'**
+  String get ppTranslate1;
+
+  /// No description provided for @permInternetReasonTr.
+  ///
+  /// In en, this message translates to:
+  /// **'Used once to download the Tamil translation model, only after you agree, and in builds that offer cloud reading to send one document for cloud reading after you choose it. Your records are never uploaded otherwise.'**
+  String get permInternetReasonTr;
+
+  /// No description provided for @permNetworkReasonTr.
+  ///
+  /// In en, this message translates to:
+  /// **'Added by Google’s ML Kit libraries (text recognition and translation), which can check whether the phone is online, for example before downloading the Tamil model. The app itself does not use it.'**
+  String get permNetworkReasonTr;
+
   /// No description provided for @trendsTitle.
   ///
   /// In en, this message translates to:

@@ -96,6 +96,9 @@ flutter:
     - assets/fonts/
     # Curated medicine names for on-device spelling suggestions (no dosing).
     - assets/data/medicine_names.txt
+    # Tamil names + plain meanings of common lab tests and medical words
+    # (AI-drafted, needs native/medical review; see README).
+    - assets/data/medical_terms_ta.json
 
   # Static Roboto bundled so text looks the same on every phone. Android 15's
   # system Roboto is a variable font, and Flutter draws its medium/bold

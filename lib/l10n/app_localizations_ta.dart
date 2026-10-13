@@ -4925,6 +4925,123 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
+  String get trShowInTamil => 'தமிழில் காட்டு';
+
+  @override
+  String get trHideTranslation => 'மொழிபெயர்ப்பை மறை';
+
+  @override
+  String get trMachineLabel => 'இயந்திர மொழிபெயர்ப்பு — தவறாக இருக்கலாம்';
+
+  @override
+  String get trUnsafe => 'இந்த உரையை பாதுகாப்பாக மொழிபெயர்க்க முடியவில்லை';
+
+  @override
+  String get trFailed => 'மொழிபெயர்க்க முடியவில்லை. பிறகு மீண்டும் முயலுங்கள்.';
+
+  @override
+  String get trTranslating => 'இந்த போனிலேயே மொழிபெயர்க்கிறது…';
+
+  @override
+  String get trDownloading =>
+      'தமிழ் மாதிரி பதிவிறக்கப்படுகிறது (சுமார் 30 MB)…';
+
+  @override
+  String get trDownloadFailed =>
+      'தமிழ் மாதிரியைப் பதிவிறக்க முடியவில்லை. இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயலுங்கள்.';
+
+  @override
+  String get trKeptAsWritten =>
+      'மருந்துப் பெயர்கள், எண்கள், டோஸ், தேதிகள், பரிசோதனைப் பெயர்கள் எழுதியபடியே வைக்கப்படும்.';
+
+  @override
+  String get trConsentTitle => 'தமிழ் மொழிபெயர்ப்பு மாதிரியைப் பதிவிறக்கவா?';
+
+  @override
+  String get trConsentSize =>
+      'மொழிபெயர்க்க, Google ML Kit-இன் தமிழ் மொழி மாதிரி போனில் தேவை. இது ஒரு முறை மட்டும் பதிவிறக்கப்படும் (சுமார் 30 MB). Wi-Fi பயன்படுத்துவது நல்லது.';
+
+  @override
+  String get trConsentOnPhone =>
+      'அதன் பிறகு மொழிபெயர்ப்பு இந்த போனிலேயே நடக்கும். உங்கள் பதிவுகளின் உரை எங்கும் அனுப்பப்படாது.';
+
+  @override
+  String get trConsentAccuracy =>
+      'இயந்திர மொழிபெயர்ப்பு தவறாக இருக்கலாம். அசல் உரை எப்போதும் திரையில் இருக்கும்; டாக்டரிடம் சரிபாருங்கள்.';
+
+  @override
+  String get trConsentDelete =>
+      'அமைப்புகள் → மொழி பகுதியில் இந்த மாதிரியை நீக்கலாம்.';
+
+  @override
+  String get trConsentDownload => 'பதிவிறக்கு';
+
+  @override
+  String get trConsentNotNow => 'இப்போது வேண்டாம்';
+
+  @override
+  String get trMedicalWords => 'மருத்துவச் சொற்கள்';
+
+  @override
+  String trNameOnReport(String name) {
+    return 'ரிப்போர்ட்டில் உள்ள பெயர்: $name';
+  }
+
+  @override
+  String get trMeaningTitle => 'இதன் பொருள்';
+
+  @override
+  String get trGlossaryNote =>
+      'இது இந்தச் சொல்லுக்கான பொது விளக்கம், உங்கள் முடிவைப் பற்றியது அல்ல. உங்கள் முடிவுகளைப் பற்றி டாக்டரிடம் கேளுங்கள்.';
+
+  @override
+  String trGlossarySemantics(String tamil) {
+    return 'தமிழ்ப் பெயர்: $tamil. பொருளைப் பார்க்கத் தொடவும்.';
+  }
+
+  @override
+  String get trModelTitle => 'தமிழ் மொழிபெயர்ப்பு மாதிரி';
+
+  @override
+  String get trModelDownloaded =>
+      'பதிவிறக்கப்பட்டது, இந்த போனில் உள்ளது (சுமார் 30 MB).';
+
+  @override
+  String get trModelNotDownloaded =>
+      'பதிவிறக்கப்படவில்லை. “தமிழில் காட்டு” தொட்டு நீங்கள் ஒப்புக்கொண்டால் மட்டுமே பதிவிறக்கப்படும்.';
+
+  @override
+  String get trModelDelete => 'நீக்கு';
+
+  @override
+  String get trModelDeleteTitle => 'தமிழ் மொழிபெயர்ப்பு மாதிரியை நீக்கவா?';
+
+  @override
+  String get trModelDeleteMessage =>
+      'சுமார் 30 MB இடம் கிடைக்கும். உங்கள் பதிவுகள் மாறாது. “தமிழில் காட்டு” மூலம் மீண்டும் பதிவிறக்கலாம்.';
+
+  @override
+  String get trModelDeleted => 'தமிழ் மொழிபெயர்ப்பு மாதிரி நீக்கப்பட்டது';
+
+  @override
+  String get trModelDeleteFailed => 'தமிழ் மாதிரியை நீக்க முடியவில்லை';
+
+  @override
+  String get ppTranslateTitle => 'தமிழ் மொழிபெயர்ப்பு';
+
+  @override
+  String get ppTranslate1 =>
+      'ஆப் தமிழில் இருக்கும்போது, ஆவணத்தின் உரைக்குக் கீழே “தமிழில் காட்டு” தொடலாம். முதல் முறை, நீங்கள் ஒப்புக்கொண்ட பிறகு மட்டும், போன் Google ML Kit-இலிருந்து தமிழ் மொழி மாதிரியைப் பதிவிறக்கும் (சுமார் 30 MB). அதன் பிறகு மொழிபெயர்ப்பு போனிலேயே நடக்கும்: உங்கள் பதிவுகளின் உரை எங்கும் அனுப்பப்படாது. மருந்து, பரிசோதனைப் பெயர்கள், எண்கள், டோஸ், தேதிகள் எழுதியபடியே வைக்கப்படும்; அசல் உரை எப்போதும் காட்டப்படும்; மொழிபெயர்ப்புகள் ஆப் மூடும் வரை நினைவகத்தில் மட்டும் இருக்கும். அமைப்புகள் → மொழி பகுதியில் மாதிரியை நீக்கலாம்.';
+
+  @override
+  String get permInternetReasonTr =>
+      'நீங்கள் ஒப்புக்கொண்ட பிறகு தமிழ் மொழிபெயர்ப்பு மாதிரியை ஒரு முறை பதிவிறக்க, மற்றும் கிளவுட் AI வசதி உள்ள பதிப்புகளில் நீங்கள் தேர்ந்தெடுத்த ஒரு ஆவணத்தை அனுப்ப மட்டும் பயன்படுகிறது. இல்லையெனில் உங்கள் பதிவுகள் ஒருபோதும் பதிவேற்றப்படாது.';
+
+  @override
+  String get permNetworkReasonTr =>
+      'Google-இன் ML Kit நூலகங்கள் (உரை அறிதல், மொழிபெயர்ப்பு) சேர்த்தது; உதாரணமாக தமிழ் மாதிரியைப் பதிவிறக்கும் முன் போன் இணையத்தில் உள்ளதா என்று பார்க்கும். ஆப் தானாக இதைப் பயன்படுத்துவதில்லை.';
+
+  @override
   String get trendsTitle => 'மாற்றங்கள்';
 
   @override

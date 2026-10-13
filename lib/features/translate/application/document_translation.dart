@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../../../core/security/app_logger.dart';
 import '../../documents/domain/medical_document.dart';
 import '../domain/medical_glossary.dart';
-import '../domain/text_translator.dart';
+import '../domain/texttranslator.dart';
 import '../domain/translation_guard.dart';
 
 enum TamilModelState { unknown, notDownloaded, downloading, ready }
@@ -37,11 +37,10 @@ class TranslationFailed extends TranslationOutcome {
 /// nothing extra goes into backups, and nothing derived from a deleted
 /// record is left behind.
 class DocumentTranslation extends ChangeNotifier {
-  DocumentTranslation({required TextTranslator translator, this.glossary, Iterable<String> medicineNames = const []})
-    : _translator = translator,
-      _bundledNames = ProtectedNames([...medicineNames, ...?glossary?.testNames]);
+  DocumentTranslation({required this.translator, this.glossary, Iterable<String> medicineNames = const []})
+    : _bundledNames = ProtectedNames([...medicineNames, ...?glossary?.testNames]);
 
-  final TextTranslator _translator;
+  final TextTranslator translator;
   final MedicalGlossary? glossary;
   final ProtectedNames _bundledNames;
 
@@ -56,7 +55,7 @@ class DocumentTranslation extends ChangeNotifier {
 
   Future<void> _check() async {
     try {
-      _set(await _translator.isModelDownloaded() ? TamilModelState.ready : TamilModelState.notDownloaded);
+      _set(await translator.isModelDownloaded() ? TamilModelState.ready : TamilModelState.notDownloaded);
     } catch (e) {
       AppLogger.error('translate_model_check', e);
       _set(TamilModelState.notDownloaded);
@@ -75,7 +74,7 @@ class DocumentTranslation extends ChangeNotifier {
   Future<bool> downloadModel() async {
     _set(TamilModelState.downloading);
     try {
-      await _translator.downloadModel();
+      await translator.downloadModel();
       _set(TamilModelState.ready);
       return true;
     } catch (e) {
@@ -87,7 +86,7 @@ class DocumentTranslation extends ChangeNotifier {
 
   Future<bool> deleteModel() async {
     try {
-      await _translator.deleteModel();
+      await translator.deleteModel();
       _cache.clear();
       _set(TamilModelState.notDownloaded);
       return true;
@@ -144,7 +143,7 @@ class DocumentTranslation extends ChangeNotifier {
     final lines = masked.split('\n');
     final out = <String>[];
     for (final line in lines) {
-      out.add(line.trim().isEmpty ? line : await _translator.translate(line));
+      out.add(line.trim().isEmpty ? line : await translator.translate(line));
     }
     return out.join('\n');
   }
