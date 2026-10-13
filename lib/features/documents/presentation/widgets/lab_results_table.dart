@@ -13,13 +13,13 @@ class RangeBadge extends StatelessWidget {
 
   final RangePosition position;
 
-  static const _highBackground = Color(0xFFFDECEC);
+  static const _highBackground = AppColors.coralSoft;
 
   @override
   Widget build(BuildContext context) {
     if (position == RangePosition.within) return const SizedBox.shrink();
     final high = position == RangePosition.high;
-    final fg = high ? AppColors.errorStrong : AppColors.navy;
+    final fg = high ? AppColors.coral : AppColors.navy;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
@@ -291,7 +291,7 @@ class _StackedRowState extends State<_StackedRow> {
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontSize: 19,
                   fontWeight: FontWeight.w700,
-                  color: out ? AppColors.errorStrong : AppColors.navy,
+                  color: out ? AppColors.coral : AppColors.navy,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
@@ -356,7 +356,7 @@ class _RangeBar extends StatelessWidget {
   Widget build(BuildContext context) {
     // Range fills 20%-80%; outside values move toward the ends.
     final t = (0.2 + (value - low) / (high - low) * 0.6).clamp(0.03, 0.97);
-    final dot = out ? AppColors.errorStrong : AppColors.navy;
+    final dot = out ? AppColors.coral : AppColors.navy;
     return ExcludeSemantics(
       child: SizedBox(
         height: 14,

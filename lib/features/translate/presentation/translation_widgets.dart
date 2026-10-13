@@ -51,7 +51,7 @@ class TamilTestName extends StatelessWidget {
       excludeSemantics: true,
       child: InkWell(
         onTap: () => showGlossarySheet(context, entry: entry, printedName: printedName),
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(8),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 32),
           child: Row(
@@ -279,7 +279,7 @@ class _ShowInTamilState extends State<ShowInTamil> {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const ExcludeSemantics(child: Icon(AppIcons.info, size: 18, color: AppColors.errorStrong)),
+                      const ExcludeSemantics(child: Icon(AppIcons.info, size: 18, color: AppColors.coral)),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
@@ -288,7 +288,7 @@ class _ShowInTamilState extends State<ShowInTamil> {
                             _Status.downloadFailed => l.trDownloadFailed,
                             _ => l.trFailed,
                           },
-                          style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.errorStrong),
+                          style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.coral),
                         ),
                       ),
                     ],
@@ -323,7 +323,7 @@ class _TranslationBox extends StatelessWidget {
     final l = context.l10n;
     return Container(
       key: const ValueKey('machine-translation'),
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
         color: AppColors.lightBlue,
         borderRadius: BorderRadius.circular(AppTheme.radius),
