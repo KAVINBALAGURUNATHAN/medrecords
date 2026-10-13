@@ -99,7 +99,7 @@ class _DatabaseViewerScreenState extends State<DatabaseViewerScreen> {
   }
 
   Future<void> _openRow(DbRow row) async {
-    final deleted = await showModalBottomSheet<bool>(
+    final deleted = await showModalBottomSheet<bool>(sheetAnimationStyle: AppMotion.sheetStyle, 
       context: context,
       isScrollControlled: true,
       builder: (_) => DraggableScrollableSheet(

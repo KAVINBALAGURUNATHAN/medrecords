@@ -9,7 +9,7 @@ import '../../documents/domain/document_query.dart';
 import '../../documents/domain/document_type.dart';
 import '../../documents/presentation/widgets/document_card.dart';
 import '../../../l10n/l10n.dart';
-import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/app_theme.dart';
 
 /// Human-readable date filter, e.g. "Last 3 months" or "1 Sep 2026 – 30 Sep 2026".
 String dateFilterLabel(DocumentQuery query) {
@@ -24,7 +24,7 @@ Future<DocumentQuery?> showFilterSheet(
   BuildContext context,
   DocumentQuery current,
 ) =>
-    showModalBottomSheet<DocumentQuery>(
+    showModalBottomSheet<DocumentQuery>(sheetAnimationStyle: AppMotion.sheetStyle, 
       context: context,
       isScrollControlled: true,
       builder: (_) => _FilterSheet(initial: current),

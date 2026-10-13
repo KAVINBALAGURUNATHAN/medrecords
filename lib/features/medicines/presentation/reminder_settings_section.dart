@@ -4,6 +4,7 @@ import '../../../app_scope.dart';
 import '../../../core/theme/app_theme.dart';
 import '../application/reminder_settings.dart';
 import '../../../l10n/l10n.dart';
+import '../../../core/widgets/motion.dart';
 
 /// Explains alarm mode, asks for the permissions it needs (only now, not
 /// at launch) and turns it on. Without a scheduler (tests, desktop) it is
@@ -12,7 +13,7 @@ Future<void> turnOnAlarmMode(BuildContext context, ReminderSettings settings) as
   final scheduler = AppScope.of(context).reminderScheduler;
   final messenger = ScaffoldMessenger.of(context);
   final l = context.l10n;
-  final ok = await showDialog<bool>(
+  final ok = await showAppDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
       title: Text(context.l10n.medAlarmDialogTitle),

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../processing/domain/evidence_box.dart';
 import '../../../l10n/l10n.dart';
+import '../../../core/widgets/motion.dart';
 
 /// "From the document:" and a small crop of the page image where cloud AI
 /// says it read a value, so it can be compared at a glance. Tap to enlarge.
@@ -104,7 +105,7 @@ class _EvidenceThumbnailState extends State<EvidenceThumbnail> {
     );
   }
 
-  Future<void> _enlarge(BuildContext context, ui.Image image) => showDialog<void>(
+  Future<void> _enlarge(BuildContext context, ui.Image image) => showAppDialog<void>(
         context: context,
         builder: (context) {
           final f = widget.box.fractions(pad: 0.04);

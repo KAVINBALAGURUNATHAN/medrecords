@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 import '../../l10n/l10n.dart';
+import 'motion.dart';
 
 /// Asks the user to confirm an action. Resolves to true only when the
 /// confirm button is tapped; dismissing the dialog counts as cancel.
@@ -13,7 +14,7 @@ Future<bool> showConfirmationDialog(
   String? cancelLabel,
   bool destructive = false,
 }) async {
-  final confirmed = await showDialog<bool>(
+  final confirmed = await showAppDialog<bool>(
     context: context,
     builder: (context) {
       return AlertDialog(
@@ -51,7 +52,7 @@ Future<bool> showErrorDialog(
   String? message,
   bool canRetry = true,
 }) async {
-  final retry = await showDialog<bool>(
+  final retry = await showAppDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
       icon: Icon(AppIcons.error,

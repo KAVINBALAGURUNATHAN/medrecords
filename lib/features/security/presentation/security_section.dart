@@ -6,6 +6,7 @@ import '../../backup/presentation/backup_restore_screen.dart';
 import '../application/app_lock_controller.dart';
 import 'security_scope.dart';
 import '../../../l10n/l10n.dart';
+import '../../../core/widgets/motion.dart';
 
 /// Settings → Security: app lock and Backup & restore.
 class SecuritySection extends StatelessWidget {
@@ -50,7 +51,7 @@ Future<EnableLockResult> turnOnAppLock(BuildContext context, AppLockController c
     case EnableLockResult.cancelled:
       break;
     case EnableLockResult.noDeviceLock:
-      await showDialog<void>(
+      await showAppDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
           title: Text(l.secNoScreenLockTitle),

@@ -11,6 +11,7 @@ import '../application/backup_actions.dart';
 import '../data/backup_container.dart';
 import '../data/backup_service.dart';
 import '../../../l10n/l10n.dart';
+import '../../../core/widgets/motion.dart';
 
 /// Settings → Backup & restore.
 class BackupRestoreScreen extends StatefulWidget {
@@ -59,7 +60,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
   // ---- Backup -------------------------------------------------------------
 
   Future<void> _createBackup() async {
-    final password = await showDialog<String>(
+    final password = await showAppDialog<String>(
       context: context,
       barrierDismissible: false,
       builder: (_) => const BackupPasswordDialog(),
@@ -130,7 +131,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
     RestorePreview? preview;
     while (preview == null) {
       if (!mounted) return;
-      final password = await showDialog<String>(
+      final password = await showAppDialog<String>(
         context: context,
         barrierDismissible: false,
         builder: (_) => const RestorePasswordDialog(),
@@ -151,7 +152,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
       return;
     }
 
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showAppDialog<bool>(
       context: context,
       builder: (_) => _ConfirmRestoreDialog(preview: preview!),
     );
@@ -173,7 +174,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
     }
   }
 
-  Future<void> _showMessage(String title, String text) => showDialog<void>(
+  Future<void> _showMessage(String title, String text) => showAppDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
           title: Text(title),

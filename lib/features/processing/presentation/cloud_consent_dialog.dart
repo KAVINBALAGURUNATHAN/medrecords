@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/l10n.dart';
 import '../application/document_processing_service.dart';
+import '../../../core/widgets/motion.dart';
 
 /// Explicit, per-document consent before anything leaves the device.
 ///
@@ -15,7 +16,7 @@ Future<bool> showCloudConsentDialog(
   required CloudInput input,
   int characterCount = 0,
 }) async {
-  final result = await showDialog<bool>(
+  final result = await showAppDialog<bool>(
     context: context,
     builder: (context) => _CloudConsentDialog(input: input, characterCount: characterCount),
   );

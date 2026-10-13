@@ -30,7 +30,7 @@ Future<PersonFilter?> showSummaryPersonPicker(
   required List<Person> people,
   required PersonFilter initial,
 }) {
-  return showModalBottomSheet<PersonFilter>(
+  return showModalBottomSheet<PersonFilter>(sheetAnimationStyle: AppMotion.sheetStyle, 
     context: context,
     isScrollControlled: true,
     builder: (sheetContext) {

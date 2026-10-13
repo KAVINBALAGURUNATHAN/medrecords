@@ -8,6 +8,7 @@ import '../../../core/widgets/option_chip.dart';
 import '../domain/person.dart';
 import '../domain/person_repository.dart';
 import '../../../l10n/l10n.dart';
+import '../../../core/widgets/motion.dart';
 
 /// Label for a filter chip / picker entry. [allLabel] defaults to "All".
 String personFilterLabel(PersonFilter filter, List<Person> people, {String? allLabel, AppLocalizations? l10n}) {
@@ -112,7 +113,7 @@ List<String> _relationSuggestions(AppLocalizations l) => [
 
 /// Asks for a name and optional relation. Returns null when cancelled.
 Future<({String name, String? relation})?> showPersonDialog(BuildContext context, {Person? existing}) {
-  return showDialog<({String name, String? relation})>(
+  return showAppDialog<({String name, String? relation})>(
     context: context,
     builder: (_) => _PersonDialog(existing: existing),
   );
@@ -228,7 +229,7 @@ Future<Person?> addPersonFlow(BuildContext context, PersonRepository repository)
 
 /// Lists people with Rename / Remove buttons.
 Future<void> showManagePeopleSheet(BuildContext context, {required PersonRepository repository}) {
-  return showModalBottomSheet<void>(
+  return showModalBottomSheet<void>(sheetAnimationStyle: AppMotion.sheetStyle, 
     context: context,
     isScrollControlled: true,
     builder: (context) => StreamBuilder<List<Person>>(
@@ -300,7 +301,7 @@ Future<PersonFilter?> showPersonPicker(
   required PersonRepository repository,
   required PersonFilter current,
 }) {
-  return showModalBottomSheet<PersonFilter>(
+  return showModalBottomSheet<PersonFilter>(sheetAnimationStyle: AppMotion.sheetStyle, 
     context: context,
     isScrollControlled: true,
     builder: (sheetContext) => StreamBuilder<List<Person>>(

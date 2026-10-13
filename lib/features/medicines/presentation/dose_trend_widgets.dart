@@ -506,7 +506,7 @@ void paintDoseSegment(Canvas canvas, Rect r, DoseKind kind) {
 
 /// Bottom sheet with one day's counts (from a tap on its bar).
 Future<void> showDoseDayDetails(BuildContext context, DayDoses d, {required DateTime now}) =>
-    showModalBottomSheet<void>(
+    showModalBottomSheet<void>(sheetAnimationStyle: AppMotion.sheetStyle, 
       context: context,
       builder: (context) => DoseDayDetails(day: d, now: now),
     );

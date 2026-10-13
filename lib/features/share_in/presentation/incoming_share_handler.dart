@@ -126,7 +126,7 @@ class _IncomingShareHandlerState extends State<IncomingShareHandler> {
     var next = 0;
     while (next < documents.length) {
       if (!mounted) break;
-      final go = await showModalBottomSheet<bool>(
+      final go = await showModalBottomSheet<bool>(sheetAnimationStyle: AppMotion.sheetStyle, 
         context: context,
         isScrollControlled: true,
         builder: (_) => ImportSharedSheet(

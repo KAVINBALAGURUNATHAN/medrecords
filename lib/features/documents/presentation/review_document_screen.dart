@@ -35,6 +35,7 @@ import '../../trends/domain/lab_values.dart';
 import 'document_details_screen.dart';
 import 'document_viewer_screen.dart';
 import 'evidence_thumbnail.dart';
+import '../../../core/widgets/motion.dart';
 
 /// Verification step between extraction and the database.
 ///
@@ -298,7 +299,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
 
   /// Returns true to continue importing.
   Future<bool> _askAboutDuplicate(MedicalDocument existing) async {
-    final choice = await showDialog<String>(
+    final choice = await showAppDialog<String>(
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
@@ -1246,7 +1247,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
 
   Future<void> _showSource(String label, String value, String text) {
     final matches = SourceLocator(text).find(value);
-    return showModalBottomSheet<void>(
+    return showModalBottomSheet<void>(sheetAnimationStyle: AppMotion.sheetStyle, 
       context: context,
       showDragHandle: true,
       isScrollControlled: true,

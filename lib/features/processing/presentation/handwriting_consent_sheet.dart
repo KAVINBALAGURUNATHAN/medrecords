@@ -30,7 +30,7 @@ Future<HandwritingConsent?> showHandwritingConsentSheet(
   int totalPages = 1,
   String? provider,
 }) =>
-    showModalBottomSheet<HandwritingConsent>(
+    showModalBottomSheet<HandwritingConsent>(sheetAnimationStyle: AppMotion.sheetStyle, 
       context: context,
       isScrollControlled: true,
       showDragHandle: true,

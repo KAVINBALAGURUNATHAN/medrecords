@@ -13,7 +13,7 @@ import 'review_document_screen.dart';
 /// Resolves to true if a record was saved.
 Future<bool> startAddRecordFlow(BuildContext context) async {
   final picker = AppScope.of(context).picker;
-  final source = await showModalBottomSheet<DocumentSource>(
+  final source = await showModalBottomSheet<DocumentSource>(sheetAnimationStyle: AppMotion.sheetStyle, 
     context: context,
     isScrollControlled: true,
     builder: (_) => _AddRecordSheet(canScan: picker.canScan),

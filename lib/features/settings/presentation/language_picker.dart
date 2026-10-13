@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/l10n.dart';
 import '../application/language_settings.dart';
+import '../../../core/widgets/motion.dart';
 
 /// "Language / மொழி — English": opens [showLanguagePicker]. The title is in
 /// both languages so it can be found whichever language is on screen.
@@ -33,7 +34,7 @@ class LanguageTile extends StatelessWidget {
 
 /// English / தமிழ் (Tamil), each written in its own script. Applies at once.
 Future<void> showLanguagePicker(BuildContext context, LanguageSettings settings) async {
-  final picked = await showDialog<Locale>(
+  final picked = await showAppDialog<Locale>(
     context: context,
     builder: (context) => SimpleDialog(
       title: Text(context.l10n.languageRowTitle),

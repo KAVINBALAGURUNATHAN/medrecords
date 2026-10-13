@@ -28,7 +28,7 @@ Future<MedicationPlanDraft?> showPlanSetupSheet(
   PlanSuggestionInfo? suggestion,
   bool editing = false,
 }) {
-  return showModalBottomSheet<MedicationPlanDraft>(
+  return showModalBottomSheet<MedicationPlanDraft>(sheetAnimationStyle: AppMotion.sheetStyle, 
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

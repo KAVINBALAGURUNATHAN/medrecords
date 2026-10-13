@@ -26,7 +26,7 @@ Future<ReminderDraft?> showReminderSheet(
   List<ReminderQuickPick> quickPicks = const [],
   DateTime Function() clock = appNow,
 }) {
-  return showModalBottomSheet<ReminderDraft>(
+  return showModalBottomSheet<ReminderDraft>(sheetAnimationStyle: AppMotion.sheetStyle, 
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import 'motion.dart';
 
 /// The main action on a screen. Shows a spinner and [loadingLabel] while
 /// [loading], and is disabled meanwhile so it cannot be tapped twice.
@@ -23,7 +24,10 @@ class PrimaryButton extends StatelessWidget {
   final bool destructive;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      PressScale(enabled: onPressed != null && !loading, child: _button(context));
+
+  Widget _button(BuildContext context) {
     final style = destructive
         ? FilledButton.styleFrom(
             backgroundColor: AppColors.errorStrong,
@@ -66,7 +70,9 @@ class SecondaryButton extends StatelessWidget {
   final IconData? icon;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => PressScale(enabled: onPressed != null, child: _button());
+
+  Widget _button() {
     if (icon == null) {
       return OutlinedButton(onPressed: onPressed, child: Text(label));
     }

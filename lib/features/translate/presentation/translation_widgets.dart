@@ -71,7 +71,7 @@ class TamilTestName extends StatelessWidget {
 /// A small sheet: the Tamil name, its plain Tamil meaning (what it
 /// measures, no interpretation), and the name as printed on the report.
 Future<void> showGlossarySheet(BuildContext context, {required GlossaryEntry entry, required String printedName}) =>
-    showModalBottomSheet<void>(
+    showModalBottomSheet<void>(sheetAnimationStyle: AppMotion.sheetStyle, 
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -107,7 +107,7 @@ Future<void> showGlossarySheet(BuildContext context, {required GlossaryEntry ent
 /// One-time consent before the Tamil model is downloaded. True only when
 /// the person taps Download.
 Future<bool> showTamilModelConsentSheet(BuildContext context) async {
-  final ok = await showModalBottomSheet<bool>(
+  final ok = await showModalBottomSheet<bool>(sheetAnimationStyle: AppMotion.sheetStyle, 
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
