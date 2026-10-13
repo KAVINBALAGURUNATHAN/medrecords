@@ -280,7 +280,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(context.l10n.appTitle),
+        title: Text(context.l10n.recordsScreenTitle),
         actions: [
           IconButton(tooltip: context.l10n.searchLabel, icon: const Icon(AppIcons.search), onPressed: () => _push(const SearchScreen())),
           IconButton(

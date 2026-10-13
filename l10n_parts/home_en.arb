@@ -1,16 +1,23 @@
 {
   "navToday": "Today",
-  "@navToday": {"description": "Bottom tab. Must fit 5 tabs at 360dp: keep very short."},
+  "@navToday": {
+    "description": "Bottom tab. Must fit 5 tabs at 360dp: keep very short."
+  },
   "navRecords": "Records",
   "navVisits": "Visits",
-  "@navVisits": {"description": "Bottom tab for appointments (short)."},
+  "@navVisits": {
+    "description": "Bottom tab for appointments (short)."
+  },
   "navVisitsTooltip": "Appointments",
   "navMedicines": "Medicines",
   "navMore": "More",
-
   "moreTitle": "More",
   "moreTrends": "Trends",
   "moreMedicineHistory": "Medicine history",
   "moreEmergencyCard": "Emergency card",
-  "moreShareWithDoctor": "Share with doctor"
+  "moreShareWithDoctor": "Share with doctor",
+  "recordsScreenTitle": "Medical Records",
+  "@recordsScreenTitle": {
+    "description": "Title of the Records (timeline) screen; short in Tamil so it fits next to the actions."
+  }
 }

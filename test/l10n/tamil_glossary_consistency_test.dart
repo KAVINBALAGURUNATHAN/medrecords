@@ -23,8 +23,8 @@ void main() {
       // Bottom tabs.
       'navToday': 'இன்று',
       'navRecords': 'பதிவுகள்',
-      'navVisits': 'வருகைகள்',
-      'navMedicines': 'மருந்துகள்',
+      'navVisits': 'வருகை',
+      'navMedicines': 'மருந்து',
       'navMore': 'மேலும்',
       // Buttons: short verb forms.
       'save': 'சேமி',
@@ -126,6 +126,9 @@ void main() {
       'Unknown': 'unknown person vs unknown blood group',
       'Recently prescribed': 'medicines-tab header vs emergency-card heading that needs the noun',
       'Done': 'button (முடிந்தது) vs list section (முடிந்தவை)',
+      'Medicines': 'short bottom-tab label (மருந்து) vs screen titles (மருந்துகள்)',
+      'Visits': 'short bottom-tab label (வருகை) vs headings',
+      'Medical Records': 'app name (மருத்துவப் பதிவுகள்) vs short Records screen title (பதிவுகள்)',
       'Skipped': 'dose status (தவிர்க்கப்பட்டது) vs summary-tile count label (தவிர்த்தவை)',
       'Missed': 'dose status (தவறியது) vs summary-tile count label (தவறியவை)',
     };

@@ -1872,13 +1872,13 @@ class AppLocalizationsTa extends AppLocalizations {
   String get navRecords => 'பதிவுகள்';
 
   @override
-  String get navVisits => 'வருகைகள்';
+  String get navVisits => 'வருகை';
 
   @override
   String get navVisitsTooltip => 'டாக்டர் சந்திப்புகள்';
 
   @override
-  String get navMedicines => 'மருந்துகள்';
+  String get navMedicines => 'மருந்து';
 
   @override
   String get navMore => 'மேலும்';
@@ -1897,6 +1897,9 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get moreShareWithDoctor => 'டாக்டரிடம் பகிர்';
+
+  @override
+  String get recordsScreenTitle => 'பதிவுகள்';
 
   @override
   String get medDoseStatusTaken => 'எடுக்கப்பட்டது';

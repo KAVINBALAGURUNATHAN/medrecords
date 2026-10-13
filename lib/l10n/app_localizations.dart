@@ -3152,6 +3152,12 @@ abstract class AppLocalizations {
   /// **'Share with doctor'**
   String get moreShareWithDoctor;
 
+  /// Title of the Records (timeline) screen; short in Tamil so it fits next to the actions.
+  ///
+  /// In en, this message translates to:
+  /// **'Medical Records'**
+  String get recordsScreenTitle;
+
   /// No description provided for @medDoseStatusTaken.
   ///
   /// In en, this message translates to:

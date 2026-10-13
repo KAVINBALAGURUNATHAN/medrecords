@@ -1347,6 +1347,10 @@
   "moreMedicineHistory": "Medicine history",
   "moreEmergencyCard": "Emergency card",
   "moreShareWithDoctor": "Share with doctor",
+  "recordsScreenTitle": "Medical Records",
+  "@recordsScreenTitle": {
+    "description": "Title of the Records (timeline) screen; short in Tamil so it fits next to the actions."
+  },
   "medDoseStatusTaken": "Taken",
   "medDoseStatusSkipped": "Skipped",
   "medDoseStatusMissed": "Missed",

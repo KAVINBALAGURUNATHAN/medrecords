@@ -1889,6 +1889,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreShareWithDoctor => 'Share with doctor';
 
   @override
+  String get recordsScreenTitle => 'Medical Records';
+
+  @override
   String get medDoseStatusTaken => 'Taken';
 
   @override
