@@ -201,8 +201,8 @@ class DoseBarChart extends StatefulWidget {
 }
 
 class _DoseBarChartState extends State<DoseBarChart> with SingleTickerProviderStateMixin {
-  late final AnimationController _grow = AnimationController(vsync: this, duration: const Duration(milliseconds: 520));
-  late final Animation<double> _curve = CurvedAnimation(parent: _grow, curve: Curves.easeOutCubic);
+  late final AnimationController _grow = AnimationController(vsync: this, duration: const Duration(milliseconds: 280));
+  late final Animation<double> _curve = CurvedAnimation(parent: _grow, curve: AppMotion.enter);
   bool _started = false;
 
   @override

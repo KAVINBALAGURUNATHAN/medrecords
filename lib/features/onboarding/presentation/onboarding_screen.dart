@@ -79,8 +79,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   void _goTo(int page) => _pages.animateToPage(
         page,
-        duration: const Duration(milliseconds: 250),
-        curve: Curves.easeOut,
+        duration: AppMotion.page,
+        curve: AppMotion.enter,
       );
 
   /// Get started also saves a name that was typed but not yet added.
@@ -434,7 +434,8 @@ class _Dots extends StatelessWidget {
         for (var i = 0; i < count; i++)
           ExcludeSemantics(
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
+              duration: AppMotion.small,
+              curve: AppMotion.enter,
               margin: const EdgeInsets.symmetric(horizontal: 4),
               width: i == current ? 20 : 8,
               height: 8,

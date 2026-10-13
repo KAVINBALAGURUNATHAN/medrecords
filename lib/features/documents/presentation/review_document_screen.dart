@@ -486,8 +486,8 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     await Scrollable.ensureVisible(
       target.key.currentContext!,
       alignment: 0.15,
-      duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 300),
-      curve: Curves.easeInOut,
+      duration: reduceMotion ? Duration.zero : AppMotion.page,
+      curve: AppMotion.exit,
     );
     if (mounted) target.focus.requestFocus();
   }
