@@ -8,7 +8,7 @@ import '../../timeline/presentation/timeline_screen.dart';
 import '../../today/presentation/today_screen.dart';
 import 'more_screen.dart';
 import '../../../l10n/l10n.dart';
-import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/app_theme.dart';
 
 /// The app's main sections, switched with a bottom navigation bar:
 /// Today (when medicines and the dose log are available), Records (the
@@ -82,12 +82,11 @@ class _HomeShellState extends State<HomeShell> {
         if (scope.medicines != null)
           _Section('medicines', l.navMedicines, AppIcons.medication, AppIcons.medication,
               (_) => const MedicinesScreen()),
-        _Section('more', l.navMore, AppIcons.menu, AppIcons.menuOpen, (_) => const MoreScreen()),
+        _Section('more', l.navMore, AppIcons.menu, AppIcons.menu, (_) => const MoreScreen()),
       ];
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final sections = _sections(AppScope.of(context), context.l10n);
     if (_index >= sections.length) _index = 0;
     final current = sections[_index];
@@ -107,13 +106,12 @@ class _HomeShellState extends State<HomeShell> {
               ),
         ],
       ),
-      bottomNavigationBar: NavigationBarTheme(
-        data: NavigationBarThemeData(
-          labelTextStyle: WidgetStateProperty.resolveWith(
-            (states) => theme.textTheme.labelLarge?.copyWith(
-              fontWeight: states.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
-            ),
-          ),
+      // White bar on a hairline: the tinted pages end cleanly above it. The
+      // selected tab: a soft blue pill and the same icon, filled.
+      bottomNavigationBar: DecoratedBox(
+        decoration: const BoxDecoration(
+          color: AppColors.card,
+          border: Border(top: BorderSide(color: AppColors.hairline)),
         ),
         child: NavigationBar(
           selectedIndex: _index,
@@ -123,7 +121,7 @@ class _HomeShellState extends State<HomeShell> {
             for (final s in sections)
               NavigationDestination(
                 icon: Icon(s.icon),
-                selectedIcon: Icon(s.selectedIcon),
+                selectedIcon: Icon(s.selectedIcon, fill: 1),
                 label: s.label,
                 tooltip: s.tooltip,
               ),
