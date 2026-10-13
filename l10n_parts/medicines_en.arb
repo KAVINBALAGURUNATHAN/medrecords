@@ -831,5 +831,37 @@
     }
   },
   "medScheduleAppointment": "Schedule appointment",
-  "medSetTimes": "Set times"
+  "medSetTimes": "Set times",
+  "medStatTaken": "Taken",
+  "medStatMissed": "Missed",
+  "medStatSkipped": "Skipped",
+  "medPercentTaken": "{percent}% of doses taken",
+  "@medPercentTaken": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "medSkippedMeaning": "Skipped: you chose Skip.",
+  "medMissedMeaning": "{hours, plural, =1{Missed: not marked within 1 hour of the time.} other{Missed: not marked within {hours} hours of the time.}}",
+  "@medMissedMeaning": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "medStillDue": "Still due",
+  "medShowMoreCount": "{count, plural, =1{Show 1 more} other{Show {count} more}}",
+  "@medShowMoreCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "medShowFewer": "Show fewer",
+  "medTapBarHint": "Tap a day to see its doses.",
+  "medDayDetailsHint": "Show this day's doses"
 }

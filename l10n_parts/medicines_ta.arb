@@ -225,6 +225,22 @@
   "medFoundInRecordReminders": "இந்தப் பதிவில் கிடைத்தவை. வேண்டாதவற்றின் டிக்கை எடுத்துவிடுங்கள்; மாற்ற, அதைத் தட்டுங்கள்.",
   "medFoundInRecordFollowUp": "இந்தப் பதிவில் கிடைத்தது. இதற்கு ஒரு சந்திப்பை அமைக்கலாம்.",
   "medTurnOnReminders": "{count, plural, =1{1 நினைவூட்டலை இயக்கு} other{{count} நினைவூட்டல்களை இயக்கு}}",
+<<<<<<< HEAD
   "medScheduleAppointment": "சந்திப்பை அமை",
   "medSetTimes": "நேரம் அமை"
+=======
+  "medScheduleAppointment": "டாக்டர் சந்திப்பை அமை",
+  "medSetTimes": "நேரம் அமை",
+  "medStatTaken": "எடுத்தவை",
+  "medStatMissed": "தவறியவை",
+  "medStatSkipped": "தவிர்த்தவை",
+  "medPercentTaken": "{percent}% டோஸ் எடுக்கப்பட்டது",
+  "medSkippedMeaning": "தவிர்த்தவை: நீங்கள் “தவிர்” என்று தட்டியவை.",
+  "medMissedMeaning": "{hours, plural, =1{தவறியவை: நேரத்திலிருந்து 1 மணி நேரத்துக்குள் குறிக்கப்படாதவை.} other{தவறியவை: நேரத்திலிருந்து {hours} மணி நேரத்துக்குள் குறிக்கப்படாதவை.}}",
+  "medStillDue": "இன்னும் எடுக்க வேண்டியவை",
+  "medShowMoreCount": "{count, plural, =1{மேலும் 1 காட்டு} other{மேலும் {count} காட்டு}}",
+  "medShowFewer": "குறைவாகக் காட்டு",
+  "medTapBarHint": "ஒரு நாளின் டோஸ்களைப் பார்க்க அதைத் தட்டவும்.",
+  "medDayDetailsHint": "இந்த நாளின் டோஸ்களைக் காட்டு"
+>>>>>>> worktree-agent-a29fdc13f2a1e5858
 }
