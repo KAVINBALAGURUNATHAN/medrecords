@@ -209,6 +209,15 @@ Timeline overflow menu → **Emergency card**, or the small red **Emergency** ch
 - The doctor-summary PDF, notifications, the shared emergency-card text and the in-app privacy policy follow the chosen language (`docs/privacy_policy.md` stays English). In the PDF, Tamil uses the bundled Noto Sans Tamil fallback; the pdf package does not shape complex scripts, so some Tamil vowel signs and conjuncts can look different from the app (still readable).
 - **Tamil strings need native-speaker review before release.** Term choices: `docs/tamil_glossary.md`.
 
+#### Tamil help for document data (`lib/features/translate/`)
+
+Document data is never replaced: Tamil is shown alongside, labelled, and only when the app language is Tamil. English mode is unchanged.
+
+- **Medical word list** `assets/data/medical_terms_ta.json` (~350 entries: common Indian lab tests, scans and clinical words, each with aliases, a Tamil name and a one-line plain meaning of what it measures / means; no interpretation, no advice). **AI-drafted; must be reviewed by a native Tamil speaker and a doctor before release.** `MedicalGlossary` matches with the trends rules (`normalizeTestName`: case, punctuation, trailing specimen ignored); a urine specimen stays part of the key so a urine test is never explained as a blood test; a name shared by two entries is dropped (a test checks there are none). The Tamil name appears under test names on record details, the lab table and record cards; tap (details) opens the meaning and "Name on report: …". Under free text, clinical words found in it are listed with their Tamil names.
+- **"Show in Tamil" (தமிழில் காட்டு)** under diagnosis, notes, follow-up instructions, scan impression and medicine instructions: on-device Google ML Kit translation (`google_mlkit_translation`) behind `TextTranslator` (fake in tests). The ~30 MB Tamil model is downloaded only after a one-time consent sheet (Wi-Fi recommended, text stays on the phone); progress is an indeterminate bar (ML Kit reports no percentage). `MlKitTextTranslator.translate` refuses when the model is missing, because the plugin would otherwise download it silently. Settings → Language shows the model and can delete it.
+- **Safety guards** (`translation_guard.dart`): numbers, units, dose patterns (1-0-1, ½-0-½), durations (5 days, x 5d), dates, times, and names kept as written (the record's medicines, tests, doctor, hospital, place, patient + the bundled medicine names and glossary test names) are replaced by placeholders `[1]…[n]` before translating. The result is shown only if every placeholder comes back exactly once and no number was added; otherwise "இந்த உரையை பாதுகாப்பாக மொழிபெயர்க்க முடியவில்லை". The translation is shown below the original in a box labelled "இயந்திர மொழிபெயர்ப்பு — தவறாக இருக்கலாம்".
+- **Cache:** in memory for the session only (no schema change, nothing extra in backups, nothing left from deleted records).
+
 ### Onboarding, privacy policy, disclaimers
 
 - The app's public name is the single constant `AppInfo.name` (`lib/core/config/app_info.dart`); the privacy contact `AppInfo.privacyContact` is a placeholder (TODO before release).
