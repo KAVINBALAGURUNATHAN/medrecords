@@ -236,6 +236,6 @@
   "medStillDue": "இன்னும் எடுக்க வேண்டியவை",
   "medShowMoreCount": "{count, plural, =1{மேலும் 1 காட்டு} other{மேலும் {count} காட்டு}}",
   "medShowFewer": "குறைவாகக் காட்டு",
-  "medTapBarHint": "ஒரு நாளின் டோஸ்களைப் பார்க்க அதைத் தட்டவும்.",
+  "medTapBarHint": "ஒரு நாளின் டோஸ்களைப் பார்க்க அதைத் தட்டுங்கள்.",
   "medDayDetailsHint": "இந்த நாளின் டோஸ்களைக் காட்டு"
 }

@@ -126,6 +126,8 @@ void main() {
       'Unknown': 'unknown person vs unknown blood group',
       'Recently prescribed': 'medicines-tab header vs emergency-card heading that needs the noun',
       'Done': 'button (முடிந்தது) vs list section (முடிந்தவை)',
+      'Skipped': 'dose status (தவிர்க்கப்பட்டது) vs summary-tile count label (தவிர்த்தவை)',
+      'Missed': 'dose status (தவறியது) vs summary-tile count label (தவறியவை)',
     };
     final byEnglish = <String, Set<String>>{};
     for (final MapEntry(:key, :value) in en.entries) {

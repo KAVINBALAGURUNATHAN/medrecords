@@ -2910,7 +2910,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get medShowFewer => 'குறைவாகக் காட்டு';
 
   @override
-  String get medTapBarHint => 'ஒரு நாளின் டோஸ்களைப் பார்க்க அதைத் தட்டவும்.';
+  String get medTapBarHint => 'ஒரு நாளின் டோஸ்களைப் பார்க்க அதைத் தட்டுங்கள்.';
 
   @override
   String get medDayDetailsHint => 'இந்த நாளின் டோஸ்களைக் காட்டு';
