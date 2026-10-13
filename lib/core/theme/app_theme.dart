@@ -350,17 +350,19 @@ abstract final class AppTheme {
         ),
       ),
       tabBarTheme: TabBarThemeData(
-        labelColor: AppColors.navy,
+        labelColor: AppColors.primary,
         unselectedLabelColor: AppColors.textSecondary,
         dividerColor: AppColors.hairline,
         indicatorSize: TabBarIndicatorSize.tab,
-        indicator: BoxDecoration(
-          color: AppColors.card,
-          borderRadius: BorderRadius.circular(999),
-          boxShadow: AppShadows.card,
+        // A short rounded bar under the selected tab (plus bold text).
+        indicator: const UnderlineTabIndicator(
+          borderSide: BorderSide(width: 3, color: AppColors.primary),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(3)),
+          insets: EdgeInsets.symmetric(horizontal: 28),
         ),
-        splashFactory: NoSplash.splashFactory,
-        overlayColor: WidgetStateProperty.all(Colors.transparent),
+        overlayColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.pressed) ? AppColors.navy.withValues(alpha: 0.06) : null,
+        ),
         labelStyle: textTheme.titleSmall?.copyWith(fontSize: 16, letterSpacing: 0, fontWeight: FontWeight.w700),
         unselectedLabelStyle:
             textTheme.titleSmall?.copyWith(fontSize: 16, letterSpacing: 0, fontWeight: FontWeight.w500),

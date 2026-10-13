@@ -288,7 +288,6 @@ class _DocumentRemindersSheetState extends State<DocumentRemindersSheet> {
       decoration: BoxDecoration(
         color: AppColors.lightBlue,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

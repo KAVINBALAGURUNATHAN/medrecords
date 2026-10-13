@@ -78,7 +78,7 @@ class _TextPreviewScreenState extends State<TextPreviewScreen> {
             decoration: BoxDecoration(
               color: AppColors.card,
               borderRadius: BorderRadius.circular(AppTheme.radius),
-              border: Border.all(color: AppColors.border),
+              boxShadow: AppShadows.card,
             ),
             padding: const EdgeInsets.all(16),
             child: SelectableText(

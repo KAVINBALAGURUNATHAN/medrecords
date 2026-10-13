@@ -69,7 +69,7 @@ class MedicinesTab extends StatelessWidget {
     final recent = recentlyPrescribed(documents.where(person.matches).toList(), allPlans, now: now);
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+      padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.md, AppSpacing.screen, AppSpacing.xxl),
       children: [
         Text(
           l.medTabIntro,
@@ -269,7 +269,7 @@ class PlanCard extends StatelessWidget {
                             padding: const EdgeInsets.only(top: 6),
                             child: Text(
                               l.medPausedNoReminders,
-                              style: theme.textTheme.labelLarge?.copyWith(color: AppColors.errorStrong),
+                              style: theme.textTheme.labelLarge?.copyWith(color: AppColors.coral),
                             ),
                           ),
                       ],
