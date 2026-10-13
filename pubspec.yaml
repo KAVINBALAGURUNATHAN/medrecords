@@ -61,6 +61,7 @@ dependencies:
   flutter_timezone: ^5.1.1
   url_launcher: ^6.3.3
   clock: ^1.1.3
+  google_mlkit_translation: ^0.15.1
 
 dev_dependencies:
   flutter_test:
@@ -95,6 +96,9 @@ flutter:
     - assets/fonts/
     # Curated medicine names for on-device spelling suggestions (no dosing).
     - assets/data/medicine_names.txt
+    # Tamil names + plain meanings of common lab tests and medical words
+    # (AI-drafted, needs native/medical review; see README).
+    - assets/data/medical_terms_ta.json
 
   # Static Roboto bundled so text looks the same on every phone. Android 15's
   # system Roboto is a variable font, and Flutter draws its medium/bold

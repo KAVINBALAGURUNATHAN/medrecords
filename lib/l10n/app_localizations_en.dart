@@ -4940,6 +4940,121 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get trShowInTamil => 'Show in Tamil';
+
+  @override
+  String get trHideTranslation => 'Hide translation';
+
+  @override
+  String get trMachineLabel => 'Machine translation — may be inaccurate';
+
+  @override
+  String get trUnsafe => 'This text could not be translated safely';
+
+  @override
+  String get trFailed => 'Could not translate. Try again later.';
+
+  @override
+  String get trTranslating => 'Translating on this phone…';
+
+  @override
+  String get trDownloading => 'Downloading the Tamil model (about 30 MB)…';
+
+  @override
+  String get trDownloadFailed =>
+      'Could not download the Tamil model. Check the internet connection and try again.';
+
+  @override
+  String get trKeptAsWritten =>
+      'Medicine names, numbers, doses, dates and test names are kept as written.';
+
+  @override
+  String get trConsentTitle => 'Download the Tamil translation model?';
+
+  @override
+  String get trConsentSize =>
+      'To translate, the phone needs a Tamil language model from Google ML Kit. It is downloaded once (about 30 MB). Wi-Fi is recommended.';
+
+  @override
+  String get trConsentOnPhone =>
+      'After that, translation happens on this phone. The text of your records is not sent anywhere.';
+
+  @override
+  String get trConsentAccuracy =>
+      'Machine translation can be wrong. The original text always stays on screen; check with your doctor.';
+
+  @override
+  String get trConsentDelete =>
+      'You can delete the model in Settings → Language.';
+
+  @override
+  String get trConsentDownload => 'Download';
+
+  @override
+  String get trConsentNotNow => 'Not now';
+
+  @override
+  String get trMedicalWords => 'Medical words';
+
+  @override
+  String trNameOnReport(String name) {
+    return 'Name on report: $name';
+  }
+
+  @override
+  String get trMeaningTitle => 'What it means';
+
+  @override
+  String get trGlossaryNote =>
+      'A general explanation of the word, not of your result. Ask your doctor about your results.';
+
+  @override
+  String trGlossarySemantics(String tamil) {
+    return 'Tamil name: $tamil. Tap for the meaning.';
+  }
+
+  @override
+  String get trModelTitle => 'Tamil translation model';
+
+  @override
+  String get trModelDownloaded => 'Downloaded, on this phone (about 30 MB).';
+
+  @override
+  String get trModelNotDownloaded =>
+      'Not downloaded. It is downloaded only when you tap “Show in Tamil” and agree.';
+
+  @override
+  String get trModelDelete => 'Delete';
+
+  @override
+  String get trModelDeleteTitle => 'Delete the Tamil translation model?';
+
+  @override
+  String get trModelDeleteMessage =>
+      'About 30 MB is freed. Your records are not changed. It can be downloaded again from “Show in Tamil”.';
+
+  @override
+  String get trModelDeleted => 'Tamil translation model deleted';
+
+  @override
+  String get trModelDeleteFailed => 'Could not delete the Tamil model';
+
+  @override
+  String get ppTranslateTitle => 'Tamil translation';
+
+  @override
+  String get ppTranslate1 =>
+      'When the app is in Tamil, you can tap “Show in Tamil” under text from a document. The first time, and only after you agree, the phone downloads a Tamil language model from Google ML Kit (about 30 MB). Translation then happens on the phone: the text of your records is not sent anywhere. Medicine and test names, numbers, doses and dates are kept as written, the original text is always shown, and translations are kept only in memory until the app closes. You can delete the model in Settings → Language.';
+
+  @override
+  String get permInternetReasonTr =>
+      'Used once to download the Tamil translation model, only after you agree, and in builds that offer cloud reading to send one document for cloud reading after you choose it. Your records are never uploaded otherwise.';
+
+  @override
+  String get permNetworkReasonTr =>
+      'Added by Google’s ML Kit libraries (text recognition and translation), which can check whether the phone is online, for example before downloading the Tamil model. The app itself does not use it.';
+
+  @override
   String get trendsTitle => 'Trends';
 
   @override

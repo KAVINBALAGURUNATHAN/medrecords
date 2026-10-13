@@ -11,6 +11,7 @@ import '../../about/presentation/about_section.dart';
 import '../../medicines/presentation/reminder_settings_section.dart';
 import '../../security/presentation/security_scope.dart';
 import '../../security/presentation/security_section.dart';
+import '../../translate/presentation/translation_widgets.dart';
 import 'cloud_ai_section.dart';
 import 'language_picker.dart';
 import '../../../l10n/l10n.dart';
@@ -43,6 +44,10 @@ class SettingsScreen extends StatelessWidget {
           if (language != null) ...[
             SectionHeader(l.settingsLanguageHeader),
             LanguageTile(settings: language),
+            if (AppScope.of(context).translation case final translation?) ...[
+              const SizedBox(height: AppSpacing.sm),
+              TranslationModelTile(translation: translation),
+            ],
             const SizedBox(height: AppSpacing.xxl),
           ],
           SectionHeader(l.settingsPrivacyHeader),

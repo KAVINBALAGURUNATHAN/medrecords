@@ -8,6 +8,7 @@ import '../../../core/utils/date_format.dart';
 import '../../documents/domain/follow_up.dart';
 import '../../documents/domain/medical_document.dart';
 import '../../../l10n/l10n.dart';
+import '../../translate/presentation/translation_widgets.dart';
 import '../domain/appointment.dart';
 import 'appointment_flows.dart';
 
@@ -111,6 +112,7 @@ class _FollowUpSectionState extends State<FollowUpSection> {
             ],
           ),
         ),
+        if (instructions != null && instructions.isNotEmpty) ShowInTamil(text: instructions, document: doc),
         if (lines.check)
           Padding(
             padding: const EdgeInsets.only(top: AppSpacing.xs),

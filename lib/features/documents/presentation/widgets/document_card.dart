@@ -11,6 +11,7 @@ import '../../../trends/domain/lab_values.dart';
 import '../../domain/medical_details.dart';
 import '../../domain/medical_document.dart';
 import '../../domain/medicine_readable.dart';
+import '../../../translate/presentation/translation_widgets.dart';
 
 extension DocumentTypeIcon on DocumentType {
   IconData get icon => switch (this) {
@@ -324,7 +325,15 @@ class _LabLine extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
-            child: Text(row.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodyMedium),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(row.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodyMedium),
+                // Tamil mode: the Tamil name (the card is one button; the
+                // meaning opens from the record's details).
+                TamilTestName(printedName: row.name, interactive: false, maxLines: 1),
+              ],
+            ),
           ),
           const SizedBox(width: 12),
           Flexible(
