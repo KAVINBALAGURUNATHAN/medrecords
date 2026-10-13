@@ -233,13 +233,13 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             EmptyNote(
-              icon: Icons.medication_outlined,
+              icon: AppIcons.medication,
               title: l.todayNoMedicineReminders,
               message: l.todayNoMedicineRemindersMessage,
             ),
             const SizedBox(height: 8),
             OutlinedButton.icon(
-              icon: const Icon(Icons.alarm_add_outlined),
+              icon: const Icon(AppIcons.alarmAdd),
               label: Text(l.todaySetMedicineReminders),
               onPressed: () => addMedicineByHand(context, personId: _person.personId),
             ),
@@ -307,7 +307,7 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver {
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
           child: Row(
             children: [
-              const ExcludeSemantics(child: Icon(Icons.insights_outlined, color: AppColors.primary)),
+              const ExcludeSemantics(child: Icon(AppIcons.insights, color: AppColors.primary)),
               const SizedBox(width: 8),
               Expanded(child: Text(adherenceLine(counts, days: adherenceDays, l10n: l), style: theme.textTheme.bodyLarge)),
             ],
@@ -496,13 +496,13 @@ class WeekStrip extends StatelessWidget {
                 child: Row(
                   children: [
                     const SizedBox(width: 4),
-                    Icon(missed > 0 ? Icons.error_outline : Icons.check_circle_outline,
+                    Icon(missed > 0 ? AppIcons.error : AppIcons.checkCircle,
                         color: missed > 0 ? AppColors.errorStrong : AppColors.primary),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(line, style: AppTheme.fieldValue.copyWith(fontSize: 17)),
                     ),
-                    const Icon(Icons.chevron_right, color: AppColors.primary),
+                    const Icon(AppIcons.chevronRight, color: AppColors.primary),
                   ],
                 ),
               ),
@@ -619,7 +619,7 @@ class _DoseCardState extends State<DoseCard> {
                   child: FilledButton.icon(
                     style: FilledButton.styleFrom(minimumSize: buttonSize),
                     onPressed: _busy ? null : () => _mark(DoseStatus.taken),
-                    icon: const Icon(Icons.check),
+                    icon: const Icon(AppIcons.check),
                     label: Text(l.todayTakenButton),
                   ),
                 ),
@@ -630,7 +630,7 @@ class _DoseCardState extends State<DoseCard> {
                   child: OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(minimumSize: buttonSize),
                     onPressed: _busy ? null : () => _mark(DoseStatus.skipped),
-                    icon: const Icon(Icons.redo),
+                    icon: const Icon(AppIcons.redo),
                     label: Text(l.todaySkipButton),
                   ),
                 ),
@@ -643,7 +643,7 @@ class _DoseCardState extends State<DoseCard> {
                   child: OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(minimumSize: buttonSize),
                     onPressed: _busy ? null : _undo,
-                    icon: const Icon(Icons.undo),
+                    icon: const Icon(AppIcons.undo),
                     label: Text(l.todayUndoButton),
                   ),
                 ),
@@ -709,7 +709,7 @@ class _NextAppointmentCard extends StatelessWidget {
               alignment: Alignment.centerLeft,
               child: OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(minimumSize: const Size(120, 56)),
-                icon: const Icon(Icons.open_in_new),
+                icon: const Icon(AppIcons.openInNew),
                 label: Text(l.todayView),
                 onPressed: () => openAppointment(context, a.id),
               ),
@@ -739,7 +739,7 @@ class _NoAppointment extends StatelessWidget {
             const SizedBox(height: 8),
             OutlinedButton.icon(
               style: OutlinedButton.styleFrom(minimumSize: const Size(120, 56)),
-              icon: const Icon(Icons.add),
+              icon: const Icon(AppIcons.add),
               label: Text(context.l10n.add),
               onPressed: () => createManualAppointment(context, personId: personId),
             ),
@@ -763,7 +763,7 @@ class _GettingStarted extends StatelessWidget {
     final l = context.l10n;
     final steps = <(IconData, String, String, String, VoidCallback)>[
       (
-        Icons.description_outlined,
+        AppIcons.description,
         l.todayAddReport,
         l.todayAddReportText,
         l.todayAddReport,
@@ -771,7 +771,7 @@ class _GettingStarted extends StatelessWidget {
       ),
       if (scope.medicines != null)
         (
-          Icons.alarm_add_outlined,
+          AppIcons.alarmAdd,
           l.todaySetMedicineReminders,
           l.todaySetRemindersText,
           l.todaySetMedicineReminders,
@@ -779,7 +779,7 @@ class _GettingStarted extends StatelessWidget {
         ),
       if (scope.appointments != null)
         (
-          Icons.event_outlined,
+          AppIcons.event,
           l.todayAddAppointment,
           l.todayAddAppointmentText,
           l.todayAddAppointment,

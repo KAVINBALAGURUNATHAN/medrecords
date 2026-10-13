@@ -119,8 +119,8 @@ void main() {
       expect(find.bySemanticsLabel('Tuesday, 29 September 2026: None missed: 1 taken, 1 skipped'), findsOneWidget);
       expect(find.bySemanticsLabel('Today, Friday, 2 October 2026: In progress: 1 taken, 1 still due'), findsOneWidget);
       // Shape as well as colour.
-      expect(find.byIcon(Icons.cancel), findsOneWidget);
-      expect(find.byIcon(Icons.more_horiz), findsOneWidget);
+      expect(find.byIcon(AppIcons.cancel), findsOneWidget);
+      expect(find.byIcon(AppIcons.moreHoriz), findsOneWidget);
       expect(find.text('3 doses missed this week'), findsOneWidget);
 
       await _tap(tester, find.text('3 doses missed this week'));

@@ -46,7 +46,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
       appBar: AppBar(title: Text(l.apptTitle)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _new,
-        icon: const Icon(Icons.add),
+        icon: const Icon(AppIcons.add),
         label: Text(l.apptNew),
         tooltip: l.apptNewTooltip,
       ),
@@ -86,10 +86,10 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                 Expanded(
                   child: mine.isEmpty
                       ? EmptyState(
-                          icon: Icons.event_outlined,
+                          icon: AppIcons.event,
                           title: all.isEmpty ? l.apptEmptyTitle : l.apptEmptyFor(personFilterLabel(_person, people ?? const [], l10n: l)),
                           message: l.apptEmptyMessage,
-                          action: PrimaryButton(label: l.apptNew, icon: Icons.add, onPressed: _new),
+                          action: PrimaryButton(label: l.apptNew, icon: AppIcons.add, onPressed: _new),
                         )
                       : ListView(
                           padding: const EdgeInsets.fromLTRB(16, 4, 16, AppSpacing.fabClearance),
@@ -192,7 +192,7 @@ class AppointmentCard extends StatelessWidget {
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(a.reminderEnabled ? Icons.alarm_on : Icons.alarm_off, size: 20, color: AppColors.primary),
+                        Icon(a.reminderEnabled ? AppIcons.alarmOn : AppIcons.alarmOff, size: 20, color: AppColors.primary),
                         const SizedBox(width: 4),
                         Flexible(child: Text(a.reminderEnabled ? reminderSummary(a.toDraft(), l10n: l) : l.apptNoReminder, style: muted)),
                       ],

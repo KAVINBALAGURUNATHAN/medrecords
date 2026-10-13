@@ -24,10 +24,10 @@ class SecuritySection extends StatelessWidget {
         if (backup != null)
           Card(
             child: ListTile(
-              leading: const Icon(Icons.settings_backup_restore_outlined, color: AppColors.primary),
+              leading: const Icon(AppIcons.settingsBackupRestore, color: AppColors.primary),
               title: Text(context.l10n.secBackupTitle),
               subtitle: Text(context.l10n.secBackupSubtitle),
-              trailing: const Icon(Icons.chevron_right, color: AppColors.primary),
+              trailing: const Icon(AppIcons.chevronRight, color: AppColors.primary),
               onTap: () => Navigator.of(context)
                   .push(MaterialPageRoute(builder: (_) => BackupRestoreScreen(actions: backup))),
             ),
@@ -106,7 +106,7 @@ class _AppLockCardState extends State<_AppLockCard> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 SwitchListTile(
-                  secondary: const Icon(Icons.lock_outline, color: AppColors.primary),
+                  secondary: const Icon(AppIcons.lock, color: AppColors.primary),
                   title: Text(l.secAppLock),
                   subtitle: Text(l.secAppLockSubtitle),
                   value: c.enabled,

@@ -44,7 +44,7 @@ Future<PersonFilter?> showSummaryPersonPicker(
           title: Text(label),
           selected: selected,
           trailing: selected
-              ? Icon(Icons.check, color: AppColors.primary, semanticLabel: l.peopleSelected)
+              ? Icon(AppIcons.check, color: AppColors.primary, semanticLabel: l.peopleSelected)
               : null,
           onTap: () => Navigator.pop(sheetContext, value),
         );
@@ -70,8 +70,8 @@ Future<PersonFilter?> showSummaryPersonPicker(
               ),
             ),
             for (final p in people)
-              option(PersonFilter.person(p.id), p.displayName, Icons.person_outline),
-            option(PersonFilter.unassigned, l.sumUnassignedRecords, Icons.help_outline),
+              option(PersonFilter.person(p.id), p.displayName, AppIcons.person),
+            option(PersonFilter.unassigned, l.sumUnassignedRecords, AppIcons.help),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
               child: SecondaryButton(label: l.cancel, onPressed: () => Navigator.pop(sheetContext)),
@@ -213,7 +213,7 @@ class _DoctorSummaryScreenState extends State<DoctorSummaryScreen> {
               );
               body = summary.isEmpty
                   ? EmptyState(
-                      icon: Icons.description_outlined,
+                      icon: AppIcons.description,
                       title: context.l10n.sumNoRecordsFor(summary.name),
                       message: context.l10n.sumNoRecordsMessage(summary.name),
                     )
@@ -230,7 +230,7 @@ class _DoctorSummaryScreenState extends State<DoctorSummaryScreen> {
                         child: PrimaryButton(
                           key: _shareButtonKey,
                           label: context.l10n.sumSharePdf,
-                          icon: Icons.ios_share,
+                          icon: AppIcons.share,
                           loading: _sharing,
                           loadingLabel: context.l10n.sumPreparingPdf,
                           onPressed: () => _share(summary!),
@@ -432,7 +432,7 @@ class _InfoBox extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const ExcludeSemantics(child: Icon(Icons.lock_outline, color: AppColors.primary)),
+          const ExcludeSemantics(child: Icon(AppIcons.lock, color: AppColors.primary)),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),

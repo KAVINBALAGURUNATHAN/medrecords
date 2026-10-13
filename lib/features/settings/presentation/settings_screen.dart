@@ -76,10 +76,10 @@ class SettingsScreen extends StatelessWidget {
             const SectionHeader('Developer'), // l10n-ignore: debug builds only
             Card(
               child: ListTile(
-                leading: const Icon(Icons.storage_outlined, color: AppColors.primary),
+                leading: const Icon(AppIcons.storage, color: AppColors.primary),
                 title: const Text('Database Viewer'), // l10n-ignore: debug builds only
                 subtitle: const Text('Debug builds only'), // l10n-ignore: debug builds only
-                trailing: const Icon(Icons.chevron_right, color: AppColors.primary),
+                trailing: const Icon(AppIcons.chevronRight, color: AppColors.primary),
                 onTap: () =>
                     Navigator.of(context).push(MaterialPageRoute(builder: (_) => const DatabaseViewerScreen())),
               ),
@@ -99,14 +99,14 @@ class _PrivacyCard extends StatelessWidget {
   // Short, plain statements; the technical names are in one small line
   // below for anyone who wants them.
   static List<(IconData, String)> _points(AppLocalizations l) => [
-        (Icons.enhanced_encryption_outlined, l.privacyPointEncrypted),
-        (Icons.cloud_off_outlined, l.privacyPointNoBackups),
+        (AppIcons.enhancedEncryption, l.privacyPointEncrypted),
+        (AppIcons.cloudOff, l.privacyPointNoBackups),
         (
-          Icons.upload_outlined,
+          AppIcons.upload,
           AppFeatures.cloudReadingAvailable ? l.privacyPointUploadCloud : l.privacyPointUploadNone,
         ),
-        (Icons.key_outlined, l.privacyPointBackupPassword),
-        (Icons.warning_amber_outlined, l.privacyPointRooted),
+        (AppIcons.key, l.privacyPointBackupPassword),
+        (AppIcons.warning, l.privacyPointRooted),
       ];
 
   @override
@@ -122,7 +122,7 @@ class _PrivacyCard extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.phone_android_outlined, color: theme.colorScheme.primary),
+                Icon(AppIcons.phone, color: theme.colorScheme.primary),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Text(

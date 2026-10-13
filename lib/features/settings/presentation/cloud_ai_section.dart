@@ -53,7 +53,7 @@ class _CloudAiSectionState extends State<CloudAiSection> {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const ExcludeSemantics(child: Icon(Icons.cloud_outlined, color: AppColors.primary)),
+                    const ExcludeSemantics(child: Icon(AppIcons.cloud, color: AppColors.primary)),
                     const SizedBox(width: 14),
                     Expanded(
                       child: Text(

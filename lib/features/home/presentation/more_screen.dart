@@ -49,7 +49,7 @@ class MoreScreen extends StatelessWidget {
             minTileHeight: 64,
             leading: Icon(icon, color: color),
             title: Text(label, style: Theme.of(context).textTheme.titleMedium),
-            trailing: const Icon(Icons.chevron_right),
+            trailing: const Icon(AppIcons.chevronRight),
             onTap: onTap,
           ),
         );
@@ -58,14 +58,14 @@ class MoreScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
-          item(Icons.show_chart, l.moreTrends, () => _push(context, const TrendsScreen())),
+          item(AppIcons.showChart, l.moreTrends, () => _push(context, const TrendsScreen())),
           if (scope.doseLog != null && scope.medicines != null)
-            item(Icons.event_busy_outlined, l.moreMedicineHistory, () => _push(context, const MissedDosesScreen())),
+            item(AppIcons.eventBusy, l.moreMedicineHistory, () => _push(context, const MissedDosesScreen())),
           if (emergency)
-            item(Icons.emergency_outlined, l.moreEmergencyCard, () => _push(context, const EmergencyCardScreen()),
+            item(AppIcons.emergency, l.moreEmergencyCard, () => _push(context, const EmergencyCardScreen()),
                 color: AppColors.errorStrong),
-          item(Icons.ios_share, l.moreShareWithDoctor, () => _shareWithDoctor(context)),
-          item(Icons.settings_outlined, l.settingsTitle, () => _push(context, const SettingsScreen())),
+          item(AppIcons.share, l.moreShareWithDoctor, () => _shareWithDoctor(context)),
+          item(AppIcons.settings, l.settingsTitle, () => _push(context, const SettingsScreen())),
           if (scope.language case final language?)
             Card(
               elevation: 0,

@@ -21,7 +21,6 @@ import 'package:medrecords/features/medicines/domain/dose_time.dart';
 import 'package:medrecords/features/medicines/domain/medication_plan.dart';
 import 'package:medrecords/features/medicines/presentation/missed_doses_screen.dart';
 import 'package:medrecords/features/people/domain/person.dart';
-import 'package:medrecords/features/settings/application/language_settings.dart';
 import 'package:medrecords/features/settings/presentation/settings_screen.dart';
 import 'package:medrecords/l10n/l10n.dart';
 

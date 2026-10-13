@@ -195,7 +195,7 @@ class _PlanSetupSheetState extends State<PlanSetupSheet> {
                     deleteButtonTooltipMessage: l.medRemoveTimeTooltip(formatDoseTime(context, t)),
                   ),
                 ActionChip(
-                  avatar: const Icon(Icons.add, size: 18, color: AppColors.primary),
+                  avatar: const Icon(AppIcons.add, size: 18, color: AppColors.primary),
                   label: Text(l.medAddTime),
                   materialTapTargetSize: MaterialTapTargetSize.padded,
                   onPressed: () => _editTime(null),
@@ -226,7 +226,7 @@ class _PlanSetupSheetState extends State<PlanSetupSheet> {
             style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
           ),
           const SizedBox(height: 16),
-          PrimaryButton(label: l.save, icon: Icons.check, onPressed: _save),
+          PrimaryButton(label: l.save, icon: AppIcons.check, onPressed: _save),
           const SizedBox(height: 8),
           SecondaryButton(label: l.cancel, onPressed: () => Navigator.pop(context)),
         ],

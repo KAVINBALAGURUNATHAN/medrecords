@@ -54,10 +54,10 @@ String doseStateText(BuildContext context, PlannedDose dose, DoseState state, {D
 const dueNowFor = Duration(minutes: 15);
 
 IconData doseStateIcon(DoseState state) => switch (state) {
-      DoseState.taken => Icons.check_circle,
-      DoseState.skipped => Icons.remove_circle_outline,
-      DoseState.missed => Icons.error_outline,
-      DoseState.due => Icons.schedule,
+      DoseState.taken => AppIcons.checkCircle,
+      DoseState.skipped => AppIcons.skipCircle,
+      DoseState.missed => AppIcons.error,
+      DoseState.due => AppIcons.schedule,
     };
 
 Color doseStateColor(DoseState state) => switch (state) {

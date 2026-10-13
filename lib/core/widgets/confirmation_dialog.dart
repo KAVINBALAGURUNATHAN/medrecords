@@ -54,7 +54,7 @@ Future<bool> showErrorDialog(
   final retry = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
-      icon: Icon(Icons.error_outline,
+      icon: Icon(AppIcons.error,
           color: Theme.of(context).colorScheme.error),
       title: Text(title),
       content: message == null ? null : Text(message),

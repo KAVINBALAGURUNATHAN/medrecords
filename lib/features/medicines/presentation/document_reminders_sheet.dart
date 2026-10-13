@@ -258,7 +258,7 @@ class _DocumentRemindersSheetState extends State<DocumentRemindersSheet> {
             if (hasReminders) ...[
               PrimaryButton(
                 label: l.medTurnOnReminders(n),
-                icon: Icons.alarm_on,
+                icon: AppIcons.alarmOn,
                 onPressed: n == 0
                     ? null
                     : () => Navigator.of(context).pop([
@@ -299,7 +299,7 @@ class _DocumentRemindersSheetState extends State<DocumentRemindersSheet> {
           Align(
             alignment: Alignment.centerLeft,
             child: TextButton.icon(
-              icon: const Icon(Icons.event_available_outlined),
+              icon: const Icon(AppIcons.eventAvailable),
               label: Text(context.l10n.medScheduleAppointment),
               onPressed: () => scheduleAppointmentFromDocument(context, widget.document),
             ),
@@ -346,7 +346,7 @@ class _DocumentRemindersSheetState extends State<DocumentRemindersSheet> {
                       Align(
                         alignment: Alignment.centerLeft,
                         child: TextButton.icon(
-                          icon: const Icon(Icons.schedule_outlined),
+                          icon: const Icon(AppIcons.schedule),
                           label: Text(context.l10n.medSetTimes),
                           onPressed: () => _edit(i),
                         ),

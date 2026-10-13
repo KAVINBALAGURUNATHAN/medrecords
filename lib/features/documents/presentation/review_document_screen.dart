@@ -302,7 +302,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
-        icon: const Icon(Icons.content_copy_outlined, color: AppColors.primary),
+        icon: const Icon(AppIcons.contentCopy, color: AppColors.primary),
         title: Text(context.l10n.rvDuplicateTitle),
         content: Text(
           existing.documentDate == null
@@ -839,7 +839,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
           title: Text(_editing ? context.l10n.rvEditTitle : context.l10n.rvReviewTitle),
           leading: IconButton(
             tooltip: context.l10n.cancel,
-            icon: const Icon(Icons.close),
+            icon: const Icon(AppIcons.close),
             onPressed: _saving ? null : _cancel,
           ),
         ),
@@ -914,7 +914,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
           const SizedBox(height: 16),
           _SectionCard(
             title: context.l10n.rvSectionDocument,
-            icon: Icons.description_outlined,
+            icon: AppIcons.description,
             children: [
               _StatusFrame(
                 label: context.l10n.tlDocumentType,
@@ -949,7 +949,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
           ),
           _SectionCard(
             title: context.l10n.detPatient,
-            icon: Icons.person_outline,
+            icon: AppIcons.person,
             children: [
               if (_people != null) _familyMemberField(),
               _textField(_F.patient, context.l10n.rvPatientName),
@@ -966,7 +966,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
           ),
           _SectionCard(
             title: context.l10n.rvSectionDoctor,
-            icon: Icons.local_hospital_outlined,
+            icon: AppIcons.localHospital,
             children: [
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -995,7 +995,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
           if (_showsBill) _billSection(),
           _SectionCard(
             title: context.l10n.rvSectionNotes,
-            icon: Icons.event_note_outlined,
+            icon: AppIcons.eventNote,
             children: [
               _textField(_F.diagnosis, context.l10n.rvDiagnosisLabel, multiline: true),
               if (_showsTestsOrdered) _textField(_F.testsOrdered, context.l10n.detTestsOrdered, multiline: true),
@@ -1053,7 +1053,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
                             ? _PickedOriginalScreen(document: picked, picker: _picker)
                             : DocumentViewerScreen(document: existing!),
                       )),
-                      icon: const Icon(Icons.open_in_new),
+                      icon: const Icon(AppIcons.openInNew),
                       label: Text(context.l10n.rvViewOriginal),
                     ),
                   ],
@@ -1067,7 +1067,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
               alignment: Alignment.centerLeft,
               child: TextButton.icon(
                 onPressed: _saving ? null : _saveFileOnly,
-                icon: const Icon(Icons.save_outlined),
+                icon: const Icon(AppIcons.save),
                 label: Text(context.l10n.rvSaveFileOnlyLater),
               ),
             ),
@@ -1095,8 +1095,8 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
             child: InputDecorator(
               decoration: InputDecoration(
                 labelText: context.l10n.rvFamilyMember,
-                prefixIcon: const Icon(Icons.family_restroom_outlined),
-                suffixIcon: const Icon(Icons.expand_more),
+                prefixIcon: const Icon(AppIcons.familyRestroom),
+                suffixIcon: const Icon(AppIcons.expandMore),
               ),
               child: Text(
                 value,
@@ -1212,7 +1212,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
           child: Align(
             alignment: Alignment.centerLeft,
             child: ActionChip(
-              avatar: const Icon(Icons.spellcheck, size: 18),
+              avatar: const Icon(AppIcons.spellcheck, size: 18),
               label: Text(context.l10n.rvDidYouMean(suggestion.name)),
               tooltip: context.l10n.rvUseNameTooltip(suggestion.name),
               onPressed: _saving
@@ -1239,7 +1239,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     if (text == null || text.trim().isEmpty || c.text.trim().isEmpty) return null;
     return IconButton(
       tooltip: context.l10n.rvShowWhere(label),
-      icon: const Icon(Icons.find_in_page_outlined, color: AppColors.primary),
+      icon: const Icon(AppIcons.findInPage, color: AppColors.primary),
       onPressed: () => _showSource(label, c.text.trim(), text),
     );
   }
@@ -1272,10 +1272,10 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
             decoration: InputDecoration(
               labelText: label,
               suffixIcon: s.value == null
-                  ? const Icon(Icons.calendar_today_outlined)
+                  ? const Icon(AppIcons.calendarToday)
                   : IconButton(
                       tooltip: context.l10n.rvClearField(label),
-                      icon: const Icon(Icons.close),
+                      icon: const Icon(AppIcons.close),
                       onPressed: () => setState(() {
                         s.value = null;
                         s.confirmed = true;
@@ -1330,10 +1330,10 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
             decoration: InputDecoration(
               labelText: label,
               suffixIcon: s.value == null
-                  ? const Icon(Icons.schedule_outlined)
+                  ? const Icon(AppIcons.schedule)
                   : IconButton(
                       tooltip: context.l10n.rvClearField(label),
-                      icon: const Icon(Icons.close),
+                      icon: const Icon(AppIcons.close),
                       onPressed: () => setState(() {
                         s.value = null;
                         s.confirmed = true;
@@ -1361,7 +1361,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
 
   Widget _labSection() => _SectionCard(
         title: context.l10n.detTestResults,
-        icon: Icons.science_outlined,
+        icon: AppIcons.science,
         children: [
           if (_labs.isEmpty) _EmptyListHint(context.l10n.rvNoTestsFound),
           for (final (i, row) in _labs.indexed)
@@ -1396,7 +1396,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
 
   Widget _medSection() => _SectionCard(
         title: context.l10n.rvMedicines,
-        icon: Icons.medication_outlined,
+        icon: AppIcons.medication,
         children: [
           if (_meds.isEmpty) _EmptyListHint(context.l10n.rvNoMedicinesFound),
           for (final (i, row) in _meds.indexed)
@@ -1426,7 +1426,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
 
   Widget _imagingSection() => _SectionCard(
         title: context.l10n.rvImagingReport,
-        icon: Icons.monitor_heart_outlined,
+        icon: AppIcons.monitorHeart,
         children: [
           _GroupFrame(
             group: _imagingGroup,
@@ -1443,7 +1443,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
 
   Widget _billSection() => _SectionCard(
         title: context.l10n.detBill,
-        icon: Icons.receipt_long_outlined,
+        icon: AppIcons.receiptLong,
         children: [
           _GroupFrame(
             group: _billGroup,
@@ -1747,7 +1747,7 @@ class _StatusChip extends StatelessWidget {
 
   const _StatusChip.found()
       : this(
-          icon: Icons.check_circle_outline,
+          icon: AppIcons.checkCircle,
           label: 'found', // l10n-ignore: key, translated in build
           foreground: AppColors.primary,
           background: AppColors.lightBlue,
@@ -1756,7 +1756,7 @@ class _StatusChip extends StatelessWidget {
 
   const _StatusChip.confirmed()
       : this(
-          icon: Icons.check,
+          icon: AppIcons.check,
           label: 'confirmed', // l10n-ignore: key, translated in build
           foreground: AppColors.primary,
           background: AppColors.lightBlue,
@@ -1765,7 +1765,7 @@ class _StatusChip extends StatelessWidget {
 
   const _StatusChip.missing()
       : this(
-          icon: Icons.remove_circle_outline,
+          icon: AppIcons.skipCircle,
           label: 'missing', // l10n-ignore: key, translated in build
           foreground: AppColors.textSecondary,
           background: AppColors.background,
@@ -1774,7 +1774,7 @@ class _StatusChip extends StatelessWidget {
 
   const _StatusChip.check()
       : this(
-          icon: Icons.warning_amber_rounded,
+          icon: AppIcons.warning,
           label: 'check', // l10n-ignore: key, translated in build
           foreground: _uncertainText,
           background: _uncertainChip,
@@ -2048,7 +2048,7 @@ class _RowCard extends StatelessWidget {
               ),
               IconButton(
                 tooltip: context.l10n.rvRemoveItem(title),
-                icon: const Icon(Icons.delete_outline, color: AppColors.textSecondary),
+                icon: const Icon(AppIcons.delete, color: AppColors.textSecondary),
                 onPressed: onRemove,
               ),
             ],
@@ -2090,7 +2090,7 @@ class _PendingBar extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
       child: Row(
         children: [
-          const Icon(Icons.warning_amber_rounded, color: _uncertainText),
+          const Icon(AppIcons.warning, color: _uncertainText),
           const SizedBox(width: 8),
           Expanded(
             child: Semantics(
@@ -2106,7 +2106,7 @@ class _PendingBar extends StatelessWidget {
           ),
           TextButton.icon(
             onPressed: onNext,
-            icon: const Icon(Icons.arrow_downward),
+            icon: const Icon(AppIcons.arrowDownward),
             label: Text(context.l10n.next, semanticsLabel: context.l10n.rvGoToNext),
           ),
         ],
@@ -2149,7 +2149,7 @@ class _CloudOfferCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const ExcludeSemantics(child: Icon(Icons.cloud_outlined, color: AppColors.primary)),
+              const ExcludeSemantics(child: Icon(AppIcons.cloud, color: AppColors.primary)),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
@@ -2184,7 +2184,7 @@ class _CloudOfferCard extends StatelessWidget {
                   )
                 : TextButton.icon(
                     onPressed: onPressed,
-                    icon: Icon(handwriting ? Icons.draw_outlined : Icons.cloud_outlined),
+                    icon: Icon(handwriting ? AppIcons.draw : AppIcons.cloud),
                     label: Text(handwriting ? context.l10n.rvReadHandwriting : context.l10n.rvReadWithCloud),
                   ),
           ),
@@ -2203,7 +2203,7 @@ class _AddButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Align(
         alignment: Alignment.centerLeft,
-        child: TextButton.icon(onPressed: onPressed, icon: const Icon(Icons.add), label: Text(label)),
+        child: TextButton.icon(onPressed: onPressed, icon: const Icon(AppIcons.add), label: Text(label)),
       );
 }
 
@@ -2217,7 +2217,7 @@ class _InfoLine extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(top: 6, left: 4),
         child: Row(children: [
-          const Icon(Icons.info_outline, size: 16, color: AppColors.textSecondary),
+          const Icon(AppIcons.info, size: 16, color: AppColors.textSecondary),
           const SizedBox(width: 6),
           Expanded(
             child: Text(text, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary)),
@@ -2383,7 +2383,7 @@ class _VerifyBannerState extends State<_VerifyBanner> {
             children: [
               ExcludeSemantics(
                 child: Icon(
-                  failed ? Icons.info_outline : Icons.fact_check_outlined,
+                  failed ? AppIcons.info : AppIcons.factCheck,
                   color: AppColors.primary,
                 ),
               ),
@@ -2407,7 +2407,7 @@ class _VerifyBannerState extends State<_VerifyBanner> {
                       context.l10n.rvDetails,
                       semanticsLabel: _open ? context.l10n.rvHideDetails : context.l10n.rvShowDetails,
                     ),
-                    Icon(_open ? Icons.expand_less : Icons.expand_more, size: 20),
+                    Icon(_open ? AppIcons.expandLess : AppIcons.expandMore, size: 20),
                   ]),
                 ),
             ],
@@ -2485,13 +2485,13 @@ class _ProgressView extends StatelessWidget {
                               SizedBox.square(
                                 dimension: 24,
                                 child: s.index < stage.index
-                                    ? const Icon(Icons.check_circle, color: AppColors.primary)
+                                    ? const Icon(AppIcons.checkCircle, color: AppColors.primary)
                                     : s == stage
                                         ? const Padding(
                                             padding: EdgeInsets.all(2),
                                             child: CircularProgressIndicator(strokeWidth: 2.5),
                                           )
-                                        : const Icon(Icons.radio_button_unchecked, color: AppColors.border),
+                                        : const Icon(AppIcons.radioButtonUnchecked, color: AppColors.border),
                               ),
                               const SizedBox(width: 16),
                               Expanded(
@@ -2585,7 +2585,7 @@ class _PreviewIcon extends StatelessWidget {
 
   static Widget inner({required bool isPdf}) => Center(
         child: Icon(
-          isPdf ? Icons.picture_as_pdf_outlined : Icons.image_outlined,
+          isPdf ? AppIcons.pictureAsPdf : AppIcons.image,
           color: AppColors.primary,
           size: 32,
         ),

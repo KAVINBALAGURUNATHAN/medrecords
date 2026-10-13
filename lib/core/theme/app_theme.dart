@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'app_motion.dart';
 import 'app_surfaces.dart';
 
+export 'app_icons.dart';
 export 'app_motion.dart';
 export 'app_surfaces.dart';
 

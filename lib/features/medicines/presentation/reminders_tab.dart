@@ -36,7 +36,7 @@ class RemindersTab extends StatelessWidget {
         SectionHeader(l.medUpcoming),
         if (upcoming.isEmpty)
           EmptyNote(
-            icon: Icons.alarm_outlined,
+            icon: AppIcons.alarm,
             title: l.medNoRemindersTitle,
             message: l.medNoRemindersMessage,
           ),
@@ -46,13 +46,13 @@ class RemindersTab extends StatelessWidget {
         if (upcoming.isEmpty)
           PrimaryButton(
             label: l.medAddReminder,
-            icon: Icons.add_alarm_outlined,
+            icon: AppIcons.alarmAdd,
             onPressed: () => addCustomReminder(context, personId: person.personId),
           )
         else
           SecondaryButton(
             label: l.medAddReminder,
-            icon: Icons.add_alarm_outlined,
+            icon: AppIcons.alarmAdd,
             onPressed: () => addCustomReminder(context, personId: person.personId),
           ),
         if (done.isNotEmpty) ...[
@@ -89,9 +89,9 @@ class ReminderTile extends StatelessWidget {
     final l = context.l10n;
     final past = !r.done && r.dueAt.isBefore(appNow());
     final icon = switch (r.kind) {
-      ReminderKind.followUp => Icons.event_available_outlined,
-      ReminderKind.repeatTest => Icons.science_outlined,
-      ReminderKind.custom => Icons.alarm,
+      ReminderKind.followUp => AppIcons.eventAvailable,
+      ReminderKind.repeatTest => AppIcons.science,
+      ReminderKind.custom => AppIcons.alarm,
     };
     final details = [
       r.kind.labelIn(l),
@@ -138,7 +138,7 @@ class ReminderTile extends StatelessWidget {
             IconButton(
               tooltip: l.medDeleteReminderTooltip(r.title),
               color: AppColors.error,
-              icon: const Icon(Icons.delete_outline),
+              icon: const Icon(AppIcons.delete),
               onPressed: repo == null
                   ? null
                   : () async {

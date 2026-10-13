@@ -118,7 +118,7 @@ class _FollowUpSectionState extends State<FollowUpSection> {
             padding: const EdgeInsets.only(top: AppSpacing.xs),
             child: Row(
               children: [
-                const ExcludeSemantics(child: Icon(Icons.help_outline, size: 18, color: AppColors.errorStrong)),
+                const ExcludeSemantics(child: Icon(AppIcons.help, size: 18, color: AppColors.errorStrong)),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
@@ -140,7 +140,7 @@ class _FollowUpSectionState extends State<FollowUpSection> {
                 alignment: Alignment.centerLeft,
                 child: TextButton.icon(
                   style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4)),
-                  icon: const Icon(Icons.event_available_outlined),
+                  icon: const Icon(AppIcons.eventAvailable),
                   label: Text(context.l10n.docScheduleAppointment),
                   onPressed: () => scheduleAppointmentFromDocument(context, doc),
                 ),
@@ -175,7 +175,7 @@ class _Scheduled extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const ExcludeSemantics(child: Icon(Icons.event_available, color: AppColors.primary)),
+              const ExcludeSemantics(child: Icon(AppIcons.eventAvailable, color: AppColors.primary)),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
@@ -187,7 +187,7 @@ class _Scheduled extends StatelessWidget {
           ),
           TextButton.icon(
             style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4)),
-            icon: const Icon(Icons.chevron_right),
+            icon: const Icon(AppIcons.chevronRight),
             iconAlignment: IconAlignment.end,
             label: Text(context.l10n.docViewAppointment),
             onPressed: () => openAppointment(context, a.id),

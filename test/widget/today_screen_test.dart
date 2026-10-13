@@ -170,7 +170,7 @@ void main() {
     expect(env.doses.entries.single.status, DoseStatus.taken);
     expect(env.doses.entries.single.scheduledAt, DateTime(2026, 10, 2, 8));
     expect(find.text('Taken 9:00 AM'), findsOneWidget);
-    expect(_inCard('Taken 9:00 AM', find.byIcon(Icons.check_circle)), findsOneWidget);
+    expect(_inCard('Taken 9:00 AM', find.byIcon(AppIcons.checkCircle)), findsOneWidget);
     expect(find.widgetWithText(OutlinedButton, 'Undo'), findsOneWidget);
 
     await tester.tap(find.widgetWithText(OutlinedButton, 'Undo'));
@@ -183,14 +183,14 @@ void main() {
     expect(env.doses.entries.single.status, DoseStatus.skipped);
     expect(env.doses.entries.single.scheduledAt, DateTime(2026, 10, 2, 21));
     expect(find.text('Skipped'), findsOneWidget);
-    expect(_inCard('Skipped', find.byIcon(Icons.remove_circle_outline)), findsOneWidget);
+    expect(_inCard('Skipped', find.byIcon(AppIcons.skipCircle)), findsOneWidget);
   });
 
   testWidgets('a dose not marked within 2 hours shows as Missed (words + icon)', (tester) async {
     setTestToday(DateTime(2026, 10, 2, 10, 30));
     await _pump(tester, docs: sample, plans: [_plan(1, 'Synthetol 500 mg', const [DoseTime(8, 0)])]);
     expect(find.text('Missed'), findsOneWidget);
-    expect(_inCard('Missed', find.byIcon(Icons.error_outline)), findsOneWidget);
+    expect(_inCard('Missed', find.byIcon(AppIcons.error)), findsOneWidget);
     // It can still be marked.
     expect(find.widgetWithText(FilledButton, 'Taken'), findsOneWidget);
   });

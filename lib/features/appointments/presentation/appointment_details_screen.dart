@@ -102,7 +102,7 @@ class _AppointmentDetailsScreenState extends State<AppointmentDetailsScreen> {
             body: snap.connectionState == ConnectionState.waiting
                 ? const LoadingState()
                 : EmptyState(
-                    icon: Icons.event_busy_outlined,
+                    icon: AppIcons.eventBusy,
                     title: context.l10n.apptNotFound,
                     message: context.l10n.apptMaybeDeleted,
                   ),
@@ -146,21 +146,21 @@ class _AppointmentDetailsScreenState extends State<AppointmentDetailsScreen> {
             excludeFromSemantics: true,
             child: TextButton.icon(
               onPressed: _deleting ? null : () => _edit(a),
-              icon: const Icon(Icons.edit_outlined),
+              icon: const Icon(AppIcons.edit),
               label: Text(l.edit),
             ),
           ),
           PopupMenuButton<String>(
             tooltip: l.apptMoreOptions,
             enabled: !_deleting,
-            icon: const Icon(Icons.more_vert, color: AppColors.primary),
+            icon: const Icon(AppIcons.moreVert, color: AppColors.primary),
             onSelected: (_) => _delete(a),
             itemBuilder: (context) => [
               PopupMenuItem<String>(
                 value: 'delete',
                 child: Row(
                   children: [
-                    const Icon(Icons.delete_outline, color: AppColors.errorStrong),
+                    const Icon(AppIcons.delete, color: AppColors.errorStrong),
                     const SizedBox(width: AppSpacing.md),
                     Flexible(child: Text(l.apptDeleteAction, style: const TextStyle(color: AppColors.errorStrong))),
                   ],
@@ -216,7 +216,7 @@ class _AppointmentDetailsScreenState extends State<AppointmentDetailsScreen> {
           const SizedBox(height: AppSpacing.sm),
           PrimaryButton(
             label: l.apptSetReminder,
-            icon: Icons.alarm_add_outlined,
+            icon: AppIcons.alarmAdd,
             onPressed: _deleting ? null : () => _edit(a, reminder: true),
           ),
         ],
@@ -224,7 +224,7 @@ class _AppointmentDetailsScreenState extends State<AppointmentDetailsScreen> {
     }
     return Row(
       children: [
-        const ExcludeSemantics(child: Icon(Icons.alarm_on, color: AppColors.primary)),
+        const ExcludeSemantics(child: Icon(AppIcons.alarmOn, color: AppColors.primary)),
         const SizedBox(width: AppSpacing.md),
         Expanded(
           child: Text(

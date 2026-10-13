@@ -42,7 +42,7 @@ class EmergencyCardView extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               child: Row(
                 children: [
-                  const Icon(Icons.emergency_outlined, color: Colors.white, size: 28),
+                  const Icon(AppIcons.emergency, color: Colors.white, size: 28),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
@@ -192,7 +192,7 @@ class _Allergies extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.warning_amber_rounded, color: AppColors.errorStrong),
+                  const Icon(AppIcons.warning, color: AppColors.errorStrong),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -297,7 +297,7 @@ class _PhoneField extends StatelessWidget {
             FilledButton.icon(
               style: FilledButton.styleFrom(minimumSize: const Size(120, 48)),
               onPressed: () => onCall(p),
-              icon: const Icon(Icons.call),
+              icon: const Icon(AppIcons.call),
               label: Text(context.l10n.emergCall, semanticsLabel: context.l10n.emergCallWho(who, p)),
             ),
           ],

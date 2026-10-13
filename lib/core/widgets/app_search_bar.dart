@@ -29,7 +29,7 @@ class AppSearchBar extends StatelessWidget {
         textInputAction: TextInputAction.search,
         decoration: InputDecoration(
           hintText: hintText ?? context.l10n.searchRecordsHint,
-          prefixIcon: Icon(Icons.search, semanticLabel: context.l10n.searchLabel),
+          prefixIcon: Icon(AppIcons.search, semanticLabel: context.l10n.searchLabel),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(AppTheme.radius),
           ),
@@ -45,7 +45,7 @@ class AppSearchBar extends StatelessWidget {
               ? null
               : IconButton(
                   tooltip: context.l10n.clearSearch,
-                  icon: const Icon(Icons.close),
+                  icon: const Icon(AppIcons.close),
                   onPressed: () {
                     controller.clear();
                     onChanged('');

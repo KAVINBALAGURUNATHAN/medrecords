@@ -82,9 +82,9 @@ class _TrendsScreenState extends State<TrendsScreen> {
           title: Text(context.l10n.trendsTitle),
           bottom: TabBar(
             tabs: [
-              Tab(icon: const Icon(Icons.show_chart), text: context.l10n.trendsTestResultsTab, iconMargin: const EdgeInsets.only(bottom: 2)),
+              Tab(icon: const Icon(AppIcons.showChart), text: context.l10n.trendsTestResultsTab, iconMargin: const EdgeInsets.only(bottom: 2)),
               Tab(
-                icon: const Icon(Icons.medication_outlined),
+                icon: const Icon(AppIcons.medication),
                 text: context.l10n.trendsMedicinesTakenTab,
                 iconMargin: const EdgeInsets.only(bottom: 2),
               ),
@@ -129,12 +129,12 @@ class _TrendsScreenState extends State<TrendsScreen> {
                   Expanded(
                     child: trends.isEmpty
                         ? EmptyState(
-                            icon: Icons.show_chart,
+                            icon: AppIcons.showChart,
                             title: context.l10n.trendsEmptyTitle,
                             message: context.l10n.trendsEmptyMessage,
                             action: PrimaryButton(
                               label: context.l10n.trendsAddRecord,
-                              icon: Icons.add,
+                              icon: AppIcons.add,
                               onPressed: () => startAddRecordFlow(context),
                             ),
                           )

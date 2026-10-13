@@ -15,16 +15,16 @@ import '../../../translate/presentation/translation_widgets.dart';
 
 extension DocumentTypeIcon on DocumentType {
   IconData get icon => switch (this) {
-    DocumentType.prescription => Icons.medication_outlined,
-    DocumentType.labReport => Icons.science_outlined,
-    DocumentType.doctorVisit => Icons.medical_services_outlined,
-    DocumentType.scan => Icons.document_scanner_outlined,
-    DocumentType.dischargeSummary => Icons.local_hospital_outlined,
-    DocumentType.appointment => Icons.event_outlined,
-    DocumentType.invoice => Icons.receipt_long_outlined,
-    DocumentType.vaccination => Icons.vaccines_outlined,
-    DocumentType.referral => Icons.forward_to_inbox_outlined,
-    DocumentType.other => Icons.description_outlined,
+    DocumentType.prescription => AppIcons.medication,
+    DocumentType.labReport => AppIcons.science,
+    DocumentType.doctorVisit => AppIcons.medicalServices,
+    DocumentType.scan => AppIcons.documentScanner,
+    DocumentType.dischargeSummary => AppIcons.localHospital,
+    DocumentType.appointment => AppIcons.event,
+    DocumentType.invoice => AppIcons.receiptLong,
+    DocumentType.vaccination => AppIcons.vaccines,
+    DocumentType.referral => AppIcons.forwardToInbox,
+    DocumentType.other => AppIcons.description,
   };
 }
 
@@ -252,7 +252,7 @@ class DocumentCard extends StatelessWidget {
                         ],
                       ),
                     ),
-                    Icon(Icons.chevron_right, color: scheme.primary),
+                    Icon(AppIcons.chevronRight, color: scheme.primary),
                   ],
                 ),
                 const SizedBox(height: AppSpacing.md),
@@ -294,7 +294,7 @@ class DocumentCard extends StatelessWidget {
                 ],
                 if (personName != null) ...[
                   const SizedBox(height: AppSpacing.sm),
-                  _Tag(personName, icon: Icons.person_outline),
+                  _Tag(personName, icon: AppIcons.person),
                 ],
               ],
             ),

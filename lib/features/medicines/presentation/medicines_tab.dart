@@ -82,14 +82,14 @@ class MedicinesTab extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: TextButton.icon(
               style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-              icon: const Icon(Icons.event_busy_outlined),
+              icon: const Icon(AppIcons.eventBusy),
               label: Text(l.medMissedDoses),
               onPressed: () => openMissedDoses(context, person: person),
             ),
           ),
         if (current.isEmpty)
           EmptyNote(
-            icon: Icons.medication_outlined,
+            icon: AppIcons.medication,
             title: l.medNoRemindersYet,
             message: recent.isEmpty ? l.medNoRemindersAddHint : l.medNoRemindersSetUpHint,
           ),
@@ -104,13 +104,13 @@ class MedicinesTab extends StatelessWidget {
         if (current.isEmpty && recent.isEmpty)
           PrimaryButton(
             label: l.medAddMedicine,
-            icon: Icons.add,
+            icon: AppIcons.add,
             onPressed: () => addMedicineByHand(context, personId: person.personId),
           )
         else
           SecondaryButton(
             label: l.medAddMedicine,
-            icon: Icons.add,
+            icon: AppIcons.add,
             onPressed: () => addMedicineByHand(context, personId: person.personId),
           ),
         if (recent.isNotEmpty) ...[
@@ -294,7 +294,7 @@ class PlanCard extends StatelessWidget {
                                   style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600, color: AppColors.text),
                                 ),
                               ),
-                              const Icon(Icons.chevron_right, color: AppColors.primary),
+                              const Icon(AppIcons.chevronRight, color: AppColors.primary),
                             ],
                           ),
                         ),
@@ -310,7 +310,7 @@ class PlanCard extends StatelessWidget {
                         excludeSemantics: true,
                         child: TextButton.icon(
                           style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-                          icon: const Icon(Icons.history),
+                          icon: const Icon(AppIcons.history),
                           label: Text(l.medDoseHistory),
                           onPressed: () => openDoseHistory(context, plan),
                         ),
@@ -381,7 +381,7 @@ class _RecentCard extends StatelessWidget {
                 excludeSemantics: true,
                 child: TextButton.icon(
                   style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4)),
-                  icon: const Icon(Icons.alarm_add_outlined),
+                  icon: const Icon(AppIcons.alarmAdd),
                   label: Text(l.medSetUpReminders),
                   onPressed: () => setUpRemindersFromPrescription(context, item.document, m),
                 ),

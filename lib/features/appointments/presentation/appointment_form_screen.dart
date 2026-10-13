@@ -265,7 +265,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
           _FieldTile(
-            icon: Icons.event_outlined,
+            icon: AppIcons.event,
             label: l.apptDate,
             value: date == null ? l.apptChooseADate : formatLongDate(date),
             missing: date == null,
@@ -287,7 +287,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
               ),
             ),
           _FieldTile(
-            icon: Icons.schedule_outlined,
+            icon: AppIcons.schedule,
             label: l.apptTime,
             value: _time == null ? l.apptNotSet : formatClockTime12(_time!),
             missing: _time == null,
@@ -318,7 +318,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
                     ? l.peopleUnassigned
                     : snap.data?.where((p) => p.id == _personId).firstOrNull?.displayName ?? '';
                 return _FieldTile(
-                  icon: Icons.person_outline,
+                  icon: AppIcons.person,
                   label: l.peopleFamilyMember,
                   value: name,
                   missing: _personId == null,
@@ -360,7 +360,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
             child: PrimaryButton(
               label: l.apptSave,
-              icon: Icons.check,
+              icon: AppIcons.check,
               loading: _saving,
               onPressed: _saving ? null : _save,
             ),
@@ -381,7 +381,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             SwitchListTile(
-              secondary: Icon(_reminderOn ? Icons.alarm_on : Icons.alarm_off, color: AppColors.primary),
+              secondary: Icon(_reminderOn ? AppIcons.alarmOn : AppIcons.alarmOff, color: AppColors.primary),
               title: Text(l.apptReminder),
               subtitle: Text(_reminderOn ? l.apptReminderOnSubtitle : l.apptOff),
               value: _reminderOn,
@@ -467,7 +467,7 @@ class _FieldTile extends StatelessWidget {
           color: missing ? AppColors.textSecondary : AppColors.text,
         ),
       ),
-      trailing: trailing ?? Icon(Icons.edit_outlined, color: AppColors.primary, semanticLabel: actionLabel),
+      trailing: trailing ?? Icon(AppIcons.edit, color: AppColors.primary, semanticLabel: actionLabel),
       onTap: onTap,
     );
   }
@@ -501,7 +501,7 @@ class _SourceLine extends StatelessWidget {
           ),
           if (doc != null && !deleted)
             TextButton.icon(
-              icon: const Icon(Icons.open_in_new),
+              icon: const Icon(AppIcons.openInNew),
               label: Text(context.l10n.apptViewOriginal),
               onPressed: () =>
                   Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => DocumentViewerScreen(document: doc))),

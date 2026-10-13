@@ -263,9 +263,9 @@ class _ZoomControls extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            button(Icons.zoom_out, context.l10n.viewerZoomOut, onZoomOut),
-            button(Icons.zoom_in, context.l10n.viewerZoomIn, onZoomIn),
-            button(Icons.fit_screen, context.l10n.viewerFit, onFit),
+            button(AppIcons.zoomOut, context.l10n.viewerZoomOut, onZoomOut),
+            button(AppIcons.zoomIn, context.l10n.viewerZoomIn, onZoomIn),
+            button(AppIcons.fitScreen, context.l10n.viewerFit, onFit),
           ],
         ),
       ),

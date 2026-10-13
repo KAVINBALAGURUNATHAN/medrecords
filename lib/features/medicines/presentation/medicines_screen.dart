@@ -12,6 +12,7 @@ import '../domain/reminder.dart';
 import 'medicines_tab.dart';
 import 'reminders_tab.dart';
 import '../../../l10n/l10n.dart';
+import '../../../core/theme/app_icons.dart';
 
 /// True when a plan / reminder owned by [personId] is shown for [filter].
 bool personFilterMatches(PersonFilter filter, int? personId) {
@@ -70,8 +71,8 @@ class _MedicinesScreenState extends State<MedicinesScreen> {
           title: Text(context.l10n.medMedicinesTitle),
           bottom: TabBar(
             tabs: [
-              Tab(icon: const Icon(Icons.medication_outlined), text: context.l10n.medMedicinesTitle, iconMargin: const EdgeInsets.only(bottom: 2)),
-              Tab(icon: const Icon(Icons.alarm_outlined), text: context.l10n.medRemindersTab, iconMargin: const EdgeInsets.only(bottom: 2)),
+              Tab(icon: const Icon(AppIcons.medication), text: context.l10n.medMedicinesTitle, iconMargin: const EdgeInsets.only(bottom: 2)),
+              Tab(icon: const Icon(AppIcons.alarm), text: context.l10n.medRemindersTab, iconMargin: const EdgeInsets.only(bottom: 2)),
             ],
           ),
         ),

@@ -20,10 +20,10 @@ class LanguageTile extends StatelessWidget {
       listenable: settings,
       builder: (context, _) => ListTile(
         minTileHeight: 64,
-        leading: const Icon(Icons.translate, color: AppColors.primary),
+        leading: const Icon(AppIcons.translate, color: AppColors.primary),
         title: Text(context.l10n.languageRowTitle, style: Theme.of(context).textTheme.titleMedium),
         subtitle: Text(AppLanguages.nativeName(settings.locale)),
-        trailing: const Icon(Icons.chevron_right),
+        trailing: const Icon(AppIcons.chevronRight),
         onTap: () => showLanguagePicker(context, settings),
       ),
     );
@@ -63,7 +63,7 @@ class _LanguageOption extends StatelessWidget {
         minTileHeight: 56,
         contentPadding: const EdgeInsets.symmetric(horizontal: 24),
         leading: Icon(
-          selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+          selected ? AppIcons.radioButtonChecked : AppIcons.radioButtonUnchecked,
           color: selected ? AppColors.primary : AppColors.textSecondary,
         ),
         title: Text(label, style: Theme.of(context).textTheme.titleMedium),

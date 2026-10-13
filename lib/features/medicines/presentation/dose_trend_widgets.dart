@@ -14,12 +14,12 @@ import '../../../l10n/l10n.dart';
 /// Icon per day status: a different shape for each, so colour is never
 /// the only signal.
 IconData dayStatusIcon(DayDoseStatus s) => switch (s) {
-      DayDoseStatus.allTaken => Icons.check_circle,
-      DayDoseStatus.noneMissed => Icons.check_circle_outline,
-      DayDoseStatus.someMissed => Icons.error,
-      DayDoseStatus.allMissed => Icons.cancel,
-      DayDoseStatus.nothingDue => Icons.remove,
-      DayDoseStatus.inProgress => Icons.more_horiz,
+      DayDoseStatus.allTaken => AppIcons.checkCircle,
+      DayDoseStatus.noneMissed => AppIcons.checkCircle,
+      DayDoseStatus.someMissed => AppIcons.error,
+      DayDoseStatus.allMissed => AppIcons.cancel,
+      DayDoseStatus.nothingDue => AppIcons.remove,
+      DayDoseStatus.inProgress => AppIcons.moreHoriz,
     };
 
 Color dayStatusColor(DayDoseStatus s) => switch (s) {
@@ -150,9 +150,9 @@ Color doseKindColor(DoseKind k) => switch (k) {
     };
 
 IconData doseKindIcon(DoseKind k) => switch (k) {
-      DoseKind.taken => Icons.check_circle_rounded,
-      DoseKind.missed => Icons.error_outline_rounded,
-      DoseKind.skipped => Icons.remove_circle_outline_rounded,
+      DoseKind.taken => AppIcons.checkCircle,
+      DoseKind.missed => AppIcons.error,
+      DoseKind.skipped => AppIcons.skipCircle,
     };
 
 String doseKindLabel(DoseKind k, AppLocalizations l) => switch (k) {
@@ -537,7 +537,7 @@ class DoseDayDetails extends StatelessWidget {
             if (c.isEmpty && day.due == 0)
               Row(
                 children: [
-                  const Icon(Icons.remove, color: AppColors.textSecondary),
+                  const Icon(AppIcons.remove, color: AppColors.textSecondary),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(child: Text(l.medDayStatusNothingDue, style: theme.textTheme.bodyLarge)),
                 ],
@@ -546,7 +546,7 @@ class DoseDayDetails extends StatelessWidget {
               for (final k in DoseKind.values)
                 _CountRow(icon: doseKindIcon(k), color: doseKindColor(k), label: doseKindLabel(k, l), count: doseKindCount(k, c)),
               if (day.due > 0)
-                _CountRow(icon: Icons.schedule_rounded, color: AppColors.navy, label: l.medStillDue, count: day.due),
+                _CountRow(icon: AppIcons.schedule, color: AppColors.navy, label: l.medStillDue, count: day.due),
             ],
           ],
         ),

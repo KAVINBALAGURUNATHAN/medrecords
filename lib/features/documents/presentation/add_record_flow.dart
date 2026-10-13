@@ -142,19 +142,19 @@ class _AddRecordSheet extends StatelessWidget {
             if (canScan)
               _SourceOption(
                 source: DocumentSource.camera,
-                icon: Icons.photo_camera_outlined,
+                icon: AppIcons.photoCamera,
                 title: context.l10n.addRecordScanCamera,
                 subtitle: context.l10n.addRecordScanCameraHint,
               ),
             _SourceOption(
               source: DocumentSource.pdf,
-              icon: Icons.picture_as_pdf_outlined,
+              icon: AppIcons.pictureAsPdf,
               title: context.l10n.addRecordChoosePdf,
               subtitle: context.l10n.addRecordChoosePdfHint,
             ),
             _SourceOption(
               source: DocumentSource.image,
-              icon: Icons.photo_library_outlined,
+              icon: AppIcons.photoLibrary,
               title: context.l10n.addRecordChoosePhoto,
               subtitle: context.l10n.addRecordChoosePhotoHint,
             ),
@@ -163,7 +163,7 @@ class _AddRecordSheet extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const ExcludeSemantics(
-                  child: Icon(Icons.lock_outline, size: 16, color: AppColors.textSecondary),
+                  child: Icon(AppIcons.lock, size: 16, color: AppColors.textSecondary),
                 ),
                 const SizedBox(width: 6),
                 Flexible(
@@ -245,7 +245,7 @@ class _SourceOption extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const ExcludeSemantics(child: Icon(Icons.chevron_right, color: AppColors.primary)),
+                  const ExcludeSemantics(child: Icon(AppIcons.chevronRight, color: AppColors.primary)),
                 ],
               ),
             ),

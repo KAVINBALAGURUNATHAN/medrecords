@@ -109,7 +109,7 @@ class _LockScreenState extends State<LockScreen> {
                   Container(
                     padding: const EdgeInsets.all(24),
                     decoration: const BoxDecoration(color: AppColors.lightBlue, shape: BoxShape.circle),
-                    child: const Icon(Icons.lock_outline, size: 48, color: AppColors.primary),
+                    child: const Icon(AppIcons.lock, size: 48, color: AppColors.primary),
                   ),
                   const SizedBox(height: 24),
                   Semantics(
@@ -131,7 +131,7 @@ class _LockScreenState extends State<LockScreen> {
                     width: double.infinity,
                     child: PrimaryButton(
                       label: l.lockUnlock,
-                      icon: Icons.lock_open_outlined,
+                      icon: AppIcons.lockOpen,
                       loading: widget.controller.authenticating,
                       loadingLabel: l.lockUnlocking,
                       onPressed: _unlock,
@@ -162,6 +162,6 @@ class _PrivacyCover extends StatelessWidget {
   @override
   Widget build(BuildContext context) => const ColoredBox(
         color: AppColors.background,
-        child: Center(child: Icon(Icons.lock_outline, size: 48, color: AppColors.primary)),
+        child: Center(child: Icon(AppIcons.lock, size: 48, color: AppColors.primary)),
       );
 }

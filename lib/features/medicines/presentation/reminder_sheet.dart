@@ -161,7 +161,7 @@ class _ReminderSheetState extends State<ReminderSheet> {
           DateRow(label: l.medDate, value: formatLongDate(_dueAt, locale: l.localeName), onTap: _pickDate),
           DateRow(
             label: l.medTime,
-            icon: Icons.schedule,
+            icon: AppIcons.schedule,
             value: formatDoseTime(context, DoseTime(_dueAt.hour, _dueAt.minute)),
             onTap: _pickTime,
           ),
@@ -183,7 +183,7 @@ class _ReminderSheetState extends State<ReminderSheet> {
               child: Text(e, style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.errorStrong)),
             ),
           const SizedBox(height: 16),
-          PrimaryButton(label: l.medSaveReminder, icon: Icons.check, onPressed: _save),
+          PrimaryButton(label: l.medSaveReminder, icon: AppIcons.check, onPressed: _save),
           const SizedBox(height: 8),
           SecondaryButton(label: l.cancel, onPressed: () => Navigator.pop(context)),
         ],

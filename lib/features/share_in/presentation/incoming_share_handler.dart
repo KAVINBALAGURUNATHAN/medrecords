@@ -191,10 +191,10 @@ class ImportSharedSheet extends StatelessWidget {
                   leading: ExcludeSemantics(
                     child: Icon(
                       i < next
-                          ? Icons.check_circle_outline
+                          ? AppIcons.checkCircle
                           : d.kind == DocumentFileKind.pdf
-                              ? Icons.picture_as_pdf_outlined
-                              : Icons.image_outlined,
+                              ? AppIcons.pictureAsPdf
+                              : AppIcons.image,
                       color: i < next ? AppColors.textSecondary : AppColors.primary,
                     ),
                   ),
@@ -208,7 +208,7 @@ class ImportSharedSheet extends StatelessWidget {
             const SizedBox(height: 12),
             PrimaryButton(
               label: started ? context.l10n.shareReviewNext : context.l10n.shareReviewOneByOne,
-              icon: Icons.fact_check_outlined,
+              icon: AppIcons.factCheck,
               onPressed: () => Navigator.pop(context, true),
             ),
             const SizedBox(height: 8),
@@ -221,7 +221,7 @@ class ImportSharedSheet extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const ExcludeSemantics(
-                  child: Icon(Icons.lock_outline, size: 16, color: AppColors.textSecondary),
+                  child: Icon(AppIcons.lock, size: 16, color: AppColors.textSecondary),
                 ),
                 const SizedBox(width: 6),
                 Flexible(

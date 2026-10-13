@@ -207,7 +207,7 @@ class _EmergencyEditScreenState extends State<EmergencyEditScreen> {
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
           child: PrimaryButton(
             label: l.save,
-            icon: Icons.check,
+            icon: AppIcons.check,
             loading: _saving,
             loadingLabel: l.emergSaving,
             onPressed: _save,

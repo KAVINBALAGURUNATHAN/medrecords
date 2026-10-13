@@ -113,10 +113,10 @@ class _HandwritingConsentSheetState extends State<_HandwritingConsentSheet> {
               ),
             ),
             const SizedBox(height: 16),
-            point(_photo ? Icons.image_outlined : Icons.collections_outlined, _what),
-            point(Icons.business_outlined, _who),
+            point(_photo ? AppIcons.image : AppIcons.collections, _what),
+            point(AppIcons.hospitalBuilding, _who),
             point(
-              Icons.fact_check_outlined,
+              AppIcons.factCheck,
               l.handwritingCheckEach,
             ),
             Text(

@@ -52,10 +52,10 @@ class PrescriptionMedicinesSection extends StatelessWidget {
 }
 
 IconData _slotIcon(DoseSlot slot) => switch (slot) {
-  DoseSlot.morning => Icons.wb_sunny_outlined,
-  DoseSlot.afternoon => Icons.light_mode_outlined,
-  DoseSlot.evening => Icons.wb_twilight,
-  DoseSlot.night => Icons.bedtime_outlined,
+  DoseSlot.morning => AppIcons.wbSunny,
+  DoseSlot.afternoon => AppIcons.lightMode,
+  DoseSlot.evening => AppIcons.wbTwilight,
+  DoseSlot.night => AppIcons.bedtime,
 };
 
 bool _has(String? s) => s != null && s.trim().isNotEmpty;
@@ -102,12 +102,12 @@ class PrescriptionMedicineCard extends StatelessWidget {
           Text(r.plainSchedule!, style: body?.copyWith(fontWeight: FontWeight.w600, color: AppColors.text))
         else if (writtenSchedule.isNotEmpty)
           Text(context.l10n.docAsWritten(writtenSchedule), style: body),
-        if (r.food != null) _InfoLine(icon: Icons.restaurant_outlined, text: r.food!),
+        if (r.food != null) _InfoLine(icon: AppIcons.restaurant, text: r.food!),
         if (r.durationText != null)
-          _InfoLine(icon: Icons.event_outlined, text: r.durationText!)
+          _InfoLine(icon: AppIcons.event, text: r.durationText!)
         else if (_has(writtenDuration))
-          _InfoLine(icon: Icons.event_outlined, text: context.l10n.docDurationAsWritten(writtenDuration!)),
-        if (r.route != null) _InfoLine(icon: Icons.touch_app_outlined, text: r.route!),
+          _InfoLine(icon: AppIcons.event, text: context.l10n.docDurationAsWritten(writtenDuration!)),
+        if (r.route != null) _InfoLine(icon: AppIcons.touchApp, text: r.route!),
         if (r.instructions != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(r.instructions!, style: body)),
         const SizedBox(height: 12),
         SelectableText(
@@ -168,7 +168,7 @@ class _DoseStrip extends StatelessWidget {
                   FittedBox(
                     fit: BoxFit.scaleDown,
                     child: d.taken && d.amount == null
-                        ? const Icon(Icons.check, color: AppColors.navy)
+                        ? const Icon(AppIcons.check, color: AppColors.navy)
                         : Text(
                             d.taken ? d.amount! : '—',
                             maxLines: 1,

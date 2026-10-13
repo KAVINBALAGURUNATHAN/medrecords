@@ -34,7 +34,7 @@ class SuggestionNote extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const ExcludeSemantics(child: Icon(Icons.info_outline, color: AppColors.primary)),
+          const ExcludeSemantics(child: Icon(AppIcons.info, color: AppColors.primary)),
           const SizedBox(width: 12),
           Expanded(child: Text(text, style: Theme.of(context).textTheme.bodyMedium)),
         ],
@@ -53,7 +53,7 @@ class DateRow extends StatelessWidget {
     required this.onTap,
     this.onClear,
     this.clearLabel,
-    this.icon = Icons.event_outlined,
+    this.icon = AppIcons.event,
   });
 
   final String label;
@@ -121,7 +121,7 @@ class DateRow extends StatelessWidget {
             ),
           ),
           if (onClear != null)
-            IconButton(tooltip: clearLabel ?? context.l10n.medClear, icon: const Icon(Icons.close), onPressed: onClear),
+            IconButton(tooltip: clearLabel ?? context.l10n.medClear, icon: const Icon(AppIcons.close), onPressed: onClear),
         ],
       ),
     );

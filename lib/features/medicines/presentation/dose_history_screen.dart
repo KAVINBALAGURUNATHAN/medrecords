@@ -99,7 +99,7 @@ class _HistoryList extends StatelessWidget {
         const SizedBox(height: 16),
         if (doses.isEmpty)
           EmptyNote(
-            icon: Icons.history,
+            icon: AppIcons.history,
             title: l.medNoDosesYet,
             message: l.medNoDosesYetMessage,
           ),

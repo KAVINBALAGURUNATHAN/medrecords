@@ -89,7 +89,7 @@ class _MissedDosesScreenState extends State<MissedDosesScreen> {
               final entries = entriesSnap.data;
               if (_plans == null || _entries == null) {
                 return EmptyState(
-                  icon: Icons.history,
+                  icon: AppIcons.history,
                   title: context.l10n.medNoDoseHistory,
                   message: context.l10n.medNoDoseHistoryMessage,
                 );
@@ -171,7 +171,7 @@ class _MissedDosesScreenState extends State<MissedDosesScreen> {
         const SizedBox(height: AppSpacing.xl),
         SectionHeader(l.medTakenAndMissedLastDays(_days)),
         if (total.isEmpty)
-          _InlineEmpty(icon: Icons.insert_chart_outlined_rounded, text: l.medAdherenceNoneYet(_days))
+          _InlineEmpty(icon: AppIcons.insertChart, text: l.medAdherenceNoneYet(_days))
         else ...[
           DoseStatTiles(counts: total),
           const SizedBox(height: AppSpacing.md),
@@ -214,7 +214,7 @@ class _MissedDosesScreenState extends State<MissedDosesScreen> {
         const SizedBox(height: AppSpacing.xl),
         SectionHeader(l.medMissedAndSkipped),
         if (notTaken.isEmpty)
-          _InlineEmpty(icon: Icons.task_alt_rounded, text: noMissedLine(_days, l10n: l))
+          _InlineEmpty(icon: AppIcons.taskAlt, text: noMissedLine(_days, l10n: l))
         else
           LayoutBuilder(
             builder: (context, constraints) {
@@ -461,7 +461,7 @@ class DoseMeaningNote extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const ExcludeSemantics(child: Icon(Icons.info_outline_rounded, color: AppColors.primary, size: 22)),
+            const ExcludeSemantics(child: Icon(AppIcons.info, color: AppColors.primary, size: 22)),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Column(
@@ -636,7 +636,7 @@ class _DayGroup extends StatelessWidget {
                       minimumSize: const Size.fromHeight(48),
                       shape: const RoundedRectangleBorder(),
                     ),
-                    icon: Icon(expanded ? Icons.expand_less_rounded : Icons.expand_more_rounded),
+                    icon: Icon(expanded ? AppIcons.expandLess : AppIcons.expandMore),
                     label: Text(expanded ? l.medShowFewer : l.medShowMoreCount(doses.length - missedDayPreview)),
                   ),
                 ],
@@ -721,7 +721,7 @@ class _StatusChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(missed ? Icons.error_outline_rounded : Icons.remove_circle_outline_rounded, size: 16, color: fg),
+          Icon(missed ? AppIcons.error : AppIcons.skipCircle, size: 16, color: fg),
           const SizedBox(width: 4),
           Flexible(
             child: Text(missed ? l.medDoseStatusMissed : l.medDoseStatusSkipped, style: textStyle(context).copyWith(color: fg)),

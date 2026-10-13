@@ -13,6 +13,7 @@ import '../../documents/presentation/widgets/document_card.dart';
 import '../../people/domain/person.dart';
 import '../../people/presentation/person_widgets.dart';
 import '../../../l10n/l10n.dart';
+import '../../../core/theme/app_icons.dart';
 
 /// Searches through [DocumentSearch], so a smarter engine can be swapped in
 /// later without changing this screen.
@@ -113,7 +114,7 @@ class _SearchScreenState extends State<SearchScreen> {
   Widget _buildResults() {
     if (_results == null) {
       return EmptyState(
-        icon: Icons.manage_search,
+        icon: AppIcons.manageSearch,
         title: context.l10n.srchEmptyTitle,
         message: context.l10n.srchEmptyHint,
       );
@@ -132,7 +133,7 @@ class _SearchScreenState extends State<SearchScreen> {
         if (results == null) return LoadingState(message: context.l10n.srchSearching);
         if (results.isEmpty) {
           return EmptyState(
-            icon: Icons.search_off,
+            icon: AppIcons.searchOff,
             title: context.l10n.tlNoMatching,
             message: context.l10n.srchNoMatch(_text),
           );

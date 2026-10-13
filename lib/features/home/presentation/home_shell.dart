@@ -8,6 +8,7 @@ import '../../timeline/presentation/timeline_screen.dart';
 import '../../today/presentation/today_screen.dart';
 import 'more_screen.dart';
 import '../../../l10n/l10n.dart';
+import '../../../core/theme/app_icons.dart';
 
 /// The app's main sections, switched with a bottom navigation bar:
 /// Today (when medicines and the dose log are available), Records (the
@@ -71,17 +72,17 @@ class _HomeShellState extends State<HomeShell> {
 
   List<_Section> _sections(AppScope scope, AppLocalizations l) => [
         if (_hasToday(scope))
-          _Section('today', l.navToday, Icons.today_outlined, Icons.today, (_) => const TodayScreen()),
-        _Section('records', l.navRecords, Icons.description_outlined, Icons.description, (_) => const TimelineScreen()),
+          _Section('today', l.navToday, AppIcons.today, AppIcons.today, (_) => const TodayScreen()),
+        _Section('records', l.navRecords, AppIcons.description, AppIcons.description, (_) => const TimelineScreen()),
         // "Appointments" does not fit five tabs; the tab says "Visits" and
         // screen readers hear the full name.
         if (scope.appointments != null)
-          _Section('visits', l.navVisits, Icons.event_outlined, Icons.event, (_) => const AppointmentsScreen(),
+          _Section('visits', l.navVisits, AppIcons.event, AppIcons.event, (_) => const AppointmentsScreen(),
               tooltip: l.navVisitsTooltip),
         if (scope.medicines != null)
-          _Section('medicines', l.navMedicines, Icons.medication_outlined, Icons.medication,
+          _Section('medicines', l.navMedicines, AppIcons.medication, AppIcons.medication,
               (_) => const MedicinesScreen()),
-        _Section('more', l.navMore, Icons.menu, Icons.menu_open, (_) => const MoreScreen()),
+        _Section('more', l.navMore, AppIcons.menu, AppIcons.menuOpen, (_) => const MoreScreen()),
       ];
 
   @override

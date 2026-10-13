@@ -125,14 +125,14 @@ void main() {
       theme: AppTheme.light(),
       home: Scaffold(
         body: EmptyState(
-          icon: Icons.show_chart,
+          icon: AppIcons.showChart,
           title: 'No trends yet',
           message: 'One line.',
           action: FilledButton(onPressed: () {}, child: const Text('Add record')),
         ),
       ),
     ));
-    expect(find.byIcon(Icons.show_chart), findsOneWidget);
+    expect(find.byIcon(AppIcons.showChart), findsOneWidget);
     expect(find.text('No trends yet'), findsOneWidget);
     expect(find.text('Add record'), findsOneWidget);
   });

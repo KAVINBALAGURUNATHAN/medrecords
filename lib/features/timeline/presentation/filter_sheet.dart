@@ -9,6 +9,7 @@ import '../../documents/domain/document_query.dart';
 import '../../documents/domain/document_type.dart';
 import '../../documents/presentation/widgets/document_card.dart';
 import '../../../l10n/l10n.dart';
+import '../../../core/theme/app_icons.dart';
 
 /// Human-readable date filter, e.g. "Last 3 months" or "1 Sep 2026 – 30 Sep 2026".
 String dateFilterLabel(DocumentQuery query) {
@@ -129,7 +130,7 @@ class _FilterSheetState extends State<_FilterSheet> {
                             : context.l10n.tlCustomEllipsis)
                         : filter.label,
                     icon: filter == DateFilter.custom
-                        ? Icons.date_range_outlined
+                        ? AppIcons.dateRange
                         : null,
                     selected: _query.dateFilter == filter,
                     onSelected: () => filter == DateFilter.custom

@@ -157,7 +157,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       IconButton(
                         tooltip: l.back,
                         style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
-                        icon: const Icon(Icons.arrow_back),
+                        icon: const Icon(AppIcons.arrowBack),
                         onPressed: () => _goTo(_page - 1),
                       )
                     else
@@ -182,17 +182,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   onPageChanged: (p) => setState(() => _page = p),
                   children: [
                     _InfoPage(
-                      icon: Icons.folder_shared_outlined,
+                      icon: AppIcons.folderShared,
                       title: OnboardingText.welcomeTitleOf(l),
                       body: OnboardingText.welcomeBodyOf(l),
                     ),
                     _InfoPage(
-                      icon: Icons.lock_outline,
+                      icon: AppIcons.lock,
                       title: OnboardingText.privateTitleOf(l),
                       body: OnboardingText.privateBodyOf(l),
                     ),
                     _InfoPage(
-                      icon: Icons.medical_information_outlined,
+                      icon: AppIcons.medicalInformation,
                       title: OnboardingText.adviceTitleOf(l),
                       body: OnboardingText.adviceBodyOf(l),
                     ),
@@ -310,7 +310,7 @@ class _SetupPage extends StatelessWidget {
     final me = addedMe;
     final l = context.l10n;
     return _PageBody(
-      icon: Icons.person_add_alt_1_outlined,
+      icon: AppIcons.personAdd,
       title: OnboardingText.setupTitleOf(l),
       children: [
         Text(
@@ -331,7 +331,7 @@ class _SetupPage extends StatelessWidget {
           const SizedBox(height: 12),
           SecondaryButton(
             label: addingMe ? l.onboardingAdding : l.onboardingAddMe,
-            icon: Icons.person_add_alt_1_outlined,
+            icon: AppIcons.personAdd,
             onPressed: addingMe ? null : onAddMe,
           ),
         ],
@@ -381,7 +381,7 @@ class _LockSetupState extends State<_LockSetup> {
             const SizedBox(height: 12),
             SecondaryButton(
               label: context.l10n.onboardingLockTurnOn,
-              icon: Icons.lock_outline,
+              icon: AppIcons.lock,
               onPressed: _busy || widget.controller.authenticating ? null : _turnOn,
             ),
           ],
@@ -401,7 +401,7 @@ class _Done extends StatelessWidget {
     return MergeSemantics(
       child: Row(
         children: [
-          const Icon(Icons.check_circle, color: AppColors.primary),
+          const Icon(AppIcons.checkCircle, color: AppColors.primary),
           const SizedBox(width: 10),
           Expanded(child: Text(text, style: Theme.of(context).textTheme.titleMedium)),
         ],

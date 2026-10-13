@@ -30,7 +30,7 @@ class RangeBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(high ? Icons.arrow_upward : Icons.arrow_downward, size: 14, color: fg),
+          Icon(high ? AppIcons.arrowUpward : AppIcons.arrowDownward, size: 14, color: fg),
           const SizedBox(width: 4),
           Flexible(
             child: Text(
@@ -267,7 +267,7 @@ class _StackedRowState extends State<_StackedRow> {
             ? Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.check, size: 18, color: AppColors.textSecondary),
+                  const Icon(AppIcons.check, size: 18, color: AppColors.textSecondary),
                   const SizedBox(width: 4),
                   Flexible(child: Text(context.l10n.labWithinRange, style: small)),
                 ],
@@ -317,7 +317,7 @@ class _StackedRowState extends State<_StackedRow> {
                 if (hasDetails)
                   ExcludeSemantics(
                     child: Icon(
-                      _open ? Icons.expand_less : Icons.expand_more,
+                      _open ? AppIcons.expandLess : AppIcons.expandMore,
                       color: AppColors.textSecondary,
                     ),
                   ),

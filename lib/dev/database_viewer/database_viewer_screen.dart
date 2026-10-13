@@ -135,7 +135,7 @@ class _DatabaseViewerScreenState extends State<DatabaseViewerScreen> {
         actions: [
           IconButton(
             tooltip: 'Refresh',
-            icon: const Icon(Icons.refresh),
+            icon: const Icon(AppIcons.refresh),
             onPressed: _loading ? null : _refresh,
           ),
         ],
@@ -235,7 +235,7 @@ class _DevBanner extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.developer_mode, color: AppColors.primary),
+          const Icon(AppIcons.developerMode, color: AppColors.primary),
           const SizedBox(width: 16),
           Expanded(
             child: Text(
@@ -474,7 +474,7 @@ class _RowDetailsState extends State<_RowDetails> {
         if (isDocument) ...[
           PrimaryButton(
             label: 'View Original Document',
-            icon: Icons.open_in_new,
+            icon: AppIcons.openInNew,
             onPressed: _busy ? null : _viewOriginal,
           ),
           const SizedBox(height: 8),
@@ -486,7 +486,7 @@ class _RowDetailsState extends State<_RowDetails> {
               side: const BorderSide(color: AppColors.error),
             ),
             onPressed: _busy ? null : _delete,
-            icon: const Icon(Icons.delete_outline),
+            icon: const Icon(AppIcons.delete),
             label: const Text('Delete row'),
           ),
       ],

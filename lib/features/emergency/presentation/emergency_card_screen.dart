@@ -106,7 +106,7 @@ class _EmergencyCardScreenState extends State<EmergencyCardScreen> {
         intro: l.emergShareIntro,
         text: text,
         actionLabel: widget.sharer.canShare ? l.emergShare : null,
-        actionIcon: Icons.ios_share,
+        actionIcon: AppIcons.share,
         onAction: (origin) async {
           await widget.sharer.share(text, subject: l.emergShareSubject, origin: origin);
           AppLogger.event('emergency_card_shared');
@@ -125,7 +125,7 @@ class _EmergencyCardScreenState extends State<EmergencyCardScreen> {
         steps: phoneEmergencyInfoSteps,
         text: text,
         actionLabel: l.emergCopy,
-        actionIcon: Icons.copy,
+        actionIcon: AppIcons.contentCopy,
         doneMessage: l.emergCopied,
         onAction: (_) async {
           await widget.sharer.copy(text);
@@ -174,12 +174,12 @@ class _EmergencyCardScreenState extends State<EmergencyCardScreen> {
     if (people.isEmpty) {
       return _scaffold(
         body: EmptyState(
-          icon: Icons.person_add_alt_outlined,
+          icon: AppIcons.personAdd,
           title: context.l10n.emergNoPeopleTitle,
           message: context.l10n.emergNoPeopleMessage,
           action: AppScope.of(context).people == null
               ? null
-              : PrimaryButton(label: context.l10n.peopleAddPerson, icon: Icons.add, onPressed: _addPerson),
+              : PrimaryButton(label: context.l10n.peopleAddPerson, icon: AppIcons.add, onPressed: _addPerson),
         ),
       );
     }
@@ -209,7 +209,7 @@ class _EmergencyCardScreenState extends State<EmergencyCardScreen> {
                   for (final p in ordered)
                     OptionChip(
                       label: p.displayName,
-                      icon: Icons.person_outline,
+                      icon: AppIcons.person,
                       selected: p.id == person.id,
                       onSelected: () => setState(() => _selectedId = p.id),
                     ),
@@ -223,21 +223,21 @@ class _EmergencyCardScreenState extends State<EmergencyCardScreen> {
           if (details == null)
             PrimaryButton(
               label: context.l10n.emergFillIn,
-              icon: Icons.edit_outlined,
+              icon: AppIcons.edit,
               onPressed: () => _edit(person, null),
             )
           else
             SecondaryButton(
               label: context.l10n.emergEditCard,
-              icon: Icons.edit_outlined,
+              icon: AppIcons.edit,
               onPressed: () => _edit(person, details),
             ),
           const SizedBox(height: 12),
-          SecondaryButton(label: context.l10n.emergShareTitle, icon: Icons.ios_share, onPressed: () => _openShare(card)),
+          SecondaryButton(label: context.l10n.emergShareTitle, icon: AppIcons.share, onPressed: () => _openShare(card)),
           const SizedBox(height: 12),
           SecondaryButton(
             label: context.l10n.emergCopyTitle,
-            icon: Icons.copy,
+            icon: AppIcons.contentCopy,
             onPressed: () => _openCopy(card),
           ),
           const SizedBox(height: 16),
@@ -261,7 +261,7 @@ class _EmergencyCardScreenState extends State<EmergencyCardScreen> {
                 excludeFromSemantics: true,
                 child: TextButton.icon(
                   onPressed: editTarget,
-                  icon: const Icon(Icons.edit_outlined),
+                  icon: const Icon(AppIcons.edit),
                   label: Semantics(label: context.l10n.emergEditTooltip, excludeSemantics: true, child: Text(context.l10n.edit)),
                 ),
               ),

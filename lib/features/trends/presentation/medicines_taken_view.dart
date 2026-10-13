@@ -93,7 +93,7 @@ class _MedicinesTakenViewState extends State<MedicinesTakenView> {
                 Expanded(
                   child: rows.isEmpty
                       ? EmptyState(
-                          icon: Icons.medication_outlined,
+                          icon: AppIcons.medication,
                           title: context.l10n.trendsNoDosesTitle,
                           message: context.l10n.trendsNoDosesMessage,
                         )

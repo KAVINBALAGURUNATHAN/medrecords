@@ -208,7 +208,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
                     if (_backup == null)
                       PrimaryButton(
                         label: context.l10n.bkCreate,
-                        icon: Icons.backup_outlined,
+                        icon: AppIcons.backup,
                         loading: _working && _workingLabel == context.l10n.bkEncrypting,
                         loadingLabel: context.l10n.bkEncrypting,
                         onPressed: _working ? null : _createBackup,
@@ -216,7 +216,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
                     else ...[
                       Row(
                         children: [
-                          const Icon(Icons.check_circle_outline, color: AppColors.primary),
+                          const Icon(AppIcons.checkCircle, color: AppColors.primary),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
@@ -230,12 +230,12 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
                       Builder(
                         builder: (buttonContext) => PrimaryButton(
                           label: context.l10n.bkShare,
-                          icon: Icons.ios_share,
+                          icon: AppIcons.share,
                           onPressed: () => _share(buttonContext),
                         ),
                       ),
                       const SizedBox(height: 8),
-                      SecondaryButton(label: context.l10n.bkSaveToDevice, icon: Icons.save_alt, onPressed: _save),
+                      SecondaryButton(label: context.l10n.bkSaveToDevice, icon: AppIcons.download, onPressed: _save),
                       const SizedBox(height: 8),
                       TextButton(onPressed: _doneWithBackup, child: Text(context.l10n.done)),
                     ],
@@ -262,7 +262,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
                     const SizedBox(height: 16),
                     SecondaryButton(
                       label: context.l10n.bkRestoreButton,
-                      icon: Icons.restore,
+                      icon: AppIcons.restore,
                       onPressed: _working ? null : _restore,
                     ),
                     if (_working && _workingLabel != context.l10n.bkEncrypting) ...[
@@ -410,7 +410,7 @@ class _BackupPasswordDialogState extends State<BackupPasswordDialog> {
                   labelText: l.bkPasswordLabel,
                   suffixIcon: IconButton(
                     tooltip: _obscure ? l.bkShowPassword : l.bkHidePassword,
-                    icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                    icon: Icon(_obscure ? AppIcons.visibility : AppIcons.visibilityOff),
                     onPressed: () => setState(() => _obscure = !_obscure),
                   ),
                 ),

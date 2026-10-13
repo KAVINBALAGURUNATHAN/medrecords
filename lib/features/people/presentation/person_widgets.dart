@@ -69,10 +69,10 @@ class PersonSwitcher extends StatelessWidget {
                 child: OptionChip(
                   label: personFilterLabel(option, people, allLabel: allLabel, l10n: l),
                   icon: option.isAll
-                      ? Icons.groups_outlined
+                      ? AppIcons.groups
                       : option.isUnassigned
-                      ? Icons.help_outline
-                      : Icons.person_outline,
+                      ? AppIcons.help
+                      : AppIcons.person,
                   selected: option == selected,
                   onSelected: () => onSelected(option),
                 ),
@@ -81,7 +81,7 @@ class PersonSwitcher extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(right: 8),
                 child: ActionChip(
-                  avatar: const Icon(Icons.add, size: 18, color: AppColors.primary),
+                  avatar: const Icon(AppIcons.add, size: 18, color: AppColors.primary),
                   label: Text(l.peopleAddPerson),
                   tooltip: l.peopleAddTooltip,
                   materialTapTargetSize: MaterialTapTargetSize.padded,
@@ -90,7 +90,7 @@ class PersonSwitcher extends StatelessWidget {
               ),
             if (onManage != null && people.isNotEmpty)
               ActionChip(
-                avatar: const Icon(Icons.edit_outlined, size: 18, color: AppColors.primary),
+                avatar: const Icon(AppIcons.edit, size: 18, color: AppColors.primary),
                 label: Text(l.peopleEditPeople),
                 tooltip: l.peopleEditTooltip,
                 materialTapTargetSize: MaterialTapTargetSize.padded,
@@ -254,13 +254,13 @@ Future<void> showManagePeopleSheet(BuildContext context, {required PersonReposit
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Row(
                     children: [
-                      const Icon(Icons.person_outline, color: AppColors.primary),
+                      const Icon(AppIcons.person, color: AppColors.primary),
                       const SizedBox(width: 12),
                       Expanded(child: Text(p.displayName, style: theme.textTheme.bodyLarge)),
                       IconButton(
                         tooltip: l.peopleRename(p.name),
                         color: AppColors.primary,
-                        icon: const Icon(Icons.edit_outlined),
+                        icon: const Icon(AppIcons.edit),
                         onPressed: () async {
                           final input = await showPersonDialog(context, existing: p);
                           if (input == null) return;
@@ -270,7 +270,7 @@ Future<void> showManagePeopleSheet(BuildContext context, {required PersonReposit
                       IconButton(
                         tooltip: l.peopleRemove(p.name),
                         color: AppColors.error,
-                        icon: const Icon(Icons.delete_outline),
+                        icon: const Icon(AppIcons.delete),
                         onPressed: () async {
                           final ok = await showConfirmationDialog(
                             context,
@@ -316,7 +316,7 @@ Future<PersonFilter?> showPersonPicker(
             leading: Icon(icon, color: AppColors.primary),
             title: Text(label),
             selected: selected,
-            trailing: selected ? Icon(Icons.check, color: AppColors.primary, semanticLabel: l.peopleSelected) : null,
+            trailing: selected ? Icon(AppIcons.check, color: AppColors.primary, semanticLabel: l.peopleSelected) : null,
             onTap: () => Navigator.pop(sheetContext, value),
           );
         }
@@ -330,11 +330,11 @@ Future<PersonFilter?> showPersonPicker(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                 child: Semantics(header: true, child: Text(l.peopleWhoseRecord, style: theme.textTheme.titleLarge)),
               ),
-              for (final p in people) option(PersonFilter.person(p.id), p.displayName, Icons.person_outline),
-              option(PersonFilter.unassigned, l.peopleUnassigned, Icons.help_outline),
+              for (final p in people) option(PersonFilter.person(p.id), p.displayName, AppIcons.person),
+              option(PersonFilter.unassigned, l.peopleUnassigned, AppIcons.help),
               ListTile(
                 minTileHeight: 56,
-                leading: const Icon(Icons.add, color: AppColors.primary),
+                leading: const Icon(AppIcons.add, color: AppColors.primary),
                 title: Text(l.peopleAddPerson),
                 onTap: () async {
                   final person = await addPersonFlow(context, repository);

@@ -46,7 +46,7 @@ class StartupErrorApp extends StatelessWidget {
                         Container(
                           padding: const EdgeInsets.all(24),
                           decoration: const BoxDecoration(color: AppColors.lightBlue, shape: BoxShape.circle),
-                          child: const Icon(Icons.shield_outlined, size: 48, color: AppColors.primary),
+                          child: const Icon(AppIcons.shield, size: 48, color: AppColors.primary),
                         ),
                         const SizedBox(height: 24),
                         Text(
@@ -64,7 +64,7 @@ class StartupErrorApp extends StatelessWidget {
                         if (kind != StartupFailureKind.keyMissing)
                           SizedBox(
                             width: double.infinity,
-                            child: PrimaryButton(label: context.l10n.tryAgainLower, icon: Icons.refresh, onPressed: onRetry),
+                            child: PrimaryButton(label: context.l10n.tryAgainLower, icon: AppIcons.refresh, onPressed: onRetry),
                           ),
                       ],
                     ),

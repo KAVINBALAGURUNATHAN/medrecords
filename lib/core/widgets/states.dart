@@ -136,7 +136,7 @@ class ErrorState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.error_outline,
+            Icon(AppIcons.error,
                 size: 40,
                 color: theme.colorScheme.error,
                 semanticLabel: context.l10n.errorLabel),
@@ -150,7 +150,7 @@ class ErrorState extends StatelessWidget {
               const SizedBox(height: 24),
               SecondaryButton(
                 label: context.l10n.tryAgain,
-                icon: Icons.refresh,
+                icon: AppIcons.refresh,
                 onPressed: onRetry,
               ),
             ],

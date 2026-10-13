@@ -74,7 +74,7 @@ class MedicineReminderAction extends StatelessWidget {
       };
       return Row(
         children: [
-          const ExcludeSemantics(child: Icon(Icons.alarm_on, size: 18, color: AppColors.primary)),
+          const ExcludeSemantics(child: Icon(AppIcons.alarmOn, size: 18, color: AppColors.primary)),
           const SizedBox(width: 6),
           Expanded(child: Text(text, style: Theme.of(context).textTheme.bodyMedium)),
           TextButton(
@@ -89,7 +89,7 @@ class MedicineReminderAction extends StatelessWidget {
       alignment: Alignment.centerLeft,
       child: TextButton.icon(
         style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4)),
-        icon: const Icon(Icons.alarm_add_outlined),
+        icon: const Icon(AppIcons.alarmAdd),
         label: Semantics(
           label: context.l10n.medSetUpRemindersFor(medicine.name),
           excludeSemantics: true,
@@ -122,7 +122,7 @@ class RepeatTestReminderAction extends StatelessWidget {
     return Tooltip(
       message: context.l10n.medRepeatTestHint(document.labResults.length),
       child: TextButton.icon(
-        icon: const Icon(Icons.alarm_add_outlined),
+        icon: const Icon(AppIcons.alarmAdd),
         label: Text(context.l10n.medRemindRepeatReport),
         onPressed: () => remindRepeatTest(context, document),
       ),
@@ -137,7 +137,7 @@ class _SetText extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
         children: [
-          const ExcludeSemantics(child: Icon(Icons.alarm_on, color: AppColors.primary)),
+          const ExcludeSemantics(child: Icon(AppIcons.alarmOn, color: AppColors.primary)),
           const SizedBox(width: 8),
           Expanded(child: Text(text, style: Theme.of(context).textTheme.bodyLarge)),
         ],

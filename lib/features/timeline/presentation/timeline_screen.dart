@@ -254,7 +254,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
                 ? _timelineList(visible, people ?? const [], appointments)
                 : forPerson.isEmpty
                 ? EmptyState(
-                    icon: Icons.person_search_outlined,
+                    icon: AppIcons.personSearch,
                     title: _person.isUnassigned
                         ? context.l10n.tlNoUnassigned
                         : context.l10n.tlNoRecordsFor(personFilterLabel(_person, people ?? const [])),
@@ -263,7 +263,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
                     // The floating Add record button is shown whenever there are records.
                   )
                 : EmptyState(
-                    icon: Icons.filter_list_off,
+                    icon: AppIcons.filterListOff,
                     title: context.l10n.tlNoMatching,
                     message: context.l10n.tlNoMatchFilters,
                     action: SecondaryButton(
@@ -280,15 +280,15 @@ class _TimelineScreenState extends State<TimelineScreen> {
       appBar: AppBar(
         title: Text(context.l10n.appTitle),
         actions: [
-          IconButton(tooltip: context.l10n.searchLabel, icon: const Icon(Icons.search), onPressed: () => _push(const SearchScreen())),
+          IconButton(tooltip: context.l10n.searchLabel, icon: const Icon(AppIcons.search), onPressed: () => _push(const SearchScreen())),
           IconButton(
             tooltip: _filters.hasFilters ? context.l10n.tlFilterOn : context.l10n.tlFilterRecords,
-            icon: Badge(isLabelVisible: _filters.hasFilters, smallSize: 8, child: const Icon(Icons.filter_list)),
+            icon: Badge(isLabelVisible: _filters.hasFilters, smallSize: 8, child: const Icon(AppIcons.filterList)),
             onPressed: hasRecords ? _openFilters : null,
           ),
           PopupMenuButton<VoidCallback>(
             tooltip: context.l10n.detMoreOptions,
-            icon: const Icon(Icons.more_vert),
+            icon: const Icon(AppIcons.moreVert),
             onSelected: (action) => action(),
             itemBuilder: (context) => [
               if (canEmergency)
@@ -296,7 +296,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
                   value: _openEmergency,
                   child: ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.emergency_outlined, color: AppColors.errorStrong),
+                    leading: const Icon(AppIcons.emergency, color: AppColors.errorStrong),
                     title: Text(context.l10n.moreEmergencyCard),
                   ),
                 ),
@@ -305,7 +305,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
                   value: () => _push(TrendsScreen(initialPerson: _person)),
                   child: ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.show_chart, color: AppColors.primary),
+                    leading: const Icon(AppIcons.showChart, color: AppColors.primary),
                     title: Text(context.l10n.moreTrends),
                   ),
                 ),
@@ -313,7 +313,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
                   value: () => _shareWithDoctor(people),
                   child: ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.ios_share, color: AppColors.primary),
+                    leading: const Icon(AppIcons.share, color: AppColors.primary),
                     title: Text(context.l10n.moreShareWithDoctor),
                   ),
                 ),
@@ -323,7 +323,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
                 value: () => _push(const SettingsScreen()),
                 child: ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.settings_outlined, color: AppColors.primary),
+                  leading: const Icon(AppIcons.settings, color: AppColors.primary),
                   title: Text(context.l10n.settingsTitle),
                 ),
               ),
@@ -335,7 +335,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
       floatingActionButton: hasRecords
           ? FloatingActionButton.extended(
               onPressed: _addRecord,
-              icon: const Icon(Icons.add),
+              icon: const Icon(AppIcons.add),
               label: Text(context.l10n.tlAddRecord),
               tooltip: context.l10n.tlAddRecordTooltip,
             )
@@ -355,9 +355,9 @@ class _FirstRunGuide extends StatelessWidget {
   final bool canReceiveShares;
 
   static List<(IconData, String)> _steps(AppLocalizations l) => [
-    (Icons.upload_file_outlined, l.tlStepAdd),
-    (Icons.fact_check_outlined, l.tlStepCheck),
-    (Icons.timeline_outlined, l.tlStepFind),
+    (AppIcons.uploadFile, l.tlStepAdd),
+    (AppIcons.factCheck, l.tlStepCheck),
+    (AppIcons.timeline, l.tlStepFind),
   ];
 
   @override
@@ -377,7 +377,7 @@ class _FirstRunGuide extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.all(20),
                     decoration: const BoxDecoration(color: AppColors.lightBlue, shape: BoxShape.circle),
-                    child: const Icon(Icons.description_outlined, size: 44, color: AppColors.primary),
+                    child: const Icon(AppIcons.description, size: 44, color: AppColors.primary),
                   ),
                 ),
               ),
@@ -434,13 +434,13 @@ class _FirstRunGuide extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 24),
-              PrimaryButton(label: context.l10n.tlAddRecord, icon: Icons.add, onPressed: onAdd),
+              PrimaryButton(label: context.l10n.tlAddRecord, icon: AppIcons.add, onPressed: onAdd),
               if (canReceiveShares) ...[
                 const SizedBox(height: 16),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const ExcludeSemantics(child: Icon(Icons.share_outlined, size: 18, color: AppColors.textSecondary)),
+                    const ExcludeSemantics(child: Icon(AppIcons.shareNetwork, size: 18, color: AppColors.textSecondary)),
                     const SizedBox(width: 8),
                     Flexible(
                       child: Text(
@@ -676,7 +676,7 @@ class _EmergencyChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ActionChip(
-      avatar: const Icon(Icons.emergency_outlined, size: 18, color: Colors.white),
+      avatar: const Icon(AppIcons.emergency, size: 18, color: Colors.white),
       label: Text(context.l10n.tlEmergency),
       labelStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
       backgroundColor: AppColors.errorStrong,
@@ -716,7 +716,7 @@ class _AppointmentEntry extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const ExcludeSemantics(child: Icon(Icons.event_outlined, color: AppColors.primary, size: 28)),
+              const ExcludeSemantics(child: Icon(AppIcons.event, color: AppColors.primary, size: 28)),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(

@@ -150,20 +150,20 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
               excludeFromSemantics: true,
               child: TextButton.icon(
                 onPressed: _edit,
-                icon: const Icon(Icons.edit_outlined),
+                icon: const Icon(AppIcons.edit),
                 label: Semantics(label: context.l10n.detEditRecord, excludeSemantics: true, child: Text(context.l10n.edit)),
               ),
             ),
             PopupMenuButton<String>(
               tooltip: context.l10n.detMoreOptions,
-              icon: const Icon(Icons.more_vert, color: AppColors.primary),
+              icon: const Icon(AppIcons.moreVert, color: AppColors.primary),
               onSelected: (_) => _confirmDelete(),
               itemBuilder: (context) => [
                 PopupMenuItem<String>(
                   value: 'delete',
                   child: Row(
                     children: [
-                      const Icon(Icons.delete_outline, color: AppColors.errorStrong),
+                      const Icon(AppIcons.delete, color: AppColors.errorStrong),
                       const SizedBox(width: AppSpacing.md),
                       Flexible(child: Text(context.l10n.detDeleteRecord, style: const TextStyle(color: AppColors.errorStrong))),
                     ],
@@ -199,7 +199,7 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
                   spacing: AppSpacing.sm,
                   children: [
                     TextButton.icon(
-                      icon: const Icon(Icons.show_chart),
+                      icon: const Icon(AppIcons.showChart),
                       label: Text(context.l10n.detSeeTrends),
                       onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute(builder: (_) => TrendsScreen(initialPerson: PersonFilter.forDocument(doc))),
@@ -255,7 +255,7 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
           ),
           child: PrimaryButton(
             label: context.l10n.detViewOriginal,
-            icon: Icons.open_in_new,
+            icon: AppIcons.openInNew,
             onPressed: _deleting
                 ? null
                 : () => Navigator.of(context)
@@ -546,7 +546,7 @@ class _PersonChipState extends State<_PersonChip> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.person_outline, size: 20, color: AppColors.primary),
+                      const Icon(AppIcons.person, size: 20, color: AppColors.primary),
                       const SizedBox(width: AppSpacing.sm),
                       Flexible(
                         child: Text(
@@ -554,7 +554,7 @@ class _PersonChipState extends State<_PersonChip> {
                           style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600, color: AppColors.navy),
                         ),
                       ),
-                      const Icon(Icons.chevron_right, color: AppColors.primary),
+                      const Icon(AppIcons.chevronRight, color: AppColors.primary),
                     ],
                   ),
                 ),

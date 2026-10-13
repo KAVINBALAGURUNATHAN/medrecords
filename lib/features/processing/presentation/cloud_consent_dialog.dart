@@ -53,7 +53,7 @@ class _CloudConsentDialog extends StatelessWidget {
 
     return AlertDialog(
       icon: const ExcludeSemantics(
-        child: Icon(Icons.cloud_upload_outlined, color: AppColors.primary),
+        child: Icon(AppIcons.cloudUpload, color: AppColors.primary),
       ),
       title: Text(_photo ? l.cloudConsentTitlePhoto : l.cloudConsentTitleText),
       content: SingleChildScrollView(
@@ -62,12 +62,12 @@ class _CloudConsentDialog extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (_photo)
-              point(Icons.image_outlined, l.cloudConsentWhatPhoto)
+              point(AppIcons.image, l.cloudConsentWhatPhoto)
             else
-              point(Icons.notes_outlined, l.cloudConsentWhatText(count)),
-            point(Icons.business_outlined, l.cloudConsentWho),
-            point(Icons.fact_check_outlined, _photo ? l.cloudConsentCheckPhoto : l.cloudConsentCheckText),
-            point(Icons.description_outlined, l.cloudConsentOnlyThis),
+              point(AppIcons.notes, l.cloudConsentWhatText(count)),
+            point(AppIcons.hospitalBuilding, l.cloudConsentWho),
+            point(AppIcons.factCheck, _photo ? l.cloudConsentCheckPhoto : l.cloudConsentCheckText),
+            point(AppIcons.description, l.cloudConsentOnlyThis),
             Text(
               l.cloudConsentCancelHint,
               style: bodyStyle?.copyWith(fontWeight: FontWeight.w600),

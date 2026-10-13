@@ -50,7 +50,7 @@ class ReminderSettingsSection extends StatelessWidget {
         builder: (context, _) => Column(
           children: [
             SwitchListTile(
-              secondary: const Icon(Icons.visibility_outlined, color: AppColors.primary),
+              secondary: const Icon(AppIcons.visibility, color: AppColors.primary),
               title: Text(l.medShowNamesTitle),
               subtitle: Text(
                 settings.showNames
@@ -61,7 +61,7 @@ class ReminderSettingsSection extends StatelessWidget {
               onChanged: settings.setShowNames,
             ),
             SwitchListTile(
-              secondary: const Icon(Icons.auto_mode_outlined, color: AppColors.primary),
+              secondary: const Icon(AppIcons.autoMode, color: AppColors.primary),
               title: Text(l.medAutoRemindersTitle),
               subtitle: Text(
                 settings.autoFromDocuments
@@ -72,7 +72,7 @@ class ReminderSettingsSection extends StatelessWidget {
               onChanged: settings.setAutoFromDocuments,
             ),
             SwitchListTile(
-              secondary: const Icon(Icons.alarm_on_outlined, color: AppColors.primary),
+              secondary: const Icon(AppIcons.alarmOn, color: AppColors.primary),
               title: Text(l.medAlarmModeTitle),
               subtitle: Text(
                 settings.alarmMode
@@ -83,7 +83,7 @@ class ReminderSettingsSection extends StatelessWidget {
               onChanged: (on) => on ? turnOnAlarmMode(context, settings) : settings.setAlarmMode(false),
             ),
             SwitchListTile(
-              secondary: const Icon(Icons.event_busy_outlined, color: AppColors.primary),
+              secondary: const Icon(AppIcons.eventBusy, color: AppColors.primary),
               title: Text(l.medMissedNudgeTitle),
               subtitle: Text(
                 settings.missedNudge
@@ -96,8 +96,8 @@ class ReminderSettingsSection extends StatelessWidget {
             if (scheduler != null)
               ListTile(
                 minTileHeight: 56,
-                leading: const Icon(Icons.notifications_active_outlined, color: AppColors.primary),
-                trailing: const Icon(Icons.chevron_right, color: AppColors.primary),
+                leading: const Icon(AppIcons.notificationsActive, color: AppColors.primary),
+                trailing: const Icon(AppIcons.chevronRight, color: AppColors.primary),
                 title: Text(l.medAllowNotifications),
                 subtitle: Text(l.medAllowNotificationsSubtitle),
                 onTap: () async {

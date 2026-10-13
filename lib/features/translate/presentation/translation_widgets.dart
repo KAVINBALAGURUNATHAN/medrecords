@@ -59,7 +59,7 @@ class TamilTestName extends StatelessWidget {
             children: [
               Flexible(child: text),
               const SizedBox(width: 4),
-              const Icon(Icons.info_outline, size: 16, color: AppColors.textSecondary),
+              const Icon(AppIcons.info, size: 16, color: AppColors.textSecondary),
             ],
           ),
         ),
@@ -146,10 +146,10 @@ Future<bool> showTamilModelConsentSheet(BuildContext context) async {
                           style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
                         ),
                       ),
-                      point(Icons.download_outlined, l.trConsentSize),
-                      point(Icons.phone_android_outlined, l.trConsentOnPhone),
-                      point(Icons.translate, l.trConsentAccuracy),
-                      point(Icons.delete_outline, l.trConsentDelete),
+                      point(AppIcons.download, l.trConsentSize),
+                      point(AppIcons.phone, l.trConsentOnPhone),
+                      point(AppIcons.translate, l.trConsentAccuracy),
+                      point(AppIcons.delete, l.trConsentDelete),
                     ],
                   ),
                 ),
@@ -157,7 +157,7 @@ Future<bool> showTamilModelConsentSheet(BuildContext context) async {
               const SizedBox(height: AppSpacing.lg),
               PrimaryButton(
                 label: l.trConsentDownload,
-                icon: Icons.download_outlined,
+                icon: AppIcons.download,
                 onPressed: () => Navigator.of(context).pop(true),
               ),
               const SizedBox(height: AppSpacing.sm),
@@ -279,7 +279,7 @@ class _ShowInTamilState extends State<ShowInTamil> {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const ExcludeSemantics(child: Icon(Icons.info_outline, size: 18, color: AppColors.errorStrong)),
+                      const ExcludeSemantics(child: Icon(AppIcons.info, size: 18, color: AppColors.errorStrong)),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
@@ -298,7 +298,7 @@ class _ShowInTamilState extends State<ShowInTamil> {
                 Align(
                   alignment: Alignment.centerLeft,
                   child: TextButton.icon(
-                    icon: const Icon(Icons.translate),
+                    icon: const Icon(AppIcons.translate),
                     label: Text(l.trShowInTamil),
                     onPressed: () => _show(translation),
                   ),
@@ -335,7 +335,7 @@ class _TranslationBox extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const ExcludeSemantics(child: Icon(Icons.translate, size: 18, color: AppColors.navy)),
+              const ExcludeSemantics(child: Icon(AppIcons.translate, size: 18, color: AppColors.navy)),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
@@ -398,7 +398,7 @@ class _TranslationModelTileState extends State<TranslationModelTile> {
         return Card(
           child: ListTile(
             minTileHeight: 64,
-            leading: const Icon(Icons.g_translate, color: AppColors.primary),
+            leading: const Icon(AppIcons.gTranslate, color: AppColors.primary),
             title: Text(l.trModelTitle, style: Theme.of(context).textTheme.titleMedium),
             subtitle: Text(ready ? l.trModelDownloaded : l.trModelNotDownloaded),
             trailing: ready ? TextButton(onPressed: _delete, child: Text(l.trModelDelete)) : null,
