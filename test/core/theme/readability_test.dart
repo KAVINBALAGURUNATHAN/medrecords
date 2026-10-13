@@ -100,6 +100,30 @@ void main() {
       expect(AppTheme.sectionTitle.fontWeight, FontWeight.w700);
     });
 
+    test('Plus Jakarta Sans with Noto Sans Tamil fallback; tabular digits', () {
+      final theme = AppTheme.light();
+      expect(theme.textTheme.bodyMedium!.fontFamily, 'PlusJakartaSans');
+      expect(theme.textTheme.bodyMedium!.fontFamilyFallback, contains('NotoSansTamil'));
+      for (final s in [text.bodyLarge, text.bodyMedium, text.titleLarge, text.labelLarge]) {
+        expect(s!.fontFeatures, contains(const FontFeature.tabularFigures()));
+      }
+      // Only large headlines are tightened, and only slightly.
+      expect(text.headlineSmall!.letterSpacing, inInclusiveRange(-0.3, 0));
+    });
+
+    test('cards: no grey outline, soft navy shadow, 20dp corners; pill buttons', () {
+      final theme = AppTheme.light();
+      final shape = theme.cardTheme.shape! as SoftShadowBorder;
+      expect(shape.side, BorderSide.none);
+      expect(shape.borderRadius, BorderRadius.circular(20));
+      expect(shape.shadows, isNotEmpty);
+      for (final s in shape.shadows) {
+        expect(s.color.a, lessThanOrEqualTo(0.08), reason: 'very diffused');
+      }
+      expect(theme.filledButtonTheme.style!.shape!.resolve({}), isA<StadiumBorder>());
+      expect(theme.outlinedButtonTheme.style!.side!.resolve({}), BorderSide.none, reason: 'tonal, no outline');
+    });
+
     test('buttons are at least 48dp tall; main buttons 56dp', () {
       final theme = AppTheme.light();
       Size? min(ButtonStyle? s) => s?.minimumSize?.resolve({});
