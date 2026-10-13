@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../../../core/security/app_logger.dart';
 import '../../documents/domain/medical_document.dart';
 import '../domain/medical_glossary.dart';
-import '../domain/texttranslator.dart';
+import '../domain/text_translator.dart';
 import '../domain/translation_guard.dart';
 
 enum TamilModelState { unknown, notDownloaded, downloading, ready }
