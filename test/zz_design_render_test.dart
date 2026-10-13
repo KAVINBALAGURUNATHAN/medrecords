@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:medrecords/features/home/presentation/app_navigation_bar.dart';
 import 'package:medrecords/app_scope.dart';
 import 'package:medrecords/core/theme/app_theme.dart';
 import 'package:medrecords/features/appointments/domain/appointment.dart';
@@ -189,6 +190,15 @@ Future<void> _settle(WidgetTester tester) async {
 }
 
 Future<void> _snap(WidgetTester tester, String name) async {
+  // Real shadows (tests draw them as black outlines by default).
+  debugDisableShadows = false;
+  void repaint(RenderObject o) {
+    o.markNeedsPaint();
+    o.visitChildren(repaint);
+  }
+
+  repaint(_boundary.currentContext!.findRenderObject()!);
+  await tester.pump();
   await tester.runAsync(() async {
     final ro = _boundary.currentContext!.findRenderObject()! as RenderRepaintBoundary;
     final image = await ro.toImage(pixelRatio: 1.5);
@@ -196,11 +206,11 @@ Future<void> _snap(WidgetTester tester, String name) async {
     Directory(_out).createSync(recursive: true);
     File('$_out\\${_tag}_$name.png').writeAsBytesSync(data!.buffer.asUint8List());
   });
+  debugDisableShadows = true;
 }
 
 void main() {
   setUpAll(() async {
-    debugDisableShadows = false;
     await initAppDateFormatting();
     await _loadFonts();
   });
@@ -213,7 +223,7 @@ void main() {
         testWidgets('$tab $suffix', (tester) async {
           await _pump(tester, const HomeShell(), tamil: tamil, scale: scale);
           if (i > 0) {
-            await tester.tap(find.byType(NavigationDestination).at(i));
+            await tester.tap(find.descendant(of: find.byType(AppNavigationBar), matching: find.byType(InkResponse)).at(i));
             await _settle(tester);
           }
           await _snap(tester, '${tab}_$suffix');

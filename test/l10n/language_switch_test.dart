@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:medrecords/features/home/presentation/app_navigation_bar.dart';
 import 'package:medrecords/app.dart';
 import 'package:medrecords/app_scope.dart';
 import 'package:medrecords/core/utils/clock_time.dart';
@@ -159,9 +160,9 @@ void main() {
       }
       expect(tester.takeException(), isNull);
       // Each label fits its tab (no clipping into the neighbour).
-      final bar = tester.getRect(find.byType(NavigationBar));
+      final bar = tester.getRect(find.byType(AppNavigationBar));
       for (final label in ['இன்று', 'பதிவுகள்', 'வருகைகள்', 'மருந்துகள்', 'மேலும்']) {
-        final r = tester.getRect(find.descendant(of: find.byType(NavigationBar), matching: find.text(label)).first);
+        final r = tester.getRect(find.descendant(of: find.byType(AppNavigationBar), matching: find.text(label)).first);
         expect(r.width, lessThanOrEqualTo(bar.width / 5 + 0.5), reason: label);
         expect(r.left, greaterThanOrEqualTo(bar.left - 0.5), reason: label);
         expect(r.right, lessThanOrEqualTo(bar.right + 0.5), reason: label);

@@ -6,6 +6,7 @@ import '../../medicines/presentation/medicines_screen.dart';
 import '../../medicines/application/dose_actions.dart';
 import '../../timeline/presentation/timeline_screen.dart';
 import '../../today/presentation/today_screen.dart';
+import 'app_navigation_bar.dart';
 import 'more_screen.dart';
 import '../../../l10n/l10n.dart';
 import '../../../core/theme/app_theme.dart';
@@ -106,27 +107,12 @@ class _HomeShellState extends State<HomeShell> {
               ),
         ],
       ),
-      // White bar on a hairline: the tinted pages end cleanly above it. The
-      // selected tab: a soft blue pill and the same icon, filled.
-      bottomNavigationBar: DecoratedBox(
-        decoration: const BoxDecoration(
-          color: AppColors.card,
-          border: Border(top: BorderSide(color: AppColors.hairline)),
-        ),
-        child: NavigationBar(
-          selectedIndex: _index,
-          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-          onDestinationSelected: (i) => setState(() => _index = i),
-          destinations: [
-            for (final s in sections)
-              NavigationDestination(
-                icon: Icon(s.icon),
-                selectedIcon: Icon(s.selectedIcon, fill: 1),
-                label: s.label,
-                tooltip: s.tooltip,
-              ),
-          ],
-        ),
+      bottomNavigationBar: AppNavigationBar(
+        selectedIndex: _index,
+        onSelected: (i) => setState(() => _index = i),
+        destinations: [
+          for (final s in sections) AppNavDestination(icon: s.icon, label: s.label, tooltip: s.tooltip),
+        ],
       ),
     );
   }

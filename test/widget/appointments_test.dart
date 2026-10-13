@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:medrecords/features/home/presentation/app_navigation_bar.dart';
 import 'package:medrecords/app_scope.dart';
 import 'package:medrecords/core/theme/app_theme.dart';
 import 'package:medrecords/core/utils/app_clock.dart';
@@ -482,12 +483,12 @@ void main() {
   testWidgets('bottom navigation: Records, Appointments, Medicines, More', (tester) async {
     final doc = _rx();
     await _pump(tester, const HomeShell(), docs: [doc]);
-    final bar = find.byType(NavigationBar);
+    final bar = find.byType(AppNavigationBar);
     for (final label in ['Records', 'Visits', 'Medicines', 'More']) {
       expect(find.descendant(of: bar, matching: find.text(label)), findsOneWidget);
     }
     expect(find.byType(TimelineScreen), findsOneWidget);
-    expect(tester.getSize(find.byType(NavigationDestination).first).height, greaterThanOrEqualTo(48));
+    expect(tester.getSize(find.descendant(of: bar, matching: find.byType(InkResponse)).first).height, greaterThanOrEqualTo(48));
 
     await _tap(tester, find.descendant(of: bar, matching: find.text('Visits')));
     expect(find.byType(AppointmentsScreen), findsOneWidget);

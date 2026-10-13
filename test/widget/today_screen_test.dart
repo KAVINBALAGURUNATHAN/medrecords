@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:medrecords/features/home/presentation/app_navigation_bar.dart';
 import 'package:medrecords/app_scope.dart';
 import 'package:medrecords/core/theme/app_theme.dart';
 import 'package:medrecords/features/appointments/domain/appointment.dart';
@@ -316,11 +317,8 @@ void main() {
     final actions = DoseActionHandler(log: FakeDoseLogRepository(), pending: PendingDoseActionStore(MemorySecretStore()));
     addTearDown(actions.dispose);
     await _pump(tester, home: const HomeShell(), docs: sample, actions: actions);
-    final bar = find.byType(NavigationBar);
-    final labels = [
-      for (final d in tester.widgetList<NavigationDestination>(find.descendant(of: bar, matching: find.byType(NavigationDestination))))
-        d.label,
-    ];
+    final bar = find.byType(AppNavigationBar);
+    final labels = [for (final d in tester.widget<AppNavigationBar>(bar).destinations) d.label];
     expect(labels, ['Today', 'Records', 'Visits', 'Medicines', 'More']);
     expect(find.byType(TodayScreen), findsOneWidget);
 
@@ -330,7 +328,7 @@ void main() {
 
     await actions.handle(payload: 'dose:1:08:00');
     await tester.pumpAndSettle();
-    expect(tester.widget<NavigationBar>(bar).selectedIndex, 0);
+    expect(tester.widget<AppNavigationBar>(bar).selectedIndex, 0);
   });
 
   testWidgets('dose history: last 30 days with counts and entries', (tester) async {

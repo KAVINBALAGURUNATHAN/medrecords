@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:medrecords/features/home/presentation/app_navigation_bar.dart';
 import 'package:medrecords/app_scope.dart';
 import 'package:medrecords/core/theme/app_theme.dart';
 import 'package:medrecords/features/documents/data/local_document_search.dart';
@@ -74,7 +75,7 @@ void main() {
   testWidgets('Medicines is a main section in the bottom navigation', (tester) async {
     await pump(tester, const HomeShell());
     expect(find.byType(MedicinesScreen), findsNothing);
-    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Medicines')));
+    await tester.tap(find.descendant(of: find.byType(AppNavigationBar), matching: find.text('Medicines')));
     await tester.pumpAndSettle();
     expect(find.byType(MedicinesScreen), findsOneWidget);
   });
