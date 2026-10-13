@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../app_scope.dart';
 import '../../../core/security/app_logger.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/icon_well.dart';
 import '../../emergency/presentation/emergency_card_screen.dart';
 import '../../medicines/presentation/missed_doses_screen.dart';
 import '../../people/domain/person.dart';
@@ -42,34 +43,47 @@ class MoreScreen extends StatelessWidget {
     final scope = AppScope.of(context);
     final emergency = scope.people != null && scope.emergency != null;
     final l = context.l10n;
-    Widget item(IconData icon, String label, VoidCallback onTap, {Color color = AppColors.primary}) => Card(
-          elevation: 0,
-          margin: const EdgeInsets.only(bottom: 12),
-          child: ListTile(
-            minTileHeight: 64,
-            leading: Icon(icon, color: color),
-            title: Text(label, style: Theme.of(context).textTheme.titleMedium),
-            trailing: const Icon(AppIcons.chevronRight),
-            onTap: onTap,
-          ),
+    // One grouped surface, rows divided by hairlines (like a settings list).
+    Widget item(IconData icon, String label, VoidCallback onTap,
+            {Color color = AppColors.primary, Color background = AppColors.lightBlue}) =>
+        ListTile(
+          minTileHeight: 68,
+          contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          leading: IconWell(icon: icon, color: color, background: background),
+          title: Text(label, style: Theme.of(context).textTheme.titleMedium),
+          trailing: const Icon(AppIcons.chevronRight, color: AppColors.textSecondary),
+          onTap: onTap,
         );
-    return Scaffold(
-      appBar: AppBar(title: Text(l.moreTitle)),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-        children: [
+    final rows = <Widget>[
           item(AppIcons.showChart, l.moreTrends, () => _push(context, const TrendsScreen())),
           if (scope.doseLog != null && scope.medicines != null)
             item(AppIcons.eventBusy, l.moreMedicineHistory, () => _push(context, const MissedDosesScreen())),
           if (emergency)
             item(AppIcons.emergency, l.moreEmergencyCard, () => _push(context, const EmergencyCardScreen()),
-                color: AppColors.errorStrong),
+                color: AppColors.coral, background: AppColors.coralSoft),
           item(AppIcons.share, l.moreShareWithDoctor, () => _shareWithDoctor(context)),
           item(AppIcons.settings, l.settingsTitle, () => _push(context, const SettingsScreen())),
+    ];
+    return Scaffold(
+      appBar: AppBar(title: Text(l.moreTitle)),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.sm, AppSpacing.screen, AppSpacing.xl),
+        children: [
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
+                for (final (i, r) in rows.indexed) ...[
+                  if (i > 0) const Divider(indent: 72),
+                  r,
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xl),
           if (scope.language case final language?)
             Card(
               elevation: 0,
-              margin: const EdgeInsets.only(bottom: 12),
               child: LanguageTile(settings: language, card: false),
             ),
         ],
