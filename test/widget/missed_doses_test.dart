@@ -7,6 +7,7 @@ import 'package:medrecords/features/medicines/application/reminder_settings.dart
 import 'package:medrecords/features/medicines/domain/dose_log.dart';
 import 'package:medrecords/features/medicines/domain/dose_time.dart';
 import 'package:medrecords/features/medicines/domain/medication_plan.dart';
+import 'package:medrecords/features/medicines/presentation/dose_trend_widgets.dart';
 import 'package:medrecords/features/medicines/presentation/medicines_screen.dart';
 import 'package:medrecords/features/medicines/presentation/missed_doses_screen.dart';
 import 'package:medrecords/features/people/domain/person.dart';
@@ -68,6 +69,8 @@ Future<void> _pump(
   double textScale = 1,
   Size size = const Size(1080, 6000),
   ReminderSettings? settings,
+  bool disableAnimations = false,
+  bool settle = true,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = size.width > 500 ? 2 : 1;
@@ -85,13 +88,14 @@ Future<void> _pump(
     child: MaterialApp(
       theme: AppTheme.light(),
       builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: TextScaler.linear(textScale), disableAnimations: disableAnimations),
         child: child!,
       ),
       home: home,
     ),
   ));
-  await tester.pumpAndSettle();
+  if (settle) await tester.pumpAndSettle();
 }
 
 Future<void> _tap(WidgetTester tester, Finder f) async {
@@ -121,7 +125,7 @@ void main() {
 
       await _tap(tester, find.text('3 doses missed this week'));
       expect(find.byType(MissedDosesScreen), findsOneWidget);
-      expect(find.text('Last 7 days: 9 taken, 3 missed, 1 skipped'), findsOneWidget, reason: 'only Amma');
+      expect(find.bySemanticsLabel('Last 7 days: 9 taken, 3 missed, 1 skipped.'), findsOneWidget, reason: 'only Amma');
     });
 
     testWidgets('Everyone: one compact strip per person; no strip without active plans', (tester) async {
@@ -131,7 +135,7 @@ void main() {
       expect(find.bySemanticsLabel('Appa: 6 doses missed this week. Open missed doses'), findsOneWidget);
       await _tap(tester, find.text('6 doses missed this week'));
       expect(find.byType(MissedDosesScreen), findsOneWidget);
-      expect(find.text('Last 7 days: 0 taken, 6 missed, 0 skipped'), findsOneWidget);
+      expect(find.bySemanticsLabel('Last 7 days: 0 taken, 6 missed, 0 skipped.'), findsOneWidget);
     });
 
     testWidgets('no plans: no strip', (tester) async {
@@ -159,16 +163,20 @@ void main() {
           plans: [_amma, _appa], entries: _ammaEntries);
       expect(find.text('Missed doses'), findsOneWidget);
       expect(find.bySemanticsLabel('Last 7 days: 9 taken, 3 missed, 1 skipped.'), findsOneWidget);
-      expect(find.text('Taken'), findsOneWidget, reason: 'legend in words');
-      expect(find.text('9 of 13 taken (3 missed, 1 skipped)'), findsOneWidget);
-      expect(find.text('Missed'), findsNWidgets(4), reason: 'legend + 3 missed doses');
-      expect(find.text('Skipped'), findsNWidgets(2), reason: 'legend + 1 skipped dose');
-      final d29 = find.textContaining('29 September 2026');
-      final d28 = find.textContaining('28 September 2026');
-      final d27 = find.textContaining('27 September 2026');
+      // Stat tiles, legend and list chips in words.
+      expect(find.text('Taken'), findsNWidgets(2), reason: 'tile + legend');
+      expect(find.text(planCountsDotText(const DoseCounts(taken: 9, missed: 3, skipped: 1))), findsOneWidget);
+      expect(find.text('Missed'), findsNWidgets(5), reason: 'tile + legend + 3 missed doses');
+      expect(find.text('Skipped'), findsNWidgets(3), reason: 'tile + legend + 1 skipped dose');
+      // Day groups, newest first; short visible date, full date for screen readers.
+      final d29 = find.text('Tue, 29 Sep');
+      final d28 = find.text('Mon, 28 Sep');
+      final d27 = find.text('Sun, 27 Sep');
       expect(tester.getTopLeft(d29).dy, lessThan(tester.getTopLeft(d28).dy));
       expect(tester.getTopLeft(d28).dy, lessThan(tester.getTopLeft(d27).dy));
-      expect(find.textContaining('30 September 2026'), findsNothing, reason: 'nothing missed that day');
+      expect(find.bySemanticsLabel('Monday, 28 September 2026'), findsOneWidget);
+      expect(find.text('Wed, 30 Sep'), findsNothing, reason: 'nothing missed that day');
+      expect(find.text(keepTogether('2 missed')), findsOneWidget, reason: '28 Sep header count');
 
       await _tap(tester, find.text('30 days'));
       expect(find.text('Taken and missed, last 30 days'), findsOneWidget);
@@ -195,6 +203,127 @@ void main() {
       await _tap(tester, find.text('30 days'));
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets('stat tiles: taken / missed / skipped numbers and the taken percentage', (tester) async {
+      await _pump(tester, const MissedDosesScreen(initialPerson: PersonFilter.person(1)),
+          plans: [_amma, _appa], entries: _ammaEntries);
+      expect(find.bySemanticsLabel('Taken: 9'), findsOneWidget);
+      expect(find.bySemanticsLabel('Missed: 3'), findsOneWidget);
+      expect(find.bySemanticsLabel('Skipped: 1'), findsOneWidget);
+      // 9 of 13 counted doses; today's 20:00 (still due) is not counted.
+      expect(find.text('69% of doses taken'), findsOneWidget);
+      // The numbers are the dominant text of each tile.
+      final number = tester.widget<Text>(find.descendant(of: find.byType(DoseStatTiles), matching: find.text('9')));
+      expect(number.style!.fontSize, greaterThanOrEqualTo(28));
+
+      await _tap(tester, find.text('Appa'));
+      expect(find.bySemanticsLabel('Taken: 0'), findsOneWidget);
+      expect(find.bySemanticsLabel('Missed: 6'), findsOneWidget);
+      expect(find.text('0% of doses taken'), findsOneWidget);
+    });
+
+    testWidgets('what Skipped and Missed mean, under the tiles, using the grace window', (tester) async {
+      await _pump(tester, const MissedDosesScreen(), plans: [_amma], entries: _ammaEntries);
+      expect(find.text('Skipped: you chose Skip.'), findsOneWidget);
+      expect(find.text('Missed: not marked within ${DoseSchedule.graceWindow.inHours} hours of the time.'), findsOneWidget);
+      expect(find.text('Missed: not marked within 2 hours of the time.'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Skipped: you chose Skip.')).dy,
+        greaterThan(tester.getBottomLeft(find.byType(DoseStatTiles)).dy),
+      );
+      expect(
+        find.bySemanticsLabel(RegExp(r'^Skipped: you chose Skip\.\nMissed: not marked within 2 hours')),
+        findsOneWidget,
+        reason: 'read as one note',
+      );
+    });
+
+    testWidgets('chart: a column per day; tapping a day shows its counts', (tester) async {
+      await _pump(tester, const MissedDosesScreen(initialPerson: PersonFilter.person(1)),
+          plans: [_amma, _appa], entries: _ammaEntries);
+      final columns = find.descendant(of: find.byType(DoseBarChart), matching: find.byType(GestureDetector));
+      expect(columns, findsNWidgets(7));
+      expect(doseChartLabelDays(7), [0, 1, 2, 3, 4, 5, 6], reason: 'a label under every bar');
+      expect(find.bySemanticsLabel('Monday, 28 September 2026: All missed: 2 missed'), findsOneWidget);
+
+      await tester.tap(columns.at(2)); // Monday 28 September
+      await tester.pumpAndSettle();
+      final sheet = find.byType(DoseDayDetails);
+      expect(sheet, findsOneWidget);
+      expect(find.descendant(of: sheet, matching: find.text('Monday, 28 September 2026')), findsOneWidget);
+      expect(find.descendant(of: sheet, matching: find.text('Missed')), findsOneWidget);
+      expect(find.descendant(of: sheet, matching: find.text('2')), findsOneWidget);
+      expect(find.descendant(of: sheet, matching: find.text('0')), findsNWidgets(2), reason: 'taken, skipped');
+      Navigator.of(tester.element(sheet)).pop();
+      await tester.pumpAndSettle();
+
+      // Today: one taken and one still due.
+      await tester.tap(columns.at(6));
+      await tester.pumpAndSettle();
+      expect(find.descendant(of: find.byType(DoseDayDetails), matching: find.text('Today, Friday, 2 October 2026')),
+          findsOneWidget);
+      expect(find.descendant(of: find.byType(DoseDayDetails), matching: find.text('Still due')), findsOneWidget);
+      Navigator.of(tester.element(find.byType(DoseDayDetails))).pop();
+      await tester.pumpAndSettle();
+
+      await _tap(tester, find.text('30 days'));
+      expect(find.descendant(of: find.byType(DoseBarChart), matching: find.byType(GestureDetector)), findsNWidgets(30));
+      expect(doseChartLabelDays(30), [1, 8, 15, 22, 29], reason: 'weekly ticks ending today');
+    });
+
+    testWidgets('a day with many doses shows 4 and "Show N more"; groups say Today / Yesterday', (tester) async {
+      final many = _plan(
+        5,
+        'Multidose 1 mg',
+        [for (var h = 10; h < 18; h++) DoseTime(h, 0)],
+        personId: 2,
+        createdAt: DateTime(2026, 10, 1),
+      );
+      await _pump(tester, const MissedDosesScreen(initialPerson: PersonFilter.person(2)), plans: [many]);
+      expect(find.text('Yesterday · Thu, 1 Oct'), findsOneWidget);
+      expect(find.bySemanticsLabel('Yesterday, Thursday, 1 October 2026'), findsOneWidget);
+      final rows = find.textContaining('Multidose');
+      expect(rows, findsNWidgets(1 + 4), reason: 'by medicine + 4 rows');
+      expect(find.text('Show 4 more'), findsOneWidget);
+
+      await _tap(tester, find.text('Show 4 more'));
+      expect(rows, findsNWidgets(1 + 8));
+      expect(find.text('Show fewer'), findsOneWidget);
+      await _tap(tester, find.text('Show fewer'));
+      expect(rows, findsNWidgets(1 + 4));
+    });
+
+    testWidgets('reduced motion: bars are drawn in full at once', (tester) async {
+      await _pump(tester, const MissedDosesScreen(), plans: [_amma], entries: _ammaEntries,
+          disableAnimations: true, settle: false);
+      await tester.pump();
+      await tester.pump();
+      DoseBarChartPainter painter() => tester
+          .widget<CustomPaint>(find.descendant(of: find.byType(DoseBarChart), matching: find.byType(CustomPaint)).first)
+          .painter! as DoseBarChartPainter;
+      expect(painter().progress.value, 1);
+    });
+
+    testWidgets('with motion: bars grow in briefly', (tester) async {
+      await _pump(tester, const MissedDosesScreen(), plans: [_amma], entries: _ammaEntries, settle: false);
+      await tester.pump();
+      await tester.pump();
+      DoseBarChartPainter painter() => tester
+          .widget<CustomPaint>(find.descendant(of: find.byType(DoseBarChart), matching: find.byType(CustomPaint)).first)
+          .painter! as DoseBarChartPainter;
+      expect(painter().progress.value, lessThan(1));
+      await tester.pumpAndSettle();
+      expect(painter().progress.value, 1);
+    });
+
+    testWidgets('empty states: nothing counted yet', (tester) async {
+      final fresh = _plan(3, 'Testamine 10 mg', const [DoseTime(20, 0)], createdAt: DateTime(2026, 10, 2, 7));
+      await _pump(tester, const MissedDosesScreen(), plans: [fresh]);
+      expect(find.text('No doses to count in the last 7 days yet.'), findsOneWidget);
+      expect(find.text('No missed doses in the last 7 days.'), findsOneWidget);
+      expect(find.byType(DoseBarChart), findsNothing);
+      expect(find.byType(DoseStatTiles), findsNothing);
+    });
   });
 
   group('Medicines tab', () {
@@ -209,7 +338,7 @@ void main() {
       await _tap(tester, find.text('3 missed in the last 7 days'));
       expect(find.byType(MissedDosesScreen), findsOneWidget);
       expect(find.textContaining('Only '), findsOneWidget);
-      expect(find.text('9 of 13 taken (3 missed, 1 skipped)'), findsOneWidget);
+      expect(find.text(planCountsDotText(const DoseCounts(taken: 9, missed: 3, skipped: 1))), findsOneWidget);
       expect(find.textContaining('Placebin'), findsNothing);
     });
 

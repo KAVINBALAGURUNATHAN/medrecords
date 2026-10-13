@@ -132,6 +132,18 @@ void main() {
         expect(find.text('மருந்து வாரியாக'), findsOneWidget);
         expect(find.text('எடுக்கப்பட்டது'), findsOneWidget, reason: 'chart legend');
         expect(find.text('Taken'), findsNothing);
+        // Stat tiles (wrap or stack, never overflow), percentage and the
+        // meaning of Skipped / Missed.
+        expect(find.bySemanticsLabel('எடுத்தவை: 8'), findsOneWidget);
+        expect(find.bySemanticsLabel('தவறியவை: 3'), findsOneWidget);
+        expect(find.bySemanticsLabel('தவிர்த்தவை: 1'), findsOneWidget);
+        expect(find.text('67% டோஸ் எடுக்கப்பட்டது'), findsOneWidget);
+        expect(find.text('தவிர்த்தவை: நீங்கள் “தவிர்” என்று தட்டியவை.'), findsOneWidget);
+        expect(find.text('தவறியவை: நேரத்திலிருந்து 2 மணி நேரத்துக்குள் குறிக்கப்படாதவை.'), findsOneWidget);
+        expect(find.text('Skipped: you chose Skip.'), findsNothing);
+        // List chips in Tamil.
+        expect(find.text('தவறியது'), findsNWidgets(1 + 3), reason: 'legend + 3 missed doses');
+        expect(find.text('நேற்று · வியா., 1 அக்.'), findsNothing, reason: 'nothing missed yesterday');
       });
 
       testWidgets('Trends: medicines taken', (tester) async {

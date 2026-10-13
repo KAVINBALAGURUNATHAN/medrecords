@@ -2863,6 +2863,58 @@ class AppLocalizationsTa extends AppLocalizations {
   String get medSetTimes => 'நேரம் அமை';
 
   @override
+  String get medStatTaken => 'எடுத்தவை';
+
+  @override
+  String get medStatMissed => 'தவறியவை';
+
+  @override
+  String get medStatSkipped => 'தவிர்த்தவை';
+
+  @override
+  String medPercentTaken(int percent) {
+    return '$percent% டோஸ் எடுக்கப்பட்டது';
+  }
+
+  @override
+  String get medSkippedMeaning => 'தவிர்த்தவை: நீங்கள் “தவிர்” என்று தட்டியவை.';
+
+  @override
+  String medMissedMeaning(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other:
+          'தவறியவை: நேரத்திலிருந்து $hours மணி நேரத்துக்குள் குறிக்கப்படாதவை.',
+      one: 'தவறியவை: நேரத்திலிருந்து 1 மணி நேரத்துக்குள் குறிக்கப்படாதவை.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get medStillDue => 'இன்னும் எடுக்க வேண்டியவை';
+
+  @override
+  String medShowMoreCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'மேலும் $count காட்டு',
+      one: 'மேலும் 1 காட்டு',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get medShowFewer => 'குறைவாகக் காட்டு';
+
+  @override
+  String get medTapBarHint => 'ஒரு நாளின் டோஸ்களைப் பார்க்க அதைத் தட்டவும்.';
+
+  @override
+  String get medDayDetailsHint => 'இந்த நாளின் டோஸ்களைக் காட்டு';
+
+  @override
   String get sumIntro =>
       'MedRecords-இல் சேமித்த பதிவுகளிலிருந்து தயாரிக்கப்பட்டது. மதிப்புகள் அசல் ரிப்போர்ட்டுகளிலிருந்து நகலெடுக்கப்பட்டவை; விவரங்களுக்கு அசல்களைப் பாருங்கள்.';
 

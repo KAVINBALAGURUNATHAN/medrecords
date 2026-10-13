@@ -2851,6 +2851,57 @@ class AppLocalizationsEn extends AppLocalizations {
   String get medSetTimes => 'Set times';
 
   @override
+  String get medStatTaken => 'Taken';
+
+  @override
+  String get medStatMissed => 'Missed';
+
+  @override
+  String get medStatSkipped => 'Skipped';
+
+  @override
+  String medPercentTaken(int percent) {
+    return '$percent% of doses taken';
+  }
+
+  @override
+  String get medSkippedMeaning => 'Skipped: you chose Skip.';
+
+  @override
+  String medMissedMeaning(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: 'Missed: not marked within $hours hours of the time.',
+      one: 'Missed: not marked within 1 hour of the time.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get medStillDue => 'Still due';
+
+  @override
+  String medShowMoreCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show $count more',
+      one: 'Show 1 more',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get medShowFewer => 'Show fewer';
+
+  @override
+  String get medTapBarHint => 'Tap a day to see its doses.';
+
+  @override
+  String get medDayDetailsHint => 'Show this day\'s doses';
+
+  @override
   String get sumIntro =>
       'Prepared from records saved in MedRecords. Values are copied from the original reports; check the originals for details.';
 

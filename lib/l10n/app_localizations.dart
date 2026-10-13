@@ -4514,6 +4514,72 @@ abstract class AppLocalizations {
   /// **'Set times'**
   String get medSetTimes;
 
+  /// No description provided for @medStatTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken'**
+  String get medStatTaken;
+
+  /// No description provided for @medStatMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get medStatMissed;
+
+  /// No description provided for @medStatSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get medStatSkipped;
+
+  /// No description provided for @medPercentTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of doses taken'**
+  String medPercentTaken(int percent);
+
+  /// No description provided for @medSkippedMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped: you chose Skip.'**
+  String get medSkippedMeaning;
+
+  /// No description provided for @medMissedMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours, plural, =1{Missed: not marked within 1 hour of the time.} other{Missed: not marked within {hours} hours of the time.}}'**
+  String medMissedMeaning(int hours);
+
+  /// No description provided for @medStillDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Still due'**
+  String get medStillDue;
+
+  /// No description provided for @medShowMoreCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Show 1 more} other{Show {count} more}}'**
+  String medShowMoreCount(int count);
+
+  /// No description provided for @medShowFewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Show fewer'**
+  String get medShowFewer;
+
+  /// No description provided for @medTapBarHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a day to see its doses.'**
+  String get medTapBarHint;
+
+  /// No description provided for @medDayDetailsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Show this day\'s doses'**
+  String get medDayDetailsHint;
+
   /// No description provided for @sumIntro.
   ///
   /// In en, this message translates to:
