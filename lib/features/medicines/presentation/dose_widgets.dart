@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/app_clock.dart';
+import '../../../core/widgets/motion.dart';
 import '../../documents/domain/medical_details.dart';
 import '../../documents/domain/medicine_readable.dart';
 import '../domain/dose_log.dart';
@@ -61,13 +62,16 @@ IconData doseStateIcon(DoseState state) => switch (state) {
     };
 
 Color doseStateColor(DoseState state) => switch (state) {
-      DoseState.taken => AppColors.primary,
+      DoseState.taken => AppColors.success,
       DoseState.skipped => AppColors.textSecondary,
-      DoseState.missed => AppColors.errorStrong,
+      DoseState.missed => AppColors.coral,
       DoseState.due => AppColors.navy,
     };
 
 /// Icon + words; the colour is never the only signal.
+/// A small check pop when a dose becomes Taken.
+Widget _maybePop(DoseState state, Widget icon) => state == DoseState.taken ? CheckPop(child: icon) : icon;
+
 class DoseStateLine extends StatelessWidget {
   const DoseStateLine({super.key, required this.dose, required this.state, this.now});
 
@@ -82,7 +86,12 @@ class DoseStateLine extends StatelessWidget {
     final color = doseStateColor(state);
     return Row(
       children: [
-        ExcludeSemantics(child: Icon(doseStateIcon(state), color: color, size: 22)),
+        ExcludeSemantics(
+          child: _maybePop(
+            state,
+            Icon(doseStateIcon(state), color: color, size: 22, fill: state == DoseState.due ? 0 : 1),
+          ),
+        ),
         const SizedBox(width: 6),
         Flexible(
           child: Text(

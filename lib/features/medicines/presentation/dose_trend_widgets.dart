@@ -23,11 +23,15 @@ IconData dayStatusIcon(DayDoseStatus s) => switch (s) {
     };
 
 Color dayStatusColor(DayDoseStatus s) => switch (s) {
-      DayDoseStatus.allTaken || DayDoseStatus.noneMissed => AppColors.primary,
-      DayDoseStatus.someMissed || DayDoseStatus.allMissed => AppColors.errorStrong,
+      DayDoseStatus.allTaken || DayDoseStatus.noneMissed => AppColors.success,
+      DayDoseStatus.someMissed || DayDoseStatus.allMissed => AppColors.coral,
       DayDoseStatus.nothingDue => AppColors.textSecondary,
       DayDoseStatus.inProgress => AppColors.navy,
     };
+
+/// Finished days are drawn as solid symbols (easier to tell apart when
+/// small); "nothing due" and "today, in progress" stay light.
+bool _filled(DayDoseStatus s) => s != DayDoseStatus.nothingDue && s != DayDoseStatus.inProgress;
 
 /// "Friday, 2 October 2026: All taken: 2 taken" (screen readers, one per day).
 String daySemantics(DayDoses d, {required DateTime now, AppLocalizations? l10n}) {
@@ -83,7 +87,7 @@ class DayDotsRow extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Icon(dayStatusIcon(d.status), color: dayStatusColor(d.status), size: iconSize),
+                  Icon(dayStatusIcon(d.status), color: dayStatusColor(d.status), size: iconSize, fill: _filled(d.status) ? 1 : 0),
                 ],
               ),
             ),
@@ -137,7 +141,7 @@ abstract final class DoseColors {
   static const skippedChip = Color(0xFFEEF2F6);
 
   /// Coral text on [missedChip] (5:1).
-  static const missedText = AppColors.errorStrong;
+  static const missedText = AppColors.coral;
 }
 
 /// The three counted outcomes of a dose.

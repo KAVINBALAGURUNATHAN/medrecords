@@ -200,6 +200,7 @@ Future<void> _snap(WidgetTester tester, String name) async {
 
 void main() {
   setUpAll(() async {
+    debugDisableShadows = false;
     await initAppDateFormatting();
     await _loadFonts();
   });

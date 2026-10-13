@@ -9,6 +9,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/clock_time.dart';
 import '../../../core/utils/date_format.dart';
+import '../../../core/widgets/motion.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/states.dart';
 import '../../appointments/domain/appointment.dart';
@@ -182,7 +183,7 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver {
 
     final children = <Widget>[
       Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
         child: Text(todayDateLine(now, locale: l.localeName), style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
       ),
       if (people != null && people.isNotEmpty && !isNew)
@@ -209,7 +210,13 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver {
       if (scope.appointments != null) children.addAll(_appointmentSection(context, appointments, people, now));
       if (scope.medicines != null) children.addAll(_dueSoonSection(context, now));
     }
-    return ListView(padding: const EdgeInsets.only(bottom: 32), children: children);
+    // Sections fade up once, staggered, when Today first appears.
+    return StaggerScope(
+      child: ListView(
+        padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
+        children: [for (final (i, c) in children.indexed) StaggerItem(index: i, child: c)],
+      ),
+    );
   }
 
   List<Widget> _medicineSection(
@@ -224,11 +231,11 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver {
     final entries = _doses ?? const <DoseEntry>[];
     final doses = DoseSchedule.today(plans, entries, now);
     final out = <Widget>[
-      Padding(padding: const EdgeInsets.fromLTRB(16, 16, 16, 0), child: SectionHeader(l.todayMedicinesToday)),
+      Padding(padding: const EdgeInsets.fromLTRB(20, AppSpacing.section, 20, 0), child: SectionHeader(l.todayMedicinesToday)),
     ];
     if (doses.isEmpty) {
       out.add(Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -263,7 +270,7 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver {
       for (final (name, list) in groups) {
         if (name != null) {
           out.add(Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
             child: Semantics(
               header: true,
               child: Text(name, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: AppColors.primary)),
@@ -274,7 +281,7 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver {
           final inPart = list.where((d) => d.dayPart == part).toList();
           if (inPart.isEmpty) continue;
           out.add(Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
             child: Semantics(
               header: true,
               child: Text(part.labelIn(l),
@@ -283,7 +290,7 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver {
           ));
           // One surface per part of the day; doses divided by lines.
           out.add(Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
             child: Card(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -304,7 +311,7 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver {
       final counts = DoseSchedule.countsOf(DoseSchedule.history(plans, entries, now, days: adherenceDays), now);
       if (!counts.isEmpty) {
         out.add(Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
           child: Row(
             children: [
               const ExcludeSemantics(child: Icon(AppIcons.insights, color: AppColors.primary)),
@@ -337,9 +344,9 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver {
       groups.add((null, _person, plans));
     }
     return [
-      Padding(padding: const EdgeInsets.fromLTRB(16, 16, 16, 0), child: SectionHeader(l.todayThisWeek)),
+      Padding(padding: const EdgeInsets.fromLTRB(20, AppSpacing.section, 20, 0), child: SectionHeader(l.todayThisWeek)),
       Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
         child: Card(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -374,11 +381,11 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver {
     final next = upcoming.firstOrNull;
     return [
       Padding(
-        padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
+        padding: const EdgeInsets.fromLTRB(20, AppSpacing.section, 20, 0),
         child: SectionHeader(context.l10n.todayNextAppointment),
       ),
       Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
         child: next == null
             ? _NoAppointment(personId: _person.personId)
             : _NextAppointmentCard(
@@ -406,15 +413,15 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver {
     final theme = Theme.of(context);
     final l = context.l10n;
     return [
-      Padding(padding: const EdgeInsets.fromLTRB(16, 24, 16, 0), child: SectionHeader(l.todayDueSoon)),
+      Padding(padding: const EdgeInsets.fromLTRB(20, AppSpacing.section, 20, 0), child: SectionHeader(l.todayDueSoon)),
       if (due.isEmpty)
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
           child: Text(l.todayNoRepeatTestsDue(dueSoonDays), style: theme.textTheme.bodyLarge),
         ),
       if (due.isNotEmpty)
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
           child: Card(
             child: Column(
               children: [
@@ -497,7 +504,7 @@ class WeekStrip extends StatelessWidget {
                   children: [
                     const SizedBox(width: 4),
                     Icon(missed > 0 ? AppIcons.error : AppIcons.checkCircle,
-                        color: missed > 0 ? AppColors.errorStrong : AppColors.primary),
+                        color: missed > 0 ? AppColors.coral : AppColors.success, fill: 1),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(line, style: AppTheme.fieldValue.copyWith(fontSize: 17)),
@@ -581,7 +588,7 @@ class _DoseCardState extends State<DoseCard> {
     // No box of its own: the doses of one part of the day share a surface.
     // Time first and large, then the medicine in bold, then big buttons.
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -602,12 +609,20 @@ class _DoseCardState extends State<DoseCard> {
                 if (amount != null && amount.isNotEmpty)
                   Text(amount, style: theme.textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary)),
                 const SizedBox(height: 6),
-                DoseStateLine(dose: dose, state: state, now: widget.now),
+                StatusSwitcher(
+                  child: KeyedSubtree(
+                    key: ValueKey(state),
+                    child: DoseStateLine(dose: dose, state: state, now: widget.now),
+                  ),
+                ),
               ],
             ),
           ),
           if (!marked || canUndo) const SizedBox(height: 12),
-          Wrap(
+          // Taken / Skip and Undo swap with a short fade + slide.
+          StatusSwitcher(
+            child: Wrap(
+            key: ValueKey((marked, canUndo)),
             spacing: 12,
             runSpacing: 8,
             children: [
@@ -648,6 +663,7 @@ class _DoseCardState extends State<DoseCard> {
                   ),
                 ),
             ],
+          ),
           ),
         ],
       ),
@@ -787,7 +803,7 @@ class _GettingStarted extends StatelessWidget {
         ),
     ];
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
