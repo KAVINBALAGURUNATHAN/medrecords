@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../trends/domain/lab_values.dart';
+import '../../../translate/presentation/translation_widgets.dart';
 import '../../domain/medical_details.dart';
 
 /// "High" / "Low" against the printed range. Text and an arrow, not only
@@ -43,8 +44,9 @@ class RangeBadge extends StatelessWidget {
   }
 }
 
-String _semanticsFor(AppLocalizations l, LabResult r, RangePosition? position, String? note) => [
+String _semanticsFor(AppLocalizations l, LabResult r, RangePosition? position, String? note, String? tamilName) => [
   r.testName,
+  ?tamilName,
   if (r.valueWithUnit.isNotEmpty) l.labSemResult(r.valueWithUnit) else l.labSemNoResult,
   if (_has(r.referenceRange)) l.labSemRange(r.referenceRange!),
   if (position == RangePosition.high) l.labSemHigh,
@@ -80,7 +82,13 @@ class LabResultsTable extends StatelessWidget {
           for (final d in display)
             MergeSemantics(
               child: Semantics(
-                label: _semanticsFor(context.l10n, d.result, rangePositionOf(d.result), d.note),
+                label: _semanticsFor(
+                  context.l10n,
+                  d.result,
+                  rangePositionOf(d.result),
+                  d.note,
+                  tamilEntryFor(context, d.result.testName)?.tamil,
+                ),
                 excludeSemantics: true,
                 child: wide
                     ? _WideRow(result: d.result, index: d.index, note: d.note)
@@ -144,6 +152,7 @@ class _NameCell extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(readable, style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
+        TamilTestName(printedName: result.testName),
         // The exact printed name, for checking against the original.
         if (readable != result.testName.trim())
           Text(
@@ -288,6 +297,8 @@ class _StackedRowState extends State<_StackedRow> {
               ),
             ],
           ),
+          // Tamil mode: the Tamil name, tap for its meaning.
+          Align(alignment: Alignment.centerLeft, child: TamilTestName(printedName: result.testName)),
           if (_has(result.referenceRange) || status != null || hasDetails) ...[
             const SizedBox(height: 4),
             Row(

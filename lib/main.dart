@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:path_provider/path_provider.dart';
 
 import 'app.dart';
@@ -29,6 +30,9 @@ import 'features/medicines/data/local_notifications_gateway.dart';
 import 'features/people/data/drift_person_repository.dart';
 import 'features/onboarding/application/onboarding_settings.dart';
 import 'features/settings/application/language_settings.dart';
+import 'features/translate/application/document_translation.dart';
+import 'features/translate/data/mlkit_text_translator.dart';
+import 'features/translate/data/translation_assets.dart';
 import 'l10n/l10n.dart';
 import 'features/processing/application/cloud_consent_preference.dart';
 import 'features/processing/application/document_processing_service.dart';
@@ -73,6 +77,9 @@ Future<void> main() async {
     reminderSettings.load(),
     cloudConsent.load().then((_) {}),
   ]);
+  // Tamil names of medical words + names kept as written in translations
+  // (bundled, offline). Read while the storage opens.
+  final translationAssets = loadTranslationAssets(rootBundle);
 
   // Encrypted storage: SQLCipher database + AES-256-GCM document files,
   // keys in Android Keystore / iOS Keychain. Data from older versions is
@@ -91,6 +98,16 @@ Future<void> main() async {
   // Optional app lock (off by default); locked on a cold start when on.
   await settingsLoaded;
   FrameStats.mark('settings_loaded');
+  final assets = await translationAssets;
+  // "Show in Tamil": on-device ML Kit translation (Android / iOS). The
+  // model is downloaded only after the user agrees.
+  final translation = Platform.isAndroid || Platform.isIOS
+      ? DocumentTranslation(
+          translator: MlKitTextTranslator(),
+          glossary: assets.glossary,
+          medicineNames: assets.medicineNames,
+        )
+      : null;
   final backup = BackupService(
     database: database,
     fileStore: ready.files,
@@ -153,6 +170,8 @@ Future<void> main() async {
     doseLog: doseLog,
     doseActions: doseActions,
     language: language,
+    glossary: assets.glossary,
+    translation: translation,
     reminderScheduler: reminderScheduler,
     reminderSettings: reminderSettings,
     // On-device only: PDF text via pdfrx, OCR via bundled ML Kit model.

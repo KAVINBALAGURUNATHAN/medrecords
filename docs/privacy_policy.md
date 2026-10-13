@@ -5,7 +5,7 @@
      screen (lib/features/about/domain/privacy_policy.dart) for the default
      release build; update both together. -->
 
-Last updated 8 October 2026
+Last updated 13 October 2026
 
 ## In short
 
@@ -28,6 +28,10 @@ Cloud reading is not available in this version: no document leaves the phone to 
 ### If a later version offers optional cloud reading
 
 This policy will be updated before that version is released. As built today, the feature works like this: only when you tap "Read with cloud AI" for a document and agree, that one document's extracted text (or its photo, when the text is unusable) is sent to the developer's server, which passes it to an AI provider to be read and returns the details. The server does not store the document and does not log its content. The AI provider receives the document under its own terms. Cloud reading is off unless you choose it.
+
+## Tamil translation
+
+When the app is in Tamil, you can tap "Show in Tamil" under text from a document. The first time, and only after you agree, the phone downloads a Tamil language model from Google ML Kit (about 30 MB). Translation then happens on the phone: the text of your records is not sent anywhere. Medicine and test names, numbers, doses and dates are kept as written, the original text is always shown, and translations are kept only in memory until the app closes. You can delete the model in Settings → Language.
 
 ## Backups
 
@@ -69,8 +73,8 @@ The app does not ask for camera, storage, location or contacts permissions. Phot
 
 | Permission | Why |
 |---|---|
-| Internet (`android.permission.INTERNET`) | Used only in builds that offer cloud reading, to send one document for cloud reading after you choose it. Your records are never uploaded otherwise. |
-| View network connections (`android.permission.ACCESS_NETWORK_STATE`) | Added by Google’s ML Kit text-recognition library (its data-transport component), which can check whether the phone is online. The app itself does not use it. |
+| Internet (`android.permission.INTERNET`) | Used once to download the Tamil translation model, only after you agree, and in builds that offer cloud reading to send one document for cloud reading after you choose it. Your records are never uploaded otherwise. |
+| View network connections (`android.permission.ACCESS_NETWORK_STATE`) | Added by Google’s ML Kit libraries (text recognition and translation), which can check whether the phone is online, for example before downloading the Tamil model. The app itself does not use it. |
 | Fingerprint / face unlock (`android.permission.USE_BIOMETRIC`) | For the optional app lock. The phone checks your fingerprint, face, PIN or pattern; the app never sees or stores them. |
 | Fingerprint unlock (older Android) (`android.permission.USE_FINGERPRINT`) | Added by Android’s biometric library: fingerprint unlock for the optional app lock on older Android versions. The phone checks your fingerprint; the app never sees or stores it. |
 | Notifications (`android.permission.POST_NOTIFICATIONS`) | For medicine and follow-up reminders you set up. You can refuse it; reminders are then only listed in the app. |

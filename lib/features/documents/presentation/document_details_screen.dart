@@ -24,6 +24,7 @@ import 'widgets/document_card.dart';
 import 'widgets/lab_results_table.dart';
 import 'widgets/prescription_medicine_card.dart';
 import '../../../l10n/l10n.dart';
+import '../../translate/presentation/translation_widgets.dart';
 
 /// Shows the user-verified medical information stored for one document.
 /// Empty sections are hidden; nothing is ever filled with placeholder values.
@@ -186,7 +187,7 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
           ],
           if (doc.medicines.isNotEmpty && medicinesFirst)
             PrescriptionMedicinesSection(document: doc, showReminders: reminders),
-          if (_hasText(doc.diagnosis)) _Section(title: context.l10n.detDiagnosis, children: [_Paragraph(doc.diagnosis!)]),
+          if (_hasText(doc.diagnosis)) _Section(title: context.l10n.detDiagnosis, children: [_Paragraph(doc.diagnosis!), ShowInTamil(text: doc.diagnosis!, document: doc)]),
           if (doc.labResults.isNotEmpty)
             _Section(
               title: context.l10n.detTestResults,
@@ -220,7 +221,10 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
               title: context.l10n.detImaging,
               children: [
                 // The conclusion first: what most people want to know.
-                if (_hasText(imaging.impression)) _LabelledParagraph(label: context.l10n.detImpression, text: imaging.impression!),
+                if (_hasText(imaging.impression)) ...[
+                  _LabelledParagraph(label: context.l10n.detImpression, text: imaging.impression!),
+                  ShowInTamil(text: imaging.impression!, document: doc),
+                ],
                 if (_hasText(imaging.findings)) _LabelledParagraph(label: context.l10n.detFindings, text: imaging.findings!),
                 if (_hasText(imaging.scanType)) MetadataRow(label: context.l10n.detScanType, value: imaging.scanType),
                 if (_hasText(imaging.bodyPart)) MetadataRow(label: context.l10n.detBodyPart, value: imaging.bodyPart),
@@ -228,7 +232,7 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
             ),
           if (bill != null && !bill.isEmpty) _Section(title: context.l10n.detBill, children: _billRows(context.l10n, bill)),
           if (_hasText(doc.testsOrdered)) _Section(title: context.l10n.detTestsOrdered, children: [_Paragraph(doc.testsOrdered!)]),
-          if (_hasText(doc.notes)) _Section(title: context.l10n.detNotes, children: [_Paragraph(doc.notes!)]),
+          if (_hasText(doc.notes)) _Section(title: context.l10n.detNotes, children: [_Paragraph(doc.notes!), ShowInTamil(text: doc.notes!, document: doc)]),
           // Always shown, as one compact block: what the document says about
           // the next visit, and Schedule (never changes the record).
           const SizedBox(height: AppSpacing.xl),
