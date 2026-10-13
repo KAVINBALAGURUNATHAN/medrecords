@@ -39,7 +39,7 @@ class EmergencyCardView extends StatelessWidget {
             header: true,
             child: Container(
               color: AppColors.errorStrong,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
               child: Row(
                 children: [
                   const Icon(AppIcons.emergency, color: Colors.white, size: 28),
@@ -55,7 +55,7 @@ class EmergencyCardView extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -182,9 +182,9 @@ class _Allergies extends StatelessWidget {
         child: Container(
           key: const ValueKey('emergency-allergies'),
           decoration: BoxDecoration(
-            color: AppColors.lightBlue,
+            color: AppColors.coralSoft,
             borderRadius: BorderRadius.circular(12),
-            border: const Border(left: BorderSide(color: AppColors.errorStrong, width: 6)),
+            border: const Border(left: BorderSide(color: AppColors.coral, width: 5)),
           ),
           padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
           child: Column(
@@ -192,13 +192,13 @@ class _Allergies extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const Icon(AppIcons.warning, color: AppColors.errorStrong),
+                  const Icon(AppIcons.warning, color: AppColors.coral, fill: 1),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       context.l10n.emergAllergies,
                       style: theme.textTheme.titleMedium?.copyWith(
-                        color: AppColors.errorStrong,
+                        color: AppColors.coral,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
