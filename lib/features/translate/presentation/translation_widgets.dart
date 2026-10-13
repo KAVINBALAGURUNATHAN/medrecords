@@ -126,21 +126,35 @@ Future<bool> showTamilModelConsentSheet(BuildContext context) async {
           ],
         ),
       );
+      // The explanation scrolls; the two buttons stay visible below it.
       return SafeArea(
-        child: SingleChildScrollView(
+        child: Padding(
           padding: const EdgeInsets.fromLTRB(AppSpacing.screen, 0, AppSpacing.screen, AppSpacing.lg),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Semantics(
-                header: true,
-                child: Text(l.trConsentTitle, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Semantics(
+                        header: true,
+                        child: Text(
+                          l.trConsentTitle,
+                          style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                      point(Icons.download_outlined, l.trConsentSize),
+                      point(Icons.phone_android_outlined, l.trConsentOnPhone),
+                      point(Icons.translate, l.trConsentAccuracy),
+                      point(Icons.delete_outline, l.trConsentDelete),
+                    ],
+                  ),
+                ),
               ),
-              point(Icons.download_outlined, l.trConsentSize),
-              point(Icons.phone_android_outlined, l.trConsentOnPhone),
-              point(Icons.translate, l.trConsentAccuracy),
-              point(Icons.delete_outline, l.trConsentDelete),
-              const SizedBox(height: AppSpacing.xl),
+              const SizedBox(height: AppSpacing.lg),
               PrimaryButton(
                 label: l.trConsentDownload,
                 icon: Icons.download_outlined,
