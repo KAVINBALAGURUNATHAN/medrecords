@@ -60,7 +60,7 @@ class PersonSwitcher extends StatelessWidget {
       label: l.peopleFamilyMember,
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
         child: Row(
           children: [
             if (leading != null) Padding(padding: const EdgeInsets.only(right: 8), child: leading),

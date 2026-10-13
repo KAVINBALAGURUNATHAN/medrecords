@@ -7,6 +7,8 @@ import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/clock_time.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../core/widgets/buttons.dart';
+import '../../../core/widgets/icon_well.dart';
+import '../../../core/widgets/motion.dart';
 import '../../../core/widgets/option_chip.dart';
 import '../../../core/widgets/states.dart';
 import '../../appointments/domain/appointment.dart';
@@ -474,7 +476,7 @@ class _TypeChips extends StatelessWidget {
       label: context.l10n.tlDocumentType,
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+        padding: const EdgeInsets.fromLTRB(AppSpacing.screen, 4, AppSpacing.screen, 4),
         child: Row(
           children: [
             Padding(
@@ -509,7 +511,7 @@ class _ActiveFilters extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+      padding: const EdgeInsets.fromLTRB(AppSpacing.screen, 0, AppSpacing.screen, 4),
       child: Wrap(
         spacing: 8,
         crossAxisAlignment: WrapCrossAlignment.center,
@@ -625,10 +627,14 @@ class _TimelineList extends StatelessWidget {
       items.addAll(undated);
     }
 
-    return ListView.builder(
+    // Entries fade up once, staggered, when the list first appears.
+    return StaggerScope(
+      child: ListView.builder(
       padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.xs, AppSpacing.screen, AppSpacing.fabClearance),
       itemCount: items.length,
-      itemBuilder: (context, i) => switch (items[i]) {
+      itemBuilder: (context, i) => StaggerItem(
+        index: i,
+        child: switch (items[i]) {
         final DateTime month => _MonthHeader(label: formatMonthYear(month), first: i == 0),
         _UndatedHeader() => _MonthHeader(label: context.l10n.docDateNotSpecified, first: i == 0),
         final MedicalDocument doc => Padding(
@@ -641,6 +647,8 @@ class _TimelineList extends StatelessWidget {
         ),
         _ => const SizedBox.shrink(),
       },
+      ),
+    ),
     );
   }
 }
@@ -705,9 +713,8 @@ class _AppointmentEntry extends StatelessWidget {
       for (final s in [a.doctor, a.hospital])
         if (s != null && s.trim().isNotEmpty) s.trim(),
     ].join(' · ');
-    return Card(
-      elevation: 0,
-      color: AppColors.lightBlue,
+    return PressScale(
+      child: Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => openAppointment(context, a.id),
@@ -716,7 +723,7 @@ class _AppointmentEntry extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const ExcludeSemantics(child: Icon(AppIcons.event, color: AppColors.primary, size: 28)),
+              const IconWell(icon: AppIcons.event),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -737,6 +744,7 @@ class _AppointmentEntry extends StatelessWidget {
             ],
           ),
         ),
+      ),
       ),
     );
   }

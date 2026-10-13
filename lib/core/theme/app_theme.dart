@@ -324,7 +324,6 @@ abstract final class AppTheme {
         // a soft, very diffused navy shadow.
         elevation: 0,
         margin: EdgeInsets.zero,
-        clipBehavior: Clip.antiAlias,
         shape: SoftShadowBorder(
           borderRadius: BorderRadius.circular(AppRadius.card),
           shadows: AppShadows.card,

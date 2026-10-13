@@ -48,10 +48,10 @@ class SoftShadowBorder extends RoundedRectangleBorder {
 
   @override
   SoftShadowBorder scale(double t) => SoftShadowBorder(
-        side: side.scale(t),
-        borderRadius: borderRadius * t,
-        shadows: [for (final s in shadows) s.scale(t)],
-      );
+    side: side.scale(t),
+    borderRadius: borderRadius * t,
+    shadows: [for (final s in shadows) s.scale(t)],
+  );
 
   @override
   void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {
@@ -59,10 +59,12 @@ class SoftShadowBorder extends RoundedRectangleBorder {
       final rrect = borderRadius.resolve(textDirection).toRRect(rect);
       canvas.save();
       // Only outside the card.
-      canvas.clipPath(Path()
-        ..fillType = ui.PathFillType.evenOdd
-        ..addRect(rect.inflate(80))
-        ..addRRect(rrect));
+      canvas.clipPath(
+        Path()
+          ..fillType = ui.PathFillType.evenOdd
+          ..addRect(rect.inflate(80))
+          ..addRRect(rrect),
+      );
       for (final s in shadows) {
         canvas.drawRRect(rrect.shift(s.offset).inflate(s.spreadRadius), s.toPaint());
       }
@@ -72,8 +74,7 @@ class SoftShadowBorder extends RoundedRectangleBorder {
   }
 
   @override
-  bool operator ==(Object other) =>
-      other is SoftShadowBorder && super == other && listEquals(other.shadows, shadows);
+  bool operator ==(Object other) => other is SoftShadowBorder && super == other && listEquals(other.shadows, shadows);
 
   @override
   int get hashCode => Object.hash(super.hashCode, Object.hashAll(shadows));

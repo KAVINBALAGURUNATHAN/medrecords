@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/clock_time.dart';
+import '../../../../core/widgets/icon_well.dart';
+import '../../../../core/widgets/motion.dart';
 import '../../../../core/utils/date_format.dart';
 import '../../../../l10n/l10n.dart';
 import '../../domain/follow_up.dart';
@@ -209,7 +211,8 @@ class DocumentCard extends StatelessWidget {
             ),
     );
 
-    return Card(
+    return PressScale(
+      child: Card(
       child: Semantics(
         button: true,
         label: personName == null ? content.semanticLabel : context.l10n.docCardSemanticsPerson(content.semanticLabel, personName),
@@ -221,7 +224,7 @@ class DocumentCard extends StatelessWidget {
           // the whole card into a layer.
           customBorder: _shape,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.md, AppSpacing.lg),
+            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.md, AppSpacing.lg),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -230,11 +233,8 @@ class DocumentCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // A plain icon: the type in words sits next to it.
-                    Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: Icon(document.type.icon, size: 22, color: scheme.primary),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
+                    IconWell(icon: document.type.icon),
+                    const SizedBox(width: AppSpacing.md),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -301,6 +301,7 @@ class DocumentCard extends StatelessWidget {
           ),
         ),
       ),
+      ),
     );
   }
 }
@@ -342,7 +343,7 @@ class _LabLine extends StatelessWidget {
               textAlign: TextAlign.end,
               style: theme.textTheme.bodyMedium?.copyWith(
                 fontWeight: FontWeight.w600,
-                color: flag.isEmpty ? AppColors.navy : AppColors.errorStrong,
+                color: flag.isEmpty ? AppColors.navy : AppColors.coral,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),

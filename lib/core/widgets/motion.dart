@@ -145,10 +145,8 @@ class _StaggerItemState extends State<StaggerItem> with SingleTickerProviderStat
     if (AppMotion.reduced(context)) return fade;
     return AnimatedBuilder(
       animation: curve,
-      builder: (context, child) => Transform.translate(
-        offset: Offset(0, AppMotion.rise * (1 - curve.value)),
-        child: child,
-      ),
+      builder: (context, child) =>
+          Transform.translate(offset: Offset(0, AppMotion.rise * (1 - curve.value)), child: child),
       child: fade,
     );
   }
@@ -170,10 +168,8 @@ class StatusSwitcher extends StatelessWidget {
       duration: reduced ? const Duration(milliseconds: 120) : duration,
       switchInCurve: AppMotion.enter,
       switchOutCurve: AppMotion.exit,
-      layoutBuilder: (current, previous) => Stack(
-        alignment: AlignmentDirectional.centerStart,
-        children: [...previous, ?current],
-      ),
+      layoutBuilder: (current, previous) =>
+          Stack(alignment: AlignmentDirectional.centerStart, children: [...previous, ?current]),
       transitionBuilder: (child, animation) {
         final fade = FadeTransition(opacity: animation, child: child);
         if (reduced) return fade;

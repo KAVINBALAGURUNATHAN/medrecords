@@ -20,11 +20,9 @@ String dateFilterLabel(DocumentQuery query) {
 }
 
 /// Resolves to the new filters, or null if the sheet was dismissed.
-Future<DocumentQuery?> showFilterSheet(
-  BuildContext context,
-  DocumentQuery current,
-) =>
-    showModalBottomSheet<DocumentQuery>(sheetAnimationStyle: AppMotion.sheetStyle, 
+Future<DocumentQuery?> showFilterSheet(BuildContext context, DocumentQuery current) =>
+    showModalBottomSheet<DocumentQuery>(
+      sheetAnimationStyle: AppMotion.sheetStyle,
       context: context,
       isScrollControlled: true,
       builder: (_) => _FilterSheet(initial: current),
@@ -43,25 +41,24 @@ class _FilterSheetState extends State<_FilterSheet> {
   late DocumentQuery _query = widget.initial;
 
   void _setType(DocumentType? type) => setState(() {
-        _query = DocumentQuery(
-          text: _query.text,
-          type: type,
-          dateFilter: _query.dateFilter,
-          customStart: _query.customStart,
-          customEnd: _query.customEnd,
-        );
-      });
+    _query = DocumentQuery(
+      text: _query.text,
+      type: type,
+      dateFilter: _query.dateFilter,
+      customStart: _query.customStart,
+      customEnd: _query.customEnd,
+    );
+  });
 
-  void _setDate(DateFilter filter, {DateTime? start, DateTime? end}) =>
-      setState(() {
-        _query = DocumentQuery(
-          text: _query.text,
-          type: _query.type,
-          dateFilter: filter,
-          customStart: start,
-          customEnd: end,
-        );
-      });
+  void _setDate(DateFilter filter, {DateTime? start, DateTime? end}) => setState(() {
+    _query = DocumentQuery(
+      text: _query.text,
+      type: _query.type,
+      dateFilter: filter,
+      customStart: start,
+      customEnd: end,
+    );
+  });
 
   Future<void> _pickCustomRange() async {
     final now = appNow();
@@ -70,9 +67,7 @@ class _FilterSheetState extends State<_FilterSheet> {
       context: context,
       firstDate: DateTime(1900),
       lastDate: now.add(const Duration(days: 365)),
-      initialDateRange: (start != null && end != null)
-          ? DateTimeRange(start: start, end: end)
-          : null,
+      initialDateRange: (start != null && end != null) ? DateTimeRange(start: start, end: end) : null,
       helpText: context.l10n.tlSelectDateRange,
     );
     if (range != null) {
@@ -84,71 +79,78 @@ class _FilterSheetState extends State<_FilterSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Semantics(
-              header: true,
-              child: Text(
-                context.l10n.tlFilterRecords,
-                style: theme.textTheme.titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w600),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Flexible(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      context.l10n.tlFilterRecords,
+                      style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  SectionHeader(context.l10n.tlTypeOfRecord),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      OptionChip(
+                        label: context.l10n.tlAll,
+                        selected: _query.type == null,
+                        onSelected: () => _setType(null),
+                      ),
+                      for (final type in DocumentType.values)
+                        OptionChip(
+                          label: type.displayLabel,
+                          icon: type.icon,
+                          selected: _query.type == type,
+                          onSelected: () => _setType(type),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  SectionHeader(context.l10n.detDate),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      for (final filter in DateFilter.values)
+                        OptionChip(
+                          label: filter == DateFilter.custom
+                              ? (_query.dateFilter == DateFilter.custom
+                                    ? dateFilterLabel(_query)
+                                    : context.l10n.tlCustomEllipsis)
+                              : filter.label,
+                          icon: filter == DateFilter.custom ? AppIcons.dateRange : null,
+                          selected: _query.dateFilter == filter,
+                          onSelected: () => filter == DateFilter.custom ? _pickCustomRange() : _setDate(filter),
+                        ),
+                    ],
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 20),
-            SectionHeader(context.l10n.tlTypeOfRecord),
-            Wrap(
-              spacing: 8,
-              children: [
-                OptionChip(
-                  label: context.l10n.tlAll,
-                  selected: _query.type == null,
-                  onSelected: () => _setType(null),
-                ),
-                for (final type in DocumentType.values)
-                  OptionChip(
-                    label: type.displayLabel,
-                    icon: type.icon,
-                    selected: _query.type == type,
-                    onSelected: () => _setType(type),
-                  ),
-              ],
+          ),
+          // Actions stay pinned under the scrolling options.
+          Container(
+            decoration: const BoxDecoration(
+              color: AppColors.card,
+              border: Border(top: BorderSide(color: AppColors.hairline)),
             ),
-            const SizedBox(height: 20),
-            SectionHeader(context.l10n.detDate),
-            Wrap(
-              spacing: 8,
-              children: [
-                for (final filter in DateFilter.values)
-                  OptionChip(
-                    label: filter == DateFilter.custom
-                        ? (_query.dateFilter == DateFilter.custom
-                            ? dateFilterLabel(_query)
-                            : context.l10n.tlCustomEllipsis)
-                        : filter.label,
-                    icon: filter == DateFilter.custom
-                        ? AppIcons.dateRange
-                        : null,
-                    selected: _query.dateFilter == filter,
-                    onSelected: () => filter == DateFilter.custom
-                        ? _pickCustomRange()
-                        : _setDate(filter),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 28),
-            Row(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+            child: Row(
               children: [
                 Expanded(
                   child: SecondaryButton(
                     label: context.l10n.tlReset,
-                    onPressed: () => Navigator.pop(
-                      context,
-                      DocumentQuery(text: _query.text),
-                    ),
+                    onPressed: () => Navigator.pop(context, DocumentQuery(text: _query.text)),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -160,8 +162,8 @@ class _FilterSheetState extends State<_FilterSheet> {
                 ),
               ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
