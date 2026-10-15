@@ -714,6 +714,42 @@ class AppLocalizationsTa extends AppLocalizations {
   String get emergSaving => 'சேமிக்கிறது…';
 
   @override
+  String apptLinkedRecord(String label) {
+    return 'இணைக்கப்பட்ட பதிவு: $label';
+  }
+
+  @override
+  String get apptDateOriginExact => 'ஆவணத்தில் எழுதப்பட்ட தேதி';
+
+  @override
+  String apptDateOriginSuggested(String basis) {
+    return '“$basis” என்பதிலிருந்து பரிந்துரைக்கப்பட்ட தேதி';
+  }
+
+  @override
+  String get apptDateOriginSuggestedGeneral =>
+      'ஆவணத்தின் மறு வருகைக் குறிப்பிலிருந்து பரிந்துரைக்கப்பட்ட தேதி';
+
+  @override
+  String get apptDateOriginUser => 'நீங்கள் தேர்ந்தெடுத்த தேதி';
+
+  @override
+  String apptReminderAlsoMorning(String time) {
+    return 'சந்திப்பு நாளிலும், $time';
+  }
+
+  @override
+  String apptMorningAlertOption(String time) {
+    return 'சந்திப்பு நாளிலும் $time மணிக்கு நினைவூட்டல்';
+  }
+
+  @override
+  String get todayAppointmentToday => 'இன்று டாக்டர் சந்திப்பு';
+
+  @override
+  String get todayTodayTimeNotSet => 'இன்று, நேரம் அமைக்கவில்லை';
+
+  @override
   String get appTitle => 'மருத்துவப் பதிவுகள்';
 
   @override

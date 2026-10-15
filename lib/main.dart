@@ -12,6 +12,7 @@ import 'core/config/app_features.dart';
 import 'core/perf/frame_stats.dart';
 import 'core/security/secret_store.dart';
 import 'core/security/secure_startup.dart';
+import 'core/utils/device_boot_clock.dart';
 import 'dev/database_viewer/database_inspector.dart';
 import 'dev/database_viewer/database_viewer_scope.dart';
 import 'features/appointments/data/drift_appointment_repository.dart';
@@ -20,6 +21,7 @@ import 'features/backup/data/backup_service.dart';
 import 'features/documents/data/drift_document_repository.dart';
 import 'features/documents/data/local_document_search.dart';
 import 'features/emergency/data/drift_emergency_repository.dart';
+import 'features/medicines/application/caught_up_alert_store.dart';
 import 'features/medicines/application/dose_actions.dart';
 import 'features/medicines/application/reminder_scheduler.dart';
 import 'features/medicines/application/reminder_settings.dart';
@@ -134,7 +136,15 @@ Future<void> main() async {
           onResponse: (actionId, payload) => doseActions.handle(actionId: actionId, payload: payload),
         )
       : null;
-  final ReminderScheduler? reminderScheduler = gateway == null ? null : NotificationReminderScheduler(gateway);
+  final ReminderScheduler? reminderScheduler = gateway == null
+      ? null
+      : NotificationReminderScheduler(
+          gateway,
+          // Appointment alerts missed while the phone was off are shown
+          // late, once (see missedAppointmentAlerts).
+          caughtUp: CaughtUpAlertStore(OsSecretStore()),
+          bootedAt: DeviceBootClock.lastBoot,
+        );
   if (reminderScheduler != null) {
     // Started once the first frame is on screen: rescheduling reads the
     // database and talks to the notification plugin, which the first
@@ -148,6 +158,9 @@ Future<void> main() async {
       doseLog: doseLog,
       language: language,
     );
+    // Kept for the app's lifetime: back in the foreground, missed alerts
+    // are checked again.
+    AppLifecycleListener(onResume: sync.resumed);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       sync.start();
       // Started by tapping a notification: Today is already the first tab;

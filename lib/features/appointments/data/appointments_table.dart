@@ -51,4 +51,16 @@ class Appointments extends Table {
   DateTimeColumn get reminderAt => dateTime().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+
+  /// Where the DATE came from (v14), AppointmentDateOrigin.dbValue:
+  /// document_exact (written on the linked record), document_suggested
+  /// (worked out from its "review after 4 weeks" and kept unchanged) or
+  /// user (picked by the user). Null only for appointments saved before
+  /// v14 that are linked to a since-deleted document, where it cannot be
+  /// told; nothing is guessed then.
+  TextColumn get dateOrigin => text().nullable()();
+
+  /// A second alert on the morning of the appointment day (8:00 AM), on
+  /// top of [reminderOffset] (v14). Off unless the user turns it on.
+  BoolColumn get reminderMorningOf => boolean().withDefault(const Constant(false))();
 }

@@ -468,6 +468,43 @@
   "emergDoctorName": "Doctor's name",
   "emergDoctorPhone": "Doctor's phone",
   "emergSaving": "Saving…",
+  "apptLinkedRecord": "Linked record: {label}",
+  "@apptLinkedRecord": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "apptDateOriginExact": "Date from the document",
+  "apptDateOriginSuggested": "Suggested from “{basis}”",
+  "@apptDateOriginSuggested": {
+    "placeholders": {
+      "basis": {
+        "type": "String"
+      }
+    }
+  },
+  "apptDateOriginSuggestedGeneral": "Date suggested from the document’s follow-up",
+  "apptDateOriginUser": "Date chosen by you",
+  "apptReminderAlsoMorning": "also on the day, {time}",
+  "@apptReminderAlsoMorning": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "apptMorningAlertOption": "Also remind me on the day at {time}",
+  "@apptMorningAlertOption": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "todayAppointmentToday": "Appointment today",
+  "todayTodayTimeNotSet": "Today, time not set",
   "appTitle": "Medical Records",
   "@appTitle": {
     "description": "App name (task switcher)."

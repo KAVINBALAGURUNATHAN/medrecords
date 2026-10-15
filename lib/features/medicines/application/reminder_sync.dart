@@ -15,7 +15,8 @@ import '../domain/reminder.dart';
 import 'reminder_scheduler.dart';
 import 'reminder_settings.dart';
 
-/// Reschedules notifications on app start and after every change to plans,
+/// Reschedules notifications on app start, when the app comes back to the
+/// foreground ([resumed]) and after every change to plans,
 /// reminders, appointments (including a backup restore) or the
 /// notification setting, or the app's language (notification texts are
 /// written in the language chosen when they are scheduled).
@@ -133,7 +134,15 @@ class ReminderSync {
       alarmMode: settings.alarmMode,
       missedNudge: settings.missedNudge,
     );
+    // Appointment alerts missed while the phone was off are shown now,
+    // once (Android drops scheduled notifications whose time passed while
+    // it was off, and does not run the app on start).
+    await scheduler.catchUpMissedAppointments(appointments: _appointments!, showNames: settings.showNames);
   }
+
+  /// The app came back to the foreground: reschedules (moving the window
+  /// forward) and shows any missed appointment alert.
+  void resumed() => _schedule();
 
   Future<void> dispose() async {
     _timer?.cancel();

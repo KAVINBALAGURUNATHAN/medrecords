@@ -5,9 +5,11 @@ import 'package:drift_flutter/drift_flutter.dart';
 
 import '../security/encryption_keys.dart';
 import '../utils/app_clock.dart';
+import '../../features/documents/domain/follow_up.dart';
 import 'database_encryption.dart';
 
 import '../../features/appointments/data/appointments_table.dart';
+import '../../features/appointments/domain/appointment_date_origin.dart';
 import '../../features/documents/data/documents_table.dart';
 import '../../features/emergency/data/emergency_table.dart';
 import '../../features/medicines/data/medicines_tables.dart';
@@ -52,7 +54,7 @@ class AppDatabase extends _$AppDatabase {
   /// Bump this and add a step in [migration] for every schema change.
   /// Then run: dart run drift_dev make-migrations
   @override
-  int get schemaVersion => 13;
+  int get schemaVersion => 14;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -172,6 +174,13 @@ class AppDatabase extends _$AppDatabase {
               [appNow().millisecondsSinceEpoch ~/ 1000],
             );
           },
+          from13To14: (m, schema) async {
+            // Where each appointment's date came from, kept apart from the
+            // linked record, and the optional "on the day" alert (off).
+            await m.addColumn(schema.appointments, schema.appointments.dateOrigin);
+            await m.addColumn(schema.appointments, schema.appointments.reminderMorningOf);
+            await deriveAppointmentDateOrigins(m.database);
+          },
         ),
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');
@@ -207,4 +216,47 @@ Future<void> convertVisitRemindersToAppointments(GeneratedDatabase db) async {
     WHERE r.id IN ($chosen)
     ORDER BY r.id''');
   await db.customStatement('DELETE FROM reminders WHERE id IN ($chosen)');
+}
+
+/// v14: fills appointments.date_origin for appointments saved before it
+/// existed, from what is known for sure:
+/// - no linked record at all (added by the user) -> user;
+/// - linked record still present -> compared with that record: its written
+///   next-visit date (document_exact), the date its interval suggests
+///   (document_suggested), otherwise the user picked it (user) — see
+///   [deriveAppointmentDateOrigin];
+/// - linked record since deleted -> left NULL: it cannot be told, and the
+///   app then shows only the linked record, with no date-origin line.
+/// Nothing else is changed.
+Future<void> deriveAppointmentDateOrigins(GeneratedDatabase db) async {
+  await db.customStatement(
+    "UPDATE appointments SET date_origin = 'user' "
+    'WHERE source_document_id IS NULL AND source_document_label IS NULL',
+  );
+  final rows = await db.customSelect(
+    'SELECT a.id, a.date, d.document_date, d.follow_up_date, d.follow_up_instructions, '
+    'd.follow_up_kind, d.follow_up_interval_value, d.follow_up_interval_unit '
+    'FROM appointments a JOIN documents d ON d.id = a.source_document_id',
+  ).get();
+  DateTime? at(int? seconds) => seconds == null ? null : DateTime.fromMillisecondsSinceEpoch(seconds * 1000);
+  for (final r in rows) {
+    final followUpDate = at(r.readNullable<int>('follow_up_date'));
+    final kind = FollowUpKind.fromDb(r.readNullable<String>('follow_up_kind'));
+    // As MedicalDocument.followUp: records saved before v12 have no kind
+    // and are classified from what is written.
+    final info = kind == null
+        ? classifyFollowUp(date: followUpDate, instructions: r.readNullable<String>('follow_up_instructions'))
+        : FollowUpInfo(
+            kind: kind,
+            intervalValue: r.readNullable<int>('follow_up_interval_value'),
+            intervalUnit: FollowUpIntervalUnit.fromDb(r.readNullable<String>('follow_up_interval_unit')),
+          );
+    final origin = deriveAppointmentDateOrigin(
+      date: at(r.read<int>('date'))!,
+      followUpDate: followUpDate,
+      info: info,
+      documentDate: at(r.readNullable<int>('document_date')),
+    );
+    await db.customStatement('UPDATE appointments SET date_origin = ? WHERE id = ?', [origin.dbValue, r.read<int>('id')]);
+  }
 }

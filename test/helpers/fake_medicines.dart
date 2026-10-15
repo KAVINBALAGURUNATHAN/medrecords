@@ -173,6 +173,14 @@ class FakeReminderScheduler implements ReminderScheduler {
     lastAppointments = appointments;
   }
 
+  int catchUps = 0;
+
+  @override
+  Future<int> catchUpMissedAppointments({required List<Appointment> appointments, required bool showNames}) async {
+    catchUps++;
+    return 0;
+  }
+
   @override
   Future<bool> requestPermission() async {
     permissionRequests++;

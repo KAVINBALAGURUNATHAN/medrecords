@@ -736,8 +736,7 @@ class _AppointmentEntry extends StatelessWidget {
                     ),
                     if (who.isNotEmpty) Text(who, style: theme.textTheme.bodyLarge),
                     if (personName != null) Text(personName!, style: muted),
-                    if (a.sourceDocumentId != null && a.sourceDocumentLabel != null)
-                      Text(context.l10n.tlFromDocument(a.sourceDocumentLabel!), style: muted),
+                    for (final line in appointmentSourceLines(a, l10n: context.l10n)) Text(line, style: muted),
                   ],
                 ),
               ),

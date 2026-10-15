@@ -1322,6 +1322,60 @@ abstract class AppLocalizations {
   /// **'Saving…'**
   String get emergSaving;
 
+  /// No description provided for @apptLinkedRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked record: {label}'**
+  String apptLinkedRecord(String label);
+
+  /// No description provided for @apptDateOriginExact.
+  ///
+  /// In en, this message translates to:
+  /// **'Date from the document'**
+  String get apptDateOriginExact;
+
+  /// No description provided for @apptDateOriginSuggested.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested from “{basis}”'**
+  String apptDateOriginSuggested(String basis);
+
+  /// No description provided for @apptDateOriginSuggestedGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'Date suggested from the document’s follow-up'**
+  String get apptDateOriginSuggestedGeneral;
+
+  /// No description provided for @apptDateOriginUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Date chosen by you'**
+  String get apptDateOriginUser;
+
+  /// No description provided for @apptReminderAlsoMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'also on the day, {time}'**
+  String apptReminderAlsoMorning(String time);
+
+  /// No description provided for @apptMorningAlertOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Also remind me on the day at {time}'**
+  String apptMorningAlertOption(String time);
+
+  /// No description provided for @todayAppointmentToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment today'**
+  String get todayAppointmentToday;
+
+  /// No description provided for @todayTodayTimeNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Today, time not set'**
+  String get todayTodayTimeNotSet;
+
   /// App name (task switcher).
   ///
   /// In en, this message translates to:

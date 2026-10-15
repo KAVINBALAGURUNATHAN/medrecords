@@ -14,6 +14,7 @@ import '../../people/domain/person.dart';
 import '../../../l10n/l10n.dart';
 import '../../people/presentation/person_widgets.dart';
 import '../domain/appointment.dart';
+import '../domain/appointment_date_origin.dart';
 import '../domain/appointment_prefill.dart';
 
 /// Create or edit an appointment. Nothing about the source document is
@@ -66,6 +67,13 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
   late int? _personId = _existing?.personId ?? _prefill?.personId ?? widget.personId;
   late final int? _sourceId = _existing?.sourceDocumentId ?? _prefill?.sourceDocumentId;
   late final String? _sourceLabel = _existing?.sourceDocumentLabel ?? _prefill?.sourceDocumentLabel;
+
+  /// Where the date came from; it becomes "chosen by you" as soon as the
+  /// user picks another day than the one the form started with.
+  late final DateTime? _initialDate = _date;
+  late final AppointmentDateOrigin? _initialOrigin = _existing != null ? _existing.dateOrigin : _prefill?.dateOrigin;
+  late AppointmentDateOrigin? _dateOrigin = _initialOrigin;
+  late bool _morningOf = _existing?.reminderMorningOf ?? false;
 
   late bool _reminderOn = (_existing?.reminderEnabled ?? false) || widget.startWithReminder;
   late ReminderOffset _offset = _existing?.reminderOffset ?? ReminderOffset.dayBefore;
@@ -121,6 +129,8 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
       reminderOffset: _reminderOn ? _offset : null,
       reminderTime: _reminderOn && _offset != ReminderOffset.custom ? _reminderTime : null,
       reminderAt: _reminderOn && _offset == ReminderOffset.custom ? _reminderAt : null,
+      dateOrigin: _dateOrigin,
+      reminderMorningOf: _reminderOn && _offset != ReminderOffset.sameDay && _morningOf,
     );
   }
 
@@ -137,6 +147,9 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
       setState(() {
         _date = picked;
         _dateSuggested = false;
+        final initial = _initialDate;
+        _dateOrigin = initial != null && dateOnly(initial) == dateOnly(picked) ? _initialOrigin : AppointmentDateOrigin.user;
+        if (_dateOrigin == AppointmentDateOrigin.documentSuggested) _dateSuggested = true;
         _showDateError = false;
       });
     }
@@ -342,6 +355,8 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
               label: _source != null ? sourceDocumentLabel(_source!) : _sourceLabel,
               document: _source,
               deleted: _sourceId == null,
+              // Only once a date is set: before that nothing came from anywhere.
+              origin: date == null ? null : _dateOrigin,
             ),
           ],
           const SizedBox(height: 16),
@@ -417,6 +432,13 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
                   trailing: TextButton(onPressed: _pickReminderTime, child: Text(l.change)),
                   onTap: _pickReminderTime,
                 ),
+              if (_offset != ReminderOffset.sameDay)
+                CheckboxListTile(
+                  value: _morningOf,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  title: Text(l.apptMorningAlertOption(formatClockTime12(morningAlertTime))),
+                  onChanged: (v) => setState(() => _morningOf = v ?? false),
+                ),
               if (passed)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
@@ -473,14 +495,17 @@ class _FieldTile extends StatelessWidget {
   }
 }
 
-/// "Source: Prescription — 15 Sep 2026" with [View original document], or
-/// "Source document deleted".
+/// "Linked record: Prescription — 15 Sep 2026" with [View original
+/// document], or "Source document deleted", then where the date came from
+/// ("Date chosen by you"). Never "From: Prescription" alone: the record
+/// being linked does not mean the date came from it.
 class _SourceLine extends StatelessWidget {
-  const _SourceLine({required this.label, required this.document, required this.deleted});
+  const _SourceLine({required this.label, required this.document, required this.deleted, this.origin});
 
   final String? label;
   final MedicalDocument? document;
   final bool deleted;
+  final AppointmentDateOrigin? origin;
 
   @override
   Widget build(BuildContext context) {
@@ -496,9 +521,11 @@ class _SourceLine extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            deleted ? context.l10n.apptSourceDeleted : context.l10n.apptSourceLine(label ?? ''),
+            deleted ? context.l10n.apptSourceDeleted : linkedRecordLine(label ?? '', l10n: context.l10n),
             style: theme.textTheme.bodyLarge?.copyWith(color: deleted ? AppColors.textSecondary : null),
           ),
+          if (dateOriginLine(origin, basis: suggestionBasisOf(doc), l10n: context.l10n) case final line?)
+            Text(line, style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary)),
           if (doc != null && !deleted)
             TextButton.icon(
               icon: const Icon(AppIcons.openInNew),

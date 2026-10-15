@@ -15,7 +15,8 @@ import '../../documents/presentation/document_viewer_screen.dart';
 import '../../people/domain/person.dart';
 import '../../../l10n/l10n.dart';
 import '../domain/appointment.dart';
-import '../domain/appointment_prefill.dart' show sourceDocumentLabel;
+import '../domain/appointment_date_origin.dart';
+import '../domain/appointment_prefill.dart' show sourceDocumentLabel, suggestionBasisOf;
 import 'appointment_form_screen.dart';
 
 /// One appointment: every field, its source document, Edit, reminder and
@@ -243,10 +244,15 @@ class _AppointmentDetailsScreenState extends State<AppointmentDetailsScreen> {
   Widget _sourceBlock(BuildContext context, Appointment a) {
     final theme = Theme.of(context);
     final l = context.l10n;
+    final muted = theme.textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary);
     if (a.sourceDocumentId == null) {
-      return Text(
-        a.sourceDocumentDeleted ? l.apptSourceDeleted : l.apptAddedByYou,
-        style: theme.textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary),
+      final origin = a.sourceDocumentDeleted ? dateOriginLine(a.dateOrigin, l10n: l) : null;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(a.sourceDocumentDeleted ? l.apptSourceDeleted : l.apptAddedByYou, style: muted),
+          if (origin != null) Text(origin, style: muted),
+        ],
       );
     }
     return FutureBuilder<MedicalDocument?>(
@@ -256,14 +262,17 @@ class _AppointmentDetailsScreenState extends State<AppointmentDetailsScreen> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l.apptSourceDocument, style: AppTheme.fieldLabel),
-            const SizedBox(height: AppSpacing.xs),
-            // The document as it is now ("Prescription — date not
-            // specified" until its date is known).
+            // "Linked record: Prescription — date not specified" (the
+            // document as it is now), then where the APPOINTMENT date came
+            // from: a linked record does not mean the date is from it.
             Text(
-              doc != null ? sourceDocumentLabel(doc) : a.sourceDocumentLabel ?? '',
+              linkedRecordLine(doc != null ? sourceDocumentLabel(doc) : a.sourceDocumentLabel ?? '', l10n: l),
               style: AppTheme.fieldValue,
             ),
+            if (dateOriginLine(a.dateOrigin, basis: suggestionBasisOf(doc), l10n: l) case final origin?) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Text(origin, style: muted),
+            ],
             if (doc != null)
               Wrap(
                 spacing: AppSpacing.sm,

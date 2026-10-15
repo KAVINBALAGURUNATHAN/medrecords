@@ -4,6 +4,7 @@ import '../../documents/domain/doctor_name.dart';
 import '../../documents/domain/follow_up.dart';
 import '../../documents/domain/medical_document.dart';
 import '../../../l10n/l10n.dart';
+import 'appointment_date_origin.dart';
 
 /// What the appointment form starts with when scheduling from a document.
 /// Everything comes from THIS document only; nothing is saved here.
@@ -39,6 +40,15 @@ class AppointmentPrefill {
 
   /// "Suggested: 4 weeks after 15 September 2026. Check with your doctor."
   final String? suggestionNote;
+
+  /// Where [date] comes from: written on the document, or suggested from
+  /// its interval. Null when the document gives no date (the user picks
+  /// one, which is then [AppointmentDateOrigin.user]).
+  AppointmentDateOrigin? get dateOrigin => date == null
+      ? null
+      : dateSuggested
+          ? AppointmentDateOrigin.documentSuggested
+          : AppointmentDateOrigin.documentExact;
 }
 
 /// "Prescription — 15 Sep 2026", or "Prescription — date not specified"
@@ -90,3 +100,11 @@ AppointmentPrefill appointmentPrefillFrom(MedicalDocument doc) {
 }
 
 String? _text(String? s) => s == null || s.trim().isEmpty ? null : s.trim();
+
+/// The basis of a suggested date for the date-origin line: the linked
+/// record's interval sentence ("Review after 4 weeks"); null when it has
+/// no interval.
+String? suggestionBasisOf(MedicalDocument? doc) {
+  final info = doc?.followUp;
+  return info == null || !info.hasInterval ? null : intervalSentence(info);
+}

@@ -379,10 +379,13 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver {
         .toList()
       ..sort(compareAppointments);
     final next = upcoming.firstOrNull;
+    // An appointment today is called out ("Appointment today"), not just
+    // listed as the next one.
+    final isToday = next != null && dateOnly(next.date) == dateOnly(now);
     return [
       Padding(
         padding: const EdgeInsets.fromLTRB(20, AppSpacing.section, 20, 0),
-        child: SectionHeader(context.l10n.todayNextAppointment),
+        child: SectionHeader(isToday ? context.l10n.todayAppointmentToday : context.l10n.todayNextAppointment),
       ),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
@@ -683,14 +686,23 @@ class _NextAppointmentCard extends StatelessWidget {
     final theme = Theme.of(context);
     final a = appointment;
     final l = context.l10n;
-    final rel = relativeFutureDay(a.date, now: now, l10n: l);
+    final isToday = dateOnly(a.date) == dateOnly(now);
+    final rel = isToday ? null : relativeFutureDay(a.date, now: now, l10n: l);
     final long = formatLongDate(a.date, locale: l.localeName);
     final date = rel == null ? long : '$rel, $long';
     final time = normalizeClockTime(a.time);
     final doctor = a.doctor?.trim();
     final hospital = a.hospital?.trim();
+    final sourceLines = appointmentSourceLines(a, l10n: l);
     return Card(
       elevation: 0,
+      // Today: a primary outline so it stands out from other cards.
+      shape: isToday
+          ? RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadius.card),
+              side: const BorderSide(color: AppColors.primary, width: 2),
+            )
+          : null,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -700,10 +712,18 @@ class _NextAppointmentCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  if (isToday) ...[
+                    _TodayBadge(label: l.relToday),
+                    const SizedBox(height: AppSpacing.sm),
+                  ],
                   Text(date, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
                   const SizedBox(height: 2),
                   Text(
-                    time == null ? l.todayTimeNotSet : formatClockTime12(time, l10n: l),
+                    time == null
+                        ? (isToday ? l.todayTodayTimeNotSet : l.todayTimeNotSet)
+                        : isToday
+                            ? '${l.relToday}, ${formatClockTime12(time, l10n: l)}'
+                            : formatClockTime12(time, l10n: l),
                     style: time == null
                         ? theme.textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary)
                         : theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
@@ -717,6 +737,8 @@ class _NextAppointmentCard extends StatelessWidget {
                   if (personName != null)
                     Text(l.todayForPerson(personName!),
                         style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary)),
+                  for (final line in sourceLines)
+                    Text(line, style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary)),
                 ],
               ),
             ),
@@ -732,6 +754,34 @@ class _NextAppointmentCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// "Today": a filled pill on today's appointment (text, not only colour).
+class _TodayBadge extends StatelessWidget {
+  const _TodayBadge({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: const ShapeDecoration(color: AppColors.primary, shape: StadiumBorder()),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(AppIcons.event, size: 16, color: Colors.white),
+          const SizedBox(width: AppSpacing.xs),
+          Flexible(
+            child: Text(
+              label,
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
+            ),
+          ),
+        ],
       ),
     );
   }

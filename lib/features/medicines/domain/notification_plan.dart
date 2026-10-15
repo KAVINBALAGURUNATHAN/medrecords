@@ -90,14 +90,16 @@ class VisitSource {
 }
 
 /// Notification ids. One-off reminders use their own id (1..49,999,999);
-/// appointment reminders 50,000,000 + their id; plans use 100,000,000 + planId * 10,000 + timeSlot * 100 + day, where
+/// appointment reminders 50,000,000 + their id, and their optional "on the
+/// day" alert 75,000,000 + their id; plans use 100,000,000 + planId * 10,000 + timeSlot * 100 + day, where
 /// day is 0 for a daily repeat or (days since 1970 % 99) + 1 for a single
 /// day, which is unique within [NotificationPlanner.windowDays].
 abstract final class NotificationIds {
   static const planBase = 100000000;
   static const appointmentBase = 50000000;
   static const maxReminderId = appointmentBase - 1;
-  static const maxAppointmentId = planBase - appointmentBase - 1;
+  static const appointmentMorningBase = 75000000;
+  static const maxAppointmentId = appointmentMorningBase - appointmentBase - 1;
 
   /// The end-of-day "Missed doses today" notification (above every plan id).
   static const missedNudge = 2140000000;
@@ -105,6 +107,8 @@ abstract final class NotificationIds {
   static int reminder(int reminderId) => reminderId;
 
   static int appointment(int appointmentId) => appointmentBase + appointmentId;
+
+  static int appointmentMorning(int appointmentId) => appointmentMorningBase + appointmentId;
 
   static int planDaily(int planId, int slot) => planBase + planId * 10000 + slot * 100;
 
@@ -293,6 +297,17 @@ abstract final class NotificationPlanner {
       if (at == null || !at.isAfter(now) || a.id > NotificationIds.maxAppointmentId) continue;
       out.add(PlannedNotification(
         id: NotificationIds.appointment(a.id),
+        at: at,
+        title: NotificationText.appointmentTitle,
+        body: appointmentNotificationBody(a.toDraft(), at, showNames: showNames),
+      ));
+    }
+    // The optional second alert on the morning of the day (opt-in).
+    for (final a in appointments) {
+      final at = a.morningAlertAt;
+      if (at == null || !at.isAfter(now) || a.id > NotificationIds.maxAppointmentId) continue;
+      out.add(PlannedNotification(
+        id: NotificationIds.appointmentMorning(a.id),
         at: at,
         title: NotificationText.appointmentTitle,
         body: appointmentNotificationBody(a.toDraft(), at, showNames: showNames),

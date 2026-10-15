@@ -194,6 +194,15 @@ class LocalNotificationsGateway implements NotificationGateway {
       );
 
   @override
+  Future<void> show(PlannedNotification n) => _plugin.show(
+        id: n.id,
+        title: n.title,
+        body: n.body,
+        notificationDetails: _details,
+        payload: n.payload,
+      );
+
+  @override
   Future<bool> requestPermission() async {
     if (defaultTargetPlatform == TargetPlatform.android) {
       final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();

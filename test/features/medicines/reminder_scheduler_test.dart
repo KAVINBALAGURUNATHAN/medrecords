@@ -34,6 +34,11 @@ class FakeGateway implements NotificationGateway {
     }
   }
 
+  final shown = <PlannedNotification>[];
+
+  @override
+  Future<void> show(PlannedNotification n) async => shown.add(n);
+
   @override
   Future<bool> requestPermission() async => allow;
   @override

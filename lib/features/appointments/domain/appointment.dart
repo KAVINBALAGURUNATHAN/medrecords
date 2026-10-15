@@ -3,8 +3,10 @@ import '../../../core/utils/clock_time.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../l10n/l10n.dart';
 import '../../medicines/domain/medication_plan.dart' show dateOnly;
+import 'appointment_date_origin.dart';
 
 export '../../medicines/domain/medication_plan.dart' show dateOnly;
+export 'appointment_date_origin.dart' show AppointmentDateOrigin;
 
 /// When an appointment's reminder fires. Persisted by [dbValue].
 enum ReminderOffset {
@@ -64,6 +66,8 @@ class AppointmentDraft {
     this.reminderOffset,
     this.reminderTime,
     this.reminderAt,
+    this.dateOrigin,
+    this.reminderMorningOf = false,
   });
 
   /// Day of the appointment (the time of day is ignored).
@@ -93,6 +97,13 @@ class AppointmentDraft {
   /// Alert date and time for a custom reminder.
   final DateTime? reminderAt;
 
+  /// Where [date] came from (the document, its suggestion, or the user).
+  /// Null only when not known (saved before v14).
+  final AppointmentDateOrigin? dateOrigin;
+
+  /// A second alert on the day at [morningAlertTime] (opt-in).
+  final bool reminderMorningOf;
+
   /// When the reminder fires; null when it is off or incomplete.
   DateTime? get reminderAlertAt => appointmentAlertAt(
         date: date,
@@ -102,6 +113,19 @@ class AppointmentDraft {
         reminderTime: reminderTime,
         reminderAt: reminderAt,
       );
+
+  /// The optional second alert on the morning of the day; null when not
+  /// asked for, when the reminder is off, or when it would repeat the
+  /// first alert (same day / same time).
+  DateTime? get morningAlertAt => appointmentMorningAlertAt(
+        date: date,
+        enabled: reminderEnabled && reminderMorningOf,
+        offset: reminderOffset,
+        firstAlert: reminderAlertAt,
+      );
+
+  /// Every alert time, earliest first.
+  List<DateTime> get alertTimes => [?reminderAlertAt, ?morningAlertAt]..sort();
 }
 
 /// A saved appointment.
@@ -122,6 +146,8 @@ class Appointment {
     this.reminderOffset,
     this.reminderTime,
     this.reminderAt,
+    this.dateOrigin,
+    this.reminderMorningOf = false,
   });
 
   final int id;
@@ -142,6 +168,8 @@ class Appointment {
   final ReminderOffset? reminderOffset;
   final String? reminderTime;
   final DateTime? reminderAt;
+  final AppointmentDateOrigin? dateOrigin;
+  final bool reminderMorningOf;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -152,6 +180,13 @@ class Appointment {
   bool isUpcoming(DateTime now) => !dateOnly(date).isBefore(dateOnly(now));
 
   DateTime? get reminderAlertAt => toDraft().reminderAlertAt;
+
+  DateTime? get morningAlertAt => toDraft().morningAlertAt;
+
+  List<DateTime> get alertTimes => toDraft().alertTimes;
+
+  /// Scheduled from a document (still linked, or since deleted).
+  bool get hasLinkedRecord => sourceDocumentId != null || sourceDocumentLabel != null;
 
   AppointmentDraft toDraft() => AppointmentDraft(
         date: date,
@@ -166,6 +201,8 @@ class Appointment {
         reminderOffset: reminderOffset,
         reminderTime: reminderTime,
         reminderAt: reminderAt,
+        dateOrigin: dateOrigin,
+        reminderMorningOf: reminderMorningOf,
       );
 }
 
@@ -188,6 +225,23 @@ DateTime? appointmentAlertAt({
   };
 }
 
+/// Time of day of the optional second alert on the appointment day.
+const morningAlertTime = '08:00';
+
+/// The optional "on the day at 8:00 AM" alert. Null when off, for a
+/// same-day reminder (already on the day), or when [firstAlert] is the
+/// same moment.
+DateTime? appointmentMorningAlertAt({
+  required DateTime date,
+  required bool enabled,
+  required ReminderOffset? offset,
+  required DateTime? firstAlert,
+}) {
+  if (!enabled || offset == null || offset == ReminderOffset.sameDay) return null;
+  final at = atClockTime(dateOnly(date), morningAlertTime);
+  return at == firstAlert ? null : at;
+}
+
 /// "Reminder: 1 day before, 9:00 AM" / "Reminder off".
 String reminderSummary(AppointmentDraft a, {AppLocalizations? l10n}) {
   final l = l10n ?? currentL10n;
@@ -196,11 +250,13 @@ String reminderSummary(AppointmentDraft a, {AppLocalizations? l10n}) {
   final clock = formatClockTime12(
       '${at.hour.toString().padLeft(2, '0')}:${at.minute.toString().padLeft(2, '0')}',
       l10n: l);
-  return switch (a.reminderOffset!) {
+  final first = switch (a.reminderOffset!) {
     ReminderOffset.sameDay => l.apptReminderSummarySameDay(clock),
     ReminderOffset.dayBefore => l.apptReminderSummaryDayBefore(clock),
     ReminderOffset.custom => l.apptReminderSummaryCustom(formatShortDate(at, locale: l.localeName), clock),
   };
+  if (a.morningAlertAt == null) return first;
+  return '$first · ${l.apptReminderAlsoMorning(formatClockTime12(morningAlertTime, l10n: l))}';
 }
 
 /// Notification wording. Says only that there is an appointment and when;
@@ -275,4 +331,15 @@ String get reminderPassedMessage => currentL10n.apptReminderPassed;
 bool reminderAlreadyPassed(AppointmentDraft draft, {DateTime? now}) {
   final at = draft.reminderAlertAt;
   return at != null && !at.isAfter(now ?? appNow());
+}
+
+/// For lists (timeline, Visits, Today): "Linked record: Prescription —
+/// date not specified" and "Date chosen by you". Empty for an appointment
+/// without a linked record. The suggested wording is the general one here
+/// (the record itself is not loaded for a list).
+List<String> appointmentSourceLines(Appointment a, {AppLocalizations? l10n}) {
+  final l = l10n ?? currentL10n;
+  final label = a.sourceDocumentLabel;
+  if (a.sourceDocumentId == null || label == null) return const [];
+  return [linkedRecordLine(label, l10n: l), ?dateOriginLine(a.dateOrigin, l10n: l)];
 }

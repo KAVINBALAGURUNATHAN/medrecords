@@ -44,6 +44,8 @@ class FakeAppointmentRepository implements AppointmentRepository {
         reminderOffset: d.reminderEnabled ? d.reminderOffset : null,
         reminderTime: d.reminderEnabled && d.reminderOffset != ReminderOffset.custom ? d.reminderTime : null,
         reminderAt: d.reminderEnabled && d.reminderOffset == ReminderOffset.custom ? d.reminderAt : null,
+        dateOrigin: d.dateOrigin,
+        reminderMorningOf: d.reminderEnabled && d.reminderOffset != null && d.reminderMorningOf,
         createdAt: DateTime(2026, 10, 1),
         updatedAt: DateTime(2026, 10, 1),
       );

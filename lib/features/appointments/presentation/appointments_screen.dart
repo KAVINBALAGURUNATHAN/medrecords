@@ -197,6 +197,8 @@ class AppointmentCard extends StatelessWidget {
                   Text(who.join(' · '), style: AppTheme.fieldValue.copyWith(fontSize: 17)),
                 ],
                 if (personName != null) Text(l.apptForPerson(personName!), style: muted),
+                for (final line in appointmentSourceLines(a, l10n: l))
+                  Text(line, style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary)),
                 const SizedBox(height: 8),
                 Wrap(
                   crossAxisAlignment: WrapCrossAlignment.center,

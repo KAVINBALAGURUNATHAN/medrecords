@@ -709,6 +709,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emergSaving => 'Saving…';
 
   @override
+  String apptLinkedRecord(String label) {
+    return 'Linked record: $label';
+  }
+
+  @override
+  String get apptDateOriginExact => 'Date from the document';
+
+  @override
+  String apptDateOriginSuggested(String basis) {
+    return 'Suggested from “$basis”';
+  }
+
+  @override
+  String get apptDateOriginSuggestedGeneral =>
+      'Date suggested from the document’s follow-up';
+
+  @override
+  String get apptDateOriginUser => 'Date chosen by you';
+
+  @override
+  String apptReminderAlsoMorning(String time) {
+    return 'also on the day, $time';
+  }
+
+  @override
+  String apptMorningAlertOption(String time) {
+    return 'Also remind me on the day at $time';
+  }
+
+  @override
+  String get todayAppointmentToday => 'Appointment today';
+
+  @override
+  String get todayTodayTimeNotSet => 'Today, time not set';
+
+  @override
   String get appTitle => 'Medical Records';
 
   @override

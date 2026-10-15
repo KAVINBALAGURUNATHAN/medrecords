@@ -6897,6 +6897,32 @@ class $AppointmentsTable extends Appointments
     requiredDuringInsert: false,
     defaultValue: currentDateAndTime,
   );
+  static const VerificationMeta _dateOriginMeta = const VerificationMeta(
+    'dateOrigin',
+  );
+  @override
+  late final GeneratedColumn<String> dateOrigin = GeneratedColumn<String>(
+    'date_origin',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _reminderMorningOfMeta = const VerificationMeta(
+    'reminderMorningOf',
+  );
+  @override
+  late final GeneratedColumn<bool> reminderMorningOf = GeneratedColumn<bool>(
+    'reminder_morning_of',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("reminder_morning_of" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -6914,6 +6940,8 @@ class $AppointmentsTable extends Appointments
     reminderAt,
     createdAt,
     updatedAt,
+    dateOrigin,
+    reminderMorningOf,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -7031,6 +7059,21 @@ class $AppointmentsTable extends Appointments
         updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
       );
     }
+    if (data.containsKey('date_origin')) {
+      context.handle(
+        _dateOriginMeta,
+        dateOrigin.isAcceptableOrUnknown(data['date_origin']!, _dateOriginMeta),
+      );
+    }
+    if (data.containsKey('reminder_morning_of')) {
+      context.handle(
+        _reminderMorningOfMeta,
+        reminderMorningOf.isAcceptableOrUnknown(
+          data['reminder_morning_of']!,
+          _reminderMorningOfMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -7100,6 +7143,14 @@ class $AppointmentsTable extends Appointments
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
       )!,
+      dateOrigin: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}date_origin'],
+      ),
+      reminderMorningOf: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}reminder_morning_of'],
+      )!,
     );
   }
 
@@ -7146,6 +7197,18 @@ class AppointmentRow extends DataClass implements Insertable<AppointmentRow> {
   final DateTime? reminderAt;
   final DateTime createdAt;
   final DateTime updatedAt;
+
+  /// Where the DATE came from (v14), AppointmentDateOrigin.dbValue:
+  /// document_exact (written on the linked record), document_suggested
+  /// (worked out from its "review after 4 weeks" and kept unchanged) or
+  /// user (picked by the user). Null only for appointments saved before
+  /// v14 that are linked to a since-deleted document, where it cannot be
+  /// told; nothing is guessed then.
+  final String? dateOrigin;
+
+  /// A second alert on the morning of the appointment day (8:00 AM), on
+  /// top of [reminderOffset] (v14). Off unless the user turns it on.
+  final bool reminderMorningOf;
   const AppointmentRow({
     required this.id,
     this.personId,
@@ -7162,6 +7225,8 @@ class AppointmentRow extends DataClass implements Insertable<AppointmentRow> {
     this.reminderAt,
     required this.createdAt,
     required this.updatedAt,
+    this.dateOrigin,
+    required this.reminderMorningOf,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -7201,6 +7266,10 @@ class AppointmentRow extends DataClass implements Insertable<AppointmentRow> {
     }
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || dateOrigin != null) {
+      map['date_origin'] = Variable<String>(dateOrigin);
+    }
+    map['reminder_morning_of'] = Variable<bool>(reminderMorningOf);
     return map;
   }
 
@@ -7239,6 +7308,10 @@ class AppointmentRow extends DataClass implements Insertable<AppointmentRow> {
           : Value(reminderAt),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
+      dateOrigin: dateOrigin == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dateOrigin),
+      reminderMorningOf: Value(reminderMorningOf),
     );
   }
 
@@ -7265,6 +7338,8 @@ class AppointmentRow extends DataClass implements Insertable<AppointmentRow> {
       reminderAt: serializer.fromJson<DateTime?>(json['reminderAt']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      dateOrigin: serializer.fromJson<String?>(json['dateOrigin']),
+      reminderMorningOf: serializer.fromJson<bool>(json['reminderMorningOf']),
     );
   }
   @override
@@ -7286,6 +7361,8 @@ class AppointmentRow extends DataClass implements Insertable<AppointmentRow> {
       'reminderAt': serializer.toJson<DateTime?>(reminderAt),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'dateOrigin': serializer.toJson<String?>(dateOrigin),
+      'reminderMorningOf': serializer.toJson<bool>(reminderMorningOf),
     };
   }
 
@@ -7305,6 +7382,8 @@ class AppointmentRow extends DataClass implements Insertable<AppointmentRow> {
     Value<DateTime?> reminderAt = const Value.absent(),
     DateTime? createdAt,
     DateTime? updatedAt,
+    Value<String?> dateOrigin = const Value.absent(),
+    bool? reminderMorningOf,
   }) => AppointmentRow(
     id: id ?? this.id,
     personId: personId.present ? personId.value : this.personId,
@@ -7327,6 +7406,8 @@ class AppointmentRow extends DataClass implements Insertable<AppointmentRow> {
     reminderAt: reminderAt.present ? reminderAt.value : this.reminderAt,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
+    dateOrigin: dateOrigin.present ? dateOrigin.value : this.dateOrigin,
+    reminderMorningOf: reminderMorningOf ?? this.reminderMorningOf,
   );
   AppointmentRow copyWithCompanion(AppointmentsCompanion data) {
     return AppointmentRow(
@@ -7357,6 +7438,12 @@ class AppointmentRow extends DataClass implements Insertable<AppointmentRow> {
           : this.reminderAt,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      dateOrigin: data.dateOrigin.present
+          ? data.dateOrigin.value
+          : this.dateOrigin,
+      reminderMorningOf: data.reminderMorningOf.present
+          ? data.reminderMorningOf.value
+          : this.reminderMorningOf,
     );
   }
 
@@ -7377,7 +7464,9 @@ class AppointmentRow extends DataClass implements Insertable<AppointmentRow> {
           ..write('reminderTime: $reminderTime, ')
           ..write('reminderAt: $reminderAt, ')
           ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('dateOrigin: $dateOrigin, ')
+          ..write('reminderMorningOf: $reminderMorningOf')
           ..write(')'))
         .toString();
   }
@@ -7399,6 +7488,8 @@ class AppointmentRow extends DataClass implements Insertable<AppointmentRow> {
     reminderAt,
     createdAt,
     updatedAt,
+    dateOrigin,
+    reminderMorningOf,
   );
   @override
   bool operator ==(Object other) =>
@@ -7418,7 +7509,9 @@ class AppointmentRow extends DataClass implements Insertable<AppointmentRow> {
           other.reminderTime == this.reminderTime &&
           other.reminderAt == this.reminderAt &&
           other.createdAt == this.createdAt &&
-          other.updatedAt == this.updatedAt);
+          other.updatedAt == this.updatedAt &&
+          other.dateOrigin == this.dateOrigin &&
+          other.reminderMorningOf == this.reminderMorningOf);
 }
 
 class AppointmentsCompanion extends UpdateCompanion<AppointmentRow> {
@@ -7437,6 +7530,8 @@ class AppointmentsCompanion extends UpdateCompanion<AppointmentRow> {
   final Value<DateTime?> reminderAt;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
+  final Value<String?> dateOrigin;
+  final Value<bool> reminderMorningOf;
   const AppointmentsCompanion({
     this.id = const Value.absent(),
     this.personId = const Value.absent(),
@@ -7453,6 +7548,8 @@ class AppointmentsCompanion extends UpdateCompanion<AppointmentRow> {
     this.reminderAt = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.dateOrigin = const Value.absent(),
+    this.reminderMorningOf = const Value.absent(),
   });
   AppointmentsCompanion.insert({
     this.id = const Value.absent(),
@@ -7470,6 +7567,8 @@ class AppointmentsCompanion extends UpdateCompanion<AppointmentRow> {
     this.reminderAt = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.dateOrigin = const Value.absent(),
+    this.reminderMorningOf = const Value.absent(),
   }) : date = Value(date);
   static Insertable<AppointmentRow> custom({
     Expression<int>? id,
@@ -7487,6 +7586,8 @@ class AppointmentsCompanion extends UpdateCompanion<AppointmentRow> {
     Expression<DateTime>? reminderAt,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
+    Expression<String>? dateOrigin,
+    Expression<bool>? reminderMorningOf,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -7505,6 +7606,8 @@ class AppointmentsCompanion extends UpdateCompanion<AppointmentRow> {
       if (reminderAt != null) 'reminder_at': reminderAt,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
+      if (dateOrigin != null) 'date_origin': dateOrigin,
+      if (reminderMorningOf != null) 'reminder_morning_of': reminderMorningOf,
     });
   }
 
@@ -7524,6 +7627,8 @@ class AppointmentsCompanion extends UpdateCompanion<AppointmentRow> {
     Value<DateTime?>? reminderAt,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
+    Value<String?>? dateOrigin,
+    Value<bool>? reminderMorningOf,
   }) {
     return AppointmentsCompanion(
       id: id ?? this.id,
@@ -7541,6 +7646,8 @@ class AppointmentsCompanion extends UpdateCompanion<AppointmentRow> {
       reminderAt: reminderAt ?? this.reminderAt,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      dateOrigin: dateOrigin ?? this.dateOrigin,
+      reminderMorningOf: reminderMorningOf ?? this.reminderMorningOf,
     );
   }
 
@@ -7594,6 +7701,12 @@ class AppointmentsCompanion extends UpdateCompanion<AppointmentRow> {
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
+    if (dateOrigin.present) {
+      map['date_origin'] = Variable<String>(dateOrigin.value);
+    }
+    if (reminderMorningOf.present) {
+      map['reminder_morning_of'] = Variable<bool>(reminderMorningOf.value);
+    }
     return map;
   }
 
@@ -7614,7 +7727,9 @@ class AppointmentsCompanion extends UpdateCompanion<AppointmentRow> {
           ..write('reminderTime: $reminderTime, ')
           ..write('reminderAt: $reminderAt, ')
           ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('dateOrigin: $dateOrigin, ')
+          ..write('reminderMorningOf: $reminderMorningOf')
           ..write(')'))
         .toString();
   }
@@ -14065,6 +14180,8 @@ typedef $$AppointmentsTableCreateCompanionBuilder =
       Value<DateTime?> reminderAt,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
+      Value<String?> dateOrigin,
+      Value<bool> reminderMorningOf,
     });
 typedef $$AppointmentsTableUpdateCompanionBuilder =
     AppointmentsCompanion Function({
@@ -14083,6 +14200,8 @@ typedef $$AppointmentsTableUpdateCompanionBuilder =
       Value<DateTime?> reminderAt,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
+      Value<String?> dateOrigin,
+      Value<bool> reminderMorningOf,
     });
 
 final class $$AppointmentsTableReferences
@@ -14196,6 +14315,16 @@ class $$AppointmentsTableFilterComposer
 
   ColumnFilters<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get dateOrigin => $composableBuilder(
+    column: $table.dateOrigin,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get reminderMorningOf => $composableBuilder(
+    column: $table.reminderMorningOf,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -14320,6 +14449,16 @@ class $$AppointmentsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get dateOrigin => $composableBuilder(
+    column: $table.dateOrigin,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get reminderMorningOf => $composableBuilder(
+    column: $table.reminderMorningOf,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$PeopleTableOrderingComposer get personId {
     final $$PeopleTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -14425,6 +14564,16 @@ class $$AppointmentsTableAnnotationComposer
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 
+  GeneratedColumn<String> get dateOrigin => $composableBuilder(
+    column: $table.dateOrigin,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get reminderMorningOf => $composableBuilder(
+    column: $table.reminderMorningOf,
+    builder: (column) => column,
+  );
+
   $$PeopleTableAnnotationComposer get personId {
     final $$PeopleTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -14515,6 +14664,8 @@ class $$AppointmentsTableTableManager
                 Value<DateTime?> reminderAt = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
+                Value<String?> dateOrigin = const Value.absent(),
+                Value<bool> reminderMorningOf = const Value.absent(),
               }) => AppointmentsCompanion(
                 id: id,
                 personId: personId,
@@ -14531,6 +14682,8 @@ class $$AppointmentsTableTableManager
                 reminderAt: reminderAt,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
+                dateOrigin: dateOrigin,
+                reminderMorningOf: reminderMorningOf,
               ),
           createCompanionCallback:
               ({
@@ -14549,6 +14702,8 @@ class $$AppointmentsTableTableManager
                 Value<DateTime?> reminderAt = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
+                Value<String?> dateOrigin = const Value.absent(),
+                Value<bool> reminderMorningOf = const Value.absent(),
               }) => AppointmentsCompanion.insert(
                 id: id,
                 personId: personId,
@@ -14565,6 +14720,8 @@ class $$AppointmentsTableTableManager
                 reminderAt: reminderAt,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
+                dateOrigin: dateOrigin,
+                reminderMorningOf: reminderMorningOf,
               ),
           withReferenceMapper: (p0) => p0
               .map(

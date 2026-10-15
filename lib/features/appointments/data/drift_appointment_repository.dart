@@ -64,6 +64,8 @@ class DriftAppointmentRepository implements AppointmentRepository {
       reminderOffset: Value(d.reminderEnabled ? d.reminderOffset?.dbValue : null),
       reminderTime: Value(timed ? normalizeClockTime(d.reminderTime) : null),
       reminderAt: Value(custom ? d.reminderAt : null),
+      dateOrigin: Value(d.dateOrigin?.dbValue),
+      reminderMorningOf: Value(timed || custom ? d.reminderMorningOf : false),
     );
   }
 
@@ -81,6 +83,8 @@ class DriftAppointmentRepository implements AppointmentRepository {
         reminderOffset: ReminderOffset.fromDb(r.reminderOffset),
         reminderTime: r.reminderTime,
         reminderAt: r.reminderAt,
+        dateOrigin: AppointmentDateOrigin.fromDb(r.dateOrigin),
+        reminderMorningOf: r.reminderMorningOf,
         createdAt: r.createdAt,
         updatedAt: r.updatedAt,
       );
