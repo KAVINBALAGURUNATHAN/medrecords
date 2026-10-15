@@ -18,6 +18,7 @@ import 'generated/schema_v10.dart' as v10;
 import 'generated/schema_v11.dart' as v11;
 import 'generated/schema_v12.dart' as v12;
 import 'generated/schema_v13.dart' as v13;
+import 'generated/schema_v14.dart' as v14;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -663,5 +664,113 @@ void main() {
     await db.customStatement('DELETE FROM medication_plans WHERE id = 1');
     expect((await db.customSelect('SELECT COUNT(*) AS n FROM dose_log').getSingle()).read<int>('n'), 0);
     await db.close();
+  });
+
+  test('migration from v13 to v14 keeps appointments and records where each date came from', () async {
+    int sec(DateTime d) => d.millisecondsSinceEpoch ~/ 1000;
+    final docs = <v13.DocumentsData>[
+      // 1: written next-visit date 10 Oct 2026.
+      v13.DocumentsData(
+        id: 1,
+        documentType: 'prescription',
+        title: 'Prescription',
+        documentDate: sec(DateTime(2026, 9, 15)),
+        filePath: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.pdf',
+        fileKind: 'pdf',
+        createdAt: 1789100000,
+        followUpDate: sec(DateTime(2026, 10, 10)),
+        followUpKind: 'exact_date',
+      ),
+      // 2: "Review after 4 weeks" from 15 Sep 2026 -> suggested 13 Oct.
+      v13.DocumentsData(
+        id: 2,
+        documentType: 'prescription',
+        title: 'Prescription',
+        documentDate: sec(DateTime(2026, 9, 15)),
+        filePath: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.pdf',
+        fileKind: 'pdf',
+        createdAt: 1789100000,
+        followUpInstructions: 'Review after 4 weeks',
+        followUpKind: 'interval',
+        followUpIntervalValue: 4,
+        followUpIntervalUnit: 'weeks',
+      ),
+      // 3: no follow-up written at all, no document date (the bug report).
+      const v13.DocumentsData(
+        id: 3,
+        documentType: 'prescription',
+        title: 'Prescription',
+        filePath: 'cccccccccccccccccccccccccccccccc.pdf',
+        fileKind: 'pdf',
+        createdAt: 1789100000,
+      ),
+      // 4: pre-v12 record (no kind): instructions only.
+      v13.DocumentsData(
+        id: 4,
+        documentType: 'doctorVisit',
+        title: 'Visit',
+        documentDate: sec(DateTime(2026, 9, 1)),
+        filePath: 'dddddddddddddddddddddddddddddddd.pdf',
+        fileKind: 'pdf',
+        createdAt: 1789100000,
+        followUpInstructions: 'Review after 2 weeks',
+      ),
+    ];
+    v13.AppointmentsData appt(int id, DateTime date, {int? doc, String? label}) => v13.AppointmentsData(
+          id: id,
+          date: sec(date),
+          time: '10:00',
+          sourceDocumentId: doc,
+          sourceDocumentLabel: label ?? (doc == null ? null : 'Prescription — 15 Sep 2026'),
+          reminderEnabled: 1,
+          reminderOffset: 'day_before',
+          reminderTime: '09:00',
+          createdAt: 1789200000,
+          updatedAt: 1789200000,
+        );
+    final appointments = [
+      appt(1, DateTime(2026, 10, 10), doc: 1), // the written date
+      appt(2, DateTime(2026, 10, 12), doc: 1), // changed by the user
+      appt(3, DateTime(2026, 10, 13), doc: 2), // the suggestion, unchanged
+      appt(4, DateTime(2026, 10, 15), doc: 3), // picked: nothing written
+      appt(5, DateTime(2026, 10, 15)), // added by the user
+      appt(6, DateTime(2026, 10, 15), label: 'Prescription — 1 Sep 2026'), // document since deleted
+      appt(7, DateTime(2026, 9, 15), doc: 4), // pre-v12 instructions: suggested 2 weeks after 1 Sep
+    ];
+    await verifier.testWithDataIntegrity(
+      oldVersion: 13,
+      newVersion: 14,
+      createOld: v13.DatabaseAtV13.new,
+      createNew: v14.DatabaseAtV14.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insertAll(oldDb.documents, docs);
+        batch.insertAll(oldDb.appointments, appointments);
+      },
+      validateItems: (newDb) async {
+        final rows = await (newDb.select(newDb.appointments)..orderBy([(a) => OrderingTerm(expression: a.id)])).get();
+        expect(rows.map((r) => r.dateOrigin), [
+          'document_exact',
+          'user',
+          'document_suggested',
+          'user',
+          'user',
+          null,
+          'document_suggested',
+        ]);
+        for (final (i, r) in rows.indexed) {
+          final old = appointments[i];
+          expect(r.date, old.date, reason: 'dates are not changed');
+          expect(r.time, old.time);
+          expect(r.sourceDocumentId, old.sourceDocumentId);
+          expect(r.sourceDocumentLabel, old.sourceDocumentLabel);
+          expect(r.reminderEnabled, 1);
+          expect(r.reminderOffset, 'day_before');
+          expect(r.reminderTime, '09:00');
+          expect(r.updatedAt, old.updatedAt, reason: 'updated_at is not changed');
+          expect(r.reminderMorningOf, 0, reason: 'the second alert is opt-in');
+        }
+      },
+    );
   });
 }
