@@ -1,5 +1,6 @@
 package com.medrecords.medrecords
 
+import android.os.SystemClock
 import android.view.WindowManager
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -20,6 +21,16 @@ class MainActivity : FlutterFragmentActivity() {
                         window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
                     }
                     result.success(null)
+                } else {
+                    result.notImplemented()
+                }
+            }
+        // Time since the phone started: lets the app tell that an
+        // appointment alert was missed while the phone was off.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "medrecords/device_clock")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "elapsedRealtime") {
+                    result.success(SystemClock.elapsedRealtime())
                 } else {
                     result.notImplemented()
                 }
