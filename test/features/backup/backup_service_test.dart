@@ -266,6 +266,8 @@ void main() {
       reminderEnabled: true,
       reminderOffset: ReminderOffset.dayBefore,
       reminderTime: '18:30',
+      dateOrigin: AppointmentDateOrigin.documentSuggested,
+      reminderMorningOf: true,
     ));
 
     final backup = await service.createBackup(_password, outputDir: outDir);
@@ -287,6 +289,10 @@ void main() {
     expect(a.reminderEnabled, isTrue);
     expect(a.reminderOffset, ReminderOffset.dayBefore);
     expect(a.reminderAlertAt, DateTime(2026, 10, 12, 18, 30));
+    // v14: where the date came from, and the opt-in morning alert.
+    expect(a.dateOrigin, AppointmentDateOrigin.documentSuggested);
+    expect(a.reminderMorningOf, isTrue);
+    expect(a.morningAlertAt, DateTime(2026, 10, 13, 8));
     final restoredDoc = (await repo.findById(doc.id))!;
     expect(restoredDoc.followUpKind, FollowUpKind.interval);
     expect(restoredDoc.followUpIntervalValue, 4);

@@ -164,7 +164,7 @@ void main() {
     expect(appointments.columns.map((c) => c.name), [
       'id', 'person_id', 'date', 'time', 'doctor', 'hospital', 'notes', 'source_document_id', //
       'source_document_label', 'reminder_enabled', 'reminder_offset', 'reminder_time', 'reminder_at',
-      'created_at', 'updated_at',
+      'created_at', 'updated_at', 'date_origin', 'reminder_morning_of', // v14
     ]);
     // v13 dose log.
     final doseLog = (await inspector.tables()).firstWhere((t) => t.name == 'dose_log');
