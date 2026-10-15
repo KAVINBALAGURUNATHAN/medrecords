@@ -16,6 +16,7 @@ import 'package:medrecords/features/medicines/presentation/dose_history_screen.d
 import 'package:medrecords/features/people/domain/person.dart';
 import 'package:medrecords/features/timeline/presentation/timeline_screen.dart';
 import 'package:medrecords/features/today/presentation/today_screen.dart';
+import 'package:medrecords/l10n/l10n.dart';
 
 import '../helpers/fake_appointments.dart';
 import '../helpers/fake_medicines.dart';
@@ -101,7 +102,77 @@ Future<void> _tapText(WidgetTester tester, String text) async {
 Finder _inCard(String text, Finder inside) =>
     find.descendant(of: find.ancestor(of: find.text(text), matching: find.byType(Card)).first, matching: inside);
 
+Appointment _todayAppt({String? time}) => Appointment(
+      id: 1,
+      date: DateTime(2026, 10, 2),
+      time: time,
+      doctor: 'Dr. Arun Kumar',
+      personId: 1,
+      sourceDocumentId: 7,
+      sourceDocumentLabel: 'Prescription — date not specified',
+      dateOrigin: AppointmentDateOrigin.user,
+      createdAt: DateTime(2026, 9, 1),
+      updatedAt: DateTime(2026, 9, 1),
+    );
+
 void main() {
+  testWidgets('an appointment today is called out: "Appointment today", Today badge, "Today, time not set"',
+      (tester) async {
+    await _pump(tester, docs: sample, appointments: [_todayAppt()]);
+    expect(find.text('Appointment today'), findsOneWidget);
+    expect(find.text('Next appointment'), findsNothing);
+    expect(find.text('Today'), findsWidgets);
+    expect(find.text('2 October 2026'), findsOneWidget);
+    expect(find.text('Today, time not set'), findsOneWidget);
+    // The linked record and where the date came from, never "From:" alone.
+    expect(find.text('Linked record: Prescription — date not specified'), findsOneWidget);
+    expect(find.text('Date chosen by you'), findsOneWidget);
+    expect(find.textContaining('From: '), findsNothing);
+  });
+
+  testWidgets('an appointment today with a time: "Today, 10:30 AM"', (tester) async {
+    await _pump(tester, docs: sample, appointments: [_todayAppt(time: '10:30')]);
+    expect(find.text('Appointment today'), findsOneWidget);
+    expect(find.text('Today, 10:30 AM'), findsOneWidget);
+  });
+
+  for (final scale in const [1.0, 1.6]) {
+    testWidgets('appointment today in Tamil at 360dp, ${scale}x: Tamil wording, no overflow', (tester) async {
+      setCurrentLocale(AppLanguages.tamil);
+      addTearDown(() => setCurrentLocale(AppLanguages.english));
+      tester.view.physicalSize = const Size(1080, 18000);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      final repo = FakeRepository(List.of(sample));
+      await tester.pumpWidget(AppScope(
+        documents: repo,
+        search: LocalDocumentSearch(repo),
+        people: FakePersonRepository(List.of(_people)),
+        medicines: FakeMedicinesRepository(),
+        appointments: FakeAppointmentRepository([_todayAppt()]),
+        doseLog: FakeDoseLogRepository(),
+        reminderScheduler: FakeReminderScheduler(),
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          locale: AppLanguages.tamil,
+          supportedLocales: AppLanguages.supported,
+          localizationsDelegates: appLocalizationsDelegates,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),
+            child: child!,
+          ),
+          home: const TodayScreen(),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text('இன்று டாக்டர் சந்திப்பு'), findsOneWidget);
+      expect(find.text('இன்று, நேரம் அமைக்கவில்லை'), findsOneWidget);
+      expect(find.text('இணைக்கப்பட்ட பதிவு: Prescription — date not specified'), findsOneWidget);
+      expect(find.text('நீங்கள் தேர்ந்தெடுத்த தேதி'), findsOneWidget);
+    });
+  }
+
   testWidgets('new user: a friendly 3-step guide with buttons', (tester) async {
     await _pump(tester);
     expect(find.text('Today'), findsOneWidget);
