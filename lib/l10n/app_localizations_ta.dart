@@ -250,9 +250,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get apptAddedByYou => 'நீங்கள் சேர்த்தது (மூல ஆவணம் இல்லை)';
 
   @override
-  String get apptSourceDocument => 'மூல ஆவணம்';
-
-  @override
   String get apptOpenRecord => 'பதிவைத் திற';
 
   @override
@@ -342,11 +339,6 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get apptTheDayBefore => 'முந்தைய நாள்';
-
-  @override
-  String apptSourceLine(String label) {
-    return 'மூலம்: $label';
-  }
 
   @override
   String get peopleAll => 'அனைவரும்';
@@ -1793,11 +1785,6 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get tlTimeNotSet => 'நேரம் அமைக்கவில்லை';
-
-  @override
-  String tlFromDocument(String label) {
-    return 'எதிலிருந்து: $label';
-  }
 
   @override
   String get tlSelectDateRange => 'தேதி வரம்பைத் தேர்ந்தெடு';

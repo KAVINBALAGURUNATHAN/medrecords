@@ -249,9 +249,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get apptAddedByYou => 'Added by you (no source document)';
 
   @override
-  String get apptSourceDocument => 'Source document';
-
-  @override
   String get apptOpenRecord => 'Open record';
 
   @override
@@ -340,11 +337,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get apptTheDayBefore => 'The day before';
-
-  @override
-  String apptSourceLine(String label) {
-    return 'Source: $label';
-  }
 
   @override
   String get peopleAll => 'All';
@@ -1784,11 +1776,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tlTimeNotSet => 'time not set';
-
-  @override
-  String tlFromDocument(String label) {
-    return 'From: $label';
-  }
 
   @override
   String get tlSelectDateRange => 'Select date range';

@@ -691,14 +691,6 @@
   "tlEmergency": "Emergency",
   "tlOpenEmergency": "Open emergency card",
   "tlTimeNotSet": "time not set",
-  "tlFromDocument": "From: {label}",
-  "@tlFromDocument": {
-    "placeholders": {
-      "label": {
-        "type": "String"
-      }
-    }
-  },
   "tlSelectDateRange": "Select date range",
   "tlTypeOfRecord": "Type of record",
   "tlAll": "All",

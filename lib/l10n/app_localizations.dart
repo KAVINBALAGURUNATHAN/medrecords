@@ -500,12 +500,6 @@ abstract class AppLocalizations {
   /// **'Added by you (no source document)'**
   String get apptAddedByYou;
 
-  /// No description provided for @apptSourceDocument.
-  ///
-  /// In en, this message translates to:
-  /// **'Source document'**
-  String get apptSourceDocument;
-
   /// No description provided for @apptOpenRecord.
   ///
   /// In en, this message translates to:
@@ -679,12 +673,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The day before'**
   String get apptTheDayBefore;
-
-  /// No description provided for @apptSourceLine.
-  ///
-  /// In en, this message translates to:
-  /// **'Source: {label}'**
-  String apptSourceLine(String label);
 
   /// No description provided for @peopleAll.
   ///
@@ -2989,12 +2977,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'time not set'**
   String get tlTimeNotSet;
-
-  /// No description provided for @tlFromDocument.
-  ///
-  /// In en, this message translates to:
-  /// **'From: {label}'**
-  String tlFromDocument(String label);
 
   /// No description provided for @tlSelectDateRange.
   ///

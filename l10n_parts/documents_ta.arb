@@ -230,7 +230,6 @@
   "tlEmergency": "அவசரம்",
   "tlOpenEmergency": "அவசர அட்டையைத் திற",
   "tlTimeNotSet": "நேரம் அமைக்கவில்லை",
-  "tlFromDocument": "எதிலிருந்து: {label}",
   "tlSelectDateRange": "தேதி வரம்பைத் தேர்ந்தெடு",
   "tlTypeOfRecord": "பதிவின் வகை",
   "tlAll": "எல்லாம்",

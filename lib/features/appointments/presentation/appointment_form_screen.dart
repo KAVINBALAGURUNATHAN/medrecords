@@ -70,7 +70,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
 
   /// Where the date came from; it becomes "chosen by you" as soon as the
   /// user picks another day than the one the form started with.
-  late final DateTime? _initialDate = _date;
+  late final DateTime? _initialDate = _existing?.date ?? _prefill?.date;
   late final AppointmentDateOrigin? _initialOrigin = _existing != null ? _existing.dateOrigin : _prefill?.dateOrigin;
   late AppointmentDateOrigin? _dateOrigin = _initialOrigin;
   late bool _morningOf = _existing?.reminderMorningOf ?? false;

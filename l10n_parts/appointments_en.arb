@@ -195,7 +195,6 @@
   "apptChangeReminder": "Change reminder",
   "apptSourceDeleted": "Source document deleted",
   "apptAddedByYou": "Added by you (no source document)",
-  "apptSourceDocument": "Source document",
   "apptOpenRecord": "Open record",
   "apptViewOriginal": "View original document",
   "apptDateHelp": "Appointment date",
@@ -232,14 +231,6 @@
   },
   "apptOnTheDay": "On the day of the appointment",
   "apptTheDayBefore": "The day before",
-  "apptSourceLine": "Source: {label}",
-  "@apptSourceLine": {
-    "placeholders": {
-      "label": {
-        "type": "String"
-      }
-    }
-  },
   "peopleAll": "All",
   "peopleUnassigned": "Unassigned",
   "peopleUnknown": "Unknown",
