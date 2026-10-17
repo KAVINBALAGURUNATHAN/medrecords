@@ -26,7 +26,7 @@ import '../../medicines/presentation/dose_widgets.dart';
 import '../../medicines/presentation/missed_doses_screen.dart';
 import '../../medicines/presentation/reminder_flows.dart';
 import '../../people/domain/person.dart';
-import '../../people/presentation/person_widgets.dart';
+import '../../people/presentation/active_person_widgets.dart';
 import '../../../l10n/l10n.dart';
 
 /// "Friday, 2 October 2026" (Tamil day and month names in Tamil).
@@ -45,16 +45,19 @@ const dueSoonDays = 14;
 /// appointment, repeat tests due soon and a plain count of the last 7
 /// days, for one family member or everyone. New users see a 3-step guide.
 class TodayScreen extends StatefulWidget {
-  const TodayScreen({super.key, this.initialPerson = PersonFilter.all});
+  const TodayScreen({super.key, this.initialPerson});
 
-  final PersonFilter initialPerson;
+  /// Shown first instead of the app-wide active person (null: follow it).
+  final PersonFilter? initialPerson;
 
   @override
   State<TodayScreen> createState() => _TodayScreenState();
 }
 
-class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver {
-  late PersonFilter _person = widget.initialPerson;
+class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver, ActivePersonState {
+  /// Whose items are shown: the app-wide active person.
+  PersonFilter get _person => activePerson;
+  set _person(PersonFilter value) => selectPerson(value);
   final _subs = <StreamSubscription<Object?>>[];
   StreamSubscription<Object?>? _doseSub;
   Timer? _tick;
@@ -72,6 +75,7 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    overridePerson(widget.initialPerson);
     WidgetsBinding.instance.addObserver(this);
     // Due -> Missed, and a new day at midnight, without user action.
     _tick = Timer.periodic(const Duration(minutes: 1), (_) => _refresh());
@@ -174,7 +178,7 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver {
     if (loading) return const LoadingState();
     final people = scope.people == null ? null : (_people ?? const <Person>[]);
     if (people != null && _person.personId != null && _people != null && !people.any((p) => p.id == _person.personId)) {
-      _person = PersonFilter.all;
+      reconcilePeople(people);
     }
     final now = appNow();
     final plans = _plans ?? const <MedicationPlan>[];
@@ -189,12 +193,7 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver {
       if (people != null && people.isNotEmpty && !isNew)
         Padding(
           padding: const EdgeInsets.only(top: 4, bottom: 4),
-          child: PersonSwitcher(
-            people: people,
-            selected: _person,
-            allLabel: l.todayEveryone,
-            onSelected: (p) => setState(() => _person = p),
-          ),
+          child: ActivePersonBar(people: people, selected: _person, onSelected: (p) => _person = p),
         ),
     ];
     if (isNew) {

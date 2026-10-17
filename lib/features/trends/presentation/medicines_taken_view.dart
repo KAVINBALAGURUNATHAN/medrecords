@@ -11,7 +11,7 @@ import '../../medicines/presentation/dose_trend_widgets.dart';
 import '../../medicines/presentation/dose_widgets.dart';
 import '../../medicines/presentation/medicines_screen.dart' show personFilterMatches;
 import '../../people/domain/person.dart';
-import '../../people/presentation/person_widgets.dart';
+import '../../people/presentation/active_person_widgets.dart';
 import '../../../l10n/l10n.dart';
 
 /// Weeks shown per medicine.
@@ -26,8 +26,10 @@ class MedicinesTakenView extends StatefulWidget {
   State<MedicinesTakenView> createState() => _MedicinesTakenViewState();
 }
 
-class _MedicinesTakenViewState extends State<MedicinesTakenView> {
-  PersonFilter _person = PersonFilter.all;
+class _MedicinesTakenViewState extends State<MedicinesTakenView> with ActivePersonState {
+  /// Whose items are shown: the app-wide active person.
+  PersonFilter get _person => activePerson;
+  set _person(PersonFilter value) => selectPerson(value);
   Stream<List<Person>>? _people;
   Stream<List<MedicationPlan>>? _plans;
   Stream<List<DoseEntry>>? _entries;
@@ -67,7 +69,7 @@ class _MedicinesTakenViewState extends State<MedicinesTakenView> {
             }
             final people = _people == null ? null : peopleSnap.data!;
             if (people != null && _person.personId != null && !people.any((p) => p.id == _person.personId)) {
-              _person = PersonFilter.all;
+              reconcilePeople(people);
             }
             final now = appNow();
             final rows = [
@@ -83,12 +85,7 @@ class _MedicinesTakenViewState extends State<MedicinesTakenView> {
                 if (people != null && people.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 4, bottom: 8),
-                    child: PersonSwitcher(
-                      people: people,
-                      selected: _person,
-                      allLabel: context.l10n.trendsEveryone,
-                      onSelected: (f) => setState(() => _person = f),
-                    ),
+                    child: ActivePersonBar(people: people, selected: _person, onSelected: (p) => _person = p),
                   ),
                 Expanded(
                   child: rows.isEmpty

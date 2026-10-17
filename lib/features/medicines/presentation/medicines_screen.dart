@@ -5,7 +5,7 @@ import '../../../core/utils/app_clock.dart';
 import '../../../core/widgets/states.dart';
 import '../../documents/domain/medical_document.dart';
 import '../../people/domain/person.dart';
-import '../../people/presentation/person_widgets.dart';
+import '../../people/presentation/active_person_widgets.dart';
 import '../domain/dose_log.dart';
 import '../domain/medication_plan.dart';
 import '../domain/reminder.dart';
@@ -24,9 +24,10 @@ bool personFilterMatches(PersonFilter filter, int? personId) {
 /// Medicines (current plans and recently prescribed) and one-off
 /// reminders, per family member.
 class MedicinesScreen extends StatefulWidget {
-  const MedicinesScreen({super.key, this.initialPerson = PersonFilter.all, this.initialTab = 0});
+  const MedicinesScreen({super.key, this.initialPerson, this.initialTab = 0});
 
-  final PersonFilter initialPerson;
+  /// Shown first instead of the app-wide active person (null: follow it).
+  final PersonFilter? initialPerson;
 
   /// 0 = Medicines, 1 = Reminders.
   final int initialTab;
@@ -35,8 +36,16 @@ class MedicinesScreen extends StatefulWidget {
   State<MedicinesScreen> createState() => _MedicinesScreenState();
 }
 
-class _MedicinesScreenState extends State<MedicinesScreen> {
-  late PersonFilter _person = widget.initialPerson;
+class _MedicinesScreenState extends State<MedicinesScreen> with ActivePersonState {
+  /// Whose items are shown: the app-wide active person.
+  PersonFilter get _person => activePerson;
+  set _person(PersonFilter value) => selectPerson(value);
+
+  @override
+  void initState() {
+    super.initState();
+    overridePerson(widget.initialPerson);
+  }
   Stream<List<MedicalDocument>>? _documents;
   Stream<List<Person>>? _people;
   Stream<List<MedicationPlan>>? _plans;
@@ -97,7 +106,7 @@ class _MedicinesScreenState extends State<MedicinesScreen> {
                       _person.personId != null &&
                       peopleSnap.hasData &&
                       !people.any((p) => p.id == _person.personId)) {
-                    _person = PersonFilter.all;
+                    reconcilePeople(people);
                   }
                   return StreamBuilder<List<DoseEntry>>(
                     stream: _doses,
@@ -107,11 +116,7 @@ class _MedicinesScreenState extends State<MedicinesScreen> {
                         if (people != null)
                           Padding(
                             padding: const EdgeInsets.only(top: 8),
-                            child: PersonSwitcher(
-                              people: people,
-                              selected: _person,
-                              onSelected: (p) => setState(() => _person = p),
-                            ),
+                            child: ActivePersonBar(people: people, selected: _person, onSelected: (p) => _person = p),
                           ),
                         Expanded(
                           child: TabBarView(

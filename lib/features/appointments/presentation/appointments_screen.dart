@@ -12,22 +12,32 @@ import '../../../core/widgets/motion.dart';
 import '../../../core/widgets/states.dart';
 import '../../people/domain/person.dart';
 import '../../../l10n/l10n.dart';
+import '../../people/presentation/active_person_widgets.dart';
 import '../../people/presentation/person_widgets.dart';
 import '../domain/appointment.dart';
 import 'appointment_flows.dart';
 
 /// Upcoming (soonest first) and past appointments, per family member.
 class AppointmentsScreen extends StatefulWidget {
-  const AppointmentsScreen({super.key, this.initialPerson = PersonFilter.all});
+  const AppointmentsScreen({super.key, this.initialPerson});
 
-  final PersonFilter initialPerson;
+  /// Shown first instead of the app-wide active person (null: follow it).
+  final PersonFilter? initialPerson;
 
   @override
   State<AppointmentsScreen> createState() => _AppointmentsScreenState();
 }
 
-class _AppointmentsScreenState extends State<AppointmentsScreen> {
-  late PersonFilter _person = widget.initialPerson;
+class _AppointmentsScreenState extends State<AppointmentsScreen> with ActivePersonState {
+  /// Whose items are shown: the app-wide active person.
+  PersonFilter get _person => activePerson;
+  set _person(PersonFilter value) => selectPerson(value);
+
+  @override
+  void initState() {
+    super.initState();
+    overridePerson(widget.initialPerson);
+  }
   Stream<List<Appointment>>? _appointments;
   Stream<List<Person>>? _people;
 
@@ -65,7 +75,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
             if (all == null) return const LoadingState();
             final people = _people == null ? null : (peopleSnap.data ?? const <Person>[]);
             if (people != null && _person.personId != null && peopleSnap.hasData && !people.any((p) => p.id == _person.personId)) {
-              _person = PersonFilter.all;
+              reconcilePeople(people);
             }
             final names = {for (final p in people ?? const <Person>[]) p.id: p.displayName};
             final mine = all.where((a) => _person.matchesPersonId(a.personId)).toList();
@@ -79,11 +89,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                 if (people != null && people.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
-                    child: PersonSwitcher(
-                      people: people,
-                      selected: _person,
-                      onSelected: (p) => setState(() => _person = p),
-                    ),
+                    child: ActivePersonBar(people: people, selected: _person, onSelected: (p) => _person = p),
                   ),
                 Expanded(
                   child: mine.isEmpty

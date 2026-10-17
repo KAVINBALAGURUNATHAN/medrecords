@@ -11,7 +11,7 @@ import '../../../core/widgets/option_chip.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/states.dart';
 import '../../people/domain/person.dart';
-import '../../people/presentation/person_widgets.dart';
+import '../../people/presentation/active_person_widgets.dart';
 import '../domain/dose_log.dart';
 import '../domain/dose_trends.dart';
 import '../domain/medication_plan.dart';
@@ -31,9 +31,10 @@ const missedDayPreview = 4;
 /// Missed and skipped doses: counts for the range, a chart of each day,
 /// counts per medicine and the doses themselves by day. Facts only.
 class MissedDosesScreen extends StatefulWidget {
-  const MissedDosesScreen({super.key, this.initialPerson = PersonFilter.all, this.planId, this.initialDays = 7});
+  const MissedDosesScreen({super.key, this.initialPerson, this.planId, this.initialDays = 7});
 
-  final PersonFilter initialPerson;
+  /// Shown first instead of the app-wide active person (null: follow it).
+  final PersonFilter? initialPerson;
 
   /// Only this medicine (from a medicine card); null = every medicine.
   final int? planId;
@@ -45,8 +46,16 @@ class MissedDosesScreen extends StatefulWidget {
   State<MissedDosesScreen> createState() => _MissedDosesScreenState();
 }
 
-class _MissedDosesScreenState extends State<MissedDosesScreen> {
-  late PersonFilter _person = widget.initialPerson;
+class _MissedDosesScreenState extends State<MissedDosesScreen> with ActivePersonState {
+  /// Whose items are shown: the app-wide active person.
+  PersonFilter get _person => activePerson;
+  set _person(PersonFilter value) => selectPerson(value);
+
+  @override
+  void initState() {
+    super.initState();
+    overridePerson(widget.initialPerson);
+  }
   late int? _planId = widget.planId;
   late int _days = widget.initialDays;
   Stream<List<Person>>? _people;
@@ -99,7 +108,7 @@ class _MissedDosesScreenState extends State<MissedDosesScreen> {
               }
               final people = _people == null ? null : peopleSnap.data!;
               if (people != null && _person.personId != null && !people.any((p) => p.id == _person.personId)) {
-                _person = PersonFilter.all;
+                reconcilePeople(people);
               }
               final onlyPlan = _planId == null ? null : plans.where((p) => p.id == _planId).firstOrNull;
               final mine = plans
@@ -135,12 +144,7 @@ class _MissedDosesScreenState extends State<MissedDosesScreen> {
       padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.sm, AppSpacing.screen, AppSpacing.xxl),
       children: [
         if (people != null && people.isNotEmpty)
-          PersonSwitcher(
-            people: people,
-            selected: _person,
-            allLabel: l.medEveryone,
-            onSelected: (p) => setState(() => _person = p),
-          ),
+          ActivePersonBar(people: people, selected: _person, onSelected: (p) => _person = p, padding: EdgeInsets.zero),
         if (onlyPlan != null)
           Align(
             alignment: Alignment.centerLeft,
@@ -733,7 +737,7 @@ class _StatusChip extends StatelessWidget {
 }
 
 /// Opens [MissedDosesScreen].
-Future<void> openMissedDoses(BuildContext context, {PersonFilter person = PersonFilter.all, int? planId}) =>
+Future<void> openMissedDoses(BuildContext context, {PersonFilter? person, int? planId}) =>
     Navigator.of(context).push<void>(
       MaterialPageRoute(builder: (_) => MissedDosesScreen(initialPerson: person, planId: planId)),
     );

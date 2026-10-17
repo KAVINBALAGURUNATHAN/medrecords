@@ -34,7 +34,8 @@ class MoreScreen extends StatelessWidget {
       people = const [];
     }
     if (!context.mounted) return;
-    final subject = await showSummaryPersonPicker(context, people: people, initial: PersonFilter.all);
+    // Starts on the app's active person.
+    final subject = await showSummaryPersonPicker(context, people: people, initial: AppScope.of(context).activePerson.value);
     if (subject != null && context.mounted) _push(context, DoctorSummaryScreen(subject: subject));
   }
 
@@ -59,7 +60,7 @@ class MoreScreen extends StatelessWidget {
           if (scope.doseLog != null && scope.medicines != null)
             item(AppIcons.eventBusy, l.moreMedicineHistory, () => _push(context, const MissedDosesScreen())),
           if (emergency)
-            item(AppIcons.emergency, l.moreEmergencyCard, () => _push(context, const EmergencyCardScreen()),
+            item(AppIcons.emergency, l.moreEmergencyCard, () => _push(context, EmergencyCardScreen(initialPersonId: scope.activePerson.value.personId)),
                 color: AppColors.coral, background: AppColors.coralSoft),
           item(AppIcons.share, l.moreShareWithDoctor, () => _shareWithDoctor(context)),
           item(AppIcons.settings, l.settingsTitle, () => _push(context, const SettingsScreen())),

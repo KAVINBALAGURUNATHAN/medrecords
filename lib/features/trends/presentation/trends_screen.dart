@@ -11,7 +11,7 @@ import '../../documents/domain/medical_document.dart';
 import '../../documents/presentation/add_record_flow.dart';
 import '../../documents/presentation/widgets/lab_results_table.dart';
 import '../../people/domain/person.dart';
-import '../../people/presentation/person_widgets.dart';
+import '../../people/presentation/active_person_widgets.dart';
 import '../domain/lab_trends.dart';
 import '../domain/lab_values.dart';
 import 'medicines_taken_view.dart';
@@ -22,18 +22,26 @@ import '../../../l10n/l10n.dart';
 /// Tests that appear in two or more dated reports of one person, each with
 /// a chart and the values as written. Values are shown, never interpreted.
 class TrendsScreen extends StatefulWidget {
-  const TrendsScreen({super.key, this.initialPerson = PersonFilter.all});
+  const TrendsScreen({super.key, this.initialPerson});
 
-  /// Whose trends to show first. "All" picks the first person (or
-  /// Unassigned): results of different people are never mixed.
-  final PersonFilter initialPerson;
+  /// Whose trends to show first (null: the app-wide active person).
+  /// "Everyone" picks the first person (or Unassigned): results of
+  /// different people are never mixed.
+  final PersonFilter? initialPerson;
 
   @override
   State<TrendsScreen> createState() => _TrendsScreenState();
 }
 
-class _TrendsScreenState extends State<TrendsScreen> {
-  late PersonFilter _selected = widget.initialPerson;
+class _TrendsScreenState extends State<TrendsScreen> with ActivePersonState {
+  PersonFilter get _selected => activePerson;
+
+  @override
+  void initState() {
+    super.initState();
+    overridePerson(widget.initialPerson);
+  }
+
   Stream<List<MedicalDocument>>? _documents;
   Stream<List<Person>>? _people;
 
@@ -117,14 +125,11 @@ class _TrendsScreenState extends State<TrendsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (people != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 4, bottom: 8),
-                      child: PersonSwitcher(
-                        people: people,
-                        selected: filter,
-                        includeAll: false,
-                        onSelected: (f) => setState(() => _selected = f),
-                      ),
+                    ActivePersonBar(
+                      people: people,
+                      selected: filter,
+                      onSelected: selectPerson,
+                      padding: const EdgeInsets.fromLTRB(AppSpacing.screen, 4, AppSpacing.screen, 8),
                     ),
                   Expanded(
                     child: trends.isEmpty

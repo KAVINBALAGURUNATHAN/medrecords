@@ -57,6 +57,8 @@ class _EmergencyCardScreenState extends State<EmergencyCardScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final scope = AppScope.of(context);
+    // Without a person given, the card of the app's active person.
+    if (_people == null) _selectedId ??= scope.activePerson.value.personId;
     _people ??= scope.people?.watchAll() ?? Stream.value(const []);
     _cards ??= scope.emergency?.watchAll() ?? Stream.value(const {});
     _documents ??= scope.documents.watchSummaries();
