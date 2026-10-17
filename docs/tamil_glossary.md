@@ -107,6 +107,9 @@ settings screen is "அமைப்புகள்".
 | Spouse / Son / Daughter / Brother / Sister | கணவன் / மனைவி, மகன், மகள், சகோதரன், சகோதரி | | |
 | Unassigned | ஒதுக்கப்படாதவை (chip); யாருக்கும் ஒதுக்கப்படவில்லை (status) | | |
 | Everyone / All (people) | அனைவரும் | | record types: எல்லாம் |
+| Viewing: {name} (person switcher) | பார்ப்பது: {name} | | |
+| For: {name} (whose new record) | யாருக்கு: {name} | | "Who is this for?" = இது யாருக்கு? |
+| Assign (records to a person) | ஒதுக்கு | | "not assigned" = ஒதுக்கப்படவில்லை |
 | Emergency card | அவசர அட்டை | | |
 | Emergency contact / information | அவசரத் தொடர்பு / அவசரத் தகவல் | | |
 | Blood group / Allergy | இரத்த வகை / ஒவ்வாமை (அலர்ஜி) | | |
