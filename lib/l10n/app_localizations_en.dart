@@ -3783,6 +3783,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingLockTurnOn => 'Turn on app lock';
 
   @override
+  String recordsTitleFor(String name) {
+    return 'Records — $name';
+  }
+
+  @override
   String peopleViewing(String name) {
     return 'Viewing: $name';
   }

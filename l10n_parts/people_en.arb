@@ -1,4 +1,6 @@
 {
+  "recordsTitleFor": "Records — {name}",
+  "@recordsTitleFor": {"placeholders": {"name": {"type": "String"}}},
   "peopleViewing": "Viewing: {name}",
   "@peopleViewing": {"placeholders": {"name": {"type": "String"}}},
   "peopleViewingSemantics": "Viewing: {name}. Tap to change",

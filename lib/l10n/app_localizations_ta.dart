@@ -3806,6 +3806,11 @@ class AppLocalizationsTa extends AppLocalizations {
   String get onboardingLockTurnOn => 'ஆப் பூட்டை இயக்கு';
 
   @override
+  String recordsTitleFor(String name) {
+    return 'பதிவுகள் — $name';
+  }
+
+  @override
   String peopleViewing(String name) {
     return 'பார்ப்பது: $name';
   }

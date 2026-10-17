@@ -14,6 +14,7 @@ import '../../../core/widgets/confirmation_dialog.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../medicines/presentation/document_reminders_sheet.dart' show offerRemindersAfterSave;
 import '../../people/domain/person.dart';
+import '../../people/presentation/active_person_widgets.dart';
 import '../../people/presentation/person_widgets.dart';
 import '../../processing/application/document_processing_service.dart';
 import '../../processing/domain/evidence_box.dart';
@@ -46,14 +47,28 @@ import '../../../core/widgets/motion.dart';
 /// Pops with true once the record is saved.
 class ReviewDocumentScreen extends StatefulWidget {
   /// Import: extract information from a newly picked file, then review.
-  const ReviewDocumentScreen({super.key, required PickedDocument this.document}) : existing = null;
+  /// [initialPerson] is the app's active person: a family member is
+  /// preselected ("For: Kanimozhi · Change"); with everyone or unassigned
+  /// shown, the screen asks "Who is this for?" first. [onSaved] hears the
+  /// saved record.
+  const ReviewDocumentScreen({
+    super.key,
+    required PickedDocument this.document,
+    this.initialPerson,
+    this.onSaved,
+  }) : existing = null;
 
   /// Edit a saved record. Nothing is re-extracted; the stored original file
   /// is never changed.
-  const ReviewDocumentScreen.edit({super.key, required MedicalDocument this.existing}) : document = null;
+  const ReviewDocumentScreen.edit({super.key, required MedicalDocument this.existing})
+      : document = null,
+        initialPerson = null,
+        onSaved = null;
 
   final PickedDocument? document;
   final MedicalDocument? existing;
+  final PersonFilter? initialPerson;
+  final ValueChanged<MedicalDocument>? onSaved;
 
   /// Tests only: the medicine-name list to use instead of the bundled asset.
   @visibleForTesting
@@ -136,6 +151,10 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
   int? _personId;
   Stream<List<Person>>? _people;
 
+  /// Whose record this is has been settled: preselected from the active
+  /// person, chosen in "Who is this for?", or an existing record.
+  bool _personAnswered = false;
+
   /// Scroll position of the form (for "Next item to check").
   final _scroll = ScrollController();
 
@@ -148,7 +167,8 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
   @override
   void initState() {
     super.initState();
-    _personId = widget.existing?.personId;
+    _personId = widget.existing?.personId ?? widget.initialPerson?.personId;
+    _personAnswered = widget.existing != null || _personId != null;
     if (widget.existing case final doc?) {
       _seed(_recordFrom(doc), typeFromRecord: true);
       _phase = _Phase.review;
@@ -543,6 +563,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       } else {
         saved = await documents.importDocument(sourcePath: widget.document!.path, metadata: _buildMetadata());
       }
+      widget.onSaved?.call(saved);
       // The record is saved; reminders are offered on top (never block).
       if (mounted) {
         try {
@@ -588,7 +609,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     setState(() => _saving = true);
     final navigator = Navigator.of(context);
     try {
-      await AppScope.of(context).documents.importDocument(
+      final saved = await AppScope.of(context).documents.importDocument(
             sourcePath: widget.document!.path,
             metadata: NewDocumentMetadata(
               type: _typeNeedsReview ? DocumentType.other : _type,
@@ -599,6 +620,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
               personId: _personId,
             ),
           );
+      widget.onSaved?.call(saved);
       navigator.pop(true);
     } catch (e) {
       AppLogger.error('save_file_only', e);
@@ -896,6 +918,10 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (!_editing && _people != null) ...[
+            _forPersonSection(),
+            const SizedBox(height: 12),
+          ],
           if (_editing)
             _InfoLine(context.l10n.rvEditingInfo)
           else
@@ -952,7 +978,8 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
             title: context.l10n.detPatient,
             icon: AppIcons.person,
             children: [
-              if (_people != null) _familyMemberField(),
+              // New records: chosen at the top ("For: ...").
+              if (_people != null && _editing) _familyMemberField(),
               _textField(_F.patient, context.l10n.rvPatientName),
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Expanded(child: _textField(_F.age, context.l10n.detAge)),
@@ -1122,7 +1149,132 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       current: _personId == null ? PersonFilter.unassigned : PersonFilter.person(_personId!),
     );
     if (choice == null || !mounted) return;
-    setState(() => _personId = choice.personId);
+    setState(() {
+      _personId = choice.personId;
+      _personAnswered = true;
+    });
+  }
+
+  /// Top of a new record's form: "For: Kanimozhi · Change" once it is
+  /// settled, otherwise "Who is this for?" with every family member,
+  /// "Add family member" and "Not sure — decide later" (unassigned).
+  Widget _forPersonSection() {
+    return StreamBuilder<List<Person>>(
+      stream: _people,
+      builder: (context, snapshot) {
+        final people = snapshot.data ?? const <Person>[];
+        final l = context.l10n;
+        final theme = Theme.of(context);
+        if (_personAnswered) {
+          final person = people.where((p) => p.id == _personId).firstOrNull;
+          final name = person?.name ?? l.peopleUnassigned;
+          return Semantics(
+            button: true,
+            label: l.peopleForSemantics(name),
+            excludeSemantics: true,
+            child: Material(
+              key: const ValueKey('reviewForPerson'),
+              color: AppColors.lightBlue,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppTheme.radius),
+                side: const BorderSide(color: AppColors.border),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: _saving ? null : _choosePerson,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 56),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+                    child: Row(
+                      children: [
+                        if (person != null)
+                          PersonAvatar(name: person.name)
+                        else
+                          const ExcludeSemantics(child: Icon(AppIcons.help, color: AppColors.primary, size: 32)),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            l.peopleForPerson(name),
+                            style: theme.textTheme.titleMedium?.copyWith(color: AppColors.navy, fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          l.change,
+                          style: theme.textTheme.labelLarge?.copyWith(color: AppColors.primary, fontSize: 16),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+        }
+        void answer(int? id) => setState(() {
+              _personId = id;
+              _personAnswered = true;
+            });
+        Widget choice({required Widget leading, required String label, required VoidCallback onTap, bool first = false}) =>
+            ListTile(
+              autofocus: first,
+              minTileHeight: 56,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+              leading: leading,
+              title: Text(label, style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
+              onTap: _saving ? null : onTap,
+            );
+        return Container(
+          key: const ValueKey('reviewWhoFor'),
+          decoration: BoxDecoration(
+            color: AppColors.card,
+            borderRadius: BorderRadius.circular(AppTheme.radius),
+            border: Border.all(color: AppColors.primary, width: 1.5),
+          ),
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
+                child: Semantics(
+                  header: true,
+                  child: Text(l.peopleWhoIsThisFor, style: theme.textTheme.titleLarge?.copyWith(color: AppColors.navy)),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 2, 12, 4),
+                child: Text(l.peopleWhoIsThisForHint, style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary)),
+              ),
+              for (final (i, p) in people.indexed)
+                choice(
+                  first: i == 0,
+                  leading: PersonAvatar(name: p.name),
+                  label: p.displayName,
+                  onTap: () => answer(p.id),
+                ),
+              choice(
+                first: people.isEmpty,
+                leading: const Icon(AppIcons.personAdd, color: AppColors.primary),
+                label: l.peopleAddTitle,
+                onTap: () async {
+                  final repo = AppScope.of(context).people;
+                  if (repo == null) return;
+                  final person = await addPersonFlow(context, repo);
+                  if (person != null && mounted) answer(person.id);
+                },
+              ),
+              choice(
+                leading: const Icon(AppIcons.help, color: AppColors.primary),
+                label: l.peopleDecideLater,
+                onTap: () => answer(null),
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 
   Widget _textField(_F f, String label, {String? addLabel, bool multiline = false}) {

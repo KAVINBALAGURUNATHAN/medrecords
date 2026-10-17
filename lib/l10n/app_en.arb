@@ -2788,6 +2788,14 @@
   "onboardingLockOn": "App lock is on",
   "onboardingLockBody": "Optional: ask for your fingerprint, face or phone PIN each time the app opens.",
   "onboardingLockTurnOn": "Turn on app lock",
+  "recordsTitleFor": "Records — {name}",
+  "@recordsTitleFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "peopleViewing": "Viewing: {name}",
   "@peopleViewing": {
     "placeholders": {

@@ -8,6 +8,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../documents/data/document_picker.dart';
 import '../../documents/domain/medical_document.dart';
+import '../../people/presentation/active_person_widgets.dart';
 import '../../documents/presentation/review_document_screen.dart';
 import '../application/incoming_share_service.dart';
 import '../../../l10n/l10n.dart';
@@ -102,19 +103,32 @@ class _IncomingShareHandlerState extends State<IncomingShareHandler> {
       saved = await _reviewSeveral(documents, picker);
     }
     if (saved > 0) {
-      messenger.showSnackBar(SnackBar(
-        content: Text(currentL10n.shareSaved(saved)),
-      ));
+      // One record: whose records it went to ("Saved to Kanimozhi's records").
+      final record = _lastSaved;
+      final message = saved == 1 && record != null && mounted
+          ? await savedToMessageFor(AppScope.of(context), record.personId, currentL10n)
+          : currentL10n.shareSaved(saved);
+      messenger.showSnackBar(SnackBar(content: Text(message)));
     }
   }
 
+  /// The record saved by the last review.
+  MedicalDocument? _lastSaved;
+
   /// The review screen deletes the temporary copy when it closes.
+  /// A shared file is for the app's active person (asked first when
+  /// everyone is shown), the same as Add record.
   Future<bool> _review(PickedDocument document) async {
     if (!mounted) return false;
+    final active = AppScope.of(context).activePerson.value;
     final saved = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         fullscreenDialog: true,
-        builder: (_) => ReviewDocumentScreen(document: document),
+        builder: (_) => ReviewDocumentScreen(
+          document: document,
+          initialPerson: active,
+          onSaved: (d) => _lastSaved = d,
+        ),
       ),
     );
     return saved ?? false;

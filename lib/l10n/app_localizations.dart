@@ -5936,6 +5936,12 @@ abstract class AppLocalizations {
   /// **'Turn on app lock'**
   String get onboardingLockTurnOn;
 
+  /// No description provided for @recordsTitleFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Records — {name}'**
+  String recordsTitleFor(String name);
+
   /// No description provided for @peopleViewing.
   ///
   /// In en, this message translates to:

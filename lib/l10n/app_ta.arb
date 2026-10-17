@@ -972,6 +972,7 @@
   "onboardingLockOn": "ஆப் பூட்டு இயக்கத்தில் உள்ளது",
   "onboardingLockBody": "விருப்பப்பட்டால்: ஒவ்வொரு முறை ஆப்பைத் திறக்கும்போதும் உங்கள் கைரேகை, முகம் அல்லது போன் PIN கேட்கும்.",
   "onboardingLockTurnOn": "ஆப் பூட்டை இயக்கு",
+  "recordsTitleFor": "பதிவுகள் — {name}",
   "peopleViewing": "பார்ப்பது: {name}",
   "peopleViewingSemantics": "பார்ப்பது: {name}. மாற்ற தட்டுங்கள்",
   "peopleEveryone": "அனைவரும்",

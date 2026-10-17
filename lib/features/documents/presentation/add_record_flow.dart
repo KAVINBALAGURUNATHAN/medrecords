@@ -5,14 +5,20 @@ import '../../../core/security/app_logger.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/confirmation_dialog.dart';
 import '../data/document_picker.dart';
+import '../../people/presentation/active_person_widgets.dart';
 import '../domain/document_repository.dart';
+import '../domain/medical_document.dart';
 import '../../../l10n/l10n.dart';
 import 'review_document_screen.dart';
 
 /// Add Medical Record: choose a source, pick the file, review, save.
-/// Resolves to true if a record was saved.
+/// The record is for the app's active person (the review screen asks
+/// "Who is this for?" when everyone is shown). After saving, a message says
+/// whose records it went to. Resolves to true if a record was saved.
 Future<bool> startAddRecordFlow(BuildContext context) async {
-  final picker = AppScope.of(context).picker;
+  final scope = AppScope.of(context);
+  final picker = scope.picker;
+  final messenger = ScaffoldMessenger.of(context);
   final source = await showModalBottomSheet<DocumentSource>(sheetAnimationStyle: AppMotion.sheetStyle, 
     context: context,
     isScrollControlled: true,
@@ -55,12 +61,22 @@ Future<bool> startAddRecordFlow(BuildContext context) async {
     }
 
     if (picked == null || !context.mounted) return false;
+    MedicalDocument? record;
     final saved = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         fullscreenDialog: true,
-        builder: (_) => ReviewDocumentScreen(document: picked!),
+        builder: (_) => ReviewDocumentScreen(
+          document: picked!,
+          initialPerson: scope.activePerson.value,
+          onSaved: (d) => record = d,
+        ),
       ),
     );
+    if (saved == true) {
+      final l = currentL10n;
+      final message = await savedToMessageFor(scope, record?.personId, l);
+      messenger.showSnackBar(SnackBar(content: Text(message)));
+    }
     return saved ?? false;
   }
 }

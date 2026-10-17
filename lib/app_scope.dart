@@ -39,9 +39,9 @@ class AppScope extends InheritedWidget {
     this.glossary,
     this.translation,
     this.picker = const DocumentPicker(),
-    ActivePerson? activePerson,
+    this._activePerson,
     required super.child,
-  }) : _activePerson = activePerson;
+  });
 
   final DocumentRepository documents;
   final DocumentSearch search;

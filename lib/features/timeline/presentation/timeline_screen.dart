@@ -22,6 +22,8 @@ import '../../documents/presentation/widgets/document_card.dart';
 import '../../emergency/domain/emergency_details.dart';
 import '../../emergency/presentation/emergency_card_screen.dart';
 import '../../people/domain/person.dart';
+import '../../people/presentation/active_person_widgets.dart';
+import '../../people/presentation/assign_records_screen.dart';
 import '../../people/presentation/person_widgets.dart';
 import '../../search/presentation/search_screen.dart';
 import '../../settings/presentation/settings_screen.dart';
@@ -37,13 +39,18 @@ class TimelineScreen extends StatefulWidget {
   State<TimelineScreen> createState() => _TimelineScreenState();
 }
 
-class _TimelineScreenState extends State<TimelineScreen> {
+class _TimelineScreenState extends State<TimelineScreen> with ActivePersonState {
   Stream<List<MedicalDocument>>? _documents;
   Stream<List<Person>>? _people;
   Stream<Map<int, EmergencyDetails>>? _emergency;
   Stream<List<Appointment>>? _appointments;
   DocumentQuery _filters = const DocumentQuery();
-  PersonFilter _person = PersonFilter.all;
+  /// Whose records are shown: the app-wide active person.
+  PersonFilter get _person => activePerson;
+  set _person(PersonFilter value) => selectPerson(value);
+
+  /// "N records are not assigned" was closed (until the app restarts).
+  bool _unassignedBannerClosed = false;
 
   // Filtered lists and the list widget, reused while their inputs are
   // unchanged, so a people or emergency-card update does not filter and
@@ -111,27 +118,9 @@ class _TimelineScreenState extends State<TimelineScreen> {
 
   void _retry() => setState(() => _documents = AppScope.of(context).documents.watchSummaries());
 
-  Future<void> _addRecord() async {
-    final messenger = ScaffoldMessenger.of(context);
-    final saved = await startAddRecordFlow(context);
-    if (saved) {
-      messenger.showSnackBar(SnackBar(content: Text(currentL10n.tlRecordSaved)));
-    }
-  }
-
-  Future<void> _addPerson() async {
-    final repo = AppScope.of(context).people;
-    if (repo == null) return;
-    final person = await addPersonFlow(context, repo);
-    if (person != null && mounted) {
-      setState(() => _person = PersonFilter.person(person.id));
-    }
-  }
-
-  Future<void> _managePeople() async {
-    final repo = AppScope.of(context).people;
-    if (repo != null) await showManagePeopleSheet(context, repository: repo);
-  }
+  /// The new record is for the active person (asked first when everyone
+  /// is shown); the flow confirms whose records it was saved to.
+  Future<void> _addRecord() => startAddRecordFlow(context);
 
   Future<void> _openFilters() async {
     final result = await showFilterSheet(context, _filters);
@@ -166,7 +155,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
             _person.personId != null &&
             peopleSnap.hasData &&
             !people.any((p) => p.id == _person.personId)) {
-          _person = PersonFilter.all;
+          reconcilePeople(people);
         }
         return StreamBuilder<Map<int, EmergencyDetails>>(
           stream: _emergency,
@@ -217,17 +206,19 @@ class _TimelineScreenState extends State<TimelineScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (people != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: PersonSwitcher(
-                people: people,
-                selected: _person,
-                onSelected: (p) => setState(() => _person = p),
-                onAdd: _addPerson,
-                onManage: _managePeople,
-                leading: showEmergencyChip ? _EmergencyChip(onPressed: _openEmergency) : null,
-              ),
+            ActivePersonBar(
+              people: people,
+              selected: _person,
+              onSelected: (p) => _person = p,
+              trailing: showEmergencyChip ? _EmergencyChip(onPressed: _openEmergency) : null,
             ),
+          if (people != null && _person.isAll && !_unassignedBannerClosed)
+            if (all.where((d) => d.personId == null).length case final n when n > 0)
+              UnassignedRecordsBanner(
+                count: n,
+                onAssign: () => _push(const AssignRecordsScreen()),
+                onClose: () => setState(() => _unassignedBannerClosed = true),
+              ),
           if (types.length > 1 || _filters.type != null)
             _TypeChips(
               types: DocumentType.values.where((t) => types.contains(t) || t == _filters.type).toList(),
@@ -280,7 +271,14 @@ class _TimelineScreenState extends State<TimelineScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(context.l10n.recordsScreenTitle),
+        // "Records — Kanimozhi" while one person is shown.
+        title: Text(
+          _person.isAll || people == null
+              ? context.l10n.recordsScreenTitle
+              : context.l10n.recordsTitleFor(activePersonName(_person, people, context.l10n)),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
         actions: [
           IconButton(tooltip: context.l10n.searchLabel, icon: const Icon(AppIcons.search), onPressed: () => _push(const SearchScreen())),
           IconButton(
