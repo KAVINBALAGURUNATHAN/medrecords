@@ -20,6 +20,7 @@ import 'package:medrecords/features/summary/domain/doctor_summary.dart';
 import 'package:medrecords/features/summary/data/doctor_summary_pdf.dart';
 
 import '../helpers/fake_medicines.dart';
+import '../helpers/person_switcher.dart';
 import 'ui_flow_test.dart' show FakePersonRepository, FakeRepository, doc, pumpApp;
 
 /// Synthetic names and values only.
@@ -154,8 +155,7 @@ void main() {
 
     testWidgets('the selected person is preselected and opens the preview', (tester) async {
       await pumpApp(tester, _docs, people: FakePersonRepository(List.of(_people)));
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Test Parent'));
-      await tester.pumpAndSettle();
+      await switchPerson(tester, 'Test Parent');
       await openShare(tester);
 
       expect(find.text('Who is this summary for?'), findsOneWidget);

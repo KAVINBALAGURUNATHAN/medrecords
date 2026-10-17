@@ -15,6 +15,7 @@ import 'package:medrecords/features/medicines/domain/reminder.dart';
 import 'package:medrecords/features/medicines/presentation/medicines_screen.dart';
 import 'package:medrecords/features/people/domain/person.dart';
 
+import '../helpers/person_switcher.dart';
 import '../helpers/fake_medicines.dart';
 import 'ui_flow_test.dart' show FakePersonRepository, FakeRepository, doc;
 
@@ -110,11 +111,11 @@ void main() {
     expect(find.text('Pain gel'), findsOneWidget);
     expect(find.textContaining('As prescribed by Dr. Example on'), findsWidgets);
 
-    await tapVisible(tester, find.widgetWithText(ChoiceChip, 'Test Self'));
+    await switchPerson(tester, 'Test Self');
     expect(find.text('Self capsule 10 mg'), findsOneWidget);
     expect(find.text('Test tablet 500 mg'), findsNothing);
 
-    await tapVisible(tester, find.widgetWithText(ChoiceChip, 'Test Parent'));
+    await switchPerson(tester, 'Test Parent');
     expect(find.text('Self capsule 10 mg'), findsNothing);
     expect(find.text('Test tablet 500 mg'), findsOneWidget);
   });

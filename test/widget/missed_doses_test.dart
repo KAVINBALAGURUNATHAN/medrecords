@@ -21,6 +21,7 @@ import '../helpers/fake_appointments.dart';
 import '../helpers/fake_medicines.dart';
 import '../helpers/memory_secret_store.dart';
 import '../helpers/test_clock.dart';
+import '../helpers/person_switcher.dart';
 import 'ui_flow_test.dart' show FakePersonRepository, FakeRepository, sample;
 
 /// Synthetic data only. "Today" is Friday 2 October 2026, 09:00.
@@ -184,7 +185,7 @@ void main() {
       expect(find.bySemanticsLabel('Last 30 days: 9 taken, 49 missed, 1 skipped.'), findsOneWidget);
 
       // Person chips.
-      await _tap(tester, find.text('Appa'));
+      await switchPerson(tester, 'Appa');
       expect(find.bySemanticsLabel('Last 30 days: 0 taken, 29 missed, 0 skipped.'), findsOneWidget);
     });
 
@@ -216,7 +217,7 @@ void main() {
       final number = tester.widget<Text>(find.descendant(of: find.byType(DoseStatTiles), matching: find.text('9')));
       expect(number.style!.fontSize, greaterThanOrEqualTo(28));
 
-      await _tap(tester, find.text('Appa'));
+      await switchPerson(tester, 'Appa');
       expect(find.bySemanticsLabel('Taken: 0'), findsOneWidget);
       expect(find.bySemanticsLabel('Missed: 6'), findsOneWidget);
       expect(find.text('0% of doses taken'), findsOneWidget);

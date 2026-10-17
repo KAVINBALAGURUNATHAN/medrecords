@@ -20,6 +20,7 @@ import 'package:medrecords/features/medicines/presentation/medicines_screen.dart
 import 'package:medrecords/features/people/domain/person.dart';
 import 'package:medrecords/features/timeline/presentation/timeline_screen.dart';
 
+import '../helpers/person_switcher.dart';
 import '../helpers/fake_appointments.dart';
 import '../helpers/fake_medicines.dart';
 import '../helpers/test_clock.dart';
@@ -357,7 +358,7 @@ void main() {
       expect(find.text('Time not set'), findsOneWidget);
       expect(find.text('View'), findsNWidgets(3));
       // Everyone belongs to Asha here; Unassigned shows none.
-      await _tap(tester, find.text('Unassigned'));
+      await switchPerson(tester, 'Unassigned');
       expect(find.textContaining('Dr. '), findsNothing);
     });
 

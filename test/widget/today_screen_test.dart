@@ -22,6 +22,7 @@ import '../helpers/fake_appointments.dart';
 import '../helpers/fake_medicines.dart';
 import '../helpers/memory_secret_store.dart';
 import '../helpers/test_clock.dart';
+import '../helpers/person_switcher.dart';
 import 'ui_flow_test.dart' show FakePersonRepository, FakeRepository, sample;
 
 /// Synthetic data only. "Today" is Friday 2 October 2026, 09:00.
@@ -89,14 +90,6 @@ Future<_Env> _pump(
   ));
   await tester.pumpAndSettle();
   return env;
-}
-
-Future<void> _tapText(WidgetTester tester, String text) async {
-  final f = find.text(text).first;
-  await tester.ensureVisible(f);
-  await tester.pumpAndSettle();
-  await tester.tap(f);
-  await tester.pumpAndSettle();
 }
 
 Finder _inCard(String text, Finder inside) =>
@@ -196,7 +189,7 @@ void main() {
       _plan(3, 'Placebin 5 mg', const [DoseTime(8, 0)], personId: 2),
     ]);
     expect(find.text('Medicines today'), findsOneWidget);
-    expect(find.text('Everyone'), findsOneWidget);
+    expect(find.text('Viewing: Everyone'), findsOneWidget);
     // Order on screen: Amma (Mother) -> Morning, Afternoon, Evening, Night; then Appa.
     final labels = ['Amma (Mother)', 'Morning', 'Afternoon', 'Evening', 'Night', 'Appa (Father)'];
     final ys = [for (final l in labels) tester.getTopLeft(find.text(l).first).dy];
@@ -207,11 +200,11 @@ void main() {
     expect(find.text('Overdue since 8:00 AM'), findsNWidgets(2), reason: 'within the 2-hour grace window');
 
     // Quick switch: one family member; header names her.
-    await _tapText(tester, 'Amma');
+    await switchPerson(tester, 'Amma');
     expect(find.text('Today — Amma'), findsOneWidget);
     expect(find.textContaining('Placebin'), findsNothing);
     expect(find.text('Amma (Mother)'), findsNothing, reason: 'no person groups for one person');
-    await _tapText(tester, 'Appa');
+    await switchPerson(tester, 'Appa');
     expect(find.text('Today — Appa'), findsOneWidget);
     expect(find.textContaining('Placebin'), findsOneWidget);
   });
@@ -312,11 +305,11 @@ void main() {
     expect(find.widgetWithText(OutlinedButton, 'View'), findsOneWidget);
     expect(find.text('Dr Past'), findsNothing);
 
-    await _tapText(tester, 'Appa');
+    await switchPerson(tester, 'Appa');
     expect(find.text('20 October 2026'), findsOneWidget);
     expect(find.text('Time not set'), findsOneWidget);
 
-    await _tapText(tester, 'Unassigned');
+    await switchPerson(tester, 'Unassigned');
     expect(find.text('No upcoming appointments'), findsOneWidget);
     expect(find.widgetWithText(OutlinedButton, 'Add'), findsOneWidget);
   });
@@ -379,7 +372,7 @@ void main() {
     for (final b in tester.widgetList<FilledButton>(find.widgetWithText(FilledButton, 'Taken'))) {
       expect(tester.getSize(find.byWidget(b)).height, greaterThanOrEqualTo(56));
     }
-    await _tapText(tester, 'Amma');
+    await switchPerson(tester, 'Amma');
     expect(find.text('Today — Amma'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

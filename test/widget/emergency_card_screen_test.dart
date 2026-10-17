@@ -15,6 +15,7 @@ import 'package:medrecords/features/timeline/presentation/timeline_screen.dart';
 
 import '../helpers/fake_emergency.dart';
 import '../helpers/fake_medicines.dart';
+import '../helpers/person_switcher.dart';
 import 'ui_flow_test.dart' show FakePersonRepository, FakeRepository, doc;
 
 /// Synthetic names, numbers and values only.
@@ -299,9 +300,9 @@ void main() {
     );
     // Everyone selected and a card exists: chip shown.
     expect(find.widgetWithText(ActionChip, 'Emergency'), findsOneWidget);
-    await _tap(tester, find.widgetWithText(ChoiceChip, 'Test Self'));
+    await switchPerson(tester, 'Test Self');
     expect(find.widgetWithText(ActionChip, 'Emergency'), findsNothing);
-    await _tap(tester, find.widgetWithText(ChoiceChip, 'Test Parent'));
+    await switchPerson(tester, 'Test Parent');
     await _tap(tester, find.widgetWithText(ActionChip, 'Emergency'));
     expect(find.text('Emergency card'), findsOneWidget);
     expect(find.text('Penicillin'), findsOneWidget);

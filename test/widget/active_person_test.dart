@@ -4,11 +4,12 @@ import 'package:medrecords/app_scope.dart';
 import 'package:medrecords/core/theme/app_theme.dart';
 import 'package:medrecords/features/documents/data/document_picker.dart';
 import 'package:medrecords/features/documents/data/local_document_search.dart';
-import 'package:medrecords/features/documents/domain/document_repository.dart';
 import 'package:medrecords/features/documents/domain/medical_document.dart';
+import 'package:medrecords/features/appointments/presentation/appointments_screen.dart';
 import 'package:medrecords/features/emergency/presentation/emergency_card_screen.dart';
 import 'package:medrecords/features/home/presentation/app_navigation_bar.dart';
 import 'package:medrecords/features/home/presentation/home_shell.dart';
+import 'package:medrecords/features/medicines/presentation/medicines_screen.dart';
 import 'package:medrecords/features/people/application/active_person.dart';
 import 'package:medrecords/features/people/domain/person.dart';
 import 'package:medrecords/features/people/presentation/active_person_widgets.dart';
@@ -322,6 +323,39 @@ void main() {
   });
 
   group('other things added default to the active person', () {
+    Future<void> tapVisible(WidgetTester tester, Finder f) async {
+      await tester.ensureVisible(f);
+      await tester.pumpAndSettle();
+      await tester.tap(f);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('a medicine added by hand is for the active person', (tester) async {
+      final active = ActivePerson.inMemory();
+      await active.select(const PersonFilter.person(2));
+      final env = await _pump(tester, home: const MedicinesScreen(), active: active);
+      expect(find.text('Viewing: Test Son'), findsOneWidget);
+
+      await tapVisible(tester, find.text('Add a medicine').first);
+      await tester.enterText(find.widgetWithText(TextField, 'Medicine'), 'Synthetic tablet');
+      await tapVisible(tester, find.text('Save'));
+      expect(env.medicines.plans.single.personId, 2);
+    });
+
+    testWidgets('a new appointment is for the active person', (tester) async {
+      final active = ActivePerson.inMemory();
+      await active.select(const PersonFilter.person(1));
+      final env = await _pump(tester, home: const AppointmentsScreen(), active: active);
+
+      await tapVisible(tester, find.text('New appointment').first);
+      expect(find.text('Kanimozhi (Daughter)'), findsOneWidget);
+      await tapVisible(tester, find.text('Choose a date'));
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      await tapVisible(tester, find.text('Save appointment'));
+      expect(env.appointments.appointments.single.personId, 1);
+    });
+
     testWidgets('emergency card opens on the active person', (tester) async {
       final active = ActivePerson.inMemory();
       await active.select(const PersonFilter.person(2));

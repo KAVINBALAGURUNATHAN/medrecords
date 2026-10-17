@@ -14,7 +14,23 @@ import 'package:medrecords/features/share_in/data/share_source.dart';
 import 'package:medrecords/features/share_in/presentation/incoming_share_handler.dart';
 import 'package:medrecords/features/timeline/presentation/timeline_screen.dart';
 
-import 'ui_flow_test.dart' show FakeRepository;
+import 'package:medrecords/features/people/application/active_person.dart';
+import 'package:medrecords/features/people/domain/person.dart';
+
+import 'ui_flow_test.dart' show FakePersonRepository, FakeRepository, doc;
+
+/// Keeps imports (the shared fake throws on import).
+class _ImportingRepository extends FakeRepository {
+  _ImportingRepository() : super([]);
+
+  final imports = <NewDocumentMetadata>[];
+
+  @override
+  Future<MedicalDocument> importDocument({required String sourcePath, required NewDocumentMetadata metadata}) async {
+    imports.add(metadata);
+    return doc(50 + imports.length, metadata.title, null, personId: metadata.personId);
+  }
+}
 
 class _NoSource implements ShareSource {
   @override
@@ -140,5 +156,56 @@ void main() {
 
     expect(find.text(unsupportedShareMessage), findsOneWidget);
     expect(find.byType(ReviewDocumentScreen), findsNothing);
+  });
+
+  group('the shared file is for the active person', () {
+    Future<_ImportingRepository> pumpWithPeople(WidgetTester tester, _FakeShares shares, ActivePerson active) async {
+      tester.view.physicalSize = const Size(900, 2000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final repo = _ImportingRepository();
+      await tester.pumpWidget(AppScope(
+        documents: repo,
+        search: LocalDocumentSearch(repo),
+        picker: _RecordingPicker(),
+        shares: shares,
+        people: FakePersonRepository([
+          Person(id: 1, name: 'Kanimozhi', relation: 'Daughter', createdAt: DateTime(2026, 1, 1)),
+          Person(id: 2, name: 'Test Son', relation: 'Son', createdAt: DateTime(2026, 1, 2)),
+        ]),
+        activePerson: active,
+        child: MaterialApp(theme: AppTheme.light(), home: const IncomingShareHandler(child: TimelineScreen())),
+      ));
+      return repo;
+    }
+
+    testWidgets('one person active: "For: Kanimozhi", saved to her records', (tester) async {
+      final active = ActivePerson.inMemory();
+      await active.select(const PersonFilter.person(1));
+      final shares = _FakeShares(initial: IncomingShare(documents: [_pdf('1')]));
+      final repo = await pumpWithPeople(tester, shares, active);
+      await _settle(tester);
+
+      expect(find.text('For: Kanimozhi'), findsOneWidget);
+      await tester.enterText(find.widgetWithText(TextFormField, 'Title'), 'Shared report');
+      await tester.tap(find.text('Save Record'));
+      await _settle(tester);
+      expect(repo.imports.single.personId, 1);
+      expect(find.text("Saved to Kanimozhi's records"), findsOneWidget);
+    });
+
+    testWidgets('everyone shown: asks "Who is this for?"', (tester) async {
+      final shares = _FakeShares(initial: IncomingShare(documents: [_pdf('1')]));
+      final repo = await pumpWithPeople(tester, shares, ActivePerson.inMemory());
+      await _settle(tester);
+
+      expect(find.text('Who is this for?'), findsOneWidget);
+      await tester.tap(find.text('Test Son (Son)'));
+      await _settle(tester);
+      await tester.enterText(find.widgetWithText(TextFormField, 'Title'), 'Shared report');
+      await tester.tap(find.text('Save Record'));
+      await _settle(tester);
+      expect(repo.imports.single.personId, 2);
+    });
   });
 }
