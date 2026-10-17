@@ -5,6 +5,7 @@ import 'package:medrecords/features/documents/domain/medical_details.dart';
 import 'package:medrecords/features/people/domain/person.dart';
 import 'package:medrecords/features/trends/presentation/trend_chart.dart';
 
+import '../helpers/person_switcher.dart';
 import 'ui_flow_test.dart' show FakePersonRepository, doc, pumpApp;
 
 /// Synthetic names and values only.
@@ -39,26 +40,30 @@ Future<void> tapVisible(WidgetTester tester, Finder finder) async {
   await tester.tap(finder);
 }
 
+/// "Add family member" in the person switcher sheet.
+Future<void> _openAddPerson(WidgetTester tester) async {
+  await tester.tap(activePersonPill);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Add family member'));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('family switcher filters the timeline', (tester) async {
     tall(tester);
     await pumpApp(tester, _docs, people: FakePersonRepository(List.of(_people)));
 
-    expect(find.widgetWithText(ChoiceChip, 'All'), findsOneWidget);
-    expect(find.widgetWithText(ChoiceChip, 'Unassigned'), findsOneWidget);
-    expect(find.text('Add person'), findsOneWidget);
+    expect(find.text('Viewing: Everyone'), findsOneWidget);
     expect(find.text('Parent kidney panel'), findsOneWidget);
     expect(find.text('Self prescription'), findsOneWidget);
 
-    await tapVisible(tester, find.widgetWithText(ChoiceChip, 'Test Parent'));
-    await tester.pumpAndSettle();
+    await switchPerson(tester, 'Test Parent');
     expect(find.text('Parent kidney panel'), findsOneWidget);
     expect(find.text('Parent older panel'), findsOneWidget);
     expect(find.text('Self prescription'), findsNothing);
     expect(find.text('Old unassigned note'), findsNothing);
 
-    await tapVisible(tester, find.widgetWithText(ChoiceChip, 'Unassigned'));
-    await tester.pumpAndSettle();
+    await switchPerson(tester, 'Unassigned');
     expect(find.text('Old unassigned note'), findsOneWidget);
     expect(find.text('Parent kidney panel'), findsNothing);
   });
@@ -77,8 +82,7 @@ void main() {
       (tester) async {
     final people = FakePersonRepository(List.of(_people));
     await pumpApp(tester, _docs, people: people);
-    await tapVisible(tester, find.text('Add person'));
-    await tester.pumpAndSettle();
+    await _openAddPerson(tester);
     await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Test Child');
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
@@ -91,8 +95,7 @@ void main() {
   testWidgets('grandparents can be picked as a relation', (tester) async {
     final people = FakePersonRepository(List.of(_people));
     await pumpApp(tester, _docs, people: people);
-    await tapVisible(tester, find.text('Add person'));
-    await tester.pumpAndSettle();
+    await _openAddPerson(tester);
     expect(find.text('Grandfather'), findsOneWidget);
     await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Test Elder');
     await tester.tap(find.text('Grandmother'));
@@ -112,7 +115,7 @@ void main() {
     expect(find.text('2 medicines: Test tablet, Test tablet'), findsOneWidget);
     expect(find.textContaining('Dr. Example'), findsOneWidget);
     // Person tag on assigned cards only.
-    expect(find.text('Test Parent'), findsNWidgets(3)); // chip + 2 cards
+    expect(find.text('Test Parent'), findsNWidgets(2)); // 2 cards
     expect(find.text('Not specified'), findsNothing);
   });
 
@@ -191,8 +194,7 @@ void main() {
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
     await pumpApp(tester, _docs, people: FakePersonRepository(List.of(_people)));
-    await tapVisible(tester, find.widgetWithText(ChoiceChip, 'Test Parent'));
-    await tester.pumpAndSettle();
+    await switchPerson(tester, 'Test Parent');
     await tester.tap(find.byTooltip('More options'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Trends'));
@@ -212,8 +214,7 @@ void main() {
 
   testWidgets('trends empty state for a person without repeated tests', (tester) async {
     await pumpApp(tester, _docs, people: FakePersonRepository(List.of(_people)));
-    await tapVisible(tester, find.widgetWithText(ChoiceChip, 'Test Self'));
-    await tester.pumpAndSettle();
+    await switchPerson(tester, 'Test Self');
     await tester.tap(find.byTooltip('More options'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Trends'));
@@ -225,8 +226,7 @@ void main() {
   testWidgets('large text: timeline, details and trends do not overflow', (tester) async {
     await pumpApp(tester, _docs, people: FakePersonRepository(List.of(_people)), textScale: 1.6);
     expect(tester.takeException(), isNull);
-    await tapVisible(tester, find.widgetWithText(ChoiceChip, 'Test Parent'));
-    await tester.pumpAndSettle();
+    await switchPerson(tester, 'Test Parent');
     await tester.tap(find.byTooltip('More options'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Trends'));

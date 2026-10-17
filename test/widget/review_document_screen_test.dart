@@ -286,6 +286,7 @@ Future<_Harness> _pumpReview(
   bool settle = true,
   CloudConsentPreference? cloudConsent,
   Locale? locale,
+  PersonFilter? initialPerson,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -332,7 +333,7 @@ Future<_Harness> _pumpReview(
               child: TextButton(
                 onPressed: () async {
                   harness.popResult = await Navigator.of(context)
-                      .push<bool>(MaterialPageRoute(builder: (_) => ReviewDocumentScreen(document: picked)));
+                      .push<bool>(MaterialPageRoute(builder: (_) => ReviewDocumentScreen(document: picked, initialPerson: initialPerson)));
                 },
                 child: const Text('Open review'),
               ),
@@ -575,7 +576,9 @@ void main() {
       }
 
       expectIn('Document', ['Type', 'Title', 'Date / Collection date', 'Report date']);
-      expectIn('Patient', ['Family member', 'Patient name', 'Age', 'Gender', 'UHID / MR number', 'Visit ID']);
+      // New records choose the family member at the top ("Who is this for?").
+      expect(find.text('Who is this for?'), findsOneWidget);
+      expectIn('Patient', ['Patient name', 'Age', 'Gender', 'UHID / MR number', 'Visit ID']);
       expectIn('Doctor & hospital', ['Doctor', 'Hospital / Clinic', 'Hospital / Lab location', 'Department']);
       expectIn('Test results', ['Haemoglobin']);
       expectIn('Notes & next visit',
@@ -614,43 +617,77 @@ void main() {
       Person(id: 2, name: 'Test Self', relation: 'Me', createdAt: DateTime(2026, 1, 2)),
     ];
 
-    testWidgets('import: the chosen person is saved with the record', (tester) async {
+    testWidgets('import with everyone shown: "Who is this for?" first; the choice is saved', (tester) async {
       final h = await _pumpReview(
         tester,
         extractor: _FakeExtractor(text: _labText),
         people: FakePersonRepository(List.of(people)),
       );
-      expect(find.descendant(of: _section('Patient'), matching: find.text('Unassigned')), findsOneWidget);
+      expect(find.text('Who is this for?'), findsOneWidget);
+      expect(find.text('Family member'), findsNothing, reason: 'chosen at the top, not in Patient');
 
-      await tester.tap(find.text('Family member'));
-      await tester.pumpAndSettle();
-      expect(find.text('Whose record is this?'), findsOneWidget);
       await tester.tap(find.text('Test Self (Me)'));
       await tester.pumpAndSettle();
-      expect(find.descendant(of: _section('Patient'), matching: find.text('Test Self (Me)')), findsOneWidget);
+      expect(find.text('Who is this for?'), findsNothing);
+      expect(find.text('For: Test Self'), findsOneWidget);
 
+      // "Change" opens the picker.
+      await tester.tap(find.text('For: Test Self'));
+      await tester.pumpAndSettle();
+      expect(find.text('Whose record is this?'), findsOneWidget);
+      await tester.tap(find.text('Test Parent (Mother)'));
+      await tester.pumpAndSettle();
+      expect(find.text('For: Test Parent'), findsOneWidget);
+
+      await _tapSave(tester);
+      expect(h.repo.imports.single.personId, 1);
+    });
+
+    testWidgets('import with a person active: preselected as "For: …"', (tester) async {
+      final h = await _pumpReview(
+        tester,
+        extractor: _FakeExtractor(text: _labText),
+        people: FakePersonRepository(List.of(people)),
+        initialPerson: const PersonFilter.person(2),
+      );
+      expect(find.text('For: Test Self'), findsOneWidget);
+      expect(find.text('Who is this for?'), findsNothing);
       await _tapSave(tester);
       expect(h.repo.imports.single.personId, 2);
     });
 
-    testWidgets('import: a new person can be added from the picker', (tester) async {
+    testWidgets('import: a new person can be added from "Who is this for?"', (tester) async {
       final repo = FakePersonRepository(List.of(people));
       final h = await _pumpReview(tester, extractor: _FakeExtractor(text: _labText), people: repo);
 
-      await tester.tap(find.text('Family member'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Add person'));
+      await tester.tap(find.text('Add family member'));
       await tester.pumpAndSettle();
       await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Test Child');
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
+      expect(find.text('For: Test Child'), findsOneWidget);
 
       final child = repo.people.singleWhere((p) => p.name == 'Test Child');
       await _tapSave(tester);
       expect(h.repo.imports.single.personId, child.id);
     });
 
-    testWidgets('import: unassigned by default', (tester) async {
+    testWidgets('import: "Not sure — decide later" saves it unassigned', (tester) async {
+      final h = await _pumpReview(
+        tester,
+        extractor: _FakeExtractor(text: _labText),
+        people: FakePersonRepository(List.of(people)),
+        initialPerson: PersonFilter.unassigned,
+      );
+      expect(find.text('Who is this for?'), findsOneWidget);
+      await tester.tap(find.text('Not sure — decide later'));
+      await tester.pumpAndSettle();
+      expect(find.text('For: Unassigned'), findsOneWidget);
+      await _tapSave(tester);
+      expect(h.repo.imports.single.personId, isNull);
+    });
+
+    testWidgets('import: saving without answering keeps it unassigned', (tester) async {
       final h = await _pumpReview(
         tester,
         extractor: _FakeExtractor(text: _labText),

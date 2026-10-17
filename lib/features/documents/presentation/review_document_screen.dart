@@ -1225,15 +1225,17 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
               title: Text(label, style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
               onTap: _saving ? null : onTap,
             );
-        return Container(
+        return Material(
           key: const ValueKey('reviewWhoFor'),
-          decoration: BoxDecoration(
-            color: AppColors.card,
+          color: AppColors.card,
+          shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppTheme.radius),
-            border: Border.all(color: AppColors.primary, width: 1.5),
+            side: const BorderSide(color: AppColors.primary, width: 1.5),
           ),
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Column(
+          clipBehavior: Clip.antiAlias,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
@@ -1271,6 +1273,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
                 onTap: () => answer(null),
               ),
             ],
+            ),
           ),
         );
       },

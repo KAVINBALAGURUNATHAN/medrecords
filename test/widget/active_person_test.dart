@@ -1,0 +1,440 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:medrecords/app_scope.dart';
+import 'package:medrecords/core/theme/app_theme.dart';
+import 'package:medrecords/features/documents/data/document_picker.dart';
+import 'package:medrecords/features/documents/data/local_document_search.dart';
+import 'package:medrecords/features/documents/domain/document_repository.dart';
+import 'package:medrecords/features/documents/domain/medical_document.dart';
+import 'package:medrecords/features/emergency/presentation/emergency_card_screen.dart';
+import 'package:medrecords/features/home/presentation/app_navigation_bar.dart';
+import 'package:medrecords/features/home/presentation/home_shell.dart';
+import 'package:medrecords/features/people/application/active_person.dart';
+import 'package:medrecords/features/people/domain/person.dart';
+import 'package:medrecords/features/people/presentation/active_person_widgets.dart';
+import 'package:medrecords/features/people/presentation/assign_records_screen.dart';
+import 'package:medrecords/features/timeline/presentation/timeline_screen.dart';
+import 'package:medrecords/l10n/l10n.dart';
+
+import '../helpers/fake_appointments.dart';
+import '../helpers/fake_medicines.dart';
+import '../helpers/memory_secret_store.dart';
+import '../helpers/person_switcher.dart';
+import 'ui_flow_test.dart' show FakePersonRepository, FakePicker, FakeRepository, doc;
+
+/// Synthetic names only.
+List<Person> _family() => [
+      Person(id: 1, name: 'Kanimozhi', relation: 'Daughter', createdAt: DateTime(2026, 1, 1)),
+      Person(id: 2, name: 'Test Son', relation: 'Son', createdAt: DateTime(2026, 1, 2)),
+    ];
+
+/// Imports are kept (the shared fake throws on import).
+class _ImportingRepository extends FakeRepository {
+  _ImportingRepository(super.docs);
+
+  final imports = <NewDocumentMetadata>[];
+
+  @override
+  Future<MedicalDocument> importDocument({required String sourcePath, required NewDocumentMetadata metadata}) async {
+    imports.add(metadata);
+    final d = doc(100 + imports.length, metadata.title, metadata.documentDate, personId: metadata.personId);
+    docs.add(d);
+    return d;
+  }
+}
+
+class _Env {
+  _Env(this.docs, this.people, this.active, this.medicines, this.appointments);
+  final _ImportingRepository docs;
+  final FakePersonRepository people;
+  final ActivePerson active;
+  final FakeMedicinesRepository medicines;
+  final FakeAppointmentRepository appointments;
+}
+
+Future<_Env> _pump(
+  WidgetTester tester, {
+  Widget home = const HomeShell(),
+  List<MedicalDocument>? docs,
+  ActivePerson? active,
+  DocumentPicker picker = const DocumentPicker(),
+  FakePersonRepository? people,
+  double textScale = 1,
+  Size size = const Size(1080, 4000),
+  Locale? locale,
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = size.width > 500 ? 2 : 1;
+  addTearDown(tester.view.reset);
+  if (locale != null) {
+    setCurrentLocale(locale);
+    addTearDown(() => setCurrentLocale(AppLanguages.english));
+  }
+  final env = _Env(
+    _ImportingRepository(docs ?? [doc(1, 'Synthetic lab', DateTime(2026, 9, 1), personId: 1)]),
+    people ?? FakePersonRepository(_family()),
+    active ?? ActivePerson.inMemory(),
+    FakeMedicinesRepository(),
+    FakeAppointmentRepository([]),
+  );
+  await tester.pumpWidget(AppScope(
+    documents: env.docs,
+    search: LocalDocumentSearch(env.docs),
+    people: env.people,
+    medicines: env.medicines,
+    appointments: env.appointments,
+    doseLog: FakeDoseLogRepository([]),
+    reminderScheduler: FakeReminderScheduler(),
+    picker: picker,
+    activePerson: env.active,
+    child: MaterialApp(
+      theme: AppTheme.light(),
+      locale: locale,
+      supportedLocales: AppLanguages.supported,
+      localizationsDelegates: appLocalizationsDelegates,
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
+        child: child!,
+      ),
+      home: home,
+    ),
+  ));
+  await tester.pumpAndSettle();
+  return env;
+}
+
+Future<void> _tab(WidgetTester tester, String label) async {
+  await tester.tap(find.descendant(of: find.byType(AppNavigationBar), matching: find.text(label)));
+  await tester.pumpAndSettle();
+}
+
+/// The PDF preview keeps a spinner going: pump fixed steps, not settle.
+Future<void> _settle(WidgetTester tester) async {
+  for (var i = 0; i < 10; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+Future<void> _addRecordFor(WidgetTester tester, FakePicker picker) async {
+  await tester.tap(find.text('Add record').first);
+  await _settle(tester);
+  await tester.tap(find.text('Choose PDF'));
+  await tester.pump();
+  picker.next.complete(PickedDocument.ownedCopy('/cache/synthetic.pdf', DocumentFileKind.pdf));
+  await _settle(tester);
+}
+
+Future<void> _saveRecord(WidgetTester tester) async {
+  await tester.enterText(find.widgetWithText(TextFormField, 'Title'), 'Synthetic report');
+  await tester.tap(find.text('Save Record'));
+  await _settle(tester);
+}
+
+void main() {
+  group('ActivePerson', () {
+    test('is saved and restored on the next start', () async {
+      final store = MemorySecretStore();
+      final first = ActivePerson(store);
+      await first.load();
+      expect(first.value, PersonFilter.all);
+      await first.select(const PersonFilter.person(7));
+
+      final restarted = ActivePerson(store);
+      await restarted.load();
+      expect(restarted.value, const PersonFilter.person(7));
+
+      await restarted.select(PersonFilter.unassigned);
+      final again = ActivePerson(store);
+      await again.load();
+      expect(again.value, PersonFilter.unassigned);
+    });
+
+    test('unknown or unreadable values fall back to everyone', () async {
+      expect(ActivePerson.decode('person:x'), PersonFilter.all);
+      expect(ActivePerson.decode(null), PersonFilter.all);
+      final store = MemorySecretStore()..failReads = true;
+      final active = ActivePerson(store);
+      await active.load();
+      expect(active.value, PersonFilter.all);
+    });
+
+    test('a removed person resets to everyone (and is saved)', () async {
+      final store = MemorySecretStore();
+      final active = ActivePerson(store);
+      await active.select(const PersonFilter.person(2));
+      var heard = 0;
+      active.addListener(() => heard++);
+      active.reconcile(_family());
+      expect(active.value, const PersonFilter.person(2));
+      active.reconcile(_family().where((p) => p.id != 2));
+      expect(active.value, PersonFilter.all);
+      await Future<void>.delayed(Duration.zero);
+      expect(heard, 1);
+      expect(store.values[ActivePerson.key], 'all');
+    });
+  });
+
+  group('one person for every tab', () {
+    testWidgets('choosing a person on Records changes Today, Visits and Medicines', (tester) async {
+      final store = MemorySecretStore();
+      final active = ActivePerson(store);
+      await _pump(tester, active: active);
+      expect(find.text('Today'), findsWidgets);
+
+      await _tab(tester, 'Records');
+      expect(find.text('Viewing: Everyone'), findsOneWidget);
+      await switchPerson(tester, 'Kanimozhi');
+      expect(find.text('Records — Kanimozhi'), findsOneWidget);
+      expect(find.text('Viewing: Kanimozhi'), findsOneWidget);
+      expect(store.values[ActivePerson.key], 'person:1');
+
+      await _tab(tester, 'Today');
+      expect(find.text('Today — Kanimozhi'), findsOneWidget);
+      await _tab(tester, 'Visits');
+      expect(find.text('Viewing: Kanimozhi'), findsOneWidget);
+      await _tab(tester, 'Medicines');
+      expect(find.text('Viewing: Kanimozhi'), findsOneWidget);
+
+      // Back to everyone from another tab: Records follows.
+      await switchPerson(tester, 'Everyone');
+      await _tab(tester, 'Records');
+      expect(find.text('Viewing: Everyone'), findsOneWidget);
+      expect(find.text('Medical Records'), findsOneWidget);
+    });
+
+    testWidgets('the active person survives a restart', (tester) async {
+      final store = MemorySecretStore();
+      await ActivePerson(store).select(const PersonFilter.person(1));
+      final restarted = ActivePerson(store);
+      await restarted.load();
+      await _pump(tester, active: restarted);
+      expect(find.text('Today — Kanimozhi'), findsOneWidget);
+    });
+
+    testWidgets('removing the active person goes back to everyone', (tester) async {
+      final active = ActivePerson.inMemory();
+      await active.select(const PersonFilter.person(2));
+      final env = await _pump(tester, active: active, home: const TimelineScreen());
+      expect(find.text('Viewing: Test Son'), findsOneWidget);
+
+      await env.people.delete(2);
+      await _settle(tester);
+      expect(active.value, PersonFilter.all);
+      expect(find.text('Viewing: Everyone'), findsOneWidget);
+    });
+
+    testWidgets('the switcher sheet lists everyone, people with relation, unassigned and add', (tester) async {
+      await _pump(tester, home: const TimelineScreen());
+      await tester.tap(activePersonPill);
+      await _settle(tester);
+      expect(find.text('Whose records to show?'), findsOneWidget);
+      Finder inSheet(String t) => find.descendant(of: find.byType(BottomSheet), matching: find.text(t));
+      expect(inSheet('Everyone'), findsOneWidget);
+      expect(inSheet('Kanimozhi'), findsOneWidget);
+      expect(inSheet('Daughter'), findsOneWidget);
+      expect(inSheet('Unassigned'), findsOneWidget);
+      await tester.tap(find.text('Add family member'));
+      await _settle(tester);
+      await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Test Mother');
+      await tester.tap(find.text('Save'));
+      await _settle(tester);
+      expect(find.text('Viewing: Test Mother'), findsOneWidget);
+    });
+  });
+
+  group('new records are for the active person', () {
+    testWidgets('Kanimozhi active: review shows "For: Kanimozhi" and saves for her', (tester) async {
+      final picker = FakePicker();
+      final active = ActivePerson.inMemory();
+      await active.select(const PersonFilter.person(1));
+      final env = await _pump(tester, home: const TimelineScreen(), active: active, picker: picker);
+
+      await _addRecordFor(tester, picker);
+      expect(find.text('For: Kanimozhi'), findsOneWidget);
+      expect(find.text('Who is this for?'), findsNothing);
+      await _saveRecord(tester);
+
+      expect(env.docs.imports.single.personId, 1);
+      expect(find.text("Saved to Kanimozhi's records"), findsOneWidget);
+    });
+
+    testWidgets('"For" can be changed before saving', (tester) async {
+      final picker = FakePicker();
+      final active = ActivePerson.inMemory();
+      await active.select(const PersonFilter.person(1));
+      final env = await _pump(tester, home: const TimelineScreen(), active: active, picker: picker);
+
+      await _addRecordFor(tester, picker);
+      await tester.tap(find.text('For: Kanimozhi'));
+      await _settle(tester);
+      await tester.tap(find.text('Test Son (Son)'));
+      await _settle(tester);
+      expect(find.text('For: Test Son'), findsOneWidget);
+      await _saveRecord(tester);
+      expect(env.docs.imports.single.personId, 2);
+      // Saving does not change whose records are shown.
+      expect(active.value, const PersonFilter.person(1));
+    });
+
+    testWidgets('Everyone active: asks "Who is this for?"; the choice is saved', (tester) async {
+      final picker = FakePicker();
+      final env = await _pump(tester, home: const TimelineScreen(), picker: picker);
+
+      await _addRecordFor(tester, picker);
+      expect(find.text('Who is this for?'), findsOneWidget);
+      expect(find.text('Not sure — decide later'), findsOneWidget);
+      await tester.tap(find.text('Test Son (Son)'));
+      await _settle(tester);
+      expect(find.text('Who is this for?'), findsNothing);
+      expect(find.text('For: Test Son'), findsOneWidget);
+      await _saveRecord(tester);
+      expect(env.docs.imports.single.personId, 2);
+      expect(find.text("Saved to Test Son's records"), findsOneWidget);
+    });
+
+    testWidgets('"Not sure — decide later" saves it unassigned, and says so', (tester) async {
+      final picker = FakePicker();
+      final env = await _pump(tester, home: const TimelineScreen(), picker: picker);
+
+      await _addRecordFor(tester, picker);
+      await tester.tap(find.text('Not sure — decide later'));
+      await _settle(tester);
+      expect(find.text('For: Unassigned'), findsOneWidget);
+      await _saveRecord(tester);
+      expect(env.docs.imports.single.personId, isNull);
+      expect(find.text('Saved · not assigned to anyone yet'), findsOneWidget);
+    });
+
+    testWidgets('Save file only also uses the active person', (tester) async {
+      final picker = FakePicker();
+      final active = ActivePerson.inMemory();
+      await active.select(const PersonFilter.person(1));
+      final env = await _pump(tester, home: const TimelineScreen(), active: active, picker: picker);
+
+      await _addRecordFor(tester, picker);
+      await tester.tap(find.textContaining('Save file only'));
+      await _settle(tester);
+      await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.textContaining('Save file only')));
+      await _settle(tester);
+      expect(env.docs.imports.single.personId, 1);
+      expect(find.text("Saved to Kanimozhi's records"), findsOneWidget);
+    });
+  });
+
+  group('other things added default to the active person', () {
+    testWidgets('emergency card opens on the active person', (tester) async {
+      final active = ActivePerson.inMemory();
+      await active.select(const PersonFilter.person(2));
+      await _pump(tester, home: const EmergencyCardScreen(), active: active);
+      expect(find.widgetWithText(ChoiceChip, 'Test Son (Son)'), findsOneWidget);
+      expect(tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Test Son (Son)')).selected, isTrue);
+    });
+  });
+
+  group('unassigned records', () {
+    List<MedicalDocument> docs() => [
+          doc(1, 'Synthetic lab', DateTime(2026, 9, 1), personId: 1),
+          doc(2, 'Loose report A', DateTime(2026, 9, 2)),
+          doc(3, 'Loose report B', DateTime(2026, 9, 3)),
+          doc(4, 'Loose report C', DateTime(2026, 9, 4)),
+        ];
+
+    testWidgets('Everyone shows a closable banner; Assign moves selected records', (tester) async {
+      final env = await _pump(tester, home: const TimelineScreen(), docs: docs());
+      expect(find.text('3 records are not assigned to anyone'), findsOneWidget);
+
+      await tester.tap(find.text('Assign'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AssignRecordsScreen), findsOneWidget);
+      expect(find.text('Assign 0 records'), findsOneWidget);
+      await tester.tap(find.text('Loose report A'));
+      await tester.tap(find.text('Loose report C'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Assign 2 records'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Kanimozhi (Daughter)'));
+      await tester.pumpAndSettle();
+
+      expect(env.docs.assignments, [(2, 1), (4, 1)]);
+      expect(find.text('2 records assigned to Kanimozhi'), findsOneWidget);
+      expect(find.text('Loose report B'), findsOneWidget);
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('1 record is not assigned to anyone'), findsOneWidget);
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('unassignedBanner')), findsNothing);
+    });
+
+    testWidgets('no banner while one person is shown', (tester) async {
+      final active = ActivePerson.inMemory();
+      await active.select(const PersonFilter.person(1));
+      await _pump(tester, home: const TimelineScreen(), docs: docs(), active: active);
+      expect(find.byKey(const ValueKey('unassignedBanner')), findsNothing);
+    });
+  });
+
+  group('Tamil, large text, 360 dp', () {
+    for (final scale in [1.0, 1.6]) {
+      testWidgets('switcher, sheet and unassigned banner fit at ${scale}x', (tester) async {
+        final active = ActivePerson.inMemory();
+        await _pump(
+          tester,
+          home: const TimelineScreen(),
+          active: active,
+          docs: [doc(1, 'Synthetic lab', DateTime(2026, 9, 1)), doc(2, 'Loose', DateTime(2026, 9, 2))],
+          people: FakePersonRepository([
+            Person(id: 1, name: 'கனிமொழி செல்வராஜ்', relation: 'மகள்', createdAt: DateTime(2026, 1, 1)),
+          ]),
+          textScale: scale,
+          size: const Size(360, 1600),
+          locale: AppLanguages.tamil,
+        );
+        expect(tester.takeException(), isNull);
+        expect(find.text('பார்ப்பது: அனைவரும்'), findsOneWidget);
+        expect(find.byKey(const ValueKey('unassignedBanner')), findsOneWidget);
+        await tester.tap(activePersonPill);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        await tester.tap(find.text('கனிமொழி செல்வராஜ்'));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(find.text('பார்ப்பது: கனிமொழி செல்வராஜ்'), findsOneWidget);
+      });
+
+      testWidgets('review "For" row and "Who is this for?" fit at ${scale}x', (tester) async {
+        final picker = FakePicker();
+        await _pump(
+          tester,
+          home: const TimelineScreen(),
+          picker: picker,
+          people: FakePersonRepository([
+            Person(id: 1, name: 'கனிமொழி செல்வராஜ்', relation: 'மகள்', createdAt: DateTime(2026, 1, 1)),
+          ]),
+          textScale: scale,
+          size: const Size(360, 2400),
+          locale: AppLanguages.tamil,
+        );
+        await tester.tap(find.byType(FloatingActionButton));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(lookupAppLocalizations(AppLanguages.tamil).addRecordChoosePdf));
+        await tester.pump();
+        picker.next.complete(PickedDocument.ownedCopy('/cache/synthetic.pdf', DocumentFileKind.pdf));
+        await _settle(tester);
+        expect(tester.takeException(), isNull);
+        expect(find.text('இது யாருக்கு?'), findsOneWidget);
+        await tester.tap(find.textContaining('கனிமொழி செல்வராஜ்'));
+        await _settle(tester);
+        expect(tester.takeException(), isNull);
+        expect(find.text('யாருக்கு: கனிமொழி செல்வராஜ்'), findsOneWidget);
+      });
+    }
+  });
+
+  testWidgets('savedToMessage names the person or says it is unassigned', (tester) async {
+    final l = lookupAppLocalizations(AppLanguages.english);
+    expect(savedToMessage(1, _family(), l), "Saved to Kanimozhi's records");
+    expect(savedToMessage(null, _family(), l), 'Saved · not assigned to anyone yet');
+  });
+}
