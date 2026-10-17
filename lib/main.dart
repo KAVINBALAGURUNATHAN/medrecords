@@ -10,6 +10,7 @@ import 'app.dart';
 import 'app_scope.dart';
 import 'core/config/app_features.dart';
 import 'core/perf/frame_stats.dart';
+import 'core/security/app_logger.dart';
 import 'core/security/secret_store.dart';
 import 'core/security/secure_startup.dart';
 import 'core/utils/device_boot_clock.dart';
@@ -29,6 +30,7 @@ import 'features/medicines/application/reminder_sync.dart';
 import 'features/medicines/data/drift_dose_log_repository.dart';
 import 'features/medicines/data/drift_medicines_repository.dart';
 import 'features/medicines/data/local_notifications_gateway.dart';
+import 'features/people/application/active_person.dart';
 import 'features/people/data/drift_person_repository.dart';
 import 'features/onboarding/application/onboarding_settings.dart';
 import 'features/settings/application/language_settings.dart';
@@ -72,12 +74,15 @@ Future<void> main() async {
   final cloudConsent = CloudConsentPreference(OsSecretStore());
   // English (default) or Tamil; Tamil month names for dates.
   final language = LanguageSettings(OsSecretStore());
+  // Whose records the app shows (one value for every tab); restored here.
+  final activePerson = ActivePerson(OsSecretStore());
   final settingsLoaded = Future.wait([
     initAppDateFormatting().then((_) => language.load()),
     lock.load(),
     onboarding.load(),
     reminderSettings.load(),
     cloudConsent.load().then((_) {}),
+    activePerson.load(),
   ]);
   // Tamil names of medical words + names kept as written in translations
   // (bundled, offline). Read while the storage opens.
@@ -173,10 +178,15 @@ Future<void> main() async {
     });
   }
 
+  final people = DriftPersonRepository(database);
+  // A removed family member stops being the active person.
+  people.watchAll().listen(activePerson.reconcile, onError: (Object e) => AppLogger.error('active_person_watch', e));
+
   Widget app = AppScope(
     documents: repository,
     search: LocalDocumentSearch(repository),
-    people: DriftPersonRepository(database),
+    people: people,
+    activePerson: activePerson,
     emergency: DriftEmergencyRepository(database),
     medicines: medicines,
     appointments: appointments,

@@ -3806,6 +3806,118 @@ class AppLocalizationsTa extends AppLocalizations {
   String get onboardingLockTurnOn => 'ஆப் பூட்டை இயக்கு';
 
   @override
+  String peopleViewing(String name) {
+    return 'பார்ப்பது: $name';
+  }
+
+  @override
+  String peopleViewingSemantics(String name) {
+    return 'பார்ப்பது: $name. மாற்ற தட்டுங்கள்';
+  }
+
+  @override
+  String get peopleEveryone => 'அனைவரும்';
+
+  @override
+  String get peopleEveryoneHint => 'எல்லாக் குடும்ப உறுப்பினர்களும்';
+
+  @override
+  String get peopleUnassignedHint => 'இன்னும் யாருக்கும் ஒதுக்கப்படாத பதிவுகள்';
+
+  @override
+  String get peopleSwitchTitle => 'யாருடைய பதிவுகளைக் காட்ட வேண்டும்?';
+
+  @override
+  String get peopleSwitchHint =>
+      'நீங்கள் சேர்ப்பவை அனைத்தும் இங்கே தேர்ந்தெடுத்தவருக்குச் சேமிக்கப்படும்.';
+
+  @override
+  String peopleForPerson(String name) {
+    return 'யாருக்கு: $name';
+  }
+
+  @override
+  String peopleForSemantics(String name) {
+    return 'இந்தப் பதிவு $name அவர்களுக்கு. மாற்ற தட்டுங்கள்';
+  }
+
+  @override
+  String get peopleWhoIsThisFor => 'இது யாருக்கு?';
+
+  @override
+  String get peopleWhoIsThisForHint =>
+      'குடும்ப உறுப்பினரைத் தேர்ந்தெடுங்கள். பதிவு அவரது பதிவுகளில் சேமிக்கப்படும்.';
+
+  @override
+  String get peopleDecideLater => 'தெரியவில்லை — பிறகு சொல்கிறேன்';
+
+  @override
+  String peopleSavedTo(String name) {
+    return '$name அவர்களின் பதிவுகளில் சேமிக்கப்பட்டது';
+  }
+
+  @override
+  String get peopleSavedUnassigned =>
+      'சேமிக்கப்பட்டது · இன்னும் யாருக்கும் ஒதுக்கப்படவில்லை';
+
+  @override
+  String peopleUnassignedBanner(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count பதிவுகள் யாருக்கும் ஒதுக்கப்படவில்லை',
+      one: '1 பதிவு யாருக்கும் ஒதுக்கப்படவில்லை',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get peopleAssign => 'ஒதுக்கு';
+
+  @override
+  String get peopleAssignTitle => 'பதிவுகளை ஒதுக்கு';
+
+  @override
+  String get peopleAssignHint =>
+      'பதிவுகளைத் தேர்ந்தெடுங்கள், பிறகு அவை யாருடையவை என்று தேர்ந்தெடுங்கள்.';
+
+  @override
+  String get peopleSelectAll => 'எல்லாம் தேர்ந்தெடு';
+
+  @override
+  String peopleAssignCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count பதிவுகளை ஒதுக்கு',
+      one: '1 பதிவை ஒதுக்கு',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get peopleAssignWho => 'யாருக்கு ஒதுக்க வேண்டும்?';
+
+  @override
+  String peopleAssigned(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count பதிவுகள் $name அவர்களுக்கு ஒதுக்கப்பட்டன',
+      one: '1 பதிவு $name அவர்களுக்கு ஒதுக்கப்பட்டது',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get peopleAssignFailed =>
+      'பதிவுகளை ஒதுக்க முடியவில்லை. மீண்டும் முயற்சி செய்யுங்கள்.';
+
+  @override
+  String get peopleNothingToAssign =>
+      'எல்லாப் பதிவுகளும் யாருக்காவது ஒதுக்கப்பட்டுள்ளன.';
+
+  @override
   String get rvReasonFutureDate =>
       'இந்தத் தேதி இன்றைக்குப் பிறகு வருகிறது. ஆவணத் தேதியைச் சரிபாருங்கள்.';
 

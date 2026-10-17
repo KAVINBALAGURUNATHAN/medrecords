@@ -3783,6 +3783,116 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingLockTurnOn => 'Turn on app lock';
 
   @override
+  String peopleViewing(String name) {
+    return 'Viewing: $name';
+  }
+
+  @override
+  String peopleViewingSemantics(String name) {
+    return 'Viewing: $name. Tap to change';
+  }
+
+  @override
+  String get peopleEveryone => 'Everyone';
+
+  @override
+  String get peopleEveryoneHint => 'All family members';
+
+  @override
+  String get peopleUnassignedHint => 'Records not assigned to anyone yet';
+
+  @override
+  String get peopleSwitchTitle => 'Whose records to show?';
+
+  @override
+  String get peopleSwitchHint =>
+      'Everything you add is saved for the person chosen here.';
+
+  @override
+  String peopleForPerson(String name) {
+    return 'For: $name';
+  }
+
+  @override
+  String peopleForSemantics(String name) {
+    return 'This record is for $name. Tap to change';
+  }
+
+  @override
+  String get peopleWhoIsThisFor => 'Who is this for?';
+
+  @override
+  String get peopleWhoIsThisForHint =>
+      'Choose the family member. The record is saved in their records.';
+
+  @override
+  String get peopleDecideLater => 'Not sure — decide later';
+
+  @override
+  String peopleSavedTo(String name) {
+    return 'Saved to $name\'s records';
+  }
+
+  @override
+  String get peopleSavedUnassigned => 'Saved · not assigned to anyone yet';
+
+  @override
+  String peopleUnassignedBanner(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count records are not assigned to anyone',
+      one: '1 record is not assigned to anyone',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get peopleAssign => 'Assign';
+
+  @override
+  String get peopleAssignTitle => 'Assign records';
+
+  @override
+  String get peopleAssignHint =>
+      'Select records, then choose who they belong to.';
+
+  @override
+  String get peopleSelectAll => 'Select all';
+
+  @override
+  String peopleAssignCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Assign $count records',
+      one: 'Assign 1 record',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get peopleAssignWho => 'Assign to whom?';
+
+  @override
+  String peopleAssigned(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count records assigned to $name',
+      one: '1 record assigned to $name',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get peopleAssignFailed =>
+      'Unable to assign the records. Please try again.';
+
+  @override
+  String get peopleNothingToAssign => 'Every record is assigned to someone.';
+
+  @override
   String get rvReasonFutureDate =>
       'This date is after today. Check the document date.';
 

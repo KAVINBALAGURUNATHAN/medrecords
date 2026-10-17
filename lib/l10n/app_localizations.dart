@@ -5936,6 +5936,150 @@ abstract class AppLocalizations {
   /// **'Turn on app lock'**
   String get onboardingLockTurnOn;
 
+  /// No description provided for @peopleViewing.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewing: {name}'**
+  String peopleViewing(String name);
+
+  /// No description provided for @peopleViewingSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewing: {name}. Tap to change'**
+  String peopleViewingSemantics(String name);
+
+  /// No description provided for @peopleEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone'**
+  String get peopleEveryone;
+
+  /// No description provided for @peopleEveryoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'All family members'**
+  String get peopleEveryoneHint;
+
+  /// No description provided for @peopleUnassignedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Records not assigned to anyone yet'**
+  String get peopleUnassignedHint;
+
+  /// No description provided for @peopleSwitchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Whose records to show?'**
+  String get peopleSwitchTitle;
+
+  /// No description provided for @peopleSwitchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything you add is saved for the person chosen here.'**
+  String get peopleSwitchHint;
+
+  /// No description provided for @peopleForPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'For: {name}'**
+  String peopleForPerson(String name);
+
+  /// No description provided for @peopleForSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'This record is for {name}. Tap to change'**
+  String peopleForSemantics(String name);
+
+  /// No description provided for @peopleWhoIsThisFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Who is this for?'**
+  String get peopleWhoIsThisFor;
+
+  /// No description provided for @peopleWhoIsThisForHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the family member. The record is saved in their records.'**
+  String get peopleWhoIsThisForHint;
+
+  /// No description provided for @peopleDecideLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sure — decide later'**
+  String get peopleDecideLater;
+
+  /// No description provided for @peopleSavedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to {name}\'s records'**
+  String peopleSavedTo(String name);
+
+  /// No description provided for @peopleSavedUnassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved · not assigned to anyone yet'**
+  String get peopleSavedUnassigned;
+
+  /// No description provided for @peopleUnassignedBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 record is not assigned to anyone} other{{count} records are not assigned to anyone}}'**
+  String peopleUnassignedBanner(int count);
+
+  /// No description provided for @peopleAssign.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign'**
+  String get peopleAssign;
+
+  /// No description provided for @peopleAssignTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign records'**
+  String get peopleAssignTitle;
+
+  /// No description provided for @peopleAssignHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select records, then choose who they belong to.'**
+  String get peopleAssignHint;
+
+  /// No description provided for @peopleSelectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get peopleSelectAll;
+
+  /// No description provided for @peopleAssignCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Assign 1 record} other{Assign {count} records}}'**
+  String peopleAssignCount(int count);
+
+  /// No description provided for @peopleAssignWho.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign to whom?'**
+  String get peopleAssignWho;
+
+  /// No description provided for @peopleAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 record assigned to {name}} other{{count} records assigned to {name}}}'**
+  String peopleAssigned(int count, String name);
+
+  /// No description provided for @peopleAssignFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to assign the records. Please try again.'**
+  String get peopleAssignFailed;
+
+  /// No description provided for @peopleNothingToAssign.
+  ///
+  /// In en, this message translates to:
+  /// **'Every record is assigned to someone.'**
+  String get peopleNothingToAssign;
+
   /// No description provided for @rvReasonFutureDate.
   ///
   /// In en, this message translates to:

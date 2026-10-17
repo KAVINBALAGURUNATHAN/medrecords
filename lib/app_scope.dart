@@ -10,6 +10,7 @@ import 'features/medicines/application/reminder_scheduler.dart';
 import 'features/medicines/application/reminder_settings.dart';
 import 'features/medicines/domain/dose_log_repository.dart';
 import 'features/medicines/domain/medicines_repository.dart';
+import 'features/people/application/active_person.dart';
 import 'features/people/domain/person_repository.dart';
 import 'features/settings/application/language_settings.dart';
 import 'features/processing/application/document_processing_service.dart';
@@ -38,8 +39,9 @@ class AppScope extends InheritedWidget {
     this.glossary,
     this.translation,
     this.picker = const DocumentPicker(),
+    ActivePerson? activePerson,
     required super.child,
-  });
+  }) : _activePerson = activePerson;
 
   final DocumentRepository documents;
   final DocumentSearch search;
@@ -91,6 +93,15 @@ class AppScope extends InheritedWidget {
   /// "Show in Tamil" for document text (on-device). Null hides it.
   final DocumentTranslation? translation;
 
+  final ActivePerson? _activePerson;
+
+  /// Whose records every tab shows, and who new records, medicines and
+  /// appointments are for. Without one given (tests), one in-memory value
+  /// is shared by everything using the same document repository.
+  ActivePerson get activePerson => _activePerson ?? (_fallbackActive[documents] ??= ActivePerson.inMemory());
+
+  static final _fallbackActive = Expando<ActivePerson>('activePerson');
+
   static AppScope of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<AppScope>()!;
 
@@ -111,5 +122,6 @@ class AppScope extends InheritedWidget {
       language != oldWidget.language ||
       glossary != oldWidget.glossary ||
       translation != oldWidget.translation ||
-      picker != oldWidget.picker;
+      picker != oldWidget.picker ||
+      _activePerson != oldWidget._activePerson;
 }
