@@ -10,6 +10,7 @@ import '../../../core/utils/date_format.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../documents/domain/medical_document.dart';
 import '../domain/document_reminders.dart';
+import '../domain/schedule_suggestions.dart';
 import '../domain/dose_time.dart';
 import '../domain/medication_plan.dart';
 import '../domain/medicines_repository.dart';
@@ -58,6 +59,7 @@ Future<void> offerRemindersAfterSave(
       canSchedule: appointments != null,
       hasAppointment: appointments != null &&
           (await appointments.watchAll().first).any((a) => a.sourceDocumentId == saved.id),
+      usual: scope.reminderSettings?.usualTimes ?? UsualTimes.defaults,
     );
   } catch (e) {
     AppLogger.error('document_reminders_find', e);

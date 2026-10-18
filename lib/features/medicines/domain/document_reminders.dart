@@ -5,6 +5,7 @@ import '../../documents/domain/medical_document.dart';
 import 'medication_plan.dart';
 import 'prescription_prefill.dart';
 import 'reminder.dart';
+import 'schedule_suggestions.dart';
 
 /// What a reminder found in a saved document is for.
 enum FoundReminderKind {
@@ -71,6 +72,7 @@ List<FoundReminder> remindersFoundIn(
   required DateTime now,
   bool canSchedule = false,
   bool hasAppointment = false,
+  UsualTimes usual = UsualTimes.defaults,
 }) {
   final out = <FoundReminder>[];
   final today = dateOnly(now);
@@ -79,7 +81,7 @@ List<FoundReminder> remindersFoundIn(
     if (m.name.trim().isEmpty) continue;
     if (plans.any((p) => p.documentId == doc.id && sameMedicine(p.medicineName, m.name))) continue;
     if (out.any((f) => f.medicine != null && sameMedicine(f.medicine!.name, m.name))) continue;
-    final prefill = prefillFromPrescription(doc, m, today: now);
+    final prefill = prefillFromPrescription(doc, m, today: now, usual: usual);
     final draft = prefill.draft;
     if (draft.asNeeded) continue;
     if (draft.endDate case final end? when dateOnly(end).isBefore(today)) continue;

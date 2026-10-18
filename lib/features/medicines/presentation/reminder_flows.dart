@@ -42,7 +42,12 @@ Future<void> setUpRemindersFromPrescription(BuildContext context, MedicalDocumen
   final repo = AppScope.of(context).medicines;
   if (repo == null) return;
   final messenger = ScaffoldMessenger.of(context);
-  final prefill = prefillFromPrescription(doc, medicine, today: appNow());
+  final prefill = prefillFromPrescription(
+    doc,
+    medicine,
+    today: appNow(),
+    usual: AppScope.of(context).reminderSettings?.usualTimes ?? UsualTimes.defaults,
+  );
   final draft = await showPlanSetupSheet(
     context,
     initial: prefill.draft,

@@ -1,6 +1,7 @@
 import '../../documents/domain/document_type.dart';
 import '../../documents/domain/medical_details.dart';
 import '../../documents/domain/medical_document.dart';
+import 'dose_time.dart';
 import 'medication_plan.dart';
 import 'schedule_suggestions.dart';
 
@@ -18,8 +19,14 @@ class PrescriptionPrefill {
 
 /// Name, dosage and instructions copied as written; times and end date
 /// only suggested from the written frequency and duration. The start date
-/// is the prescription date (today when it has none).
-PrescriptionPrefill prefillFromPrescription(MedicalDocument doc, Medicine m, {required DateTime today}) {
+/// is the prescription date (today when it has none). Suggested parts of
+/// the day use the user's [usual] times.
+PrescriptionPrefill prefillFromPrescription(
+  MedicalDocument doc,
+  Medicine m, {
+  required DateTime today,
+  UsualTimes usual = UsualTimes.defaults,
+}) {
   final schedule = suggestSchedule(m.frequency, dosage: m.dosage);
   final end = suggestEndDate(m.duration, doc.documentDate);
   return PrescriptionPrefill(
@@ -31,7 +38,7 @@ PrescriptionPrefill prefillFromPrescription(MedicalDocument doc, Medicine m, {re
       instructions: m.instructions,
       startDate: dateOnly(doc.documentDate ?? today),
       endDate: end,
-      times: schedule.times,
+      times: DoseTime.normalize(schedule.times.map(usual.remap)),
       asNeeded: schedule.asNeeded,
     ),
     schedule: schedule,

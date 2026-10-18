@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../../core/security/app_logger.dart';
 import '../../../core/security/secret_store.dart';
+import '../domain/schedule_suggestions.dart';
 
 /// Reminder preferences. "Show medicine names in notifications" is off by
 /// default: notifications can be read on the lock screen. "Set reminders
@@ -14,12 +15,18 @@ class ReminderSettings extends ChangeNotifier {
   static const _autoKey = 'reminders.auto_from_documents';
   static const _alarmKey = 'reminders.alarm_mode';
   static const _missedNudgeKey = 'reminders.missed_nudge';
+  static const _usualTimesKey = 'reminders.usual_times';
 
   final SecretStore _store;
   bool _showNames = false;
   bool _autoFromDocuments = false;
   bool _alarmMode = false;
   bool _missedNudge = false;
+  UsualTimes _usualTimes = UsualTimes.defaults;
+
+  /// The clock times for morning, afternoon, evening and night used when a
+  /// new medicine plan is set up. Saved plans keep their own times.
+  UsualTimes get usualTimes => _usualTimes;
 
   bool get showNames => _showNames;
 
@@ -41,12 +48,14 @@ class ReminderSettings extends ChangeNotifier {
       _autoFromDocuments = await _store.read(_autoKey) == 'true';
       _alarmMode = await _store.read(_alarmKey) == 'true';
       _missedNudge = await _store.read(_missedNudgeKey) == 'true';
+      _usualTimes = UsualTimes.decode(await _store.read(_usualTimesKey));
     } catch (e) {
       AppLogger.error('reminder_settings_load', e);
       _showNames = false;
       _autoFromDocuments = false;
       _alarmMode = false;
       _missedNudge = false;
+      _usualTimes = UsualTimes.defaults;
     }
     notifyListeners();
   }
@@ -58,6 +67,16 @@ class ReminderSettings extends ChangeNotifier {
   Future<void> setAlarmMode(bool value) => _set(_alarmKey, value, () => _alarmMode = value);
 
   Future<void> setMissedNudge(bool value) => _set(_missedNudgeKey, value, () => _missedNudge = value);
+
+  Future<void> setUsualTimes(UsualTimes value) async {
+    _usualTimes = value;
+    notifyListeners();
+    try {
+      await _store.write(_usualTimesKey, value.encode());
+    } catch (e) {
+      AppLogger.error('reminder_settings_save', e);
+    }
+  }
 
   Future<void> _set(String key, bool value, void Function() apply) async {
     apply();
