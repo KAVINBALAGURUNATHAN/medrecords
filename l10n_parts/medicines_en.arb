@@ -953,5 +953,13 @@
         "type": "String"
       }
     }
+  },
+  "medNotifMedicineTitleAt": "Medicine reminder · {time}",
+  "@medNotifMedicineTitleAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   }
 }

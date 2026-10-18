@@ -4724,6 +4724,12 @@ abstract class AppLocalizations {
   /// **'{part}: {time}. New medicines will use this time.'**
   String medUsualTimeSaved(String part, String time);
 
+  /// No description provided for @medNotifMedicineTitleAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine reminder · {time}'**
+  String medNotifMedicineTitleAt(String time);
+
   /// No description provided for @sumIntro.
   ///
   /// In en, this message translates to:

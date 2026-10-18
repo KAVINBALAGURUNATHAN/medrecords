@@ -126,6 +126,9 @@ abstract final class NotificationText {
   // Getters, not constants: the texts follow the language the user picked
   // ([currentL10n]) when the reminders are (re)scheduled.
   static String get medicineTitle => currentL10n.medNotifMedicineTitle;
+
+  /// "Medicine reminder · 8:00 AM": the exact dose time, nothing medical.
+  static String medicineTitleAt(DoseTime t) => currentL10n.medNotifMedicineTitleAt(formatClockTime12(t.format()));
   static String get hiddenMedicineBody => currentL10n.medNotifHiddenMedicineBody;
   static String get reminderTitle => currentL10n.medNotifReminderTitle;
   static String get hiddenReminderBody => currentL10n.medNotifHiddenReminderBody;
@@ -256,7 +259,7 @@ abstract final class NotificationPlanner {
             id: NotificationIds.planDaily(p.id, slot),
             at: at,
             daily: true,
-            title: NotificationText.medicineTitle,
+            title: NotificationText.medicineTitleAt(t),
             body: body,
             payload: DosePayload(planId: p.id, time: t).encode(),
           ));
@@ -272,7 +275,7 @@ abstract final class NotificationPlanner {
           out.add(PlannedNotification(
             id: NotificationIds.planOnDay(p.id, slot, day),
             at: at,
-            title: NotificationText.medicineTitle,
+            title: NotificationText.medicineTitleAt(t),
             body: body,
             payload: DosePayload(planId: p.id, time: t, day: day).encode(),
           ));

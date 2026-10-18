@@ -2325,6 +2325,14 @@
       }
     }
   },
+  "medNotifMedicineTitleAt": "Medicine reminder · {time}",
+  "@medNotifMedicineTitleAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "sumIntro": "Prepared from records saved in MedRecords. Values are copied from the original reports; check the originals for details.",
   "sumDisclaimer": "Not medical advice. Discuss results with your doctor.",
   "sumDateNotWritten": "Date not written",

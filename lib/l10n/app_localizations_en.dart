@@ -2995,6 +2995,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String medNotifMedicineTitleAt(String time) {
+    return 'Medicine reminder · $time';
+  }
+
+  @override
   String get sumIntro =>
       'Prepared from records saved in MedRecords. Values are copied from the original reports; check the originals for details.';
 

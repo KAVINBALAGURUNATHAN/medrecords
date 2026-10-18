@@ -3009,6 +3009,11 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
+  String medNotifMedicineTitleAt(String time) {
+    return 'மருந்து நினைவூட்டல் · $time';
+  }
+
+  @override
   String get sumIntro =>
       'MedRecords-இல் சேமித்த பதிவுகளிலிருந்து தயாரிக்கப்பட்டது. மதிப்புகள் அசல் ரிப்போர்ட்டுகளிலிருந்து நகலெடுக்கப்பட்டவை; விவரங்களுக்கு அசல்களைப் பாருங்கள்.';
 
