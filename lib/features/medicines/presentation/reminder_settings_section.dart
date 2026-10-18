@@ -3,6 +3,10 @@ import 'package:flutter/material.dart';
 import '../../../app_scope.dart';
 import '../../../core/theme/app_theme.dart';
 import '../application/reminder_settings.dart';
+import '../domain/dose_log.dart';
+import '../domain/dose_time.dart';
+import 'plan_setup_sheet.dart';
+import 'reminder_widgets.dart';
 import '../../../l10n/l10n.dart';
 import '../../../core/widgets/motion.dart';
 
@@ -94,6 +98,7 @@ class ReminderSettingsSection extends StatelessWidget {
               value: settings.missedNudge,
               onChanged: settings.setMissedNudge,
             ),
+            _UsualTimesRows(settings: settings),
             if (scheduler != null)
               ListTile(
                 minTileHeight: 56,
@@ -112,6 +117,71 @@ class ReminderSettingsSection extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Settings → Reminders → Usual times: the clock time for morning,
+/// afternoon, evening and night that new medicine plans start with.
+class _UsualTimesRows extends StatelessWidget {
+  const _UsualTimesRows({required this.settings});
+
+  final ReminderSettings settings;
+
+  Future<void> _change(BuildContext context, DayPart part) async {
+    final l = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final current = settings.usualTimes.at(part.index);
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: current.hour, minute: current.minute),
+      helpText: part.labelIn(l),
+    );
+    if (picked == null || !context.mounted) return;
+    final time = DoseTime(picked.hour, picked.minute);
+    if (DayPart.of(time.hour) != part) {
+      final (from, to) = dayPartWindow(part);
+      messenger.showSnackBar(SnackBar(
+        content: Text(l.medUsualTimeOutOfRange(part.labelIn(l), formatDoseTime(context, from), formatDoseTime(context, to))),
+      ));
+      return;
+    }
+    await settings.setUsualTimes(settings.usualTimes.withAt(part.index, time));
+    if (!context.mounted) return;
+    messenger.showSnackBar(SnackBar(content: Text(l.medUsualTimeSaved(part.labelIn(l), formatDoseTime(context, time)))));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ListTile(
+          leading: const Icon(AppIcons.schedule, color: AppColors.primary),
+          title: Semantics(header: true, child: Text(l.medUsualTimesTitle)),
+          subtitle: Text(l.medUsualTimesSubtitle),
+        ),
+        for (final part in DayPart.values)
+          ListTile(
+            minTileHeight: 56,
+            leading: Icon(dayPartIcon(part), color: AppColors.primary),
+            title: Text(part.labelIn(l)),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  formatDoseTime(context, settings.usualTimes.at(part.index)),
+                  style: theme.textTheme.titleMedium?.copyWith(color: AppColors.navy, fontFeatures: appNumberFeatures),
+                ),
+                const SizedBox(width: 6),
+                const Icon(AppIcons.edit, size: 20, color: AppColors.primary),
+              ],
+            ),
+            onTap: () => _change(context, part),
+          ),
+      ],
     );
   }
 }
