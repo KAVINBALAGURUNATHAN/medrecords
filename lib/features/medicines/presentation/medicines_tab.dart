@@ -10,6 +10,7 @@ import '../../../core/widgets/confirmation_dialog.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/states.dart';
 import '../../documents/domain/medical_document.dart';
+import '../../documents/domain/medicine_readable.dart';
 import '../../people/domain/person.dart';
 import '../domain/dose_log.dart';
 import '../domain/dose_trends.dart';
@@ -126,6 +127,22 @@ class MedicinesTab extends StatelessWidget {
       ],
     );
   }
+}
+
+/// A plan's instructions for its card: the food timing in the user's
+/// language ("After food"), then anything else as typed.
+String? planInstructionsText(String? instructions, AppLocalizations l) {
+  final written = instructions?.trim() ?? '';
+  if (written.isEmpty) return null;
+  final food = foodTimingIn(written);
+  if (food == null) return written;
+  final label = switch (food) {
+    FoodTiming.before => l.medBeforeFood,
+    FoodTiming.after => l.medAfterFood,
+    FoodTiming.withFood => l.medWithFood,
+  };
+  final rest = setFoodTiming(written, null);
+  return rest.isEmpty ? label : '$label · $rest';
 }
 
 enum _PlanAction { pause, resume, edit, finish, delete }
@@ -262,7 +279,7 @@ class PlanCard extends StatelessWidget {
                           Text('$perDay · $dates', style: muted),
                         ],
                         if (schedule != null) Text(dates, style: muted),
-                        if (plan.instructions case final i? when i.isNotEmpty) Text(i, style: muted),
+                        if (planInstructionsText(plan.instructions, l) case final i?) Text(i, style: muted),
                         if (origin != null) Text(origin, style: muted),
                         if (status == PlanStatus.paused)
                           Padding(
