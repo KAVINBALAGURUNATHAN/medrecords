@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
 
+import '../../../app_scope.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../core/widgets/buttons.dart';
+import '../../../core/widgets/option_chip.dart';
+import '../../documents/domain/medicine_readable.dart';
+import '../domain/dose_log.dart';
 import '../domain/dose_time.dart';
 import '../domain/medication_plan.dart';
+import '../domain/schedule_suggestions.dart';
 import 'reminder_widgets.dart';
 import '../../../l10n/l10n.dart';
 
@@ -28,7 +33,7 @@ Future<MedicationPlanDraft?> showPlanSetupSheet(
   PlanSuggestionInfo? suggestion,
   bool editing = false,
 }) {
-  return showModalBottomSheet<MedicationPlanDraft>(sheetAnimationStyle: AppMotion.sheetStyle, 
+  return showModalBottomSheet<MedicationPlanDraft>(sheetAnimationStyle: AppMotion.sheetStyle,
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
@@ -36,12 +41,50 @@ Future<MedicationPlanDraft?> showPlanSetupSheet(
   );
 }
 
+/// The quick "1-0-1" style patterns and the parts of the day they set.
+const dosePatterns = <String, Set<DayPart>>{
+  '1-0-1': {DayPart.morning, DayPart.night},
+  '1-0-0': {DayPart.morning},
+  '0-0-1': {DayPart.night},
+  '1-1-1': {DayPart.morning, DayPart.afternoon, DayPart.night},
+  '1-1-1-1': {DayPart.morning, DayPart.afternoon, DayPart.evening, DayPart.night},
+};
+
+/// First and last minute of each part of the day (as in [DayPart.of]).
+(DoseTime, DoseTime) dayPartWindow(DayPart part) => switch (part) {
+  DayPart.morning => (const DoseTime(4, 0), const DoseTime(11, 59)),
+  DayPart.afternoon => (const DoseTime(12, 0), const DoseTime(16, 59)),
+  DayPart.evening => (const DoseTime(17, 0), const DoseTime(20, 59)),
+  DayPart.night => (const DoseTime(21, 0), const DoseTime(3, 59)),
+};
+
+IconData dayPartIcon(DayPart part) => switch (part) {
+  DayPart.morning => AppIcons.wbSunny,
+  DayPart.afternoon => AppIcons.lightMode,
+  DayPart.evening => AppIcons.wbTwilight,
+  DayPart.night => AppIcons.bedtime,
+};
+
+/// "8:00 AM", "8:00 AM and 9:00 PM", "8:00 AM, 1:00 PM and 9:00 PM".
+String joinWithAnd(List<String> items, AppLocalizations l) => switch (items.length) {
+  0 => '',
+  1 => items.single,
+  _ => l.medListAnd(items.sublist(0, items.length - 1).join(', '), items.last),
+};
+
+/// Amounts offered as quick choices, stored in the dosage as written here.
+const _amounts = ['½ tablet', '1 tablet', '2 tablets'];
+
 class PlanSetupSheet extends StatefulWidget {
-  const PlanSetupSheet({super.key, required this.initial, this.suggestion, this.editing = false});
+  const PlanSetupSheet({super.key, required this.initial, this.suggestion, this.editing = false, this.usualTimes});
 
   final MedicationPlanDraft initial;
   final PlanSuggestionInfo? suggestion;
   final bool editing;
+
+  /// The times a newly chosen part of the day starts with; from Settings
+  /// when null.
+  final UsualTimes? usualTimes;
 
   @override
   State<PlanSetupSheet> createState() => _PlanSetupSheetState();
@@ -51,11 +94,38 @@ class _PlanSetupSheetState extends State<PlanSetupSheet> {
   late final _name = TextEditingController(text: widget.initial.medicineName);
   late final _dosage = TextEditingController(text: widget.initial.dosage);
   late final _instructions = TextEditingController(text: widget.initial.instructions);
-  late List<DoseTime> _times = DoseTime.normalize(widget.initial.times);
+  final Map<DayPart, DoseTime> _slots = {};
+  final List<DoseTime> _custom = [];
   late bool _asNeeded = widget.initial.asNeeded;
   late DateTime _start = dateOnly(widget.initial.startDate);
   late DateTime? _end = widget.initial.endDate == null ? null : dateOnly(widget.initial.endDate!);
   bool _nameError = false;
+  bool _foodNoMatter = false;
+  String? _slotError;
+  UsualTimes _usual = UsualTimes.defaults;
+
+  @override
+  void initState() {
+    super.initState();
+    // Each time goes to its part of the day; a second time in the same
+    // part is an "other time".
+    for (final t in DoseTime.normalize(widget.initial.times)) {
+      final part = DayPart.of(t.hour);
+      if (_slots.containsKey(part)) {
+        _custom.add(t);
+      } else {
+        _slots[part] = t;
+      }
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _usual = widget.usualTimes ??
+        context.getInheritedWidgetOfExactType<AppScope>()?.reminderSettings?.usualTimes ??
+        UsualTimes.defaults;
+  }
 
   @override
   void dispose() {
@@ -65,19 +135,87 @@ class _PlanSetupSheetState extends State<PlanSetupSheet> {
     super.dispose();
   }
 
-  Future<void> _editTime(int? index) async {
-    final current = index == null ? const DoseTime(8, 0) : _times[index];
+  List<DoseTime> get _times => DoseTime.normalize([..._slots.values, ..._custom]);
+
+  bool get _canSave => _asNeeded || _times.isNotEmpty;
+
+  String? get _matchingPattern {
+    final parts = _slots.keys.toSet();
+    for (final MapEntry(:key, :value) in dosePatterns.entries) {
+      if (value.length == parts.length && value.containsAll(parts)) return key;
+    }
+    return null;
+  }
+
+  Future<DoseTime?> _pickTime(DoseTime initial, String helpText) async {
     final picked = await showTimePicker(
       context: context,
-      initialTime: TimeOfDay(hour: current.hour, minute: current.minute),
-      helpText: index == null ? context.l10n.medAddReminderTime : context.l10n.medChangeReminderTime,
+      initialTime: TimeOfDay(hour: initial.hour, minute: initial.minute),
+      helpText: helpText,
     );
-    if (picked == null || !mounted) return;
+    if (picked == null || !mounted) return null;
+    return DoseTime(picked.hour, picked.minute);
+  }
+
+  void _toggleSlot(DayPart part) {
     setState(() {
-      final list = [..._times];
-      if (index != null) list.removeAt(index);
-      list.add(DoseTime(picked.hour, picked.minute));
-      _times = DoseTime.normalize(list);
+      _slotError = null;
+      if (_slots.remove(part) == null) _slots[part] = _usual.at(part.index);
+      _custom.removeWhere(_slots.values.contains);
+    });
+  }
+
+  Future<void> _editSlot(DayPart part) async {
+    final l = context.l10n;
+    final picked = await _pickTime(_slots[part] ?? _usual.at(part.index), l.medChangeReminderTime);
+    if (picked == null) return;
+    setState(() {
+      if (DayPart.of(picked.hour) != part) {
+        final (from, to) = dayPartWindow(part);
+        _slotError = l.medSlotOutOfRange(part.labelIn(l), formatDoseTime(context, from), formatDoseTime(context, to));
+        return;
+      }
+      _slotError = null;
+      _slots[part] = picked;
+      _custom.remove(picked);
+    });
+  }
+
+  void _applyPattern(Set<DayPart> parts) {
+    setState(() {
+      _slotError = null;
+      final kept = {for (final p in parts) p: _slots[p] ?? _usual.at(p.index)};
+      _slots
+        ..clear()
+        ..addAll(kept);
+      _custom.removeWhere(_slots.values.contains);
+    });
+  }
+
+  /// "Other time…": an exact time outside the tiles. Starts at the next
+  /// whole hour.
+  Future<void> _editCustom(int? index) async {
+    final l = context.l10n;
+    final now = appNow();
+    final initial = index == null ? DoseTime((now.hour + 1) % 24, 0) : _custom[index];
+    final picked = await _pickTime(initial, index == null ? l.medAddReminderTime : l.medChangeReminderTime);
+    if (picked == null) return;
+    setState(() {
+      if (index != null) _custom.removeAt(index);
+      if (!_slots.containsValue(picked) && !_custom.contains(picked)) _custom.add(picked);
+      _custom.sort();
+    });
+  }
+
+  void _setAmount(String amount) {
+    final same = _dosage.text.trim() == amount;
+    setState(() => _dosage.text = same ? '' : amount);
+  }
+
+  void _setFood(FoodTiming? timing, {bool noMatter = false}) {
+    setState(() {
+      _foodNoMatter = noMatter;
+      _instructions.text = setFoodTiming(_instructions.text, timing);
     });
   }
 
@@ -107,6 +245,7 @@ class _PlanSetupSheetState extends State<PlanSetupSheet> {
       setState(() => _nameError = true);
       return;
     }
+    if (!_canSave) return;
     Navigator.pop(
       context,
       MedicationPlanDraft(
@@ -123,6 +262,157 @@ class _PlanSetupSheetState extends State<PlanSetupSheet> {
     );
   }
 
+  /// "Reminders at 8:00 AM and 9:00 PM (morning and night, 1-0-1)".
+  String _summary(AppLocalizations l) {
+    final times = joinWithAnd([for (final t in _times) formatDoseTime(context, t)], l);
+    final parts = [
+      for (final p in DayPart.values)
+        if (_slots.containsKey(p)) p.labelIn(l).toLowerCase(),
+    ];
+    final pattern = _custom.isEmpty ? _matchingPattern : null;
+    final details = [if (parts.isNotEmpty) joinWithAnd(parts, l), ?pattern];
+    return details.isEmpty ? l.medTimesSummary(times) : l.medTimesSummaryDetails(times, details.join(', '));
+  }
+
+  Widget _tile(DayPart part, AppLocalizations l, ThemeData theme) {
+    final selected = _slots.containsKey(part);
+    final time = _slots[part] ?? _usual.at(part.index);
+    final timeText = formatDoseTime(context, time);
+    final timeStyle = theme.textTheme.titleLarge?.copyWith(
+      color: selected ? AppColors.navy : AppColors.textSecondary,
+      fontFeatures: appNumberFeatures,
+    );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Material(
+        color: selected ? AppColors.lightBlue : AppColors.card,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.control),
+          side: BorderSide(color: selected ? AppColors.primary : AppColors.border, width: selected ? 2 : 1),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Semantics(
+          checked: selected,
+          label: l.medSlotTileSemantics(part.labelIn(l), timeText),
+          excludeSemantics: !selected,
+          child: InkWell(
+            onTap: () => _toggleSlot(part),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 72),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+                child: Row(
+                  children: [
+                    Icon(dayPartIcon(part), color: AppColors.primary, fill: selected ? 1 : 0, size: 28),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          ExcludeSemantics(child: Text(part.labelIn(l), style: theme.textTheme.titleMedium)),
+                          if (selected)
+                            Semantics(
+                              button: true,
+                              label: l.medChangeSlotTime(part.labelIn(l), timeText),
+                              excludeSemantics: true,
+                              child: TextButton(
+                                onPressed: () => _editSlot(part),
+                                style: TextButton.styleFrom(
+                                  minimumSize: const Size(48, 48),
+                                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                                  alignment: Alignment.centerLeft,
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Flexible(child: Text(timeText, style: timeStyle)),
+                                    const SizedBox(width: 6),
+                                    const Icon(AppIcons.edit, size: 20, color: AppColors.primary),
+                                  ],
+                                ),
+                              ),
+                            )
+                          else
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 4),
+                              child: ExcludeSemantics(child: Text(timeText, style: timeStyle)),
+                            ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Icon(
+                      selected ? AppIcons.checkCircle : AppIcons.radioButtonUnchecked,
+                      fill: selected ? 1 : 0,
+                      color: selected ? AppColors.primary : AppColors.textSecondary,
+                      size: 28,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _timesSection(AppLocalizations l, ThemeData theme) {
+    final pattern = _matchingPattern;
+    return [
+      const SizedBox(height: 8),
+      Semantics(header: true, child: Text(l.medWhenTakeIt, style: theme.textTheme.titleMedium)),
+      const SizedBox(height: 8),
+      for (final part in DayPart.values) _tile(part, l, theme),
+      if (_slotError case final e?)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Text(e, style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.errorStrong)),
+        ),
+      Text(l.medQuickPatterns, style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textSecondary)),
+      Wrap(
+        spacing: 8,
+        children: [
+          for (final MapEntry(key: code, value: parts) in dosePatterns.entries)
+            OptionChip(label: code, selected: pattern == code && _custom.isEmpty, onSelected: () => _applyPattern(parts)),
+        ],
+      ),
+      const SizedBox(height: 4),
+      if (_custom.isNotEmpty)
+        Text(l.medOtherTimesLabel, style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textSecondary)),
+      Wrap(
+        spacing: 8,
+        children: [
+          for (final (i, t) in _custom.indexed)
+            InputChip(
+              label: Text(formatDoseTime(context, t)),
+              tooltip: l.medChangeTimeTooltip(formatDoseTime(context, t)),
+              materialTapTargetSize: MaterialTapTargetSize.padded,
+              onPressed: () => _editCustom(i),
+              onDeleted: () => setState(() => _custom.removeAt(i)),
+              deleteButtonTooltipMessage: l.medRemoveTimeTooltip(formatDoseTime(context, t)),
+            ),
+          ActionChip(
+            avatar: const Icon(AppIcons.schedule, size: 18, color: AppColors.primary),
+            label: Text(l.medOtherTime),
+            materialTapTargetSize: MaterialTapTargetSize.padded,
+            onPressed: () => _editCustom(null),
+          ),
+        ],
+      ),
+      if (_times.isNotEmpty) ...[
+        const SizedBox(height: 8),
+        Semantics(
+          liveRegion: true,
+          child: Text(
+            _summary(l),
+            style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600, color: AppColors.navy),
+          ),
+        ),
+      ],
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -130,6 +420,9 @@ class _PlanSetupSheetState extends State<PlanSetupSheet> {
     final today = dateOnly(appNow());
     final endPassed = _end != null && _end!.isBefore(today);
     final l = context.l10n;
+    final food = foodTimingIn(_instructions.text);
+    final amount = _dosage.text.trim();
+    final muted = theme.textTheme.bodySmall?.copyWith(color: AppColors.textSecondary);
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: ListView(
@@ -156,13 +449,6 @@ class _PlanSetupSheetState extends State<PlanSetupSheet> {
               if (_nameError) setState(() => _nameError = false);
             },
           ),
-          TextField(controller: _dosage, decoration: InputDecoration(labelText: l.medDoseOptional, hintText: l.medDoseHint)),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _instructions,
-            decoration: InputDecoration(labelText: l.medInstructionsOptional, hintText: l.medInstructionsHint),
-          ),
-          const SizedBox(height: 8),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: Text(l.medPlanOnlyWhenNeeded),
@@ -171,38 +457,47 @@ class _PlanSetupSheetState extends State<PlanSetupSheet> {
             onChanged: (v) => setState(() => _asNeeded = v),
           ),
           if (!_asNeeded) ...[
-            const SizedBox(height: 4),
-            Text(
-              s != null && s.timesSuggested ? l.medReminderTimesSuggested : l.medReminderTimes,
-              style: theme.textTheme.titleSmall,
-            ),
-            const SizedBox(height: 4),
-            if (_times.isEmpty)
-              Text(
-                l.medNoTimesYet,
-                style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
-              ),
-            Wrap(
-              spacing: 8,
-              children: [
-                for (final (i, t) in _times.indexed)
-                  InputChip(
-                    label: Text(formatDoseTime(context, t)),
-                    tooltip: l.medChangeTimeTooltip(formatDoseTime(context, t)),
-                    materialTapTargetSize: MaterialTapTargetSize.padded,
-                    onPressed: () => _editTime(i),
-                    onDeleted: () => setState(() => _times = [..._times]..removeAt(i)),
-                    deleteButtonTooltipMessage: l.medRemoveTimeTooltip(formatDoseTime(context, t)),
-                  ),
-                ActionChip(
-                  avatar: const Icon(AppIcons.add, size: 18, color: AppColors.primary),
-                  label: Text(l.medAddTime),
-                  materialTapTargetSize: MaterialTapTargetSize.padded,
-                  onPressed: () => _editTime(null),
-                ),
-              ],
-            ),
+            if (s != null && s.timesSuggested) Text(l.medReminderTimesSuggested, style: muted),
+            ..._timesSection(l, theme),
           ],
+          const SizedBox(height: 16),
+          Text(l.medAmountEachTime, style: theme.textTheme.titleSmall),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final (i, a) in _amounts.indexed)
+                OptionChip(
+                  label: i == 2 ? l.medUnitTablets('2') : l.medUnitTablet(i == 0 ? '½' : '1'),
+                  selected: amount == a,
+                  onSelected: () => _setAmount(a),
+                ),
+            ],
+          ),
+          TextField(
+            controller: _dosage,
+            decoration: InputDecoration(labelText: l.medDoseOptional, hintText: l.medDoseHint),
+            onChanged: (_) => setState(() {}),
+          ),
+          const SizedBox(height: 16),
+          Text(l.medFoodQuestion, style: theme.textTheme.titleSmall),
+          Wrap(
+            spacing: 8,
+            children: [
+              OptionChip(label: l.medBeforeFood, selected: food == FoodTiming.before, onSelected: () => _setFood(FoodTiming.before)),
+              OptionChip(label: l.medAfterFood, selected: food == FoodTiming.after, onSelected: () => _setFood(FoodTiming.after)),
+              OptionChip(label: l.medWithFood, selected: food == FoodTiming.withFood, onSelected: () => _setFood(FoodTiming.withFood)),
+              OptionChip(
+                label: l.medFoodNoMatter,
+                selected: food == null && _foodNoMatter,
+                onSelected: () => _setFood(null, noMatter: true),
+              ),
+            ],
+          ),
+          TextField(
+            controller: _instructions,
+            decoration: InputDecoration(labelText: l.medInstructionsOptional, hintText: l.medInstructionsHint),
+            onChanged: (_) => setState(() {}),
+          ),
           const SizedBox(height: 8),
           DateRow(label: l.medStartDate, value: formatLongDate(_start, locale: l.localeName), onTap: () => _pickDate(start: true)),
           DateRow(
@@ -221,12 +516,17 @@ class _PlanSetupSheetState extends State<PlanSetupSheet> {
               ),
             ),
           const SizedBox(height: 12),
-          Text(
-            l.medSetupDisclaimer,
-            style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
-          ),
+          Text(l.medSetupDisclaimer, style: muted),
           const SizedBox(height: 16),
-          PrimaryButton(label: l.save, icon: AppIcons.check, onPressed: _save),
+          if (!_canSave)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(
+                l.medNoTimesChosenHint,
+                style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.errorStrong),
+              ),
+            ),
+          PrimaryButton(label: l.save, icon: AppIcons.check, onPressed: _canSave ? _save : null),
           const SizedBox(height: 8),
           SecondaryButton(label: l.cancel, onPressed: () => Navigator.pop(context)),
         ],
