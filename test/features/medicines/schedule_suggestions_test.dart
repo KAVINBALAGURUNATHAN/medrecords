@@ -12,8 +12,8 @@ void main() {
       expect(times('BD'), ['08:00', '21:00']);
       expect(times('B.D.'), ['08:00', '21:00']);
       expect(times('twice a day'), ['08:00', '21:00']);
-      expect(times('TDS'), ['08:00', '14:00', '21:00']);
-      expect(times('tid'), ['08:00', '14:00', '21:00']);
+      expect(times('TDS'), ['08:00', '13:00', '21:00']);
+      expect(times('tid'), ['08:00', '13:00', '21:00']);
       expect(times('QID'), ['08:00', '12:00', '16:00', '20:00']);
       expect(times('HS'), ['21:00']);
       expect(times('once daily at night'), ['21:00']);
@@ -23,11 +23,11 @@ void main() {
 
     test('dose patterns', () {
       expect(times('1-0-1'), ['08:00', '21:00']);
-      expect(times('1-1-1'), ['08:00', '14:00', '21:00']);
+      expect(times('1-1-1'), ['08:00', '13:00', '21:00']);
       expect(times('0-0-1'), ['21:00']);
       expect(times('1-0-0'), ['08:00']);
       expect(times('½-0-1'), ['08:00', '21:00']);
-      expect(times('1-1-1-1'), ['08:00', '14:00', '18:00', '21:00']);
+      expect(times('1-1-1-1'), ['08:00', '13:00', '18:00', '21:00']);
       // Written in the dosage column instead.
       expect(times(null, dosage: '1-0-1 after food'), ['08:00', '21:00']);
     });

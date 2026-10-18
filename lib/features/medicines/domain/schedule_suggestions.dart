@@ -7,12 +7,72 @@ import 'dose_time.dart';
 /// Default clock times for the parts of the day. Suggestions only.
 abstract final class DaySlots {
   static const morning = DoseTime(8, 0);
-  static const afternoon = DoseTime(14, 0);
+  static const afternoon = DoseTime(13, 0);
   static const evening = DoseTime(18, 0);
   static const night = DoseTime(21, 0);
 
   /// QID / four times a day: spread over the waking day.
   static const fourTimes = [DoseTime(8, 0), DoseTime(12, 0), DoseTime(16, 0), DoseTime(20, 0)];
+}
+
+/// The user's usual clock times for the four parts of the day (Settings →
+/// Reminders → Usual times). Used for new plans only: saved plans keep
+/// their exact times.
+class UsualTimes {
+  const UsualTimes({
+    this.morning = DaySlots.morning,
+    this.afternoon = DaySlots.afternoon,
+    this.evening = DaySlots.evening,
+    this.night = DaySlots.night,
+  });
+
+  static const defaults = UsualTimes();
+
+  final DoseTime morning;
+  final DoseTime afternoon;
+  final DoseTime evening;
+  final DoseTime night;
+
+  /// Morning, afternoon, evening, night.
+  List<DoseTime> get all => [morning, afternoon, evening, night];
+
+  /// The time for part [index] (0 morning … 3 night).
+  DoseTime at(int index) => all[index];
+
+  UsualTimes withAt(int index, DoseTime t) => UsualTimes(
+        morning: index == 0 ? t : morning,
+        afternoon: index == 1 ? t : afternoon,
+        evening: index == 2 ? t : evening,
+        night: index == 3 ? t : night,
+      );
+
+  /// "08:00,13:00,18:00,21:00"
+  String encode() => all.map((t) => t.format()).join(',');
+
+  /// Reads [encode]d text; the defaults when it is missing or invalid.
+  static UsualTimes decode(String? text) {
+    final parts = text?.split(',') ?? const [];
+    if (parts.length != 4) return defaults;
+    final times = [for (final p in parts) DoseTime.tryParse(p)];
+    if (times.any((t) => t == null)) return defaults;
+    return UsualTimes(morning: times[0]!, afternoon: times[1]!, evening: times[2]!, night: times[3]!);
+  }
+
+  /// A suggested time ([DaySlots] default) moved to the user's usual time
+  /// for that part of the day; any other time unchanged.
+  DoseTime remap(DoseTime t) {
+    if (t == DaySlots.morning) return morning;
+    if (t == DaySlots.afternoon) return afternoon;
+    if (t == DaySlots.evening) return evening;
+    if (t == DaySlots.night) return night;
+    return t;
+  }
+
+  @override
+  bool operator ==(Object other) => other is UsualTimes && other.encode() == encode();
+
+  @override
+  int get hashCode => encode().hashCode;
 }
 
 /// Suggested reminder times for one medicine.
