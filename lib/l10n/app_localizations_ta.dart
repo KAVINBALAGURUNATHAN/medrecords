@@ -2996,7 +2996,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get medUsualTimesSubtitle =>
-      'புதிய மருந்தை அமைக்கும்போது இவை பயன்படும். ஏற்கனவே சேமித்த மருந்துகளின் நேரங்கள் மாறாது.';
+      'புதிய மருந்தை அமைக்கும்போது இவை பயன்படும். ஏற்கெனவே சேமித்த மருந்துகளின் நேரங்கள் மாறாது.';
 
   @override
   String medUsualTimeOutOfRange(String part, String from, String to) {

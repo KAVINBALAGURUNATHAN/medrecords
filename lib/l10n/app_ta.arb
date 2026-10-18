@@ -768,7 +768,7 @@
   "medFoodQuestion": "சாப்பாடு",
   "medFoodNoMatter": "முக்கியமில்லை",
   "medUsualTimesTitle": "வழக்கமான நேரங்கள்",
-  "medUsualTimesSubtitle": "புதிய மருந்தை அமைக்கும்போது இவை பயன்படும். ஏற்கனவே சேமித்த மருந்துகளின் நேரங்கள் மாறாது.",
+  "medUsualTimesSubtitle": "புதிய மருந்தை அமைக்கும்போது இவை பயன்படும். ஏற்கெனவே சேமித்த மருந்துகளின் நேரங்கள் மாறாது.",
   "medUsualTimeOutOfRange": "{part} நேரம் {from} முதல் {to} வரை இருக்க வேண்டும்.",
   "medUsualTimeSaved": "{part}: {time}. புதிய மருந்துகளுக்கு இந்த நேரம் பயன்படும்.",
   "medNotifMedicineTitleAt": "மருந்து நினைவூட்டல் · {time}",
