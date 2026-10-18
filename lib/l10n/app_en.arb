@@ -2235,6 +2235,96 @@
   "medShowFewer": "Show fewer",
   "medTapBarHint": "Tap a day to see its doses.",
   "medDayDetailsHint": "Show this day's doses",
+  "medWhenTakeIt": "When do you take it?",
+  "medSlotTileSemantics": "{part}, {time}",
+  "@medSlotTileSemantics": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "medChangeSlotTime": "Change {part} time, {time}",
+  "@medChangeSlotTime": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "medQuickPatterns": "Quick pick",
+  "medTimesSummary": "Reminders at {times}",
+  "@medTimesSummary": {
+    "placeholders": {
+      "times": {
+        "type": "String"
+      }
+    }
+  },
+  "medTimesSummaryDetails": "Reminders at {times} ({details})",
+  "@medTimesSummaryDetails": {
+    "placeholders": {
+      "times": {
+        "type": "String"
+      },
+      "details": {
+        "type": "String"
+      }
+    }
+  },
+  "medNoTimesChosenHint": "Choose at least one time, or turn on “Only when needed (SOS)”.",
+  "medOtherTime": "Other time…",
+  "medOtherTimesLabel": "Other times",
+  "medSlotOutOfRange": "{part} times are between {from} and {to}. For other times, use “Other time…”.",
+  "@medSlotOutOfRange": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "medAmountEachTime": "Amount each time (optional)",
+  "medFoodQuestion": "Food",
+  "medFoodNoMatter": "Doesn’t matter",
+  "medUsualTimesTitle": "Usual times",
+  "medUsualTimesSubtitle": "Used when you set up a new medicine. Medicines already saved keep their times.",
+  "medUsualTimeOutOfRange": "{part} times are between {from} and {to}.",
+  "@medUsualTimeOutOfRange": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "medUsualTimeSaved": "{part}: {time}. New medicines will use this time.",
+  "@medUsualTimeSaved": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "sumIntro": "Prepared from records saved in MedRecords. Values are copied from the original reports; check the originals for details.",
   "sumDisclaimer": "Not medical advice. Discuss results with your doctor.",
   "sumDateNotWritten": "Date not written",

@@ -2942,6 +2942,73 @@ class AppLocalizationsTa extends AppLocalizations {
   String get medDayDetailsHint => 'இந்த நாளின் டோஸ்களைக் காட்டு';
 
   @override
+  String get medWhenTakeIt => 'எப்போது எடுக்கிறீர்கள்?';
+
+  @override
+  String medSlotTileSemantics(String part, String time) {
+    return '$part, $time';
+  }
+
+  @override
+  String medChangeSlotTime(String part, String time) {
+    return '$part நேரத்தை மாற்று, $time';
+  }
+
+  @override
+  String get medQuickPatterns => 'விரைவுத் தேர்வு';
+
+  @override
+  String medTimesSummary(String times) {
+    return '$times மணிக்கு நினைவூட்டல்கள்';
+  }
+
+  @override
+  String medTimesSummaryDetails(String times, String details) {
+    return '$times மணிக்கு நினைவூட்டல்கள் ($details)';
+  }
+
+  @override
+  String get medNoTimesChosenHint =>
+      'குறைந்தது ஒரு நேரத்தைத் தேர்வு செய்யுங்கள், அல்லது “தேவைப்படும்போது மட்டும் (SOS)” என்பதை இயக்குங்கள்.';
+
+  @override
+  String get medOtherTime => 'வேறு நேரம்…';
+
+  @override
+  String get medOtherTimesLabel => 'வேறு நேரங்கள்';
+
+  @override
+  String medSlotOutOfRange(String part, String from, String to) {
+    return '$part நேரம் $from முதல் $to வரை. வேறு நேரங்களுக்கு “வேறு நேரம்…” என்பதைப் பயன்படுத்துங்கள்.';
+  }
+
+  @override
+  String get medAmountEachTime => 'ஒவ்வொரு முறையும் அளவு (விருப்பப்பட்டால்)';
+
+  @override
+  String get medFoodQuestion => 'சாப்பாடு';
+
+  @override
+  String get medFoodNoMatter => 'முக்கியமில்லை';
+
+  @override
+  String get medUsualTimesTitle => 'வழக்கமான நேரங்கள்';
+
+  @override
+  String get medUsualTimesSubtitle =>
+      'புதிய மருந்தை அமைக்கும்போது இவை பயன்படும். ஏற்கனவே சேமித்த மருந்துகளின் நேரங்கள் மாறாது.';
+
+  @override
+  String medUsualTimeOutOfRange(String part, String from, String to) {
+    return '$part நேரம் $from முதல் $to வரை இருக்க வேண்டும்.';
+  }
+
+  @override
+  String medUsualTimeSaved(String part, String time) {
+    return '$part: $time. புதிய மருந்துகளுக்கு இந்த நேரம் பயன்படும்.';
+  }
+
+  @override
   String get sumIntro =>
       'MedRecords-இல் சேமித்த பதிவுகளிலிருந்து தயாரிக்கப்பட்டது. மதிப்புகள் அசல் ரிப்போர்ட்டுகளிலிருந்து நகலெடுக்கப்பட்டவை; விவரங்களுக்கு அசல்களைப் பாருங்கள்.';
 

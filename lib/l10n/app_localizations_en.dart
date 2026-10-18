@@ -2928,6 +2928,73 @@ class AppLocalizationsEn extends AppLocalizations {
   String get medDayDetailsHint => 'Show this day\'s doses';
 
   @override
+  String get medWhenTakeIt => 'When do you take it?';
+
+  @override
+  String medSlotTileSemantics(String part, String time) {
+    return '$part, $time';
+  }
+
+  @override
+  String medChangeSlotTime(String part, String time) {
+    return 'Change $part time, $time';
+  }
+
+  @override
+  String get medQuickPatterns => 'Quick pick';
+
+  @override
+  String medTimesSummary(String times) {
+    return 'Reminders at $times';
+  }
+
+  @override
+  String medTimesSummaryDetails(String times, String details) {
+    return 'Reminders at $times ($details)';
+  }
+
+  @override
+  String get medNoTimesChosenHint =>
+      'Choose at least one time, or turn on “Only when needed (SOS)”.';
+
+  @override
+  String get medOtherTime => 'Other time…';
+
+  @override
+  String get medOtherTimesLabel => 'Other times';
+
+  @override
+  String medSlotOutOfRange(String part, String from, String to) {
+    return '$part times are between $from and $to. For other times, use “Other time…”.';
+  }
+
+  @override
+  String get medAmountEachTime => 'Amount each time (optional)';
+
+  @override
+  String get medFoodQuestion => 'Food';
+
+  @override
+  String get medFoodNoMatter => 'Doesn’t matter';
+
+  @override
+  String get medUsualTimesTitle => 'Usual times';
+
+  @override
+  String get medUsualTimesSubtitle =>
+      'Used when you set up a new medicine. Medicines already saved keep their times.';
+
+  @override
+  String medUsualTimeOutOfRange(String part, String from, String to) {
+    return '$part times are between $from and $to.';
+  }
+
+  @override
+  String medUsualTimeSaved(String part, String time) {
+    return '$part: $time. New medicines will use this time.';
+  }
+
+  @override
   String get sumIntro =>
       'Prepared from records saved in MedRecords. Values are copied from the original reports; check the originals for details.';
 

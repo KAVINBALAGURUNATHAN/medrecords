@@ -4622,6 +4622,108 @@ abstract class AppLocalizations {
   /// **'Show this day\'s doses'**
   String get medDayDetailsHint;
 
+  /// No description provided for @medWhenTakeIt.
+  ///
+  /// In en, this message translates to:
+  /// **'When do you take it?'**
+  String get medWhenTakeIt;
+
+  /// No description provided for @medSlotTileSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{part}, {time}'**
+  String medSlotTileSemantics(String part, String time);
+
+  /// No description provided for @medChangeSlotTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Change {part} time, {time}'**
+  String medChangeSlotTime(String part, String time);
+
+  /// No description provided for @medQuickPatterns.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick pick'**
+  String get medQuickPatterns;
+
+  /// No description provided for @medTimesSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders at {times}'**
+  String medTimesSummary(String times);
+
+  /// No description provided for @medTimesSummaryDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders at {times} ({details})'**
+  String medTimesSummaryDetails(String times, String details);
+
+  /// No description provided for @medNoTimesChosenHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least one time, or turn on “Only when needed (SOS)”.'**
+  String get medNoTimesChosenHint;
+
+  /// No description provided for @medOtherTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Other time…'**
+  String get medOtherTime;
+
+  /// No description provided for @medOtherTimesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Other times'**
+  String get medOtherTimesLabel;
+
+  /// No description provided for @medSlotOutOfRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{part} times are between {from} and {to}. For other times, use “Other time…”.'**
+  String medSlotOutOfRange(String part, String from, String to);
+
+  /// No description provided for @medAmountEachTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount each time (optional)'**
+  String get medAmountEachTime;
+
+  /// No description provided for @medFoodQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Food'**
+  String get medFoodQuestion;
+
+  /// No description provided for @medFoodNoMatter.
+  ///
+  /// In en, this message translates to:
+  /// **'Doesn’t matter'**
+  String get medFoodNoMatter;
+
+  /// No description provided for @medUsualTimesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Usual times'**
+  String get medUsualTimesTitle;
+
+  /// No description provided for @medUsualTimesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Used when you set up a new medicine. Medicines already saved keep their times.'**
+  String get medUsualTimesSubtitle;
+
+  /// No description provided for @medUsualTimeOutOfRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{part} times are between {from} and {to}.'**
+  String medUsualTimeOutOfRange(String part, String from, String to);
+
+  /// No description provided for @medUsualTimeSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'{part}: {time}. New medicines will use this time.'**
+  String medUsualTimeSaved(String part, String time);
+
   /// No description provided for @sumIntro.
   ///
   /// In en, this message translates to:
