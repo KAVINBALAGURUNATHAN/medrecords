@@ -907,17 +907,6 @@
       }
     }
   },
-  "medListAnd": "{first} and {last}",
-  "@medListAnd": {
-    "placeholders": {
-      "first": {
-        "type": "String"
-      },
-      "last": {
-        "type": "String"
-      }
-    }
-  },
   "medNoTimesChosenHint": "Choose at least one time, or turn on “Only when needed (SOS)”.",
   "medOtherTime": "Other time…",
   "medOtherTimesLabel": "Other times",

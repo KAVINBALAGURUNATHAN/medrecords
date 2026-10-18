@@ -244,7 +244,6 @@
   "medQuickPatterns": "விரைவுத் தேர்வு",
   "medTimesSummary": "{times} மணிக்கு நினைவூட்டல்கள்",
   "medTimesSummaryDetails": "{times} மணிக்கு நினைவூட்டல்கள் ({details})",
-  "medListAnd": "{first} மற்றும் {last}",
   "medNoTimesChosenHint": "குறைந்தது ஒரு நேரத்தைத் தேர்வு செய்யுங்கள், அல்லது “தேவைப்படும்போது மட்டும் (SOS)” என்பதை இயக்குங்கள்.",
   "medOtherTime": "வேறு நேரம்…",
   "medOtherTimesLabel": "வேறு நேரங்கள்",
