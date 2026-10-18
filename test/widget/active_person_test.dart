@@ -338,6 +338,7 @@ void main() {
 
       await tapVisible(tester, find.text('Add a medicine').first);
       await tester.enterText(find.widgetWithText(TextField, 'Medicine'), 'Synthetic tablet');
+      await tapVisible(tester, find.text('Morning').last);
       await tapVisible(tester, find.text('Save'));
       expect(env.medicines.plans.single.personId, 2);
     });

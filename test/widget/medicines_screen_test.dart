@@ -128,13 +128,16 @@ void main() {
     expect(find.textContaining('Suggested from the prescription — check with the prescription/doctor.'), findsOneWidget);
     expect(find.textContaining('Written: “1-0-1 · x 5 days”'), findsOneWidget);
     expect(find.widgetWithText(TextField, 'Test tablet 500 mg'), findsOneWidget);
-    expect(find.widgetWithText(InputChip, '8:00 AM'), findsOneWidget);
-    expect(find.widgetWithText(InputChip, '9:00 PM'), findsOneWidget);
+    // 1-0-1: the Morning and Night tiles are chosen, with their exact times.
+    expect(find.bySemanticsLabel('Change Morning time, 8:00 AM'), findsOneWidget);
+    expect(find.bySemanticsLabel('Change Night time, 9:00 PM'), findsOneWidget);
+    expect(find.text('Reminders at 8:00 AM and 9:00 PM (morning and night, 1-0-1)'), findsOneWidget);
     expect(find.text('Reminder times (suggested)'), findsOneWidget);
     expect(find.text('Last day (suggested)'), findsOneWidget);
 
-    // Remove the evening time, then save.
-    await tapVisible(tester, find.byTooltip('Remove 9:00 PM'));
+    // Turn off the night time, then save.
+    await tapVisible(tester, find.text('Night').last);
+    expect(find.text('Reminders at 8:00 AM (morning, 1-0-0)'), findsOneWidget);
     await tapVisible(tester, find.text('Save'));
 
     final plan = medicines.plans.single;
@@ -156,7 +159,7 @@ void main() {
     await tapVisible(tester, setUpFor('Pain gel'));
     final toggle = tester.widget<SwitchListTile>(find.widgetWithText(SwitchListTile, 'Only when needed (SOS)'));
     expect(toggle.value, isTrue);
-    expect(find.text('Add time'), findsNothing);
+    expect(find.text('When do you take it?'), findsNothing);
     await tapVisible(tester, find.text('Save'));
     expect(medicines.plans.single.asNeeded, isTrue);
     expect(scheduler.permissionRequests, 0, reason: 'nothing to notify');
