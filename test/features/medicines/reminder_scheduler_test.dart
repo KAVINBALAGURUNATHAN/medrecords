@@ -143,7 +143,7 @@ void main() {
   group('notification text', () {
     test('hides the medicine name by default', () {
       final n = run([plan()]).first;
-      expect(n.title, 'Medicine reminder');
+      expect(n.title, 'Medicine reminder · 9:00 PM', reason: 'the exact time, nothing medical');
       expect(n.body, 'Time for a medicine. Open the app to see which.');
       expect(n.body.contains('Metformin'), isFalse);
     });
@@ -157,7 +157,7 @@ void main() {
         sources: {3: PrescriptionSource(doctor: 'Dr X', date: DateTime(2025, 5, 16))},
       );
       expect(out.first.body, 'Reminder: Metformin 500 mg, 1 tablet (as prescribed by Dr X on 16 May 2025)');
-      expect(out.first.title, 'Medicine reminder');
+      expect(out.first.title, 'Medicine reminder · 9:00 PM');
     });
   });
 

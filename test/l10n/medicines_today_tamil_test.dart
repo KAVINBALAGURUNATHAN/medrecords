@@ -167,13 +167,13 @@ void main() {
         );
 
     test('English by default, Tamil after switching the language', () async {
-      expect(plan(showNames: false).first.title, 'Medicine reminder');
+      expect(plan(showNames: false).first.title, 'Medicine reminder · 8:00 PM');
       expect(DoseNotificationActions.takenLabel, 'Taken');
 
       await LanguageSettings(MemorySecretStore()).setLocale(AppLanguages.tamil);
 
       final hidden = plan(showNames: false).first;
-      expect(hidden.title, 'மருந்து நினைவூட்டல்');
+      expect(hidden.title, 'மருந்து நினைவூட்டல் · பிற்பகல் 8:00');
       expect(hidden.body, 'மருந்து எடுக்கும் நேரம். எந்த மருந்து என்று பார்க்க ஆப்பைத் திறங்கள்.');
       expect(plan(showNames: true).first.body, 'நினைவூட்டல்: Synthetol 500 mg, 1 tablet');
       expect(DoseNotificationActions.takenLabel, 'எடுத்தேன்');
