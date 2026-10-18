@@ -293,6 +293,7 @@ class _PlanSetupSheetState extends State<PlanSetupSheet> {
         clipBehavior: Clip.antiAlias,
         child: Semantics(
           checked: selected,
+          explicitChildNodes: true,
           label: l.medSlotTileSemantics(part.labelIn(l), timeText),
           excludeSemantics: !selected,
           child: InkWell(
@@ -312,6 +313,7 @@ class _PlanSetupSheetState extends State<PlanSetupSheet> {
                           ExcludeSemantics(child: Text(part.labelIn(l), style: theme.textTheme.titleMedium)),
                           if (selected)
                             Semantics(
+                              container: true,
                               button: true,
                               label: l.medChangeSlotTime(part.labelIn(l), timeText),
                               excludeSemantics: true,

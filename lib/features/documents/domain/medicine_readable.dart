@@ -570,7 +570,7 @@ String setFoodTiming(String? instructions, FoodTiming? timing) {
   }
   rest = rest
       .replaceAll(RegExp(r'\s+'), ' ')
-      .replaceAll(RegExp(r'\s+([,.;])'), r'$1')
+      .replaceAllMapped(RegExp(r'\s+([,.;])'), (m) => m[1]!)
       .replaceAll(RegExp(r'^[\s,.;]+|[\s,;]+$'), '')
       .trim();
   if (timing == null) return rest;

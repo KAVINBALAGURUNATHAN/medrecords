@@ -28,7 +28,13 @@ import 'ui_flow_test.dart' show FakePersonRepository, FakeRepository, doc;
 
 final _people = [Person(id: 1, name: 'Test Parent', relation: 'Mother', createdAt: DateTime(2026, 1, 1))];
 
-MedicationPlanDraft _blank() => MedicationPlanDraft(medicineName: 'Synthetic tablet', startDate: dateOnly(appNow()), personId: 1);
+MedicationPlanDraft _blank({List<DoseTime> times = const [], String? instructions}) => MedicationPlanDraft(
+      medicineName: 'Synthetic tablet',
+      startDate: dateOnly(appNow()),
+      personId: 1,
+      times: times,
+      instructions: instructions,
+    );
 
 class _Host {
   MedicationPlanDraft? result;
@@ -107,6 +113,10 @@ Future<void> _pickTime(WidgetTester tester, int hour, int minute) async {
 bool _chipSelected(WidgetTester tester, String label) =>
     tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, label)).selected;
 
+/// Tiles drawn with the filled check mark.
+int _checkedTiles(WidgetTester tester) =>
+    tester.widgetList<Icon>(find.byType(Icon)).where((i) => i.icon == AppIcons.checkCircle && i.fill == 1).length;
+
 Finder _save() => find.widgetWithText(FilledButton, 'Save');
 
 void main() {
@@ -124,7 +134,7 @@ void main() {
     await _tap(tester, find.text('Morning'));
     await _tap(tester, find.text('Night'));
     // Selected = check icon, not only colour.
-    expect(find.byIcon(AppIcons.checkCircle), findsNWidgets(2));
+    expect(_checkedTiles(tester), 2);
     expect(find.text('Reminders at 8:00 AM and 9:00 PM (morning and night, 1-0-1)'), findsOneWidget);
     expect(_chipSelected(tester, '1-0-1'), isTrue);
     expect(tester.widget<FilledButton>(_save()).onPressed, isNotNull);
@@ -171,7 +181,7 @@ void main() {
     expect(find.text('Reminders at 8:00 AM, 1:00 PM and 9:00 PM (morning, afternoon and night, 1-1-1)'), findsOneWidget);
     await _tap(tester, find.text('1-1-1-1'));
     expect(_chipSelected(tester, '1-1-1-1'), isTrue);
-    expect(find.byIcon(AppIcons.checkCircle), findsNWidgets(2), reason: 'four tiles + the selected chip use a check mark');
+    expect(_checkedTiles(tester), 4);
     await _tap(tester, find.text('0-0-1'));
     expect(find.text('Reminders at 9:00 PM (night, 0-0-1)'), findsOneWidget);
     await _tap(tester, find.text('1-0-0'));
@@ -199,12 +209,12 @@ void main() {
   testWidgets('other time chip can be removed', (tester) async {
     final host = await _pumpSheet(
       tester,
-      _blank().copyWith(times: const [DoseTime(8, 0), DoseTime(10, 30)]),
+      _blank(times: const [DoseTime(8, 0), DoseTime(10, 30)]),
       editing: true,
     );
     expect(find.bySemanticsLabel('Change Morning time, 8:00 AM'), findsOneWidget);
     expect(find.widgetWithText(InputChip, '10:30 AM'), findsOneWidget);
-    expect(find.text('Reminders at 8:00 AM and 10:30 AM'), findsOneWidget);
+    expect(find.text('Reminders at 8:00 AM and 10:30 AM (morning)'), findsOneWidget);
     await _tap(tester, find.byTooltip('Remove 10:30 AM'));
     await _tap(tester, _save());
     expect(host.result!.times, const [DoseTime(8, 0)]);
@@ -228,7 +238,7 @@ void main() {
   });
 
   testWidgets('food choice keeps other typed instructions; Doesn\'t matter removes it', (tester) async {
-    final host = await _pumpSheet(tester, _blank().copyWith(times: const [DoseTime(8, 0)], instructions: 'Avoid milk'));
+    final host = await _pumpSheet(tester, _blank(times: const [DoseTime(8, 0)], instructions: 'Avoid milk'));
     await _tap(tester, find.text('With food'));
     expect(find.widgetWithText(TextField, 'With food. Avoid milk'), findsOneWidget);
     await _tap(tester, find.text('Doesn’t matter'));
@@ -290,7 +300,7 @@ void main() {
     expect(host.result!.times, const [DoseTime(7, 0)]);
 
     // A saved plan at 8:00 keeps 8:00.
-    final edit = await _pumpSheet(tester, _blank().copyWith(times: const [DoseTime(8, 0)]), settings: settings, editing: true);
+    final edit = await _pumpSheet(tester, _blank(times: const [DoseTime(8, 0)]), settings: settings, editing: true);
     expect(find.bySemanticsLabel('Change Morning time, 8:00 AM'), findsOneWidget);
     await _tap(tester, _save());
     expect(edit.result!.times, const [DoseTime(8, 0)]);
@@ -358,7 +368,7 @@ void main() {
     testWidgets('${tamil ? 'Tamil' : 'English'} at 360dp, 1.6x text: no overflow', (tester) async {
       await _pumpSheet(
         tester,
-        _blank().copyWith(times: const [DoseTime(8, 0), DoseTime(13, 0), DoseTime(21, 0), DoseTime(10, 30)]),
+        _blank(times: const [DoseTime(8, 0), DoseTime(13, 0), DoseTime(21, 0), DoseTime(10, 30)]),
         tamil: tamil,
         textScale: 1.6,
         size: const Size(360, 740),
