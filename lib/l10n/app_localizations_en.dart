@@ -2941,9 +2941,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get medQuickPatterns => 'Quick pick';
-
-  @override
   String medTimesSummary(String times) {
     return 'Reminders at $times';
   }
@@ -2962,11 +2959,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get medOtherTimesLabel => 'Other times';
-
-  @override
-  String medSlotOutOfRange(String part, String from, String to) {
-    return '$part times are between $from and $to. For other times, use “Other time…”.';
-  }
 
   @override
   String get medAmountEachTime => 'Amount each time (optional)';
@@ -2997,6 +2989,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String medNotifMedicineTitleAt(String time) {
     return 'Medicine reminder · $time';
+  }
+
+  @override
+  String medChooseTimeFor(String part) {
+    return 'Choose the time for $part';
+  }
+
+  @override
+  String get medTapToChooseTime => 'Tap to choose a time';
+
+  @override
+  String get medTimeNeeded => 'Choose a time';
+
+  @override
+  String medPendingTimesHint(String parts) {
+    return 'The prescription says $parts. Tap each one to choose the exact time.';
   }
 
   @override

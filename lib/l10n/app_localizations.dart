@@ -4640,12 +4640,6 @@ abstract class AppLocalizations {
   /// **'Change {part} time, {time}'**
   String medChangeSlotTime(String part, String time);
 
-  /// No description provided for @medQuickPatterns.
-  ///
-  /// In en, this message translates to:
-  /// **'Quick pick'**
-  String get medQuickPatterns;
-
   /// No description provided for @medTimesSummary.
   ///
   /// In en, this message translates to:
@@ -4675,12 +4669,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Other times'**
   String get medOtherTimesLabel;
-
-  /// No description provided for @medSlotOutOfRange.
-  ///
-  /// In en, this message translates to:
-  /// **'{part} times are between {from} and {to}. For other times, use “Other time…”.'**
-  String medSlotOutOfRange(String part, String from, String to);
 
   /// No description provided for @medAmountEachTime.
   ///
@@ -4729,6 +4717,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Medicine reminder · {time}'**
   String medNotifMedicineTitleAt(String time);
+
+  /// No description provided for @medChooseTimeFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the time for {part}'**
+  String medChooseTimeFor(String part);
+
+  /// No description provided for @medTapToChooseTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to choose a time'**
+  String get medTapToChooseTime;
+
+  /// No description provided for @medTimeNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a time'**
+  String get medTimeNeeded;
+
+  /// No description provided for @medPendingTimesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The prescription says {parts}. Tap each one to choose the exact time.'**
+  String medPendingTimesHint(String parts);
 
   /// No description provided for @sumIntro.
   ///

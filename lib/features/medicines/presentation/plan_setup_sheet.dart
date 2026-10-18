@@ -32,12 +32,13 @@ Future<MedicationPlanDraft?> showPlanSetupSheet(
   required MedicationPlanDraft initial,
   PlanSuggestionInfo? suggestion,
   bool editing = false,
+  bool timesChosen = false,
 }) {
   return showModalBottomSheet<MedicationPlanDraft>(sheetAnimationStyle: AppMotion.sheetStyle,
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (_) => PlanSetupSheet(initial: initial, suggestion: suggestion, editing: editing),
+    builder: (_) => PlanSetupSheet(initial: initial, suggestion: suggestion, editing: editing, timesChosen: timesChosen),
   );
 }
 
@@ -76,11 +77,16 @@ String joinWithAnd(List<String> items, AppLocalizations l) => switch (items.leng
 const _amounts = ['½ tablet', '1 tablet', '2 tablets'];
 
 class PlanSetupSheet extends StatefulWidget {
-  const PlanSetupSheet({super.key, required this.initial, this.suggestion, this.editing = false, this.usualTimes});
+  const PlanSetupSheet({super.key, required this.initial, this.suggestion, this.editing = false, this.timesChosen = false, this.usualTimes});
 
   final MedicationPlanDraft initial;
   final PlanSuggestionInfo? suggestion;
   final bool editing;
+
+  /// The initial times were already chosen by the user (e.g. a draft they
+  /// confirmed before), so they are kept rather than asked for again.
+  /// Always true when [editing].
+  final bool timesChosen;
 
   /// The times a newly chosen part of the day starts with; from Settings
   /// when null.
@@ -96,12 +102,15 @@ class _PlanSetupSheetState extends State<PlanSetupSheet> {
   late final _instructions = TextEditingController(text: widget.initial.instructions);
   final Map<DayPart, DoseTime> _slots = {};
   final List<DoseTime> _custom = [];
+
+  /// Parts of the day a prescription asks for whose time the user has
+  /// not chosen yet. Times are never assumed: each is picked by the user.
+  final Set<DayPart> _pending = {};
   late bool _asNeeded = widget.initial.asNeeded;
   late DateTime _start = dateOnly(widget.initial.startDate);
   late DateTime? _end = widget.initial.endDate == null ? null : dateOnly(widget.initial.endDate!);
   bool _nameError = false;
   bool _foodNoMatter = false;
-  String? _slotError;
   UsualTimes _usual = UsualTimes.defaults;
 
   @override
@@ -111,6 +120,12 @@ class _PlanSetupSheetState extends State<PlanSetupSheet> {
     // part is an "other time".
     for (final t in DoseTime.normalize(widget.initial.times)) {
       final part = DayPart.of(t.hour);
+      // A new plan (e.g. from a prescription) only marks which parts of
+      // the day are needed; the user picks each exact time.
+      if (!widget.editing && !widget.timesChosen) {
+        _pending.add(part);
+        continue;
+      }
       if (_slots.containsKey(part)) {
         _custom.add(t);
       } else {
@@ -137,7 +152,7 @@ class _PlanSetupSheetState extends State<PlanSetupSheet> {
 
   List<DoseTime> get _times => DoseTime.normalize([..._slots.values, ..._custom]);
 
-  bool get _canSave => _asNeeded || _times.isNotEmpty;
+  bool get _canSave => _asNeeded || (_times.isNotEmpty && _pending.isEmpty);
 
   String? get _matchingPattern {
     final parts = _slots.keys.toSet();
@@ -157,38 +172,33 @@ class _PlanSetupSheetState extends State<PlanSetupSheet> {
     return DoseTime(picked.hour, picked.minute);
   }
 
-  void _toggleSlot(DayPart part) {
-    setState(() {
-      _slotError = null;
-      if (_slots.remove(part) == null) _slots[part] = _usual.at(part.index);
-      _custom.removeWhere(_slots.values.contains);
-    });
+  /// Tapping a chosen tile removes it; tapping any other tile asks for
+  /// the exact time. Nothing is selected until the user picks a time.
+  Future<void> _toggleSlot(DayPart part) async {
+    if (_slots.containsKey(part)) {
+      setState(() => _slots.remove(part));
+      return;
+    }
+    await _editSlot(part);
   }
 
+  /// The user's chosen time goes to the part of the day it falls in.
   Future<void> _editSlot(DayPart part) async {
     final l = context.l10n;
-    final picked = await _pickTime(_slots[part] ?? _usual.at(part.index), l.medChangeReminderTime);
+    final picked = await _pickTime(_slots[part] ?? _usual.at(part.index), l.medChooseTimeFor(part.labelIn(l)));
     if (picked == null) return;
     setState(() {
-      if (DayPart.of(picked.hour) != part) {
-        final (from, to) = dayPartWindow(part);
-        _slotError = l.medSlotOutOfRange(part.labelIn(l), formatDoseTime(context, from), formatDoseTime(context, to));
-        return;
+      _slots.remove(part);
+      _pending.remove(part);
+      final actual = DayPart.of(picked.hour);
+      _pending.remove(actual);
+      if (_slots.containsKey(actual)) {
+        if (!_custom.contains(picked) && _slots[actual] != picked) _custom.add(picked);
+        _custom.sort();
+      } else {
+        _slots[actual] = picked;
+        _custom.remove(picked);
       }
-      _slotError = null;
-      _slots[part] = picked;
-      _custom.remove(picked);
-    });
-  }
-
-  void _applyPattern(Set<DayPart> parts) {
-    setState(() {
-      _slotError = null;
-      final kept = {for (final p in parts) p: _slots[p] ?? _usual.at(p.index)};
-      _slots
-        ..clear()
-        ..addAll(kept);
-      _custom.removeWhere(_slots.values.contains);
     });
   }
 
@@ -202,7 +212,14 @@ class _PlanSetupSheetState extends State<PlanSetupSheet> {
     if (picked == null) return;
     setState(() {
       if (index != null) _custom.removeAt(index);
-      if (!_slots.containsValue(picked) && !_custom.contains(picked)) _custom.add(picked);
+      final part = DayPart.of(picked.hour);
+      if (_pending.remove(part) && !_slots.containsKey(part)) {
+        // A time for a part of the day still waiting for one fills it.
+        _slots[part] = picked;
+        _custom.remove(picked);
+      } else if (!_slots.containsValue(picked) && !_custom.contains(picked)) {
+        _custom.add(picked);
+      }
       _custom.sort();
     });
   }
@@ -276,8 +293,8 @@ class _PlanSetupSheetState extends State<PlanSetupSheet> {
 
   Widget _tile(DayPart part, AppLocalizations l, ThemeData theme) {
     final selected = _slots.containsKey(part);
-    final time = _slots[part] ?? _usual.at(part.index);
-    final timeText = formatDoseTime(context, time);
+    final pending = _pending.contains(part);
+    final timeText = selected ? formatDoseTime(context, _slots[part]!) : (pending ? l.medTimeNeeded : l.medTapToChooseTime);
     final timeStyle = theme.textTheme.titleLarge?.copyWith(
       color: selected ? AppColors.navy : AppColors.textSecondary,
       fontFeatures: appNumberFeatures,
@@ -288,7 +305,10 @@ class _PlanSetupSheetState extends State<PlanSetupSheet> {
         color: selected ? AppColors.lightBlue : AppColors.card,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.control),
-          side: BorderSide(color: selected ? AppColors.primary : AppColors.border, width: selected ? 2 : 1),
+          side: BorderSide(
+            color: selected ? AppColors.primary : (pending ? AppColors.amber : AppColors.border),
+            width: selected || pending ? 2 : 1,
+          ),
         ),
         clipBehavior: Clip.antiAlias,
         child: Semantics(
@@ -360,26 +380,22 @@ class _PlanSetupSheetState extends State<PlanSetupSheet> {
   }
 
   List<Widget> _timesSection(AppLocalizations l, ThemeData theme) {
-    final pattern = _matchingPattern;
     return [
       const SizedBox(height: 8),
       Semantics(header: true, child: Text(l.medWhenTakeIt, style: theme.textTheme.titleMedium)),
       const SizedBox(height: 8),
       for (final part in DayPart.values) _tile(part, l, theme),
-      if (_slotError case final e?)
+      if (_pending.isNotEmpty)
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
-          child: Text(e, style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.errorStrong)),
+          child: Text(
+            l.medPendingTimesHint(joinWithAnd([
+              for (final p in DayPart.values)
+                if (_pending.contains(p)) p.labelIn(l).toLowerCase(),
+            ], l)),
+            style: theme.textTheme.bodyLarge?.copyWith(color: AppColors.text),
+          ),
         ),
-      Text(l.medQuickPatterns, style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textSecondary)),
-      Wrap(
-        spacing: 8,
-        children: [
-          for (final MapEntry(key: code, value: parts) in dosePatterns.entries)
-            OptionChip(label: code, selected: pattern == code && _custom.isEmpty, onSelected: () => _applyPattern(parts)),
-        ],
-      ),
-      const SizedBox(height: 4),
       if (_custom.isNotEmpty)
         Text(l.medOtherTimesLabel, style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textSecondary)),
       Wrap(
@@ -520,7 +536,7 @@ class _PlanSetupSheetState extends State<PlanSetupSheet> {
           const SizedBox(height: 12),
           Text(l.medSetupDisclaimer, style: muted),
           const SizedBox(height: 16),
-          if (!_canSave)
+          if (!_canSave && _pending.isEmpty)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: Text(

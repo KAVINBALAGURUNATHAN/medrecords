@@ -179,6 +179,9 @@ class _DocumentRemindersSheetState extends State<DocumentRemindersSheet> {
   late final List<FoundReminder> _items = List.of(widget.found);
   late final List<bool> _ticked = [for (final f in widget.found) f.ticked && !f.needsTimes];
 
+  /// Items whose times the user has already chosen in the setup sheet.
+  late final List<bool> _timesChosen = [for (final _ in widget.found) false];
+
   int get _count => _ticked.where((t) => t).length;
 
   Future<void> _edit(int i) async {
@@ -194,9 +197,11 @@ class _DocumentRemindersSheetState extends State<DocumentRemindersSheet> {
           timesSuggested: !f.needsTimes,
           endDateSuggested: plan.endDate != null,
         ),
+        timesChosen: _timesChosen[i],
       );
       if (draft == null || !mounted) return;
       setState(() {
+        _timesChosen[i] = true;
         _items[i] = f.copyWith(plan: draft, needsTimes: draft.times.isEmpty && !draft.asNeeded);
         _ticked[i] = !_items[i].needsTimes;
       });

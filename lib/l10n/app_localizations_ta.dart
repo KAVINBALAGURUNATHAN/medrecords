@@ -2955,9 +2955,6 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get medQuickPatterns => 'விரைவுத் தேர்வு';
-
-  @override
   String medTimesSummary(String times) {
     return '$times மணிக்கு நினைவூட்டல்கள்';
   }
@@ -2976,11 +2973,6 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get medOtherTimesLabel => 'வேறு நேரங்கள்';
-
-  @override
-  String medSlotOutOfRange(String part, String from, String to) {
-    return '$part நேரம் $from முதல் $to வரை. வேறு நேரங்களுக்கு “வேறு நேரம்…” என்பதைப் பயன்படுத்துங்கள்.';
-  }
 
   @override
   String get medAmountEachTime => 'ஒவ்வொரு முறையும் அளவு (விருப்பப்பட்டால்)';
@@ -3011,6 +3003,22 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String medNotifMedicineTitleAt(String time) {
     return 'மருந்து நினைவூட்டல் · $time';
+  }
+
+  @override
+  String medChooseTimeFor(String part) {
+    return '$part நேரத்தைத் தேர்ந்தெடுங்கள்';
+  }
+
+  @override
+  String get medTapToChooseTime => 'நேரம் தேர்ந்தெடுக்கத் தட்டுங்கள்';
+
+  @override
+  String get medTimeNeeded => 'நேரத்தைத் தேர்ந்தெடுங்கள்';
+
+  @override
+  String medPendingTimesHint(String parts) {
+    return 'மருந்துச் சீட்டில் $parts என்று உள்ளது. ஒவ்வொன்றையும் தட்டி சரியான நேரத்தைத் தேர்ந்தெடுங்கள்.';
   }
 
   @override

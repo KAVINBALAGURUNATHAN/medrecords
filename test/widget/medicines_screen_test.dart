@@ -17,6 +17,7 @@ import 'package:medrecords/features/people/domain/person.dart';
 
 import '../helpers/person_switcher.dart';
 import '../helpers/fake_medicines.dart';
+import '../helpers/time_picker.dart';
 import 'ui_flow_test.dart' show FakePersonRepository, FakeRepository, doc;
 
 /// Synthetic names and values only.
@@ -128,12 +129,23 @@ void main() {
     expect(find.textContaining('Suggested from the prescription — check with the prescription/doctor.'), findsOneWidget);
     expect(find.textContaining('Written: “1-0-1 · x 5 days”'), findsOneWidget);
     expect(find.widgetWithText(TextField, 'Test tablet 500 mg'), findsOneWidget);
-    // 1-0-1: the Morning and Night tiles are chosen, with their exact times.
-    expect(find.bySemanticsLabel('Change Morning time, 8:00 AM'), findsOneWidget);
-    expect(find.bySemanticsLabel('Change Night time, 9:00 PM'), findsOneWidget);
-    expect(find.text('Reminders at 8:00 AM and 9:00 PM (morning and night, 1-0-1)'), findsOneWidget);
+    // 1-0-1: Morning and Night are marked, but their times are not assumed.
+    expect(find.text('The prescription says morning and night. Tap each one to choose the exact time.'), findsOneWidget);
+    expect(find.text('Choose a time'), findsNWidgets(2));
+    expect(find.bySemanticsLabel('Change Morning time, 8:00 AM'), findsNothing);
     expect(find.text('Reminder times (suggested)'), findsOneWidget);
     expect(find.text('Last day (suggested)'), findsOneWidget);
+    Finder save() => find.widgetWithText(FilledButton, 'Save');
+    expect(tester.widget<FilledButton>(save()).onPressed, isNull, reason: 'times still to choose');
+
+    // Choose both times.
+    await tapVisible(tester, find.text('Morning').last);
+    expect(find.text('Choose the time for Morning'), findsOneWidget);
+    await acceptTimePicker(tester);
+    await tapVisible(tester, find.text('Night').last);
+    await pickTimeInPicker(tester, 22, 0);
+    expect(find.text('Reminders at 8:00 AM and 10:00 PM (morning and night, 1-0-1)'), findsOneWidget);
+    expect(tester.widget<FilledButton>(save()).onPressed, isNotNull);
 
     // Turn off the night time, then save.
     await tapVisible(tester, find.text('Night').last);
@@ -244,9 +256,15 @@ void main() {
       final (medicines, _) = await pumpScreen(tester, docs: [rx], home: DocumentDetailsScreen(document: rx));
       expect(setUpFor('Test tablet 500 mg'), findsOneWidget);
       await tapVisible(tester, setUpFor('Test tablet 500 mg'));
+      // The prescription's morning and night each need a chosen time.
+      await tapVisible(tester, find.text('Morning').last);
+      await pickTimeInPicker(tester, 8, 30);
+      await tapVisible(tester, find.text('Night').last);
+      await pickTimeInPicker(tester, 21, 0);
       await tapVisible(tester, find.text('Save'));
       expect(medicines.plans.single.medicineName, 'Test tablet 500 mg');
-      expect(find.textContaining('Reminders: 8:00 AM, 9:00 PM'), findsOneWidget);
+      expect(medicines.plans.single.times, const [DoseTime(8, 30), DoseTime(21, 0)]);
+      expect(find.textContaining('Reminders: 8:30 AM, 9:00 PM'), findsOneWidget);
     });
 
     testWidgets('follow-up instructions show a suggested date, no visit reminder', (tester) async {

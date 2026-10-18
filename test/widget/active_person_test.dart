@@ -9,6 +9,7 @@ import 'package:medrecords/features/appointments/presentation/appointments_scree
 import 'package:medrecords/features/emergency/presentation/emergency_card_screen.dart';
 import 'package:medrecords/features/home/presentation/app_navigation_bar.dart';
 import 'package:medrecords/features/home/presentation/home_shell.dart';
+import 'package:medrecords/features/medicines/domain/dose_time.dart';
 import 'package:medrecords/features/medicines/presentation/medicines_screen.dart';
 import 'package:medrecords/features/people/application/active_person.dart';
 import 'package:medrecords/features/people/domain/person.dart';
@@ -21,6 +22,7 @@ import '../helpers/fake_appointments.dart';
 import '../helpers/fake_medicines.dart';
 import '../helpers/memory_secret_store.dart';
 import '../helpers/person_switcher.dart';
+import '../helpers/time_picker.dart';
 import 'ui_flow_test.dart' show FakePersonRepository, FakePicker, FakeRepository, doc;
 
 /// Synthetic names only.
@@ -338,9 +340,12 @@ void main() {
 
       await tapVisible(tester, find.text('Add a medicine').first);
       await tester.enterText(find.widgetWithText(TextField, 'Medicine'), 'Synthetic tablet');
+      // The Morning tile asks for the exact time.
       await tapVisible(tester, find.text('Morning').last);
+      await pickTimeInPicker(tester, 7, 15);
       await tapVisible(tester, find.text('Save'));
       expect(env.medicines.plans.single.personId, 2);
+      expect(env.medicines.plans.single.times, const [DoseTime(7, 15)]);
     });
 
     testWidgets('a new appointment is for the active person', (tester) async {

@@ -2258,7 +2258,6 @@
       }
     }
   },
-  "medQuickPatterns": "Quick pick",
   "medTimesSummary": "Reminders at {times}",
   "@medTimesSummary": {
     "placeholders": {
@@ -2281,20 +2280,6 @@
   "medNoTimesChosenHint": "Choose at least one time, or turn on “Only when needed (SOS)”.",
   "medOtherTime": "Other time…",
   "medOtherTimesLabel": "Other times",
-  "medSlotOutOfRange": "{part} times are between {from} and {to}. For other times, use “Other time…”.",
-  "@medSlotOutOfRange": {
-    "placeholders": {
-      "part": {
-        "type": "String"
-      },
-      "from": {
-        "type": "String"
-      },
-      "to": {
-        "type": "String"
-      }
-    }
-  },
   "medAmountEachTime": "Amount each time (optional)",
   "medFoodQuestion": "Food",
   "medFoodNoMatter": "Doesn’t matter",
@@ -2329,6 +2314,24 @@
   "@medNotifMedicineTitleAt": {
     "placeholders": {
       "time": {
+        "type": "String"
+      }
+    }
+  },
+  "medChooseTimeFor": "Choose the time for {part}",
+  "@medChooseTimeFor": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      }
+    }
+  },
+  "medTapToChooseTime": "Tap to choose a time",
+  "medTimeNeeded": "Choose a time",
+  "medPendingTimesHint": "The prescription says {parts}. Tap each one to choose the exact time.",
+  "@medPendingTimesHint": {
+    "placeholders": {
+      "parts": {
         "type": "String"
       }
     }
