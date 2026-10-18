@@ -532,6 +532,51 @@ String? _food(String text) {
   return found.length == 1 ? found.single : null;
 }
 
+/// When a medicine is taken with respect to food, as chosen in the
+/// reminder setup sheet.
+enum FoodTiming {
+  before('Before food'),
+  after('After food'),
+  withFood('With food');
+
+  const FoodTiming(this.written);
+
+  /// How it is stored in a plan's instructions (English, so the readable
+  /// card can show it in the user's language).
+  final String written;
+}
+
+/// The single food timing written in [text]; null when none is written or
+/// two disagree.
+FoodTiming? foodTimingIn(String? text) {
+  if (text == null || text.trim().isEmpty) return null;
+  final t = _norm(text);
+  final found = {
+    if (_beforeFood.hasMatch(t)) FoodTiming.before,
+    if (_afterFood.hasMatch(t)) FoodTiming.after,
+    if (_withFood.hasMatch(t)) FoodTiming.withFood,
+  };
+  return found.length == 1 ? found.single : null;
+}
+
+RegExp _anyCase(RegExp r) => RegExp(r.pattern, caseSensitive: false);
+
+/// [instructions] with any food timing replaced by [timing] (written
+/// first), or removed when [timing] is null. Other text is kept as typed.
+String setFoodTiming(String? instructions, FoodTiming? timing) {
+  var rest = instructions ?? '';
+  for (final r in [_beforeFood, _afterFood, _withFood]) {
+    rest = rest.replaceAll(_anyCase(r), ' ');
+  }
+  rest = rest
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .replaceAll(RegExp(r'\s+([,.;])'), r'$1')
+      .replaceAll(RegExp(r'^[\s,.;]+|[\s,;]+$'), '')
+      .trim();
+  if (timing == null) return rest;
+  return rest.isEmpty ? timing.written : '${timing.written}. $rest';
+}
+
 final _nextVisit = RegExp(r'\b(till|until|upto|up to)\s+(the\s+)?(next\s+)?(visit|review|follow\s*-?up)\b');
 final _continue = RegExp(r'\b(continue|continued|continuous|long term|long-term|lifelong|life long|ongoing|indefinitely)\b');
 
