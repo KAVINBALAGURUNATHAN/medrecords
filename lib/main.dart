@@ -32,6 +32,9 @@ import 'features/medicines/data/drift_medicines_repository.dart';
 import 'features/medicines/data/local_notifications_gateway.dart';
 import 'features/people/application/active_person.dart';
 import 'features/people/data/drift_person_repository.dart';
+import 'features/records/data/drift_hospital_repository.dart';
+import 'features/records/data/drift_hospital_visit_repository.dart';
+import 'features/records/data/drift_records_browser.dart';
 import 'features/onboarding/application/onboarding_settings.dart';
 import 'features/settings/application/language_settings.dart';
 import 'features/translate/application/document_translation.dart';
@@ -190,6 +193,9 @@ Future<void> main() async {
     emergency: DriftEmergencyRepository(database),
     medicines: medicines,
     appointments: appointments,
+    hospitals: DriftHospitalRepository(database),
+    hospitalVisits: DriftHospitalVisitRepository(database, repository, appointments),
+    recordsBrowser: DriftRecordsBrowser(database),
     doseLog: doseLog,
     doseActions: doseActions,
     language: language,

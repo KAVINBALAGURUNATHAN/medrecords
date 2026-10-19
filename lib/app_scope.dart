@@ -12,6 +12,8 @@ import 'features/medicines/domain/dose_log_repository.dart';
 import 'features/medicines/domain/medicines_repository.dart';
 import 'features/people/application/active_person.dart';
 import 'features/people/domain/person_repository.dart';
+import 'features/records/domain/hospital.dart';
+import 'features/records/domain/record_browse.dart';
 import 'features/settings/application/language_settings.dart';
 import 'features/processing/application/document_processing_service.dart';
 import 'features/share_in/application/incoming_share_service.dart';
@@ -38,6 +40,9 @@ class AppScope extends InheritedWidget {
     this.language,
     this.glossary,
     this.translation,
+    this.hospitals,
+    this.hospitalVisits,
+    this.recordsBrowser,
     this.picker = const DocumentPicker(),
     this._activePerson,
     required super.child,
@@ -93,6 +98,15 @@ class AppScope extends InheritedWidget {
   /// "Show in Tamil" for document text (on-device). Null hides it.
   final DocumentTranslation? translation;
 
+  /// Hospitals shared by the family (v15). Null in tests that don't need it.
+  final HospitalRepository? hospitals;
+
+  /// Per-person hospital visits (v15).
+  final HospitalVisitRepository? hospitalVisits;
+
+  /// Patient -> Category -> Hospital -> Date browsing (v15).
+  final RecordsBrowser? recordsBrowser;
+
   final ActivePerson? _activePerson;
 
   /// Whose records every tab shows, and who new records, medicines and
@@ -110,6 +124,9 @@ class AppScope extends InheritedWidget {
       documents != oldWidget.documents ||
       search != oldWidget.search ||
       people != oldWidget.people ||
+      hospitals != oldWidget.hospitals ||
+      hospitalVisits != oldWidget.hospitalVisits ||
+      recordsBrowser != oldWidget.recordsBrowser ||
       processing != oldWidget.processing ||
       shares != oldWidget.shares ||
       medicines != oldWidget.medicines ||
