@@ -12,6 +12,7 @@ import '../../documents/domain/medical_document.dart';
 import '../../documents/presentation/document_viewer_screen.dart';
 import '../../people/domain/person.dart';
 import '../../../l10n/l10n.dart';
+import '../../records/presentation/hospital_picker.dart';
 import '../../people/presentation/person_widgets.dart';
 import '../domain/appointment.dart';
 import '../domain/appointment_date_origin.dart';
@@ -67,6 +68,9 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
   late int? _personId = _existing?.personId ?? _prefill?.personId ?? widget.personId;
   late final int? _sourceId = _existing?.sourceDocumentId ?? _prefill?.sourceDocumentId;
   late final String? _sourceLabel = _existing?.sourceDocumentLabel ?? _prefill?.sourceDocumentLabel;
+
+  /// Chosen in the hospital picker; null = filed by the typed name.
+  int? _hospitalId;
 
   /// Where the date came from; it becomes "chosen by you" as soon as the
   /// user picks another day than the one the form started with.
@@ -131,6 +135,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
       reminderAt: _reminderOn && _offset == ReminderOffset.custom ? _reminderAt : null,
       dateOrigin: _dateOrigin,
       reminderMorningOf: _reminderOn && _offset != ReminderOffset.sameDay && _morningOf,
+      hospitalId: _hospitalId,
     );
   }
 
@@ -322,6 +327,12 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
             textCapitalization: TextCapitalization.words,
             decoration: InputDecoration(labelText: l.apptHospital, hintText: l.notSpecified),
           ),
+          if (AppScope.of(context).hospitals != null)
+            HospitalPickerField(
+              textController: _hospital,
+              initialHospitalId: _existing?.hospitalId,
+              onChosen: (id) => setState(() => _hospitalId = id),
+            ),
           if (_people != null) ...[
             const SizedBox(height: 12),
             StreamBuilder<List<Person>>(

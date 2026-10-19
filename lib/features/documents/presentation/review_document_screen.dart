@@ -23,6 +23,7 @@ import '../../processing/domain/llm_client.dart';
 import '../../processing/domain/medicine_name_matcher.dart';
 import '../../processing/domain/multi_document_hint.dart';
 import '../../../l10n/l10n.dart';
+import '../../records/presentation/hospital_picker.dart';
 import '../../processing/domain/source_locator.dart';
 import '../../processing/domain/text_extraction.dart';
 import '../../processing/presentation/cloud_consent_dialog.dart';
@@ -149,6 +150,9 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
 
   /// The family member the record is saved for; null = unassigned.
   int? _personId;
+
+  /// Chosen in the hospital picker; null = filed by the printed name.
+  int? _chosenHospitalId;
   Stream<List<Person>>? _people;
 
   /// Whose record this is has been settled: preselected from the active
@@ -641,6 +645,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       doctorRole: t(_F.doctor) == null ? null : _doctorRole,
       doctorSourceLabel: t(_F.doctor) == null ? null : _doctorSourceLabel,
       hospital: t(_F.hospital),
+      hospitalId: _chosenHospitalId,
       facilityLocation: t(_F.location),
       patientName: t(_F.patient),
       patientAge: t(_F.age),
@@ -1013,6 +1018,16 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
                 ],
               ),
               _textField(_F.hospital, context.l10n.rvHospitalClinic, addLabel: context.l10n.rvAddHospital),
+              if (AppScope.of(context).hospitals != null)
+                HospitalPickerField(
+                  textController: _text[_F.hospital]!.controller,
+                  initialHospitalId: widget.existing?.hospitalId,
+                  enabled: !_saving,
+                  onChosen: (id) => setState(() {
+                    _chosenHospitalId = id;
+                    _text[_F.hospital]!.confirmed = true;
+                  }),
+                ),
               _textField(_F.location, context.l10n.detLocation),
               _textField(_F.department, context.l10n.detDepartment),
             ],
