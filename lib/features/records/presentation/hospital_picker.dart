@@ -142,113 +142,128 @@ class _HospitalPickerSheetState extends State<HospitalPickerSheet> {
               ],
             ),
           ),
-          if (printed.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(AppSpacing.screen, 0, AppSpacing.screen, AppSpacing.sm),
-              child: Text(
-                l.recPrintedOnDocument(printed),
-                style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
-              ),
-            ),
-          if (suggestion != null)
-            _SuggestionBanner(hospital: suggestion, onUse: () => Navigator.pop(context, suggestion)),
-          Expanded(child: _adding ? _addForm(context) : _list(context)),
+          Expanded(
+            child: _adding
+                ? _addForm(context, _top(context, printed, suggestion))
+                : _list(context, _top(context, printed, suggestion)),
+          ),
         ],
       ),
     );
   }
 
-  Widget _addForm(BuildContext context) {
+  /// The printed name and the "looks like" suggestion, scrolled with the
+  /// rest so nothing is cut off with large text.
+  List<Widget> _top(BuildContext context, String printed, Hospital? suggestion) => [
+        if (printed.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(AppSpacing.screen, 0, AppSpacing.screen, AppSpacing.sm),
+            child: Text(
+              context.l10n.recPrintedOnDocument(printed),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
+            ),
+          ),
+        if (suggestion != null)
+          _SuggestionBanner(hospital: suggestion, onUse: () => Navigator.pop(context, suggestion)),
+      ];
+
+  Widget _addForm(BuildContext context, List<Widget> top) {
     final l = context.l10n;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.sm, AppSpacing.screen, AppSpacing.xl),
+      padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xl),
       children: [
-        TextField(
-          key: const ValueKey('newHospitalName'),
-          controller: _newName,
-          autofocus: true,
-          enabled: !_saving,
-          textCapitalization: TextCapitalization.words,
-          decoration: InputDecoration(labelText: l.recHospitalName, errorText: _nameMissing ? l.recNameRequired : null),
-          onChanged: _onNewName,
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        TextField(
-          key: const ValueKey('newHospitalLocation'),
-          controller: _newLocation,
-          enabled: !_saving,
-          textCapitalization: TextCapitalization.words,
-          decoration: InputDecoration(labelText: l.recHospitalLocation),
-        ),
-        const SizedBox(height: AppSpacing.xl),
-        PrimaryButton(label: l.save, icon: AppIcons.save, loading: _saving, onPressed: _saveNew),
-        const SizedBox(height: AppSpacing.sm),
-        TextButton(
-          onPressed: _saving ? null : () => setState(() => _adding = false),
-          child: Text(l.cancel),
+        ...top,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextField(
+                key: const ValueKey('newHospitalName'),
+                controller: _newName,
+                autofocus: true,
+                enabled: !_saving,
+                textCapitalization: TextCapitalization.words,
+                decoration:
+                    InputDecoration(labelText: l.recHospitalName, errorText: _nameMissing ? l.recNameRequired : null),
+                onChanged: _onNewName,
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              TextField(
+                key: const ValueKey('newHospitalLocation'),
+                controller: _newLocation,
+                enabled: !_saving,
+                textCapitalization: TextCapitalization.words,
+                decoration: InputDecoration(labelText: l.recHospitalLocation),
+              ),
+              const SizedBox(height: AppSpacing.xl),
+              PrimaryButton(label: l.save, icon: AppIcons.save, loading: _saving, onPressed: _saveNew),
+              const SizedBox(height: AppSpacing.sm),
+              TextButton(
+                onPressed: _saving ? null : () => setState(() => _adding = false),
+                child: Text(l.cancel),
+              ),
+            ],
+          ),
         ),
       ],
     );
   }
 
-  Widget _list(BuildContext context) {
+  Widget _list(BuildContext context, List<Widget> top) {
     final l = context.l10n;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.xs, AppSpacing.screen, AppSpacing.sm),
-          child: TextField(
-            key: const ValueKey('hospitalSearch'),
-            controller: _search,
-            decoration: InputDecoration(prefixIcon: const Icon(AppIcons.search), hintText: l.recSearchHospitals),
-            onChanged: _onSearch,
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: SecondaryButton(label: l.recAddNewHospital, icon: AppIcons.add, onPressed: _startAdding),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        Expanded(
-          child: StreamBuilder<List<Hospital>>(
-            stream: _all,
-            builder: (context, snap) {
-              final all = snap.data;
-              if (all == null) return const Center(child: CircularProgressIndicator());
-              final q = _search.text.trim().toLowerCase();
-              final shown = [
-                for (final h in all)
-                  if (q.isEmpty || h.name.toLowerCase().contains(q) || (h.location?.toLowerCase().contains(q) ?? false)) h,
-              ];
-              if (shown.isEmpty) {
-                return Padding(
-                  padding: const EdgeInsets.all(AppSpacing.screen),
-                  child: Text(all.isEmpty ? l.recNoHospitalsYet : l.recNoHospitalMatch,
-                      style: Theme.of(context).textTheme.bodyLarge),
-                );
-              }
-              return ListView.builder(
-                padding: const EdgeInsets.only(bottom: AppSpacing.xl),
-                itemCount: shown.length,
-                itemBuilder: (context, i) {
-                  final h = shown[i];
-                  return ListTile(
-                    key: ValueKey('hospitalOption-${h.id}'),
-                    leading: const IconWell(icon: AppIcons.hospitalBuilding),
-                    title: Text(h.name),
-                    subtitle: h.location == null ? null : Text(h.location!),
-                    onTap: () => Navigator.pop(context, h),
-                  );
-                },
-              );
-            },
-          ),
-        ),
-      ],
+    return StreamBuilder<List<Hospital>>(
+      stream: _all,
+      builder: (context, snap) {
+        final all = snap.data;
+        final q = _search.text.trim().toLowerCase();
+        final shown = [
+          for (final h in all ?? const <Hospital>[])
+            if (q.isEmpty || h.name.toLowerCase().contains(q) || (h.location?.toLowerCase().contains(q) ?? false)) h,
+        ];
+        return ListView(
+          padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+          children: [
+            ...top,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.xs, AppSpacing.screen, AppSpacing.sm),
+              child: TextField(
+                key: const ValueKey('hospitalSearch'),
+                controller: _search,
+                decoration: InputDecoration(prefixIcon: const Icon(AppIcons.search), hintText: l.recSearchHospitals),
+                onChanged: _onSearch,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: SecondaryButton(label: l.recAddNewHospital, icon: AppIcons.add, onPressed: _startAdding),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            if (all == null)
+              const Center(child: CircularProgressIndicator())
+            else if (shown.isEmpty)
+              Padding(
+                padding: const EdgeInsets.all(AppSpacing.screen),
+                child: Text(
+                  all.isEmpty ? l.recNoHospitalsYet : l.recNoHospitalMatch,
+                  style: Theme.of(context).textTheme.bodyLarge,
+                ),
+              )
+            else
+              for (final h in shown)
+                ListTile(
+                  key: ValueKey('hospitalOption-${h.id}'),
+                  leading: const IconWell(icon: AppIcons.hospitalBuilding),
+                  title: Text(h.name),
+                  subtitle: h.location == null ? null : Text(h.location!),
+                  onTap: () => Navigator.pop(context, h),
+                ),
+          ],
+        );
+      },
     );
   }
 }

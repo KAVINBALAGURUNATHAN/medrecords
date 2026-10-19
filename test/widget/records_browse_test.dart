@@ -28,7 +28,7 @@ import '../helpers/memory_secret_store.dart';
 import 'ui_flow_test.dart' show FakePersonRepository, FakeRepository;
 
 /// Records organisation UI (v15 step 2). Synthetic names and data only.
-final _day = DateTime(2026, 10, 20);
+final recordsDay = DateTime(2026, 10, 20);
 
 Hospital _hospital(int id, String name, {String? location}) => Hospital(
   id: id,
@@ -68,8 +68,8 @@ MedicalDocument _doc(
   extractionEngine: ExtractionEngine.rules,
 );
 
-class _Env {
-  _Env(this.world, this.docs, this.active, this.view);
+class RecordsEnv {
+  RecordsEnv(this.world, this.docs, this.active, this.view);
   final FakeRecordsWorld world;
   final FakeRepository docs;
   final ActivePerson active;
@@ -81,22 +81,22 @@ List<Person> _people() => [
   Person(id: 2, name: 'Test Ravi', relation: 'Son', createdAt: DateTime(2026, 1, 1)),
 ];
 
-_Env _world({List<HospitalVisit>? visits, bool linked = false}) {
+RecordsEnv recordsWorld({List<HospitalVisit>? visits, bool linked = false}) {
   final docs = [
     _doc(
       1,
       'Blood count K',
       personId: 1,
-      date: _day,
-      reportDate: _day,
+      date: recordsDay,
+      reportDate: recordsDay,
       hospitalId: 1,
       hospital: 'APOLLO HOSPITALS PVT LTD',
       visitId: linked ? 1 : null,
     ),
-    _doc(2, 'Thyroid K', personId: 1, date: _day, hospitalId: 1, hospital: 'Apollo Hospital'),
-    _doc(3, 'Bill K', personId: 1, type: DocumentType.invoice, date: _day, hospitalId: 1, hospital: 'Apollo Hospital'),
+    _doc(2, 'Thyroid K', personId: 1, date: recordsDay, hospitalId: 1, hospital: 'Apollo Hospital'),
+    _doc(3, 'Bill K', personId: 1, type: DocumentType.invoice, date: recordsDay, hospitalId: 1, hospital: 'Apollo Hospital'),
     _doc(4, 'Old scan K', personId: 1),
-    _doc(5, 'Blood count R', personId: 2, date: _day, hospitalId: 1, hospital: 'Apollo Hospital'),
+    _doc(5, 'Blood count R', personId: 2, date: recordsDay, hospitalId: 1, hospital: 'Apollo Hospital'),
     _doc(
       6,
       'Unassigned Rx',
@@ -110,7 +110,7 @@ _Env _world({List<HospitalVisit>? visits, bool linked = false}) {
   final appointments = [
     Appointment(
       id: 1,
-      date: _day,
+      date: recordsDay,
       time: '10:30',
       doctor: 'Dr. Synthetic Meena',
       hospital: 'Apollo Hospital',
@@ -136,7 +136,7 @@ _Env _world({List<HospitalVisit>? visits, bool linked = false}) {
                   id: 1,
                   personId: 1,
                   hospitalId: 1,
-                  visitDate: _day,
+                  visitDate: recordsDay,
                   notes: 'Fasting sample',
                   createdAt: DateTime(2026, 10, 1),
                   updatedAt: DateTime(2026, 10, 1),
@@ -145,25 +145,25 @@ _Env _world({List<HospitalVisit>? visits, bool linked = false}) {
             : []),
     personIds: {1, 2},
   );
-  return _Env(world, FakeRepository(docs), ActivePerson.inMemory(), RecordsViewMode.inMemory());
+  return RecordsEnv(world, FakeRepository(docs), ActivePerson.inMemory(), RecordsViewMode.inMemory());
 }
 
-Future<void> _settle(WidgetTester tester) async {
+Future<void> settleRecords(WidgetTester tester) async {
   for (var i = 0; i < 8; i++) {
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
 
-Future<_Env> _pump(
+Future<RecordsEnv> pumpRecords(
   WidgetTester tester,
   Widget home, {
-  _Env? env,
+  RecordsEnv? env,
   PersonFilter? person,
   bool tamil = false,
   double textScale = 1,
   Size size = const Size(1080, 4000),
 }) async {
-  final e = env ?? _world();
+  final e = env ?? recordsWorld();
   if (person != null) await e.active.select(person);
   setCurrentLocale(tamil ? AppLanguages.tamil : AppLanguages.english);
   addTearDown(() => setCurrentLocale(AppLanguages.english));
@@ -194,7 +194,7 @@ Future<_Env> _pump(
       ),
     ),
   );
-  await _settle(tester);
+  await settleRecords(tester);
   return e;
 }
 
@@ -202,7 +202,7 @@ Future<void> _tap(WidgetTester tester, Finder f) async {
   await tester.ensureVisible(f);
   await tester.pump();
   await tester.tap(f);
-  await _settle(tester);
+  await settleRecords(tester);
 }
 
 void main() {
@@ -210,7 +210,7 @@ void main() {
 
   group('By category navigation', () {
     testWidgets('Person -> Category -> Hospital -> Date -> Records shows only that person', (tester) async {
-      await _pump(tester, const RecordsTab(), person: const PersonFilter.person(1));
+      await pumpRecords(tester, const RecordsTab(), person: const PersonFilter.person(1));
       expect(find.text('By category'), findsOneWidget);
       expect(find.text('Timeline'), findsOneWidget);
       // Five category tiles with counts and hints.
@@ -237,7 +237,7 @@ void main() {
       expect(find.text('20 October 2026'), findsOneWidget);
       expect(find.text('Date on document / Report date'), findsOneWidget);
 
-      await _tap(tester, find.byKey(ValueKey('dateGroup-${_day.toIso8601String()}')));
+      await _tap(tester, find.byKey(ValueKey('dateGroup-${recordsDay.toIso8601String()}')));
       expect(find.text('Blood count K'), findsOneWidget);
       expect(find.text('Thyroid K'), findsOneWidget);
       expect(find.text('Blood count R'), findsNothing, reason: 'another patient at the same hospital and date');
@@ -249,18 +249,18 @@ void main() {
     });
 
     testWidgets('the second patient sees only their records', (tester) async {
-      await _pump(tester, const RecordsTab(), person: const PersonFilter.person(2));
+      await pumpRecords(tester, const RecordsTab(), person: const PersonFilter.person(2));
       await _tap(tester, find.byKey(const ValueKey('categoryTile-labTests')));
       expect(find.text('Hospital not known'), findsNothing);
       await _tap(tester, find.byKey(const ValueKey('hospitalTile-1')));
-      await _tap(tester, find.byKey(ValueKey('dateGroup-${_day.toIso8601String()}')));
+      await _tap(tester, find.byKey(ValueKey('dateGroup-${recordsDay.toIso8601String()}')));
       expect(find.text('Blood count R'), findsOneWidget);
       expect(find.text('Blood count K'), findsNothing);
       expect(find.text('Thyroid K'), findsNothing);
     });
 
     testWidgets('unknown hospital and unknown date buckets are reachable', (tester) async {
-      await _pump(tester, const RecordsTab(), person: const PersonFilter.person(1));
+      await pumpRecords(tester, const RecordsTab(), person: const PersonFilter.person(1));
       await _tap(tester, find.byKey(const ValueKey('categoryTile-labTests')));
       await _tap(tester, find.byKey(const ValueKey('hospitalTile-unknown')));
       expect(find.text('Date not known'), findsOneWidget);
@@ -271,16 +271,16 @@ void main() {
     });
 
     testWidgets('bills show "Bill date"; appointments list appointments with "Appointment date"', (tester) async {
-      await _pump(tester, const RecordsTab(), person: const PersonFilter.person(1));
+      await pumpRecords(tester, const RecordsTab(), person: const PersonFilter.person(1));
       await _tap(tester, find.byKey(const ValueKey('categoryTile-billsReceipts')));
       await _tap(tester, find.byKey(const ValueKey('hospitalTile-1')));
       expect(find.text('Bill date'), findsOneWidget);
       Navigator.of(tester.element(find.text('Bill date'))).popUntil((r) => r.isFirst);
-      await _settle(tester);
+      await settleRecords(tester);
       await _tap(tester, find.byKey(const ValueKey('categoryTile-appointments')));
       await _tap(tester, find.byKey(const ValueKey('hospitalTile-1')));
       expect(find.text('Appointment date'), findsOneWidget);
-      await _tap(tester, find.byKey(ValueKey('dateGroup-${_day.toIso8601String()}')));
+      await _tap(tester, find.byKey(ValueKey('dateGroup-${recordsDay.toIso8601String()}')));
       expect(find.text('Dr. Synthetic Meena'), findsOneWidget);
       expect(find.text('20 October 2026 · 10:30 · Appointment date'), findsOneWidget);
     });
@@ -288,7 +288,7 @@ void main() {
     testWidgets('Everyone shows the Family list; a person opens their categories without changing Viewing', (
       tester,
     ) async {
-      final env = await _pump(tester, const RecordsTab());
+      final env = await pumpRecords(tester, const RecordsTab());
       expect(find.text('Family'), findsOneWidget);
       expect(find.byKey(const ValueKey('familyRow-1')), findsOneWidget);
       expect(find.byKey(const ValueKey('familyRow-2')), findsOneWidget);
@@ -302,14 +302,14 @@ void main() {
       expect(env.active.value, PersonFilter.all, reason: 'app-wide Viewing stays Everyone');
 
       Navigator.of(tester.element(find.byType(PersonRecordsScreen))).pop();
-      await _settle(tester);
+      await settleRecords(tester);
       await _tap(tester, find.byKey(const ValueKey('familyRow-unassigned')));
       await _tap(tester, find.byKey(const ValueKey('categoryTile-prescriptionsMedicines')));
       expect(find.text('City Lab'), findsOneWidget);
     });
 
     testWidgets('empty category shows its empty state', (tester) async {
-      await _pump(tester, const RecordsTab(), person: const PersonFilter.person(2));
+      await pumpRecords(tester, const RecordsTab(), person: const PersonFilter.person(2));
       await _tap(tester, find.byKey(const ValueKey('categoryTile-otherRecords')));
       expect(find.text('Nothing in this category yet'), findsOneWidget);
     });
@@ -319,9 +319,9 @@ void main() {
       final mode = RecordsViewMode(store);
       await mode.load();
       expect(mode.value, RecordsView.byCategory, reason: 'default');
-      final env = _world();
-      final withMode = _Env(env.world, env.docs, env.active, mode);
-      await _pump(tester, const RecordsTab(), env: withMode, person: const PersonFilter.person(1));
+      final env = recordsWorld();
+      final withMode = RecordsEnv(env.world, env.docs, env.active, mode);
+      await pumpRecords(tester, const RecordsTab(), env: withMode, person: const PersonFilter.person(1));
       await _tap(tester, find.byKey(const ValueKey('recordsView-timeline')));
       expect(find.byType(TimelineScreen), findsOneWidget);
       expect(find.byType(RecordsModeSwitch), findsOneWidget, reason: 'the switch stays under the Viewing pill');
@@ -337,7 +337,7 @@ void main() {
 
   group('visits', () {
     testWidgets('suggestion banner links only after the user confirms', (tester) async {
-      final env = await _pump(tester, const RecordsTab(), person: const PersonFilter.person(1));
+      final env = await pumpRecords(tester, const RecordsTab(), person: const PersonFilter.person(1));
       expect(find.text('4 records from Apollo Hospital on 20 Oct 2026 look like one visit'), findsOneWidget);
       expect(env.world.visits, isEmpty, reason: 'never auto-linked');
       await _tap(tester, find.byKey(const ValueKey('linkSuggestion')));
@@ -357,7 +357,7 @@ void main() {
     });
 
     testWidgets('"Not now" hides the suggestion; cancel links nothing', (tester) async {
-      final env = await _pump(tester, const RecordsTab(), person: const PersonFilter.person(1));
+      final env = await pumpRecords(tester, const RecordsTab(), person: const PersonFilter.person(1));
       await _tap(tester, find.byKey(const ValueKey('linkSuggestion')));
       await _tap(tester, find.widgetWithText(OutlinedButton, 'Cancel'));
       expect(env.world.visits, isEmpty);
@@ -366,12 +366,12 @@ void main() {
     });
 
     testWidgets('Hospital screen: "Create visit from these records"', (tester) async {
-      final env = await _pump(tester, const RecordsTab(), person: const PersonFilter.person(1));
+      final env = await pumpRecords(tester, const RecordsTab(), person: const PersonFilter.person(1));
       await _tap(tester, find.byKey(const ValueKey('categoryTile-labTests')));
       await _tap(tester, find.byKey(const ValueKey('hospitalTile-1')));
-      await _tap(tester, find.byKey(ValueKey('createVisit-${_day.toIso8601String()}')));
+      await _tap(tester, find.byKey(ValueKey('createVisit-${recordsDay.toIso8601String()}')));
       expect(find.text('Visit created'), findsOneWidget);
-      expect(env.world.visits.single.visitDate, _day);
+      expect(env.world.visits.single.visitDate, recordsDay);
       expect(
         [
           for (final d in env.world.docs)
@@ -379,15 +379,15 @@ void main() {
         ],
         [1, 2],
       );
-      expect(find.byKey(ValueKey('createVisit-${_day.toIso8601String()}')), findsNothing, reason: 'all linked');
+      expect(find.byKey(ValueKey('createVisit-${recordsDay.toIso8601String()}')), findsNothing, reason: 'all linked');
       // The record cards now show the visit chip.
-      await _tap(tester, find.byKey(ValueKey('dateGroup-${_day.toIso8601String()}')));
+      await _tap(tester, find.byKey(ValueKey('dateGroup-${recordsDay.toIso8601String()}')));
       expect(find.text('Part of visit · Apollo Hospital 20 Oct 2026'), findsNWidgets(2));
     });
 
     testWidgets('visit view lists linked documents and appointments; delete only unlinks', (tester) async {
-      final env = _world(linked: true);
-      await _pump(tester, const HospitalVisitScreen(visitId: 1), env: env);
+      final env = recordsWorld(linked: true);
+      await pumpRecords(tester, const HospitalVisitScreen(visitId: 1), env: env);
       expect(find.text('Apollo Hospital 20 Oct 2026'), findsOneWidget);
       expect(find.text('Apollo Hospital, Chennai'), findsOneWidget);
       expect(find.text('Fasting sample'), findsOneWidget);
@@ -407,8 +407,8 @@ void main() {
     });
 
     testWidgets('"Add to a visit…" links to a visit of the same person', (tester) async {
-      final env = _world(linked: true);
-      await _pump(
+      final env = recordsWorld(linked: true);
+      await pumpRecords(
         tester,
         Scaffold(
           body: Builder(
@@ -429,10 +429,10 @@ void main() {
     });
 
     testWidgets('"Add to a visit…" refuses another person\'s record with a message', (tester) async {
-      final env = _world(
-        visits: [HospitalVisit(id: 7, personId: 2, hospitalId: 1, visitDate: _day, createdAt: _day, updatedAt: _day)],
+      final env = recordsWorld(
+        visits: [HospitalVisit(id: 7, personId: 2, hospitalId: 1, visitDate: recordsDay, createdAt: recordsDay, updatedAt: recordsDay)],
       );
-      await _pump(
+      await pumpRecords(
         tester,
         Scaffold(
           body: Builder(
@@ -463,7 +463,7 @@ void main() {
       expect(env.world.docs.firstWhere((d) => d.id == 1).hospitalVisitId, isNull);
 
       ScaffoldMessenger.of(tester.element(find.text('stale'))).removeCurrentSnackBar();
-      await _settle(tester);
+      await settleRecords(tester);
       await _tap(tester, find.text('unassigned'));
       expect(find.text('Assign this record to a family member first.'), findsOneWidget);
       expect(find.text('Add to which visit?'), findsNothing);
@@ -471,9 +471,9 @@ void main() {
   });
 
   group('hospital picker', () {
-    Future<Hospital?> openPicker(WidgetTester tester, _Env env, {String? printed}) async {
+    Future<Hospital?> openPicker(WidgetTester tester, RecordsEnv env, {String? printed}) async {
       Hospital? result;
-      await _pump(
+      await pumpRecords(
         tester,
         Builder(
           builder: (context) => Scaffold(
@@ -490,7 +490,7 @@ void main() {
     }
 
     testWidgets('suggests a similar saved hospital and shows the printed name', (tester) async {
-      final env = _world();
+      final env = recordsWorld();
       await openPicker(tester, env, printed: 'APOLLO HOSPITALS PVT LTD');
       expect(find.text('Printed on the document: APOLLO HOSPITALS PVT LTD'), findsOneWidget);
       expect(find.text('This looks like Apollo Hospital, Chennai — use it?'), findsOneWidget);
@@ -500,36 +500,36 @@ void main() {
     });
 
     testWidgets('typing a near-duplicate suggests it; Add new with the same key reuses it', (tester) async {
-      final env = _world();
+      final env = recordsWorld();
       await openPicker(tester, env);
       await tester.enterText(find.byKey(const ValueKey('hospitalSearch')), 'Apolo Hospital');
-      await _settle(tester);
+      await settleRecords(tester);
       expect(find.text('This looks like Apollo Hospital, Chennai — use it?'), findsOneWidget);
       await _tap(tester, find.text('Add new'));
       await tester.enterText(find.byKey(const ValueKey('newHospitalName')), 'APOLLO HOSPITAL.');
-      await _settle(tester);
+      await settleRecords(tester);
       await _tap(tester, find.widgetWithText(FilledButton, 'Save'));
       expect(env.world.hospitals, hasLength(2), reason: 'same name key: no duplicate');
       expect(find.byType(HospitalPickerSheet), findsNothing);
     });
 
     testWidgets('Add new creates a hospital with its location', (tester) async {
-      final env = _world();
+      final env = recordsWorld();
       await openPicker(tester, env);
       await _tap(tester, find.text('Add new'));
       await tester.enterText(find.byKey(const ValueKey('newHospitalName')), 'Synthetic Care Clinic');
       await tester.enterText(find.byKey(const ValueKey('newHospitalLocation')), 'Test Nagar');
-      await _settle(tester);
+      await settleRecords(tester);
       await _tap(tester, find.widgetWithText(FilledButton, 'Save'));
       expect(env.world.hospitals.last.name, 'Synthetic Care Clinic');
       expect(env.world.hospitals.last.location, 'Test Nagar');
     });
 
     testWidgets('picker field keeps the printed text unless the user opts in', (tester) async {
-      final env = _world();
+      final env = recordsWorld();
       final controller = TextEditingController(text: 'APOLLO HOSPITALS PVT LTD');
       int? chosen;
-      await _pump(
+      await pumpRecords(
         tester,
         Scaffold(
           body: SingleChildScrollView(
@@ -553,7 +553,7 @@ void main() {
 
   group('Hospitals & clinics settings', () {
     testWidgets('edit a name and location', (tester) async {
-      final env = await _pump(tester, const HospitalsSettingsScreen());
+      final env = await pumpRecords(tester, const HospitalsSettingsScreen());
       expect(find.text('Apollo Hospital'), findsOneWidget);
       await _tap(tester, find.byKey(const ValueKey('hospitalRow-2')));
       await tester.enterText(find.byKey(const ValueKey('editHospitalName')), 'City Diagnostics Lab');
@@ -565,7 +565,7 @@ void main() {
     });
 
     testWidgets('a name clash offers to merge', (tester) async {
-      final env = await _pump(tester, const HospitalsSettingsScreen());
+      final env = await pumpRecords(tester, const HospitalsSettingsScreen());
       await _tap(tester, find.byKey(const ValueKey('hospitalRow-2')));
       await tester.enterText(find.byKey(const ValueKey('editHospitalName')), 'APOLLO HOSPITALS');
       await _tap(tester, find.widgetWithText(FilledButton, 'Save'));
@@ -577,7 +577,7 @@ void main() {
     });
 
     testWidgets('merge duplicates: select, then choose the name to keep', (tester) async {
-      final env = await _pump(tester, const HospitalsSettingsScreen());
+      final env = await pumpRecords(tester, const HospitalsSettingsScreen());
       await _tap(tester, find.byKey(const ValueKey('mergeMode')));
       await _tap(tester, find.byKey(const ValueKey('mergeSelect-1')));
       await _tap(tester, find.byKey(const ValueKey('mergeSelect-2')));
@@ -590,7 +590,7 @@ void main() {
     });
 
     testWidgets('delete explains records are kept', (tester) async {
-      final env = await _pump(tester, const HospitalsSettingsScreen());
+      final env = await pumpRecords(tester, const HospitalsSettingsScreen());
       await _tap(tester, find.byKey(const ValueKey('hospitalMenu-1')));
       await _tap(tester, find.text('Delete').last);
       expect(find.text('Delete Apollo Hospital?'), findsOneWidget);
@@ -605,7 +605,7 @@ void main() {
 
   group('filters', () {
     test('category and hospital filters match documents', () {
-      final w = _world().world;
+      final w = recordsWorld().world;
       const labs = DocumentQuery(category: RecordCategory.labTests);
       expect(w.docs.where(labs.matches).map((d) => d.id), [1, 2, 4, 5]);
       const apollo = DocumentQuery(hospitalId: 1);
@@ -618,7 +618,7 @@ void main() {
     });
 
     testWidgets('timeline filter sheet: category and hospital, for the active person', (tester) async {
-      await _pump(tester, const TimelineScreen(), person: const PersonFilter.person(1));
+      await pumpRecords(tester, const TimelineScreen(), person: const PersonFilter.person(1));
       expect(find.text('Old scan K'), findsOneWidget);
       await _tap(tester, find.byTooltip('Filter records'));
       expect(find.text('Category'), findsOneWidget);
