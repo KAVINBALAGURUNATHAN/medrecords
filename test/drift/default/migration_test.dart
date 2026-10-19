@@ -19,6 +19,7 @@ import 'generated/schema_v11.dart' as v11;
 import 'generated/schema_v12.dart' as v12;
 import 'generated/schema_v13.dart' as v13;
 import 'generated/schema_v14.dart' as v14;
+import 'generated/schema_v15.dart' as v15;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -770,6 +771,82 @@ void main() {
           expect(r.updatedAt, old.updatedAt, reason: 'updated_at is not changed');
           expect(r.reminderMorningOf, 0, reason: 'the second alert is opt-in');
         }
+      },
+    );
+  });
+
+  test('migration from v14 to v15 keeps records and files them under one hospital per name', () async {
+    const people = [
+      v14.PeopleData(id: 1, name: 'Synthetic Asha', createdAt: 1789000000),
+      v14.PeopleData(id: 2, name: 'Synthetic Ravi', createdAt: 1789000000),
+    ];
+    v14.DocumentsData doc(int id, {String? hospital, String? location, int? person}) => v14.DocumentsData(
+          id: id,
+          documentType: 'labReport',
+          title: 'Report $id',
+          documentDate: 1789000000 + id,
+          hospital: hospital,
+          facilityLocation: location,
+          filePath: '${'$id'.padLeft(32, 'a')}.pdf',
+          fileKind: 'pdf',
+          createdAt: 1789100000,
+          visitId: id == 1 ? 'V-77' : null,
+          personId: person,
+        );
+    final docs = [
+      doc(1, hospital: 'Apollo Hospitals Pvt Ltd', person: 1),
+      doc(2, hospital: 'APOLLO HOSPITAL', location: 'Greams Road, Chennai', person: 2),
+      doc(3, hospital: '  City Clinic  '),
+      doc(4),
+      doc(5, hospital: '   '),
+    ];
+    const appointments = [
+      v14.AppointmentsData(
+        id: 1, personId: 1, date: 1790000000, hospital: 'Apollo Hospital.', reminderEnabled: 0, //
+        createdAt: 1789200000, updatedAt: 1789200000, reminderMorningOf: 0,
+      ),
+      v14.AppointmentsData(
+        id: 2, date: 1790000000, hospital: 'Sunrise Eye Care', reminderEnabled: 0, //
+        createdAt: 1789200000, updatedAt: 1789200000, reminderMorningOf: 0,
+      ),
+      v14.AppointmentsData(
+        id: 3, date: 1790000000, reminderEnabled: 0, createdAt: 1789200000, updatedAt: 1789200000, //
+        reminderMorningOf: 0,
+      ),
+    ];
+    await verifier.testWithDataIntegrity(
+      oldVersion: 14,
+      newVersion: 15,
+      createOld: v14.DatabaseAtV14.new,
+      createNew: v15.DatabaseAtV15.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insertAll(oldDb.people, people);
+        batch.insertAll(oldDb.documents, docs);
+        batch.insertAll(oldDb.appointments, appointments);
+      },
+      validateItems: (newDb) async {
+        final hospitals = await (newDb.select(newDb.hospitals)..orderBy([(h) => OrderingTerm(expression: h.id)])).get();
+        expect(hospitals.map((h) => (h.name, h.matchKey, h.location)), [
+          ('Apollo Hospitals Pvt Ltd', 'apollo hospital', 'Greams Road, Chennai'),
+          ('City Clinic', 'city clinic', null),
+          ('Sunrise Eye Care', 'sunrise eye care', null),
+        ]);
+        final apollo = hospitals[0].id;
+        final rows = await (newDb.select(newDb.documents)..orderBy([(d) => OrderingTerm(expression: d.id)])).get();
+        expect(rows.map((d) => d.hospitalId), [apollo, apollo, hospitals[1].id, null, null]);
+        for (final (i, r) in rows.indexed) {
+          expect(r.hospital, docs[i].hospital, reason: 'printed hospital text is never changed');
+          expect(r.visitId, docs[i].visitId, reason: 'printed Visit ID is untouched');
+          expect(r.personId, docs[i].personId);
+          expect(r.documentDate, docs[i].documentDate);
+          expect(r.hospitalVisitId, null, reason: 'no visit is created automatically');
+        }
+        final appts = await (newDb.select(newDb.appointments)..orderBy([(a) => OrderingTerm(expression: a.id)])).get();
+        expect(appts.map((a) => a.hospitalId), [apollo, hospitals[2].id, null]);
+        expect(appts.map((a) => a.hospital), ['Apollo Hospital.', 'Sunrise Eye Care', null]);
+        expect(appts.map((a) => a.hospitalVisitId), [null, null, null]);
+        expect(await newDb.select(newDb.hospitalVisits).get(), isEmpty);
       },
     );
   });
