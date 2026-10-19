@@ -6206,6 +6206,618 @@ abstract class AppLocalizations {
   /// **'Every record is assigned to someone.'**
   String get peopleNothingToAssign;
 
+  /// No description provided for @recViewByCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'By category'**
+  String get recViewByCategory;
+
+  /// No description provided for @recViewTimeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeline'**
+  String get recViewTimeline;
+
+  /// No description provided for @recViewSwitchLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'How to show records'**
+  String get recViewSwitchLabel;
+
+  /// No description provided for @recCatLabTests.
+  ///
+  /// In en, this message translates to:
+  /// **'Lab tests'**
+  String get recCatLabTests;
+
+  /// No description provided for @recCatLabTestsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood tests, scans, X-rays'**
+  String get recCatLabTestsHint;
+
+  /// No description provided for @recCatBills.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills & receipts'**
+  String get recCatBills;
+
+  /// No description provided for @recCatBillsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hospital bills, pharmacy receipts'**
+  String get recCatBillsHint;
+
+  /// No description provided for @recCatAppointmentsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Doctor appointments and appointment slips'**
+  String get recCatAppointmentsHint;
+
+  /// No description provided for @recCatPrescriptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Prescriptions & medicines'**
+  String get recCatPrescriptions;
+
+  /// No description provided for @recCatPrescriptionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicines written by doctors'**
+  String get recCatPrescriptionsHint;
+
+  /// No description provided for @recCatOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other records'**
+  String get recCatOther;
+
+  /// No description provided for @recCatOtherHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Discharge summaries, vaccinations, referrals'**
+  String get recCatOtherHint;
+
+  /// No description provided for @recCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No records} =1{1 record} other{{count} records}}'**
+  String recCount(int count);
+
+  /// No description provided for @recHospitalUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Hospital not known'**
+  String get recHospitalUnknown;
+
+  /// No description provided for @recHospitalUnknownHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No hospital name on these records'**
+  String get recHospitalUnknownHint;
+
+  /// No description provided for @recLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest: {date}'**
+  String recLatest(String date);
+
+  /// No description provided for @recDateUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Date not known'**
+  String get recDateUnknown;
+
+  /// No description provided for @recDateUnknownHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No date on these records'**
+  String get recDateUnknownHint;
+
+  /// No description provided for @recKindReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Report date'**
+  String get recKindReport;
+
+  /// No description provided for @recKindBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill date'**
+  String get recKindBill;
+
+  /// No description provided for @recKindAppointment.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment date'**
+  String get recKindAppointment;
+
+  /// No description provided for @recKindPrinted.
+  ///
+  /// In en, this message translates to:
+  /// **'Date on document'**
+  String get recKindPrinted;
+
+  /// No description provided for @recAddedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Added on {date}'**
+  String recAddedOn(String date);
+
+  /// No description provided for @recSourcePdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Read from the PDF text'**
+  String get recSourcePdf;
+
+  /// No description provided for @recSourceOcr.
+  ///
+  /// In en, this message translates to:
+  /// **'Read by text recognition on this phone'**
+  String get recSourceOcr;
+
+  /// No description provided for @recSourceCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Read by cloud AI'**
+  String get recSourceCloud;
+
+  /// No description provided for @recSourceManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Typed by you'**
+  String get recSourceManual;
+
+  /// No description provided for @recCheckedByYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked by you'**
+  String get recCheckedByYou;
+
+  /// No description provided for @recPartOfVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Part of visit · {name}'**
+  String recPartOfVisit(String name);
+
+  /// No description provided for @recVisitUnnamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit'**
+  String get recVisitUnnamed;
+
+  /// No description provided for @recEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No records yet'**
+  String get recEmptyTitle;
+
+  /// No description provided for @recEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a record and it will be sorted here by type, hospital and date.'**
+  String get recEmptyHint;
+
+  /// No description provided for @recEmptyCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in this category yet'**
+  String get recEmptyCategory;
+
+  /// No description provided for @recEmptyCategoryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Records of this type will appear here.'**
+  String get recEmptyCategoryHint;
+
+  /// No description provided for @recEmptyHere.
+  ///
+  /// In en, this message translates to:
+  /// **'No records here'**
+  String get recEmptyHere;
+
+  /// No description provided for @recEmptyHereHint.
+  ///
+  /// In en, this message translates to:
+  /// **'They may have been moved or deleted.'**
+  String get recEmptyHereHint;
+
+  /// No description provided for @recFamilyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Family'**
+  String get recFamilyTitle;
+
+  /// No description provided for @recFamilyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose whose records to look through.'**
+  String get recFamilyHint;
+
+  /// No description provided for @recSuggestVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} records from {hospital} on {date} look like one visit'**
+  String recSuggestVisit(int count, String hospital, String date);
+
+  /// No description provided for @recLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Link'**
+  String get recLink;
+
+  /// No description provided for @recLinkConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Link these records as one visit?'**
+  String get recLinkConfirmTitle;
+
+  /// No description provided for @recLinkConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can take records out of the visit later. No record is deleted.'**
+  String get recLinkConfirmBody;
+
+  /// No description provided for @recVisitLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked as one visit'**
+  String get recVisitLinked;
+
+  /// No description provided for @recCreateVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Create visit from these records'**
+  String get recCreateVisit;
+
+  /// No description provided for @recVisitCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit created'**
+  String get recVisitCreated;
+
+  /// No description provided for @recVisitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hospital visit'**
+  String get recVisitTitle;
+
+  /// No description provided for @recVisitRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'Records in this visit'**
+  String get recVisitRecords;
+
+  /// No description provided for @recVisitDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete visit'**
+  String get recVisitDelete;
+
+  /// No description provided for @recVisitDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this visit?'**
+  String get recVisitDeleteTitle;
+
+  /// No description provided for @recVisitDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The records stay in your records. They are only taken out of this visit.'**
+  String get recVisitDeleteBody;
+
+  /// No description provided for @recVisitDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit deleted. Records kept.'**
+  String get recVisitDeleted;
+
+  /// No description provided for @recVisitEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No records in this visit'**
+  String get recVisitEmpty;
+
+  /// No description provided for @recVisitEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a record and tap “Add to a visit…”.'**
+  String get recVisitEmptyHint;
+
+  /// No description provided for @recVisitGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This visit is no longer here.'**
+  String get recVisitGone;
+
+  /// No description provided for @recVisitRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Take out of visit'**
+  String get recVisitRemove;
+
+  /// No description provided for @recEditVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit visit'**
+  String get recEditVisit;
+
+  /// No description provided for @recChooseDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose date'**
+  String get recChooseDate;
+
+  /// No description provided for @recSameVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Same visit: 1 record} other{Same visit: {count} records}}'**
+  String recSameVisit(int count);
+
+  /// No description provided for @recAddToVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to a visit…'**
+  String get recAddToVisit;
+
+  /// No description provided for @recAddToVisitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to which visit?'**
+  String get recAddToVisitTitle;
+
+  /// No description provided for @recNewVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'New visit'**
+  String get recNewVisit;
+
+  /// No description provided for @recAddedToVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to the visit'**
+  String get recAddedToVisit;
+
+  /// No description provided for @recNoVisitsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No visits yet. Start a new one.'**
+  String get recNoVisitsYet;
+
+  /// No description provided for @recCrossPatient.
+  ///
+  /// In en, this message translates to:
+  /// **'This record belongs to someone else. It can only be added to their own visits.'**
+  String get recCrossPatient;
+
+  /// No description provided for @recNeedsPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign this record to a family member first.'**
+  String get recNeedsPerson;
+
+  /// No description provided for @recVisitFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not change the visit. Please try again.'**
+  String get recVisitFailed;
+
+  /// No description provided for @recPickHospital.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose hospital'**
+  String get recPickHospital;
+
+  /// No description provided for @recSearchHospitals.
+  ///
+  /// In en, this message translates to:
+  /// **'Search hospitals and clinics'**
+  String get recSearchHospitals;
+
+  /// No description provided for @recAddNewHospital.
+  ///
+  /// In en, this message translates to:
+  /// **'Add new'**
+  String get recAddNewHospital;
+
+  /// No description provided for @recNewHospitalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New hospital or clinic'**
+  String get recNewHospitalTitle;
+
+  /// No description provided for @recHospitalName.
+  ///
+  /// In en, this message translates to:
+  /// **'Hospital or clinic name'**
+  String get recHospitalName;
+
+  /// No description provided for @recHospitalLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Location (optional)'**
+  String get recHospitalLocation;
+
+  /// No description provided for @recLooksLike.
+  ///
+  /// In en, this message translates to:
+  /// **'This looks like {name} — use it?'**
+  String recLooksLike(String name);
+
+  /// No description provided for @recUseIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Use it'**
+  String get recUseIt;
+
+  /// No description provided for @recPrintedOnDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Printed on the document: {text}'**
+  String recPrintedOnDocument(String text);
+
+  /// No description provided for @recUseNameOnRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Also write “{name}” as the hospital name on this record'**
+  String recUseNameOnRecord(String name);
+
+  /// No description provided for @recFiledUnder.
+  ///
+  /// In en, this message translates to:
+  /// **'Filed under: {name}'**
+  String recFiledUnder(String name);
+
+  /// No description provided for @recNoHospitalsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No hospitals saved yet.'**
+  String get recNoHospitalsYet;
+
+  /// No description provided for @recNoHospitalMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved hospital matches.'**
+  String get recNoHospitalMatch;
+
+  /// No description provided for @recHospitalsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hospitals & clinics'**
+  String get recHospitalsTitle;
+
+  /// No description provided for @recHospitalsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit names, merge duplicates'**
+  String get recHospitalsSubtitle;
+
+  /// No description provided for @recHospitalsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Records are sorted under these names. The names printed on records never change.'**
+  String get recHospitalsHint;
+
+  /// No description provided for @recHospitalsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No hospitals yet'**
+  String get recHospitalsEmpty;
+
+  /// No description provided for @recHospitalsEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hospitals are added from your records and appointments.'**
+  String get recHospitalsEmptyHint;
+
+  /// No description provided for @recEditHospital.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit hospital'**
+  String get recEditHospital;
+
+  /// No description provided for @recMergeDuplicates.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge duplicates'**
+  String get recMergeDuplicates;
+
+  /// No description provided for @recMergeSelectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the hospitals that are the same place.'**
+  String get recMergeSelectHint;
+
+  /// No description provided for @recMergeChooseTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep which name?'**
+  String get recMergeChooseTarget;
+
+  /// No description provided for @recMergeTargetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The others are merged into it. Their records move with them.'**
+  String get recMergeTargetHint;
+
+  /// No description provided for @recMerge.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge'**
+  String get recMerge;
+
+  /// No description provided for @recMerged.
+  ///
+  /// In en, this message translates to:
+  /// **'Hospitals merged'**
+  String get recMerged;
+
+  /// No description provided for @recNameConflictTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} already exists'**
+  String recNameConflictTitle(String name);
+
+  /// No description provided for @recNameConflictBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge the two so their records are together?'**
+  String get recNameConflictBody;
+
+  /// No description provided for @recDeleteHospitalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String recDeleteHospitalTitle(String name);
+
+  /// No description provided for @recDeleteHospitalBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Its records are kept. They will show under “Hospital not known” until you choose another hospital.'**
+  String get recDeleteHospitalBody;
+
+  /// No description provided for @recHospitalDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Hospital deleted. Records kept.'**
+  String get recHospitalDeleted;
+
+  /// No description provided for @recHospitalSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Hospital saved'**
+  String get recHospitalSaved;
+
+  /// No description provided for @recHospitalFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not change the hospital. Please try again.'**
+  String get recHospitalFailed;
+
+  /// No description provided for @recNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a name'**
+  String get recNameRequired;
+
+  /// No description provided for @recFilterCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get recFilterCategory;
+
+  /// No description provided for @recFilterHospital.
+  ///
+  /// In en, this message translates to:
+  /// **'Hospital or clinic'**
+  String get recFilterHospital;
+
+  /// No description provided for @recAnyHospital.
+  ///
+  /// In en, this message translates to:
+  /// **'Any hospital'**
+  String get recAnyHospital;
+
   /// No description provided for @rvReasonFutureDate.
   ///
   /// In en, this message translates to:

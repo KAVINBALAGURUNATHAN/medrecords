@@ -3978,6 +3978,361 @@ class AppLocalizationsEn extends AppLocalizations {
   String get peopleNothingToAssign => 'Every record is assigned to someone.';
 
   @override
+  String get recViewByCategory => 'By category';
+
+  @override
+  String get recViewTimeline => 'Timeline';
+
+  @override
+  String get recViewSwitchLabel => 'How to show records';
+
+  @override
+  String get recCatLabTests => 'Lab tests';
+
+  @override
+  String get recCatLabTestsHint => 'Blood tests, scans, X-rays';
+
+  @override
+  String get recCatBills => 'Bills & receipts';
+
+  @override
+  String get recCatBillsHint => 'Hospital bills, pharmacy receipts';
+
+  @override
+  String get recCatAppointmentsHint =>
+      'Doctor appointments and appointment slips';
+
+  @override
+  String get recCatPrescriptions => 'Prescriptions & medicines';
+
+  @override
+  String get recCatPrescriptionsHint => 'Medicines written by doctors';
+
+  @override
+  String get recCatOther => 'Other records';
+
+  @override
+  String get recCatOtherHint => 'Discharge summaries, vaccinations, referrals';
+
+  @override
+  String recCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count records',
+      one: '1 record',
+      zero: 'No records',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recHospitalUnknown => 'Hospital not known';
+
+  @override
+  String get recHospitalUnknownHint => 'No hospital name on these records';
+
+  @override
+  String recLatest(String date) {
+    return 'Latest: $date';
+  }
+
+  @override
+  String get recDateUnknown => 'Date not known';
+
+  @override
+  String get recDateUnknownHint => 'No date on these records';
+
+  @override
+  String get recKindReport => 'Report date';
+
+  @override
+  String get recKindBill => 'Bill date';
+
+  @override
+  String get recKindAppointment => 'Appointment date';
+
+  @override
+  String get recKindPrinted => 'Date on document';
+
+  @override
+  String recAddedOn(String date) {
+    return 'Added on $date';
+  }
+
+  @override
+  String get recSourcePdf => 'Read from the PDF text';
+
+  @override
+  String get recSourceOcr => 'Read by text recognition on this phone';
+
+  @override
+  String get recSourceCloud => 'Read by cloud AI';
+
+  @override
+  String get recSourceManual => 'Typed by you';
+
+  @override
+  String get recCheckedByYou => 'Checked by you';
+
+  @override
+  String recPartOfVisit(String name) {
+    return 'Part of visit · $name';
+  }
+
+  @override
+  String get recVisitUnnamed => 'Visit';
+
+  @override
+  String get recEmptyTitle => 'No records yet';
+
+  @override
+  String get recEmptyHint =>
+      'Add a record and it will be sorted here by type, hospital and date.';
+
+  @override
+  String get recEmptyCategory => 'Nothing in this category yet';
+
+  @override
+  String get recEmptyCategoryHint => 'Records of this type will appear here.';
+
+  @override
+  String get recEmptyHere => 'No records here';
+
+  @override
+  String get recEmptyHereHint => 'They may have been moved or deleted.';
+
+  @override
+  String get recFamilyTitle => 'Family';
+
+  @override
+  String get recFamilyHint => 'Choose whose records to look through.';
+
+  @override
+  String recSuggestVisit(int count, String hospital, String date) {
+    return '$count records from $hospital on $date look like one visit';
+  }
+
+  @override
+  String get recLink => 'Link';
+
+  @override
+  String get recLinkConfirmTitle => 'Link these records as one visit?';
+
+  @override
+  String get recLinkConfirmBody =>
+      'You can take records out of the visit later. No record is deleted.';
+
+  @override
+  String get recVisitLinked => 'Linked as one visit';
+
+  @override
+  String get recCreateVisit => 'Create visit from these records';
+
+  @override
+  String get recVisitCreated => 'Visit created';
+
+  @override
+  String get recVisitTitle => 'Hospital visit';
+
+  @override
+  String get recVisitRecords => 'Records in this visit';
+
+  @override
+  String get recVisitDelete => 'Delete visit';
+
+  @override
+  String get recVisitDeleteTitle => 'Delete this visit?';
+
+  @override
+  String get recVisitDeleteBody =>
+      'The records stay in your records. They are only taken out of this visit.';
+
+  @override
+  String get recVisitDeleted => 'Visit deleted. Records kept.';
+
+  @override
+  String get recVisitEmpty => 'No records in this visit';
+
+  @override
+  String get recVisitEmptyHint => 'Open a record and tap “Add to a visit…”.';
+
+  @override
+  String get recVisitGone => 'This visit is no longer here.';
+
+  @override
+  String get recVisitRemove => 'Take out of visit';
+
+  @override
+  String get recEditVisit => 'Edit visit';
+
+  @override
+  String get recChooseDate => 'Choose date';
+
+  @override
+  String recSameVisit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Same visit: $count records',
+      one: 'Same visit: 1 record',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recAddToVisit => 'Add to a visit…';
+
+  @override
+  String get recAddToVisitTitle => 'Add to which visit?';
+
+  @override
+  String get recNewVisit => 'New visit';
+
+  @override
+  String get recAddedToVisit => 'Added to the visit';
+
+  @override
+  String get recNoVisitsYet => 'No visits yet. Start a new one.';
+
+  @override
+  String get recCrossPatient =>
+      'This record belongs to someone else. It can only be added to their own visits.';
+
+  @override
+  String get recNeedsPerson => 'Assign this record to a family member first.';
+
+  @override
+  String get recVisitFailed => 'Could not change the visit. Please try again.';
+
+  @override
+  String get recPickHospital => 'Choose hospital';
+
+  @override
+  String get recSearchHospitals => 'Search hospitals and clinics';
+
+  @override
+  String get recAddNewHospital => 'Add new';
+
+  @override
+  String get recNewHospitalTitle => 'New hospital or clinic';
+
+  @override
+  String get recHospitalName => 'Hospital or clinic name';
+
+  @override
+  String get recHospitalLocation => 'Location (optional)';
+
+  @override
+  String recLooksLike(String name) {
+    return 'This looks like $name — use it?';
+  }
+
+  @override
+  String get recUseIt => 'Use it';
+
+  @override
+  String recPrintedOnDocument(String text) {
+    return 'Printed on the document: $text';
+  }
+
+  @override
+  String recUseNameOnRecord(String name) {
+    return 'Also write “$name” as the hospital name on this record';
+  }
+
+  @override
+  String recFiledUnder(String name) {
+    return 'Filed under: $name';
+  }
+
+  @override
+  String get recNoHospitalsYet => 'No hospitals saved yet.';
+
+  @override
+  String get recNoHospitalMatch => 'No saved hospital matches.';
+
+  @override
+  String get recHospitalsTitle => 'Hospitals & clinics';
+
+  @override
+  String get recHospitalsSubtitle => 'Edit names, merge duplicates';
+
+  @override
+  String get recHospitalsHint =>
+      'Records are sorted under these names. The names printed on records never change.';
+
+  @override
+  String get recHospitalsEmpty => 'No hospitals yet';
+
+  @override
+  String get recHospitalsEmptyHint =>
+      'Hospitals are added from your records and appointments.';
+
+  @override
+  String get recEditHospital => 'Edit hospital';
+
+  @override
+  String get recMergeDuplicates => 'Merge duplicates';
+
+  @override
+  String get recMergeSelectHint =>
+      'Select the hospitals that are the same place.';
+
+  @override
+  String get recMergeChooseTarget => 'Keep which name?';
+
+  @override
+  String get recMergeTargetHint =>
+      'The others are merged into it. Their records move with them.';
+
+  @override
+  String get recMerge => 'Merge';
+
+  @override
+  String get recMerged => 'Hospitals merged';
+
+  @override
+  String recNameConflictTitle(String name) {
+    return '$name already exists';
+  }
+
+  @override
+  String get recNameConflictBody =>
+      'Merge the two so their records are together?';
+
+  @override
+  String recDeleteHospitalTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get recDeleteHospitalBody =>
+      'Its records are kept. They will show under “Hospital not known” until you choose another hospital.';
+
+  @override
+  String get recHospitalDeleted => 'Hospital deleted. Records kept.';
+
+  @override
+  String get recHospitalSaved => 'Hospital saved';
+
+  @override
+  String get recHospitalFailed =>
+      'Could not change the hospital. Please try again.';
+
+  @override
+  String get recNameRequired => 'Write a name';
+
+  @override
+  String get recFilterCategory => 'Category';
+
+  @override
+  String get recFilterHospital => 'Hospital or clinic';
+
+  @override
+  String get recAnyHospital => 'Any hospital';
+
+  @override
   String get rvReasonFutureDate =>
       'This date is after today. Check the document date.';
 

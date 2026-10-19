@@ -4003,6 +4003,370 @@ class AppLocalizationsTa extends AppLocalizations {
       'எல்லாப் பதிவுகளும் யாருக்காவது ஒதுக்கப்பட்டுள்ளன.';
 
   @override
+  String get recViewByCategory => 'வகைப்படி';
+
+  @override
+  String get recViewTimeline => 'காலவரிசை';
+
+  @override
+  String get recViewSwitchLabel => 'பதிவுகளை எப்படிக் காட்ட வேண்டும்';
+
+  @override
+  String get recCatLabTests => 'லேப் பரிசோதனைகள்';
+
+  @override
+  String get recCatLabTestsHint => 'இரத்தப் பரிசோதனை, ஸ்கேன், எக்ஸ்-ரே';
+
+  @override
+  String get recCatBills => 'பில் & ரசீதுகள்';
+
+  @override
+  String get recCatBillsHint => 'மருத்துவமனை பில், மருந்தகம் ரசீது';
+
+  @override
+  String get recCatAppointmentsHint =>
+      'டாக்டர் சந்திப்புகள், சந்திப்புச் சீட்டுகள்';
+
+  @override
+  String get recCatPrescriptions => 'மருந்துச் சீட்டு & மருந்துகள்';
+
+  @override
+  String get recCatPrescriptionsHint => 'டாக்டர் எழுதிய மருந்துகள்';
+
+  @override
+  String get recCatOther => 'மற்ற பதிவுகள்';
+
+  @override
+  String get recCatOtherHint =>
+      'டிஸ்சார்ஜ் சுருக்கம், தடுப்பூசி, பரிந்துரைக் கடிதம்';
+
+  @override
+  String recCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count பதிவுகள்',
+      one: '1 பதிவு',
+      zero: 'பதிவுகள் இல்லை',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recHospitalUnknown => 'மருத்துவமனை தெரியவில்லை';
+
+  @override
+  String get recHospitalUnknownHint =>
+      'இந்தப் பதிவுகளில் மருத்துவமனைப் பெயர் இல்லை';
+
+  @override
+  String recLatest(String date) {
+    return 'சமீபத்தியது: $date';
+  }
+
+  @override
+  String get recDateUnknown => 'தேதி தெரியவில்லை';
+
+  @override
+  String get recDateUnknownHint => 'இந்தப் பதிவுகளில் தேதி இல்லை';
+
+  @override
+  String get recKindReport => 'ரிப்போர்ட் தேதி';
+
+  @override
+  String get recKindBill => 'பில் தேதி';
+
+  @override
+  String get recKindAppointment => 'சந்திப்பு தேதி';
+
+  @override
+  String get recKindPrinted => 'ஆவணத்தில் உள்ள தேதி';
+
+  @override
+  String recAddedOn(String date) {
+    return '$date அன்று சேர்க்கப்பட்டது';
+  }
+
+  @override
+  String get recSourcePdf => 'PDF உரையிலிருந்து படிக்கப்பட்டது';
+
+  @override
+  String get recSourceOcr => 'இந்த போனில் உரை அறிதல் மூலம் படிக்கப்பட்டது';
+
+  @override
+  String get recSourceCloud => 'கிளவுட் AI மூலம் படிக்கப்பட்டது';
+
+  @override
+  String get recSourceManual => 'நீங்கள் எழுதியது';
+
+  @override
+  String get recCheckedByYou => 'நீங்கள் சரிபார்த்தது';
+
+  @override
+  String recPartOfVisit(String name) {
+    return 'வருகையின் பகுதி · $name';
+  }
+
+  @override
+  String get recVisitUnnamed => 'வருகை';
+
+  @override
+  String get recEmptyTitle => 'இன்னும் பதிவுகள் இல்லை';
+
+  @override
+  String get recEmptyHint =>
+      'ஒரு பதிவைச் சேருங்கள். அது வகை, மருத்துவமனை, தேதி வாரியாக இங்கே பிரிக்கப்படும்.';
+
+  @override
+  String get recEmptyCategory => 'இந்த வகையில் இன்னும் பதிவுகள் இல்லை';
+
+  @override
+  String get recEmptyCategoryHint => 'இந்த வகைப் பதிவுகள் இங்கே தெரியும்.';
+
+  @override
+  String get recEmptyHere => 'இங்கே பதிவுகள் இல்லை';
+
+  @override
+  String get recEmptyHereHint =>
+      'அவை மாற்றப்பட்டிருக்கலாம் அல்லது நீக்கப்பட்டிருக்கலாம்.';
+
+  @override
+  String get recFamilyTitle => 'குடும்பம்';
+
+  @override
+  String get recFamilyHint =>
+      'யாருடைய பதிவுகளைப் பார்க்க வேண்டும் என்று தேர்ந்தெடுங்கள்.';
+
+  @override
+  String recSuggestVisit(int count, String hospital, String date) {
+    return '$date அன்று $hospital-இல் உள்ள $count பதிவுகள் ஒரே வருகை போலத் தெரிகின்றன';
+  }
+
+  @override
+  String get recLink => 'இணை';
+
+  @override
+  String get recLinkConfirmTitle => 'இந்தப் பதிவுகளை ஒரே வருகையாக இணைக்கவா?';
+
+  @override
+  String get recLinkConfirmBody =>
+      'பிறகு பதிவுகளை வருகையிலிருந்து வெளியே எடுக்கலாம். எந்தப் பதிவும் நீக்கப்படாது.';
+
+  @override
+  String get recVisitLinked => 'ஒரே வருகையாக இணைக்கப்பட்டது';
+
+  @override
+  String get recCreateVisit => 'இந்தப் பதிவுகளை ஒரு வருகையாக்கு';
+
+  @override
+  String get recVisitCreated => 'வருகை உருவாக்கப்பட்டது';
+
+  @override
+  String get recVisitTitle => 'மருத்துவமனை வருகை';
+
+  @override
+  String get recVisitRecords => 'இந்த வருகையில் உள்ள பதிவுகள்';
+
+  @override
+  String get recVisitDelete => 'வருகையை நீக்கு';
+
+  @override
+  String get recVisitDeleteTitle => 'இந்த வருகையை நீக்கவா?';
+
+  @override
+  String get recVisitDeleteBody =>
+      'பதிவுகள் உங்கள் பதிவுகளில் அப்படியே இருக்கும். இந்த வருகையிலிருந்து மட்டும் வெளியே எடுக்கப்படும்.';
+
+  @override
+  String get recVisitDeleted => 'வருகை நீக்கப்பட்டது. பதிவுகள் வைக்கப்பட்டன.';
+
+  @override
+  String get recVisitEmpty => 'இந்த வருகையில் பதிவுகள் இல்லை';
+
+  @override
+  String get recVisitEmptyHint =>
+      'ஒரு பதிவைத் திறந்து “வருகையில் சேர்…” என்பதைத் தட்டுங்கள்.';
+
+  @override
+  String get recVisitGone => 'இந்த வருகை இப்போது இல்லை.';
+
+  @override
+  String get recVisitRemove => 'வருகையிலிருந்து எடு';
+
+  @override
+  String get recEditVisit => 'வருகையைத் திருத்து';
+
+  @override
+  String get recChooseDate => 'தேதியைத் தேர்ந்தெடு';
+
+  @override
+  String recSameVisit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'அதே வருகை: $count பதிவுகள்',
+      one: 'அதே வருகை: 1 பதிவு',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recAddToVisit => 'வருகையில் சேர்…';
+
+  @override
+  String get recAddToVisitTitle => 'எந்த வருகையில் சேர்க்க வேண்டும்?';
+
+  @override
+  String get recNewVisit => 'புதிய வருகை';
+
+  @override
+  String get recAddedToVisit => 'வருகையில் சேர்க்கப்பட்டது';
+
+  @override
+  String get recNoVisitsYet =>
+      'இன்னும் வருகைகள் இல்லை. புதிய வருகையைத் தொடங்குங்கள்.';
+
+  @override
+  String get recCrossPatient =>
+      'இந்தப் பதிவு வேறொருவருடையது. அவருடைய வருகைகளில் மட்டுமே சேர்க்க முடியும்.';
+
+  @override
+  String get recNeedsPerson =>
+      'முதலில் இந்தப் பதிவை ஒரு குடும்ப உறுப்பினருக்கு ஒதுக்குங்கள்.';
+
+  @override
+  String get recVisitFailed =>
+      'வருகையை மாற்ற முடியவில்லை. மீண்டும் முயற்சி செய்யுங்கள்.';
+
+  @override
+  String get recPickHospital => 'மருத்துவமனையைத் தேர்ந்தெடு';
+
+  @override
+  String get recSearchHospitals => 'மருத்துவமனை, கிளினிக்கைத் தேடுங்கள்';
+
+  @override
+  String get recAddNewHospital => 'புதிதாகச் சேர்';
+
+  @override
+  String get recNewHospitalTitle => 'புதிய மருத்துவமனை அல்லது கிளினிக்';
+
+  @override
+  String get recHospitalName => 'மருத்துவமனை அல்லது கிளினிக் பெயர்';
+
+  @override
+  String get recHospitalLocation => 'இடம் (விருப்பப்பட்டால்)';
+
+  @override
+  String recLooksLike(String name) {
+    return 'இது $name போலத் தெரிகிறது — அதையே பயன்படுத்தவா?';
+  }
+
+  @override
+  String get recUseIt => 'பயன்படுத்து';
+
+  @override
+  String recPrintedOnDocument(String text) {
+    return 'ஆவணத்தில் அச்சிடப்பட்டது: $text';
+  }
+
+  @override
+  String recUseNameOnRecord(String name) {
+    return 'இந்தப் பதிவிலும் மருத்துவமனைப் பெயராக “$name” என்று எழுது';
+  }
+
+  @override
+  String recFiledUnder(String name) {
+    return 'வைக்கப்பட்ட இடம்: $name';
+  }
+
+  @override
+  String get recNoHospitalsYet => 'இன்னும் மருத்துவமனைகள் சேமிக்கப்படவில்லை.';
+
+  @override
+  String get recNoHospitalMatch => 'சேமித்த மருத்துவமனை எதுவும் பொருந்தவில்லை.';
+
+  @override
+  String get recHospitalsTitle => 'மருத்துவமனைகள் & கிளினிக்குகள்';
+
+  @override
+  String get recHospitalsSubtitle => 'பெயர்களைத் திருத்து, நகல்களை ஒன்றாக்கு';
+
+  @override
+  String get recHospitalsHint =>
+      'பதிவுகள் இந்தப் பெயர்களின் கீழ் பிரிக்கப்படுகின்றன. பதிவுகளில் அச்சிட்ட பெயர்கள் மாறாது.';
+
+  @override
+  String get recHospitalsEmpty => 'இன்னும் மருத்துவமனைகள் இல்லை';
+
+  @override
+  String get recHospitalsEmptyHint =>
+      'உங்கள் பதிவுகள், சந்திப்புகளிலிருந்து மருத்துவமனைகள் சேர்க்கப்படும்.';
+
+  @override
+  String get recEditHospital => 'மருத்துவமனையைத் திருத்து';
+
+  @override
+  String get recMergeDuplicates => 'நகல்களை ஒன்றாக்கு';
+
+  @override
+  String get recMergeSelectHint =>
+      'ஒரே இடமான மருத்துவமனைகளைத் தேர்ந்தெடுங்கள்.';
+
+  @override
+  String get recMergeChooseTarget => 'எந்தப் பெயரை வைக்க வேண்டும்?';
+
+  @override
+  String get recMergeTargetHint =>
+      'மற்றவை இதனுடன் ஒன்றாக்கப்படும். அவற்றின் பதிவுகளும் இதற்கு வரும்.';
+
+  @override
+  String get recMerge => 'ஒன்றாக்கு';
+
+  @override
+  String get recMerged => 'மருத்துவமனைகள் ஒன்றாக்கப்பட்டன';
+
+  @override
+  String recNameConflictTitle(String name) {
+    return '$name ஏற்கெனவே உள்ளது';
+  }
+
+  @override
+  String get recNameConflictBody =>
+      'இரண்டின் பதிவுகளும் ஒன்றாக இருக்க அவற்றை ஒன்றாக்கவா?';
+
+  @override
+  String recDeleteHospitalTitle(String name) {
+    return '$name-ஐ நீக்கவா?';
+  }
+
+  @override
+  String get recDeleteHospitalBody =>
+      'அதன் பதிவுகள் வைக்கப்படும். நீங்கள் வேறு மருத்துவமனையைத் தேர்ந்தெடுக்கும் வரை அவை “மருத்துவமனை தெரியவில்லை” என்பதன் கீழ் தெரியும்.';
+
+  @override
+  String get recHospitalDeleted =>
+      'மருத்துவமனை நீக்கப்பட்டது. பதிவுகள் வைக்கப்பட்டன.';
+
+  @override
+  String get recHospitalSaved => 'மருத்துவமனை சேமிக்கப்பட்டது';
+
+  @override
+  String get recHospitalFailed =>
+      'மருத்துவமனையை மாற்ற முடியவில்லை. மீண்டும் முயற்சி செய்யுங்கள்.';
+
+  @override
+  String get recNameRequired => 'ஒரு பெயரை எழுதுங்கள்';
+
+  @override
+  String get recFilterCategory => 'வகை';
+
+  @override
+  String get recFilterHospital => 'மருத்துவமனை அல்லது கிளினிக்';
+
+  @override
+  String get recAnyHospital => 'எந்த மருத்துவமனையும்';
+
+  @override
   String get rvReasonFutureDate =>
       'இந்தத் தேதி இன்றைக்குப் பிறகு வருகிறது. ஆவணத் தேதியைச் சரிபாருங்கள்.';
 

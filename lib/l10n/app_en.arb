@@ -2980,6 +2980,198 @@
   },
   "peopleAssignFailed": "Unable to assign the records. Please try again.",
   "peopleNothingToAssign": "Every record is assigned to someone.",
+  "recViewByCategory": "By category",
+  "recViewTimeline": "Timeline",
+  "recViewSwitchLabel": "How to show records",
+  "recCatLabTests": "Lab tests",
+  "recCatLabTestsHint": "Blood tests, scans, X-rays",
+  "recCatBills": "Bills & receipts",
+  "recCatBillsHint": "Hospital bills, pharmacy receipts",
+  "recCatAppointmentsHint": "Doctor appointments and appointment slips",
+  "recCatPrescriptions": "Prescriptions & medicines",
+  "recCatPrescriptionsHint": "Medicines written by doctors",
+  "recCatOther": "Other records",
+  "recCatOtherHint": "Discharge summaries, vaccinations, referrals",
+  "recCount": "{count, plural, =0{No records} =1{1 record} other{{count} records}}",
+  "@recCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recHospitalUnknown": "Hospital not known",
+  "recHospitalUnknownHint": "No hospital name on these records",
+  "recLatest": "Latest: {date}",
+  "@recLatest": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "recDateUnknown": "Date not known",
+  "recDateUnknownHint": "No date on these records",
+  "recKindReport": "Report date",
+  "recKindBill": "Bill date",
+  "recKindAppointment": "Appointment date",
+  "recKindPrinted": "Date on document",
+  "recAddedOn": "Added on {date}",
+  "@recAddedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "recSourcePdf": "Read from the PDF text",
+  "recSourceOcr": "Read by text recognition on this phone",
+  "recSourceCloud": "Read by cloud AI",
+  "recSourceManual": "Typed by you",
+  "recCheckedByYou": "Checked by you",
+  "recPartOfVisit": "Part of visit · {name}",
+  "@recPartOfVisit": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recVisitUnnamed": "Visit",
+  "recEmptyTitle": "No records yet",
+  "recEmptyHint": "Add a record and it will be sorted here by type, hospital and date.",
+  "recEmptyCategory": "Nothing in this category yet",
+  "recEmptyCategoryHint": "Records of this type will appear here.",
+  "recEmptyHere": "No records here",
+  "recEmptyHereHint": "They may have been moved or deleted.",
+  "recFamilyTitle": "Family",
+  "recFamilyHint": "Choose whose records to look through.",
+  "recSuggestVisit": "{count} records from {hospital} on {date} look like one visit",
+  "@recSuggestVisit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "hospital": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "recLink": "Link",
+  "recLinkConfirmTitle": "Link these records as one visit?",
+  "recLinkConfirmBody": "You can take records out of the visit later. No record is deleted.",
+  "recVisitLinked": "Linked as one visit",
+  "recCreateVisit": "Create visit from these records",
+  "recVisitCreated": "Visit created",
+  "recVisitTitle": "Hospital visit",
+  "recVisitRecords": "Records in this visit",
+  "recVisitDelete": "Delete visit",
+  "recVisitDeleteTitle": "Delete this visit?",
+  "recVisitDeleteBody": "The records stay in your records. They are only taken out of this visit.",
+  "recVisitDeleted": "Visit deleted. Records kept.",
+  "recVisitEmpty": "No records in this visit",
+  "recVisitEmptyHint": "Open a record and tap “Add to a visit…”.",
+  "recVisitGone": "This visit is no longer here.",
+  "recVisitRemove": "Take out of visit",
+  "recEditVisit": "Edit visit",
+  "recChooseDate": "Choose date",
+  "recSameVisit": "{count, plural, =1{Same visit: 1 record} other{Same visit: {count} records}}",
+  "@recSameVisit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recAddToVisit": "Add to a visit…",
+  "recAddToVisitTitle": "Add to which visit?",
+  "recNewVisit": "New visit",
+  "recAddedToVisit": "Added to the visit",
+  "recNoVisitsYet": "No visits yet. Start a new one.",
+  "recCrossPatient": "This record belongs to someone else. It can only be added to their own visits.",
+  "recNeedsPerson": "Assign this record to a family member first.",
+  "recVisitFailed": "Could not change the visit. Please try again.",
+  "recPickHospital": "Choose hospital",
+  "recSearchHospitals": "Search hospitals and clinics",
+  "recAddNewHospital": "Add new",
+  "recNewHospitalTitle": "New hospital or clinic",
+  "recHospitalName": "Hospital or clinic name",
+  "recHospitalLocation": "Location (optional)",
+  "recLooksLike": "This looks like {name} — use it?",
+  "@recLooksLike": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recUseIt": "Use it",
+  "recPrintedOnDocument": "Printed on the document: {text}",
+  "@recPrintedOnDocument": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "recUseNameOnRecord": "Also write “{name}” as the hospital name on this record",
+  "@recUseNameOnRecord": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recFiledUnder": "Filed under: {name}",
+  "@recFiledUnder": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recNoHospitalsYet": "No hospitals saved yet.",
+  "recNoHospitalMatch": "No saved hospital matches.",
+  "recHospitalsTitle": "Hospitals & clinics",
+  "recHospitalsSubtitle": "Edit names, merge duplicates",
+  "recHospitalsHint": "Records are sorted under these names. The names printed on records never change.",
+  "recHospitalsEmpty": "No hospitals yet",
+  "recHospitalsEmptyHint": "Hospitals are added from your records and appointments.",
+  "recEditHospital": "Edit hospital",
+  "recMergeDuplicates": "Merge duplicates",
+  "recMergeSelectHint": "Select the hospitals that are the same place.",
+  "recMergeChooseTarget": "Keep which name?",
+  "recMergeTargetHint": "The others are merged into it. Their records move with them.",
+  "recMerge": "Merge",
+  "recMerged": "Hospitals merged",
+  "recNameConflictTitle": "{name} already exists",
+  "@recNameConflictTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recNameConflictBody": "Merge the two so their records are together?",
+  "recDeleteHospitalTitle": "Delete {name}?",
+  "@recDeleteHospitalTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recDeleteHospitalBody": "Its records are kept. They will show under “Hospital not known” until you choose another hospital.",
+  "recHospitalDeleted": "Hospital deleted. Records kept.",
+  "recHospitalSaved": "Hospital saved",
+  "recHospitalFailed": "Could not change the hospital. Please try again.",
+  "recNameRequired": "Write a name",
+  "recFilterCategory": "Category",
+  "recFilterHospital": "Hospital or clinic",
+  "recAnyHospital": "Any hospital",
   "rvReasonFutureDate": "This date is after today. Check the document date.",
   "rvReasonTwoDigitFutureYear": "The year is written with two digits and reads as a future year. Check the date.",
   "rvReasonEarlyDate": "This date is before 1950. Check the year.",
