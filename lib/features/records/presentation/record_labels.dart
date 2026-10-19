@@ -1,0 +1,72 @@
+import 'package:flutter/widgets.dart';
+
+import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/date_format.dart';
+import '../../../l10n/l10n.dart';
+import '../../documents/domain/medical_details.dart';
+import '../domain/hospital.dart';
+import '../domain/record_browse.dart';
+import '../domain/record_category.dart';
+
+/// Names, hints and icons of the browse categories.
+extension RecordCategoryLabels on RecordCategory {
+  String label(AppLocalizations l) => switch (this) {
+        RecordCategory.labTests => l.recCatLabTests,
+        RecordCategory.billsReceipts => l.recCatBills,
+        RecordCategory.appointments => l.apptTitle,
+        RecordCategory.prescriptionsMedicines => l.recCatPrescriptions,
+        RecordCategory.otherRecords => l.recCatOther,
+      };
+
+  String hint(AppLocalizations l) => switch (this) {
+        RecordCategory.labTests => l.recCatLabTestsHint,
+        RecordCategory.billsReceipts => l.recCatBillsHint,
+        RecordCategory.appointments => l.recCatAppointmentsHint,
+        RecordCategory.prescriptionsMedicines => l.recCatPrescriptionsHint,
+        RecordCategory.otherRecords => l.recCatOtherHint,
+      };
+
+  IconData get icon => switch (this) {
+        RecordCategory.labTests => AppIcons.science,
+        RecordCategory.billsReceipts => AppIcons.receiptLong,
+        RecordCategory.appointments => AppIcons.event,
+        RecordCategory.prescriptionsMedicines => AppIcons.medication,
+        RecordCategory.otherRecords => AppIcons.description,
+      };
+}
+
+/// "Report date", "Bill date", ...
+String dateKindLabel(DateKind kind, AppLocalizations l) => switch (kind) {
+      DateKind.reportDate => l.recKindReport,
+      DateKind.billDate => l.recKindBill,
+      DateKind.appointmentDate => l.recKindAppointment,
+      DateKind.printedOnDocument => l.recKindPrinted,
+    };
+
+/// How a document's details were read; null when nothing to say.
+String? extractionLabel(ExtractionSource? source, ExtractionEngine? engine, AppLocalizations l) {
+  if (engine == ExtractionEngine.cloudAi) return l.recSourceCloud;
+  return switch (source) {
+    ExtractionSource.pdfText => l.recSourcePdf,
+    ExtractionSource.ocr => l.recSourceOcr,
+    ExtractionSource.manual => l.recSourceManual,
+    null => null,
+  };
+}
+
+/// "Apollo Hospital 12 Jan 2026" for a visit chip; "Visit" when neither
+/// hospital nor date is known.
+String visitShortName(String? hospitalName, DateTime? date, AppLocalizations l) {
+  final parts = [
+    if (hospitalName != null && hospitalName.trim().isNotEmpty) hospitalName.trim(),
+    if (date != null) formatShortDate(date),
+  ];
+  return parts.isEmpty ? l.recVisitUnnamed : parts.join(' ');
+}
+
+/// "Apollo Hospital, Chennai" (location only when known).
+String hospitalDisplayName(Hospital h) =>
+    h.location == null || h.location!.trim().isEmpty ? h.name : '${h.name}, ${h.location}';
+
+/// Name of a hospital bucket ("Hospital not known" for the unknown one).
+String bucketName(HospitalBucket b, AppLocalizations l) => b.isUnknown ? l.recHospitalUnknown : (b.name ?? '');
