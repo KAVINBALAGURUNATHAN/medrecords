@@ -98,6 +98,10 @@ status, finished days in the week strip.
 
 ## Bottom navigation
 
+Tabs: Today, Records, Medicines, Health (trends), More. Appointments are a
+pushed screen, opened from "View all" next to Today's appointment heading
+and from More.
+
 `AppNavigationBar`: white bar on a hairline; the selected tab has a soft blue
 pill behind a filled icon and a bold label. Labels never break mid-word: a
 long Tamil word is scaled down slightly to fit its tab, and the bar honours
@@ -123,7 +127,7 @@ Tokens in `AppMotion` (`lib/core/theme/app_motion.dart`); widgets in
 |---|---|
 | Page push | Fade + 8px rise, 220ms in / 180ms out (all platforms) |
 | Tab switch | Instant (pill 150ms) |
-| Lists (Today, Records, Visits) | One-time staggered fade-up: 8px, 200ms, 40ms apart, first 8 items; never on rebuild or scroll; items stay tappable |
+| Lists (Today, Records, Appointments) | One-time staggered fade-up: 8px, 200ms, 40ms apart, first 8 items; never on rebuild or scroll; items stay tappable |
 | Press | `PressScale`: 0.97, 120ms; released as soon as the finger scrolls |
 | Taken / Skip / Undo | `StatusSwitcher`: fade + 4px slide, 180ms; Taken check pops 0.9 → 1.0 (`CheckPop`), no overshoot |
 | Bottom sheets | `AppMotion.sheetStyle` (sheet curve, 250ms in / 200ms out) |

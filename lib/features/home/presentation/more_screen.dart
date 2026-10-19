@@ -4,13 +4,13 @@ import '../../../app_scope.dart';
 import '../../../core/security/app_logger.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/icon_well.dart';
+import '../../appointments/presentation/appointments_screen.dart';
 import '../../emergency/presentation/emergency_card_screen.dart';
 import '../../medicines/presentation/missed_doses_screen.dart';
 import '../../people/domain/person.dart';
 import '../../settings/presentation/language_picker.dart';
 import '../../settings/presentation/settings_screen.dart';
 import '../../summary/presentation/doctor_summary_screen.dart';
-import '../../trends/presentation/trends_screen.dart';
 import '../../../l10n/l10n.dart';
 
 /// "More": the other sections in one simple list.
@@ -56,7 +56,9 @@ class MoreScreen extends StatelessWidget {
           onTap: onTap,
         );
     final rows = <Widget>[
-          item(AppIcons.showChart, l.moreTrends, () => _push(context, const TrendsScreen())),
+          // Appointments are no longer a tab: listed here and under Today.
+          if (scope.appointments != null)
+            item(AppIcons.event, l.moreAppointments, () => _push(context, const AppointmentsScreen())),
           if (scope.doseLog != null && scope.medicines != null)
             item(AppIcons.eventBusy, l.moreMedicineHistory, () => _push(context, const MissedDosesScreen())),
           if (emergency)

@@ -19,6 +19,11 @@
   "todayNotAssigned": "Not assigned",
   "todayThisWeek": "This week",
   "todayNextAppointment": "Next appointment",
+  "todayViewAll": "View all",
+  "@todayViewAll": {
+    "description": "Short text button next to the Today appointment heading; opens the list of all appointments."
+  },
+  "todayViewAllAppointmentsSemantics": "View all appointments",
   "todayDueSoon": "Due soon",
   "todayNoRepeatTestsDue": "No repeat tests due in the next {days} days.",
   "@todayNoRepeatTestsDue": {

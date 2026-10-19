@@ -65,7 +65,7 @@ settings screen is "அமைப்புகள்".
 | Patient | நோயாளி | | |
 | Appointment | சந்திப்பு; out of the appointments screen, in notifications and as a title: டாக்டர் சந்திப்பு | | |
 | Schedule appointment | சந்திப்பை அமை | சந்திப்பை ஏற்பாடு செய், சந்திப்பைத் திட்டமிடு, டாக்டர் சந்திப்பை அமை | "Appointment scheduled" = சந்திப்பு அமைக்கப்பட்டது |
-| Visits (tab) | வருகைகள் | | |
+| Health (tab) | உடல்நலம் | | the trends screen; its title stays மாற்றங்கள் |
 | Visit / next visit | வருகை / அடுத்த வருகை | அடுத்த டாக்டர் வருகை | "டாக்டர் வருகை" reads as "the doctor came" |
 | Follow-up (visit) | மறு வருகை | | follow-up date = மறு வருகைத் தேதி |
 | Doctor visit (document type) | டாக்டர் வருகை | | kept; see review notes |

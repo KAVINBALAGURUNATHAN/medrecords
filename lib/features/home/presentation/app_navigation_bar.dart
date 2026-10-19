@@ -10,7 +10,7 @@ class AppNavDestination {
   final IconData icon;
   final String label;
 
-  /// Full name for screen readers when [label] is shortened ("Visits").
+  /// Full name for screen readers when [label] is shortened.
   final String? tooltip;
 }
 

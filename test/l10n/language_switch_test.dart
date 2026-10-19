@@ -155,13 +155,13 @@ void main() {
       final store = MemorySecretStore()..values[LanguageSettings.key] = 'ta';
       await pumpApp(tester, store: store, allTabs: true);
       await settle(tester);
-      for (final label in ['இன்று', 'பதிவுகள்', 'வருகை', 'மருந்து', 'மேலும்']) {
+      for (final label in ['இன்று', 'பதிவுகள்', 'மருந்து', 'உடல்நலம்', 'மேலும்']) {
         expect(find.text(label), findsWidgets, reason: label);
       }
       expect(tester.takeException(), isNull);
       // Each label fits its tab (no clipping into the neighbour).
       final bar = tester.getRect(find.byType(AppNavigationBar));
-      for (final label in ['இன்று', 'பதிவுகள்', 'வருகை', 'மருந்து', 'மேலும்']) {
+      for (final label in ['இன்று', 'பதிவுகள்', 'மருந்து', 'உடல்நலம்', 'மேலும்']) {
         final r = tester.getRect(find.descendant(of: find.byType(AppNavigationBar), matching: find.text(label)).first);
         expect(r.width, lessThanOrEqualTo(bar.width / 5 + 0.5), reason: label);
         expect(r.left, greaterThanOrEqualTo(bar.left - 0.5), reason: label);

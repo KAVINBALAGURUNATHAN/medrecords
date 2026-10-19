@@ -1355,15 +1355,15 @@
     "description": "Bottom tab. Must fit 5 tabs at 360dp: keep very short."
   },
   "navRecords": "Records",
-  "navVisits": "Visits",
-  "@navVisits": {
-    "description": "Bottom tab for appointments (short)."
-  },
-  "navVisitsTooltip": "Appointments",
   "navMedicines": "Medicines",
+  "navHealth": "Health",
+  "@navHealth": {
+    "description": "Bottom tab: test-result trends and medicines taken. Keep very short."
+  },
   "navMore": "More",
   "moreTitle": "More",
   "moreTrends": "Trends",
+  "moreAppointments": "Appointments",
   "moreMedicineHistory": "Medicine history",
   "moreEmergencyCard": "Emergency card",
   "moreShareWithDoctor": "Share with doctor",
@@ -3782,6 +3782,11 @@
   "todayNotAssigned": "Not assigned",
   "todayThisWeek": "This week",
   "todayNextAppointment": "Next appointment",
+  "todayViewAll": "View all",
+  "@todayViewAll": {
+    "description": "Short text button next to the Today appointment heading; opens the list of all appointments."
+  },
+  "todayViewAllAppointmentsSemantics": "View all appointments",
   "todayDueSoon": "Due soon",
   "todayNoRepeatTestsDue": "No repeat tests due in the next {days} days.",
   "@todayNoRepeatTestsDue": {

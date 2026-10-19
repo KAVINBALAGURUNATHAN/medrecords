@@ -178,7 +178,7 @@ void main() {
   });
 
   group('one person for every tab', () {
-    testWidgets('choosing a person on Records changes Today, Visits and Medicines', (tester) async {
+    testWidgets('choosing a person on Records changes Today, Medicines and Health', (tester) async {
       final store = MemorySecretStore();
       final active = ActivePerson(store);
       await _pump(tester, active: active);
@@ -193,9 +193,9 @@ void main() {
 
       await _tab(tester, 'Today');
       expect(find.text('Today — Kanimozhi'), findsOneWidget);
-      await _tab(tester, 'Visits');
-      expect(find.text('Viewing: Kanimozhi'), findsOneWidget);
       await _tab(tester, 'Medicines');
+      expect(find.text('Viewing: Kanimozhi'), findsOneWidget);
+      await _tab(tester, 'Health');
       expect(find.text('Viewing: Kanimozhi'), findsOneWidget);
 
       // Back to everyone from another tab: Records follows.

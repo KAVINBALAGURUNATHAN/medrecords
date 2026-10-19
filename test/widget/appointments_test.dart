@@ -19,6 +19,7 @@ import 'package:medrecords/features/home/presentation/home_shell.dart';
 import 'package:medrecords/features/medicines/presentation/medicines_screen.dart';
 import 'package:medrecords/features/people/domain/person.dart';
 import 'package:medrecords/features/timeline/presentation/timeline_screen.dart';
+import 'package:medrecords/features/trends/presentation/trends_screen.dart';
 
 import '../helpers/person_switcher.dart';
 import '../helpers/fake_appointments.dart';
@@ -490,24 +491,38 @@ void main() {
     expect(find.text('Appointment'), findsNothing);
   });
 
-  testWidgets('bottom navigation: Records, Appointments, Medicines, More', (tester) async {
+  testWidgets('bottom navigation: Records, Medicines, Health, More; Appointments in More', (tester) async {
     final doc = _rx();
-    await _pump(tester, const HomeShell(), docs: [doc]);
+    await _pump(tester, const HomeShell(), docs: [doc], appointments: [_appt(date: DateTime(2026, 8, 1), doctor: 'Dr Past Synthetic')]);
     final bar = find.byType(AppNavigationBar);
-    for (final label in ['Records', 'Visits', 'Medicines', 'More']) {
-      expect(find.descendant(of: bar, matching: find.text(label)), findsOneWidget);
-    }
+    expect([for (final d in tester.widget<AppNavigationBar>(bar).destinations) d.label],
+        ['Records', 'Medicines', 'Health', 'More']);
+    expect(find.descendant(of: bar, matching: find.text('Visits')), findsNothing);
     expect(find.byType(TimelineScreen), findsOneWidget);
     expect(tester.getSize(find.descendant(of: bar, matching: find.byType(InkResponse)).first).height, greaterThanOrEqualTo(48));
 
-    await _tap(tester, find.descendant(of: bar, matching: find.text('Visits')));
-    expect(find.byType(AppointmentsScreen), findsOneWidget);
     await _tap(tester, find.descendant(of: bar, matching: find.text('Medicines')));
     expect(find.byType(MedicinesScreen), findsOneWidget);
+    await _tap(tester, find.descendant(of: bar, matching: find.text('Health')));
+    expect(find.byType(TrendsScreen), findsOneWidget);
+    expect(find.text('Trends'), findsOneWidget, reason: 'the trends screen title');
+    // A tab root: no back button.
+    expect(find.byType(BackButton), findsNothing);
     await _tap(tester, find.descendant(of: bar, matching: find.text('More')));
-    for (final item in ['Trends', 'Share with doctor', 'Settings']) {
+    for (final item in ['Appointments', 'Share with doctor', 'Settings']) {
       expect(find.text(item), findsOneWidget);
     }
+    expect(find.text('Trends'), findsNothing, reason: 'Trends is the Health tab now');
+
+    // Appointments open as a pushed screen with a back button and Add.
+    await _tap(tester, find.text('Appointments'));
+    expect(find.byType(AppointmentsScreen), findsOneWidget);
+    expect(find.byType(BackButton), findsOneWidget);
+    expect(find.text('New appointment'), findsOneWidget);
+    expect(find.textContaining('Dr Past Synthetic'), findsWidgets, reason: 'past appointments are listed');
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byType(AppointmentsScreen), findsNothing);
     await _tap(tester, find.text('Settings'));
     expect(find.text('Settings'), findsWidgets);
     await tester.pageBack();

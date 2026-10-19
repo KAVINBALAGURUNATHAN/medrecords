@@ -15,6 +15,7 @@ import '../../../core/widgets/states.dart';
 import '../../appointments/domain/appointment.dart';
 import '../../appointments/domain/appointment_repository.dart';
 import '../../appointments/presentation/appointment_flows.dart';
+import '../../appointments/presentation/appointments_screen.dart';
 import '../../documents/domain/medical_document.dart';
 import '../../documents/presentation/add_record_flow.dart';
 import '../../medicines/domain/dose_log.dart';
@@ -384,7 +385,16 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver, 
     return [
       Padding(
         padding: const EdgeInsets.fromLTRB(20, AppSpacing.section, 20, 0),
-        child: SectionHeader(isToday ? context.l10n.todayAppointmentToday : context.l10n.todayNextAppointment),
+        child: SectionHeader(
+          isToday ? context.l10n.todayAppointmentToday : context.l10n.todayNextAppointment,
+          // Also when nothing is upcoming, so past appointments stay reachable.
+          trailing: TextButton(
+            style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+            onPressed: () =>
+                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AppointmentsScreen())),
+            child: Text(context.l10n.todayViewAll, semanticsLabel: context.l10n.todayViewAllAppointmentsSemantics),
+          ),
+        ),
       ),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),

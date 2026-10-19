@@ -76,7 +76,7 @@ void main() {
   final screens = <String, Widget Function(Appointment)>{
     'appointment details': (_) => const AppointmentDetailsScreen(appointmentId: 1),
     'appointment form': (a) => AppointmentFormScreen.edit(existing: a, startWithReminder: true),
-    'Visits list': (_) => const AppointmentsScreen(),
+    'Appointments list': (_) => const AppointmentsScreen(),
     'timeline entry': (_) => const TimelineScreen(),
   };
 

@@ -1895,13 +1895,10 @@ class AppLocalizationsTa extends AppLocalizations {
   String get navRecords => 'பதிவுகள்';
 
   @override
-  String get navVisits => 'வருகை';
-
-  @override
-  String get navVisitsTooltip => 'டாக்டர் சந்திப்புகள்';
-
-  @override
   String get navMedicines => 'மருந்து';
+
+  @override
+  String get navHealth => 'உடல்நலம்';
 
   @override
   String get navMore => 'மேலும்';
@@ -1911,6 +1908,9 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get moreTrends => 'மாற்றங்கள்';
+
+  @override
+  String get moreAppointments => 'டாக்டர் சந்திப்புகள்';
 
   @override
   String get moreMedicineHistory => 'மருந்து வரலாறு';
@@ -5453,6 +5453,13 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get todayNextAppointment => 'அடுத்த டாக்டர் சந்திப்பு';
+
+  @override
+  String get todayViewAll => 'எல்லாம் பார்';
+
+  @override
+  String get todayViewAllAppointmentsSemantics =>
+      'எல்லா டாக்டர் சந்திப்புகளையும் பார்';
 
   @override
   String get todayDueSoon => 'விரைவில் வருபவை';

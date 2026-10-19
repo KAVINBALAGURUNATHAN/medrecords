@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:medrecords/app_scope.dart';
 import 'package:medrecords/core/theme/app_theme.dart';
 import 'package:medrecords/features/appointments/domain/appointment.dart';
+import 'package:medrecords/features/appointments/presentation/appointments_screen.dart';
 import 'package:medrecords/features/documents/data/local_document_search.dart';
 import 'package:medrecords/features/documents/domain/document_type.dart';
 import 'package:medrecords/features/emergency/domain/emergency_details.dart';
@@ -16,6 +17,8 @@ import 'package:medrecords/features/medicines/domain/medication_plan.dart';
 import 'package:medrecords/features/medicines/presentation/missed_doses_screen.dart';
 import 'package:medrecords/features/people/domain/person.dart';
 import 'package:medrecords/features/settings/presentation/settings_screen.dart';
+import 'package:medrecords/features/today/presentation/today_screen.dart';
+import 'package:medrecords/features/trends/presentation/trends_screen.dart';
 import 'package:medrecords/l10n/l10n.dart';
 
 import '../helpers/fake_appointments.dart';
@@ -140,6 +143,59 @@ void main() {
           final r = tester.getRect(text);
           expect(r.width, lessThanOrEqualTo(barRect.width / 5 + 0.5), reason: label);
         }
+      });
+
+      testWidgets('tabs Today, Records, Medicines, Health, More; Health opens trends; More lists Appointments',
+          (tester) async {
+        await _pump(tester, const HomeShell(), tamil: tamil);
+        final l = tamil ? lookupAppLocalizations(AppLanguages.tamil) : englishL10n;
+        final bar = find.byType(AppNavigationBar);
+        expect([for (final d in tester.widget<AppNavigationBar>(bar).destinations) d.label],
+            [l.navToday, l.navRecords, l.navMedicines, l.navHealth, l.navMore]);
+        if (tamil) {
+          expect([for (final d in tester.widget<AppNavigationBar>(bar).destinations) d.label],
+              ['இன்று', 'பதிவுகள்', 'மருந்து', 'உடல்நலம்', 'மேலும்']);
+        }
+        Future<void> settle() async {
+          for (var f = 0; f < 4; f++) {
+            await tester.pump(const Duration(milliseconds: 300));
+          }
+        }
+
+        await tester.tap(find.descendant(of: bar, matching: find.text(l.navHealth)));
+        await settle();
+        expect(find.byType(TrendsScreen), findsOneWidget);
+        expect(tester.takeException(), isNull);
+
+        await tester.tap(find.descendant(of: bar, matching: find.text(l.navMore)));
+        await settle();
+        expect(find.text(l.moreAppointments), findsOneWidget);
+        expect(find.text(l.moreTrends), findsNothing);
+        await tester.tap(find.text(l.moreAppointments));
+        await settle();
+        expect(find.byType(AppointmentsScreen), findsOneWidget);
+        expect(find.byType(BackButton), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('Today "View all" opens every appointment; a 48dp target', (tester) async {
+        await _pump(tester, const TodayScreen(), tamil: tamil);
+        final l = tamil ? lookupAppLocalizations(AppLanguages.tamil) : englishL10n;
+        final viewAll = find.widgetWithText(TextButton, l.todayViewAll);
+        final list = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down);
+        await tester.scrollUntilVisible(viewAll, 200, scrollable: list.first);
+        await tester.ensureVisible(viewAll);
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(tester.takeException(), isNull);
+        final size = tester.getSize(viewAll);
+        expect(size.height, greaterThanOrEqualTo(48));
+        expect(size.width, greaterThanOrEqualTo(48));
+        await tester.tap(viewAll);
+        for (var f = 0; f < 4; f++) {
+          await tester.pump(const Duration(milliseconds: 300));
+        }
+        expect(find.byType(AppointmentsScreen), findsOneWidget);
+        expect(tester.takeException(), isNull);
       });
 
       testWidgets('Missed doses, Settings and the emergency card', (tester) async {

@@ -4,6 +4,7 @@ import 'package:medrecords/features/home/presentation/app_navigation_bar.dart';
 import 'package:medrecords/app_scope.dart';
 import 'package:medrecords/core/theme/app_theme.dart';
 import 'package:medrecords/features/appointments/domain/appointment.dart';
+import 'package:medrecords/features/appointments/presentation/appointments_screen.dart';
 import 'package:medrecords/features/documents/data/local_document_search.dart';
 import 'package:medrecords/features/documents/domain/medical_document.dart';
 import 'package:medrecords/features/home/presentation/home_shell.dart';
@@ -314,6 +315,43 @@ void main() {
     expect(find.widgetWithText(OutlinedButton, 'Add'), findsOneWidget);
   });
 
+  group('"View all" next to the appointment heading', () {
+    final past = Appointment(
+      id: 2,
+      date: DateTime(2026, 9, 1),
+      doctor: 'Dr Past',
+      personId: 1,
+      createdAt: DateTime(2026, 8, 1),
+      updatedAt: DateTime(2026, 8, 1),
+    );
+
+    testWidgets('opens the full list as a pushed screen with back and Add', (tester) async {
+      await _pump(tester, docs: sample, appointments: [_todayAppt(), past]);
+      final viewAll = find.widgetWithText(TextButton, 'View all');
+      expect(viewAll, findsOneWidget);
+      expect(tester.getSize(viewAll).height, greaterThanOrEqualTo(48));
+      expect(find.bySemanticsLabel('View all appointments'), findsOneWidget);
+      await tester.tap(viewAll);
+      await tester.pumpAndSettle();
+      expect(find.byType(AppointmentsScreen), findsOneWidget);
+      expect(find.byType(BackButton), findsOneWidget);
+      expect(find.text('New appointment'), findsOneWidget);
+      expect(find.text('Dr Past'), findsWidgets);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.byType(TodayScreen), findsOneWidget);
+    });
+
+    testWidgets('shown with no upcoming appointment, so past ones stay reachable', (tester) async {
+      await _pump(tester, docs: sample, appointments: [past]);
+      expect(find.text('No upcoming appointments'), findsOneWidget);
+      await tester.tap(find.widgetWithText(TextButton, 'View all'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AppointmentsScreen), findsOneWidget);
+      expect(find.text('Dr Past'), findsWidgets);
+    });
+  });
+
   testWidgets('due soon: repeat tests within 14 days', (tester) async {
     await _pump(tester, docs: sample, reminders: [
       Reminder(
@@ -383,7 +421,7 @@ void main() {
     await _pump(tester, home: const HomeShell(), docs: sample, actions: actions);
     final bar = find.byType(AppNavigationBar);
     final labels = [for (final d in tester.widget<AppNavigationBar>(bar).destinations) d.label];
-    expect(labels, ['Today', 'Records', 'Visits', 'Medicines', 'More']);
+    expect(labels, ['Today', 'Records', 'Medicines', 'Health', 'More']);
     expect(find.byType(TodayScreen), findsOneWidget);
 
     await tester.tap(find.descendant(of: bar, matching: find.text('Records')));

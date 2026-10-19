@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../../app_scope.dart';
-import '../../appointments/presentation/appointments_screen.dart';
 import '../../medicines/presentation/medicines_screen.dart';
 import '../../medicines/application/dose_actions.dart';
 import '../../records/presentation/records_browse_screens.dart';
 import '../../today/presentation/today_screen.dart';
+import '../../trends/presentation/trends_screen.dart';
 import 'app_navigation_bar.dart';
 import 'more_screen.dart';
 import '../../../l10n/l10n.dart';
@@ -13,8 +13,9 @@ import '../../../core/theme/app_theme.dart';
 
 /// The app's main sections, switched with a bottom navigation bar:
 /// Today (when medicines and the dose log are available), Records (the
-/// timeline), Appointments, Medicines and More. Tapping a reminder
-/// notification shows Today. A section is
+/// timeline), Medicines, Health (test-result trends and medicines taken)
+/// and More. Appointments open from Today ("View all") and from More.
+/// Tapping a reminder notification shows Today. A section is
 /// built the first time it is opened and then kept, so switching back
 /// keeps its scroll position and filters.
 class HomeShell extends StatefulWidget {
@@ -25,14 +26,11 @@ class HomeShell extends StatefulWidget {
 }
 
 class _Section {
-  const _Section(this.id, this.label, this.icon, this.selectedIcon, this.build, {this.tooltip});
+  const _Section(this.id, this.label, this.icon, this.selectedIcon, this.build);
 
   /// Stable key for the built-page cache (labels change with the language).
   final String id;
   final String label;
-
-  /// Full name for screen readers when [label] is shortened.
-  final String? tooltip;
   final IconData icon;
   final IconData selectedIcon;
   final WidgetBuilder build;
@@ -75,14 +73,11 @@ class _HomeShellState extends State<HomeShell> {
         if (_hasToday(scope))
           _Section('today', l.navToday, AppIcons.today, AppIcons.today, (_) => const TodayScreen()),
         _Section('records', l.navRecords, AppIcons.description, AppIcons.description, (_) => const RecordsTab()),
-        // "Appointments" does not fit five tabs; the tab says "Visits" and
-        // screen readers hear the full name.
-        if (scope.appointments != null)
-          _Section('visits', l.navVisits, AppIcons.event, AppIcons.event, (_) => const AppointmentsScreen(),
-              tooltip: l.navVisitsTooltip),
         if (scope.medicines != null)
           _Section('medicines', l.navMedicines, AppIcons.medication, AppIcons.medication,
               (_) => const MedicinesScreen()),
+        // Trends need only the records, which are always there.
+        _Section('health', l.navHealth, AppIcons.monitorHeart, AppIcons.monitorHeart, (_) => const TrendsScreen()),
         _Section('more', l.navMore, AppIcons.menu, AppIcons.menu, (_) => const MoreScreen()),
       ];
 
@@ -111,7 +106,7 @@ class _HomeShellState extends State<HomeShell> {
         selectedIndex: _index,
         onSelected: (i) => setState(() => _index = i),
         destinations: [
-          for (final s in sections) AppNavDestination(icon: s.icon, label: s.label, tooltip: s.tooltip),
+          for (final s in sections) AppNavDestination(icon: s.icon, label: s.label),
         ],
       ),
     );

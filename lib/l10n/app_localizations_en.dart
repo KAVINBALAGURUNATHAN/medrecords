@@ -1885,13 +1885,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navRecords => 'Records';
 
   @override
-  String get navVisits => 'Visits';
-
-  @override
-  String get navVisitsTooltip => 'Appointments';
-
-  @override
   String get navMedicines => 'Medicines';
+
+  @override
+  String get navHealth => 'Health';
 
   @override
   String get navMore => 'More';
@@ -1901,6 +1898,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moreTrends => 'Trends';
+
+  @override
+  String get moreAppointments => 'Appointments';
 
   @override
   String get moreMedicineHistory => 'Medicine history';
@@ -5407,6 +5407,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get todayNextAppointment => 'Next appointment';
+
+  @override
+  String get todayViewAll => 'View all';
+
+  @override
+  String get todayViewAllAppointmentsSemantics => 'View all appointments';
 
   @override
   String get todayDueSoon => 'Due soon';

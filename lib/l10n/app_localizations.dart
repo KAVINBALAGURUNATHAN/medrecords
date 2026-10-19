@@ -3134,23 +3134,17 @@ abstract class AppLocalizations {
   /// **'Records'**
   String get navRecords;
 
-  /// Bottom tab for appointments (short).
-  ///
-  /// In en, this message translates to:
-  /// **'Visits'**
-  String get navVisits;
-
-  /// No description provided for @navVisitsTooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'Appointments'**
-  String get navVisitsTooltip;
-
   /// No description provided for @navMedicines.
   ///
   /// In en, this message translates to:
   /// **'Medicines'**
   String get navMedicines;
+
+  /// Bottom tab: test-result trends and medicines taken. Keep very short.
+  ///
+  /// In en, this message translates to:
+  /// **'Health'**
+  String get navHealth;
 
   /// No description provided for @navMore.
   ///
@@ -3169,6 +3163,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Trends'**
   String get moreTrends;
+
+  /// No description provided for @moreAppointments.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointments'**
+  String get moreAppointments;
 
   /// No description provided for @moreMedicineHistory.
   ///
@@ -8527,6 +8527,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Next appointment'**
   String get todayNextAppointment;
+
+  /// Short text button next to the Today appointment heading; opens the list of all appointments.
+  ///
+  /// In en, this message translates to:
+  /// **'View all'**
+  String get todayViewAll;
+
+  /// No description provided for @todayViewAllAppointmentsSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'View all appointments'**
+  String get todayViewAllAppointmentsSemantics;
 
   /// No description provided for @todayDueSoon.
   ///
