@@ -1355,7 +1355,7 @@
     "description": "Bottom tab. Must fit 5 tabs at 360dp: keep very short."
   },
   "navRecords": "Records",
-  "navMedicines": "Medicines",
+  "navReminders": "Reminders",
   "navHealth": "Health",
   "@navHealth": {
     "description": "Bottom tab: test-result trends and medicines taken. Keep very short."
@@ -1543,9 +1543,9 @@
       }
     }
   },
-  "medReminderKindFollowUp": "Follow-up visit",
-  "medReminderKindRepeatTest": "Repeat test",
-  "medReminderKindCustom": "Reminder",
+  "medReminderKindFollowUp": "Appointment",
+  "medReminderKindRepeatTest": "Lab test",
+  "medReminderKindCustom": "Other",
   "medNotifMedicineTitle": "Medicine reminder",
   "medNotifHiddenMedicineBody": "Time for a medicine. Open the app to see which.",
   "medNotifReminderTitle": "Health reminder",
@@ -2332,6 +2332,67 @@
   "@medPendingTimesHint": {
     "placeholders": {
       "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "medReminderKindDocument": "Document",
+  "medNotifActionSnooze": "Snooze 1 hour",
+  "medReminderDateMissing": "Choose a due date.",
+  "medReminderPastDateError": "Choose today or a later date.",
+  "medReminderTooLong": "Keep it to {max} characters or fewer.",
+  "@medReminderTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "medRemindersViewGeneral": "General",
+  "medNewReminder": "New reminder",
+  "medEditReminder": "Edit reminder",
+  "medReminderTitleField": "Title",
+  "medReminderDescriptionField": "Description (optional)",
+  "medReminderCategory": "Category",
+  "medDueDate": "Due date",
+  "medChooseADate": "Choose a date",
+  "medNoTimeSet": "No time set",
+  "medTimeOptional": "Time (optional)",
+  "medSetTime": "Set time",
+  "medUntimedNoAlertHint": "Without a time there is no notification until you choose an alert time for reminders without a time in Settings.",
+  "medUntimedAlertHint": "Without a time the notification comes at {time} on the due date.",
+  "@medUntimedAlertHint": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "medReminderFor": "For",
+  "medReminderHospital": "Hospital or clinic (optional)",
+  "medNotChosen": "Not chosen",
+  "medReminderCompleted": "Completed",
+  "medSnooze": "Snooze",
+  "medSnoozeTitle": "Snooze until",
+  "medSnoozeOneHour": "1 hour",
+  "medSnoozeTomorrow": "Tomorrow",
+  "medSnoozePick": "Pick a time",
+  "medSnoozeNeedsSetting": "Choose an alert time for reminders without a time in Settings first.",
+  "medSnoozedUntil": "Snoozed until {when}",
+  "@medSnoozedUntil": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "medSnoozePastError": "Choose a time in the future.",
+  "medUntimedAlertTitle": "Alert time for reminders without a time",
+  "medUntimedAlertNotSet": "Not set: reminders without a time give no notification.",
+  "medUntimedAlertSetTo": "{time} on the due date.",
+  "@medUntimedAlertSetTo": {
+    "placeholders": {
+      "time": {
         "type": "String"
       }
     }
@@ -3775,8 +3836,11 @@
   "todayLoadError": "Unable to load today’s plan.",
   "todayEveryone": "Everyone",
   "todayMedicinesToday": "Medicines today",
-  "todayNoMedicineReminders": "No medicine reminders today",
-  "todayNoMedicineRemindersMessage": "Medicines with reminder times show here, with buttons to mark them taken.",
+  "todayNoMedicineReminders": "No medicine reminders today.",
+  "todayManageReminders": "Manage reminders",
+  "@todayManageReminders": {
+    "description": "Small text button under Medicines today when no doses are due; opens medicine reminder setup."
+  },
   "todaySetMedicineReminders": "Set medicine reminders",
   "todayNotAssignedToAnyone": "Not assigned to anyone",
   "todayNotAssigned": "Not assigned",
@@ -3788,14 +3852,6 @@
   },
   "todayViewAllAppointmentsSemantics": "View all appointments",
   "todayDueSoon": "Due soon",
-  "todayNoRepeatTestsDue": "No repeat tests due in the next {days} days.",
-  "@todayNoRepeatTestsDue": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
   "todayRepeatTestWasDue": "Repeat test · was due on {date}",
   "@todayRepeatTestWasDue": {
     "placeholders": {
@@ -3891,6 +3947,10 @@
   },
   "todayView": "View",
   "todayNoUpcomingAppointments": "No upcoming appointments",
+  "todayAddAppointmentAction": "Add appointment",
+  "@todayAddAppointmentAction": {
+    "description": "Small text button under the Today appointment heading when nothing is upcoming."
+  },
   "todayAddReport": "Add a report",
   "todayAddReportText": "Take a photo of a prescription or lab report, or pick a PDF.",
   "todaySetRemindersText": "Get a reminder at each time, and mark doses taken here.",
@@ -3909,6 +3969,31 @@
       }
     }
   },
+  "todayRemindersToday": "Reminders today",
+  "@todayRemindersToday": {
+    "description": "Today screen section: general reminders due today or earlier and not yet done."
+  },
+  "todayReminderAnyTime": "Any time",
+  "@todayReminderAnyTime": {
+    "description": "A reminder due today without a set time."
+  },
+  "todayReminderOverdue": "Overdue",
+  "@todayReminderOverdue": {
+    "description": "Calm note on a reminder whose due time has passed."
+  },
+  "todayReminderOnDay": "{date} · {time}",
+  "@todayReminderOnDay": {
+    "description": "When a reminder from an earlier day was due: date, then time or 'Any time'.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "todayViewAllRemindersSemantics": "View all reminders",
   "trShowInTamil": "Show in Tamil",
   "@trShowInTamil": {
     "description": "Button under free text from a document (Tamil mode only)."
@@ -3963,10 +4048,16 @@
   "trendsTestResultsTab": "Test results",
   "trendsMedicinesTakenTab": "Medicines taken",
   "trendsLoadError": "Unable to load your records.",
-  "trendsEmptyTitle": "No trends yet",
-  "trendsEmptyMessage": "You will see a chart here when the same test, with a number result, is in two or more reports that have a date.",
+  "trendsEmptyTitle": "No test results yet",
+  "trendsEmptyMessage": "Test results show here after you add a lab report in Records.",
   "trendsAddRecord": "Add record",
-  "trendsFootnote": "Only results written as plain numbers in dated reports are shown. Reference ranges can differ between labs.",
+  "trendsFootnote": "Charts use only results written as plain numbers, from reports with a date. Reference ranges can differ between labs.",
+  "trendsChartsHeading": "Changes over time",
+  "trendsAllResultsHeading": "All test results",
+  "trendsShowChart": "Show chart",
+  "trendsHideChart": "Hide chart",
+  "trendsOpenReport": "Open report",
+  "trendsDateUnknownHint": "No date on these reports, so they are not in any chart.",
   "trendsDiscussWithDoctor": "Discuss results with your doctor.",
   "trendsResultsCount": "{count, plural, =1{1 result} other{{count} results}}",
   "@trendsResultsCount": {

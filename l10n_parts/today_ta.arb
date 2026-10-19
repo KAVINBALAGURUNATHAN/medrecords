@@ -5,8 +5,8 @@
   "todayLoadError": "இன்றைய திட்டத்தைக் காட்ட முடியவில்லை.",
   "todayEveryone": "அனைவரும்",
   "todayMedicinesToday": "இன்றைய மருந்துகள்",
-  "todayNoMedicineReminders": "இன்று மருந்து நினைவூட்டல்கள் இல்லை",
-  "todayNoMedicineRemindersMessage": "நினைவூட்டல் நேரம் உள்ள மருந்துகள் இங்கே தோன்றும், எடுத்ததைக் குறிக்கும் பட்டன்களுடன்.",
+  "todayNoMedicineReminders": "இன்று மருந்து நினைவூட்டல்கள் இல்லை.",
+  "todayManageReminders": "நினைவூட்டல்களை அமை",
   "todaySetMedicineReminders": "மருந்து நினைவூட்டல் அமை",
   "todayNotAssignedToAnyone": "யாருக்கும் ஒதுக்கப்படவில்லை",
   "todayNotAssigned": "ஒதுக்கப்படவில்லை",
@@ -15,7 +15,6 @@
   "todayViewAll": "எல்லாம் பார்",
   "todayViewAllAppointmentsSemantics": "எல்லா டாக்டர் சந்திப்புகளையும் பார்",
   "todayDueSoon": "விரைவில் வருபவை",
-  "todayNoRepeatTestsDue": "அடுத்த {days} நாட்களில் மீண்டும் செய்ய வேண்டிய பரிசோதனை இல்லை.",
   "todayRepeatTestWasDue": "மீண்டும் பரிசோதனை · {date} அன்று செய்திருக்க வேண்டும்",
   "todayRepeatTestDueOn": "மீண்டும் பரிசோதனை · {date} அன்று",
   "todayRepeatTestDueRelative": "மீண்டும் பரிசோதனை · {when} ({date})",
@@ -33,6 +32,7 @@
   "todayForPerson": "{name}-க்கு",
   "todayView": "பார்",
   "todayNoUpcomingAppointments": "வரவிருக்கும் டாக்டர் சந்திப்புகள் இல்லை",
+  "todayAddAppointmentAction": "சந்திப்பைச் சேர்",
   "todayAddReport": "ரிப்போர்ட்டைச் சேர்",
   "todayAddReportText": "மருந்துச் சீட்டு அல்லது லேப் ரிப்போர்ட்டைப் புகைப்படம் எடுங்கள், அல்லது ஒரு PDF-ஐத் தேர்ந்தெடுங்கள்.",
   "todaySetRemindersText": "ஒவ்வொரு நேரத்திலும் நினைவூட்டல் பெறுங்கள், எடுத்த டோஸை இங்கே குறியுங்கள்.",
@@ -40,5 +40,10 @@
   "todayAddAppointmentText": "அடுத்த டாக்டர் சந்திப்பை ஒரே இடத்தில் குறித்து வையுங்கள்.",
   "todayWelcome": "வணக்கம்! தொடங்கலாம்",
   "todayThreeSteps": "மூன்று எளிய படிகள். எந்த வரிசையிலும் செய்யலாம்.",
-  "todayStep": "படி {step}: {title}"
+  "todayStep": "படி {step}: {title}",
+  "todayRemindersToday": "இன்றைய நினைவூட்டல்கள்",
+  "todayReminderAnyTime": "எந்த நேரத்திலும்",
+  "todayReminderOverdue": "நேரம் கடந்துவிட்டது",
+  "todayReminderOnDay": "{date} · {time}",
+  "todayViewAllRemindersSemantics": "எல்லா நினைவூட்டல்களையும் பார்"
 }

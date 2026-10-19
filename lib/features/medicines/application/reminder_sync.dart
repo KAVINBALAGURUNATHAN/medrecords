@@ -133,6 +133,7 @@ class ReminderSync {
       markedDoses: _marked!,
       alarmMode: settings.alarmMode,
       missedNudge: settings.missedNudge,
+      untimedAlertTime: settings.untimedAlertTime,
     );
     // Appointment alerts missed while the phone was off are shown now,
     // once (Android drops scheduled notifications whose time passed while

@@ -24,7 +24,15 @@ abstract interface class MedicinesRepository {
 
   Future<Reminder> addReminder(ReminderDraft draft);
 
+  /// Replaces what the user can edit (including done). The snooze is
+  /// cleared when the due date/time changes or the reminder is completed.
+  Future<void> updateReminder(int id, ReminderDraft draft);
+
+  /// Completing clears any snooze.
   Future<void> setReminderDone(int id, bool done);
+
+  /// The notification fires at [until] instead; the due date is kept.
+  Future<void> snoozeReminder(int id, DateTime until);
 
   Future<void> deleteReminder(int id);
 }

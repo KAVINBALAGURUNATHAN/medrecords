@@ -72,10 +72,10 @@ void main() {
     expect(reloaded.showNames, isFalse);
   });
 
-  testWidgets('Medicines is a main section in the bottom navigation', (tester) async {
+  testWidgets('Reminders (medicines and general) is a main section in the bottom navigation', (tester) async {
     await pump(tester, const HomeShell());
     expect(find.byType(MedicinesScreen), findsNothing);
-    await tester.tap(find.descendant(of: find.byType(AppNavigationBar), matching: find.text('Medicines')));
+    await tester.tap(find.descendant(of: find.byType(AppNavigationBar), matching: find.text('Reminders')));
     await tester.pumpAndSettle();
     expect(find.byType(MedicinesScreen), findsOneWidget);
   });

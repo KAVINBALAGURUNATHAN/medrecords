@@ -99,38 +99,76 @@ class FakeMedicinesRepository implements MedicinesRepository {
     _changed();
   }
 
+  Reminder _reminderFrom(int id, ReminderDraft d, {DateTime? snoozedUntil, DateTime? createdAt}) => Reminder(
+        id: id,
+        kind: d.kind,
+        title: d.title.trim(),
+        dueAt: d.hasTime ? d.dueAt : dateOnly(d.dueAt),
+        notify: d.notify,
+        done: d.done,
+        personId: d.personId,
+        documentId: d.documentId,
+        description: d.description?.trim().isEmpty ?? true ? null : d.description!.trim(),
+        hasTime: d.hasTime,
+        hospitalId: d.hospitalId,
+        snoozedUntil: snoozedUntil,
+        createdAt: createdAt ?? DateTime(2026, 10, 1),
+      );
+
   @override
   Future<Reminder> addReminder(ReminderDraft d) async {
-    final r = Reminder(
-      id: _nextId++,
-      kind: d.kind,
-      title: d.title,
-      dueAt: d.dueAt,
-      notify: d.notify,
-      personId: d.personId,
-      documentId: d.documentId,
-      createdAt: DateTime(2026, 10, 1),
-    );
+    final r = _reminderFrom(_nextId++, d);
     reminders.add(r);
     _changed();
     return r;
   }
 
   @override
+  Future<void> updateReminder(int id, ReminderDraft d) async {
+    final i = reminders.indexWhere((r) => r.id == id);
+    final old = reminders[i];
+    final updated = _reminderFrom(id, d, createdAt: old.createdAt);
+    final dueChanged = old.dueAt != updated.dueAt || old.hasTime != updated.hasTime;
+    reminders[i] = _reminderFrom(
+      id,
+      d,
+      createdAt: old.createdAt,
+      snoozedUntil: dueChanged || d.done ? null : old.snoozedUntil,
+    );
+    _changed();
+  }
+
+  @override
   Future<void> setReminderDone(int id, bool done) async {
     final i = reminders.indexWhere((r) => r.id == id);
     final r = reminders[i];
-    reminders[i] = Reminder(
-      id: r.id,
-      kind: r.kind,
-      title: r.title,
-      dueAt: r.dueAt,
-      notify: r.notify,
-      done: done,
-      personId: r.personId,
-      documentId: r.documentId,
+    final d = r.toDraft();
+    reminders[i] = _reminderFrom(
+      id,
+      ReminderDraft(
+        kind: d.kind,
+        title: d.title,
+        dueAt: d.dueAt,
+        personId: d.personId,
+        documentId: d.documentId,
+        notify: d.notify,
+        description: d.description,
+        hasTime: d.hasTime,
+        hospitalId: d.hospitalId,
+        done: done,
+      ),
       createdAt: r.createdAt,
+      snoozedUntil: done ? null : r.snoozedUntil,
     );
+    _changed();
+  }
+
+  @override
+  Future<void> snoozeReminder(int id, DateTime until) async {
+    final i = reminders.indexWhere((r) => r.id == id);
+    if (i < 0 || reminders[i].done) return;
+    final r = reminders[i];
+    reminders[i] = _reminderFrom(id, r.toDraft(), createdAt: r.createdAt, snoozedUntil: until);
     _changed();
   }
 
@@ -149,6 +187,8 @@ class FakeReminderScheduler implements ReminderScheduler {
   bool allow = true;
   bool lastAlarmMode = false;
   bool lastMissedNudge = false;
+  DoseTime? lastUntimedAlertTime;
+  List<Reminder> lastReminders = const [];
   Set<(int, DateTime)> lastMarkedDoses = const {};
   Map<int, VisitSource> lastVisits = const {};
   List<Appointment> lastAppointments = const [];
@@ -164,13 +204,16 @@ class FakeReminderScheduler implements ReminderScheduler {
     Set<(int, DateTime)> markedDoses = const {},
     bool alarmMode = false,
     bool missedNudge = false,
+    DoseTime? untimedAlertTime,
   }) async {
     reschedules++;
     lastAlarmMode = alarmMode;
     lastMissedNudge = missedNudge;
+    lastUntimedAlertTime = untimedAlertTime;
     lastMarkedDoses = markedDoses;
     lastVisits = visits;
     lastAppointments = appointments;
+    lastReminders = reminders;
   }
 
   int catchUps = 0;

@@ -189,7 +189,7 @@ void main() {
     expect(find.text('For: Test Self (Me)'), findsOneWidget);
   });
 
-  testWidgets('trends list only tests with 2+ points and draw a chart', (tester) async {
+  testWidgets('test results list every result; a test on 2+ dates gets a chart', (tester) async {
     tester.view.physicalSize = const Size(1080, 4000);
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
@@ -200,26 +200,40 @@ void main() {
     await tester.tap(find.text('Trends'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Creatinine (mg/dL)'), findsOneWidget);
-    expect(find.textContaining('Urea'), findsNothing);
-    expect(find.textContaining('Sodium'), findsNothing);
-    expect(find.byType(TrendChart), findsOneWidget);
-    expect(find.text('2 results'), findsOneWidget);
+    // Every result is listed, also tests with only one result.
+    expect(find.text('All test results'), findsOneWidget);
+    expect(find.text('Urea'), findsOneWidget);
+    expect(find.text('Sodium'), findsOneWidget);
+    expect(find.text('30 mg/dL'), findsOneWidget);
+    expect(find.text('140 mmol/L'), findsOneWidget);
     expect(find.text('0.66 mg/dL'), findsOneWidget);
     expect(find.text('0.80 mg/dL'), findsOneWidget);
+    expect(find.text('Range on report: 0.6 - 1.1 mg/dL'), findsNWidgets(2));
+    expect(find.text('High'), findsNothing);
+
+    // Only creatinine has a chart, closed until asked for.
+    expect(find.text('Changes over time'), findsOneWidget);
+    expect(find.text('Creatinine (mg/dL)'), findsOneWidget);
+    expect(find.text('2 results'), findsOneWidget);
+    expect(find.byType(TrendChart), findsNothing);
+    await tester.tap(find.text('Show chart'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TrendChart), findsOneWidget);
+    expect(find.text('Hide chart'), findsOneWidget);
+    expect(find.text('0.66 mg/dL'), findsNWidgets(2), reason: 'in the chart values and in the list');
     expect(find.textContaining('reference range on the latest report (0.6 - 1.1)'), findsOneWidget);
     expect(find.text('Discuss results with your doctor.'), findsOneWidget);
-    expect(find.text('High'), findsNothing);
   });
 
-  testWidgets('trends empty state for a person without repeated tests', (tester) async {
+  testWidgets('test results empty state for a person without lab results', (tester) async {
     await pumpApp(tester, _docs, people: FakePersonRepository(List.of(_people)));
     await switchPerson(tester, 'Test Self');
     await tester.tap(find.byTooltip('More options'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Trends'));
     await tester.pumpAndSettle();
-    expect(find.text('No trends yet'), findsOneWidget);
+    expect(find.text('No test results yet'), findsOneWidget);
+    expect(find.text('Add record'), findsOneWidget);
     expect(find.byType(TrendChart), findsNothing);
   });
 

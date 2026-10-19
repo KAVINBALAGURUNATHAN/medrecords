@@ -496,12 +496,12 @@ void main() {
     await _pump(tester, const HomeShell(), docs: [doc], appointments: [_appt(date: DateTime(2026, 8, 1), doctor: 'Dr Past Synthetic')]);
     final bar = find.byType(AppNavigationBar);
     expect([for (final d in tester.widget<AppNavigationBar>(bar).destinations) d.label],
-        ['Records', 'Medicines', 'Health', 'More']);
+        ['Records', 'Reminders', 'Health', 'More']);
     expect(find.descendant(of: bar, matching: find.text('Visits')), findsNothing);
     expect(find.byType(TimelineScreen), findsOneWidget);
     expect(tester.getSize(find.descendant(of: bar, matching: find.byType(InkResponse)).first).height, greaterThanOrEqualTo(48));
 
-    await _tap(tester, find.descendant(of: bar, matching: find.text('Medicines')));
+    await _tap(tester, find.descendant(of: bar, matching: find.text('Reminders')));
     expect(find.byType(MedicinesScreen), findsOneWidget);
     await _tap(tester, find.descendant(of: bar, matching: find.text('Health')));
     expect(find.byType(TrendsScreen), findsOneWidget);

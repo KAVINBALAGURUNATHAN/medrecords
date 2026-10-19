@@ -94,18 +94,55 @@ class DriftMedicinesRepository implements MedicinesRepository {
           personId: Value(draft.personId),
           documentId: Value(draft.documentId),
           kind: draft.kind.dbValue,
-          title: _required(draft.title),
-          dueAt: draft.dueAt,
+          title: _title(draft.title),
+          dueAt: _dueAt(draft),
           notify: Value(draft.notify),
+          done: Value(draft.done),
+          description: Value(_description(draft.description)),
+          hasTime: Value(draft.hasTime),
+          hospitalId: Value(draft.hospitalId),
         ));
     AppLogger.event('reminder_added');
     return _reminder(await (_db.select(_db.reminders)..where((r) => r.id.equals(id))).getSingle());
   }
 
   @override
+  Future<void> updateReminder(int id, ReminderDraft draft) async {
+    await _db.transaction(() async {
+      final old = await (_db.select(_db.reminders)..where((r) => r.id.equals(id))).getSingleOrNull();
+      if (old == null) return;
+      final dueAt = _dueAt(draft);
+      final dueChanged = old.dueAt != dueAt || old.hasTime != draft.hasTime;
+      await (_db.update(_db.reminders)..where((r) => r.id.equals(id))).write(RemindersCompanion(
+        personId: Value(draft.personId),
+        kind: Value(draft.kind.dbValue),
+        title: Value(_title(draft.title)),
+        dueAt: Value(dueAt),
+        notify: Value(draft.notify),
+        done: Value(draft.done),
+        description: Value(_description(draft.description)),
+        hasTime: Value(draft.hasTime),
+        hospitalId: Value(draft.hospitalId),
+        snoozedUntil: dueChanged || draft.done ? const Value(null) : const Value.absent(),
+      ));
+    });
+    AppLogger.event('reminder_updated');
+  }
+
+  @override
   Future<void> setReminderDone(int id, bool done) async {
-    await (_db.update(_db.reminders)..where((r) => r.id.equals(id))).write(RemindersCompanion(done: Value(done)));
+    await (_db.update(_db.reminders)..where((r) => r.id.equals(id))).write(RemindersCompanion(
+      done: Value(done),
+      snoozedUntil: done ? const Value(null) : const Value.absent(),
+    ));
     AppLogger.event('reminder_done_changed');
+  }
+
+  @override
+  Future<void> snoozeReminder(int id, DateTime until) async {
+    await (_db.update(_db.reminders)..where((r) => r.id.equals(id) & r.done.equals(false)))
+        .write(RemindersCompanion(snoozedUntil: Value(until)));
+    AppLogger.event('reminder_snoozed');
   }
 
   @override
@@ -142,7 +179,26 @@ class DriftMedicinesRepository implements MedicinesRepository {
         notify: r.notify,
         done: r.done,
         createdAt: r.createdAt,
+        description: r.description,
+        hasTime: r.hasTime,
+        hospitalId: r.hospitalId,
+        snoozedUntil: r.snoozedUntil,
       );
+
+  /// Without a time only the date is kept (start of the day).
+  static DateTime _dueAt(ReminderDraft d) => d.hasTime ? d.dueAt : dateOnly(d.dueAt);
+
+  static String _title(String s) {
+    final t = _required(s);
+    if (t.length > ReminderLimits.title) throw ArgumentError.value(s, 'title', 'too long');
+    return t;
+  }
+
+  static String? _description(String? s) {
+    final t = _blankToNull(s);
+    if (t != null && t.length > ReminderLimits.description) throw ArgumentError.value(s, 'description', 'too long');
+    return t;
+  }
 
   static String _required(String s) {
     final t = s.trim();

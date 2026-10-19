@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:medrecords/features/documents/domain/document_type.dart';
 import 'package:medrecords/features/documents/domain/medical_details.dart';
 import 'package:medrecords/features/documents/domain/medical_document.dart';
+import 'package:medrecords/features/trends/domain/lab_result_list.dart';
 import 'package:medrecords/features/trends/domain/lab_trends.dart';
 import 'package:medrecords/features/trends/domain/lab_values.dart';
 
@@ -105,6 +106,81 @@ void main() {
         _doc(2, DateTime(2026, 2, 1), const [LabResult(testName: 'Glucose', value: '5.2', unit: 'mmol/L')]),
       ]);
       expect(trends, isEmpty);
+    });
+
+    test('two reports on the same date are not a trend', () {
+      final trends = buildLabTrends([
+        _doc(1, DateTime(2026, 1, 1), const [LabResult(testName: 'Glucose', value: '90', unit: 'mg/dL')]),
+        _doc(2, DateTime(2026, 1, 1), const [LabResult(testName: 'Glucose', value: '95', unit: 'mg/dL')]),
+      ]);
+      expect(trends, isEmpty);
+    });
+
+    test('uses the report date, and skips non-numeric and undated results', () {
+      final trends = buildLabTrends([
+        MedicalDocument(
+          id: 1,
+          type: DocumentType.labReport,
+          title: 'Report 1',
+          fileRef: '1.pdf',
+          fileKind: DocumentFileKind.pdf,
+          createdAt: DateTime(2026, 10, 1),
+          documentDate: DateTime(2026, 1, 1),
+          reportDate: DateTime(2026, 1, 3, 14, 30),
+          labResults: const [LabResult(testName: 'Glucose', value: '90', unit: 'mg/dL')],
+        ),
+        _doc(2, DateTime(2026, 2, 1), const [LabResult(testName: 'Glucose', value: 'Positive', unit: 'mg/dL')]),
+        _doc(3, null, const [LabResult(testName: 'Glucose', value: '99', unit: 'mg/dL')]),
+        _doc(4, DateTime(2026, 3, 1), const [LabResult(testName: 'Glucose', value: '96', unit: 'mg/dL')]),
+      ]);
+      expect(trends, hasLength(1));
+      expect([for (final p in trends.single.points) p.date], [DateTime(2026, 1, 3), DateTime(2026, 3, 1)]);
+      expect([for (final p in trends.single.points) p.documentId], [1, 4]);
+    });
+  });
+
+  group('groupLabResultsByDate', () {
+    test('newest date first, unknown date last, never the upload date', () {
+      final groups = groupLabResultsByDate([
+        _doc(1, null, const [LabResult(testName: 'Urea', value: '30')]),
+        _doc(2, DateTime(2026, 1, 1), const [LabResult(testName: 'Urea', value: '25')]),
+        _doc(3, DateTime(2026, 5, 1), const [
+          LabResult(testName: 'Urea', value: '28', unit: 'mg/dL'),
+          LabResult(testName: 'Sodium', value: '140', unit: 'mmol/L'),
+        ]),
+        _doc(4, DateTime(2026, 6, 1), const []),
+      ]);
+      expect([for (final g in groups) g.date], [DateTime(2026, 5, 1), DateTime(2026, 1, 1), null]);
+      expect([for (final r in groups.first.reports.single.results) r.result.testName], ['Urea', 'Sodium']);
+      expect(groups.last.reports.single.document.id, 1);
+    });
+
+    test('exact repeats in one report are listed once; reports on one date are kept apart', () {
+      final groups = groupLabResultsByDate([
+        _doc(1, DateTime(2026, 1, 1), const [
+          LabResult(testName: 'Urea', value: '30', unit: 'mg/dL'),
+          LabResult(testName: 'UREA', value: '30', unit: 'mg/dL'),
+        ]),
+        _doc(2, DateTime(2026, 1, 1), const [LabResult(testName: 'Urea', value: '31', unit: 'mg/dL')]),
+      ]);
+      expect(groups, hasLength(1));
+      expect([for (final r in groups.single.reports) r.document.id], [2, 1]);
+      expect(groups.single.reports.last.results, hasLength(1));
+    });
+
+    test('High / Low only with a plain numeric value and range', () {
+      final groups = groupLabResultsByDate([
+        _doc(1, DateTime(2026, 1, 1), const [
+          LabResult(testName: 'A', value: '5', referenceRange: '1 - 4'),
+          LabResult(testName: 'B', value: '0.5', referenceRange: '1 - 4'),
+          LabResult(testName: 'C', value: '2', referenceRange: '1 - 4'),
+          LabResult(testName: 'D', value: '5', referenceRange: 'see note'),
+          LabResult(testName: 'E', value: 'Positive', referenceRange: '1 - 4'),
+          LabResult(testName: 'F', value: '5'),
+        ]),
+      ]);
+      expect([for (final r in groups.single.reports.single.results) r.position],
+          [RangePosition.high, RangePosition.low, RangePosition.within, null, null, null]);
     });
   });
 }

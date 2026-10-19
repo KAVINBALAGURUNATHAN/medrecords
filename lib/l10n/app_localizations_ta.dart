@@ -1895,7 +1895,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get navRecords => 'பதிவுகள்';
 
   @override
-  String get navMedicines => 'மருந்து';
+  String get navReminders => 'நினைவூட்டல்';
 
   @override
   String get navHealth => 'உடல்நலம்';
@@ -2057,13 +2057,13 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get medReminderKindFollowUp => 'மறு வருகை';
+  String get medReminderKindFollowUp => 'சந்திப்பு';
 
   @override
-  String get medReminderKindRepeatTest => 'மீண்டும் பரிசோதனை';
+  String get medReminderKindRepeatTest => 'லேப் பரிசோதனை';
 
   @override
-  String get medReminderKindCustom => 'நினைவூட்டல்';
+  String get medReminderKindCustom => 'மற்றவை';
 
   @override
   String get medNotifMedicineTitle => 'மருந்து நினைவூட்டல்';
@@ -3019,6 +3019,119 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String medPendingTimesHint(String parts) {
     return 'மருந்துச் சீட்டில் $parts என்று உள்ளது. ஒவ்வொன்றையும் தட்டி சரியான நேரத்தைத் தேர்ந்தெடுங்கள்.';
+  }
+
+  @override
+  String get medReminderKindDocument => 'ஆவணம்';
+
+  @override
+  String get medNotifActionSnooze => '1 மணி நேரம் தள்ளிவை';
+
+  @override
+  String get medReminderDateMissing => 'கெடு தேதியைத் தேர்ந்தெடுங்கள்.';
+
+  @override
+  String get medReminderPastDateError =>
+      'இன்று அல்லது அதற்குப் பிறகு வரும் தேதியைத் தேர்ந்தெடுங்கள்.';
+
+  @override
+  String medReminderTooLong(int max) {
+    return '$max எழுத்துகளுக்குள் எழுதுங்கள்.';
+  }
+
+  @override
+  String get medRemindersViewGeneral => 'பொது';
+
+  @override
+  String get medNewReminder => 'புதிய நினைவூட்டல்';
+
+  @override
+  String get medEditReminder => 'நினைவூட்டலைத் திருத்து';
+
+  @override
+  String get medReminderTitleField => 'தலைப்பு';
+
+  @override
+  String get medReminderDescriptionField => 'விவரம் (விருப்பப்பட்டால்)';
+
+  @override
+  String get medReminderCategory => 'வகை';
+
+  @override
+  String get medDueDate => 'கெடு தேதி';
+
+  @override
+  String get medChooseADate => 'தேதியைத் தேர்ந்தெடுங்கள்';
+
+  @override
+  String get medNoTimeSet => 'நேரம் அமைக்கவில்லை';
+
+  @override
+  String get medTimeOptional => 'நேரம் (விருப்பப்பட்டால்)';
+
+  @override
+  String get medSetTime => 'நேரம் அமை';
+
+  @override
+  String get medUntimedNoAlertHint =>
+      'நேரம் இல்லையென்றால், அமைப்புகளில் நேரம் இல்லாத நினைவூட்டல்களுக்கான அறிவிப்பு நேரத்தைத் தேர்ந்தெடுக்கும் வரை அறிவிப்பு வராது.';
+
+  @override
+  String medUntimedAlertHint(String time) {
+    return 'நேரம் இல்லையென்றால், கெடு தேதியன்று $time-க்கு அறிவிப்பு வரும்.';
+  }
+
+  @override
+  String get medReminderFor => 'யாருக்கு';
+
+  @override
+  String get medReminderHospital =>
+      'மருத்துவமனை அல்லது கிளினிக் (விருப்பப்பட்டால்)';
+
+  @override
+  String get medNotChosen => 'தேர்ந்தெடுக்கவில்லை';
+
+  @override
+  String get medReminderCompleted => 'முடிக்கப்பட்டது';
+
+  @override
+  String get medSnooze => 'தள்ளிவை';
+
+  @override
+  String get medSnoozeTitle => 'எப்போது வரை தள்ளிவைக்க';
+
+  @override
+  String get medSnoozeOneHour => '1 மணி நேரம்';
+
+  @override
+  String get medSnoozeTomorrow => 'நாளை';
+
+  @override
+  String get medSnoozePick => 'நேரத்தைத் தேர்ந்தெடு';
+
+  @override
+  String get medSnoozeNeedsSetting =>
+      'முதலில் அமைப்புகளில் நேரம் இல்லாத நினைவூட்டல்களுக்கான அறிவிப்பு நேரத்தைத் தேர்ந்தெடுங்கள்.';
+
+  @override
+  String medSnoozedUntil(String when) {
+    return '$when வரை தள்ளிவைக்கப்பட்டது';
+  }
+
+  @override
+  String get medSnoozePastError => 'இனி வரும் ஒரு நேரத்தைத் தேர்ந்தெடுங்கள்.';
+
+  @override
+  String get medUntimedAlertTitle =>
+      'நேரம் இல்லாத நினைவூட்டல்களுக்கான அறிவிப்பு நேரம்';
+
+  @override
+  String get medUntimedAlertNotSet =>
+      'அமைக்கவில்லை: நேரம் இல்லாத நினைவூட்டல்களுக்கு அறிவிப்பு வராது.';
+
+  @override
+  String medUntimedAlertSetTo(String time) {
+    return 'கெடு தேதியன்று $time.';
   }
 
   @override
@@ -5433,11 +5546,10 @@ class AppLocalizationsTa extends AppLocalizations {
   String get todayMedicinesToday => 'இன்றைய மருந்துகள்';
 
   @override
-  String get todayNoMedicineReminders => 'இன்று மருந்து நினைவூட்டல்கள் இல்லை';
+  String get todayNoMedicineReminders => 'இன்று மருந்து நினைவூட்டல்கள் இல்லை.';
 
   @override
-  String get todayNoMedicineRemindersMessage =>
-      'நினைவூட்டல் நேரம் உள்ள மருந்துகள் இங்கே தோன்றும், எடுத்ததைக் குறிக்கும் பட்டன்களுடன்.';
+  String get todayManageReminders => 'நினைவூட்டல்களை அமை';
 
   @override
   String get todaySetMedicineReminders => 'மருந்து நினைவூட்டல் அமை';
@@ -5463,11 +5575,6 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get todayDueSoon => 'விரைவில் வருபவை';
-
-  @override
-  String todayNoRepeatTestsDue(int days) {
-    return 'அடுத்த $days நாட்களில் மீண்டும் செய்ய வேண்டிய பரிசோதனை இல்லை.';
-  }
 
   @override
   String todayRepeatTestWasDue(String date) {
@@ -5542,6 +5649,9 @@ class AppLocalizationsTa extends AppLocalizations {
       'வரவிருக்கும் டாக்டர் சந்திப்புகள் இல்லை';
 
   @override
+  String get todayAddAppointmentAction => 'சந்திப்பைச் சேர்';
+
+  @override
   String get todayAddReport => 'ரிப்போர்ட்டைச் சேர்';
 
   @override
@@ -5570,6 +5680,23 @@ class AppLocalizationsTa extends AppLocalizations {
   String todayStep(int step, String title) {
     return 'படி $step: $title';
   }
+
+  @override
+  String get todayRemindersToday => 'இன்றைய நினைவூட்டல்கள்';
+
+  @override
+  String get todayReminderAnyTime => 'எந்த நேரத்திலும்';
+
+  @override
+  String get todayReminderOverdue => 'நேரம் கடந்துவிட்டது';
+
+  @override
+  String todayReminderOnDay(String date, String time) {
+    return '$date · $time';
+  }
+
+  @override
+  String get todayViewAllRemindersSemantics => 'எல்லா நினைவூட்டல்களையும் பார்';
 
   @override
   String get trShowInTamil => 'தமிழில் காட்டு';
@@ -5701,18 +5828,37 @@ class AppLocalizationsTa extends AppLocalizations {
   String get trendsLoadError => 'உங்கள் பதிவுகளைக் காட்ட முடியவில்லை.';
 
   @override
-  String get trendsEmptyTitle => 'இன்னும் மாற்றங்கள் இல்லை';
+  String get trendsEmptyTitle => 'இன்னும் பரிசோதனை முடிவுகள் இல்லை';
 
   @override
   String get trendsEmptyMessage =>
-      'ஒரே பரிசோதனை, எண் முடிவுடன், தேதி உள்ள இரண்டு அல்லது அதற்கு மேற்பட்ட ரிப்போர்ட்டுகளில் இருந்தால், இங்கே ஒரு வரைபடம் தோன்றும்.';
+      'பதிவுகளில் லேப் ரிப்போர்ட்டைச் சேர்த்த பிறகு, பரிசோதனை முடிவுகள் இங்கே தோன்றும்.';
 
   @override
   String get trendsAddRecord => 'பதிவைச் சேர்';
 
   @override
   String get trendsFootnote =>
-      'தேதி உள்ள ரிப்போர்ட்டுகளில் எண்ணாக எழுதிய முடிவுகள் மட்டுமே காட்டப்படும். ரிப்போர்ட்டில் உள்ள வரம்பு லேபுக்கு லேப் மாறலாம்.';
+      'தேதி உள்ள ரிப்போர்ட்டுகளில் எண்ணாக எழுதிய முடிவுகள் மட்டுமே வரைபடத்தில் காட்டப்படும். ரிப்போர்ட்டில் உள்ள வரம்பு லேபுக்கு லேப் மாறலாம்.';
+
+  @override
+  String get trendsChartsHeading => 'காலப்போக்கில் மாற்றங்கள்';
+
+  @override
+  String get trendsAllResultsHeading => 'அனைத்துப் பரிசோதனை முடிவுகள்';
+
+  @override
+  String get trendsShowChart => 'வரைபடத்தைக் காட்டு';
+
+  @override
+  String get trendsHideChart => 'வரைபடத்தை மறை';
+
+  @override
+  String get trendsOpenReport => 'ரிப்போர்ட்டைத் திற';
+
+  @override
+  String get trendsDateUnknownHint =>
+      'இந்த ரிப்போர்ட்டுகளில் தேதி இல்லை, அதனால் இவை வரைபடத்தில் இல்லை.';
 
   @override
   String get trendsDiscussWithDoctor =>

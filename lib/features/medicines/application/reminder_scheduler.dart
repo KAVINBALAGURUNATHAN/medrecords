@@ -2,6 +2,7 @@ import '../../../core/security/app_logger.dart';
 import '../../../core/utils/app_clock.dart';
 import '../../appointments/domain/appointment.dart';
 import '../../appointments/domain/appointment_catch_up.dart';
+import '../domain/dose_time.dart';
 import '../domain/medication_plan.dart';
 import '../domain/notification_plan.dart';
 import '../domain/reminder.dart';
@@ -14,6 +15,7 @@ abstract interface class ReminderScheduler {
   /// [reminders] and [appointments] (called on app start and after every
   /// change). A deleted appointment's notification is cancelled here.
   /// [missedNudge]: the 9 PM "Missed doses today" notification.
+  /// [untimedAlertTime]: when reminders without a time notify (none when null).
   Future<void> reschedule({
     required List<MedicationPlan> plans,
     required List<Reminder> reminders,
@@ -24,6 +26,7 @@ abstract interface class ReminderScheduler {
     Set<(int, DateTime)> markedDoses = const {},
     bool alarmMode = false,
     bool missedNudge = false,
+    DoseTime? untimedAlertTime,
   });
 
   /// Shows, once and straight away, appointment alerts missed while the
@@ -92,10 +95,11 @@ class NotificationReminderScheduler implements ReminderScheduler {
     Set<(int, DateTime)> markedDoses = const {},
     bool alarmMode = false,
     bool missedNudge = false,
+    DoseTime? untimedAlertTime,
   }) {
     // Runs one after another so two quick changes never interleave.
     final run = _last.then(
-      (_) => _apply(plans, reminders, showNames, sources, visits, appointments, markedDoses, alarmMode, missedNudge),
+      (_) => _apply(plans, reminders, showNames, sources, visits, appointments, markedDoses, alarmMode, missedNudge, untimedAlertTime),
     );
     _last = run.catchError((Object e) => AppLogger.error('reminders_reschedule', e));
     return _last;
@@ -111,6 +115,7 @@ class NotificationReminderScheduler implements ReminderScheduler {
     Set<(int, DateTime)> markedDoses,
     bool alarmMode,
     bool missedNudge,
+    DoseTime? untimedAlertTime,
   ) async {
     await _ready();
     final wanted = NotificationPlanner.plan(
@@ -123,6 +128,7 @@ class NotificationReminderScheduler implements ReminderScheduler {
       appointments: appointments,
       markedDoses: markedDoses,
       missedNudge: missedNudge,
+      untimedAlertTime: untimedAlertTime,
     );
     final wantedIds = {for (final n in wanted) n.id};
     for (final id in await _gateway.pendingIds()) {

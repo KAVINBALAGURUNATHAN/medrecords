@@ -1885,7 +1885,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navRecords => 'Records';
 
   @override
-  String get navMedicines => 'Medicines';
+  String get navReminders => 'Reminders';
 
   @override
   String get navHealth => 'Health';
@@ -2048,13 +2048,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get medReminderKindFollowUp => 'Follow-up visit';
+  String get medReminderKindFollowUp => 'Appointment';
 
   @override
-  String get medReminderKindRepeatTest => 'Repeat test';
+  String get medReminderKindRepeatTest => 'Lab test';
 
   @override
-  String get medReminderKindCustom => 'Reminder';
+  String get medReminderKindCustom => 'Other';
 
   @override
   String get medNotifMedicineTitle => 'Medicine reminder';
@@ -3005,6 +3005,116 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String medPendingTimesHint(String parts) {
     return 'The prescription says $parts. Tap each one to choose the exact time.';
+  }
+
+  @override
+  String get medReminderKindDocument => 'Document';
+
+  @override
+  String get medNotifActionSnooze => 'Snooze 1 hour';
+
+  @override
+  String get medReminderDateMissing => 'Choose a due date.';
+
+  @override
+  String get medReminderPastDateError => 'Choose today or a later date.';
+
+  @override
+  String medReminderTooLong(int max) {
+    return 'Keep it to $max characters or fewer.';
+  }
+
+  @override
+  String get medRemindersViewGeneral => 'General';
+
+  @override
+  String get medNewReminder => 'New reminder';
+
+  @override
+  String get medEditReminder => 'Edit reminder';
+
+  @override
+  String get medReminderTitleField => 'Title';
+
+  @override
+  String get medReminderDescriptionField => 'Description (optional)';
+
+  @override
+  String get medReminderCategory => 'Category';
+
+  @override
+  String get medDueDate => 'Due date';
+
+  @override
+  String get medChooseADate => 'Choose a date';
+
+  @override
+  String get medNoTimeSet => 'No time set';
+
+  @override
+  String get medTimeOptional => 'Time (optional)';
+
+  @override
+  String get medSetTime => 'Set time';
+
+  @override
+  String get medUntimedNoAlertHint =>
+      'Without a time there is no notification until you choose an alert time for reminders without a time in Settings.';
+
+  @override
+  String medUntimedAlertHint(String time) {
+    return 'Without a time the notification comes at $time on the due date.';
+  }
+
+  @override
+  String get medReminderFor => 'For';
+
+  @override
+  String get medReminderHospital => 'Hospital or clinic (optional)';
+
+  @override
+  String get medNotChosen => 'Not chosen';
+
+  @override
+  String get medReminderCompleted => 'Completed';
+
+  @override
+  String get medSnooze => 'Snooze';
+
+  @override
+  String get medSnoozeTitle => 'Snooze until';
+
+  @override
+  String get medSnoozeOneHour => '1 hour';
+
+  @override
+  String get medSnoozeTomorrow => 'Tomorrow';
+
+  @override
+  String get medSnoozePick => 'Pick a time';
+
+  @override
+  String get medSnoozeNeedsSetting =>
+      'Choose an alert time for reminders without a time in Settings first.';
+
+  @override
+  String medSnoozedUntil(String when) {
+    return 'Snoozed until $when';
+  }
+
+  @override
+  String get medSnoozePastError => 'Choose a time in the future.';
+
+  @override
+  String get medUntimedAlertTitle => 'Alert time for reminders without a time';
+
+  @override
+  String get medUntimedAlertNotSet =>
+      'Not set: reminders without a time give no notification.';
+
+  @override
+  String medUntimedAlertSetTo(String time) {
+    return '$time on the due date.';
   }
 
   @override
@@ -5387,11 +5497,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get todayMedicinesToday => 'Medicines today';
 
   @override
-  String get todayNoMedicineReminders => 'No medicine reminders today';
+  String get todayNoMedicineReminders => 'No medicine reminders today.';
 
   @override
-  String get todayNoMedicineRemindersMessage =>
-      'Medicines with reminder times show here, with buttons to mark them taken.';
+  String get todayManageReminders => 'Manage reminders';
 
   @override
   String get todaySetMedicineReminders => 'Set medicine reminders';
@@ -5416,11 +5525,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get todayDueSoon => 'Due soon';
-
-  @override
-  String todayNoRepeatTestsDue(int days) {
-    return 'No repeat tests due in the next $days days.';
-  }
 
   @override
   String todayRepeatTestWasDue(String date) {
@@ -5492,6 +5596,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get todayNoUpcomingAppointments => 'No upcoming appointments';
 
   @override
+  String get todayAddAppointmentAction => 'Add appointment';
+
+  @override
   String get todayAddReport => 'Add a report';
 
   @override
@@ -5520,6 +5627,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String todayStep(int step, String title) {
     return 'Step $step: $title';
   }
+
+  @override
+  String get todayRemindersToday => 'Reminders today';
+
+  @override
+  String get todayReminderAnyTime => 'Any time';
+
+  @override
+  String get todayReminderOverdue => 'Overdue';
+
+  @override
+  String todayReminderOnDay(String date, String time) {
+    return '$date · $time';
+  }
+
+  @override
+  String get todayViewAllRemindersSemantics => 'View all reminders';
 
   @override
   String get trShowInTamil => 'Show in Tamil';
@@ -5649,18 +5773,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trendsLoadError => 'Unable to load your records.';
 
   @override
-  String get trendsEmptyTitle => 'No trends yet';
+  String get trendsEmptyTitle => 'No test results yet';
 
   @override
   String get trendsEmptyMessage =>
-      'You will see a chart here when the same test, with a number result, is in two or more reports that have a date.';
+      'Test results show here after you add a lab report in Records.';
 
   @override
   String get trendsAddRecord => 'Add record';
 
   @override
   String get trendsFootnote =>
-      'Only results written as plain numbers in dated reports are shown. Reference ranges can differ between labs.';
+      'Charts use only results written as plain numbers, from reports with a date. Reference ranges can differ between labs.';
+
+  @override
+  String get trendsChartsHeading => 'Changes over time';
+
+  @override
+  String get trendsAllResultsHeading => 'All test results';
+
+  @override
+  String get trendsShowChart => 'Show chart';
+
+  @override
+  String get trendsHideChart => 'Hide chart';
+
+  @override
+  String get trendsOpenReport => 'Open report';
+
+  @override
+  String get trendsDateUnknownHint =>
+      'No date on these reports, so they are not in any chart.';
 
   @override
   String get trendsDiscussWithDoctor => 'Discuss results with your doctor.';

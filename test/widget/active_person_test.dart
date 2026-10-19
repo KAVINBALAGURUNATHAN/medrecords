@@ -193,7 +193,7 @@ void main() {
 
       await _tab(tester, 'Today');
       expect(find.text('Today — Kanimozhi'), findsOneWidget);
-      await _tab(tester, 'Medicines');
+      await _tab(tester, 'Reminders');
       expect(find.text('Viewing: Kanimozhi'), findsOneWidget);
       await _tab(tester, 'Health');
       expect(find.text('Viewing: Kanimozhi'), findsOneWidget);

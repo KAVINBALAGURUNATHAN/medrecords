@@ -23,7 +23,7 @@ void main() {
       // Bottom tabs.
       'navToday': 'இன்று',
       'navRecords': 'பதிவுகள்',
-      'navMedicines': 'மருந்து',
+      'navReminders': 'நினைவூட்டல்',
       'navHealth': 'உடல்நலம்',
       'navMore': 'மேலும்',
       // Buttons: short verb forms.
@@ -127,6 +127,7 @@ void main() {
       'Recently prescribed': 'medicines-tab header vs emergency-card heading that needs the noun',
       'Done': 'button (முடிந்தது) vs list section (முடிந்தவை)',
       'Medicines': 'short bottom-tab label (மருந்து) vs screen titles (மருந்துகள்)',
+      'Reminders': 'short bottom-tab label (நினைவூட்டல்) vs screen titles and headers (நினைவூட்டல்கள்)',
       'Medical Records': 'app name (மருத்துவப் பதிவுகள்) vs short Records screen title (பதிவுகள்)',
       'Skipped': 'dose status (தவிர்க்கப்பட்டது) vs summary-tile count label (தவிர்த்தவை)',
       'Missed': 'dose status (தவறியது) vs summary-tile count label (தவறியவை)',

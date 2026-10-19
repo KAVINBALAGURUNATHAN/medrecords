@@ -3134,11 +3134,11 @@ abstract class AppLocalizations {
   /// **'Records'**
   String get navRecords;
 
-  /// No description provided for @navMedicines.
+  /// No description provided for @navReminders.
   ///
   /// In en, this message translates to:
-  /// **'Medicines'**
-  String get navMedicines;
+  /// **'Reminders'**
+  String get navReminders;
 
   /// Bottom tab: test-result trends and medicines taken. Keep very short.
   ///
@@ -3365,19 +3365,19 @@ abstract class AppLocalizations {
   /// No description provided for @medReminderKindFollowUp.
   ///
   /// In en, this message translates to:
-  /// **'Follow-up visit'**
+  /// **'Appointment'**
   String get medReminderKindFollowUp;
 
   /// No description provided for @medReminderKindRepeatTest.
   ///
   /// In en, this message translates to:
-  /// **'Repeat test'**
+  /// **'Lab test'**
   String get medReminderKindRepeatTest;
 
   /// No description provided for @medReminderKindCustom.
   ///
   /// In en, this message translates to:
-  /// **'Reminder'**
+  /// **'Other'**
   String get medReminderKindCustom;
 
   /// No description provided for @medNotifMedicineTitle.
@@ -4741,6 +4741,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The prescription says {parts}. Tap each one to choose the exact time.'**
   String medPendingTimesHint(String parts);
+
+  /// No description provided for @medReminderKindDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Document'**
+  String get medReminderKindDocument;
+
+  /// No description provided for @medNotifActionSnooze.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze 1 hour'**
+  String get medNotifActionSnooze;
+
+  /// No description provided for @medReminderDateMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a due date.'**
+  String get medReminderDateMissing;
+
+  /// No description provided for @medReminderPastDateError.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose today or a later date.'**
+  String get medReminderPastDateError;
+
+  /// No description provided for @medReminderTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it to {max} characters or fewer.'**
+  String medReminderTooLong(int max);
+
+  /// No description provided for @medRemindersViewGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get medRemindersViewGeneral;
+
+  /// No description provided for @medNewReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'New reminder'**
+  String get medNewReminder;
+
+  /// No description provided for @medEditReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit reminder'**
+  String get medEditReminder;
+
+  /// No description provided for @medReminderTitleField.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get medReminderTitleField;
+
+  /// No description provided for @medReminderDescriptionField.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get medReminderDescriptionField;
+
+  /// No description provided for @medReminderCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get medReminderCategory;
+
+  /// No description provided for @medDueDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Due date'**
+  String get medDueDate;
+
+  /// No description provided for @medChooseADate.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a date'**
+  String get medChooseADate;
+
+  /// No description provided for @medNoTimeSet.
+  ///
+  /// In en, this message translates to:
+  /// **'No time set'**
+  String get medNoTimeSet;
+
+  /// No description provided for @medTimeOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Time (optional)'**
+  String get medTimeOptional;
+
+  /// No description provided for @medSetTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Set time'**
+  String get medSetTime;
+
+  /// No description provided for @medUntimedNoAlertHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Without a time there is no notification until you choose an alert time for reminders without a time in Settings.'**
+  String get medUntimedNoAlertHint;
+
+  /// No description provided for @medUntimedAlertHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Without a time the notification comes at {time} on the due date.'**
+  String medUntimedAlertHint(String time);
+
+  /// No description provided for @medReminderFor.
+  ///
+  /// In en, this message translates to:
+  /// **'For'**
+  String get medReminderFor;
+
+  /// No description provided for @medReminderHospital.
+  ///
+  /// In en, this message translates to:
+  /// **'Hospital or clinic (optional)'**
+  String get medReminderHospital;
+
+  /// No description provided for @medNotChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Not chosen'**
+  String get medNotChosen;
+
+  /// No description provided for @medReminderCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get medReminderCompleted;
+
+  /// No description provided for @medSnooze.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze'**
+  String get medSnooze;
+
+  /// No description provided for @medSnoozeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze until'**
+  String get medSnoozeTitle;
+
+  /// No description provided for @medSnoozeOneHour.
+  ///
+  /// In en, this message translates to:
+  /// **'1 hour'**
+  String get medSnoozeOneHour;
+
+  /// No description provided for @medSnoozeTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get medSnoozeTomorrow;
+
+  /// No description provided for @medSnoozePick.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a time'**
+  String get medSnoozePick;
+
+  /// No description provided for @medSnoozeNeedsSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an alert time for reminders without a time in Settings first.'**
+  String get medSnoozeNeedsSetting;
+
+  /// No description provided for @medSnoozedUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Snoozed until {when}'**
+  String medSnoozedUntil(String when);
+
+  /// No description provided for @medSnoozePastError.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a time in the future.'**
+  String get medSnoozePastError;
+
+  /// No description provided for @medUntimedAlertTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert time for reminders without a time'**
+  String get medUntimedAlertTitle;
+
+  /// No description provided for @medUntimedAlertNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set: reminders without a time give no notification.'**
+  String get medUntimedAlertNotSet;
+
+  /// No description provided for @medUntimedAlertSetTo.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} on the due date.'**
+  String medUntimedAlertSetTo(String time);
 
   /// No description provided for @sumIntro.
   ///
@@ -8489,14 +8687,14 @@ abstract class AppLocalizations {
   /// No description provided for @todayNoMedicineReminders.
   ///
   /// In en, this message translates to:
-  /// **'No medicine reminders today'**
+  /// **'No medicine reminders today.'**
   String get todayNoMedicineReminders;
 
-  /// No description provided for @todayNoMedicineRemindersMessage.
+  /// Small text button under Medicines today when no doses are due; opens medicine reminder setup.
   ///
   /// In en, this message translates to:
-  /// **'Medicines with reminder times show here, with buttons to mark them taken.'**
-  String get todayNoMedicineRemindersMessage;
+  /// **'Manage reminders'**
+  String get todayManageReminders;
 
   /// No description provided for @todaySetMedicineReminders.
   ///
@@ -8545,12 +8743,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Due soon'**
   String get todayDueSoon;
-
-  /// No description provided for @todayNoRepeatTestsDue.
-  ///
-  /// In en, this message translates to:
-  /// **'No repeat tests due in the next {days} days.'**
-  String todayNoRepeatTestsDue(int days);
 
   /// No description provided for @todayRepeatTestWasDue.
   ///
@@ -8654,6 +8846,12 @@ abstract class AppLocalizations {
   /// **'No upcoming appointments'**
   String get todayNoUpcomingAppointments;
 
+  /// Small text button under the Today appointment heading when nothing is upcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Add appointment'**
+  String get todayAddAppointmentAction;
+
   /// No description provided for @todayAddReport.
   ///
   /// In en, this message translates to:
@@ -8701,6 +8899,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Step {step}: {title}'**
   String todayStep(int step, String title);
+
+  /// Today screen section: general reminders due today or earlier and not yet done.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders today'**
+  String get todayRemindersToday;
+
+  /// A reminder due today without a set time.
+  ///
+  /// In en, this message translates to:
+  /// **'Any time'**
+  String get todayReminderAnyTime;
+
+  /// Calm note on a reminder whose due time has passed.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get todayReminderOverdue;
+
+  /// When a reminder from an earlier day was due: date, then time or 'Any time'.
+  ///
+  /// In en, this message translates to:
+  /// **'{date} · {time}'**
+  String todayReminderOnDay(String date, String time);
+
+  /// No description provided for @todayViewAllRemindersSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'View all reminders'**
+  String get todayViewAllRemindersSemantics;
 
   /// Button under free text from a document (Tamil mode only).
   ///
@@ -8927,13 +9155,13 @@ abstract class AppLocalizations {
   /// No description provided for @trendsEmptyTitle.
   ///
   /// In en, this message translates to:
-  /// **'No trends yet'**
+  /// **'No test results yet'**
   String get trendsEmptyTitle;
 
   /// No description provided for @trendsEmptyMessage.
   ///
   /// In en, this message translates to:
-  /// **'You will see a chart here when the same test, with a number result, is in two or more reports that have a date.'**
+  /// **'Test results show here after you add a lab report in Records.'**
   String get trendsEmptyMessage;
 
   /// No description provided for @trendsAddRecord.
@@ -8945,8 +9173,44 @@ abstract class AppLocalizations {
   /// No description provided for @trendsFootnote.
   ///
   /// In en, this message translates to:
-  /// **'Only results written as plain numbers in dated reports are shown. Reference ranges can differ between labs.'**
+  /// **'Charts use only results written as plain numbers, from reports with a date. Reference ranges can differ between labs.'**
   String get trendsFootnote;
+
+  /// No description provided for @trendsChartsHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes over time'**
+  String get trendsChartsHeading;
+
+  /// No description provided for @trendsAllResultsHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'All test results'**
+  String get trendsAllResultsHeading;
+
+  /// No description provided for @trendsShowChart.
+  ///
+  /// In en, this message translates to:
+  /// **'Show chart'**
+  String get trendsShowChart;
+
+  /// No description provided for @trendsHideChart.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide chart'**
+  String get trendsHideChart;
+
+  /// No description provided for @trendsOpenReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Open report'**
+  String get trendsOpenReport;
+
+  /// No description provided for @trendsDateUnknownHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No date on these reports, so they are not in any chart.'**
+  String get trendsDateUnknownHint;
 
   /// No description provided for @trendsDiscussWithDoctor.
   ///

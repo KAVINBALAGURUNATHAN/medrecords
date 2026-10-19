@@ -1,4 +1,5 @@
 import '../../documents/domain/medical_document.dart';
+import '../../records/domain/record_category.dart';
 import 'lab_values.dart';
 
 /// One saved result of a test, from one dated report.
@@ -11,7 +12,8 @@ class TrendPoint {
     this.referenceRange,
   });
 
-  /// The report's document date (undated reports are never plotted).
+  /// The report's relevant date ([relevantDateOfDocument]); undated
+  /// reports are never plotted.
   final DateTime date;
   final double value;
 
@@ -23,7 +25,8 @@ class TrendPoint {
   final String? referenceRange;
 }
 
-/// A test found in two or more dated reports, with the same unit.
+/// A test found in reports of two or more different dates, with the same
+/// unit.
 class LabTrend {
   const LabTrend({required this.name, required this.unit, required this.points});
 
@@ -56,15 +59,16 @@ class LabTrend {
   }
 }
 
-/// Tests that appear, with a plain numeric result, in at least two dated
-/// reports among [documents]. Names are matched ignoring case, punctuation
+/// Tests that appear, with a plain numeric result, in reports of at least
+/// two different (known) dates among [documents]. The date is each
+/// report's relevant date, never the upload date. Names are matched ignoring case, punctuation
 /// and a ", SERUM"-type suffix; results with different units are kept
 /// apart (they are never converted). Within one report only the first
 /// row of a test is used.
 List<LabTrend> buildLabTrends(List<MedicalDocument> documents) {
   final groups = <String, List<(TrendPoint, String name, String? unit)>>{};
   for (final doc in documents) {
-    final date = doc.documentDate;
+    final date = relevantDateOfDocument(doc).date;
     if (date == null) continue;
     final seenInDoc = <String>{};
     for (final r in doc.labResults) {
@@ -90,7 +94,7 @@ List<LabTrend> buildLabTrends(List<MedicalDocument> documents) {
 
   final trends = <LabTrend>[];
   for (final entries in groups.values) {
-    if (entries.length < 2) continue;
+    if (entries.map((e) => e.$1.date).toSet().length < 2) continue;
     entries.sort((a, b) {
       final byDate = a.$1.date.compareTo(b.$1.date);
       return byDate != 0 ? byDate : a.$1.documentId.compareTo(b.$1.documentId);

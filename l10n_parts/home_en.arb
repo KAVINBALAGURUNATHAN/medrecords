@@ -4,7 +4,7 @@
     "description": "Bottom tab. Must fit 5 tabs at 360dp: keep very short."
   },
   "navRecords": "Records",
-  "navMedicines": "Medicines",
+  "navReminders": "Reminders",
   "navHealth": "Health",
   "@navHealth": {
     "description": "Bottom tab: test-result trends and medicines taken. Keep very short."

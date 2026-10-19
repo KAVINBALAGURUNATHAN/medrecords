@@ -11,6 +11,7 @@ import '../../../core/utils/app_clock.dart';
 import '../../../l10n/l10n.dart';
 import '../domain/dose_log.dart';
 import '../domain/dose_log_repository.dart';
+import '../domain/medicines_repository.dart';
 import '../domain/notification_plan.dart';
 
 /// Action button ids on dose notifications.
@@ -29,17 +30,38 @@ abstract final class DoseNotificationActions {
       };
 }
 
-/// A Taken / Skip tap that could not be written to the database yet.
+/// The action button on one-off reminder notifications.
+abstract final class ReminderNotificationActions {
+  static const snooze = 'reminder_snooze';
+
+  /// How long "Snooze 1 hour" snoozes.
+  static const snoozeFor = Duration(hours: 1);
+
+  /// Button text in the app's language when the notifications are set up.
+  static String get snoozeLabel => currentL10n.medNotifActionSnooze;
+}
+
+/// A Taken / Skip tap (or a reminder's "Snooze 1 hour") that could not be
+/// written to the database yet.
 class PendingDoseAction {
-  const PendingDoseAction({required this.payload, required this.status, required this.actedAt});
+  const PendingDoseAction({required this.payload, required DoseStatus this.status, required this.actedAt});
+
+  /// "Snooze 1 hour" on a reminder notification ([payload]: `reminder:<id>`).
+  const PendingDoseAction.snooze({required this.payload, required this.actedAt}) : status = null;
+
+  static const _snoozeValue = 'snooze';
 
   final String payload;
-  final DoseStatus status;
+
+  /// Taken / Skipped; null for a reminder snooze.
+  final DoseStatus? status;
   final DateTime actedAt;
+
+  bool get isSnooze => status == null;
 
   Map<String, Object> toJson() => {
         'p': payload,
-        's': status.dbValue,
+        's': status?.dbValue ?? _snoozeValue,
         'a': actedAt.millisecondsSinceEpoch,
       };
 
@@ -47,11 +69,9 @@ class PendingDoseAction {
     if (json is! Map) return null;
     final p = json['p'], s = json['s'], a = json['a'];
     if (p is! String || s is! String || a is! int) return null;
-    return PendingDoseAction(
-      payload: p,
-      status: DoseStatus.fromDb(s),
-      actedAt: DateTime.fromMillisecondsSinceEpoch(a),
-    );
+    final at = DateTime.fromMillisecondsSinceEpoch(a);
+    if (s == _snoozeValue) return PendingDoseAction.snooze(payload: p, actedAt: at);
+    return PendingDoseAction(payload: p, status: DoseStatus.fromDb(s), actedAt: at);
   }
 }
 
@@ -133,10 +153,30 @@ Future<bool> storeBackgroundDoseAction(
   required DateTime actedAt,
   void Function()? notifyApp,
 }) async {
+  if (payload == null) return false;
+  if (actionId == ReminderNotificationActions.snooze) {
+    if (ReminderPayload.tryParse(payload) == null) return false;
+    await store.add(PendingDoseAction.snooze(payload: payload, actedAt: actedAt));
+    (notifyApp ?? notifyRunningApp)();
+    return true;
+  }
   final status = DoseNotificationActions.statusFor(actionId);
-  if (status == null || payload == null || DosePayload.tryParse(payload) == null) return false;
+  if (status == null || DosePayload.tryParse(payload) == null) return false;
   await store.add(PendingDoseAction(payload: payload, status: status, actedAt: actedAt));
   (notifyApp ?? notifyRunningApp)();
+  return true;
+}
+
+/// "Snooze 1 hour" on a reminder notification: the reminder notifies
+/// again an hour after the tap. Its due date is not changed.
+Future<bool> snoozeReminderFromNotification(
+  MedicinesRepository reminders, {
+  required String payload,
+  required DateTime actedAt,
+}) async {
+  final id = ReminderPayload.tryParse(payload);
+  if (id == null) return false;
+  await reminders.snoozeReminder(id, actedAt.add(ReminderNotificationActions.snoozeFor));
   return true;
 }
 
@@ -168,11 +208,14 @@ Future<bool> recordDoseFromNotification(
 /// - Taps stored by the background handler: applied by [replayPending]
 ///   (on start and whenever the app comes back to the foreground).
 class DoseActionHandler {
-  DoseActionHandler({required this.log, required this.pending, DateTime Function()? clock})
+  DoseActionHandler({required this.log, required this.pending, this.reminders, DateTime Function()? clock})
       : _clock = clock ?? appNow;
 
   final DoseLogRepository log;
   final PendingDoseActionStore pending;
+
+  /// For "Snooze 1 hour" on reminder notifications; null ignores it.
+  final MedicinesRepository? reminders;
   final DateTime Function() _clock;
 
   /// Incremented each time a notification asks to open the Today screen.
@@ -183,6 +226,16 @@ class DoseActionHandler {
   ReceivePort? _port;
 
   Future<void> handle({String? actionId, String? payload}) async {
+    if (actionId == ReminderNotificationActions.snooze) {
+      final repo = reminders;
+      if (repo == null || payload == null) return;
+      try {
+        await snoozeReminderFromNotification(repo, payload: payload, actedAt: _clock());
+      } catch (e) {
+        AppLogger.error('reminder_snooze_action', e);
+      }
+      return;
+    }
     final status = DoseNotificationActions.statusFor(actionId);
     if (status == null) {
       openTodayRequests.value++;
@@ -225,7 +278,11 @@ class DoseActionHandler {
     try {
       final actions = await pending.takeAll();
       for (final a in actions) {
-        await recordDoseFromNotification(log, payload: a.payload, status: a.status, actedAt: a.actedAt);
+        if (a.status case final status?) {
+          await recordDoseFromNotification(log, payload: a.payload, status: status, actedAt: a.actedAt);
+        } else if (reminders case final repo?) {
+          await snoozeReminderFromNotification(repo, payload: a.payload, actedAt: a.actedAt);
+        }
       }
       if (actions.isNotEmpty) AppLogger.event('dose_actions_replayed');
     } catch (e) {

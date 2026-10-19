@@ -34,6 +34,9 @@ class PlannedNotification {
   /// A medicine dose (gets the Taken / Skip buttons and, when on, alarm mode).
   bool get isDose => payload != null && DosePayload.tryParse(payload!) != null;
 
+  /// A one-off reminder (gets the "Snooze 1 hour" button).
+  bool get isReminder => payload != null && ReminderPayload.tryParse(payload!) != null;
+
   @override
   String toString() => 'PlannedNotification($id, $at, daily: $daily)';
 }
@@ -67,6 +70,17 @@ class DosePayload {
         ? null
         : DateTime(int.parse(m.group(3)!), int.parse(m.group(4)!), int.parse(m.group(5)!));
     return DosePayload(planId: int.parse(m.group(1)!), time: time, day: day);
+  }
+}
+
+/// What a one-off reminder notification carries: only the reminder id
+/// ("reminder:42"), for the Snooze button. No names, nothing medical.
+abstract final class ReminderPayload {
+  static String encode(int reminderId) => 'reminder:$reminderId';
+
+  static int? tryParse(String text) {
+    final m = RegExp(r'^reminder:(\d+)$').firstMatch(text);
+    return m == null ? null : int.parse(m.group(1)!);
   }
 }
 
@@ -214,7 +228,8 @@ abstract final class NotificationText {
 /// - Plans without an end date repeat daily (the user ends them).
 /// - A dose already marked taken or skipped (in [markedDoses]) is not
 ///   notified again.
-/// - One-off reminders with notify on, not done and still in the future.
+/// - One-off reminders with notify on, not done and whose alert time
+///   ([Reminder.alertAt] with [untimedAlertTime]) is still in the future.
 /// - Appointments whose reminder the user turned on, still in the future.
 /// - With [missedNudge] (off by default): one notification today at
 ///   [missedNudgeTime] when doses of today were not marked and will count
@@ -234,6 +249,7 @@ abstract final class NotificationPlanner {
     List<Appointment> appointments = const [],
     Set<(int, DateTime)> markedDoses = const {},
     bool missedNudge = false,
+    DoseTime? untimedAlertTime,
   }) {
     final out = <PlannedNotification>[];
     final today = dateOnly(now);
@@ -283,15 +299,19 @@ abstract final class NotificationPlanner {
       }
     }
     for (final r in reminders) {
-      if (!r.notify || r.done || !r.dueAt.isAfter(now) || r.id > NotificationIds.maxReminderId) continue;
+      // Fires at the snooze time, else at its time, else (no time given)
+      // on its day at the user's setting; without that setting, never.
+      final at = r.alertAt(untimedAlertTime);
+      if (!r.notify || r.done || at == null || !at.isAfter(now) || r.id > NotificationIds.maxReminderId) continue;
       out.add(PlannedNotification(
         id: NotificationIds.reminder(r.id),
-        at: r.dueAt,
+        at: at,
         title: NotificationText.reminderTitle,
         body: switch ((r.kind, visits[r.documentId])) {
-          (ReminderKind.followUp, final VisitSource v) => NotificationText.visitBody(v, r.dueAt, showNames: showNames),
+          (ReminderKind.followUp, final VisitSource v) => NotificationText.visitBody(v, at, showNames: showNames),
           _ => NotificationText.reminderBody(r, showNames: showNames),
         },
+        payload: ReminderPayload.encode(r.id),
       ));
     }
     // Appointment reminders: only those the user turned on.

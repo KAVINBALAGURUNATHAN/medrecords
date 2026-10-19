@@ -210,7 +210,7 @@ void main() {
       Reminder(id: 1, kind: ReminderKind.followUp, title: 'Follow-up visit with Dr. Example', dueAt: soon, personId: 1, createdAt: _today),
       Reminder(id: 2, kind: ReminderKind.repeatTest, title: 'Repeat: Kidney panel', dueAt: soon.add(const Duration(days: 30)), createdAt: _today),
     ]);
-    await tapVisible(tester, find.text('Reminders'));
+    await tapVisible(tester, find.text('General'));
     expect(find.text('Upcoming'), findsOneWidget);
     expect(find.text('Follow-up visit with Dr. Example'), findsOneWidget);
     expect(find.text('Repeat: Kidney panel'), findsOneWidget);
@@ -220,7 +220,7 @@ void main() {
     expect(medicines.reminders.firstWhere((r) => r.id == 1).done, isTrue);
     expect(find.text('Done'), findsOneWidget);
 
-    await tapVisible(tester, find.byTooltip('Delete reminder Repeat: Kidney panel'));
+    await tapVisible(tester, find.byKey(const ValueKey('deleteReminder-2')));
     await tapVisible(tester, find.widgetWithText(FilledButton, 'Delete'));
     expect(medicines.reminders.map((r) => r.id), [1]);
   });
@@ -228,16 +228,32 @@ void main() {
   testWidgets('custom reminder in the past is refused, future one saved', (tester) async {
     tall(tester);
     final (medicines, _) = await pumpScreen(tester);
-    await tapVisible(tester, find.text('Reminders'));
+    await tapVisible(tester, find.text('General'));
     await tapVisible(tester, find.text('Add a reminder'));
     await tapVisible(tester, find.text('Save reminder'));
     expect(find.text('Enter what the reminder is for.'), findsOneWidget);
-    await tester.enterText(find.widgetWithText(TextField, 'Reminder'), 'Collect test reports');
+    expect(find.text('Choose a due date.'), findsOneWidget);
+    await tester.enterText(find.byKey(const ValueKey('reminderTitle')), 'Collect test reports');
+    // Yesterday (today is 2 October in tests): refused.
+    await tapVisible(tester, find.byKey(const ValueKey('reminderDate')));
+    await tester.tap(find.text('1'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.text('Save reminder'));
+    expect(find.text('Choose today or a later date.'), findsOneWidget);
+    expect(medicines.reminders, isEmpty);
+    await tapVisible(tester, find.byKey(const ValueKey('reminderDate')));
+    await tester.tap(find.text('5'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
     await tapVisible(tester, find.text('Save reminder'));
     final r = medicines.reminders.single;
     expect(r.title, 'Collect test reports');
     expect(r.kind, ReminderKind.custom);
-    expect(r.dueAt.isAfter(_today), isTrue);
+    expect(r.dueAt, DateTime(_today.year, _today.month, 5));
+    expect(r.hasTime, isFalse, reason: 'no time is made up');
   });
 
   testWidgets('large text (1.6x) does not overflow', (tester) async {

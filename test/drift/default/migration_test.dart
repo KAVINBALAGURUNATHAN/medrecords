@@ -1,6 +1,7 @@
 // dart format width=80
 // ignore_for_file: unused_local_variable, unused_import
-import 'package:drift/drift.dart';
+import 'package:drift/drift.dart' hide isNull, isNotNull;
+import 'package:drift/native.dart';
 import 'package:drift_dev/api/migrations_native.dart';
 import 'package:medrecords/core/database/app_database.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,6 +21,7 @@ import 'generated/schema_v12.dart' as v12;
 import 'generated/schema_v13.dart' as v13;
 import 'generated/schema_v14.dart' as v14;
 import 'generated/schema_v15.dart' as v15;
+import 'generated/schema_v16.dart' as v16;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -849,5 +851,77 @@ void main() {
         expect(await newDb.select(newDb.hospitalVisits).get(), isEmpty);
       },
     );
+  });
+
+  test('migration from v15 to v16 keeps every reminder and adds the general reminder columns', () async {
+    const people = [v15.PeopleData(id: 1, name: 'Synthetic Asha', createdAt: 1789000000)];
+    const hospitals = [
+      v15.HospitalsData(id: 1, name: 'Synthetic Clinic', matchKey: 'synthetic clinic', createdAt: 1789000000, updatedAt: 1789000000),
+    ];
+    const reminders = [
+      v15.RemindersData(
+        id: 1, personId: 1, kind: 'repeat_test', title: 'Repeat HbA1c', dueAt: 1790000000, //
+        notify: 1, done: 0, createdAt: 1789100000,
+      ),
+      v15.RemindersData(
+        id: 2, kind: 'custom', title: 'Renew insurance', dueAt: 1791000000, notify: 0, done: 1, //
+        createdAt: 1789200000,
+      ),
+      v15.RemindersData(
+        id: 3, personId: 1, kind: 'follow_up', title: 'Eye check', dueAt: 1792000000, notify: 1, done: 0, //
+        createdAt: 1789300000,
+      ),
+    ];
+    await verifier.testWithDataIntegrity(
+      oldVersion: 15,
+      newVersion: 16,
+      createOld: v15.DatabaseAtV15.new,
+      createNew: v16.DatabaseAtV16.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insertAll(oldDb.people, people);
+        batch.insertAll(oldDb.hospitals, hospitals);
+        batch.insertAll(oldDb.reminders, reminders);
+      },
+      validateItems: (newDb) async {
+        final rows = await (newDb.select(newDb.reminders)..orderBy([(r) => OrderingTerm(expression: r.id)])).get();
+        expect(rows, hasLength(3));
+        for (final (i, r) in rows.indexed) {
+          final old = reminders[i];
+          expect(r.id, old.id);
+          expect(r.personId, old.personId);
+          expect(r.kind, old.kind, reason: 'categories are not rewritten');
+          expect(r.title, old.title);
+          expect(r.dueAt, old.dueAt);
+          expect(r.notify, old.notify);
+          expect(r.done, old.done);
+          expect(r.createdAt, old.createdAt);
+          expect(r.hasTime, 1, reason: 'every reminder before v16 had a time');
+          expect(r.description, isNull);
+          expect(r.hospitalId, isNull);
+          expect(r.snoozedUntil, isNull);
+        }
+      },
+    );
+  });
+
+  test('v16 reminders.hospital_id is cleared when the hospital is deleted', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final hospital = await db.into(db.hospitals).insert(
+          HospitalsCompanion.insert(name: 'Synthetic Clinic', matchKey: 'synthetic clinic'),
+        );
+    final id = await db.into(db.reminders).insert(RemindersCompanion.insert(
+          kind: 'document',
+          title: 'Collect report',
+          dueAt: DateTime(2026, 11, 2),
+          hasTime: const Value(false),
+          hospitalId: Value(hospital),
+        ));
+    await (db.delete(db.hospitals)..where((h) => h.id.equals(hospital))).go();
+    final row = await (db.select(db.reminders)..where((r) => r.id.equals(id))).getSingle();
+    expect(row.hospitalId, isNull);
+    expect(row.hasTime, isFalse);
+    expect(row.title, 'Collect report');
   });
 }

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../../core/security/app_logger.dart';
 import '../../../core/security/secret_store.dart';
+import '../domain/dose_time.dart';
 import '../domain/schedule_suggestions.dart';
 
 /// Reminder preferences. "Show medicine names in notifications" is off by
@@ -16,6 +17,7 @@ class ReminderSettings extends ChangeNotifier {
   static const _alarmKey = 'reminders.alarm_mode';
   static const _missedNudgeKey = 'reminders.missed_nudge';
   static const _usualTimesKey = 'reminders.usual_times';
+  static const _untimedAlertKey = 'reminders.untimed_alert_time';
 
   final SecretStore _store;
   bool _showNames = false;
@@ -23,6 +25,11 @@ class ReminderSettings extends ChangeNotifier {
   bool _alarmMode = false;
   bool _missedNudge = false;
   UsualTimes _usualTimes = UsualTimes.defaults;
+  DoseTime? _untimedAlertTime;
+
+  /// When reminders without a time notify on their day. Empty by default:
+  /// no notification for them until the user chooses a time.
+  DoseTime? get untimedAlertTime => _untimedAlertTime;
 
   /// The clock times for morning, afternoon, evening and night used when a
   /// new medicine plan is set up. Saved plans keep their own times.
@@ -49,6 +56,8 @@ class ReminderSettings extends ChangeNotifier {
       _alarmMode = await _store.read(_alarmKey) == 'true';
       _missedNudge = await _store.read(_missedNudgeKey) == 'true';
       _usualTimes = UsualTimes.decode(await _store.read(_usualTimesKey));
+      final untimed = await _store.read(_untimedAlertKey);
+      _untimedAlertTime = untimed == null ? null : DoseTime.tryParse(untimed);
     } catch (e) {
       AppLogger.error('reminder_settings_load', e);
       _showNames = false;
@@ -56,6 +65,7 @@ class ReminderSettings extends ChangeNotifier {
       _alarmMode = false;
       _missedNudge = false;
       _usualTimes = UsualTimes.defaults;
+      _untimedAlertTime = null;
     }
     notifyListeners();
   }
@@ -73,6 +83,21 @@ class ReminderSettings extends ChangeNotifier {
     notifyListeners();
     try {
       await _store.write(_usualTimesKey, value.encode());
+    } catch (e) {
+      AppLogger.error('reminder_settings_save', e);
+    }
+  }
+
+  /// Null clears it (no notification for reminders without a time).
+  Future<void> setUntimedAlertTime(DoseTime? value) async {
+    _untimedAlertTime = value;
+    notifyListeners();
+    try {
+      if (value == null) {
+        await _store.delete(_untimedAlertKey);
+      } else {
+        await _store.write(_untimedAlertKey, value.format());
+      }
     } catch (e) {
       AppLogger.error('reminder_settings_save', e);
     }

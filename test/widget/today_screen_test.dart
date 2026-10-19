@@ -3,7 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:medrecords/features/home/presentation/app_navigation_bar.dart';
 import 'package:medrecords/app_scope.dart';
 import 'package:medrecords/core/theme/app_theme.dart';
+import 'package:medrecords/core/widgets/states.dart';
 import 'package:medrecords/features/appointments/domain/appointment.dart';
+import 'package:medrecords/features/appointments/presentation/appointment_form_screen.dart';
+import 'package:medrecords/features/medicines/presentation/plan_setup_sheet.dart';
 import 'package:medrecords/features/appointments/presentation/appointments_screen.dart';
 import 'package:medrecords/features/documents/data/local_document_search.dart';
 import 'package:medrecords/features/documents/domain/medical_document.dart';
@@ -14,6 +17,9 @@ import 'package:medrecords/features/medicines/domain/dose_time.dart';
 import 'package:medrecords/features/medicines/domain/medication_plan.dart';
 import 'package:medrecords/features/medicines/domain/reminder.dart';
 import 'package:medrecords/features/medicines/presentation/dose_history_screen.dart';
+import 'package:medrecords/features/medicines/presentation/medicines_screen.dart';
+import 'package:medrecords/features/medicines/presentation/reminder_form_screen.dart';
+import 'package:medrecords/features/medicines/presentation/reminders_tab.dart';
 import 'package:medrecords/features/people/domain/person.dart';
 import 'package:medrecords/features/timeline/presentation/timeline_screen.dart';
 import 'package:medrecords/features/today/presentation/today_screen.dart';
@@ -271,7 +277,7 @@ void main() {
     expect(find.text('5 of 6 doses taken in the last 7 days'), findsOneWidget);
   });
 
-  testWidgets('next appointment with View; none: "No upcoming appointments" with Add', (tester) async {
+  testWidgets('next appointment with View; none: "No upcoming appointments" with Add appointment', (tester) async {
     await _pump(tester, docs: sample, appointments: [
       Appointment(
         id: 1,
@@ -310,9 +316,84 @@ void main() {
     expect(find.text('20 October 2026'), findsOneWidget);
     expect(find.text('Time not set'), findsOneWidget);
 
+    expect(find.text('Dr Synthetic'), findsNothing, reason: 'Amma\'s appointment is hidden for Appa');
+
     await switchPerson(tester, 'Unassigned');
     expect(find.text('No upcoming appointments'), findsOneWidget);
-    expect(find.widgetWithText(OutlinedButton, 'Add'), findsOneWidget);
+    expect(find.widgetWithText(TextButton, 'Add appointment'), findsOneWidget);
+    expect(find.widgetWithText(OutlinedButton, 'Add'), findsNothing, reason: 'no big empty card + button');
+  });
+
+  group('compact empty sections', () {
+    testWidgets('no doses: one line + one "Manage reminders" action (48dp) that opens setup for the person',
+        (tester) async {
+      await _pump(tester, docs: sample, home: const TodayScreen(initialPerson: PersonFilter.person(2)));
+      expect(find.text('Medicines today'), findsOneWidget);
+      expect(find.text('No medicine reminders today.'), findsOneWidget);
+      final manage = find.widgetWithText(TextButton, 'Manage reminders');
+      expect(manage, findsOneWidget);
+      expect(tester.getSize(manage).height, greaterThanOrEqualTo(48));
+      // The old large card and big button are gone.
+      expect(find.byType(EmptyNote), findsNothing);
+      expect(find.text('Set medicine reminders'), findsNothing);
+      expect(find.widgetWithText(FilledButton, 'Taken'), findsNothing);
+
+      await tester.tap(manage);
+      await tester.pumpAndSettle();
+      final sheet = tester.widget<PlanSetupSheet>(find.byType(PlanSetupSheet));
+      expect(sheet.initial.personId, 2);
+    });
+
+    testWidgets('no upcoming appointment: one "Add appointment" action, prefilled with the person', (tester) async {
+      await _pump(tester, docs: sample, home: const TodayScreen(initialPerson: PersonFilter.person(1)));
+      expect(find.text('No upcoming appointments'), findsOneWidget);
+      final add = find.widgetWithText(TextButton, 'Add appointment');
+      expect(add, findsOneWidget);
+      expect(tester.getSize(add).height, greaterThanOrEqualTo(48));
+      expect(find.widgetWithText(TextButton, 'View all'), findsOneWidget);
+      expect(find.byType(EmptyNote), findsNothing);
+
+      await tester.tap(add);
+      await tester.pumpAndSettle();
+      expect(tester.widget<AppointmentFormScreen>(find.byType(AppointmentFormScreen)).personId, 1);
+    });
+
+    testWidgets('with doses and an appointment: no empty-state actions, each dose row once', (tester) async {
+      await _pump(tester, docs: sample, plans: [
+        _plan(1, 'Synthetol 500 mg', const [DoseTime(8, 0), DoseTime(21, 0)], personId: 1),
+      ], appointments: [
+        _todayAppt(time: '10:30'),
+      ]);
+      expect(find.text('No medicine reminders today.'), findsNothing);
+      expect(find.text('Manage reminders'), findsNothing);
+      expect(find.text('No upcoming appointments'), findsNothing);
+      expect(find.text('Add appointment'), findsNothing);
+      expect(find.byType(DoseCard), findsNWidgets(2));
+      expect(find.text('8:00 AM'), findsOneWidget);
+      expect(find.text('9:00 PM'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Taken'), findsNWidgets(2));
+      expect(find.widgetWithText(OutlinedButton, 'Skip'), findsNWidgets(2));
+      expect(find.widgetWithText(TextButton, 'View all'), findsOneWidget);
+    });
+
+    testWidgets('order: medicines today, then the appointment, then due soon, then this week', (tester) async {
+      await _pump(tester, docs: sample, plans: [
+        _plan(1, 'Synthetol 500 mg', const [DoseTime(8, 0)], personId: 1),
+      ], appointments: [
+        _todayAppt(),
+      ], reminders: [
+        Reminder(
+          id: 1,
+          kind: ReminderKind.repeatTest,
+          title: 'Repeat: Synthetic blood test',
+          dueAt: DateTime(2026, 10, 10, 9),
+          createdAt: DateTime(2026, 9, 1),
+        ),
+      ]);
+      final labels = ['Medicines today', 'Appointment today', 'Due soon', 'This week'];
+      final ys = [for (final l in labels) tester.getTopLeft(find.text(l)).dy];
+      expect(ys, orderedEquals([...ys]..sort()));
+    });
   });
 
   group('"View all" next to the appointment heading', () {
@@ -383,6 +464,86 @@ void main() {
     expect(find.text('Something else'), findsNothing);
   });
 
+  testWidgets('due soon: hidden when nothing is due, and filtered to the selected person', (tester) async {
+    await _pump(tester, docs: sample, reminders: [
+      Reminder(
+        id: 1,
+        kind: ReminderKind.repeatTest,
+        title: 'Repeat: Amma blood test',
+        personId: 1,
+        dueAt: DateTime(2026, 10, 10, 9),
+        createdAt: DateTime(2026, 9, 1),
+      ),
+      Reminder(
+        id: 2,
+        kind: ReminderKind.repeatTest,
+        title: 'Repeat: Done test',
+        personId: 2,
+        done: true,
+        dueAt: DateTime(2026, 10, 8, 9),
+        createdAt: DateTime(2026, 9, 1),
+      ),
+    ]);
+    expect(find.text('Due soon'), findsOneWidget);
+    expect(find.text('Repeat: Amma blood test'), findsOneWidget);
+    expect(find.text('Repeat: Done test'), findsNothing);
+    expect(find.textContaining('No repeat tests due'), findsNothing);
+
+    await switchPerson(tester, 'Appa');
+    expect(find.text('Due soon'), findsNothing, reason: 'nothing due for Appa: the section is hidden');
+    expect(find.text('Repeat: Amma blood test'), findsNothing);
+  });
+
+  for (final tamil in [false, true]) {
+    testWidgets('empty sections at 360dp, 1.6x, ${tamil ? 'Tamil' : 'English'}: compact lines, no overflow',
+        (tester) async {
+      if (tamil) {
+        setCurrentLocale(AppLanguages.tamil);
+        addTearDown(() => setCurrentLocale(AppLanguages.english));
+      }
+      tester.view.physicalSize = const Size(1080, 9000);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      final repo = FakeRepository(List.of(sample));
+      await tester.pumpWidget(AppScope(
+        documents: repo,
+        search: LocalDocumentSearch(repo),
+        people: FakePersonRepository(List.of(_people)),
+        medicines: FakeMedicinesRepository(),
+        appointments: FakeAppointmentRepository(),
+        doseLog: FakeDoseLogRepository(),
+        reminderScheduler: FakeReminderScheduler(),
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          locale: tamil ? AppLanguages.tamil : AppLanguages.english,
+          supportedLocales: AppLanguages.supported,
+          localizationsDelegates: appLocalizationsDelegates,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1.6)),
+            child: child!,
+          ),
+          home: const TodayScreen(),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      final l = tamil ? lookupAppLocalizations(AppLanguages.tamil) : lookupAppLocalizations(AppLanguages.english);
+      expect(find.text(l.todayNoMedicineReminders), findsOneWidget);
+      expect(find.text(l.todayNoUpcomingAppointments), findsOneWidget);
+      for (final action in [l.todayManageReminders, l.todayAddAppointmentAction, l.todayViewAll]) {
+        final b = find.widgetWithText(TextButton, action);
+        expect(b, findsOneWidget, reason: action);
+        expect(tester.getSize(b).height, greaterThanOrEqualTo(48));
+        expect(tester.getTopRight(b).dx, lessThanOrEqualTo(360));
+      }
+      expect(find.text(l.todayDueSoon), findsNothing);
+      if (tamil) {
+        expect(find.text('நினைவூட்டல்களை அமை'), findsOneWidget);
+        expect(find.text('Manage reminders'), findsNothing);
+      }
+    });
+  }
+
   testWidgets('1.6x text on a small phone: no overflow, buttons still at least 56 high', (tester) async {
     await _pump(
       tester,
@@ -421,7 +582,7 @@ void main() {
     await _pump(tester, home: const HomeShell(), docs: sample, actions: actions);
     final bar = find.byType(AppNavigationBar);
     final labels = [for (final d in tester.widget<AppNavigationBar>(bar).destinations) d.label];
-    expect(labels, ['Today', 'Records', 'Medicines', 'Health', 'More']);
+    expect(labels, ['Today', 'Records', 'Reminders', 'Health', 'More']);
     expect(find.byType(TodayScreen), findsOneWidget);
 
     await tester.tap(find.descendant(of: bar, matching: find.text('Records')));
@@ -461,5 +622,162 @@ void main() {
     // Newest first.
     expect(tester.getTopLeft(find.text('Yesterday, 1 October 2026')).dy,
         lessThan(tester.getTopLeft(find.text('3 days ago, 29 September 2026')).dy));
+  });
+
+  group('"Reminders today": general reminders due today or earlier', () {
+    Reminder rem(int id, String title,
+            {required DateTime dueAt,
+            ReminderKind kind = ReminderKind.custom,
+            int? personId = 1,
+            bool hasTime = true,
+            bool done = false,
+            DateTime? snoozedUntil}) =>
+        Reminder(
+          id: id,
+          kind: kind,
+          title: title,
+          dueAt: dueAt,
+          personId: personId,
+          hasTime: hasTime,
+          done: done,
+          snoozedUntil: snoozedUntil,
+          createdAt: DateTime(2026, 9, 1),
+        );
+
+    final mixed = [
+      rem(1, 'Call the clinic', dueAt: DateTime(2026, 10, 2, 8)),
+      rem(2, 'Book a visit', kind: ReminderKind.followUp, dueAt: DateTime(2026, 10, 2), hasTime: false),
+      rem(3, 'Collect the scan', kind: ReminderKind.document, dueAt: DateTime(2026, 9, 30, 10)),
+      rem(4, 'Later today', dueAt: DateTime(2026, 10, 2, 18), snoozedUntil: DateTime(2026, 10, 2, 19)),
+      rem(5, 'Appa errand', personId: 2, dueAt: DateTime(2026, 10, 2, 11)),
+      rem(6, 'Tomorrow thing', dueAt: DateTime(2026, 10, 3, 9)),
+      rem(7, 'Already done', dueAt: DateTime(2026, 10, 2, 7), done: true),
+    ];
+
+    testWidgets('due today and overdue, active person only; timed by time, then untimed', (tester) async {
+      await _pump(tester, docs: sample, reminders: mixed);
+      await switchPerson(tester, 'Amma');
+      expect(find.text('Reminders today'), findsOneWidget);
+      final shown = ['Collect the scan', 'Call the clinic', 'Later today', 'Book a visit'];
+      final ys = [for (final t in shown) tester.getTopLeft(find.text(t)).dy];
+      expect(ys, orderedEquals([...ys]..sort()));
+      expect(find.text('Appa errand'), findsNothing);
+      expect(find.text('Tomorrow thing'), findsNothing);
+      expect(find.text('Already done'), findsNothing);
+      expect(find.text('Appointment · Any time'), findsOneWidget);
+      expect(find.text('Other · 8:00 AM'), findsOneWidget);
+      expect(find.text('Document · 30 Sep 2026 · 10:00 AM'), findsOneWidget);
+      expect(find.text('Snoozed until 2 October 2026, 7:00 PM'), findsOneWidget);
+      // The 08:00 one today and the one from 30 September.
+      expect(find.text('Overdue'), findsNWidgets(2));
+      // No medicine doses in this section.
+      expect(find.text('Taken'), findsNothing);
+
+      await switchPerson(tester, 'Appa');
+      expect(find.text('Appa errand'), findsOneWidget);
+      expect(find.text('Call the clinic'), findsNothing);
+    });
+
+    testWidgets('hidden when nothing is due today', (tester) async {
+      await _pump(tester, docs: sample, reminders: [mixed[5], mixed[6]]);
+      expect(find.text('Reminders today'), findsNothing);
+      expect(find.byKey(const ValueKey('todayRemindersViewAll')), findsNothing);
+    });
+
+    testWidgets('ticking the box marks it done and removes it; the section goes when empty', (tester) async {
+      final env = await _pump(tester, docs: sample, reminders: [mixed[0]]);
+      final box = find.descendant(of: find.byKey(const ValueKey('todayReminder-1')), matching: find.byType(Checkbox));
+      expect(tester.getSize(box).width, greaterThanOrEqualTo(48));
+      expect(tester.getSize(box).height, greaterThanOrEqualTo(48));
+      await tester.tap(box);
+      await tester.pumpAndSettle();
+      expect(env.medicines.reminders.single.done, isTrue);
+      expect(find.text('Call the clinic'), findsNothing);
+      expect(find.text('Reminders today'), findsNothing);
+    });
+
+    testWidgets('tapping a reminder opens the edit form', (tester) async {
+      await _pump(tester, docs: sample, reminders: [mixed[0]]);
+      await tester.tap(find.text('Call the clinic'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ReminderFormScreen), findsOneWidget);
+    });
+
+    testWidgets('a lab test due today or overdue shows only under "Due soon", never twice', (tester) async {
+      await _pump(tester, docs: sample, reminders: [
+        rem(1, 'Repeat: blood test today', kind: ReminderKind.repeatTest, dueAt: DateTime(2026, 10, 2, 8)),
+        rem(2, 'Repeat: overdue test', kind: ReminderKind.repeatTest, dueAt: DateTime(2026, 9, 28), hasTime: false),
+      ]);
+      expect(find.text('Due soon'), findsOneWidget);
+      expect(find.text('Repeat: blood test today'), findsOneWidget);
+      expect(find.text('Repeat: overdue test'), findsOneWidget);
+      expect(find.text('Reminders today'), findsNothing);
+    });
+
+    testWidgets('"View all" opens Reminders on the General tab', (tester) async {
+      await _pump(tester, docs: sample, reminders: [mixed[0]]);
+      final viewAll = find.byKey(const ValueKey('todayRemindersViewAll'));
+      expect(tester.getSize(viewAll).height, greaterThanOrEqualTo(48));
+      expect(find.bySemanticsLabel('View all reminders'), findsOneWidget);
+      await tester.tap(viewAll);
+      await tester.pumpAndSettle();
+      expect(find.byType(MedicinesScreen), findsOneWidget);
+      expect(DefaultTabController.of(tester.element(find.byType(TabBar))).index, 1);
+      expect(find.byType(RemindersTab), findsOneWidget);
+    });
+
+    for (final tamil in [false, true]) {
+      testWidgets('360dp, 1.6x, ${tamil ? 'Tamil' : 'English'}: no overflow, 48dp targets', (tester) async {
+        if (tamil) {
+          setCurrentLocale(AppLanguages.tamil);
+          addTearDown(() => setCurrentLocale(AppLanguages.english));
+        }
+        tester.view.physicalSize = const Size(1080, 9000);
+        tester.view.devicePixelRatio = 3;
+        addTearDown(tester.view.reset);
+        final repo = FakeRepository(List.of(sample));
+        await tester.pumpWidget(AppScope(
+          documents: repo,
+          search: LocalDocumentSearch(repo),
+          people: FakePersonRepository(List.of(_people)),
+          medicines: FakeMedicinesRepository(reminders: [
+            rem(1, 'Call the clinic about the synthetic scan results and the next visit',
+                dueAt: DateTime(2026, 10, 2, 8), snoozedUntil: DateTime(2026, 10, 2, 10)),
+            rem(2, 'Book a visit', kind: ReminderKind.followUp, dueAt: DateTime(2026, 9, 30), hasTime: false),
+          ]),
+          appointments: FakeAppointmentRepository(),
+          doseLog: FakeDoseLogRepository(),
+          reminderScheduler: FakeReminderScheduler(),
+          child: MaterialApp(
+            theme: AppTheme.light(),
+            locale: tamil ? AppLanguages.tamil : AppLanguages.english,
+            supportedLocales: AppLanguages.supported,
+            localizationsDelegates: appLocalizationsDelegates,
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1.6)),
+              child: child!,
+            ),
+            home: const TodayScreen(),
+          ),
+        ));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        final l = lookupAppLocalizations(tamil ? AppLanguages.tamil : AppLanguages.english);
+        expect(find.text(l.todayRemindersToday), findsOneWidget);
+        expect(find.text(l.todayReminderOverdue), findsNWidgets(2));
+        final viewAll = find.byKey(const ValueKey('todayRemindersViewAll'));
+        expect(tester.getSize(viewAll).height, greaterThanOrEqualTo(48));
+        expect(tester.getTopRight(viewAll).dx, lessThanOrEqualTo(360));
+        for (final box in tester.widgetList(find.byType(Checkbox))) {
+          final size = tester.getSize(find.byWidget(box));
+          expect(size.width, greaterThanOrEqualTo(48));
+          expect(size.height, greaterThanOrEqualTo(48));
+        }
+        if (tamil) {
+          expect(find.text('இன்றைய நினைவூட்டல்கள்'), findsOneWidget);
+          expect(find.textContaining('எந்த நேரத்திலும்'), findsOneWidget);
+        }
+      });
+    }
   });
 }

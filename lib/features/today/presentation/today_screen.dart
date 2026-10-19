@@ -24,8 +24,11 @@ import '../../medicines/domain/medication_plan.dart';
 import '../../medicines/domain/reminder.dart';
 import '../../medicines/presentation/dose_trend_widgets.dart';
 import '../../medicines/presentation/dose_widgets.dart';
+import '../../medicines/presentation/medicines_screen.dart';
 import '../../medicines/presentation/missed_doses_screen.dart';
 import '../../medicines/presentation/reminder_flows.dart';
+import '../../medicines/presentation/reminder_form_screen.dart' show reminderKindIcon;
+import '../../medicines/presentation/reminder_widgets.dart' show formatDueAt;
 import '../../people/domain/person.dart';
 import '../../people/presentation/active_person_widgets.dart';
 import '../../../l10n/l10n.dart';
@@ -200,15 +203,20 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver, 
     if (isNew) {
       children.add(_GettingStarted(scope: scope, personId: _person.personId));
     } else {
+      // Every section shows only the selected person's items.
       final mine = plans.where((p) => _person.matchesPersonId(p.personId)).toList();
-      if (scope.medicines != null && scope.doseLog != null) {
-        children.addAll(_weekSection(context, mine, people ?? const [], now));
+      // What needs attention today first (doses, an appointment today), then
+      // the next appointment, then repeat tests due soon, then the week.
+      final sections = <List<Widget>>[
+        if (scope.medicines != null) _medicineSection(context, scope, mine, people ?? const [], now),
+        if (scope.appointments != null) _appointmentSection(context, appointments, people, now),
+        if (scope.medicines != null) _remindersTodaySection(context, people ?? const [], now),
+        if (scope.medicines != null) _dueSoonSection(context, now),
+        if (scope.medicines != null && scope.doseLog != null) _weekSection(context, mine, people ?? const [], now),
+      ];
+      for (final s in sections) {
+        children.addAll(s);
       }
-      if (scope.medicines != null) {
-        children.addAll(_medicineSection(context, scope, mine, people ?? const [], now));
-      }
-      if (scope.appointments != null) children.addAll(_appointmentSection(context, appointments, people, now));
-      if (scope.medicines != null) children.addAll(_dueSoonSection(context, now));
     }
     // Sections fade up once, staggered, when Today first appears.
     return StaggerScope(
@@ -234,24 +242,10 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver, 
       Padding(padding: const EdgeInsets.fromLTRB(20, AppSpacing.section, 20, 0), child: SectionHeader(l.todayMedicinesToday)),
     ];
     if (doses.isEmpty) {
-      out.add(Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            EmptyNote(
-              icon: AppIcons.medication,
-              title: l.todayNoMedicineReminders,
-              message: l.todayNoMedicineRemindersMessage,
-            ),
-            const SizedBox(height: 8),
-            OutlinedButton.icon(
-              icon: const Icon(AppIcons.alarmAdd),
-              label: Text(l.todaySetMedicineReminders),
-              onPressed: () => addMedicineByHand(context, personId: _person.personId),
-            ),
-          ],
-        ),
+      out.add(_CompactEmpty(
+        message: l.todayNoMedicineReminders,
+        action: l.todayManageReminders,
+        onAction: () => addMedicineByHand(context, personId: _person.personId),
       ));
     } else {
       // Everyone: one group per family member (in the order they were added).
@@ -396,17 +390,78 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver, 
           ),
         ),
       ),
+      if (next == null)
+        _CompactEmpty(
+          message: context.l10n.todayNoUpcomingAppointments,
+          action: context.l10n.todayAddAppointmentAction,
+          onAction: () => createManualAppointment(context, personId: _person.personId),
+        )
+      else
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
+          child: _NextAppointmentCard(
+            appointment: next,
+            now: now,
+            personName: _person.isAll && next.personId != null
+                ? people?.where((p) => p.id == next.personId).firstOrNull?.name
+                : null,
+          ),
+        ),
+    ];
+  }
+
+  /// General reminders due today or earlier and not done. Lab-test
+  /// (repeat test) reminders are left out: "Due soon" already lists every
+  /// one due by then, and nothing is shown twice. Hidden when none.
+  List<Widget> _remindersTodaySection(BuildContext context, List<Person> people, DateTime now) {
+    final tomorrow = DateTime(now.year, now.month, now.day + 1);
+    final due = (_reminders ?? const <Reminder>[])
+        .where((r) =>
+            !r.done &&
+            r.kind != ReminderKind.repeatTest &&
+            r.dueAt.isBefore(tomorrow) &&
+            _person.matchesPersonId(r.personId))
+        .toList()
+      // Timed first by time, then those without a time.
+      ..sort((a, b) {
+        if (a.hasTime != b.hasTime) return a.hasTime ? -1 : 1;
+        return a.dueAt.compareTo(b.dueAt);
+      });
+    if (due.isEmpty) return const [];
+    final l = context.l10n;
+    final names = {for (final p in people) p.id: p.name};
+    return [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(20, AppSpacing.section, 20, 0),
+        child: SectionHeader(
+          l.todayRemindersToday,
+          trailing: TextButton(
+            key: const ValueKey('todayRemindersViewAll'),
+            style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+            onPressed: () => Navigator.of(context)
+                .push(MaterialPageRoute<void>(builder: (_) => const MedicinesScreen(initialTab: 1))),
+            child: Text(l.todayViewAll, semanticsLabel: l.todayViewAllRemindersSemantics),
+          ),
+        ),
+      ),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
-        child: next == null
-            ? _NoAppointment(personId: _person.personId)
-            : _NextAppointmentCard(
-                appointment: next,
-                now: now,
-                personName: _person.isAll && next.personId != null
-                    ? people?.where((p) => p.id == next.personId).firstOrNull?.name
-                    : null,
-              ),
+        child: Card(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (i, r) in due.indexed) ...[
+                if (i > 0) const Divider(indent: 16, endIndent: 16),
+                TodayReminderRow(
+                  key: ValueKey('todayReminder-${r.id}'),
+                  reminder: r,
+                  now: now,
+                  personName: _person.isAll ? names[r.personId] : null,
+                ),
+              ],
+            ],
+          ),
+        ),
       ),
     ];
   }
@@ -422,34 +477,29 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver, 
             _person.matchesPersonId(r.personId))
         .toList()
       ..sort((a, b) => a.dueAt.compareTo(b.dueAt));
-    final theme = Theme.of(context);
+    // Nothing due: no section at all. Only real repeat-test dates are shown.
+    if (due.isEmpty) return const [];
     final l = context.l10n;
     return [
       Padding(padding: const EdgeInsets.fromLTRB(20, AppSpacing.section, 20, 0), child: SectionHeader(l.todayDueSoon)),
-      if (due.isEmpty)
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
-          child: Text(l.todayNoRepeatTestsDue(dueSoonDays), style: theme.textTheme.bodyLarge),
-        ),
-      if (due.isNotEmpty)
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
-          child: Card(
-            child: Column(
-              children: [
-                for (final (i, r) in due.indexed) ...[
-                  if (i > 0) const Divider(indent: 16, endIndent: 16),
-                  MergeSemantics(
-                    child: ListTile(
-                      title: Text(r.title, style: const TextStyle(fontWeight: FontWeight.w600)),
-                      subtitle: Text(_dueText(r.dueAt, today, l)),
-                    ),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
+        child: Card(
+          child: Column(
+            children: [
+              for (final (i, r) in due.indexed) ...[
+                if (i > 0) const Divider(indent: 16, endIndent: 16),
+                MergeSemantics(
+                  child: ListTile(
+                    title: Text(r.title, style: const TextStyle(fontWeight: FontWeight.w600)),
+                    subtitle: Text(_dueText(r.dueAt, today, l)),
                   ),
-                ],
+                ),
               ],
-            ),
+            ],
           ),
         ),
+      ),
     ];
   }
 
@@ -528,6 +578,97 @@ class WeekStrip extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// One general reminder due today (or earlier): a checkbox to mark it
+/// done, its category, title and time ("Any time" without one). Tapping
+/// the row opens the edit form.
+class TodayReminderRow extends StatelessWidget {
+  const TodayReminderRow({super.key, required this.reminder, required this.now, this.personName});
+
+  final Reminder reminder;
+  final DateTime now;
+  final String? personName;
+
+  Future<void> _complete(BuildContext context) async {
+    final repo = AppScope.of(context).medicines;
+    if (repo == null) return;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      // Notifications are rescheduled by the reminder sync on every change.
+      await repo.setReminderDone(reminder.id, true);
+    } catch (e) {
+      AppLogger.error('today_reminder_done', e);
+      messenger.showSnackBar(SnackBar(content: Text(currentL10n.medReminderChangeError)));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l = context.l10n;
+    final r = reminder;
+    final secondary = theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary);
+    final time = r.hasTime ? formatTimeOf(context, r.dueAt) : l.todayReminderAnyTime;
+    final earlierDay = dateOnly(r.dueAt).isBefore(dateOnly(now));
+    final when = earlierDay ? l.todayReminderOnDay(formatShortDate(r.dueAt, locale: l.localeName), time) : time;
+    final details = [r.kind.labelIn(l), when, ?personName].join(' · ');
+    final snoozed = r.snoozedUntil;
+    return InkWell(
+      onTap: () => editReminder(context, r),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 56),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(4, 4, 16, 4),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                width: 48,
+                height: 48,
+                child: Checkbox(
+                  value: false,
+                  semanticLabel: l.medMarkDone(r.title),
+                  onChanged: (_) => _complete(context),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: ExcludeSemantics(child: Icon(reminderKindIcon(r.kind), color: AppColors.primary)),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Semantics(
+                  button: true,
+                  onTapHint: l.edit,
+                  child: MergeSemantics(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(r.title, style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
+                          Text(details, style: secondary),
+                          if (snoozed != null)
+                            Text(
+                              l.medSnoozedUntil(formatDueAt(context, snoozed)),
+                              style: theme.textTheme.labelLarge?.copyWith(color: AppColors.amber),
+                            ),
+                          if (r.isOverdueAt(now))
+                            Text(l.todayReminderOverdue,
+                                style: theme.textTheme.labelLarge?.copyWith(color: AppColors.textSecondary)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -796,30 +937,31 @@ class _TodayBadge extends StatelessWidget {
   }
 }
 
-class _NoAppointment extends StatelessWidget {
-  const _NoAppointment({this.personId});
+/// A section with nothing to show: one short line and one small text
+/// action (48dp target) instead of a large empty card.
+class _CompactEmpty extends StatelessWidget {
+  const _CompactEmpty({required this.message, required this.action, required this.onAction});
 
-  final int? personId;
+  final String message;
+  final String action;
+  final VoidCallback onAction;
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      elevation: 0,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(context.l10n.todayNoUpcomingAppointments, style: Theme.of(context).textTheme.bodyLarge),
-            const SizedBox(height: 8),
-            OutlinedButton.icon(
-              style: OutlinedButton.styleFrom(minimumSize: const Size(120, 56)),
-              icon: const Icon(AppIcons.add),
-              label: Text(context.l10n.add),
-              onPressed: () => createManualAppointment(context, personId: personId),
-            ),
-          ],
-        ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
+      // Message and action share a line when they fit; else the action wraps below.
+      child: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: AppSpacing.sm,
+        children: [
+          Text(message, style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary)),
+          TextButton(
+            style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+            onPressed: onAction,
+            child: Text(action),
+          ),
+        ],
       ),
     );
   }

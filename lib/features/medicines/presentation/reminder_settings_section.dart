@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app_scope.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/app_clock.dart';
 import '../application/reminder_settings.dart';
 import '../domain/dose_log.dart';
 import '../domain/dose_time.dart';
@@ -99,6 +100,7 @@ class ReminderSettingsSection extends StatelessWidget {
               onChanged: settings.setMissedNudge,
             ),
             _UsualTimesRows(settings: settings),
+            _UntimedAlertRow(settings: settings),
             if (scheduler != null)
               ListTile(
                 minTileHeight: 56,
@@ -117,6 +119,48 @@ class ReminderSettingsSection extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Settings → Reminders → "Alert time for reminders without a time".
+/// Empty by default (no notification for those reminders); the user picks
+/// a time or clears it.
+class _UntimedAlertRow extends StatelessWidget {
+  const _UntimedAlertRow({required this.settings});
+
+  final ReminderSettings settings;
+
+  Future<void> _change(BuildContext context) async {
+    final current = settings.untimedAlertTime;
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: current == null ? TimeOfDay.fromDateTime(appNow()) : TimeOfDay(hour: current.hour, minute: current.minute),
+      helpText: context.l10n.medUntimedAlertTitle,
+    );
+    if (picked == null || !context.mounted) return;
+    await settings.setUntimedAlertTime(DoseTime(picked.hour, picked.minute));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final time = settings.untimedAlertTime;
+    return ListTile(
+      key: const ValueKey('untimedAlertTime'),
+      minTileHeight: 56,
+      leading: const Icon(AppIcons.notificationsActive, color: AppColors.primary),
+      title: Text(l.medUntimedAlertTitle),
+      subtitle: Text(time == null ? l.medUntimedAlertNotSet : l.medUntimedAlertSetTo(formatDoseTime(context, time))),
+      trailing: time == null
+          ? const Icon(AppIcons.edit, size: 20, color: AppColors.primary)
+          : IconButton(
+              key: const ValueKey('clearUntimedAlertTime'),
+              tooltip: l.medClear,
+              icon: const Icon(AppIcons.close),
+              onPressed: () => settings.setUntimedAlertTime(null),
+            ),
+      onTap: () => _change(context),
     );
   }
 }

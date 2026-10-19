@@ -29,6 +29,9 @@ import '../domain/notification_plan.dart';
 ///   removes the notification; a running app applies it at once, otherwise
 ///   when it next opens or comes to the foreground. The payload holds only
 ///   the plan id and the dose time, never names.
+/// - One-off reminders have a "Snooze 1 hour" button, handled the same
+///   way (stored, then applied by the app); the payload is only the
+///   reminder id.
 /// - Alarm mode (off by default): doses use a separate channel with the
 ///   alarm sound, maximum importance, a full-screen intent, category
 ///   "alarm" and the insistent flag, so the sound repeats until Taken /
@@ -48,6 +51,7 @@ class LocalNotificationsGateway implements NotificationGateway {
   static const _channelId = 'reminders';
   static const _alarmChannelId = 'dose_alarms';
   static const _doseCategory = 'dose';
+  static const _reminderCategory = 'reminder';
 
   // Getters: channel names and button texts follow the app's language
   // (currentL10n) each time a notification is scheduled.
@@ -98,6 +102,32 @@ class LocalNotificationsGateway implements NotificationGateway {
     iOS: const DarwinNotificationDetails(categoryIdentifier: _doseCategory),
   );
 
+  /// "Snooze 1 hour" on one-off reminders: handled like Taken / Skip,
+  /// without opening the app, and the notification is removed.
+  @visibleForTesting
+  static List<AndroidNotificationAction> get reminderActions => [
+    AndroidNotificationAction(
+      ReminderNotificationActions.snooze,
+      ReminderNotificationActions.snoozeLabel,
+      showsUserInterface: false,
+      cancelNotification: true,
+    ),
+  ];
+
+  static NotificationDetails get _reminderDetails => NotificationDetails(
+    android: AndroidNotificationDetails(
+      _channelId,
+      currentL10n.medNotifChannelReminders,
+      channelDescription: currentL10n.medNotifChannelRemindersDescription,
+      importance: Importance.high,
+      priority: Priority.high,
+      category: AndroidNotificationCategory.reminder,
+      visibility: NotificationVisibility.private,
+      actions: reminderActions,
+    ),
+    iOS: const DarwinNotificationDetails(categoryIdentifier: _reminderCategory),
+  );
+
   static NotificationDetails get _alarmDetails => NotificationDetails(
     android: AndroidNotificationDetails(
       _alarmChannelId,
@@ -134,6 +164,12 @@ class LocalNotificationsGateway implements NotificationGateway {
             DarwinNotificationCategory(_doseCategory, actions: [
               DarwinNotificationAction.plain(DoseNotificationActions.taken, DoseNotificationActions.takenLabel),
               DarwinNotificationAction.plain(DoseNotificationActions.skip, DoseNotificationActions.skipLabel),
+            ]),
+            DarwinNotificationCategory(_reminderCategory, actions: [
+              DarwinNotificationAction.plain(
+                ReminderNotificationActions.snooze,
+                ReminderNotificationActions.snoozeLabel,
+              ),
             ]),
           ],
         ),
@@ -185,7 +221,9 @@ class LocalNotificationsGateway implements NotificationGateway {
             ? _alarmDetails
             : n.isDose
                 ? _doseDetails
-                : _details,
+                : n.isReminder
+                    ? _reminderDetails
+                    : _details,
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         title: n.title,
         body: n.body,
@@ -233,7 +271,10 @@ class LocalNotificationsGateway implements NotificationGateway {
 /// database is not opened here.
 @pragma('vm:entry-point')
 Future<void> onBackgroundNotificationResponse(NotificationResponse response) async {
-  if (DoseNotificationActions.statusFor(response.actionId) == null) return;
+  if (DoseNotificationActions.statusFor(response.actionId) == null &&
+      response.actionId != ReminderNotificationActions.snooze) {
+    return;
+  }
   try {
     // flutter_secure_storage in this isolate.
     DartPluginRegistrant.ensureInitialized();

@@ -56,7 +56,7 @@ class AppDatabase extends _$AppDatabase {
   /// Bump this and add a step in [migration] for every schema change.
   /// Then run: dart run drift_dev make-migrations
   @override
-  int get schemaVersion => 15;
+  int get schemaVersion => 16;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -201,6 +201,15 @@ class AppDatabase extends _$AppDatabase {
             await m.createIndex(schema.appointmentsHospitalIdIdx);
             await m.createIndex(schema.appointmentsHospitalVisitIdIdx);
             await backfillHospitals(m.database);
+          },
+          from15To16: (m, schema) async {
+            // General reminders: optional description, hospital and snooze,
+            // and date-only reminders. Additive only: existing reminders
+            // keep every value and all had a time (has_time = true).
+            await m.addColumn(schema.reminders, schema.reminders.description);
+            await m.addColumn(schema.reminders, schema.reminders.hasTime);
+            await m.addColumn(schema.reminders, schema.reminders.hospitalId);
+            await m.addColumn(schema.reminders, schema.reminders.snoozedUntil);
           },
         ),
         beforeOpen: (details) async {

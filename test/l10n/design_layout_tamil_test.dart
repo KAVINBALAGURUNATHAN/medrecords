@@ -145,16 +145,16 @@ void main() {
         }
       });
 
-      testWidgets('tabs Today, Records, Medicines, Health, More; Health opens trends; More lists Appointments',
+      testWidgets('tabs Today, Records, Reminders, Health, More; Health opens trends; More lists Appointments',
           (tester) async {
         await _pump(tester, const HomeShell(), tamil: tamil);
         final l = tamil ? lookupAppLocalizations(AppLanguages.tamil) : englishL10n;
         final bar = find.byType(AppNavigationBar);
         expect([for (final d in tester.widget<AppNavigationBar>(bar).destinations) d.label],
-            [l.navToday, l.navRecords, l.navMedicines, l.navHealth, l.navMore]);
+            [l.navToday, l.navRecords, l.navReminders, l.navHealth, l.navMore]);
         if (tamil) {
           expect([for (final d in tester.widget<AppNavigationBar>(bar).destinations) d.label],
-              ['இன்று', 'பதிவுகள்', 'மருந்து', 'உடல்நலம்', 'மேலும்']);
+              ['இன்று', 'பதிவுகள்', 'நினைவூட்டல்', 'உடல்நலம்', 'மேலும்']);
         }
         Future<void> settle() async {
           for (var f = 0; f < 4; f++) {

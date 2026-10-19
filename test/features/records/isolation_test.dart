@@ -16,14 +16,14 @@ void main() {
   final asha = Person(id: 1, name: 'Synthetic Asha', createdAt: DateTime(2026, 1, 1));
   final ravi = Person(id: 2, name: 'Synthetic Ravi', createdAt: DateTime(2026, 1, 1));
 
-  MedicalDocument doc(int id, int? personId, String marker) => MedicalDocument(
+  MedicalDocument doc(int id, int? personId, String marker, {DateTime? date}) => MedicalDocument(
         id: id,
         type: id.isEven ? DocumentType.prescription : DocumentType.labReport,
         title: 'Record $marker',
         fileRef: 'f$id',
         fileKind: DocumentFileKind.pdf,
         createdAt: day,
-        documentDate: day,
+        documentDate: date ?? day,
         hospital: 'Apollo Hospital',
         diagnosis: 'Diagnosis $marker',
         patientAge: 'Age $marker',
@@ -71,10 +71,16 @@ void main() {
   test('trends for one person use only that person\'s lab values', () {
     // Each person has one HbA1c report: no trend (it needs two) — another
     // person's report is never used to make one.
+    // Reports on different days, so a trend would form if people were mixed.
+    final dated = [
+      doc(1, 1, 'A1', date: DateTime(2026, 7, 1)), doc(2, 1, 'A2'),
+      doc(3, 2, 'R3', date: DateTime(2026, 8, 1)), doc(4, 2, 'R4'),
+      doc(5, null, 'U5', date: DateTime(2026, 9, 1)), doc(6, null, 'U6'),
+    ];
     for (final f in [const PersonFilter.person(1), const PersonFilter.person(2), PersonFilter.unassigned]) {
-      expect(buildLabTrends(docs.where(f.matches).toList()), isEmpty);
+      expect(buildLabTrends(dated.where(f.matches).toList()), isEmpty);
     }
-    final all = buildLabTrends(docs.where(PersonFilter.all.matches).toList());
+    final all = buildLabTrends(dated.where(PersonFilter.all.matches).toList());
     expect(all.single.points, hasLength(3), reason: 'Everyone shows all, including unassigned');
   });
 

@@ -13,7 +13,8 @@ import '../../../core/theme/app_theme.dart';
 
 /// The app's main sections, switched with a bottom navigation bar:
 /// Today (when medicines and the dose log are available), Records (the
-/// timeline), Medicines, Health (test-result trends and medicines taken)
+/// timeline), Reminders (medicines and general reminders), Health
+/// (test-result trends and medicines taken)
 /// and More. Appointments open from Today ("View all") and from More.
 /// Tapping a reminder notification shows Today. A section is
 /// built the first time it is opened and then kept, so switching back
@@ -73,9 +74,9 @@ class _HomeShellState extends State<HomeShell> {
         if (_hasToday(scope))
           _Section('today', l.navToday, AppIcons.today, AppIcons.today, (_) => const TodayScreen()),
         _Section('records', l.navRecords, AppIcons.description, AppIcons.description, (_) => const RecordsTab()),
+        // Reminders: "Medicines" (full medicine management) and "General".
         if (scope.medicines != null)
-          _Section('medicines', l.navMedicines, AppIcons.medication, AppIcons.medication,
-              (_) => const MedicinesScreen()),
+          _Section('reminders', l.navReminders, AppIcons.alarm, AppIcons.alarm, (_) => const MedicinesScreen()),
         // Trends need only the records, which are always there.
         _Section('health', l.navHealth, AppIcons.monitorHeart, AppIcons.monitorHeart, (_) => const TrendsScreen()),
         _Section('more', l.navMore, AppIcons.menu, AppIcons.menu, (_) => const MoreScreen()),

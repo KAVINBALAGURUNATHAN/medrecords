@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../documents/data/documents_table.dart';
+import '../../records/data/hospitals_table.dart';
 
 /// A medicine the user chose to be reminded about (v7). Every value was
 /// entered or confirmed by the user; times are never invented by the app.
@@ -59,15 +60,36 @@ class Reminders extends Table {
       .nullable()
       .references(Documents, #id, onDelete: KeyAction.setNull)();
 
-  /// ReminderKind.dbValue: 'follow_up' | 'repeat_test' | 'custom'.
+  /// ReminderKind.dbValue: 'follow_up' (appointment) | 'repeat_test'
+  /// (lab test) | 'document' | 'custom' (other).
   TextColumn get kind => text()();
   TextColumn get title => text().withLength(min: 1, max: 200)();
+
+  /// The due date and, with [hasTime], the time. Without a time it is the
+  /// start of the due day.
   DateTimeColumn get dueAt => dateTime()();
 
   /// Show a phone notification at [dueAt].
   BoolColumn get notify => boolean().withDefault(const Constant(true))();
   BoolColumn get done => boolean().withDefault(const Constant(false))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+
+  /// Optional details written by the user (v16).
+  TextColumn get description => text().nullable()();
+
+  /// False when the user gave only a date (v16). Reminders saved before
+  /// v16 always had a time.
+  BoolColumn get hasTime => boolean().withDefault(const Constant(true))();
+
+  /// Optional hospital or clinic (v16). Deleting it keeps the reminder.
+  IntColumn get hospitalId => integer()
+      .nullable()
+      .references(Hospitals, #id, onDelete: KeyAction.setNull)();
+
+  /// "Snooze": the notification fires at this time instead (v16). The due
+  /// date is not changed. Cleared when the due date/time is edited or the
+  /// reminder is completed.
+  DateTimeColumn get snoozedUntil => dateTime().nullable()();
 }
 
 /// What happened to one planned dose (v13): the user marked it taken or

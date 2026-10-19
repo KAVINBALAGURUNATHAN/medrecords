@@ -112,8 +112,8 @@ void main() {
         (tester) async {
       await _pump(tester, const TodayScreen(initialPerson: PersonFilter.person(1)), plans: [_amma, _appa], entries: _ammaEntries);
       expect(find.text('This week'), findsOneWidget);
-      // Above "Medicines today".
-      expect(tester.getTopLeft(find.text('This week')).dy, lessThan(tester.getTopLeft(find.text('Medicines today')).dy));
+      // Below "Medicines today": what needs attention today comes first.
+      expect(tester.getTopLeft(find.text('This week')).dy, greaterThan(tester.getTopLeft(find.text('Medicines today')).dy));
       expect(find.bySemanticsLabel('Saturday, 26 September 2026: All taken: 2 taken'), findsOneWidget);
       expect(find.bySemanticsLabel('Sunday, 27 September 2026: Some missed: 1 taken, 1 missed'), findsOneWidget);
       expect(find.bySemanticsLabel('Monday, 28 September 2026: All missed: 2 missed'), findsOneWidget);

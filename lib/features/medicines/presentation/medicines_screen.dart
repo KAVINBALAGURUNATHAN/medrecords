@@ -21,15 +21,16 @@ bool personFilterMatches(PersonFilter filter, int? personId) {
   return personId == filter.personId;
 }
 
-/// Medicines (current plans and recently prescribed) and one-off
-/// reminders, per family member.
+/// The Reminders section (bottom tab): "Medicines" (current plans, doses
+/// and recently prescribed: full medicine management) and "General"
+/// (one-off reminders), per family member.
 class MedicinesScreen extends StatefulWidget {
   const MedicinesScreen({super.key, this.initialPerson, this.initialTab = 0});
 
   /// Shown first instead of the app-wide active person (null: follow it).
   final PersonFilter? initialPerson;
 
-  /// 0 = Medicines, 1 = Reminders.
+  /// 0 = Medicines, 1 = General (one-off reminders).
   final int initialTab;
 
   @override
@@ -77,11 +78,11 @@ class _MedicinesScreenState extends State<MedicinesScreen> with ActivePersonStat
       initialIndex: widget.initialTab,
       child: Scaffold(
         appBar: AppBar(
-          title: Text(context.l10n.medMedicinesTitle),
+          title: Text(context.l10n.medRemindersTab),
           bottom: TabBar(
             tabs: [
               Tab(icon: const Icon(AppIcons.medication), text: context.l10n.medMedicinesTitle, iconMargin: const EdgeInsets.only(bottom: 2)),
-              Tab(icon: const Icon(AppIcons.alarm), text: context.l10n.medRemindersTab, iconMargin: const EdgeInsets.only(bottom: 2)),
+              Tab(icon: const Icon(AppIcons.alarm), text: context.l10n.medRemindersViewGeneral, iconMargin: const EdgeInsets.only(bottom: 2)),
             ],
           ),
         ),

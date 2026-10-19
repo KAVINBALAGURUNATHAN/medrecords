@@ -172,9 +172,9 @@
       }
     }
   },
-  "medReminderKindFollowUp": "Follow-up visit",
-  "medReminderKindRepeatTest": "Repeat test",
-  "medReminderKindCustom": "Reminder",
+  "medReminderKindFollowUp": "Appointment",
+  "medReminderKindRepeatTest": "Lab test",
+  "medReminderKindCustom": "Other",
   "medNotifMedicineTitle": "Medicine reminder",
   "medNotifHiddenMedicineBody": "Time for a medicine. Open the app to see which.",
   "medNotifReminderTitle": "Health reminder",
@@ -961,6 +961,67 @@
   "@medPendingTimesHint": {
     "placeholders": {
       "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "medReminderKindDocument": "Document",
+  "medNotifActionSnooze": "Snooze 1 hour",
+  "medReminderDateMissing": "Choose a due date.",
+  "medReminderPastDateError": "Choose today or a later date.",
+  "medReminderTooLong": "Keep it to {max} characters or fewer.",
+  "@medReminderTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "medRemindersViewGeneral": "General",
+  "medNewReminder": "New reminder",
+  "medEditReminder": "Edit reminder",
+  "medReminderTitleField": "Title",
+  "medReminderDescriptionField": "Description (optional)",
+  "medReminderCategory": "Category",
+  "medDueDate": "Due date",
+  "medChooseADate": "Choose a date",
+  "medNoTimeSet": "No time set",
+  "medTimeOptional": "Time (optional)",
+  "medSetTime": "Set time",
+  "medUntimedNoAlertHint": "Without a time there is no notification until you choose an alert time for reminders without a time in Settings.",
+  "medUntimedAlertHint": "Without a time the notification comes at {time} on the due date.",
+  "@medUntimedAlertHint": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "medReminderFor": "For",
+  "medReminderHospital": "Hospital or clinic (optional)",
+  "medNotChosen": "Not chosen",
+  "medReminderCompleted": "Completed",
+  "medSnooze": "Snooze",
+  "medSnoozeTitle": "Snooze until",
+  "medSnoozeOneHour": "1 hour",
+  "medSnoozeTomorrow": "Tomorrow",
+  "medSnoozePick": "Pick a time",
+  "medSnoozeNeedsSetting": "Choose an alert time for reminders without a time in Settings first.",
+  "medSnoozedUntil": "Snoozed until {when}",
+  "@medSnoozedUntil": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "medSnoozePastError": "Choose a time in the future.",
+  "medUntimedAlertTitle": "Alert time for reminders without a time",
+  "medUntimedAlertNotSet": "Not set: reminders without a time give no notification.",
+  "medUntimedAlertSetTo": "{time} on the due date.",
+  "@medUntimedAlertSetTo": {
+    "placeholders": {
+      "time": {
         "type": "String"
       }
     }
