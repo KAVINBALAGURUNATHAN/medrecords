@@ -45,12 +45,6 @@ class _RecordsLoaderState<T> extends State<RecordsLoader<T>> {
     }
   }
 
-  @override
-  void didUpdateWidget(RecordsLoader<T> oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.load != widget.load) _reload();
-  }
-
   Future<void> _reload() async {
     final run = ++_run;
     try {

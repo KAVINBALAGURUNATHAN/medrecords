@@ -4,7 +4,7 @@ import '../../../app_scope.dart';
 import '../../appointments/presentation/appointments_screen.dart';
 import '../../medicines/presentation/medicines_screen.dart';
 import '../../medicines/application/dose_actions.dart';
-import '../../timeline/presentation/timeline_screen.dart';
+import '../../records/presentation/records_browse_screens.dart';
 import '../../today/presentation/today_screen.dart';
 import 'app_navigation_bar.dart';
 import 'more_screen.dart';
@@ -74,7 +74,7 @@ class _HomeShellState extends State<HomeShell> {
   List<_Section> _sections(AppScope scope, AppLocalizations l) => [
         if (_hasToday(scope))
           _Section('today', l.navToday, AppIcons.today, AppIcons.today, (_) => const TodayScreen()),
-        _Section('records', l.navRecords, AppIcons.description, AppIcons.description, (_) => const TimelineScreen()),
+        _Section('records', l.navRecords, AppIcons.description, AppIcons.description, (_) => const RecordsTab()),
         // "Appointments" does not fit five tabs; the tab says "Visits" and
         // screen readers hear the full name.
         if (scope.appointments != null)

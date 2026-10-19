@@ -33,7 +33,10 @@ import 'filter_sheet.dart';
 import '../../../l10n/l10n.dart';
 
 class TimelineScreen extends StatefulWidget {
-  const TimelineScreen({super.key});
+  const TimelineScreen({super.key, this.header});
+
+  /// Shown under the person bar (the Records tab's view switch).
+  final Widget? header;
 
   @override
   State<TimelineScreen> createState() => _TimelineScreenState();
@@ -219,6 +222,7 @@ class _TimelineScreenState extends State<TimelineScreen> with ActivePersonState 
                 onAssign: () => _push(const AssignRecordsScreen()),
                 onClose: () => setState(() => _unassignedBannerClosed = true),
               ),
+          ?widget.header,
           if (types.length > 1 || _filters.type != null)
             _TypeChips(
               types: DocumentType.values.where((t) => types.contains(t) || t == _filters.type).toList(),
