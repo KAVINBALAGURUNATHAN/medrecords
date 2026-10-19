@@ -148,9 +148,17 @@ class Appointment {
     this.reminderAt,
     this.dateOrigin,
     this.reminderMorningOf = false,
+    this.hospitalId,
+    this.hospitalVisitId,
   });
 
   final int id;
+
+  /// The hospital matched from [hospital]; null = unknown. (v15)
+  final int? hospitalId;
+
+  /// The hospital visit it was added to by the user, if any. (v15)
+  final int? hospitalVisitId;
   final DateTime date;
   final String? time;
   final String? doctor;

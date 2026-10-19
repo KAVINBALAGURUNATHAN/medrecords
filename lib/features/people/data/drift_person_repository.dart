@@ -42,8 +42,13 @@ class DriftPersonRepository implements PersonRepository {
     await _db.transaction(() async {
       // ON DELETE SET NULL would do this too, but an explicit update lets
       // watchers of the documents table (the timeline) see the change.
+      // Their hospital visits go with them (ON DELETE CASCADE); their
+      // records stay, unassigned and in no visit.
       await (_db.update(_db.documents)..where((d) => d.personId.equals(id)))
-          .write(const DocumentsCompanion(personId: Value(null)));
+          .write(const DocumentsCompanion(personId: Value(null), hospitalVisitId: Value(null)));
+      await (_db.update(_db.appointments)..where((a) => a.personId.equals(id)))
+          .write(const AppointmentsCompanion(personId: Value(null), hospitalVisitId: Value(null)));
+      await (_db.delete(_db.hospitalVisits)..where((v) => v.personId.equals(id))).go();
       await (_db.update(_db.medicationPlans)..where((p) => p.personId.equals(id)))
           .write(const MedicationPlansCompanion(personId: Value(null)));
       await (_db.update(_db.reminders)..where((r) => r.personId.equals(id)))

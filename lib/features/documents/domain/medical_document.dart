@@ -60,6 +60,8 @@ class MedicalDocument {
     this.extractionSource,
     this.extractionEngine,
     this.personId,
+    this.hospitalId,
+    this.hospitalVisitId,
     this.labResults = const [],
     this.medicines = const [],
     this.imaging,
@@ -70,6 +72,13 @@ class MedicalDocument {
 
   /// The family member this record belongs to; null = unassigned.
   final int? personId;
+
+  /// The hospital it is filed under (matched from [hospital]); null =
+  /// unknown hospital. (v15)
+  final int? hospitalId;
+
+  /// The hospital visit it was added to by the user, if any. (v15)
+  final int? hospitalVisitId;
   final DocumentType type;
   final String title;
 

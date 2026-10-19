@@ -4,6 +4,8 @@ import '../../../core/database/app_database.dart';
 import '../../../core/security/app_logger.dart';
 import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/clock_time.dart';
+import '../../records/data/drift_hospital_repository.dart';
+import '../../records/data/record_ownership.dart';
 import '../domain/appointment.dart';
 import '../domain/appointment_repository.dart';
 
@@ -26,18 +28,35 @@ class DriftAppointmentRepository implements AppointmentRepository {
   @override
   Future<Appointment> add(AppointmentDraft draft) async {
     final now = appNow();
-    final id = await _db.into(_db.appointments).insert(_companion(draft).copyWith(
-          createdAt: Value(now),
-          updatedAt: Value(now),
-        ));
+    final id = await _db.transaction(() async {
+      // Filed under the hospital with the same name key; the typed text
+      // is stored as entered.
+      final hospitalId = await hospitalIdForName(_db, draft.hospital);
+      return _db.into(_db.appointments).insert(_companion(draft).copyWith(
+            createdAt: Value(now),
+            updatedAt: Value(now),
+            hospitalId: Value(hospitalId),
+          ));
+    });
     AppLogger.event('appointment_added');
     return (await findById(id))!;
   }
 
   @override
   Future<Appointment> update(int id, AppointmentDraft draft) async {
-    await (_db.update(_db.appointments)..where((a) => a.id.equals(id)))
-        .write(_companion(draft).copyWith(updatedAt: Value(appNow())));
+    await _db.transaction(() async {
+      final stored = await (_db.select(_db.appointments)..where((a) => a.id.equals(id))).getSingleOrNull();
+      final hospital = _blankToNull(draft.hospital);
+      // Same hospital text: keep its filing (hospitals may have been
+      // merged or renamed). Changed: filed by the new name.
+      final hospitalId = stored != null && stored.hospital == hospital
+          ? stored.hospitalId
+          : await hospitalIdForName(_db, hospital);
+      await (_db.update(_db.appointments)..where((a) => a.id.equals(id)))
+          .write(_companion(draft).copyWith(updatedAt: Value(appNow()), hospitalId: Value(hospitalId)));
+      // Moved to another person: it leaves a visit of the old one.
+      await RecordOwnership.dropForeignVisitLinks(_db);
+    });
     AppLogger.event('appointment_updated');
     return (await findById(id))!;
   }
@@ -85,6 +104,8 @@ class DriftAppointmentRepository implements AppointmentRepository {
         reminderAt: r.reminderAt,
         dateOrigin: AppointmentDateOrigin.fromDb(r.dateOrigin),
         reminderMorningOf: r.reminderMorningOf,
+        hospitalId: r.hospitalId,
+        hospitalVisitId: r.hospitalVisitId,
         createdAt: r.createdAt,
         updatedAt: r.updatedAt,
       );

@@ -104,7 +104,7 @@ class DriftRecordsBrowser implements RecordsBrowser {
           personId: r.readNullable<int>('person_id'),
           category: RecordCategory.appointments,
           title: doctor ?? hospital ?? DocumentType.appointment.label,
-          relevantDate: RelevantDate(dateOnly(date), DateKind.appointmentDate),
+          relevantDate: RelevantDate(_day(date), DateKind.appointmentDate),
           hospitalId: r.readNullable<int>('hospital_id'),
           hospitalName: r.readNullable<String>('hospital_name'),
           printedHospital: hospital,
@@ -211,10 +211,12 @@ class DriftRecordsBrowser implements RecordsBrowser {
     HospitalRef hospital,
     DateTime? date,
   ) async {
-    final day = date == null ? null : dateOnly(date);
+    final day = date == null ? null : _day(date);
     return [
       for (final e in await entries(filter, category: category))
         if (e.hospitalId == hospital.id && e.relevantDate.date == day) e,
     ];
   }
 }
+
+DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);

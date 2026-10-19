@@ -4,6 +4,8 @@ import '../../../core/database/app_database.dart';
 import '../../../core/security/app_logger.dart';
 import '../../../core/storage/document_file_store.dart';
 import '../../../core/utils/clock_time.dart';
+import '../../records/data/drift_hospital_repository.dart';
+import '../../records/data/record_ownership.dart';
 import '../domain/document_repository.dart';
 import '../domain/document_type.dart';
 import '../domain/follow_up.dart';
@@ -120,6 +122,9 @@ class DriftDocumentRepository implements DocumentRepository {
     final ref = await _files.importCopy(sourcePath, extension: extension);
     try {
       final id = await _db.transaction(() async {
+        // Filed under the hospital with the same name key; the printed
+        // text is stored as entered.
+        final hospitalId = await hospitalIdForName(_db, metadata.hospital, location: metadata.facilityLocation);
         final id = await _db.into(_db.documents).insert(
               DocumentsCompanion.insert(
                 documentType: metadata.type.name,
@@ -153,6 +158,7 @@ class DriftDocumentRepository implements DocumentRepository {
                 extractionEngine: Value(metadata.extractionEngine?.name),
                 contentHash: Value(metadata.contentHash),
                 personId: Value(metadata.personId),
+                hospitalId: Value(hospitalId),
               ),
             );
         await _insertDetails(id, metadata);
@@ -172,8 +178,16 @@ class DriftDocumentRepository implements DocumentRepository {
   Future<MedicalDocument> updateDocument(MedicalDocument document, NewDocumentMetadata metadata) async {
     final id = document.id;
     await _db.transaction(() async {
+      final stored = await (_db.select(_db.documents)..where((d) => d.id.equals(id))).getSingleOrNull();
+      final hospital = _blankToNull(metadata.hospital);
+      // Same printed hospital: keep its filing (the user may have merged
+      // or renamed hospitals). Changed: filed by the new name.
+      final hospitalId = stored != null && stored.hospital == hospital
+          ? stored.hospitalId
+          : await hospitalIdForName(_db, hospital, location: metadata.facilityLocation);
       await (_db.update(_db.documents)..where((d) => d.id.equals(id))).write(
             DocumentsCompanion(
+              hospitalId: Value(hospitalId),
               documentType: Value(metadata.type.name),
               title: Value(metadata.title.trim()),
               documentDate: Value(_dateOnlyOrNull(metadata.documentDate)),
@@ -208,6 +222,8 @@ class DriftDocumentRepository implements DocumentRepository {
       await (_db.delete(_db.imagingReports)..where((t) => t.documentId.equals(id))).go();
       await (_db.delete(_db.medicalBills)..where((t) => t.documentId.equals(id))).go();
       await _insertDetails(id, metadata);
+      // Moved to another person: it leaves a visit of the old one.
+      await RecordOwnership.dropForeignVisitLinks(_db);
     });
     AppLogger.event('document_updated');
     return (await findById(id))!;
@@ -275,8 +291,12 @@ class DriftDocumentRepository implements DocumentRepository {
 
   @override
   Future<void> assignPerson(int documentId, int? personId) async {
-    await (_db.update(_db.documents)..where((d) => d.id.equals(documentId)))
-        .write(DocumentsCompanion(personId: Value(personId)));
+    await _db.transaction(() async {
+      await (_db.update(_db.documents)..where((d) => d.id.equals(documentId)))
+          .write(DocumentsCompanion(personId: Value(personId)));
+      // A record never stays in another person's visit.
+      await RecordOwnership.dropForeignVisitLinks(_db);
+    });
     AppLogger.event('document_person_assigned');
   }
 
@@ -400,6 +420,8 @@ class DriftDocumentRepository implements DocumentRepository {
         fileKind: DocumentFileKind.values.byName(row.fileKind),
         createdAt: row.createdAt,
         personId: row.personId,
+        hospitalId: row.hospitalId,
+        hospitalVisitId: row.hospitalVisitId,
         labResults: [
           for (final t in labs)
             LabResult(
