@@ -68,7 +68,12 @@ class AppointmentDraft {
     this.reminderAt,
     this.dateOrigin,
     this.reminderMorningOf = false,
+    this.hospitalId,
   });
+
+  /// The hospital the user chose in the hospital picker; null = file it
+  /// by the typed [hospital] text (same name key). (v15)
+  final int? hospitalId;
 
   /// Day of the appointment (the time of day is ignored).
   final DateTime date;

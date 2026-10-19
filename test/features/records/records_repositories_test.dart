@@ -154,6 +154,48 @@ void main() {
       expect((await visits.findById(v.id))!.hospitalId, isNull);
       expect(await documents.findById(d1.id), isNotNull, reason: 'records stay');
     });
+
+    test('a hospital chosen in the picker is used; the printed text is kept', () async {
+      final chosen = await hospitals.findOrCreate('Synthetic Care Clinic', location: 'Test Nagar');
+      final f = File('${tmp.path}/picked.pdf')..writeAsBytesSync(_fakePdf);
+      final d = await documents.importDocument(
+        sourcePath: f.path,
+        metadata: NewDocumentMetadata(
+          type: DocumentType.labReport,
+          title: 'Picked',
+          hospital: 'SYNTH CARE CLINIC PVT LTD',
+          hospitalId: chosen.id,
+        ),
+      );
+      expect(d.hospitalId, chosen.id);
+      expect(d.hospital, 'SYNTH CARE CLINIC PVT LTD');
+      final other = await hospitals.findOrCreate('Other Synthetic Hospital');
+      final edited = await documents.updateDocument(
+        d,
+        NewDocumentMetadata(type: DocumentType.labReport, title: 'Picked', hospital: d.hospital, hospitalId: other.id),
+      );
+      expect(edited.hospitalId, other.id);
+      final ap = await appointments.add(AppointmentDraft(date: DateTime(2026, 11, 2), hospital: 'typed', hospitalId: chosen.id));
+      expect(ap.hospitalId, chosen.id);
+      expect(ap.hospital, 'typed');
+      await hospitals.delete(other.id);
+      final again = await appointments.update(
+        ap.id,
+        AppointmentDraft(date: DateTime(2026, 11, 2), hospital: 'Brand New Synthetic', hospitalId: other.id),
+      );
+      expect(again.hospitalId, isNot(other.id), reason: 'a deleted choice falls back to the name');
+      expect(again.hospitalId, isNotNull);
+    });
+
+    test('hospital buckets carry location and latest date', () async {
+      await addDoc(personId: null, hospital: 'Apollo Hospital', location: 'Synthetic Road', date: DateTime(2026, 1, 5));
+      await addDoc(personId: null, hospital: 'Apollo Hospital', date: DateTime(2026, 3, 5));
+      final b = await browser.hospitalsIn(PersonFilter.unassigned, RecordCategory.labTests);
+      expect(b.single.location, 'Synthetic Road');
+      expect(b.single.latestDate, DateTime(2026, 3, 5));
+      final e = await browser.entries(PersonFilter.unassigned);
+      expect(e.first.addedAt, isNotNull);
+    });
   });
 
   group('visits', () {

@@ -31,7 +31,7 @@ class DriftAppointmentRepository implements AppointmentRepository {
     final id = await _db.transaction(() async {
       // Filed under the hospital with the same name key; the typed text
       // is stored as entered.
-      final hospitalId = await hospitalIdForName(_db, draft.hospital);
+      final hospitalId = await chosenOrMatchedHospitalId(_db, draft.hospitalId, draft.hospital);
       return _db.into(_db.appointments).insert(_companion(draft).copyWith(
             createdAt: Value(now),
             updatedAt: Value(now),
@@ -49,7 +49,10 @@ class DriftAppointmentRepository implements AppointmentRepository {
       final hospital = _blankToNull(draft.hospital);
       // Same hospital text: keep its filing (hospitals may have been
       // merged or renamed). Changed: filed by the new name.
-      final hospitalId = stored != null && stored.hospital == hospital
+      // A hospital chosen in the picker wins over the typed text.
+      final hospitalId = draft.hospitalId != null
+          ? await chosenOrMatchedHospitalId(_db, draft.hospitalId, hospital)
+          : stored != null && stored.hospital == hospital
           ? stored.hospitalId
           : await hospitalIdForName(_db, hospital);
       await (_db.update(_db.appointments)..where((a) => a.id.equals(id)))

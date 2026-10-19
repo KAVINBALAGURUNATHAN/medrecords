@@ -194,6 +194,7 @@ class NewDocumentMetadata {
     this.extractionEngine,
     this.contentHash,
     this.personId,
+    this.hospitalId,
     this.labResults = const [],
     this.medicines = const [],
     this.imaging,
@@ -257,6 +258,10 @@ class NewDocumentMetadata {
 
   /// The family member this record belongs to; null = unassigned.
   final int? personId;
+
+  /// The hospital the user chose in the hospital picker; null = file it
+  /// by the printed [hospital] text (same name key). (v15)
+  final int? hospitalId;
   final List<LabResult> labResults;
   final List<Medicine> medicines;
   final ImagingReport? imaging;

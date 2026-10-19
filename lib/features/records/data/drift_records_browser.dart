@@ -54,7 +54,8 @@ class DriftRecordsBrowser implements RecordsBrowser {
     final catSql = documentCategorySql;
     final docRows = await _db.customSelect(
       'SELECT d.id, d.person_id, d.document_type, d.title, d.document_date, d.report_date, d.hospital, '
-      'd.hospital_id, h.name AS hospital_name, d.hospital_visit_id, d.extraction_source, d.extraction_engine, '
+      'd.hospital_id, h.name AS hospital_name, h.location AS hospital_location, d.hospital_visit_id, '
+      'd.extraction_source, d.extraction_engine, d.created_at, '
       '$catSql AS category '
       'FROM documents d LEFT JOIN hospitals h ON h.id = d.hospital_id '
       'WHERE $docWhere${category == null ? '' : ' AND $catSql = ?'}',
@@ -83,13 +84,15 @@ class DriftRecordsBrowser implements RecordsBrowser {
         hospitalVisitId: r.readNullable<int>('hospital_visit_id'),
         extractionSource: ExtractionSource.values.where((s) => s.name == source).firstOrNull,
         extractionEngine: ExtractionEngine.values.where((e) => e.name == engine).firstOrNull,
+        hospitalLocation: r.readNullable<String>('hospital_location'),
+        addedAt: r.readNullable<DateTime>('created_at'),
       ));
     }
     if (category == null || category == RecordCategory.appointments) {
       final (apWhere, apVars) = personClause(filter, 'a.person_id');
       final apRows = await _db.customSelect(
         'SELECT a.id, a.person_id, a.date, a.time, a.doctor, a.hospital, a.hospital_id, '
-        'h.name AS hospital_name, a.hospital_visit_id '
+        'h.name AS hospital_name, h.location AS hospital_location, a.hospital_visit_id, a.created_at '
         'FROM appointments a LEFT JOIN hospitals h ON h.id = a.hospital_id WHERE $apWhere',
         variables: apVars,
         readsFrom: {_db.appointments, _db.hospitals},
@@ -110,6 +113,8 @@ class DriftRecordsBrowser implements RecordsBrowser {
           printedHospital: hospital,
           hospitalVisitId: r.readNullable<int>('hospital_visit_id'),
           appointmentTime: normalizeClockTime(r.readNullable<String>('time')),
+          hospitalLocation: r.readNullable<String>('hospital_location'),
+          addedAt: r.readNullable<DateTime>('created_at'),
         ));
       }
     }
@@ -167,30 +172,49 @@ class DriftRecordsBrowser implements RecordsBrowser {
   }
 
   @override
-  Future<List<HospitalBucket>> hospitalsIn(PersonFilter filter, RecordCategory category) async {
+  Future<List<HospitalBucket>> hospitalsIn(PersonFilter filter, RecordCategory category) async =>
+      bucketsOf(await entries(filter, category: category));
+
+  /// Hospitals of [entries] by name, the unknown bucket last.
+  static List<HospitalBucket> bucketsOf(List<RecordEntry> entries) {
     final counts = <int?, int>{};
-    final names = <int, String>{};
-    for (final e in await entries(filter, category: category)) {
+    final first = <int?, RecordEntry>{};
+    final latest = <int?, DateTime>{};
+    for (final e in entries) {
       counts[e.hospitalId] = (counts[e.hospitalId] ?? 0) + 1;
-      if (e.hospitalId != null) names[e.hospitalId!] = e.hospitalName ?? '';
+      first.putIfAbsent(e.hospitalId, () => e);
+      final d = e.relevantDate.date;
+      if (d != null && (latest[e.hospitalId] == null || d.isAfter(latest[e.hospitalId]!))) latest[e.hospitalId] = d;
     }
     final known = [
       for (final MapEntry(:key, :value) in counts.entries)
-        if (key != null) HospitalBucket(hospitalId: key, name: names[key], recordCount: value),
+        if (key != null)
+          HospitalBucket(
+            hospitalId: key,
+            name: first[key]!.hospitalName ?? '',
+            recordCount: value,
+            location: first[key]!.hospitalLocation,
+            latestDate: latest[key],
+          ),
     ]..sort((a, b) {
         final byName = a.name!.toLowerCase().compareTo(b.name!.toLowerCase());
         return byName != 0 ? byName : a.hospitalId!.compareTo(b.hospitalId!);
       });
     return [
       ...known,
-      if (counts[null] case final n?) HospitalBucket(hospitalId: null, name: null, recordCount: n),
+      if (counts[null] case final n?)
+        HospitalBucket(hospitalId: null, name: null, recordCount: n, latestDate: latest[null]),
     ];
   }
 
   @override
-  Future<List<DateGroup>> dateGroups(PersonFilter filter, RecordCategory category, HospitalRef hospital) async {
+  Future<List<DateGroup>> dateGroups(PersonFilter filter, RecordCategory category, HospitalRef hospital) async =>
+      dateGroupsOf(await entries(filter, category: category), hospital);
+
+  /// Dates of [entries] at [hospital], newest first, "date unknown" last.
+  static List<DateGroup> dateGroupsOf(List<RecordEntry> entries, HospitalRef hospital) {
     final counts = <DateTime?, int>{};
-    for (final e in await entries(filter, category: category)) {
+    for (final e in entries) {
       if (e.hospitalId != hospital.id) continue;
       counts[e.relevantDate.date] = (counts[e.relevantDate.date] ?? 0) + 1;
     }
@@ -210,10 +234,14 @@ class DriftRecordsBrowser implements RecordsBrowser {
     RecordCategory category,
     HospitalRef hospital,
     DateTime? date,
-  ) async {
+  ) async =>
+      recordsOf(await entries(filter, category: category), hospital, date);
+
+  /// [entries] at [hospital] on [date] (null = date unknown).
+  static List<RecordEntry> recordsOf(List<RecordEntry> entries, HospitalRef hospital, DateTime? date) {
     final day = date == null ? null : _day(date);
     return [
-      for (final e in await entries(filter, category: category))
+      for (final e in entries)
         if (e.hospitalId == hospital.id && e.relevantDate.date == day) e,
     ];
   }

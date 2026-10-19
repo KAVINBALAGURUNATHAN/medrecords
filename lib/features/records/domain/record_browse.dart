@@ -23,6 +23,8 @@ class RecordEntry {
     this.extractionSource,
     this.extractionEngine,
     this.appointmentTime,
+    this.hospitalLocation,
+    this.addedAt,
   });
 
   final RecordSource source;
@@ -67,6 +69,13 @@ class RecordEntry {
   /// Appointments only: "HH:mm" or null.
   final String? appointmentTime;
 
+  /// Location of [hospitalId], if known.
+  final String? hospitalLocation;
+
+  /// When the record was added to the app (shown as "Added on", never
+  /// used for filing).
+  final DateTime? addedAt;
+
   /// Documents are saved only after the user checked them on the review
   /// screen; appointments are typed by the user.
   bool get userConfirmed => true;
@@ -77,12 +86,24 @@ class RecordEntry {
 
 /// A hospital in a category: [hospitalId] null = "unknown hospital".
 class HospitalBucket {
-  const HospitalBucket({required this.hospitalId, required this.name, required this.recordCount});
+  const HospitalBucket({
+    required this.hospitalId,
+    required this.name,
+    required this.recordCount,
+    this.location,
+    this.latestDate,
+  });
   final int? hospitalId;
 
   /// Null for the unknown bucket.
   final String? name;
   final int recordCount;
+
+  /// The hospital's location, if known.
+  final String? location;
+
+  /// Newest relevant date of its records; null when none is dated.
+  final DateTime? latestDate;
 
   bool get isUnknown => hospitalId == null;
 }

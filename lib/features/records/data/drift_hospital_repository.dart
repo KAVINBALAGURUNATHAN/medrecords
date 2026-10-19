@@ -150,3 +150,14 @@ Future<int?> hospitalIdForName(AppDatabase db, String? name, {String? location})
         ));
   });
 }
+
+/// The hospital a save path files a record under: [chosenId] when the
+/// user picked a hospital (and it still exists), otherwise the hospital
+/// matched from the printed / typed [name] (see [hospitalIdForName]).
+Future<int?> chosenOrMatchedHospitalId(AppDatabase db, int? chosenId, String? name, {String? location}) async {
+  if (chosenId != null) {
+    final exists = await (db.select(db.hospitals)..where((h) => h.id.equals(chosenId))).getSingleOrNull();
+    if (exists != null) return chosenId;
+  }
+  return hospitalIdForName(db, name, location: location);
+}

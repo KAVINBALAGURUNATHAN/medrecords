@@ -124,7 +124,12 @@ class DriftDocumentRepository implements DocumentRepository {
       final id = await _db.transaction(() async {
         // Filed under the hospital with the same name key; the printed
         // text is stored as entered.
-        final hospitalId = await hospitalIdForName(_db, metadata.hospital, location: metadata.facilityLocation);
+        final hospitalId = await chosenOrMatchedHospitalId(
+          _db,
+          metadata.hospitalId,
+          metadata.hospital,
+          location: metadata.facilityLocation,
+        );
         final id = await _db.into(_db.documents).insert(
               DocumentsCompanion.insert(
                 documentType: metadata.type.name,
@@ -182,7 +187,10 @@ class DriftDocumentRepository implements DocumentRepository {
       final hospital = _blankToNull(metadata.hospital);
       // Same printed hospital: keep its filing (the user may have merged
       // or renamed hospitals). Changed: filed by the new name.
-      final hospitalId = stored != null && stored.hospital == hospital
+      // A hospital chosen in the picker wins over the printed text.
+      final hospitalId = metadata.hospitalId != null
+          ? await chosenOrMatchedHospitalId(_db, metadata.hospitalId, hospital, location: metadata.facilityLocation)
+          : stored != null && stored.hospital == hospital
           ? stored.hospitalId
           : await hospitalIdForName(_db, hospital, location: metadata.facilityLocation);
       await (_db.update(_db.documents)..where((d) => d.id.equals(id))).write(
