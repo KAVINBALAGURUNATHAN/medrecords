@@ -5,12 +5,16 @@ import 'lab_values.dart';
 
 /// One lab row of one report, as shown in Health -> Test results.
 class LabResultItem {
-  const LabResultItem({required this.result, required this.index});
+  const LabResultItem({required this.result, required this.index, this.timesPrinted = 1});
 
   final LabResult result;
 
   /// Position of [result] in the report's stored rows.
   final int index;
+
+  /// How many times the report prints this exact result (1 + its exact
+  /// repeats, [repeatedRowIndexes]); the repeats themselves are not listed.
+  final int timesPrinted;
 
   /// High / Low only when the value and the printed range are both plainly
   /// numeric (see [rangePositionOf]); null otherwise.
@@ -48,7 +52,8 @@ List<LabResultDateGroup> groupLabResultsByDate(List<MedicalDocument> documents) 
     final repeats = repeatedRowIndexes(doc.labResults);
     final items = [
       for (final (i, r) in doc.labResults.indexed)
-        if (repeats[i] == null && r.testName.trim().isNotEmpty) LabResultItem(result: r, index: i),
+        if (repeats[i] == null && r.testName.trim().isNotEmpty)
+          LabResultItem(result: r, index: i, timesPrinted: 1 + repeats.where((x) => x == i).length),
     ];
     if (items.isEmpty) continue;
     final date = relevantDateOfDocument(doc).date;

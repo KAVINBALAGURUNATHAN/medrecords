@@ -65,7 +65,7 @@ settings screen is "அமைப்புகள்".
 | Patient | நோயாளி | | |
 | Appointment | சந்திப்பு; out of the appointments screen, in notifications and as a title: டாக்டர் சந்திப்பு | | |
 | Schedule appointment | சந்திப்பை அமை | சந்திப்பை ஏற்பாடு செய், சந்திப்பைத் திட்டமிடு, டாக்டர் சந்திப்பை அமை | "Appointment scheduled" = சந்திப்பு அமைக்கப்பட்டது |
-| Health (tab) | உடல்நலம் | | the trends screen; its title stays மாற்றங்கள் |
+| Health (tab and screen) | உடல்நலம் | மாற்றங்கள் (as the screen title) | the tab, its screen title and every link that opens it (Records menu) |
 | Visit / next visit | வருகை / அடுத்த வருகை | அடுத்த டாக்டர் வருகை | "டாக்டர் வருகை" reads as "the doctor came" |
 | Follow-up (visit) | மறு வருகை | | follow-up date = மறு வருகைத் தேதி |
 | Doctor visit (document type) | டாக்டர் வருகை | | kept; see review notes |
@@ -100,7 +100,7 @@ settings screen is "அமைப்புகள்".
 | Within range / High / Low | வரம்புக்குள் உள்ளது / அதிகம் / குறைவு | | |
 | Diagnosis | நோயறிதல், pl. நோயறிதல்கள் | நோய் கண்டறிதல் | |
 | Sample (collection) date | மாதிரி எடுத்த தேதி | | |
-| Trends | மாற்றங்கள் | மாற்றங்கள் (Trends) | |
+| Changes over time (charts) | காலப்போக்கில் மாற்றங்கள் | மாற்றங்கள் (Trends) as a screen name | the screen is "Health" (உடல்நலம்) |
 | Family member | குடும்ப உறுப்பினர் | | |
 | Me / Mother / Father | நான் / அம்மா / அப்பா | | stored as typed; "Me" and "நான்" both mark the user |
 | Grandmother / Grandfather | பாட்டி / தாத்தா | | |

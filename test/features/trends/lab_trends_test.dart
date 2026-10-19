@@ -77,6 +77,31 @@ void main() {
     expect(repeatedRowIndexes(rows), [null, null, 0, null]);
   });
 
+  test('"Blood" in Blood Urea Nitrogen is part of the name, not a specimen', () {
+    expect(specimenOf('BLOOD UREA NITROGEN'), isNull);
+    expect(specimenOf('Blood Urea'), isNull);
+    expect(specimenOf('BLOOD UREA NITROGEN , SERUM'), 'serum');
+    expect(specimenOf('Blood Glucose'), 'blood');
+    expect(specimenOf('Urine Glucose'), 'urine');
+    // Synthetic values: one panel prints ", SERUM", another panel does not.
+    final rows = [
+      const LabResult(testName: 'UREA. , SERUM', value: '30', unit: 'mg/dL', referenceRange: '17-49'),
+      const LabResult(testName: 'BLOOD UREA NITROGEN , SERUM', value: '14', unit: 'mg/dL', referenceRange: '8.0 - 23.0'),
+      const LabResult(testName: 'BLOOD UREA NITROGEN', value: '14', unit: 'mg/dL', referenceRange: '8.0 - 23.0'),
+      const LabResult(testName: 'BUN', value: '14', unit: 'mg/dL', referenceRange: '8.0 - 23.0'),
+      const LabResult(testName: 'Blood Urea Nitrogen', value: '15', unit: 'mg/dL', referenceRange: '8.0 - 23.0'),
+    ];
+    // Only the exact reprint is a repeat; urea, "BUN" (another printed name)
+    // and a different value stay separate.
+    expect(repeatedRowIndexes(rows), [null, null, 1, null, null]);
+    // Specimens that really differ are still told apart.
+    expect(
+      isSameLabResult(const LabResult(testName: 'Glucose, Urine', value: '1', unit: 'g/dL'),
+          const LabResult(testName: 'Glucose, Serum', value: '1', unit: 'g/dL')),
+      isFalse,
+    );
+  });
+
   group('buildLabTrends', () {
     test('only tests in 2+ dated reports, matched by normalised name', () {
       final trends = buildLabTrends([

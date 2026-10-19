@@ -1553,7 +1553,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detTestResults => 'Test results';
 
   @override
-  String get detSeeTrends => 'See trends over time';
+  String get detSeeTrends => 'See test results in Health';
 
   @override
   String get detImaging => 'Imaging';
@@ -1897,7 +1897,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreTitle => 'More';
 
   @override
-  String get moreTrends => 'Trends';
+  String get moreTrends => 'Health';
 
   @override
   String get moreAppointments => 'Appointments';
@@ -5761,7 +5761,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Added by Google’s ML Kit libraries (text recognition and translation), which can check whether the phone is online, for example before downloading the Tamil model. The app itself does not use it.';
 
   @override
-  String get trendsTitle => 'Trends';
+  String get trendsTitle => 'Health';
 
   @override
   String get trendsTestResultsTab => 'Test results';

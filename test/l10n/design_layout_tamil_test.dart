@@ -170,7 +170,9 @@ void main() {
         await tester.tap(find.descendant(of: bar, matching: find.text(l.navMore)));
         await settle();
         expect(find.text(l.moreAppointments), findsOneWidget);
-        expect(find.text(l.moreTrends), findsNothing);
+        // The Health screen is a tab, not a More item: its name shows only in the bar.
+        expect(find.text(l.moreTrends), findsOneWidget);
+        expect(find.descendant(of: bar, matching: find.text(l.moreTrends)), findsOneWidget);
         await tester.tap(find.text(l.moreAppointments));
         await settle();
         expect(find.byType(AppointmentsScreen), findsOneWidget);

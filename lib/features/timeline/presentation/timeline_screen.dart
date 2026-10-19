@@ -310,7 +310,7 @@ class _TimelineScreenState extends State<TimelineScreen> with ActivePersonState 
                   value: () => _push(TrendsScreen(initialPerson: _person)),
                   child: ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: const Icon(AppIcons.showChart, color: AppColors.primary),
+                    leading: const Icon(AppIcons.monitorHeart, color: AppColors.primary),
                     title: Text(context.l10n.moreTrends),
                   ),
                 ),

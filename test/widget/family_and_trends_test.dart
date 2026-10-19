@@ -197,8 +197,12 @@ void main() {
     await switchPerson(tester, 'Test Parent');
     await tester.tap(find.byTooltip('More options'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Trends'));
+    await tester.tap(find.text('Health'));
     await tester.pumpAndSettle();
+
+    // The menu item and the screen are both called Health.
+    expect(find.descendant(of: find.byType(AppBar), matching: find.text('Health')), findsOneWidget);
+    expect(find.text('Trends'), findsNothing);
 
     // Every result is listed, also tests with only one result.
     expect(find.text('All test results'), findsOneWidget);
@@ -230,7 +234,7 @@ void main() {
     await switchPerson(tester, 'Test Self');
     await tester.tap(find.byTooltip('More options'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Trends'));
+    await tester.tap(find.text('Health'));
     await tester.pumpAndSettle();
     expect(find.text('No test results yet'), findsOneWidget);
     expect(find.text('Add record'), findsOneWidget);
@@ -243,7 +247,7 @@ void main() {
     await switchPerson(tester, 'Test Parent');
     await tester.tap(find.byTooltip('More options'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Trends'));
+    await tester.tap(find.text('Health'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     await tester.pageBack();

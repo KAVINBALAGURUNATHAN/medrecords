@@ -505,14 +505,16 @@ void main() {
     expect(find.byType(MedicinesScreen), findsOneWidget);
     await _tap(tester, find.descendant(of: bar, matching: find.text('Health')));
     expect(find.byType(TrendsScreen), findsOneWidget);
-    expect(find.text('Trends'), findsOneWidget, reason: 'the trends screen title');
+    expect(find.descendant(of: find.byType(AppBar), matching: find.text('Health')), findsOneWidget,
+        reason: 'the screen is titled like its tab');
+    expect(find.text('Trends'), findsNothing);
     // A tab root: no back button.
     expect(find.byType(BackButton), findsNothing);
     await _tap(tester, find.descendant(of: bar, matching: find.text('More')));
     for (final item in ['Appointments', 'Share with doctor', 'Settings']) {
       expect(find.text(item), findsOneWidget);
     }
-    expect(find.text('Trends'), findsNothing, reason: 'Trends is the Health tab now');
+    expect(find.text('Trends'), findsNothing, reason: 'the Health screen is a tab, not a More item');
 
     // Appointments open as a pushed screen with a back button and Add.
     await _tap(tester, find.text('Appointments'));

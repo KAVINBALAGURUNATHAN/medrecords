@@ -115,7 +115,10 @@ String? specimenOf(String name) {
   return _leadingSpecimen.firstMatch(lower)?.group(1);
 }
 
-final _leadingSpecimen = RegExp(r'^\s*(serum|plasma|whole blood|blood|urine)\b');
+// "Blood" in "Blood Urea (Nitrogen)" is part of the test's name, not the
+// specimen: "BLOOD UREA NITROGEN" and "BLOOD UREA NITROGEN, SERUM" are the
+// same test.
+final _leadingSpecimen = RegExp(r'^\s*(serum|plasma|whole blood|blood|urine)\b(?!\s+urea\b)');
 
 String _plain(String? s) => (s ?? '').toLowerCase().replaceAll(_nonAlnumKeepDot, '');
 final _nonAlnumKeepDot = RegExp(r'[^a-z0-9.%<>]+');

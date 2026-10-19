@@ -25,6 +25,9 @@ void main() {
       'navRecords': 'பதிவுகள்',
       'navReminders': 'நினைவூட்டல்',
       'navHealth': 'உடல்நலம்',
+      // The Health screen is called Health wherever it is opened.
+      'trendsTitle': 'உடல்நலம்',
+      'moreTrends': 'உடல்நலம்',
       'navMore': 'மேலும்',
       // Buttons: short verb forms.
       'save': 'சேமி',

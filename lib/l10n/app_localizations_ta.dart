@@ -1560,7 +1560,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get detTestResults => 'பரிசோதனை முடிவுகள்';
 
   @override
-  String get detSeeTrends => 'காலப்போக்கில் மாற்றங்களைப் பார்';
+  String get detSeeTrends => 'உடல்நலம் பகுதியில் பரிசோதனை முடிவுகளைப் பார்';
 
   @override
   String get detImaging => 'ஸ்கேன் விவரங்கள்';
@@ -1907,7 +1907,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get moreTitle => 'மேலும்';
 
   @override
-  String get moreTrends => 'மாற்றங்கள்';
+  String get moreTrends => 'உடல்நலம்';
 
   @override
   String get moreAppointments => 'டாக்டர் சந்திப்புகள்';
@@ -5816,7 +5816,7 @@ class AppLocalizationsTa extends AppLocalizations {
       'Google-இன் ML Kit நூலகங்கள் (உரை அறிதல், மொழிபெயர்ப்பு) சேர்த்தது; உதாரணமாக தமிழ் மாதிரியைப் பதிவிறக்கும் முன் போன் இணையத்தில் உள்ளதா என்று பார்க்கும். ஆப் தானாக இதைப் பயன்படுத்துவதில்லை.';
 
   @override
-  String get trendsTitle => 'மாற்றங்கள்';
+  String get trendsTitle => 'உடல்நலம்';
 
   @override
   String get trendsTestResultsTab => 'பரிசோதனை முடிவுகள்';

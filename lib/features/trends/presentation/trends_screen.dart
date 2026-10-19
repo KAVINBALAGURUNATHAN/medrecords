@@ -362,6 +362,7 @@ class _ResultRow extends StatelessWidget {
         : (unit.isEmpty || range.toLowerCase().contains(unit.toLowerCase()) ? range : '$range $unit');
     final position = item.position;
     final out = position == RangePosition.high || position == RangePosition.low;
+    final printedNote = item.timesPrinted > 1 ? l.trendsPrintedTimes(item.timesPrinted) : null;
     final semantics = [
       name,
       if (valueText.isNotEmpty) l.labSemResult(valueText) else l.labSemNoResult,
@@ -369,6 +370,7 @@ class _ResultRow extends StatelessWidget {
       if (rangeText != null) l.labSemRange(rangeText),
       if (position == RangePosition.high) l.labSemHigh,
       if (position == RangePosition.low) l.labSemLow,
+      ?printedNote,
     ].join(', ');
     return Semantics(
       label: semantics,
@@ -408,6 +410,10 @@ class _ResultRow extends StatelessWidget {
                   if (out) RangeBadge(position!),
                 ],
               ),
+            ],
+            if (printedNote != null) ...[
+              const SizedBox(height: 2),
+              Text(printedNote, style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary)),
             ],
           ],
         ),

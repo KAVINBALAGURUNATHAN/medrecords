@@ -152,6 +152,9 @@ double _y(WidgetTester tester, String text) => tester.getTopLeft(find.text(text)
 void main() {
   testWidgets('every result is listed by report date, newest first, date not known last', (tester) async {
     await _pump(tester);
+    expect(find.descendant(of: find.byType(AppBar), matching: find.text('Health')), findsOneWidget,
+        reason: 'the screen is called Health, like its tab');
+    expect(find.text('Trends'), findsNothing);
     expect(find.text('Test results'), findsOneWidget, reason: 'tab label kept');
     expect(find.text('All test results'), findsOneWidget);
     for (final t in ['Hemoglobin', 'Urine Sugar', 'TSH', 'Platelets', 'Creatinine']) {
@@ -186,6 +189,40 @@ void main() {
     // Medicines and doses are not part of test results.
     expect(find.text('Amma prescription'), findsNothing);
     expect(find.textContaining('500 mg'), findsNothing);
+  });
+
+  testWidgets('a result printed twice in one report (in two panels) is listed once, with a note', (tester) async {
+    // Synthetic: the same BUN value in a kidney panel ("..., SERUM") and again
+    // in a BUN/creatinine ratio panel without the suffix.
+    await _pump(tester, docs: [
+      _doc(20, 'Kidney panel', personId: 1, documentDate: DateTime(2026, 7, 1), labs: const [
+        LabResult(testName: 'UREA. , SERUM', value: '30', unit: 'mg/dL', referenceRange: '17-49', method: 'Calculated'),
+        LabResult(
+            testName: 'BLOOD UREA NITROGEN , SERUM', value: '14', unit: 'mg/dL', referenceRange: '8.0 - 23.0', method: 'Calculated'),
+        LabResult(testName: 'BLOOD UREA NITROGEN', value: '14', unit: 'mg/dL', referenceRange: '8.0 - 23.0', method: 'Calculated'),
+        LabResult(testName: 'BUN / CREATININE RATIO', value: '17.5', method: 'Calculated'),
+      ]),
+    ]);
+    expect(find.text('Blood Urea Nitrogen'), findsOneWidget);
+    expect(find.text('14 mg/dL'), findsOneWidget);
+    expect(find.text('Printed twice in this report'), findsOneWidget);
+    // Different tests stay: urea and the ratio are listed too, without the note.
+    expect(find.text('Urea'), findsOneWidget);
+    expect(find.text('30 mg/dL'), findsOneWidget);
+    expect(find.text('BUN / Creatinine Ratio'), findsOneWidget);
+  });
+
+  testWidgets('the same test with a different value in one report: both listed', (tester) async {
+    await _pump(tester, docs: [
+      _doc(21, 'Two BUN values', personId: 1, documentDate: DateTime(2026, 7, 1), labs: const [
+        LabResult(testName: 'BLOOD UREA NITROGEN , SERUM', value: '14', unit: 'mg/dL', referenceRange: '8.0 - 23.0'),
+        LabResult(testName: 'BLOOD UREA NITROGEN', value: '15', unit: 'mg/dL', referenceRange: '8.0 - 23.0'),
+      ]),
+    ]);
+    expect(find.text('Blood Urea Nitrogen'), findsNWidgets(2));
+    expect(find.text('14 mg/dL'), findsOneWidget);
+    expect(find.text('15 mg/dL'), findsOneWidget);
+    expect(find.textContaining('Printed'), findsNothing);
   });
 
   testWidgets('missing unit: the value is shown as written', (tester) async {

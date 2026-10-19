@@ -98,7 +98,9 @@ status, finished days in the week strip.
 
 ## Bottom navigation
 
-Tabs: Today, Records, Medicines, Health (trends), More. Appointments are a
+Tabs: Today, Records, Medicines, Health, More. The Health screen (also titled
+"Health"; opened from the Records menu too) has two sub-tabs: Test results
+and Medicines taken. Appointments are a
 pushed screen, opened from "View all" next to Today's appointment heading
 and from More.
 
