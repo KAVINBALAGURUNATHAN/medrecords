@@ -24,6 +24,8 @@ import 'widgets/document_card.dart';
 import 'widgets/lab_results_table.dart';
 import 'widgets/prescription_medicine_card.dart';
 import '../../../l10n/l10n.dart';
+import '../../records/domain/record_category.dart';
+import '../../records/presentation/visit_flows.dart';
 import '../../translate/presentation/translation_widgets.dart';
 
 /// Shows the user-verified medical information stored for one document.
@@ -183,6 +185,18 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
             Align(
               alignment: Alignment.centerLeft,
               child: _PersonChip(doc: doc, people: people.watchAll(), onChange: _changePerson),
+            ),
+          ],
+          if (AppScope.of(context).hospitalVisits != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            RecordVisitSection(
+              key: ValueKey('visitSection-${doc.id}-${doc.personId}'),
+              target: VisitTarget.document(
+                doc.id,
+                personId: doc.personId,
+                hospitalId: doc.hospitalId,
+                date: relevantDateOfDocument(doc).date,
+              ),
             ),
           ],
           if (doc.medicines.isNotEmpty && medicinesFirst)

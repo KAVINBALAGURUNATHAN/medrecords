@@ -14,6 +14,7 @@ import '../../documents/presentation/document_details_screen.dart';
 import '../../documents/presentation/document_viewer_screen.dart';
 import '../../people/domain/person.dart';
 import '../../../l10n/l10n.dart';
+import '../../records/presentation/visit_flows.dart';
 import '../domain/appointment.dart';
 import '../domain/appointment_date_origin.dart';
 import '../domain/appointment_prefill.dart' show sourceDocumentLabel, suggestionBasisOf;
@@ -200,6 +201,13 @@ class _AppointmentDetailsScreenState extends State<AppointmentDetailsScreen> {
           const Divider(),
           const SizedBox(height: AppSpacing.sm),
           _sourceBlock(context, a),
+          if (AppScope.of(context).hospitalVisits != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            RecordVisitSection(
+              key: ValueKey('visitSection-appt-${a.id}-${a.personId}-${a.hospitalVisitId}'),
+              target: VisitTarget.appointment(a.id, personId: a.personId, hospitalId: a.hospitalId, date: a.date),
+            ),
+          ],
         ],
       ),
     );
