@@ -12,6 +12,7 @@ import 'features/medicines/domain/dose_log_repository.dart';
 import 'features/medicines/domain/medicines_repository.dart';
 import 'features/people/application/active_person.dart';
 import 'features/people/domain/person_repository.dart';
+import 'features/records/application/records_view_mode.dart';
 import 'features/records/domain/hospital.dart';
 import 'features/records/domain/record_browse.dart';
 import 'features/settings/application/language_settings.dart';
@@ -45,6 +46,7 @@ class AppScope extends InheritedWidget {
     this.recordsBrowser,
     this.picker = const DocumentPicker(),
     this._activePerson,
+    this._recordsView,
     required super.child,
   });
 
@@ -108,6 +110,13 @@ class AppScope extends InheritedWidget {
   final RecordsBrowser? recordsBrowser;
 
   final ActivePerson? _activePerson;
+  final RecordsViewMode? _recordsView;
+
+  /// The Records tab's "By category | Timeline" choice. Without one given
+  /// (tests), one in-memory value per document repository.
+  RecordsViewMode get recordsView => _recordsView ?? (_fallbackView[documents] ??= RecordsViewMode.inMemory());
+
+  static final _fallbackView = Expando<RecordsViewMode>('recordsView');
 
   /// Whose records every tab shows, and who new records, medicines and
   /// appointments are for. Without one given (tests), one in-memory value
@@ -140,5 +149,6 @@ class AppScope extends InheritedWidget {
       glossary != oldWidget.glossary ||
       translation != oldWidget.translation ||
       picker != oldWidget.picker ||
-      _activePerson != oldWidget._activePerson;
+      _activePerson != oldWidget._activePerson ||
+      _recordsView != oldWidget._recordsView;
 }

@@ -174,3 +174,60 @@ abstract interface class RecordsBrowser {
   /// relevant date first, undated last.
   Future<List<RecordEntry>> entries(PersonFilter filter, {RecordCategory? category});
 }
+
+/// Hospitals of [entries] by name, the unknown-hospital bucket last.
+List<HospitalBucket> hospitalBucketsOf(List<RecordEntry> entries) {
+  final counts = <int?, int>{};
+  final first = <int?, RecordEntry>{};
+  final latest = <int?, DateTime>{};
+  for (final e in entries) {
+    counts[e.hospitalId] = (counts[e.hospitalId] ?? 0) + 1;
+    first.putIfAbsent(e.hospitalId, () => e);
+    final d = e.relevantDate.date;
+    if (d != null && (latest[e.hospitalId] == null || d.isAfter(latest[e.hospitalId]!))) latest[e.hospitalId] = d;
+  }
+  final known = [
+    for (final MapEntry(:key, :value) in counts.entries)
+      if (key != null)
+        HospitalBucket(
+          hospitalId: key,
+          name: first[key]!.hospitalName ?? '',
+          recordCount: value,
+          location: first[key]!.hospitalLocation,
+          latestDate: latest[key],
+        ),
+  ]..sort((a, b) {
+      final byName = a.name!.toLowerCase().compareTo(b.name!.toLowerCase());
+      return byName != 0 ? byName : a.hospitalId!.compareTo(b.hospitalId!);
+    });
+  return [
+    ...known,
+    if (counts[null] case final n?) HospitalBucket(hospitalId: null, name: null, recordCount: n, latestDate: latest[null]),
+  ];
+}
+
+/// Dates of [entries] at [hospital], newest first, "date unknown" last.
+List<DateGroup> dateGroupsIn(List<RecordEntry> entries, HospitalRef hospital) {
+  final counts = <DateTime?, int>{};
+  for (final e in entries) {
+    if (e.hospitalId != hospital.id) continue;
+    counts[e.relevantDate.date] = (counts[e.relevantDate.date] ?? 0) + 1;
+  }
+  final dated = [
+    for (final MapEntry(:key, :value) in counts.entries)
+      if (key != null) DateGroup(date: key, recordCount: value),
+  ]..sort((a, b) => b.date!.compareTo(a.date!));
+  return [
+    ...dated,
+    if (counts[null] case final n?) DateGroup(date: null, recordCount: n),
+  ];
+}
+
+/// [entries] at [hospital] on [date] (date only; null = date unknown).
+List<RecordEntry> recordsAt(List<RecordEntry> entries, HospitalRef hospital, DateTime? date) {
+  final day = date == null ? null : DateTime(date.year, date.month, date.day);
+  return [
+    for (final e in entries)
+      if (e.hospitalId == hospital.id && e.relevantDate.date == day) e,
+  ];
+}

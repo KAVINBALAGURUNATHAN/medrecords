@@ -32,6 +32,7 @@ import 'features/medicines/data/drift_medicines_repository.dart';
 import 'features/medicines/data/local_notifications_gateway.dart';
 import 'features/people/application/active_person.dart';
 import 'features/people/data/drift_person_repository.dart';
+import 'features/records/application/records_view_mode.dart';
 import 'features/records/data/drift_hospital_repository.dart';
 import 'features/records/data/drift_hospital_visit_repository.dart';
 import 'features/records/data/drift_records_browser.dart';
@@ -79,6 +80,8 @@ Future<void> main() async {
   final language = LanguageSettings(OsSecretStore());
   // Whose records the app shows (one value for every tab); restored here.
   final activePerson = ActivePerson(OsSecretStore());
+  // Records tab: "By category" (default) or "Timeline"; restored here.
+  final recordsView = RecordsViewMode(OsSecretStore());
   final settingsLoaded = Future.wait([
     initAppDateFormatting().then((_) => language.load()),
     lock.load(),
@@ -86,6 +89,7 @@ Future<void> main() async {
     reminderSettings.load(),
     cloudConsent.load().then((_) {}),
     activePerson.load(),
+    recordsView.load(),
   ]);
   // Tamil names of medical words + names kept as written in translations
   // (bundled, offline). Read while the storage opens.
@@ -190,6 +194,7 @@ Future<void> main() async {
     search: LocalDocumentSearch(repository),
     people: people,
     activePerson: activePerson,
+    recordsView: recordsView,
     emergency: DriftEmergencyRepository(database),
     medicines: medicines,
     appointments: appointments,

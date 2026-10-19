@@ -176,57 +176,15 @@ class DriftRecordsBrowser implements RecordsBrowser {
       bucketsOf(await entries(filter, category: category));
 
   /// Hospitals of [entries] by name, the unknown bucket last.
-  static List<HospitalBucket> bucketsOf(List<RecordEntry> entries) {
-    final counts = <int?, int>{};
-    final first = <int?, RecordEntry>{};
-    final latest = <int?, DateTime>{};
-    for (final e in entries) {
-      counts[e.hospitalId] = (counts[e.hospitalId] ?? 0) + 1;
-      first.putIfAbsent(e.hospitalId, () => e);
-      final d = e.relevantDate.date;
-      if (d != null && (latest[e.hospitalId] == null || d.isAfter(latest[e.hospitalId]!))) latest[e.hospitalId] = d;
-    }
-    final known = [
-      for (final MapEntry(:key, :value) in counts.entries)
-        if (key != null)
-          HospitalBucket(
-            hospitalId: key,
-            name: first[key]!.hospitalName ?? '',
-            recordCount: value,
-            location: first[key]!.hospitalLocation,
-            latestDate: latest[key],
-          ),
-    ]..sort((a, b) {
-        final byName = a.name!.toLowerCase().compareTo(b.name!.toLowerCase());
-        return byName != 0 ? byName : a.hospitalId!.compareTo(b.hospitalId!);
-      });
-    return [
-      ...known,
-      if (counts[null] case final n?)
-        HospitalBucket(hospitalId: null, name: null, recordCount: n, latestDate: latest[null]),
-    ];
-  }
+  static List<HospitalBucket> bucketsOf(List<RecordEntry> entries) => hospitalBucketsOf(entries);
 
   @override
   Future<List<DateGroup>> dateGroups(PersonFilter filter, RecordCategory category, HospitalRef hospital) async =>
       dateGroupsOf(await entries(filter, category: category), hospital);
 
   /// Dates of [entries] at [hospital], newest first, "date unknown" last.
-  static List<DateGroup> dateGroupsOf(List<RecordEntry> entries, HospitalRef hospital) {
-    final counts = <DateTime?, int>{};
-    for (final e in entries) {
-      if (e.hospitalId != hospital.id) continue;
-      counts[e.relevantDate.date] = (counts[e.relevantDate.date] ?? 0) + 1;
-    }
-    final dated = [
-      for (final MapEntry(:key, :value) in counts.entries)
-        if (key != null) DateGroup(date: key, recordCount: value),
-    ]..sort((a, b) => b.date!.compareTo(a.date!));
-    return [
-      ...dated,
-      if (counts[null] case final n?) DateGroup(date: null, recordCount: n),
-    ];
-  }
+  static List<DateGroup> dateGroupsOf(List<RecordEntry> entries, HospitalRef hospital) =>
+      dateGroupsIn(entries, hospital);
 
   @override
   Future<List<RecordEntry>> records(
@@ -238,13 +196,8 @@ class DriftRecordsBrowser implements RecordsBrowser {
       recordsOf(await entries(filter, category: category), hospital, date);
 
   /// [entries] at [hospital] on [date] (null = date unknown).
-  static List<RecordEntry> recordsOf(List<RecordEntry> entries, HospitalRef hospital, DateTime? date) {
-    final day = date == null ? null : _day(date);
-    return [
-      for (final e in entries)
-        if (e.hospitalId == hospital.id && e.relevantDate.date == day) e,
-    ];
-  }
+  static List<RecordEntry> recordsOf(List<RecordEntry> entries, HospitalRef hospital, DateTime? date) =>
+      recordsAt(entries, hospital, date);
 }
 
 DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
