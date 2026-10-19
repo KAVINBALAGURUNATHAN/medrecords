@@ -31,13 +31,13 @@ import 'ui_flow_test.dart' show FakePersonRepository, FakeRepository;
 final _day = DateTime(2026, 10, 20);
 
 Hospital _hospital(int id, String name, {String? location}) => Hospital(
-      id: id,
-      name: name,
-      matchKey: hospitalMatchKey(name),
-      location: location,
-      createdAt: DateTime(2026, 1, 1),
-      updatedAt: DateTime(2026, 1, 1),
-    );
+  id: id,
+  name: name,
+  matchKey: hospitalMatchKey(name),
+  location: location,
+  createdAt: DateTime(2026, 1, 1),
+  updatedAt: DateTime(2026, 1, 1),
+);
 
 MedicalDocument _doc(
   int id,
@@ -50,24 +50,23 @@ MedicalDocument _doc(
   String? hospital,
   List<Medicine> medicines = const [],
   int? visitId,
-}) =>
-    MedicalDocument(
-      id: id,
-      type: type,
-      title: title,
-      fileRef: '$id.pdf',
-      fileKind: DocumentFileKind.pdf,
-      createdAt: DateTime(2026, 10, 2),
-      documentDate: date,
-      reportDate: reportDate,
-      hospital: hospital,
-      hospitalId: hospitalId,
-      hospitalVisitId: visitId,
-      personId: personId,
-      medicines: medicines,
-      extractionSource: ExtractionSource.pdfText,
-      extractionEngine: ExtractionEngine.rules,
-    );
+}) => MedicalDocument(
+  id: id,
+  type: type,
+  title: title,
+  fileRef: '$id.pdf',
+  fileKind: DocumentFileKind.pdf,
+  createdAt: DateTime(2026, 10, 2),
+  documentDate: date,
+  reportDate: reportDate,
+  hospital: hospital,
+  hospitalId: hospitalId,
+  hospitalVisitId: visitId,
+  personId: personId,
+  medicines: medicines,
+  extractionSource: ExtractionSource.pdfText,
+  extractionEngine: ExtractionEngine.rules,
+);
 
 class _Env {
   _Env(this.world, this.docs, this.active, this.view);
@@ -78,20 +77,35 @@ class _Env {
 }
 
 List<Person> _people() => [
-      Person(id: 1, name: 'Kanimozhi', relation: 'Mother', createdAt: DateTime(2026, 1, 1)),
-      Person(id: 2, name: 'Test Ravi', relation: 'Son', createdAt: DateTime(2026, 1, 1)),
-    ];
+  Person(id: 1, name: 'Kanimozhi', relation: 'Mother', createdAt: DateTime(2026, 1, 1)),
+  Person(id: 2, name: 'Test Ravi', relation: 'Son', createdAt: DateTime(2026, 1, 1)),
+];
 
 _Env _world({List<HospitalVisit>? visits, bool linked = false}) {
   final docs = [
-    _doc(1, 'Blood count K', personId: 1, date: _day, reportDate: _day, hospitalId: 1, hospital: 'APOLLO HOSPITALS PVT LTD',
-        visitId: linked ? 1 : null),
+    _doc(
+      1,
+      'Blood count K',
+      personId: 1,
+      date: _day,
+      reportDate: _day,
+      hospitalId: 1,
+      hospital: 'APOLLO HOSPITALS PVT LTD',
+      visitId: linked ? 1 : null,
+    ),
     _doc(2, 'Thyroid K', personId: 1, date: _day, hospitalId: 1, hospital: 'Apollo Hospital'),
     _doc(3, 'Bill K', personId: 1, type: DocumentType.invoice, date: _day, hospitalId: 1, hospital: 'Apollo Hospital'),
     _doc(4, 'Old scan K', personId: 1),
     _doc(5, 'Blood count R', personId: 2, date: _day, hospitalId: 1, hospital: 'Apollo Hospital'),
-    _doc(6, 'Unassigned Rx', type: DocumentType.prescription, date: DateTime(2026, 9, 1), hospitalId: 2,
-        hospital: 'City Lab', medicines: const [Medicine(name: 'Synthetol 500')]),
+    _doc(
+      6,
+      'Unassigned Rx',
+      type: DocumentType.prescription,
+      date: DateTime(2026, 9, 1),
+      hospitalId: 2,
+      hospital: 'City Lab',
+      medicines: const [Medicine(name: 'Synthetol 500')],
+    ),
   ];
   final appointments = [
     Appointment(
@@ -110,8 +124,12 @@ _Env _world({List<HospitalVisit>? visits, bool linked = false}) {
   final world = FakeRecordsWorld(
     docs: docs,
     appointments: appointments,
-    hospitals: [_hospital(1, 'Apollo Hospital', location: 'Chennai'), _hospital(2, 'City Lab')],
-    visits: visits ??
+    hospitals: [
+      _hospital(1, 'Apollo Hospital', location: 'Chennai'),
+      _hospital(2, 'City Lab'),
+    ],
+    visits:
+        visits ??
         (linked
             ? [
                 HospitalVisit(
@@ -152,28 +170,30 @@ Future<_Env> _pump(
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = size.width > 500 ? 2 : 1;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(AppScope(
-    documents: e.docs,
-    search: LocalDocumentSearch(e.docs),
-    people: FakePersonRepository(_people()),
-    appointments: FakeAppointmentRepository(e.world.appointments),
-    hospitals: e.world.hospitalRepo,
-    hospitalVisits: e.world.visitRepo,
-    recordsBrowser: e.world.browser,
-    activePerson: e.active,
-    recordsView: e.view,
-    child: MaterialApp(
-      theme: AppTheme.light(),
-      locale: tamil ? AppLanguages.tamil : AppLanguages.english,
-      supportedLocales: AppLanguages.supported,
-      localizationsDelegates: appLocalizationsDelegates,
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
-        child: child!,
+  await tester.pumpWidget(
+    AppScope(
+      documents: e.docs,
+      search: LocalDocumentSearch(e.docs),
+      people: FakePersonRepository(_people()),
+      appointments: FakeAppointmentRepository(e.world.appointments),
+      hospitals: e.world.hospitalRepo,
+      hospitalVisits: e.world.visitRepo,
+      recordsBrowser: e.world.browser,
+      activePerson: e.active,
+      recordsView: e.view,
+      child: MaterialApp(
+        theme: AppTheme.light(),
+        locale: tamil ? AppLanguages.tamil : AppLanguages.english,
+        supportedLocales: AppLanguages.supported,
+        localizationsDelegates: appLocalizationsDelegates,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
+          child: child!,
+        ),
+        home: home,
       ),
-      home: home,
     ),
-  ));
+  );
   await _settle(tester);
   return e;
 }
@@ -207,13 +227,15 @@ void main() {
       expect(find.text('Chennai'), findsOneWidget);
       expect(find.text('Hospital not known'), findsOneWidget);
       // Unknown bucket last.
-      expect(tester.getTopLeft(find.text('Hospital not known')).dy,
-          greaterThan(tester.getTopLeft(find.text('Apollo Hospital')).dy));
+      expect(
+        tester.getTopLeft(find.text('Hospital not known')).dy,
+        greaterThan(tester.getTopLeft(find.text('Apollo Hospital')).dy),
+      );
 
       await _tap(tester, find.byKey(const ValueKey('hospitalTile-1')));
       expect(find.text('Kanimozhi · Lab tests · Apollo Hospital'), findsOneWidget);
       expect(find.text('20 October 2026'), findsOneWidget);
-      expect(find.text('Report date / Date on document'), findsOneWidget);
+      expect(find.text('Date on document / Report date'), findsOneWidget);
 
       await _tap(tester, find.byKey(ValueKey('dateGroup-${_day.toIso8601String()}')));
       expect(find.text('Blood count K'), findsOneWidget);
@@ -263,15 +285,16 @@ void main() {
       expect(find.text('20 October 2026 · 10:30 · Appointment date'), findsOneWidget);
     });
 
-    testWidgets('Everyone shows the Family list; a person opens their categories without changing Viewing',
-        (tester) async {
+    testWidgets('Everyone shows the Family list; a person opens their categories without changing Viewing', (
+      tester,
+    ) async {
       final env = await _pump(tester, const RecordsTab());
       expect(find.text('Family'), findsOneWidget);
       expect(find.byKey(const ValueKey('familyRow-1')), findsOneWidget);
       expect(find.byKey(const ValueKey('familyRow-2')), findsOneWidget);
       expect(find.byKey(const ValueKey('familyRow-unassigned')), findsOneWidget);
       expect(find.text('5 records'), findsOneWidget, reason: 'K: 4 documents + 1 appointment');
-      expect(find.bySemanticsLabel('Lab tests: 3'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('Lab tests: 3')), findsOneWidget);
 
       await _tap(tester, find.byKey(const ValueKey('familyRow-2')));
       expect(find.byType(PersonRecordsScreen), findsOneWidget);
@@ -322,7 +345,13 @@ void main() {
       await _tap(tester, find.widgetWithText(FilledButton, 'Link'));
       expect(env.world.visits, hasLength(1));
       expect(env.world.visits.single.personId, 1);
-      expect([for (final d in env.world.docs) if (d.hospitalVisitId == 1) d.id], [1, 2, 3]);
+      expect(
+        [
+          for (final d in env.world.docs)
+            if (d.hospitalVisitId == 1) d.id,
+        ],
+        [1, 2, 3],
+      );
       expect(env.world.appointments.single.hospitalVisitId, 1);
       expect(find.byKey(const ValueKey('visitSuggestion')), findsNothing);
     });
@@ -343,7 +372,13 @@ void main() {
       await _tap(tester, find.byKey(ValueKey('createVisit-${_day.toIso8601String()}')));
       expect(find.text('Visit created'), findsOneWidget);
       expect(env.world.visits.single.visitDate, _day);
-      expect([for (final d in env.world.docs) if (d.hospitalVisitId != null) d.id], [1, 2]);
+      expect(
+        [
+          for (final d in env.world.docs)
+            if (d.hospitalVisitId != null) d.id,
+        ],
+        [1, 2],
+      );
       expect(find.byKey(ValueKey('createVisit-${_day.toIso8601String()}')), findsNothing, reason: 'all linked');
       // The record cards now show the visit chip.
       await _tap(tester, find.byKey(ValueKey('dateGroup-${_day.toIso8601String()}')));
@@ -375,10 +410,12 @@ void main() {
       final env = _world(linked: true);
       await _pump(
         tester,
-        Builder(
-          builder: (context) => TextButton(
-            onPressed: () => addToVisit(context, const VisitTarget.document(2, personId: 1, hospitalId: 1)),
-            child: const Text('go'), // l10n-ignore: test
+        Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => addToVisit(context, const VisitTarget.document(2, personId: 1, hospitalId: 1)),
+              child: const Text('go'), // l10n-ignore: test
+            ),
           ),
         ),
         env: env,
@@ -393,33 +430,35 @@ void main() {
 
     testWidgets('"Add to a visit…" refuses another person\'s record with a message', (tester) async {
       final env = _world(
-        visits: [
-          HospitalVisit(id: 7, personId: 2, hospitalId: 1, visitDate: _day, createdAt: _day, updatedAt: _day),
-        ],
+        visits: [HospitalVisit(id: 7, personId: 2, hospitalId: 1, visitDate: _day, createdAt: _day, updatedAt: _day)],
       );
       await _pump(
         tester,
-        Builder(
-          builder: (context) => Column(
-            children: [
-              // A stale owner: record 1 belongs to person 1, not 2.
-              TextButton(
-                onPressed: () => addToVisit(context, const VisitTarget.document(1, personId: 2)),
-                child: const Text('stale'), // l10n-ignore: test
-              ),
-              TextButton(
-                onPressed: () => addToVisit(context, const VisitTarget.document(6, personId: null)),
-                child: const Text('unassigned'), // l10n-ignore: test
-              ),
-            ],
+        Scaffold(
+          body: Builder(
+            builder: (context) => Column(
+              children: [
+                // A stale owner: record 1 belongs to person 1, not 2.
+                TextButton(
+                  onPressed: () => addToVisit(context, const VisitTarget.document(1, personId: 2)),
+                  child: const Text('stale'), // l10n-ignore: test
+                ),
+                TextButton(
+                  onPressed: () => addToVisit(context, const VisitTarget.document(6, personId: null)),
+                  child: const Text('unassigned'), // l10n-ignore: test
+                ),
+              ],
+            ),
           ),
         ),
         env: env,
       );
       await _tap(tester, find.text('stale'));
       await _tap(tester, find.byKey(const ValueKey('visitOption-7')));
-      expect(find.text('This record belongs to someone else. It can only be added to their own visits.'),
-          findsOneWidget);
+      expect(
+        find.text('This record belongs to someone else. It can only be added to their own visits.'),
+        findsOneWidget,
+      );
       expect(env.world.visitRepo.refused, ['document 1']);
       expect(env.world.docs.firstWhere((d) => d.id == 1).hospitalVisitId, isNull);
 

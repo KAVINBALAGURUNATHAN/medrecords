@@ -18,8 +18,8 @@ class FakeRecordsWorld {
     List<Hospital>? hospitals,
     List<HospitalVisit>? visits,
     this.personIds = const {},
-  })  : hospitals = hospitals ?? [],
-        visits = visits ?? [];
+  }) : hospitals = hospitals ?? [],
+       visits = visits ?? [];
 
   final List<MedicalDocument> docs;
   final List<Appointment> appointments;
@@ -67,43 +67,47 @@ class FakeRecordsWorld {
       final cat = RecordCategory.of(d);
       if (category != null && cat != category) continue;
       final h = hospital(d.hospitalId);
-      out.add(RecordEntry(
-        source: RecordSource.document,
-        id: d.id,
-        personId: d.personId,
-        category: cat,
-        title: d.title,
-        documentType: d.type,
-        relevantDate: relevantDateOfDocument(d),
-        hospitalId: h?.id,
-        hospitalName: h?.name,
-        hospitalLocation: h?.location,
-        printedHospital: d.hospital,
-        hospitalVisitId: d.hospitalVisitId,
-        extractionSource: d.extractionSource,
-        extractionEngine: d.extractionEngine,
-        addedAt: d.createdAt,
-      ));
+      out.add(
+        RecordEntry(
+          source: RecordSource.document,
+          id: d.id,
+          personId: d.personId,
+          category: cat,
+          title: d.title,
+          documentType: d.type,
+          relevantDate: relevantDateOfDocument(d),
+          hospitalId: h?.id,
+          hospitalName: h?.name,
+          hospitalLocation: h?.location,
+          printedHospital: d.hospital,
+          hospitalVisitId: d.hospitalVisitId,
+          extractionSource: d.extractionSource,
+          extractionEngine: d.extractionEngine,
+          addedAt: d.createdAt,
+        ),
+      );
     }
     if (category == null || category == RecordCategory.appointments) {
       for (final a in appointments) {
         if (!filter.matchesPersonId(a.personId)) continue;
         final h = hospital(a.hospitalId);
-        out.add(RecordEntry(
-          source: RecordSource.appointment,
-          id: a.id,
-          personId: a.personId,
-          category: RecordCategory.appointments,
-          title: a.doctor ?? a.hospital ?? DocumentType.appointment.label,
-          relevantDate: relevantDateOfAppointment(a),
-          hospitalId: h?.id,
-          hospitalName: h?.name,
-          hospitalLocation: h?.location,
-          printedHospital: a.hospital,
-          hospitalVisitId: a.hospitalVisitId,
-          appointmentTime: a.time,
-          addedAt: a.createdAt,
-        ));
+        out.add(
+          RecordEntry(
+            source: RecordSource.appointment,
+            id: a.id,
+            personId: a.personId,
+            category: RecordCategory.appointments,
+            title: a.doctor ?? a.hospital ?? DocumentType.appointment.label,
+            relevantDate: relevantDateOfAppointment(a),
+            hospitalId: h?.id,
+            hospitalName: h?.name,
+            hospitalLocation: h?.location,
+            printedHospital: a.hospital,
+            hospitalVisitId: a.hospitalVisitId,
+            appointmentTime: a.time,
+            addedAt: a.createdAt,
+          ),
+        );
       }
     }
     out.sort((a, b) {
@@ -119,40 +123,45 @@ class FakeRecordsWorld {
   }
 }
 
-MedicalDocument copyDoc(MedicalDocument d, {int? visitId, int? hospitalId, bool keepVisit = true, bool keepHospital = true}) =>
-    MedicalDocument(
-      id: d.id,
-      type: d.type,
-      title: d.title,
-      fileRef: d.fileRef,
-      fileKind: d.fileKind,
-      createdAt: d.createdAt,
-      documentDate: d.documentDate,
-      reportDate: d.reportDate,
-      doctor: d.doctor,
-      hospital: d.hospital,
-      personId: d.personId,
-      extractionSource: d.extractionSource,
-      extractionEngine: d.extractionEngine,
-      labResults: d.labResults,
-      medicines: d.medicines,
-      hospitalId: keepHospital ? d.hospitalId : hospitalId,
-      hospitalVisitId: visitId ?? (keepVisit ? d.hospitalVisitId : null),
-    );
+MedicalDocument copyDoc(
+  MedicalDocument d, {
+  int? visitId,
+  int? hospitalId,
+  bool keepVisit = true,
+  bool keepHospital = true,
+}) => MedicalDocument(
+  id: d.id,
+  type: d.type,
+  title: d.title,
+  fileRef: d.fileRef,
+  fileKind: d.fileKind,
+  createdAt: d.createdAt,
+  documentDate: d.documentDate,
+  reportDate: d.reportDate,
+  doctor: d.doctor,
+  hospital: d.hospital,
+  personId: d.personId,
+  extractionSource: d.extractionSource,
+  extractionEngine: d.extractionEngine,
+  labResults: d.labResults,
+  medicines: d.medicines,
+  hospitalId: keepHospital ? d.hospitalId : hospitalId,
+  hospitalVisitId: visitId ?? (keepVisit ? d.hospitalVisitId : null),
+);
 
 Appointment copyAppointment(Appointment a, {int? visitId, int? hospitalId, bool keepHospital = true}) => Appointment(
-      id: a.id,
-      date: a.date,
-      createdAt: a.createdAt,
-      updatedAt: a.updatedAt,
-      time: a.time,
-      doctor: a.doctor,
-      hospital: a.hospital,
-      notes: a.notes,
-      personId: a.personId,
-      hospitalId: keepHospital ? a.hospitalId : hospitalId,
-      hospitalVisitId: visitId,
-    );
+  id: a.id,
+  date: a.date,
+  createdAt: a.createdAt,
+  updatedAt: a.updatedAt,
+  time: a.time,
+  doctor: a.doctor,
+  hospital: a.hospital,
+  notes: a.notes,
+  personId: a.personId,
+  hospitalId: keepHospital ? a.hospitalId : hospitalId,
+  hospitalVisitId: visitId,
+);
 
 class FakeRecordsBrowser implements RecordsBrowser {
   FakeRecordsBrowser(this.w);
@@ -191,8 +200,12 @@ class FakeRecordsBrowser implements RecordsBrowser {
       dateGroupsIn(w.entries(filter, category: category), hospital);
 
   @override
-  Future<List<RecordEntry>> records(PersonFilter filter, RecordCategory category, HospitalRef hospital, DateTime? date) async =>
-      recordsAt(w.entries(filter, category: category), hospital, date);
+  Future<List<RecordEntry>> records(
+    PersonFilter filter,
+    RecordCategory category,
+    HospitalRef hospital,
+    DateTime? date,
+  ) async => recordsAt(w.entries(filter, category: category), hospital, date);
 
   @override
   Future<List<RecordEntry>> entries(PersonFilter filter, {RecordCategory? category}) async =>
@@ -203,7 +216,8 @@ class FakeHospitalRepository implements HospitalRepository {
   FakeHospitalRepository(this.w);
   final FakeRecordsWorld w;
 
-  List<Hospital> _sorted() => List.of(w.hospitals)..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+  List<Hospital> _sorted() =>
+      List.of(w.hospitals)..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
 
   @override
   Stream<List<Hospital>> watchAll() async* {
@@ -335,7 +349,10 @@ class FakeHospitalVisitRepository implements HospitalVisitRepository {
     return w.visits[i];
   }
 
-  List<HospitalVisit> _for(int personId) => [for (final v in w.visits) if (v.personId == personId) v];
+  List<HospitalVisit> _for(int personId) => [
+    for (final v in w.visits)
+      if (v.personId == personId) v,
+  ];
 
   @override
   Stream<List<HospitalVisit>> watchForPerson(int personId) async* {
@@ -391,8 +408,14 @@ class FakeHospitalVisitRepository implements HospitalVisitRepository {
     if (v == null) return null;
     return HospitalVisitContents(
       visit: v,
-      documents: [for (final d in w.docs) if (d.hospitalVisitId == visitId) d],
-      appointments: [for (final a in w.appointments) if (a.hospitalVisitId == visitId) a],
+      documents: [
+        for (final d in w.docs)
+          if (d.hospitalVisitId == visitId) d,
+      ],
+      appointments: [
+        for (final a in w.appointments)
+          if (a.hospitalVisitId == visitId) a,
+      ],
     );
   }
 
@@ -411,8 +434,14 @@ class FakeHospitalVisitRepository implements HospitalVisitRepository {
             personId: personId,
             hospitalId: key.$1,
             date: key.$2,
-            documentIds: [for (final e in value) if (e.source == RecordSource.document) e.id],
-            appointmentIds: [for (final e in value) if (e.source == RecordSource.appointment) e.id],
+            documentIds: [
+              for (final e in value)
+                if (e.source == RecordSource.document) e.id,
+            ],
+            appointmentIds: [
+              for (final e in value)
+                if (e.source == RecordSource.appointment) e.id,
+            ],
           ),
     ]..sort((a, b) => b.date.compareTo(a.date));
   }

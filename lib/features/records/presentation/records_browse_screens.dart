@@ -103,13 +103,15 @@ class RecordsModeSwitch extends StatelessWidget {
             borderRadius: BorderRadius.circular(AppRadius.control + AppSpacing.xs),
             border: Border.all(color: AppColors.border),
           ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              segment(RecordsView.byCategory, l.recViewByCategory, AppIcons.category),
-              const SizedBox(width: AppSpacing.xs),
-              segment(RecordsView.timeline, l.recViewTimeline, AppIcons.timeline),
-            ],
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                segment(RecordsView.byCategory, l.recViewByCategory, AppIcons.category),
+                const SizedBox(width: AppSpacing.xs),
+                segment(RecordsView.timeline, l.recViewTimeline, AppIcons.timeline),
+              ],
+            ),
           ),
         ),
       ),
@@ -533,7 +535,10 @@ class HospitalDatesScreen extends StatelessWidget {
               for (final g in groups)
                 Builder(builder: (context) {
                   final records = recordsAt(entries, hospital, g.date);
-                  final kinds = {for (final r in records) dateKindLabel(r.relevantDate.kind, l)}.join(' / ');
+                  final kinds = ({for (final r in records) r.relevantDate.kind}.toList()
+                        ..sort((a, b) => a.index.compareTo(b.index)))
+                      .map((k) => dateKindLabel(k, l))
+                      .join(' / ');
                   final unlinked = records.where((r) => r.hospitalVisitId == null).toList();
                   final personId = filter.personId;
                   final canCreate = personId != null && g.date != null && unlinked.isNotEmpty && scope.hospitalVisits != null;
