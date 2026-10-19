@@ -13,6 +13,7 @@ import '../../features/appointments/domain/appointment_date_origin.dart';
 import '../../features/documents/data/documents_table.dart';
 import '../../features/emergency/data/emergency_table.dart';
 import '../../features/medicines/data/medicines_tables.dart';
+import '../../features/records/data/hospitals_table.dart';
 import 'app_database.steps.dart';
 
 part 'app_database.g.dart';
@@ -21,7 +22,7 @@ part 'app_database.g.dart';
   // Order matters for backup restore: rows are inserted in this order
   // (referenced tables first) and deleted in reverse.
   tables: [
-    People, Documents, LabResults, Medicines, ImagingReports, MedicalBills, BillItems, //
+    People, Hospitals, HospitalVisits, Documents, LabResults, Medicines, ImagingReports, MedicalBills, BillItems, //
     MedicationPlans, Reminders, EmergencyInfo, Appointments, DoseLog,
   ],
 )
@@ -54,7 +55,7 @@ class AppDatabase extends _$AppDatabase {
   /// Bump this and add a step in [migration] for every schema change.
   /// Then run: dart run drift_dev make-migrations
   @override
-  int get schemaVersion => 14;
+  int get schemaVersion => 15;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(

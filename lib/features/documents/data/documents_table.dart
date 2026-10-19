@@ -1,5 +1,7 @@
 import 'package:drift/drift.dart';
 
+import '../../records/data/hospitals_table.dart';
+
 /// A family member whose records are kept in the app (v6). Only what the
 /// user typed: a name and an optional relation ("Me", "Mother").
 @DataClassName('PersonRow')
@@ -20,6 +22,8 @@ class People extends Table {
 @TableIndex(name: 'documents_timeline_idx', columns: {#documentDate, #createdAt})
 @TableIndex(name: 'documents_content_hash_idx', columns: {#contentHash})
 @TableIndex(name: 'documents_person_id_idx', columns: {#personId})
+@TableIndex(name: 'documents_hospital_id_idx', columns: {#hospitalId})
+@TableIndex(name: 'documents_hospital_visit_id_idx', columns: {#hospitalVisitId})
 class Documents extends Table {
   IntColumn get id => integer().autoIncrement()();
 
@@ -128,6 +132,18 @@ class Documents extends Table {
 
   /// FollowUpIntervalUnit.dbValue: days / weeks / months.
   TextColumn get followUpIntervalUnit => text().nullable()();
+
+  // ---- v15: organising by hospital and visit ----
+
+  /// The hospital this record is filed under (matched from [hospital],
+  /// which keeps the name as printed). Null = unknown hospital.
+  IntColumn get hospitalId =>
+      integer().nullable().references(Hospitals, #id, onDelete: KeyAction.setNull)();
+
+  /// The hospital visit (of the same person) this record belongs to, set
+  /// only by the user. Not the printed Visit ID ([visitId]).
+  IntColumn get hospitalVisitId =>
+      integer().nullable().references(HospitalVisits, #id, onDelete: KeyAction.setNull)();
 }
 
 @DataClassName('LabResultRow')

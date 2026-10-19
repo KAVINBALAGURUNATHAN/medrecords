@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../documents/data/documents_table.dart';
+import '../../records/data/hospitals_table.dart';
 
 /// A doctor appointment the user scheduled (v12). The one appointment
 /// system: a follow-up written on a document is document information that
@@ -10,6 +11,8 @@ import '../../documents/data/documents_table.dart';
 @TableIndex(name: 'appointments_date_idx', columns: {#date})
 @TableIndex(name: 'appointments_person_id_idx', columns: {#personId})
 @TableIndex(name: 'appointments_source_document_id_idx', columns: {#sourceDocumentId})
+@TableIndex(name: 'appointments_hospital_id_idx', columns: {#hospitalId})
+@TableIndex(name: 'appointments_hospital_visit_id_idx', columns: {#hospitalVisitId})
 class Appointments extends Table {
   IntColumn get id => integer().autoIncrement()();
 
@@ -63,4 +66,13 @@ class Appointments extends Table {
   /// A second alert on the morning of the appointment day (8:00 AM), on
   /// top of [reminderOffset] (v14). Off unless the user turns it on.
   BoolColumn get reminderMorningOf => boolean().withDefault(const Constant(false))();
+
+  /// v15: the hospital matched from [hospital] (kept as typed); null =
+  /// unknown hospital.
+  IntColumn get hospitalId =>
+      integer().nullable().references(Hospitals, #id, onDelete: KeyAction.setNull)();
+
+  /// v15: the hospital visit (same person) it belongs to; set by the user.
+  IntColumn get hospitalVisitId =>
+      integer().nullable().references(HospitalVisits, #id, onDelete: KeyAction.setNull)();
 }
