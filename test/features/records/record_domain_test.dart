@@ -1,0 +1,96 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:medrecords/features/appointments/domain/appointment.dart';
+import 'package:medrecords/features/documents/domain/document_type.dart';
+import 'package:medrecords/features/documents/domain/medical_details.dart';
+import 'package:medrecords/features/documents/domain/medical_document.dart';
+import 'package:medrecords/features/records/domain/hospital_name.dart';
+import 'package:medrecords/features/records/domain/record_category.dart';
+
+/// Synthetic names only.
+void main() {
+  group('hospitalMatchKey', () {
+    test('company forms, plurals, case and punctuation fold to one key', () {
+      for (final name in [
+        'Apollo Hospitals Pvt Ltd',
+        'APOLLO HOSPITAL',
+        'Apollo Hospitals Pvt. Ltd.',
+        'Apollo Hospital Private Limited',
+        'apollo   hospital, ltd',
+        'The Apollo Hospital',
+        'Apollo Hosp.',
+        'AP0LLO H0SPITAL', // OCR: zero for O
+        'Apo||o Hospital', // OCR: bars for l
+      ]) {
+        expect(hospitalMatchKey(name), 'apollo hospital', reason: name);
+      }
+    });
+
+    test('different hospitals and blank names', () {
+      expect(hospitalMatchKey('City Clinic'), isNot(hospitalMatchKey('City Hospital')));
+      expect(hospitalMatchKey('Sunrise Diagnostics Centre'), 'sunrise diagnostic center');
+      expect(hospitalMatchKey('Ward 10 Clinic'), 'ward 10 clinic', reason: 'plain numbers are kept');
+      expect(hospitalMatchKey('   '), '');
+      expect(hospitalMatchKey('Ltd'), 'ltd', reason: 'never an empty key for a non-blank name');
+    });
+
+    test('similar names within a small edit distance', () {
+      expect(keysSimilar('apollo hospital', 'apolo hospital'), isTrue);
+      expect(keysSimilar('apollo hospital', 'appolo hospital'), isTrue);
+      expect(keysSimilar('apollo hospital', 'appolo hospitl'), isFalse, reason: '3 edits is too far');
+      expect(keysSimilar('apollo hospital', 'city hospital'), isFalse);
+      expect(keysSimilar('abc', 'abd'), isFalse, reason: 'short names must match exactly');
+      expect(editDistance('kitten', 'sitting'), 3);
+    });
+  });
+
+  group('categories', () {
+    test('every document type maps to one category', () {
+      RecordCategory c(DocumentType t, {bool meds = false}) => RecordCategory.forType(t, hasMedicines: meds);
+      expect(c(DocumentType.labReport), RecordCategory.labTests);
+      expect(c(DocumentType.scan), RecordCategory.labTests);
+      expect(c(DocumentType.invoice), RecordCategory.billsReceipts);
+      expect(c(DocumentType.appointment), RecordCategory.appointments);
+      expect(c(DocumentType.prescription), RecordCategory.prescriptionsMedicines);
+      expect(c(DocumentType.doctorVisit, meds: true), RecordCategory.prescriptionsMedicines);
+      expect(c(DocumentType.doctorVisit), RecordCategory.otherRecords);
+      for (final t in [DocumentType.dischargeSummary, DocumentType.vaccination, DocumentType.referral, DocumentType.other]) {
+        expect(c(t), RecordCategory.otherRecords, reason: t.name);
+      }
+    });
+
+    MedicalDocument doc(DocumentType type, {DateTime? date, DateTime? report, bool meds = false}) => MedicalDocument(
+          id: 1,
+          type: type,
+          title: 'Synthetic',
+          fileRef: 'x',
+          fileKind: DocumentFileKind.pdf,
+          createdAt: DateTime(2026, 10, 1, 9, 30), // upload date: never used
+          documentDate: date,
+          reportDate: report,
+          medicines: meds ? const [Medicine(name: 'Synthetic Tab 5mg')] : const [],
+        );
+
+    test('relevant date and its kind per category; never the upload date', () {
+      expect(relevantDateOfDocument(doc(DocumentType.labReport, date: DateTime(2026, 9, 1), report: DateTime(2026, 9, 3))),
+          RelevantDate(DateTime(2026, 9, 3), DateKind.reportDate));
+      expect(relevantDateOfDocument(doc(DocumentType.labReport, date: DateTime(2026, 9, 1))),
+          RelevantDate(DateTime(2026, 9, 1), DateKind.printedOnDocument));
+      expect(relevantDateOfDocument(doc(DocumentType.invoice, date: DateTime(2026, 9, 2))),
+          RelevantDate(DateTime(2026, 9, 2), DateKind.billDate));
+      expect(relevantDateOfDocument(doc(DocumentType.doctorVisit, date: DateTime(2026, 9, 4), meds: true)),
+          RelevantDate(DateTime(2026, 9, 4), DateKind.printedOnDocument));
+      expect(RecordCategory.of(doc(DocumentType.doctorVisit, meds: true)), RecordCategory.prescriptionsMedicines);
+      for (final t in DocumentType.values) {
+        final r = relevantDateOfDocument(doc(t));
+        expect(r.isUnknown, isTrue, reason: '${t.name}: no printed date -> date unknown, not the upload date');
+      }
+      final appt = Appointment(
+        id: 1,
+        date: DateTime(2026, 11, 5),
+        createdAt: DateTime(2026, 10, 1),
+        updatedAt: DateTime(2026, 10, 1),
+      );
+      expect(relevantDateOfAppointment(appt), RelevantDate(DateTime(2026, 11, 5), DateKind.appointmentDate));
+    });
+  });
+}
