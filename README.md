@@ -136,6 +136,16 @@ Benchmarks (synthetic only): `EXTRACTORS=rules flutter test test_messy/extractor
 
 Schema v12 adds the follow-up as document information (`documents.follow_up_kind`, `follow_up_interval_value`, `follow_up_interval_unit`; NULL for older rows, where the kind is worked out from the written follow-up when read) and the `appointments` table (the one appointment system; person and source document links are `ON DELETE SET NULL`). Open follow-up visit reminders are converted into appointments in the same step (earliest per record, same alert time; any second visit reminder stays as it was).
 
+Schema v15 organises records as Patient → Category → Hospital → Date (data layer in `lib/features/records/`):
+
+- `hospitals` (shared by the family): `name`, `location`, unique `match_key` (`hospitalMatchKey`: lowercase, punctuation removed, OCR look-alikes 0→o / 1,| →l inside words, "hospitals"→"hospital", "centre"→"center", leading "the" and trailing "pvt ltd" / "private limited" / "ltd" dropped).
+- `hospital_visits` (per person, created only by the user): `person_id` → `people` `ON DELETE CASCADE`, `hospital_id` `ON DELETE SET NULL`, date-only `visit_date`, `notes`.
+- `documents` and `appointments` gain `hospital_id` and `hospital_visit_id` (both `ON DELETE SET NULL`). The printed `hospital` text and `visit_id` are never changed.
+- The v14→v15 step creates one hospital per distinct match key from `documents.hospital` (by id) then `appointments.hospital` (first name seen is the display name, first `facility_location` the location) and sets `hospital_id`. No visits are created.
+- Saving or editing a document / appointment files it under the hospital with the same match key (created if new); unchanged text keeps its hospital (so merges stick).
+- A record can only be in a visit of its own person (`RecordOwnership`, the one place for the rule); unassigned records cannot be linked, and a record moved to another person leaves the old visit.
+- Categories (`RecordCategory`, no table): lab reports and scans → Lab tests; invoices → Bills; appointment slips and the appointments table → Appointments; prescriptions and doctor visits that list medicines → Prescriptions; everything else (incl. doctor visits without medicines) → Other. Filed under: lab tests report date, else document date; bills the bill (document) date; appointments their day; others the document date. Never the import date: no date → "date unknown".
+
 Schema v13 adds the `dose_log` table (`plan_id` → `medication_plans` `ON DELETE CASCADE`, nullable `person_id`, `scheduled_at`, `status` taken/skipped/missed, `acted_at`, `created_at`; unique `(plan_id, scheduled_at)`) and `medication_plans.dose_log_from`, set to the upgrade time for existing plans so days before the dose log are never shown as missed.
 
 ### Today screen, dose log and notification actions
