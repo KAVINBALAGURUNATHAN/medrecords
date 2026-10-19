@@ -742,7 +742,7 @@ class _AppointmentEntry extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(context.l10n.docTypeAppointment, style: theme.textTheme.labelLarge?.copyWith(color: AppColors.primary)),
+                    Text(context.l10n.apptSingle, style: theme.textTheme.labelLarge?.copyWith(color: AppColors.primary)),
                     Text(
                       '${formatLongDate(a.date)}, ${a.time == null ? context.l10n.tlTimeNotSet : formatClockTime12(a.time!)}',
                       style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600, color: AppColors.navy),

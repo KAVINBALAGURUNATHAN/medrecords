@@ -2,6 +2,7 @@ import '../../../core/utils/clock_time.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../l10n/l10n.dart';
 import '../../appointments/domain/appointment.dart';
+import '../../appointments/domain/visit_duplicates.dart' show visitReminderCoveredByAppointment;
 import 'dose_time.dart';
 import 'dose_trends.dart';
 import 'medication_plan.dart';
@@ -231,6 +232,8 @@ abstract final class NotificationText {
 /// - One-off reminders with notify on, not done and whose alert time
 ///   ([Reminder.alertAt] with [untimedAlertTime]) is still in the future.
 /// - Appointments whose reminder the user turned on, still in the future.
+///   A follow-up reminder for the same visit (same record, or same person
+///   and day) is then left out, so one visit gives one alert.
 /// - With [missedNudge] (off by default): one notification today at
 ///   [missedNudgeTime] when doses of today were not marked and will count
 ///   as missed by then. Marking them reschedules, which drops it.
@@ -303,6 +306,9 @@ abstract final class NotificationPlanner {
       // on its day at the user's setting; without that setting, never.
       final at = r.alertAt(untimedAlertTime);
       if (!r.notify || r.done || at == null || !at.isAfter(now) || r.id > NotificationIds.maxReminderId) continue;
+      // A follow-up reminder for a visit that is also in the Visit
+      // Schedule with its own reminder: that one alerts, not both.
+      if (visitReminderCoveredByAppointment(r, appointments, visitDay: visits[r.documentId]?.date)) continue;
       out.add(PlannedNotification(
         id: NotificationIds.reminder(r.id),
         at: at,

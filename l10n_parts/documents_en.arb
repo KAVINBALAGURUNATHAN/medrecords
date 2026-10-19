@@ -384,9 +384,9 @@
     }
   },
   "docCheckAgainstOriginal": "Check this against the original document.",
-  "docScheduleAppointment": "Schedule appointment",
+  "docScheduleAppointment": "Schedule a visit",
   "docNoFollowUp": "No next visit written on this record",
-  "docAppointmentScheduled": "Appointment scheduled: {when}",
+  "docAppointmentScheduled": "Visit scheduled: {when}",
   "@docAppointmentScheduled": {
     "placeholders": {
       "when": {
@@ -394,7 +394,7 @@
       }
     }
   },
-  "docViewAppointment": "View appointment",
+  "docViewAppointment": "View scheduled visit",
   "dateFilterAll": "All time",
   "dateFilterThisMonth": "This month",
   "dateFilterLast3Months": "Last 3 months",

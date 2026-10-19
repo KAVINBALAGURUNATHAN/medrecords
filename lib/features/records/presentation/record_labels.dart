@@ -13,7 +13,7 @@ extension RecordCategoryLabels on RecordCategory {
   String label(AppLocalizations l) => switch (this) {
         RecordCategory.labTests => l.recCatLabTests,
         RecordCategory.billsReceipts => l.recCatBills,
-        RecordCategory.appointments => l.apptTitle,
+        RecordCategory.appointments => l.recCatAppointments,
         RecordCategory.prescriptionsMedicines => l.recCatPrescriptions,
         RecordCategory.otherRecords => l.recCatOther,
       };

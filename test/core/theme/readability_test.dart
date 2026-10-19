@@ -314,7 +314,7 @@ void main() {
       // One main action (Set reminder); Edit once; Delete only in the menu.
       expect(find.byType(FilledButton), findsOneWidget);
       expect(find.text('Edit'), findsOneWidget);
-      expect(find.text('Delete appointment'), findsNothing);
+      expect(find.text('Delete scheduled visit'), findsNothing);
     });
   });
 }

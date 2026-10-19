@@ -71,7 +71,7 @@
     }
   },
   "apptWarnBeforeDocTitle": "Before the document date",
-  "apptWarnBeforeDoc": "This appointment is before the document date ({date}). Save anyway?",
+  "apptWarnBeforeDoc": "This visit is before the document date ({date}). Save anyway?",
   "@apptWarnBeforeDoc": {
     "placeholders": {
       "date": {
@@ -81,7 +81,7 @@
   },
   "apptSaveAnyway": "Save anyway",
   "apptWarnPastTitle": "Date has passed",
-  "apptWarnPast": "This date has passed. Save as a past appointment?",
+  "apptWarnPast": "This date has passed. Save as a past visit?",
   "apptSaveAsPast": "Save as past",
   "apptReminderPassed": "The reminder time has already passed; no notification will be sent.",
   "apptDateNotSpecified": "date not specified",
@@ -129,9 +129,9 @@
     }
   },
   "apptCheckOriginal": "Check this against the original document.",
-  "apptSchedule": "Schedule appointment",
+  "apptSchedule": "Schedule a visit",
   "apptNoFollowUp": "No next visit written on this record",
-  "apptScheduled": "Appointment scheduled: {when}",
+  "apptScheduled": "Visit scheduled: {when}",
   "@apptScheduled": {
     "placeholders": {
       "when": {
@@ -139,13 +139,13 @@
       }
     }
   },
-  "apptViewAppointment": "View appointment",
-  "apptTitle": "Appointments",
-  "apptNew": "New appointment",
-  "apptNewTooltip": "Add a new appointment",
-  "apptLoadError": "Unable to load your appointments.",
-  "apptEmptyTitle": "No appointments yet",
-  "apptEmptyFor": "No appointments for {name}",
+  "apptViewAppointment": "View scheduled visit",
+  "apptTitle": "Visit Schedule",
+  "apptNew": "Schedule a visit",
+  "apptNewTooltip": "Schedule a new doctor visit",
+  "apptLoadError": "Unable to load your Visit Schedule.",
+  "apptEmptyTitle": "No visits scheduled yet",
+  "apptEmptyFor": "No visits scheduled for {name}",
   "@apptEmptyFor": {
     "placeholders": {
       "name": {
@@ -153,10 +153,10 @@
       }
     }
   },
-  "apptEmptyMessage": "Add a doctor appointment, or open a record and tap “Schedule appointment”.",
+  "apptEmptyMessage": "Schedule a doctor visit here, or open a record and tap “Schedule a visit”.",
   "apptUpcoming": "Upcoming",
   "apptPast": "Past",
-  "apptNoUpcoming": "No upcoming appointments.",
+  "apptNoUpcoming": "No upcoming visits.",
   "apptTimeNotSet": "Time not set",
   "apptForPerson": "For {name}",
   "@apptForPerson": {
@@ -167,7 +167,7 @@
     }
   },
   "apptNoReminder": "No reminder",
-  "apptViewOn": "View appointment on {date}",
+  "apptViewOn": "View visit on {date}",
   "@apptViewOn": {
     "placeholders": {
       "date": {
@@ -176,21 +176,21 @@
     }
   },
   "apptView": "View",
-  "apptDeleteTitle": "Delete this appointment?",
-  "apptDeleteWithReminder": "The appointment and its reminder will be removed. Your records are not changed.",
-  "apptDeleteMessage": "The appointment will be removed. Your records are not changed.",
-  "apptDeleted": "Appointment deleted.",
+  "apptDeleteTitle": "Delete this scheduled visit?",
+  "apptDeleteWithReminder": "The scheduled visit and its reminder will be removed. Your records are not changed.",
+  "apptDeleteMessage": "The scheduled visit will be removed. Your records are not changed.",
+  "apptDeleted": "Scheduled visit deleted.",
   "apptDeleteFailed": "Unable to delete. Please try again.",
-  "apptLoadOneError": "Unable to load this appointment.",
-  "apptSingle": "Appointment",
-  "apptNotFound": "Appointment not found",
+  "apptLoadOneError": "Unable to load this scheduled visit.",
+  "apptSingle": "Scheduled visit",
+  "apptNotFound": "Scheduled visit not found",
   "apptMaybeDeleted": "It may have been deleted.",
   "apptDoctor": "Doctor",
   "apptHospital": "Hospital / clinic",
   "apptNotes": "Notes",
-  "apptEdit": "Edit appointment",
+  "apptEdit": "Edit scheduled visit",
   "apptMoreOptions": "More options",
-  "apptDeleteAction": "Delete appointment",
+  "apptDeleteAction": "Delete scheduled visit",
   "apptNoReminderSet": "No reminder set",
   "apptSetReminder": "Set reminder",
   "apptChangeReminder": "Change reminder",
@@ -198,11 +198,11 @@
   "apptAddedByYou": "Added by you (no source document)",
   "apptOpenRecord": "Open record",
   "apptViewOriginal": "View original document",
-  "apptDateHelp": "Appointment date",
-  "apptTimeHelp": "Appointment time",
+  "apptDateHelp": "Visit date",
+  "apptTimeHelp": "Visit time",
   "apptReminderTimeHelp": "Reminder time",
   "apptReminderDateHelp": "Reminder date",
-  "apptSaved": "Appointment saved.",
+  "apptSaved": "Visit scheduled.",
   "apptChangesSaved": "Changes saved.",
   "apptNotificationsOff": "Notifications are off for this app, so the reminder is only listed here.",
   "apptSaveFailed": "Unable to save. Please try again.",
@@ -210,16 +210,16 @@
   "apptChooseADate": "Choose a date",
   "apptChooseDate": "Choose date",
   "apptChangeDate": "Change date",
-  "apptDateError": "Choose the appointment date.",
+  "apptDateError": "Choose the visit date.",
   "apptTime": "Time",
   "apptNotSet": "Not set",
   "apptSetTime": "Set time",
   "apptChangeTime": "Change time",
   "apptClear": "Clear",
   "apptChangePerson": "Change family member",
-  "apptSave": "Save appointment",
+  "apptSave": "Save visit",
   "apptReminder": "Reminder",
-  "apptReminderOnSubtitle": "A notification before the appointment",
+  "apptReminderOnSubtitle": "A notification before the visit",
   "apptOff": "Off",
   "apptChooseDateTime": "Choose date and time",
   "apptReminderTimeIs": "Reminder time: {time}",
@@ -230,7 +230,7 @@
       }
     }
   },
-  "apptOnTheDay": "On the day of the appointment",
+  "apptOnTheDay": "On the day of the visit",
   "apptTheDayBefore": "The day before",
   "peopleAll": "All",
   "peopleUnassigned": "Unassigned",
@@ -494,8 +494,14 @@
       }
     }
   },
-  "todayAppointmentToday": "Appointment today",
+  "todayAppointmentToday": "Visit today",
   "todayTodayTimeNotSet": "Today, time not set",
+  "apptDupTitle": "This visit may already be scheduled",
+  "apptDupMessage": "Your Visit Schedule already has a visit for the same person, day and place:",
+  "apptDupOpenExisting": "Open existing",
+  "apptDupScheduleAnyway": "Schedule anyway",
+  "apptAlreadyLinkedTitle": "A visit is already scheduled from this record",
+  "apptAlreadyLinkedMessage": "Open it instead of scheduling another visit?",
   "appTitle": "Medical Records",
   "@appTitle": {
     "description": "App name (task switcher)."
@@ -967,9 +973,9 @@
     }
   },
   "docCheckAgainstOriginal": "Check this against the original document.",
-  "docScheduleAppointment": "Schedule appointment",
+  "docScheduleAppointment": "Schedule a visit",
   "docNoFollowUp": "No next visit written on this record",
-  "docAppointmentScheduled": "Appointment scheduled: {when}",
+  "docAppointmentScheduled": "Visit scheduled: {when}",
   "@docAppointmentScheduled": {
     "placeholders": {
       "when": {
@@ -977,7 +983,7 @@
       }
     }
   },
-  "docViewAppointment": "View appointment",
+  "docViewAppointment": "View scheduled visit",
   "dateFilterAll": "All time",
   "dateFilterThisMonth": "This month",
   "dateFilterLast3Months": "Last 3 months",
@@ -1363,7 +1369,7 @@
   "navMore": "More",
   "moreTitle": "More",
   "moreTrends": "Health",
-  "moreAppointments": "Appointments",
+  "moreAppointments": "Visit Schedule",
   "moreMedicineHistory": "Medicine history",
   "moreEmergencyCard": "Emergency card",
   "moreShareWithDoctor": "Share with doctor",
@@ -2192,7 +2198,7 @@
   "medFollowUp": "Follow-up",
   "medSetRemindersTitle": "Set reminders",
   "medFoundInRecordReminders": "Found in this record. Untick anything you do not want; tap an item to change it.",
-  "medFoundInRecordFollowUp": "Found in this record. You can schedule an appointment for it.",
+  "medFoundInRecordFollowUp": "Found in this record. You can schedule a visit for it.",
   "medTurnOnReminders": "{count, plural, =1{Turn on 1 reminder} other{Turn on {count} reminders}}",
   "@medTurnOnReminders": {
     "placeholders": {
@@ -2201,7 +2207,7 @@
       }
     }
   },
-  "medScheduleAppointment": "Schedule appointment",
+  "medScheduleAppointment": "Schedule a visit",
   "medSetTimes": "Set times",
   "medStatTaken": "Taken",
   "medStatMissed": "Missed",
@@ -3048,7 +3054,8 @@
   "recCatLabTestsHint": "Blood tests, scans, X-rays",
   "recCatBills": "Bills & receipts",
   "recCatBillsHint": "Hospital bills, pharmacy receipts",
-  "recCatAppointmentsHint": "Doctor appointments and appointment slips",
+  "recCatAppointments": "Appointments",
+  "recCatAppointmentsHint": "Appointment slips and scheduled visits",
   "recCatPrescriptions": "Prescriptions & medicines",
   "recCatPrescriptionsHint": "Medicines written by doctors",
   "recCatOther": "Other records",
@@ -3129,6 +3136,7 @@
   "recVisitCreated": "Visit created",
   "recVisitTitle": "Hospital visit",
   "recVisitRecords": "Records in this visit",
+  "recVisitScheduled": "From your Visit Schedule",
   "recVisitDelete": "Delete visit",
   "recVisitDeleteTitle": "Delete this visit?",
   "recVisitDeleteBody": "The records stay in your records. They are only taken out of this visit.",
@@ -3200,7 +3208,7 @@
   "recHospitalsSubtitle": "Edit names, merge duplicates",
   "recHospitalsHint": "Records are sorted under these names. The names printed on records never change.",
   "recHospitalsEmpty": "No hospitals yet",
-  "recHospitalsEmptyHint": "Hospitals are added from your records and appointments.",
+  "recHospitalsEmptyHint": "Hospitals are added from your records and Visit Schedule.",
   "recEditHospital": "Edit hospital",
   "recMergeDuplicates": "Merge duplicates",
   "recMergeSelectHint": "Select the hospitals that are the same place.",
@@ -3845,12 +3853,12 @@
   "todayNotAssignedToAnyone": "Not assigned to anyone",
   "todayNotAssigned": "Not assigned",
   "todayThisWeek": "This week",
-  "todayNextAppointment": "Next appointment",
+  "todayNextAppointment": "Next visit",
   "todayViewAll": "View all",
   "@todayViewAll": {
     "description": "Short text button next to the Today appointment heading; opens the list of all appointments."
   },
-  "todayViewAllAppointmentsSemantics": "View all appointments",
+  "todayViewAllAppointmentsSemantics": "View the Visit Schedule",
   "todayDueSoon": "Due soon",
   "todayRepeatTestWasDue": "Repeat test · was due on {date}",
   "@todayRepeatTestWasDue": {
@@ -3946,15 +3954,15 @@
     }
   },
   "todayView": "View",
-  "todayNoUpcomingAppointments": "No upcoming appointments",
-  "todayAddAppointmentAction": "Add appointment",
+  "todayNoUpcomingAppointments": "No upcoming visits",
+  "todayAddAppointmentAction": "Schedule a visit",
   "@todayAddAppointmentAction": {
     "description": "Small text button under the Today appointment heading when nothing is upcoming."
   },
   "todayAddReport": "Add a report",
   "todayAddReportText": "Take a photo of a prescription or lab report, or pick a PDF.",
   "todaySetRemindersText": "Get a reminder at each time, and mark doses taken here.",
-  "todayAddAppointment": "Add an appointment",
+  "todayAddAppointment": "Schedule a visit",
   "todayAddAppointmentText": "Keep the next doctor visit in one place.",
   "todayWelcome": "Welcome! Let’s get started",
   "todayThreeSteps": "Three simple steps. You can do them in any order.",

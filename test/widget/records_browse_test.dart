@@ -407,7 +407,7 @@ void main() {
       expect(find.text('Fasting sample'), findsOneWidget);
       expect(find.text('Lab tests'), findsOneWidget);
       expect(find.text('Blood count K'), findsOneWidget);
-      expect(find.text('Appointments'), findsOneWidget);
+      expect(find.text('From your Visit Schedule'), findsOneWidget);
       expect(find.text('Dr. Synthetic Meena'), findsOneWidget);
       expect(find.text('Thyroid K'), findsNothing);
 
@@ -551,7 +551,7 @@ void main() {
       await _tap(tester, find.byKey(const ValueKey('chooseHospital')));
       await _tap(tester, find.byKey(const ValueKey('hospitalOption-2')));
       expect(find.text('Filed under: City Lab'), findsOneWidget);
-      await _tap(tester, find.text('Save appointment'));
+      await _tap(tester, find.text('Save visit'));
       expect(repo.drafts.single.hospitalId, 2);
       expect(repo.drafts.single.hospital, 'Apollo Hospital', reason: 'typed text kept');
     });

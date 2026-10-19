@@ -126,7 +126,7 @@ void main() {
     // appointment], no tick box, never a visit reminder.
     expect(find.text('Follow-up'), findsOneWidget);
     expect(find.text('Next visit: 12 October 2026, 10:30 AM'), findsOneWidget);
-    expect(find.text('Schedule appointment'), findsOneWidget);
+    expect(find.text('Schedule a visit'), findsOneWidget);
     expect(find.byType(Checkbox), findsNWidgets(2));
 
     await tester.tap(find.text('Turn on 1 reminder'));
@@ -160,12 +160,12 @@ void main() {
     expect(find.text('Done'), findsOneWidget, reason: 'nothing to turn on');
     expect(env.appointments.appointments, isEmpty);
 
-    await tester.tap(find.text('Schedule appointment'));
+    await tester.tap(find.text('Schedule a visit'));
     await tester.pumpAndSettle();
     expect(find.byType(AppointmentFormScreen), findsOneWidget);
     expect(find.text('18 October 2026'), findsOneWidget, reason: '2 weeks after the document date (4 Oct)');
-    await tester.scrollUntilVisible(find.text('Save appointment'), 200, scrollable: find.byType(Scrollable).last);
-    await tester.tap(find.text('Save appointment'));
+    await tester.scrollUntilVisible(find.text('Save visit'), 200, scrollable: find.byType(Scrollable).last);
+    await tester.tap(find.text('Save visit'));
     await tester.pumpAndSettle();
     expect(env.appointments.appointments.single.date, DateTime(2026, 10, 18));
     expect(env.appointments.appointments.single.sourceDocumentId, 7);
@@ -241,10 +241,10 @@ void main() {
     final doc = _rx(followUpDate: DateTime(2026, 10, 12), followUpTime: '10:30');
     await _pump(tester, doc, before: doc);
     expect(find.text('Set reminders'), findsNothing);
-    expect(find.text('Schedule appointment'), findsNothing);
+    expect(find.text('Schedule a visit'), findsNothing);
 
     await _pump(tester, doc, before: _rx(followUpDate: DateTime(2026, 10, 12), followUpTime: '09:00'));
-    expect(find.text('Schedule appointment'), findsOneWidget);
+    expect(find.text('Schedule a visit'), findsOneWidget);
     expect(find.text('Tab Paracetamol 500 mg'), findsNothing, reason: 'medicines are not offered on edits');
   });
 
@@ -350,7 +350,7 @@ void main() {
       await tester.tap(find.text('Save changes'));
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
-      expect(find.text('Schedule appointment'), findsOneWidget);
+      expect(find.text('Schedule a visit'), findsOneWidget);
       await tester.tap(find.text('Done'));
       await tester.pumpAndSettle();
       expect(meds.reminders, isEmpty);

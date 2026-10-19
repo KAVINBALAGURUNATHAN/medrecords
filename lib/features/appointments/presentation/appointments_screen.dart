@@ -54,36 +54,33 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> with ActivePers
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return Scaffold(
-      appBar: AppBar(title: Text(l.apptTitle)),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _new,
-        icon: const Icon(AppIcons.add),
-        label: Text(l.apptNew),
-        tooltip: l.apptNewTooltip,
-      ),
-      body: StreamBuilder<List<Person>>(
-        stream: _people,
-        builder: (context, peopleSnap) => StreamBuilder<List<Appointment>>(
-          stream: _appointments,
-          builder: (context, snap) {
-            if (snap.hasError) {
-              AppLogger.error('appointments_load', snap.error!);
-              return ErrorState(message: l.apptLoadError);
-            }
-            final all = snap.data;
-            if (all == null) return const LoadingState();
+    return StreamBuilder<List<Person>>(
+      stream: _people,
+      builder: (context, peopleSnap) => StreamBuilder<List<Appointment>>(
+        stream: _appointments,
+        builder: (context, snap) {
+          Widget body;
+          var hasVisits = false;
+          final all = snap.data;
+          if (snap.hasError) {
+            AppLogger.error('appointments_load', snap.error!);
+            body = ErrorState(message: l.apptLoadError);
+          } else if (all == null) {
+            body = const LoadingState();
+          } else {
             final people = _people == null ? null : (peopleSnap.data ?? const <Person>[]);
             if (people != null && _person.personId != null && peopleSnap.hasData && !people.any((p) => p.id == _person.personId)) {
               reconcilePeople(people);
             }
             final names = {for (final p in people ?? const <Person>[]) p.id: p.displayName};
+            // Only the selected person's visits (or everyone's).
             final mine = all.where((a) => _person.matchesPersonId(a.personId)).toList();
+            hasVisits = mine.isNotEmpty;
             final now = appNow();
             final upcoming = mine.where((a) => a.isUpcoming(now)).toList();
-            // Most recent past appointment first.
+            // Most recent past visit first.
             final past = mine.where((a) => !a.isUpcoming(now)).toList().reversed.toList();
-            return Column(
+            body = Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (people != null && people.isNotEmpty)
@@ -93,6 +90,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> with ActivePers
                   ),
                 Expanded(
                   child: mine.isEmpty
+                      // Empty: the one create action is this button (no FAB).
                       ? EmptyState(
                           icon: AppIcons.event,
                           title: all.isEmpty ? l.apptEmptyTitle : l.apptEmptyFor(personFilterLabel(_person, people ?? const [], l10n: l)),
@@ -101,34 +99,47 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> with ActivePers
                         )
                       : StaggerScope(
                           child: ListView(
-                          padding: const EdgeInsets.fromLTRB(
-                              AppSpacing.screen, AppSpacing.xs, AppSpacing.screen, AppSpacing.fabClearance),
-                          children: [
-                            for (final (i, w) in <Widget>[
-                            _Header(l.apptUpcoming, first: true),
-                            if (upcoming.isEmpty)
-                              Padding(
-                                padding: const EdgeInsets.only(bottom: 12),
-                                child: Text(
-                                  l.apptNoUpcoming,
-                                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary),
-                                ),
-                              ),
-                            for (final a in upcoming) AppointmentCard(appointment: a, personName: names[a.personId]),
-                            if (past.isNotEmpty) ...[
-                              _Header(l.apptPast),
-                              for (final a in past) AppointmentCard(appointment: a, personName: names[a.personId]),
+                            padding: const EdgeInsets.fromLTRB(
+                                AppSpacing.screen, AppSpacing.xs, AppSpacing.screen, AppSpacing.fabClearance),
+                            children: [
+                              for (final (i, w) in <Widget>[
+                                _Header(l.apptUpcoming, first: true),
+                                if (upcoming.isEmpty)
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 12),
+                                    child: Text(
+                                      l.apptNoUpcoming,
+                                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary),
+                                    ),
+                                  ),
+                                for (final a in upcoming) AppointmentCard(appointment: a, personName: names[a.personId]),
+                                if (past.isNotEmpty) ...[
+                                  _Header(l.apptPast),
+                                  for (final a in past) AppointmentCard(appointment: a, personName: names[a.personId]),
+                                ],
+                              ].indexed)
+                                StaggerItem(index: i, child: w),
                             ],
-                            ].indexed)
-                              StaggerItem(index: i, child: w),
-                          ],
-                        ),
+                          ),
                         ),
                 ),
               ],
             );
-          },
-        ),
+          }
+          return Scaffold(
+            appBar: AppBar(title: Text(l.apptTitle)),
+            // With visits listed: the one create action is this FAB.
+            floatingActionButton: hasVisits
+                ? FloatingActionButton.extended(
+                    onPressed: _new,
+                    icon: const Icon(AppIcons.add),
+                    label: Text(l.apptNew),
+                    tooltip: l.apptNewTooltip,
+                  )
+                : null,
+            body: body,
+          );
+        },
       ),
     );
   }

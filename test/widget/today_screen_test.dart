@@ -116,11 +116,11 @@ Appointment _todayAppt({String? time}) => Appointment(
     );
 
 void main() {
-  testWidgets('an appointment today is called out: "Appointment today", Today badge, "Today, time not set"',
+  testWidgets('an appointment today is called out: "Visit today", Today badge, "Today, time not set"',
       (tester) async {
     await _pump(tester, docs: sample, appointments: [_todayAppt()]);
-    expect(find.text('Appointment today'), findsOneWidget);
-    expect(find.text('Next appointment'), findsNothing);
+    expect(find.text('Visit today'), findsOneWidget);
+    expect(find.text('Next visit'), findsNothing);
     expect(find.text('Today'), findsWidgets);
     expect(find.text('2 October 2026'), findsOneWidget);
     expect(find.text('Today, time not set'), findsOneWidget);
@@ -132,7 +132,7 @@ void main() {
 
   testWidgets('an appointment today with a time: "Today, 10:30 AM"', (tester) async {
     await _pump(tester, docs: sample, appointments: [_todayAppt(time: '10:30')]);
-    expect(find.text('Appointment today'), findsOneWidget);
+    expect(find.text('Visit today'), findsOneWidget);
     expect(find.text('Today, 10:30 AM'), findsOneWidget);
   });
 
@@ -166,7 +166,7 @@ void main() {
       ));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      expect(find.text('இன்று டாக்டர் சந்திப்பு'), findsOneWidget);
+      expect(find.text('இன்றைய வருகை'), findsOneWidget);
       expect(find.text('இன்று, நேரம் அமைக்கவில்லை'), findsOneWidget);
       expect(find.text('இணைக்கப்பட்ட பதிவு: Prescription — date not specified'), findsOneWidget);
       expect(find.text('நீங்கள் தேர்ந்தெடுத்த தேதி'), findsOneWidget);
@@ -180,8 +180,8 @@ void main() {
     expect(find.text('Welcome! Let’s get started'), findsOneWidget);
     expect(find.text('Step 1: Add a report'), findsOneWidget);
     expect(find.text('Step 2: Set medicine reminders'), findsOneWidget);
-    expect(find.text('Step 3: Add an appointment'), findsOneWidget);
-    for (final label in ['Add a report', 'Set medicine reminders', 'Add an appointment']) {
+    expect(find.text('Step 3: Schedule a visit'), findsOneWidget);
+    for (final label in ['Add a report', 'Set medicine reminders', 'Schedule a visit']) {
       final button = find.widgetWithText(FilledButton, label);
       expect(button, findsOneWidget);
       expect(tester.getSize(button).height, greaterThanOrEqualTo(56));
@@ -277,7 +277,7 @@ void main() {
     expect(find.text('5 of 6 doses taken in the last 7 days'), findsOneWidget);
   });
 
-  testWidgets('next appointment with View; none: "No upcoming appointments" with Add appointment', (tester) async {
+  testWidgets('next appointment with View; none: "No upcoming visits" with Add appointment', (tester) async {
     await _pump(tester, docs: sample, appointments: [
       Appointment(
         id: 1,
@@ -304,7 +304,7 @@ void main() {
         updatedAt: DateTime(2026, 9, 1),
       ),
     ]);
-    expect(find.text('Next appointment'), findsOneWidget);
+    expect(find.text('Next visit'), findsOneWidget);
     expect(find.text('In 3 days, 5 October 2026'), findsOneWidget);
     expect(find.text('10:30 AM'), findsOneWidget);
     expect(find.text('Dr Synthetic'), findsOneWidget);
@@ -319,8 +319,8 @@ void main() {
     expect(find.text('Dr Synthetic'), findsNothing, reason: 'Amma\'s appointment is hidden for Appa');
 
     await switchPerson(tester, 'Unassigned');
-    expect(find.text('No upcoming appointments'), findsOneWidget);
-    expect(find.widgetWithText(TextButton, 'Add appointment'), findsOneWidget);
+    expect(find.text('No upcoming visits'), findsOneWidget);
+    expect(find.widgetWithText(TextButton, 'Schedule a visit'), findsOneWidget);
     expect(find.widgetWithText(OutlinedButton, 'Add'), findsNothing, reason: 'no big empty card + button');
   });
 
@@ -346,8 +346,8 @@ void main() {
 
     testWidgets('no upcoming appointment: one "Add appointment" action, prefilled with the person', (tester) async {
       await _pump(tester, docs: sample, home: const TodayScreen(initialPerson: PersonFilter.person(1)));
-      expect(find.text('No upcoming appointments'), findsOneWidget);
-      final add = find.widgetWithText(TextButton, 'Add appointment');
+      expect(find.text('No upcoming visits'), findsOneWidget);
+      final add = find.widgetWithText(TextButton, 'Schedule a visit');
       expect(add, findsOneWidget);
       expect(tester.getSize(add).height, greaterThanOrEqualTo(48));
       expect(find.widgetWithText(TextButton, 'View all'), findsOneWidget);
@@ -366,8 +366,8 @@ void main() {
       ]);
       expect(find.text('No medicine reminders today.'), findsNothing);
       expect(find.text('Manage reminders'), findsNothing);
-      expect(find.text('No upcoming appointments'), findsNothing);
-      expect(find.text('Add appointment'), findsNothing);
+      expect(find.text('No upcoming visits'), findsNothing);
+      expect(find.text('Schedule a visit'), findsNothing);
       expect(find.byType(DoseCard), findsNWidgets(2));
       expect(find.text('8:00 AM'), findsOneWidget);
       expect(find.text('9:00 PM'), findsOneWidget);
@@ -390,7 +390,7 @@ void main() {
           createdAt: DateTime(2026, 9, 1),
         ),
       ]);
-      final labels = ['Medicines today', 'Appointment today', 'Due soon', 'This week'];
+      final labels = ['Medicines today', 'Visit today', 'Due soon', 'This week'];
       final ys = [for (final l in labels) tester.getTopLeft(find.text(l)).dy];
       expect(ys, orderedEquals([...ys]..sort()));
     });
@@ -411,12 +411,12 @@ void main() {
       final viewAll = find.widgetWithText(TextButton, 'View all');
       expect(viewAll, findsOneWidget);
       expect(tester.getSize(viewAll).height, greaterThanOrEqualTo(48));
-      expect(find.bySemanticsLabel('View all appointments'), findsOneWidget);
+      expect(find.bySemanticsLabel('View the Visit Schedule'), findsOneWidget);
       await tester.tap(viewAll);
       await tester.pumpAndSettle();
       expect(find.byType(AppointmentsScreen), findsOneWidget);
       expect(find.byType(BackButton), findsOneWidget);
-      expect(find.text('New appointment'), findsOneWidget);
+      expect(find.text('Schedule a visit'), findsOneWidget);
       expect(find.text('Dr Past'), findsWidgets);
       await tester.pageBack();
       await tester.pumpAndSettle();
@@ -425,7 +425,7 @@ void main() {
 
     testWidgets('shown with no upcoming appointment, so past ones stay reachable', (tester) async {
       await _pump(tester, docs: sample, appointments: [past]);
-      expect(find.text('No upcoming appointments'), findsOneWidget);
+      expect(find.text('No upcoming visits'), findsOneWidget);
       await tester.tap(find.widgetWithText(TextButton, 'View all'));
       await tester.pumpAndSettle();
       expect(find.byType(AppointmentsScreen), findsOneWidget);

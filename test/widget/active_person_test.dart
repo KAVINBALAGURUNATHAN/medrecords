@@ -353,12 +353,12 @@ void main() {
       await active.select(const PersonFilter.person(1));
       final env = await _pump(tester, home: const AppointmentsScreen(), active: active);
 
-      await tapVisible(tester, find.text('New appointment').first);
+      await tapVisible(tester, find.text('Schedule a visit').first);
       expect(find.text('Kanimozhi (Daughter)'), findsOneWidget);
       await tapVisible(tester, find.text('Choose a date'));
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();
-      await tapVisible(tester, find.text('Save appointment'));
+      await tapVisible(tester, find.text('Save visit'));
       expect(env.appointments.appointments.single.personId, 1);
     });
 

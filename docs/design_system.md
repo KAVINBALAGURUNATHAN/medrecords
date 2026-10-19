@@ -70,7 +70,7 @@ No italics.
 - **Radius** (`AppRadius`): cards 20, sheets & dialogs 28, inputs/small
   boxes 14, buttons and chips are pills.
 - **Icon wells** (`IconWell`): 40dp soft-tinted rounded square behind a
-  card's leading icon (records, appointments, More list).
+  card's leading icon (records, Visit Schedule, More list).
 - **Spacing**: 8-pt scale (`AppSpacing` 4/8/12/16/24/32); screen gutters 20;
   sections 28 apart.
 - **Grouped lists** (More): one card, rows split by hairlines indented past
@@ -100,9 +100,34 @@ status, finished days in the week strip.
 
 Tabs: Today, Records, Medicines, Health, More. The Health screen (also titled
 "Health"; opened from the Records menu too) has two sub-tabs: Test results
-and Medicines taken. Appointments are a
-pushed screen, opened from "View all" next to Today's appointment heading
+and Medicines taken. The Visit Schedule is a
+pushed screen, opened from "View all" next to Today's "Next visit" heading
 and from More.
+
+## Visit Schedule vs hospital visits
+
+Two different things, worded so they are never confused:
+
+| | Visit Schedule | Hospital visit |
+|---|---|---|
+| What | A doctor visit the user plans (date, time, doctor, hospital, reminder); the `appointments` table | The records from one trip to one hospital, grouped in Records (`hospital_visits`) |
+| Words (EN) | "Visit Schedule" (screen, More item), "Scheduled visit" (one item), "Schedule a visit" (create), "Next visit" (Today) | "Hospital visit", "Records in this visit", "Add to a visit…", "New visit" |
+| Words (TA) | வருகை அட்டவணை, அமைத்த வருகை, வருகையை அமை, அடுத்த வருகை | மருத்துவமனை வருகை, இந்த வருகையில் உள்ள பதிவுகள், வருகையில் சேர்… |
+
+- Records holds documents. Its "Appointments" category (TA டாக்டர்
+  சந்திப்புகள்) keeps appointment slips/letters and also lists scheduled
+  visits by their day; a scheduled visit linked to a hospital visit shows
+  under "From your Visit Schedule".
+- Create action: one per state. Empty Visit Schedule: the empty state's
+  "Schedule a visit" button and no FAB. With visits: the list and one
+  "Schedule a visit" FAB.
+- Saving a new visit that looks like one already scheduled (same person,
+  same day, same hospital, or doctor when no hospital is known, times within
+  60 minutes or a time missing) asks "This visit may already be scheduled"
+  with "Open existing" / "Schedule anyway". Scheduling from a record that
+  already has a visit offers to open that one. Nothing is merged or deleted.
+- A visit made from a record keeps only a link to it ("Linked record",
+  opens the record); documents are never copied.
 
 `AppNavigationBar`: white bar on a hairline; the selected tab has a soft blue
 pill behind a filled icon and a bold label. Labels never break mid-word: a
@@ -129,7 +154,7 @@ Tokens in `AppMotion` (`lib/core/theme/app_motion.dart`); widgets in
 |---|---|
 | Page push | Fade + 8px rise, 220ms in / 180ms out (all platforms) |
 | Tab switch | Instant (pill 150ms) |
-| Lists (Today, Records, Appointments) | One-time staggered fade-up: 8px, 200ms, 40ms apart, first 8 items; never on rebuild or scroll; items stay tappable |
+| Lists (Today, Records, Visit Schedule) | One-time staggered fade-up: 8px, 200ms, 40ms apart, first 8 items; never on rebuild or scroll; items stay tappable |
 | Press | `PressScale`: 0.97, 120ms; released as soon as the finger scrolls |
 | Taken / Skip / Undo | `StatusSwitcher`: fade + 4px slide, 180ms; Taken check pops 0.9 → 1.0 (`CheckPop`), no overshoot |
 | Bottom sheets | `AppMotion.sheetStyle` (sheet curve, 250ms in / 200ms out) |

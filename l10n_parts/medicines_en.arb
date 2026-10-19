@@ -821,7 +821,7 @@
   "medFollowUp": "Follow-up",
   "medSetRemindersTitle": "Set reminders",
   "medFoundInRecordReminders": "Found in this record. Untick anything you do not want; tap an item to change it.",
-  "medFoundInRecordFollowUp": "Found in this record. You can schedule an appointment for it.",
+  "medFoundInRecordFollowUp": "Found in this record. You can schedule a visit for it.",
   "medTurnOnReminders": "{count, plural, =1{Turn on 1 reminder} other{Turn on {count} reminders}}",
   "@medTurnOnReminders": {
     "placeholders": {
@@ -830,7 +830,7 @@
       }
     }
   },
-  "medScheduleAppointment": "Schedule appointment",
+  "medScheduleAppointment": "Schedule a visit",
   "medSetTimes": "Set times",
   "medStatTaken": "Taken",
   "medStatMissed": "Missed",

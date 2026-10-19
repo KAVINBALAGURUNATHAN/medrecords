@@ -191,12 +191,12 @@ void main() {
     test('before the source document date: asks, with the document date', () {
       final w = appointmentDateWarnings(AppointmentDraft(date: DateTime(2026, 9, 10)),
           sourceDocumentDate: docDate, now: DateTime(2026, 9, 1));
-      expect(w.map((w) => w.message), ['This appointment is before the document date (15 Sep 2026). Save anyway?']);
+      expect(w.map((w) => w.message), ['This visit is before the document date (15 Sep 2026). Save anyway?']);
     });
 
     test('a date that has passed: asks to save as a past appointment', () {
       final w = appointmentDateWarnings(AppointmentDraft(date: DateTime(2026, 10, 4)), now: _now);
-      expect(w.map((w) => w.message), ['This date has passed. Save as a past appointment?']);
+      expect(w.map((w) => w.message), ['This date has passed. Save as a past visit?']);
       // Both at once.
       expect(
         appointmentDateWarnings(AppointmentDraft(date: DateTime(2026, 9, 1)), sourceDocumentDate: docDate, now: _now),

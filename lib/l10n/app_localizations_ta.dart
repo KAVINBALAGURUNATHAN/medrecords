@@ -62,7 +62,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String apptWarnBeforeDoc(String date) {
-    return 'இந்தச் சந்திப்பு ஆவணத் தேதிக்கு ($date) முன் உள்ளது. இருந்தாலும் சேமிக்கவா?';
+    return 'இந்த வருகை ஆவணத் தேதிக்கு ($date) முன் உள்ளது. இருந்தாலும் சேமிக்கவா?';
   }
 
   @override
@@ -73,7 +73,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get apptWarnPast =>
-      'இந்தத் தேதி கடந்துவிட்டது. முடிந்த சந்திப்பாகச் சேமிக்கவா?';
+      'இந்தத் தேதி கடந்துவிட்டது. முடிந்த வருகையாகச் சேமிக்கவா?';
 
   @override
   String get apptSaveAsPast => 'முடிந்ததாகச் சேமி';
@@ -121,42 +121,42 @@ class AppLocalizationsTa extends AppLocalizations {
   String get apptCheckOriginal => 'இதை அசல் ஆவணத்துடன் ஒப்பிட்டுப் பாருங்கள்.';
 
   @override
-  String get apptSchedule => 'சந்திப்பை அமை';
+  String get apptSchedule => 'வருகையை அமை';
 
   @override
   String get apptNoFollowUp => 'இந்தப் பதிவில் அடுத்த வருகை எழுதப்படவில்லை';
 
   @override
   String apptScheduled(String when) {
-    return 'சந்திப்பு அமைக்கப்பட்டது: $when';
+    return 'வருகை அமைக்கப்பட்டது: $when';
   }
 
   @override
-  String get apptViewAppointment => 'சந்திப்பைப் பார்';
+  String get apptViewAppointment => 'அமைத்த வருகையைப் பார்';
 
   @override
-  String get apptTitle => 'டாக்டர் சந்திப்புகள்';
+  String get apptTitle => 'வருகை அட்டவணை';
 
   @override
-  String get apptNew => 'புதிய சந்திப்பு';
+  String get apptNew => 'வருகையை அமை';
 
   @override
-  String get apptNewTooltip => 'புதிய சந்திப்பைச் சேர்';
+  String get apptNewTooltip => 'புதிய டாக்டர் வருகையை அமை';
 
   @override
-  String get apptLoadError => 'உங்கள் சந்திப்புகளைக் காட்ட முடியவில்லை.';
+  String get apptLoadError => 'உங்கள் வருகை அட்டவணையைக் காட்ட முடியவில்லை.';
 
   @override
-  String get apptEmptyTitle => 'இன்னும் சந்திப்புகள் இல்லை';
+  String get apptEmptyTitle => 'இன்னும் வருகைகள் அமைக்கப்படவில்லை';
 
   @override
   String apptEmptyFor(String name) {
-    return '$name-க்கு சந்திப்புகள் இல்லை';
+    return '$name-க்கு வருகைகள் அமைக்கப்படவில்லை';
   }
 
   @override
   String get apptEmptyMessage =>
-      'டாக்டர் சந்திப்பைச் சேருங்கள், அல்லது ஒரு பதிவைத் திறந்து “சந்திப்பை அமை” என்பதைத் தட்டுங்கள்.';
+      'இங்கே ஒரு வருகையை அமையுங்கள், அல்லது ஒரு பதிவைத் திறந்து “வருகையை அமை” என்பதைத் தட்டுங்கள்.';
 
   @override
   String get apptUpcoming => 'வரவிருப்பவை';
@@ -165,7 +165,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get apptPast => 'முடிந்தவை';
 
   @override
-  String get apptNoUpcoming => 'வரவிருக்கும் சந்திப்புகள் இல்லை.';
+  String get apptNoUpcoming => 'வரவிருக்கும் வருகைகள் இல்லை.';
 
   @override
   String get apptTimeNotSet => 'நேரம் அமைக்கவில்லை';
@@ -180,38 +180,38 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String apptViewOn(String date) {
-    return '$date சந்திப்பைப் பார்';
+    return '$date வருகையைப் பார்';
   }
 
   @override
   String get apptView => 'பார்';
 
   @override
-  String get apptDeleteTitle => 'இந்தச் சந்திப்பை நீக்கவா?';
+  String get apptDeleteTitle => 'இந்த அமைத்த வருகையை நீக்கவா?';
 
   @override
   String get apptDeleteWithReminder =>
-      'சந்திப்பும் அதன் நினைவூட்டலும் நீக்கப்படும். உங்கள் பதிவுகள் மாறாது.';
+      'அமைத்த வருகையும் அதன் நினைவூட்டலும் நீக்கப்படும். உங்கள் பதிவுகள் மாறாது.';
 
   @override
   String get apptDeleteMessage =>
-      'சந்திப்பு நீக்கப்படும். உங்கள் பதிவுகள் மாறாது.';
+      'அமைத்த வருகை நீக்கப்படும். உங்கள் பதிவுகள் மாறாது.';
 
   @override
-  String get apptDeleted => 'சந்திப்பு நீக்கப்பட்டது.';
+  String get apptDeleted => 'அமைத்த வருகை நீக்கப்பட்டது.';
 
   @override
   String get apptDeleteFailed =>
       'நீக்க முடியவில்லை. மீண்டும் முயற்சி செய்யுங்கள்.';
 
   @override
-  String get apptLoadOneError => 'இந்தச் சந்திப்பைக் காட்ட முடியவில்லை.';
+  String get apptLoadOneError => 'இந்த அமைத்த வருகையைக் காட்ட முடியவில்லை.';
 
   @override
-  String get apptSingle => 'சந்திப்பு';
+  String get apptSingle => 'அமைத்த வருகை';
 
   @override
-  String get apptNotFound => 'சந்திப்பு கிடைக்கவில்லை';
+  String get apptNotFound => 'அமைத்த வருகை கிடைக்கவில்லை';
 
   @override
   String get apptMaybeDeleted => 'அது நீக்கப்பட்டிருக்கலாம்.';
@@ -226,13 +226,13 @@ class AppLocalizationsTa extends AppLocalizations {
   String get apptNotes => 'குறிப்புகள்';
 
   @override
-  String get apptEdit => 'சந்திப்பைத் திருத்து';
+  String get apptEdit => 'அமைத்த வருகையைத் திருத்து';
 
   @override
   String get apptMoreOptions => 'மேலும் விருப்பங்கள்';
 
   @override
-  String get apptDeleteAction => 'சந்திப்பை நீக்கு';
+  String get apptDeleteAction => 'அமைத்த வருகையை நீக்கு';
 
   @override
   String get apptNoReminderSet => 'நினைவூட்டல் அமைக்கவில்லை';
@@ -256,10 +256,10 @@ class AppLocalizationsTa extends AppLocalizations {
   String get apptViewOriginal => 'அசல் ஆவணத்தைப் பார்';
 
   @override
-  String get apptDateHelp => 'சந்திப்பு தேதி';
+  String get apptDateHelp => 'வருகைத் தேதி';
 
   @override
-  String get apptTimeHelp => 'சந்திப்பு நேரம்';
+  String get apptTimeHelp => 'வருகை நேரம்';
 
   @override
   String get apptReminderTimeHelp => 'நினைவூட்டல் நேரம்';
@@ -268,7 +268,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get apptReminderDateHelp => 'நினைவூட்டல் தேதி';
 
   @override
-  String get apptSaved => 'சந்திப்பு சேமிக்கப்பட்டது.';
+  String get apptSaved => 'வருகை அமைக்கப்பட்டது.';
 
   @override
   String get apptChangesSaved => 'மாற்றங்கள் சேமிக்கப்பட்டன.';
@@ -294,7 +294,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get apptChangeDate => 'தேதியை மாற்று';
 
   @override
-  String get apptDateError => 'சந்திப்பு தேதியைத் தேர்ந்தெடுங்கள்.';
+  String get apptDateError => 'வருகைத் தேதியைத் தேர்ந்தெடுங்கள்.';
 
   @override
   String get apptTime => 'நேரம்';
@@ -315,13 +315,13 @@ class AppLocalizationsTa extends AppLocalizations {
   String get apptChangePerson => 'குடும்ப உறுப்பினரை மாற்று';
 
   @override
-  String get apptSave => 'சந்திப்பைச் சேமி';
+  String get apptSave => 'வருகையைச் சேமி';
 
   @override
   String get apptReminder => 'நினைவூட்டல்';
 
   @override
-  String get apptReminderOnSubtitle => 'சந்திப்புக்கு முன் ஒரு அறிவிப்பு';
+  String get apptReminderOnSubtitle => 'வருகைக்கு முன் ஒரு அறிவிப்பு';
 
   @override
   String get apptOff => 'இல்லை';
@@ -335,7 +335,7 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get apptOnTheDay => 'சந்திப்பு நாளன்று';
+  String get apptOnTheDay => 'வருகை நாளன்று';
 
   @override
   String get apptTheDayBefore => 'முந்தைய நாள்';
@@ -736,10 +736,31 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get todayAppointmentToday => 'இன்று டாக்டர் சந்திப்பு';
+  String get todayAppointmentToday => 'இன்றைய வருகை';
 
   @override
   String get todayTodayTimeNotSet => 'இன்று, நேரம் அமைக்கவில்லை';
+
+  @override
+  String get apptDupTitle => 'இந்த வருகை ஏற்கெனவே அமைக்கப்பட்டிருக்கலாம்';
+
+  @override
+  String get apptDupMessage =>
+      'அதே நபருக்கு, அதே நாளில், அதே இடத்தில் ஒரு வருகை உங்கள் வருகை அட்டவணையில் ஏற்கெனவே உள்ளது:';
+
+  @override
+  String get apptDupOpenExisting => 'இருப்பதைத் திற';
+
+  @override
+  String get apptDupScheduleAnyway => 'இருந்தாலும் அமை';
+
+  @override
+  String get apptAlreadyLinkedTitle =>
+      'இந்தப் பதிவிலிருந்து ஏற்கெனவே ஒரு வருகை அமைக்கப்பட்டுள்ளது';
+
+  @override
+  String get apptAlreadyLinkedMessage =>
+      'இன்னொரு வருகையை அமைப்பதற்குப் பதிலாக அதைத் திறக்கவா?';
 
   @override
   String get appTitle => 'மருத்துவப் பதிவுகள்';
@@ -1338,18 +1359,18 @@ class AppLocalizationsTa extends AppLocalizations {
       'இதை அசல் ஆவணத்துடன் ஒப்பிட்டுப் பாருங்கள்.';
 
   @override
-  String get docScheduleAppointment => 'சந்திப்பை அமை';
+  String get docScheduleAppointment => 'வருகையை அமை';
 
   @override
   String get docNoFollowUp => 'இந்தப் பதிவில் அடுத்த வருகை எழுதப்படவில்லை';
 
   @override
   String docAppointmentScheduled(String when) {
-    return 'சந்திப்பு அமைக்கப்பட்டது: $when';
+    return 'வருகை அமைக்கப்பட்டது: $when';
   }
 
   @override
-  String get docViewAppointment => 'சந்திப்பைப் பார்';
+  String get docViewAppointment => 'அமைத்த வருகையைப் பார்';
 
   @override
   String get dateFilterAll => 'எல்லாக் காலமும்';
@@ -1910,7 +1931,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get moreTrends => 'உடல்நலம்';
 
   @override
-  String get moreAppointments => 'டாக்டர் சந்திப்புகள்';
+  String get moreAppointments => 'வருகை அட்டவணை';
 
   @override
   String get moreMedicineHistory => 'மருந்து வரலாறு';
@@ -2870,7 +2891,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get medFoundInRecordFollowUp =>
-      'இந்தப் பதிவில் கிடைத்தது. இதற்கு ஒரு சந்திப்பை அமைக்கலாம்.';
+      'இந்தப் பதிவில் கிடைத்தது. இதற்கு ஒரு வருகையை அமைக்கலாம்.';
 
   @override
   String medTurnOnReminders(int count) {
@@ -2884,7 +2905,7 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get medScheduleAppointment => 'சந்திப்பை அமை';
+  String get medScheduleAppointment => 'வருகையை அமை';
 
   @override
   String get medSetTimes => 'நேரம் அமை';
@@ -4137,8 +4158,10 @@ class AppLocalizationsTa extends AppLocalizations {
   String get recCatBillsHint => 'மருத்துவமனை பில், மருந்தகம் ரசீது';
 
   @override
-  String get recCatAppointmentsHint =>
-      'டாக்டர் சந்திப்புகள், சந்திப்புச் சீட்டுகள்';
+  String get recCatAppointments => 'டாக்டர் சந்திப்புகள்';
+
+  @override
+  String get recCatAppointmentsHint => 'சந்திப்புச் சீட்டுகள், அமைத்த வருகைகள்';
 
   @override
   String get recCatPrescriptions => 'மருந்துச் சீட்டு & மருந்துகள்';
@@ -4281,6 +4304,9 @@ class AppLocalizationsTa extends AppLocalizations {
   String get recVisitRecords => 'இந்த வருகையில் உள்ள பதிவுகள்';
 
   @override
+  String get recVisitScheduled => 'உங்கள் வருகை அட்டவணையிலிருந்து';
+
+  @override
   String get recVisitDelete => 'வருகையை நீக்கு';
 
   @override
@@ -4413,7 +4439,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get recHospitalsEmptyHint =>
-      'உங்கள் பதிவுகள், சந்திப்புகளிலிருந்து மருத்துவமனைகள் சேர்க்கப்படும்.';
+      'உங்கள் பதிவுகள், வருகை அட்டவணையிலிருந்து மருத்துவமனைகள் சேர்க்கப்படும்.';
 
   @override
   String get recEditHospital => 'மருத்துவமனையைத் திருத்து';
@@ -5564,14 +5590,13 @@ class AppLocalizationsTa extends AppLocalizations {
   String get todayThisWeek => 'இந்த வாரம்';
 
   @override
-  String get todayNextAppointment => 'அடுத்த டாக்டர் சந்திப்பு';
+  String get todayNextAppointment => 'அடுத்த வருகை';
 
   @override
   String get todayViewAll => 'எல்லாம் பார்';
 
   @override
-  String get todayViewAllAppointmentsSemantics =>
-      'எல்லா டாக்டர் சந்திப்புகளையும் பார்';
+  String get todayViewAllAppointmentsSemantics => 'வருகை அட்டவணையைப் பார்';
 
   @override
   String get todayDueSoon => 'விரைவில் வருபவை';
@@ -5645,11 +5670,10 @@ class AppLocalizationsTa extends AppLocalizations {
   String get todayView => 'பார்';
 
   @override
-  String get todayNoUpcomingAppointments =>
-      'வரவிருக்கும் டாக்டர் சந்திப்புகள் இல்லை';
+  String get todayNoUpcomingAppointments => 'வரவிருக்கும் வருகைகள் இல்லை';
 
   @override
-  String get todayAddAppointmentAction => 'சந்திப்பைச் சேர்';
+  String get todayAddAppointmentAction => 'வருகையை அமை';
 
   @override
   String get todayAddReport => 'ரிப்போர்ட்டைச் சேர்';
@@ -5663,7 +5687,7 @@ class AppLocalizationsTa extends AppLocalizations {
       'ஒவ்வொரு நேரத்திலும் நினைவூட்டல் பெறுங்கள், எடுத்த டோஸை இங்கே குறியுங்கள்.';
 
   @override
-  String get todayAddAppointment => 'டாக்டர் சந்திப்பைச் சேர்';
+  String get todayAddAppointment => 'வருகையை அமை';
 
   @override
   String get todayAddAppointmentText =>

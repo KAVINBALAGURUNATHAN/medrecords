@@ -62,7 +62,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String apptWarnBeforeDoc(String date) {
-    return 'This appointment is before the document date ($date). Save anyway?';
+    return 'This visit is before the document date ($date). Save anyway?';
   }
 
   @override
@@ -72,8 +72,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get apptWarnPastTitle => 'Date has passed';
 
   @override
-  String get apptWarnPast =>
-      'This date has passed. Save as a past appointment?';
+  String get apptWarnPast => 'This date has passed. Save as a past visit?';
 
   @override
   String get apptSaveAsPast => 'Save as past';
@@ -121,42 +120,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get apptCheckOriginal => 'Check this against the original document.';
 
   @override
-  String get apptSchedule => 'Schedule appointment';
+  String get apptSchedule => 'Schedule a visit';
 
   @override
   String get apptNoFollowUp => 'No next visit written on this record';
 
   @override
   String apptScheduled(String when) {
-    return 'Appointment scheduled: $when';
+    return 'Visit scheduled: $when';
   }
 
   @override
-  String get apptViewAppointment => 'View appointment';
+  String get apptViewAppointment => 'View scheduled visit';
 
   @override
-  String get apptTitle => 'Appointments';
+  String get apptTitle => 'Visit Schedule';
 
   @override
-  String get apptNew => 'New appointment';
+  String get apptNew => 'Schedule a visit';
 
   @override
-  String get apptNewTooltip => 'Add a new appointment';
+  String get apptNewTooltip => 'Schedule a new doctor visit';
 
   @override
-  String get apptLoadError => 'Unable to load your appointments.';
+  String get apptLoadError => 'Unable to load your Visit Schedule.';
 
   @override
-  String get apptEmptyTitle => 'No appointments yet';
+  String get apptEmptyTitle => 'No visits scheduled yet';
 
   @override
   String apptEmptyFor(String name) {
-    return 'No appointments for $name';
+    return 'No visits scheduled for $name';
   }
 
   @override
   String get apptEmptyMessage =>
-      'Add a doctor appointment, or open a record and tap “Schedule appointment”.';
+      'Schedule a doctor visit here, or open a record and tap “Schedule a visit”.';
 
   @override
   String get apptUpcoming => 'Upcoming';
@@ -165,7 +164,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get apptPast => 'Past';
 
   @override
-  String get apptNoUpcoming => 'No upcoming appointments.';
+  String get apptNoUpcoming => 'No upcoming visits.';
 
   @override
   String get apptTimeNotSet => 'Time not set';
@@ -180,37 +179,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String apptViewOn(String date) {
-    return 'View appointment on $date';
+    return 'View visit on $date';
   }
 
   @override
   String get apptView => 'View';
 
   @override
-  String get apptDeleteTitle => 'Delete this appointment?';
+  String get apptDeleteTitle => 'Delete this scheduled visit?';
 
   @override
   String get apptDeleteWithReminder =>
-      'The appointment and its reminder will be removed. Your records are not changed.';
+      'The scheduled visit and its reminder will be removed. Your records are not changed.';
 
   @override
   String get apptDeleteMessage =>
-      'The appointment will be removed. Your records are not changed.';
+      'The scheduled visit will be removed. Your records are not changed.';
 
   @override
-  String get apptDeleted => 'Appointment deleted.';
+  String get apptDeleted => 'Scheduled visit deleted.';
 
   @override
   String get apptDeleteFailed => 'Unable to delete. Please try again.';
 
   @override
-  String get apptLoadOneError => 'Unable to load this appointment.';
+  String get apptLoadOneError => 'Unable to load this scheduled visit.';
 
   @override
-  String get apptSingle => 'Appointment';
+  String get apptSingle => 'Scheduled visit';
 
   @override
-  String get apptNotFound => 'Appointment not found';
+  String get apptNotFound => 'Scheduled visit not found';
 
   @override
   String get apptMaybeDeleted => 'It may have been deleted.';
@@ -225,13 +224,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get apptNotes => 'Notes';
 
   @override
-  String get apptEdit => 'Edit appointment';
+  String get apptEdit => 'Edit scheduled visit';
 
   @override
   String get apptMoreOptions => 'More options';
 
   @override
-  String get apptDeleteAction => 'Delete appointment';
+  String get apptDeleteAction => 'Delete scheduled visit';
 
   @override
   String get apptNoReminderSet => 'No reminder set';
@@ -255,10 +254,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get apptViewOriginal => 'View original document';
 
   @override
-  String get apptDateHelp => 'Appointment date';
+  String get apptDateHelp => 'Visit date';
 
   @override
-  String get apptTimeHelp => 'Appointment time';
+  String get apptTimeHelp => 'Visit time';
 
   @override
   String get apptReminderTimeHelp => 'Reminder time';
@@ -267,7 +266,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get apptReminderDateHelp => 'Reminder date';
 
   @override
-  String get apptSaved => 'Appointment saved.';
+  String get apptSaved => 'Visit scheduled.';
 
   @override
   String get apptChangesSaved => 'Changes saved.';
@@ -292,7 +291,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get apptChangeDate => 'Change date';
 
   @override
-  String get apptDateError => 'Choose the appointment date.';
+  String get apptDateError => 'Choose the visit date.';
 
   @override
   String get apptTime => 'Time';
@@ -313,13 +312,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get apptChangePerson => 'Change family member';
 
   @override
-  String get apptSave => 'Save appointment';
+  String get apptSave => 'Save visit';
 
   @override
   String get apptReminder => 'Reminder';
 
   @override
-  String get apptReminderOnSubtitle => 'A notification before the appointment';
+  String get apptReminderOnSubtitle => 'A notification before the visit';
 
   @override
   String get apptOff => 'Off';
@@ -333,7 +332,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get apptOnTheDay => 'On the day of the appointment';
+  String get apptOnTheDay => 'On the day of the visit';
 
   @override
   String get apptTheDayBefore => 'The day before';
@@ -731,10 +730,31 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get todayAppointmentToday => 'Appointment today';
+  String get todayAppointmentToday => 'Visit today';
 
   @override
   String get todayTodayTimeNotSet => 'Today, time not set';
+
+  @override
+  String get apptDupTitle => 'This visit may already be scheduled';
+
+  @override
+  String get apptDupMessage =>
+      'Your Visit Schedule already has a visit for the same person, day and place:';
+
+  @override
+  String get apptDupOpenExisting => 'Open existing';
+
+  @override
+  String get apptDupScheduleAnyway => 'Schedule anyway';
+
+  @override
+  String get apptAlreadyLinkedTitle =>
+      'A visit is already scheduled from this record';
+
+  @override
+  String get apptAlreadyLinkedMessage =>
+      'Open it instead of scheduling another visit?';
 
   @override
   String get appTitle => 'Medical Records';
@@ -1331,18 +1351,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'Check this against the original document.';
 
   @override
-  String get docScheduleAppointment => 'Schedule appointment';
+  String get docScheduleAppointment => 'Schedule a visit';
 
   @override
   String get docNoFollowUp => 'No next visit written on this record';
 
   @override
   String docAppointmentScheduled(String when) {
-    return 'Appointment scheduled: $when';
+    return 'Visit scheduled: $when';
   }
 
   @override
-  String get docViewAppointment => 'View appointment';
+  String get docViewAppointment => 'View scheduled visit';
 
   @override
   String get dateFilterAll => 'All time';
@@ -1900,7 +1920,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreTrends => 'Health';
 
   @override
-  String get moreAppointments => 'Appointments';
+  String get moreAppointments => 'Visit Schedule';
 
   @override
   String get moreMedicineHistory => 'Medicine history';
@@ -2857,7 +2877,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get medFoundInRecordFollowUp =>
-      'Found in this record. You can schedule an appointment for it.';
+      'Found in this record. You can schedule a visit for it.';
 
   @override
   String medTurnOnReminders(int count) {
@@ -2871,7 +2891,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get medScheduleAppointment => 'Schedule appointment';
+  String get medScheduleAppointment => 'Schedule a visit';
 
   @override
   String get medSetTimes => 'Set times';
@@ -4109,8 +4129,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recCatBillsHint => 'Hospital bills, pharmacy receipts';
 
   @override
-  String get recCatAppointmentsHint =>
-      'Doctor appointments and appointment slips';
+  String get recCatAppointments => 'Appointments';
+
+  @override
+  String get recCatAppointmentsHint => 'Appointment slips and scheduled visits';
 
   @override
   String get recCatPrescriptions => 'Prescriptions & medicines';
@@ -4249,6 +4271,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recVisitRecords => 'Records in this visit';
 
   @override
+  String get recVisitScheduled => 'From your Visit Schedule';
+
+  @override
   String get recVisitDelete => 'Delete visit';
 
   @override
@@ -4377,7 +4402,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recHospitalsEmptyHint =>
-      'Hospitals are added from your records and appointments.';
+      'Hospitals are added from your records and Visit Schedule.';
 
   @override
   String get recEditHospital => 'Edit hospital';
@@ -5515,13 +5540,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get todayThisWeek => 'This week';
 
   @override
-  String get todayNextAppointment => 'Next appointment';
+  String get todayNextAppointment => 'Next visit';
 
   @override
   String get todayViewAll => 'View all';
 
   @override
-  String get todayViewAllAppointmentsSemantics => 'View all appointments';
+  String get todayViewAllAppointmentsSemantics => 'View the Visit Schedule';
 
   @override
   String get todayDueSoon => 'Due soon';
@@ -5593,10 +5618,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get todayView => 'View';
 
   @override
-  String get todayNoUpcomingAppointments => 'No upcoming appointments';
+  String get todayNoUpcomingAppointments => 'No upcoming visits';
 
   @override
-  String get todayAddAppointmentAction => 'Add appointment';
+  String get todayAddAppointmentAction => 'Schedule a visit';
 
   @override
   String get todayAddReport => 'Add a report';
@@ -5610,7 +5635,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Get a reminder at each time, and mark doses taken here.';
 
   @override
-  String get todayAddAppointment => 'Add an appointment';
+  String get todayAddAppointment => 'Schedule a visit';
 
   @override
   String get todayAddAppointmentText =>

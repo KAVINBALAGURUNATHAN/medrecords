@@ -21,12 +21,12 @@
   "todayNotAssignedToAnyone": "Not assigned to anyone",
   "todayNotAssigned": "Not assigned",
   "todayThisWeek": "This week",
-  "todayNextAppointment": "Next appointment",
+  "todayNextAppointment": "Next visit",
   "todayViewAll": "View all",
   "@todayViewAll": {
     "description": "Short text button next to the Today appointment heading; opens the list of all appointments."
   },
-  "todayViewAllAppointmentsSemantics": "View all appointments",
+  "todayViewAllAppointmentsSemantics": "View the Visit Schedule",
   "todayDueSoon": "Due soon",
   "todayRepeatTestWasDue": "Repeat test · was due on {date}",
   "@todayRepeatTestWasDue": {
@@ -122,15 +122,15 @@
     }
   },
   "todayView": "View",
-  "todayNoUpcomingAppointments": "No upcoming appointments",
-  "todayAddAppointmentAction": "Add appointment",
+  "todayNoUpcomingAppointments": "No upcoming visits",
+  "todayAddAppointmentAction": "Schedule a visit",
   "@todayAddAppointmentAction": {
     "description": "Small text button under the Today appointment heading when nothing is upcoming."
   },
   "todayAddReport": "Add a report",
   "todayAddReportText": "Take a photo of a prescription or lab report, or pick a PDF.",
   "todaySetRemindersText": "Get a reminder at each time, and mark doses taken here.",
-  "todayAddAppointment": "Add an appointment",
+  "todayAddAppointment": "Schedule a visit",
   "todayAddAppointmentText": "Keep the next doctor visit in one place.",
   "todayWelcome": "Welcome! Let’s get started",
   "todayThreeSteps": "Three simple steps. You can do them in any order.",

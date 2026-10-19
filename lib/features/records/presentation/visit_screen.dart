@@ -169,7 +169,7 @@ class _HospitalVisitScreenState extends State<HospitalVisitScreen> {
                   const SizedBox(height: AppSpacing.lg),
                 ],
               if (contents.appointments.isNotEmpty) ...[
-                SectionHeader(l.apptTitle),
+                SectionHeader(l.recVisitScheduled),
                 for (final a in contents.appointments) ...[
                   _VisitAppointmentTile(appointment: a, onRemove: () => _unlinkAppointment(a.id)),
                   const SizedBox(height: AppSpacing.md),
@@ -237,7 +237,7 @@ class _VisitAppointmentTile extends StatelessWidget {
     return BrowseTile(
       key: ValueKey('visitAppointment-${a.id}'),
       icon: AppIcons.event,
-      title: a.doctor ?? a.hospital ?? l.apptTitle,
+      title: a.doctor ?? a.hospital ?? l.apptSingle,
       lines: [
         '${formatLongDate(a.date)}${a.time == null ? '' : ' · ${a.time}'}',
         if (a.doctor != null) ?a.hospital,

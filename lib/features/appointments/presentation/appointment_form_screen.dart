@@ -17,12 +17,21 @@ import '../../people/presentation/person_widgets.dart';
 import '../domain/appointment.dart';
 import '../domain/appointment_date_origin.dart';
 import '../domain/appointment_prefill.dart';
+import '../domain/visit_duplicates.dart';
+import 'appointment_details_screen.dart';
+import 'appointment_flows.dart' show showDuplicateVisitsDialog;
 
 /// Create or edit an appointment. Nothing about the source document is
 /// changed. The reminder is off unless the user turns it on.
 class AppointmentFormScreen extends StatefulWidget {
   /// A new appointment, optionally pre-filled from a document.
-  const AppointmentFormScreen.create({super.key, this.prefill, this.sourceDocument, this.personId})
+  const AppointmentFormScreen.create({
+    super.key,
+    this.prefill,
+    this.sourceDocument,
+    this.personId,
+    this.acknowledgedDuplicates = const {},
+  })
       : existing = null,
         startWithReminder = false;
 
@@ -31,7 +40,8 @@ class AppointmentFormScreen extends StatefulWidget {
   const AppointmentFormScreen.edit({super.key, required Appointment this.existing, this.startWithReminder = false})
       : prefill = null,
         sourceDocument = null,
-        personId = null;
+        personId = null,
+        acknowledgedDuplicates = const {};
 
   final Appointment? existing;
   final AppointmentPrefill? prefill;
@@ -41,6 +51,10 @@ class AppointmentFormScreen extends StatefulWidget {
 
   /// Family member for a manual appointment (e.g. the selected filter).
   final int? personId;
+
+  /// Visits the user already chose to "Schedule anyway" next to (asked
+  /// before the form opened); not warned about again on Save.
+  final Set<int> acknowledgedDuplicates;
 
   final bool startWithReminder;
 
@@ -247,6 +261,34 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
     if (repo == null) return;
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
+    // A new visit that looks like one already scheduled: warn, never merge.
+    if (_existing == null) {
+      List<Appointment> matches;
+      try {
+        matches = likelyDuplicateVisits(draft, await repo.watchAll().first)
+            .where((a) => !widget.acknowledgedDuplicates.contains(a.id))
+            .toList();
+      } catch (e) {
+        AppLogger.error('appointment_duplicate_check', e);
+        matches = const [];
+      }
+      if (matches.isNotEmpty) {
+        if (!mounted) return;
+        final choice = await showDuplicateVisitsDialog(
+          context,
+          title: l.apptDupTitle,
+          message: l.apptDupMessage,
+          matches: matches,
+        );
+        if (choice == null || !mounted) return;
+        if (choice.open case final open?) {
+          // Leave this form unsaved and show the visit already scheduled.
+          navigator.pop();
+          navigator.push<void>(MaterialPageRoute(builder: (_) => AppointmentDetailsScreen(appointmentId: open.id)));
+          return;
+        }
+      }
+    }
     setState(() => _saving = true);
     try {
       final saved = _existing == null ? await repo.add(draft) : await repo.update(_existing.id, draft);

@@ -179,7 +179,7 @@ abstract class AppLocalizations {
   /// No description provided for @apptWarnBeforeDoc.
   ///
   /// In en, this message translates to:
-  /// **'This appointment is before the document date ({date}). Save anyway?'**
+  /// **'This visit is before the document date ({date}). Save anyway?'**
   String apptWarnBeforeDoc(String date);
 
   /// No description provided for @apptSaveAnyway.
@@ -197,7 +197,7 @@ abstract class AppLocalizations {
   /// No description provided for @apptWarnPast.
   ///
   /// In en, this message translates to:
-  /// **'This date has passed. Save as a past appointment?'**
+  /// **'This date has passed. Save as a past visit?'**
   String get apptWarnPast;
 
   /// No description provided for @apptSaveAsPast.
@@ -269,7 +269,7 @@ abstract class AppLocalizations {
   /// No description provided for @apptSchedule.
   ///
   /// In en, this message translates to:
-  /// **'Schedule appointment'**
+  /// **'Schedule a visit'**
   String get apptSchedule;
 
   /// No description provided for @apptNoFollowUp.
@@ -281,55 +281,55 @@ abstract class AppLocalizations {
   /// No description provided for @apptScheduled.
   ///
   /// In en, this message translates to:
-  /// **'Appointment scheduled: {when}'**
+  /// **'Visit scheduled: {when}'**
   String apptScheduled(String when);
 
   /// No description provided for @apptViewAppointment.
   ///
   /// In en, this message translates to:
-  /// **'View appointment'**
+  /// **'View scheduled visit'**
   String get apptViewAppointment;
 
   /// No description provided for @apptTitle.
   ///
   /// In en, this message translates to:
-  /// **'Appointments'**
+  /// **'Visit Schedule'**
   String get apptTitle;
 
   /// No description provided for @apptNew.
   ///
   /// In en, this message translates to:
-  /// **'New appointment'**
+  /// **'Schedule a visit'**
   String get apptNew;
 
   /// No description provided for @apptNewTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Add a new appointment'**
+  /// **'Schedule a new doctor visit'**
   String get apptNewTooltip;
 
   /// No description provided for @apptLoadError.
   ///
   /// In en, this message translates to:
-  /// **'Unable to load your appointments.'**
+  /// **'Unable to load your Visit Schedule.'**
   String get apptLoadError;
 
   /// No description provided for @apptEmptyTitle.
   ///
   /// In en, this message translates to:
-  /// **'No appointments yet'**
+  /// **'No visits scheduled yet'**
   String get apptEmptyTitle;
 
   /// No description provided for @apptEmptyFor.
   ///
   /// In en, this message translates to:
-  /// **'No appointments for {name}'**
+  /// **'No visits scheduled for {name}'**
   String apptEmptyFor(String name);
 
   /// No description provided for @apptEmptyMessage.
   ///
   /// In en, this message translates to:
-  /// **'Add a doctor appointment, or open a record and tap “Schedule appointment”.'**
+  /// **'Schedule a doctor visit here, or open a record and tap “Schedule a visit”.'**
   String get apptEmptyMessage;
 
   /// No description provided for @apptUpcoming.
@@ -347,7 +347,7 @@ abstract class AppLocalizations {
   /// No description provided for @apptNoUpcoming.
   ///
   /// In en, this message translates to:
-  /// **'No upcoming appointments.'**
+  /// **'No upcoming visits.'**
   String get apptNoUpcoming;
 
   /// No description provided for @apptTimeNotSet.
@@ -371,7 +371,7 @@ abstract class AppLocalizations {
   /// No description provided for @apptViewOn.
   ///
   /// In en, this message translates to:
-  /// **'View appointment on {date}'**
+  /// **'View visit on {date}'**
   String apptViewOn(String date);
 
   /// No description provided for @apptView.
@@ -383,25 +383,25 @@ abstract class AppLocalizations {
   /// No description provided for @apptDeleteTitle.
   ///
   /// In en, this message translates to:
-  /// **'Delete this appointment?'**
+  /// **'Delete this scheduled visit?'**
   String get apptDeleteTitle;
 
   /// No description provided for @apptDeleteWithReminder.
   ///
   /// In en, this message translates to:
-  /// **'The appointment and its reminder will be removed. Your records are not changed.'**
+  /// **'The scheduled visit and its reminder will be removed. Your records are not changed.'**
   String get apptDeleteWithReminder;
 
   /// No description provided for @apptDeleteMessage.
   ///
   /// In en, this message translates to:
-  /// **'The appointment will be removed. Your records are not changed.'**
+  /// **'The scheduled visit will be removed. Your records are not changed.'**
   String get apptDeleteMessage;
 
   /// No description provided for @apptDeleted.
   ///
   /// In en, this message translates to:
-  /// **'Appointment deleted.'**
+  /// **'Scheduled visit deleted.'**
   String get apptDeleted;
 
   /// No description provided for @apptDeleteFailed.
@@ -413,19 +413,19 @@ abstract class AppLocalizations {
   /// No description provided for @apptLoadOneError.
   ///
   /// In en, this message translates to:
-  /// **'Unable to load this appointment.'**
+  /// **'Unable to load this scheduled visit.'**
   String get apptLoadOneError;
 
   /// No description provided for @apptSingle.
   ///
   /// In en, this message translates to:
-  /// **'Appointment'**
+  /// **'Scheduled visit'**
   String get apptSingle;
 
   /// No description provided for @apptNotFound.
   ///
   /// In en, this message translates to:
-  /// **'Appointment not found'**
+  /// **'Scheduled visit not found'**
   String get apptNotFound;
 
   /// No description provided for @apptMaybeDeleted.
@@ -455,7 +455,7 @@ abstract class AppLocalizations {
   /// No description provided for @apptEdit.
   ///
   /// In en, this message translates to:
-  /// **'Edit appointment'**
+  /// **'Edit scheduled visit'**
   String get apptEdit;
 
   /// No description provided for @apptMoreOptions.
@@ -467,7 +467,7 @@ abstract class AppLocalizations {
   /// No description provided for @apptDeleteAction.
   ///
   /// In en, this message translates to:
-  /// **'Delete appointment'**
+  /// **'Delete scheduled visit'**
   String get apptDeleteAction;
 
   /// No description provided for @apptNoReminderSet.
@@ -515,13 +515,13 @@ abstract class AppLocalizations {
   /// No description provided for @apptDateHelp.
   ///
   /// In en, this message translates to:
-  /// **'Appointment date'**
+  /// **'Visit date'**
   String get apptDateHelp;
 
   /// No description provided for @apptTimeHelp.
   ///
   /// In en, this message translates to:
-  /// **'Appointment time'**
+  /// **'Visit time'**
   String get apptTimeHelp;
 
   /// No description provided for @apptReminderTimeHelp.
@@ -539,7 +539,7 @@ abstract class AppLocalizations {
   /// No description provided for @apptSaved.
   ///
   /// In en, this message translates to:
-  /// **'Appointment saved.'**
+  /// **'Visit scheduled.'**
   String get apptSaved;
 
   /// No description provided for @apptChangesSaved.
@@ -587,7 +587,7 @@ abstract class AppLocalizations {
   /// No description provided for @apptDateError.
   ///
   /// In en, this message translates to:
-  /// **'Choose the appointment date.'**
+  /// **'Choose the visit date.'**
   String get apptDateError;
 
   /// No description provided for @apptTime.
@@ -629,7 +629,7 @@ abstract class AppLocalizations {
   /// No description provided for @apptSave.
   ///
   /// In en, this message translates to:
-  /// **'Save appointment'**
+  /// **'Save visit'**
   String get apptSave;
 
   /// No description provided for @apptReminder.
@@ -641,7 +641,7 @@ abstract class AppLocalizations {
   /// No description provided for @apptReminderOnSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'A notification before the appointment'**
+  /// **'A notification before the visit'**
   String get apptReminderOnSubtitle;
 
   /// No description provided for @apptOff.
@@ -665,7 +665,7 @@ abstract class AppLocalizations {
   /// No description provided for @apptOnTheDay.
   ///
   /// In en, this message translates to:
-  /// **'On the day of the appointment'**
+  /// **'On the day of the visit'**
   String get apptOnTheDay;
 
   /// No description provided for @apptTheDayBefore.
@@ -1355,7 +1355,7 @@ abstract class AppLocalizations {
   /// No description provided for @todayAppointmentToday.
   ///
   /// In en, this message translates to:
-  /// **'Appointment today'**
+  /// **'Visit today'**
   String get todayAppointmentToday;
 
   /// No description provided for @todayTodayTimeNotSet.
@@ -1363,6 +1363,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Today, time not set'**
   String get todayTodayTimeNotSet;
+
+  /// No description provided for @apptDupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This visit may already be scheduled'**
+  String get apptDupTitle;
+
+  /// No description provided for @apptDupMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Visit Schedule already has a visit for the same person, day and place:'**
+  String get apptDupMessage;
+
+  /// No description provided for @apptDupOpenExisting.
+  ///
+  /// In en, this message translates to:
+  /// **'Open existing'**
+  String get apptDupOpenExisting;
+
+  /// No description provided for @apptDupScheduleAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule anyway'**
+  String get apptDupScheduleAnyway;
+
+  /// No description provided for @apptAlreadyLinkedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A visit is already scheduled from this record'**
+  String get apptAlreadyLinkedTitle;
+
+  /// No description provided for @apptAlreadyLinkedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Open it instead of scheduling another visit?'**
+  String get apptAlreadyLinkedMessage;
 
   /// App name (task switcher).
   ///
@@ -2219,7 +2255,7 @@ abstract class AppLocalizations {
   /// No description provided for @docScheduleAppointment.
   ///
   /// In en, this message translates to:
-  /// **'Schedule appointment'**
+  /// **'Schedule a visit'**
   String get docScheduleAppointment;
 
   /// No description provided for @docNoFollowUp.
@@ -2231,13 +2267,13 @@ abstract class AppLocalizations {
   /// No description provided for @docAppointmentScheduled.
   ///
   /// In en, this message translates to:
-  /// **'Appointment scheduled: {when}'**
+  /// **'Visit scheduled: {when}'**
   String docAppointmentScheduled(String when);
 
   /// No description provided for @docViewAppointment.
   ///
   /// In en, this message translates to:
-  /// **'View appointment'**
+  /// **'View scheduled visit'**
   String get docViewAppointment;
 
   /// No description provided for @dateFilterAll.
@@ -3167,7 +3203,7 @@ abstract class AppLocalizations {
   /// No description provided for @moreAppointments.
   ///
   /// In en, this message translates to:
-  /// **'Appointments'**
+  /// **'Visit Schedule'**
   String get moreAppointments;
 
   /// No description provided for @moreMedicineHistory.
@@ -4535,7 +4571,7 @@ abstract class AppLocalizations {
   /// No description provided for @medFoundInRecordFollowUp.
   ///
   /// In en, this message translates to:
-  /// **'Found in this record. You can schedule an appointment for it.'**
+  /// **'Found in this record. You can schedule a visit for it.'**
   String get medFoundInRecordFollowUp;
 
   /// No description provided for @medTurnOnReminders.
@@ -4547,7 +4583,7 @@ abstract class AppLocalizations {
   /// No description provided for @medScheduleAppointment.
   ///
   /// In en, this message translates to:
-  /// **'Schedule appointment'**
+  /// **'Schedule a visit'**
   String get medScheduleAppointment;
 
   /// No description provided for @medSetTimes.
@@ -6446,10 +6482,16 @@ abstract class AppLocalizations {
   /// **'Hospital bills, pharmacy receipts'**
   String get recCatBillsHint;
 
+  /// No description provided for @recCatAppointments.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointments'**
+  String get recCatAppointments;
+
   /// No description provided for @recCatAppointmentsHint.
   ///
   /// In en, this message translates to:
-  /// **'Doctor appointments and appointment slips'**
+  /// **'Appointment slips and scheduled visits'**
   String get recCatAppointmentsHint;
 
   /// No description provided for @recCatPrescriptions.
@@ -6686,6 +6728,12 @@ abstract class AppLocalizations {
   /// **'Records in this visit'**
   String get recVisitRecords;
 
+  /// No description provided for @recVisitScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'From your Visit Schedule'**
+  String get recVisitScheduled;
+
   /// No description provided for @recVisitDelete.
   ///
   /// In en, this message translates to:
@@ -6905,7 +6953,7 @@ abstract class AppLocalizations {
   /// No description provided for @recHospitalsEmptyHint.
   ///
   /// In en, this message translates to:
-  /// **'Hospitals are added from your records and appointments.'**
+  /// **'Hospitals are added from your records and Visit Schedule.'**
   String get recHospitalsEmptyHint;
 
   /// No description provided for @recEditHospital.
@@ -8723,7 +8771,7 @@ abstract class AppLocalizations {
   /// No description provided for @todayNextAppointment.
   ///
   /// In en, this message translates to:
-  /// **'Next appointment'**
+  /// **'Next visit'**
   String get todayNextAppointment;
 
   /// Short text button next to the Today appointment heading; opens the list of all appointments.
@@ -8735,7 +8783,7 @@ abstract class AppLocalizations {
   /// No description provided for @todayViewAllAppointmentsSemantics.
   ///
   /// In en, this message translates to:
-  /// **'View all appointments'**
+  /// **'View the Visit Schedule'**
   String get todayViewAllAppointmentsSemantics;
 
   /// No description provided for @todayDueSoon.
@@ -8843,13 +8891,13 @@ abstract class AppLocalizations {
   /// No description provided for @todayNoUpcomingAppointments.
   ///
   /// In en, this message translates to:
-  /// **'No upcoming appointments'**
+  /// **'No upcoming visits'**
   String get todayNoUpcomingAppointments;
 
   /// Small text button under the Today appointment heading when nothing is upcoming.
   ///
   /// In en, this message translates to:
-  /// **'Add appointment'**
+  /// **'Schedule a visit'**
   String get todayAddAppointmentAction;
 
   /// No description provided for @todayAddReport.
@@ -8873,7 +8921,7 @@ abstract class AppLocalizations {
   /// No description provided for @todayAddAppointment.
   ///
   /// In en, this message translates to:
-  /// **'Add an appointment'**
+  /// **'Schedule a visit'**
   String get todayAddAppointment;
 
   /// No description provided for @todayAddAppointmentText.
