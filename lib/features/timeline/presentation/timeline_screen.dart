@@ -205,7 +205,13 @@ class _TimelineScreenState extends State<TimelineScreen> with ActivePersonState 
     } else if (all == null) {
       body = const CardListSkeleton();
     } else if (all.isEmpty) {
-      body = _FirstRunGuide(onAdd: _addRecord, canReceiveShares: AppScope.of(context).shares != null);
+      final guide = _FirstRunGuide(onAdd: _addRecord, canReceiveShares: AppScope.of(context).shares != null);
+      body = widget.header == null
+          ? guide
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [widget.header!, Expanded(child: guide)],
+            );
     } else {
       final (:forPerson, :visible, :types) = _filter(all).lists;
       body = Column(
