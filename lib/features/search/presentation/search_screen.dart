@@ -11,6 +11,7 @@ import '../../documents/domain/medical_document.dart';
 import '../../documents/presentation/document_details_screen.dart';
 import '../../documents/presentation/widgets/document_card.dart';
 import '../../people/domain/person.dart';
+import '../../timeline/presentation/filter_sheet.dart';
 import '../../people/presentation/person_widgets.dart';
 import '../../../l10n/l10n.dart';
 import '../../../core/theme/app_icons.dart';
@@ -38,6 +39,9 @@ class _SearchScreenState extends State<SearchScreen> {
   /// for this screen only.
   PersonFilter? _chosen;
   PersonFilter get _person => _chosen ?? PersonFilter.all;
+
+  /// Category, hospital, type and date filters (the text is in [_text]).
+  DocumentQuery _filters = const DocumentQuery();
   set _person(PersonFilter value) => _chosen = value;
 
   @override
@@ -57,7 +61,7 @@ class _SearchScreenState extends State<SearchScreen> {
 
   void _onChanged(String value) {
     _timer?.cancel();
-    if (value.trim().isEmpty) {
+    if (value.trim().isEmpty && !_filters.hasFilters) {
       setState(() {
         _pending = false;
         _text = '';
@@ -67,6 +71,20 @@ class _SearchScreenState extends State<SearchScreen> {
     }
     setState(() => _pending = true);
     _timer = Timer(_debounce, () => _run(value.trim()));
+  }
+
+  Future<void> _openFilters() async {
+    final result = await showFilterSheet(context, _filters);
+    if (result == null || !mounted) return;
+    setState(() => _filters = result.withText(''));
+    if (_filters.hasFilters || _controller.text.trim().isNotEmpty) {
+      _run(_controller.text.trim());
+    } else {
+      setState(() {
+        _text = '';
+        _results = null;
+      });
+    }
   }
 
   void _run(String text) {
@@ -81,7 +99,17 @@ class _SearchScreenState extends State<SearchScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.searchLabel)),
+      appBar: AppBar(
+        title: Text(context.l10n.searchLabel),
+        actions: [
+          IconButton(
+            key: const ValueKey('searchFilters'),
+            tooltip: _filters.hasFilters ? context.l10n.tlFilterOn : context.l10n.tlFilterRecords,
+            icon: Badge(isLabelVisible: _filters.hasFilters, smallSize: 8, child: const Icon(AppIcons.filterList)),
+            onPressed: _openFilters,
+          ),
+        ],
+      ),
       body: Column(
         children: [
           Padding(
@@ -136,13 +164,13 @@ class _SearchScreenState extends State<SearchScreen> {
             onRetry: () => _run(_text),
           );
         }
-        final results = snapshot.data?.where(_person.matches).toList();
+        final results = snapshot.data?.where((d) => _person.matches(d) && _filters.matches(d)).toList();
         if (results == null) return LoadingState(message: context.l10n.srchSearching);
         if (results.isEmpty) {
           return EmptyState(
             icon: AppIcons.searchOff,
             title: context.l10n.tlNoMatching,
-            message: context.l10n.srchNoMatch(_text),
+            message: _text.isEmpty ? context.l10n.tlNoMatchFilters : context.l10n.srchNoMatch(_text),
           );
         }
         return ListView.separated(

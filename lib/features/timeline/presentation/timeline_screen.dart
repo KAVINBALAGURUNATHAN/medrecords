@@ -29,6 +29,8 @@ import '../../search/presentation/search_screen.dart';
 import '../../settings/presentation/settings_screen.dart';
 import '../../summary/presentation/doctor_summary_screen.dart';
 import '../../trends/presentation/trends_screen.dart';
+import '../../records/domain/hospital.dart';
+import '../../records/presentation/record_labels.dart';
 import 'filter_sheet.dart';
 import '../../../l10n/l10n.dart';
 
@@ -126,7 +128,8 @@ class _TimelineScreenState extends State<TimelineScreen> with ActivePersonState 
   Future<void> _addRecord() => startAddRecordFlow(context);
 
   Future<void> _openFilters() async {
-    final result = await showFilterSheet(context, _filters);
+    final forPerson = _filtered?.forPerson ?? const <MedicalDocument>[];
+    final result = await showFilterSheet(context, _filters, hospitalIds: {for (final d in forPerson) ?d.hospitalId});
     if (result != null) setState(() => _filters = result);
   }
 
@@ -513,6 +516,16 @@ class _ActiveFilters extends StatelessWidget {
           // The type is shown by the selected chip above.
           if (filters.dateFilter != DateFilter.all)
             ActiveFilterChip(label: dateFilterLabel(filters), onRemove: () => onChanged(filters.withoutDate())),
+          if (filters.category case final c?)
+            ActiveFilterChip(label: c.label(context.l10n), onRemove: () => onChanged(filters.withoutCategory())),
+          if (filters.hospitalId case final id?)
+            FutureBuilder<Hospital?>(
+              future: AppScope.of(context).hospitals?.findById(id),
+              builder: (context, snap) => ActiveFilterChip(
+                label: snap.data?.name ?? context.l10n.recFilterHospital,
+                onRemove: () => onChanged(filters.withoutHospital()),
+              ),
+            ),
           Semantics(
             liveRegion: true,
             child: Text(

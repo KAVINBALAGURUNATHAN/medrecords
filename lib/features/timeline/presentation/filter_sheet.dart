@@ -5,7 +5,11 @@ import '../../../core/utils/date_format.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/option_chip.dart';
+import '../../../app_scope.dart';
 import '../../documents/domain/document_query.dart';
+import '../../records/domain/hospital.dart';
+import '../../records/domain/record_category.dart';
+import '../../records/presentation/record_labels.dart';
 import '../../documents/domain/document_type.dart';
 import '../../documents/presentation/widgets/document_card.dart';
 import '../../../l10n/l10n.dart';
@@ -20,18 +24,21 @@ String dateFilterLabel(DocumentQuery query) {
 }
 
 /// Resolves to the new filters, or null if the sheet was dismissed.
-Future<DocumentQuery?> showFilterSheet(BuildContext context, DocumentQuery current) =>
+/// [hospitalIds] limits the hospital choices to those with records here
+/// (null = every saved hospital).
+Future<DocumentQuery?> showFilterSheet(BuildContext context, DocumentQuery current, {Set<int>? hospitalIds}) =>
     showModalBottomSheet<DocumentQuery>(
       sheetAnimationStyle: AppMotion.sheetStyle,
       context: context,
       isScrollControlled: true,
-      builder: (_) => _FilterSheet(initial: current),
+      builder: (_) => _FilterSheet(initial: current, hospitalIds: hospitalIds),
     );
 
 class _FilterSheet extends StatefulWidget {
-  const _FilterSheet({required this.initial});
+  const _FilterSheet({required this.initial, this.hospitalIds});
 
   final DocumentQuery initial;
+  final Set<int>? hospitalIds;
 
   @override
   State<_FilterSheet> createState() => _FilterSheetState();
@@ -39,6 +46,21 @@ class _FilterSheet extends StatefulWidget {
 
 class _FilterSheetState extends State<_FilterSheet> {
   late DocumentQuery _query = widget.initial;
+  Stream<List<Hospital>>? _hospitals;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _hospitals ??= AppScope.of(context).hospitals?.watchAll();
+  }
+
+  void _setCategory(RecordCategory? c) => setState(() {
+    _query = _query.copyWith(category: c, clearCategory: c == null);
+  });
+
+  void _setHospital(int? id) => setState(() {
+    _query = _query.copyWith(hospitalId: id, clearHospital: id == null);
+  });
 
   void _setType(DocumentType? type) => setState(() {
     _query = _query.copyWith(type: type, clearType: type == null);
@@ -104,6 +126,65 @@ class _FilterSheetState extends State<_FilterSheet> {
                         ),
                     ],
                   ),
+                  const SizedBox(height: 20),
+                  SectionHeader(context.l10n.recFilterCategory),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      OptionChip(
+                        label: context.l10n.tlAll,
+                        selected: _query.category == null,
+                        onSelected: () => _setCategory(null),
+                      ),
+                      for (final c in RecordCategory.values)
+                        OptionChip(
+                          key: ValueKey('filterCategory-${c.name}'),
+                          label: c.label(context.l10n),
+                          icon: c.icon,
+                          selected: _query.category == c,
+                          onSelected: () => _setCategory(c),
+                        ),
+                    ],
+                  ),
+                  if (_hospitals != null)
+                    StreamBuilder<List<Hospital>>(
+                      stream: _hospitals,
+                      builder: (context, snap) {
+                        final ids = widget.hospitalIds;
+                        final shown = [
+                          for (final h in snap.data ?? const <Hospital>[])
+                            if (ids == null || ids.contains(h.id) || h.id == _query.hospitalId) h,
+                        ];
+                        if (shown.isEmpty) return const SizedBox.shrink();
+                        return Padding(
+                          padding: const EdgeInsets.only(top: 20),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              SectionHeader(context.l10n.recFilterHospital),
+                              Wrap(
+                                spacing: 8,
+                                children: [
+                                  OptionChip(
+                                    label: context.l10n.recAnyHospital,
+                                    selected: _query.hospitalId == null,
+                                    onSelected: () => _setHospital(null),
+                                  ),
+                                  for (final h in shown)
+                                    OptionChip(
+                                      key: ValueKey('filterHospital-${h.id}'),
+                                      label: h.name,
+                                      icon: AppIcons.hospitalBuilding,
+                                      selected: _query.hospitalId == h.id,
+                                      onSelected: () => _setHospital(h.id),
+                                    ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
                   const SizedBox(height: 20),
                   SectionHeader(context.l10n.detDate),
                   Wrap(
