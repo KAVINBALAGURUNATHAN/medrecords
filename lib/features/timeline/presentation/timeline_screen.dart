@@ -224,15 +224,7 @@ class _TimelineScreenState extends State<TimelineScreen> with ActivePersonState 
               types: DocumentType.values.where((t) => types.contains(t) || t == _filters.type).toList(),
               selected: _filters.type,
               onSelected: (t) => setState(
-                () => _filters = t == null
-                    ? _filters.withoutType()
-                    : DocumentQuery(
-                        text: _filters.text,
-                        type: t,
-                        dateFilter: _filters.dateFilter,
-                        customStart: _filters.customStart,
-                        customEnd: _filters.customEnd,
-                      ),
+                () => _filters = t == null ? _filters.withoutType() : _filters.copyWith(type: t),
               ),
             ),
           if (_filters.hasFilters)

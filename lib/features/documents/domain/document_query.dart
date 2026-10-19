@@ -1,5 +1,6 @@
 import '../../../core/utils/app_clock.dart';
 import '../../../l10n/l10n.dart';
+import '../../records/domain/record_category.dart';
 import 'document_type.dart';
 import 'medical_document.dart';
 
@@ -32,9 +33,17 @@ class DocumentQuery {
     this.dateFilter = DateFilter.all,
     this.customStart,
     this.customEnd,
+    this.category,
+    this.hospitalId,
   });
 
   final String text;
+
+  /// null = every category (v15 browse categories).
+  final RecordCategory? category;
+
+  /// Only records filed under this hospital; null = any hospital.
+  final int? hospitalId;
 
   /// null = all types.
   final DocumentType? type;
@@ -44,24 +53,43 @@ class DocumentQuery {
   final DateTime? customStart;
   final DateTime? customEnd;
 
-  bool get hasFilters => type != null || dateFilter != DateFilter.all;
+  bool get hasFilters => type != null || dateFilter != DateFilter.all || category != null || hospitalId != null;
 
-  DocumentQuery withText(String text) => DocumentQuery(
-        text: text,
-        type: type,
-        dateFilter: dateFilter,
-        customStart: customStart,
-        customEnd: customEnd,
-      );
+  /// A copy with the given values changed; `clear*` set one to null.
+  DocumentQuery copyWith({
+    String? text,
+    DocumentType? type,
+    bool clearType = false,
+    DateFilter? dateFilter,
+    DateTime? customStart,
+    DateTime? customEnd,
+    RecordCategory? category,
+    bool clearCategory = false,
+    int? hospitalId,
+    bool clearHospital = false,
+  }) {
+    final date = dateFilter ?? this.dateFilter;
+    final keepRange = dateFilter == null;
+    return DocumentQuery(
+      text: text ?? this.text,
+      type: clearType ? null : (type ?? this.type),
+      dateFilter: date,
+      customStart: keepRange ? this.customStart : customStart,
+      customEnd: keepRange ? this.customEnd : customEnd,
+      category: clearCategory ? null : (category ?? this.category),
+      hospitalId: clearHospital ? null : (hospitalId ?? this.hospitalId),
+    );
+  }
 
-  DocumentQuery withoutType() => DocumentQuery(
-        text: text,
-        dateFilter: dateFilter,
-        customStart: customStart,
-        customEnd: customEnd,
-      );
+  DocumentQuery withText(String text) => copyWith(text: text);
 
-  DocumentQuery withoutDate() => DocumentQuery(text: text, type: type);
+  DocumentQuery withoutType() => copyWith(clearType: true);
+
+  DocumentQuery withoutDate() => copyWith(dateFilter: DateFilter.all);
+
+  DocumentQuery withoutCategory() => copyWith(clearCategory: true);
+
+  DocumentQuery withoutHospital() => copyWith(clearHospital: true);
 
   /// The lowercased words of [text]; each must be found for a match.
   List<String> get terms =>
@@ -78,6 +106,8 @@ class DocumentQuery {
     bool Function(String term)? textElsewhere,
   }) =>
       (type == null || doc.type == type) &&
+      (category == null || RecordCategory.of(doc) == category) &&
+      (hospitalId == null || doc.hospitalId == hospitalId) &&
       _matchesDate(doc.documentDate, now ?? appNow()) &&
       _matchesText(doc, searchableText, textElsewhere);
 

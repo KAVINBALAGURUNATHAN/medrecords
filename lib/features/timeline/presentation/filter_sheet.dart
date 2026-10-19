@@ -41,23 +41,11 @@ class _FilterSheetState extends State<_FilterSheet> {
   late DocumentQuery _query = widget.initial;
 
   void _setType(DocumentType? type) => setState(() {
-    _query = DocumentQuery(
-      text: _query.text,
-      type: type,
-      dateFilter: _query.dateFilter,
-      customStart: _query.customStart,
-      customEnd: _query.customEnd,
-    );
+    _query = _query.copyWith(type: type, clearType: type == null);
   });
 
   void _setDate(DateFilter filter, {DateTime? start, DateTime? end}) => setState(() {
-    _query = DocumentQuery(
-      text: _query.text,
-      type: _query.type,
-      dateFilter: filter,
-      customStart: start,
-      customEnd: end,
-    );
+    _query = _query.copyWith(dateFilter: filter, customStart: start, customEnd: end);
   });
 
   Future<void> _pickCustomRange() async {
