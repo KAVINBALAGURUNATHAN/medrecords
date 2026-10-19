@@ -20,6 +20,8 @@ abstract final class AppIcons {
   static const backup = Symbols.backup_rounded;
   static const bedtime = Symbols.bedtime_rounded;
   static const calendarToday = Symbols.calendar_today_rounded;
+  static const callMerge = Symbols.call_merge_rounded;
+  static const category = Symbols.category_rounded;
   static const call = Symbols.call_rounded;
   static const cancel = Symbols.cancel_rounded;
   static const check = Symbols.check_rounded;

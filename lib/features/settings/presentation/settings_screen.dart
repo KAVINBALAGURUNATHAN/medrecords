@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 
 import '../../../core/config/app_features.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/icon_well.dart';
 import '../../../core/widgets/section_header.dart';
+import '../../records/presentation/hospitals_settings_screen.dart';
 import '../../../dev/database_viewer/database_viewer_scope.dart';
 import '../../../dev/database_viewer/database_viewer_screen.dart';
 import '../../../app_scope.dart';
@@ -48,6 +50,22 @@ class SettingsScreen extends StatelessWidget {
               const SizedBox(height: AppSpacing.sm),
               TranslationModelTile(translation: translation),
             ],
+            const SizedBox(height: AppSpacing.xxl),
+          ],
+          if (AppScope.of(context).hospitals != null) ...[
+            SectionHeader(l.recHospitalsTitle),
+            Card(
+              margin: EdgeInsets.zero,
+              child: ListTile(
+                key: const ValueKey('settingsHospitals'),
+                leading: const IconWell(icon: AppIcons.hospitalBuilding),
+                title: Text(l.recHospitalsTitle),
+                subtitle: Text(l.recHospitalsSubtitle),
+                trailing: const Icon(AppIcons.chevronRight, color: AppColors.primary),
+                onTap: () =>
+                    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HospitalsSettingsScreen())),
+              ),
+            ),
             const SizedBox(height: AppSpacing.xxl),
           ],
           SectionHeader(l.settingsPrivacyHeader),
