@@ -52,7 +52,8 @@ void main() {
 
     final tables = await inspector.tables();
     expect(tables.map((t) => t.name), [
-      'appointments', 'bill_items', 'documents', 'dose_log', 'emergency_info', 'imaging_reports', 'lab_results', 'medical_bills', 'medication_plans', 'medicines', 'people', 'reminders',
+      'appointments', 'bill_items', 'documents', 'dose_log', 'emergency_info', 'hospital_visits', 'hospitals', //
+      'imaging_reports', 'lab_results', 'medical_bills', 'medication_plans', 'medicines', 'people', 'reminders',
     ]);
 
     final docs = tables.firstWhere((t) => t.name == 'documents');
@@ -65,6 +66,7 @@ void main() {
       'patient_age', 'patient_sex', 'facility_location', 'report_date', 'patient_id_number', 'visit_id',
       'doctor_role', 'doctor_source_label', 'person_id', 'follow_up_time',
       'follow_up_kind', 'follow_up_interval_value', 'follow_up_interval_unit',
+      'hospital_id', 'hospital_visit_id', // v15
     ]);
     expect(docs.columns.firstWhere((c) => c.name == 'id').primaryKey, isTrue);
     expect(
@@ -158,6 +160,14 @@ void main() {
       'appointments.appointments_source_document_id_idx',
       'dose_log.dose_log_scheduled_at_idx',
       'dose_log.dose_log_person_id_idx',
+      // v15
+      'hospital_visits.hospital_visits_person_id_idx',
+      'hospital_visits.hospital_visits_hospital_id_idx',
+      'hospital_visits.hospital_visits_person_date_idx',
+      'documents.documents_hospital_id_idx',
+      'documents.documents_hospital_visit_id_idx',
+      'appointments.appointments_hospital_id_idx',
+      'appointments.appointments_hospital_visit_id_idx',
     });
     final appointments = (await inspector.tables()).firstWhere((t) => t.name == 'appointments');
     expect(appointments.rowCount, 0);
@@ -165,7 +175,17 @@ void main() {
       'id', 'person_id', 'date', 'time', 'doctor', 'hospital', 'notes', 'source_document_id', //
       'source_document_label', 'reminder_enabled', 'reminder_offset', 'reminder_time', 'reminder_at',
       'created_at', 'updated_at', 'date_origin', 'reminder_morning_of', // v14
+      'hospital_id', 'hospital_visit_id', // v15
     ]);
+    // v15 hospitals and hospital visits.
+    final hospitals = (await inspector.tables()).firstWhere((t) => t.name == 'hospitals');
+    expect(hospitals.columns.map((c) => c.name), ['id', 'name', 'location', 'match_key', 'created_at', 'updated_at']);
+    expect(hospitals.columns.where((c) => c.isDateTime).map((c) => c.name), ['created_at', 'updated_at']);
+    final hospitalVisits = (await inspector.tables()).firstWhere((t) => t.name == 'hospital_visits');
+    expect(hospitalVisits.columns.map((c) => c.name), [
+      'id', 'person_id', 'hospital_id', 'visit_date', 'notes', 'created_at', 'updated_at',
+    ]);
+    expect(hospitalVisits.columns.where((c) => c.isDateTime).map((c) => c.name), ['visit_date', 'created_at', 'updated_at']);
     // v13 dose log.
     final doseLog = (await inspector.tables()).firstWhere((t) => t.name == 'dose_log');
     expect(doseLog.rowCount, 0);

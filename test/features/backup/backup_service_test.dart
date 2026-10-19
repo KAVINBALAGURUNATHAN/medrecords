@@ -27,6 +27,8 @@ import 'package:medrecords/features/medicines/domain/dose_time.dart';
 import 'package:medrecords/features/medicines/domain/medication_plan.dart';
 import 'package:medrecords/features/medicines/domain/reminder.dart';
 import 'package:medrecords/features/people/data/drift_person_repository.dart';
+import 'package:medrecords/features/records/data/drift_hospital_repository.dart';
+import 'package:medrecords/features/records/data/drift_hospital_visit_repository.dart';
 
 import '../../drift/default/generated/schema.dart';
 
@@ -466,5 +468,56 @@ void main() {
     expect(entries.map((e) => e.name), ['a', 'b']);
     expect(entries.first.data, big);
     expect(entries.last.data, [1, 2, 3]);
+  });
+
+  test('hospitals, visits and record links round-trip through backup and restore', () async {
+    final appointments = DriftAppointmentRepository(db);
+    final hospitals = DriftHospitalRepository(db);
+    final visits = DriftHospitalVisitRepository(db, repo, appointments);
+    expect(
+      db.allTables.map((t) => t.actualTableName).take(4),
+      ['people', 'hospitals', 'hospital_visits', 'documents'],
+      reason: 'restore inserts in this order: hospitals and visits before the records linking to them',
+    );
+    final tables = db.allTables.map((t) => t.actualTableName).toList();
+    expect(tables.indexOf('hospital_visits'), lessThan(tables.indexOf('appointments')));
+
+    final asha = await people.add(name: 'Synthetic Asha');
+    final src = File(p('src_h.pdf'));
+    await src.writeAsBytes(_fakeFile('h'));
+    final doc = await repo.importDocument(
+      sourcePath: src.path,
+      metadata: NewDocumentMetadata(
+        type: DocumentType.labReport,
+        title: 'Lab',
+        hospital: 'Apollo Hospitals Pvt Ltd',
+        facilityLocation: 'Synthetic Road',
+        documentDate: DateTime(2026, 9, 1),
+        personId: asha.id,
+      ),
+    );
+    final ap = await appointments.add(
+        AppointmentDraft(date: DateTime(2026, 9, 1), personId: asha.id, hospital: 'APOLLO HOSPITAL'));
+    final visit = await visits.create(
+        personId: asha.id, hospitalId: doc.hospitalId, visitDate: DateTime(2026, 9, 1), notes: 'Synthetic check-up');
+    await visits.linkDocument(visit.id, doc.id);
+    await visits.linkAppointment(visit.id, ap.id);
+
+    final backup = await service.createBackup(_password, outputDir: outDir);
+
+    // Change after the backup.
+    await visits.delete(visit.id);
+    await hospitals.delete(doc.hospitalId!);
+    await hospitals.findOrCreate('Synthetic Other Clinic');
+
+    await service.applyRestore(await service.prepareRestore(backup, _password));
+    final h = (await hospitals.watchAll().first).single;
+    expect((h.id, h.name, h.location, h.matchKey), (doc.hospitalId, 'Apollo Hospitals Pvt Ltd', 'Synthetic Road', 'apollo hospital'));
+    final v = (await visits.findById(visit.id))!;
+    expect((v.personId, v.hospitalId, v.visitDate, v.notes), (asha.id, h.id, DateTime(2026, 9, 1), 'Synthetic check-up'));
+    final d = (await repo.findById(doc.id))!;
+    expect((d.hospitalId, d.hospitalVisitId, d.hospital), (h.id, v.id, 'Apollo Hospitals Pvt Ltd'));
+    final a = (await appointments.findById(ap.id))!;
+    expect((a.hospitalId, a.hospitalVisitId, a.hospital), (h.id, v.id, 'APOLLO HOSPITAL'));
   });
 }
