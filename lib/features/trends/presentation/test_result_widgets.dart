@@ -8,6 +8,7 @@ import '../../documents/domain/medical_document.dart';
 import '../../documents/presentation/document_details_screen.dart';
 import '../../documents/presentation/widgets/lab_results_table.dart';
 import '../domain/lab_values.dart';
+import '../domain/test_groups.dart';
 import '../domain/test_summary.dart';
 import 'trend_chart.dart';
 import '../../../l10n/l10n.dart';
@@ -401,6 +402,224 @@ class TrendsFootnote extends StatelessWidget {
           Text(context.l10n.trendsDiscussWithDoctor, style: style?.copyWith(fontWeight: FontWeight.w600, color: AppColors.text)),
         ],
       ),
+    );
+  }
+}
+
+/// A body-area group's name as shown (and searched).
+String testGroupName(AppLocalizations l, TestGroup g) => switch (g) {
+      TestGroup.bloodCount => l.trendsGroupBloodCount,
+      TestGroup.sugar => l.trendsGroupSugar,
+      TestGroup.kidney => l.trendsGroupKidney,
+      TestGroup.liver => l.trendsGroupLiver,
+      TestGroup.thyroid => l.trendsGroupThyroid,
+      TestGroup.cholesterol => l.trendsGroupCholesterol,
+      TestGroup.urine => l.trendsGroupUrine,
+      TestGroup.vitaminsMinerals => l.trendsGroupVitaminsMinerals,
+      TestGroup.other => l.trendsGroupOther,
+    };
+
+/// "Outside the report's range": one compact row per test whose latest
+/// result is High or Low against its printed range. A shortcut to the
+/// test's details; the tests stay in their groups as well.
+class OutOfRangeSection extends StatelessWidget {
+  const OutOfRangeSection({super.key, required this.tests, required this.onOpen});
+
+  final List<TestSummary> tests;
+  final ValueChanged<TestSummary> onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l = context.l10n;
+    final muted = theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary);
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.sm, AppSpacing.sm),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Semantics(
+              header: true,
+              child: Text(l.trendsOutOfRangeTitle, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(right: AppSpacing.sm),
+              child: Text(l.trendsOutOfRangeHint, style: muted),
+            ),
+            const SizedBox(height: 4),
+            for (final (i, t) in tests.indexed) ...[
+              if (i > 0) const Divider(height: 1),
+              _OutOfRangeRow(key: ValueKey('outOfRange-${t.key}'), summary: t, onOpen: () => onOpen(t)),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _OutOfRangeRow extends StatelessWidget {
+  const _OutOfRangeRow({super.key, required this.summary, required this.onOpen});
+
+  final TestSummary summary;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l = context.l10n;
+    final latest = summary.latest;
+    final position = summary.latestOutOfRange!;
+    final date = _date(context, latest.date);
+    final semantics = [
+      summary.name,
+      l.labSemResult(resultValueText(latest)),
+      position == RangePosition.high ? l.labSemHigh : l.labSemLow,
+      date,
+    ].join(', ');
+    return Semantics(
+      button: true,
+      label: semantics,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onOpen,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 12,
+                        runSpacing: 2,
+                        children: [
+                          Text(summary.name, style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
+                          Wrap(
+                            spacing: 8,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Text(
+                                resultValueText(latest),
+                                style: theme.textTheme.bodyLarge?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.coral,
+                                  fontFeatures: const [FontFeature.tabularFigures()],
+                                ),
+                              ),
+                              RangeBadge(position),
+                            ],
+                          ),
+                        ],
+                      ),
+                      Text(date, style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary)),
+                    ],
+                  ),
+                ),
+                const Icon(AppIcons.chevronRight, color: AppColors.textSecondary),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A collapsible body-area group: header with its name and number of
+/// tests, then its test cards when open. The open / close animation is
+/// skipped with reduced motion.
+class TestGroupView extends StatelessWidget {
+  const TestGroupView({
+    super.key,
+    required this.section,
+    required this.expanded,
+    required this.onToggle,
+    required this.cardBuilder,
+  });
+
+  final TestGroupSection section;
+  final bool expanded;
+  final VoidCallback onToggle;
+  final Widget Function(BuildContext context, TestSummary test) cardBuilder;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l = context.l10n;
+    final name = testGroupName(l, section.group);
+    final count = l.trendsGroupTestCount(section.tests.length);
+    final reduced = AppMotion.reduced(context);
+    final body = !expanded
+        ? const SizedBox(width: double.infinity)
+        : Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final t in section.tests)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                    child: cardBuilder(context, t),
+                  ),
+              ],
+            ),
+          );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          button: true,
+          header: true,
+          expanded: expanded,
+          label: '$name, $count',
+          excludeSemantics: true,
+          child: InkWell(
+            key: ValueKey('group-${section.group.name}'),
+            onTap: onToggle,
+            borderRadius: BorderRadius.circular(8),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(4, AppSpacing.sm, 4, AppSpacing.sm),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 2,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(name, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                          Text(count, style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary)),
+                        ],
+                      ),
+                    ),
+                    Icon(expanded ? AppIcons.expandLess : AppIcons.expandMore, color: AppColors.textSecondary),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        // Reduced motion: no size animation, the cards appear at once.
+        if (reduced)
+          body
+        else
+          AnimatedSize(
+            duration: AppMotion.small,
+            curve: AppMotion.enter,
+            alignment: Alignment.topCenter,
+            child: body,
+          ),
+      ],
     );
   }
 }

@@ -4161,7 +4161,7 @@
       }
     }
   },
-  "trendsSearchHint": "Search test name",
+  "trendsSearchHint": "Search test or body area",
   "trendsLast6Months": "Last 6 months",
   "trendsLast12Months": "Last 12 months",
   "trendsPreviousValue": "Previous: {value}, {date}",
@@ -4199,5 +4199,24 @@
         "type": "int"
       }
     }
-  }
+  },
+  "trendsGroupBloodCount": "Blood count",
+  "trendsGroupSugar": "Sugar (diabetes)",
+  "trendsGroupKidney": "Kidney",
+  "trendsGroupLiver": "Liver",
+  "trendsGroupThyroid": "Thyroid",
+  "trendsGroupCholesterol": "Cholesterol (lipids)",
+  "trendsGroupUrine": "Urine",
+  "trendsGroupVitaminsMinerals": "Vitamins & minerals",
+  "trendsGroupOther": "Other",
+  "trendsGroupTestCount": "{count, plural, =1{1 test} other{{count} tests}}",
+  "@trendsGroupTestCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trendsOutOfRangeTitle": "Outside the report's range",
+  "trendsOutOfRangeHint": "Latest result of each test, compared with the range printed on its report."
 }

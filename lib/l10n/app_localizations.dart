@@ -9299,7 +9299,7 @@ abstract class AppLocalizations {
   /// No description provided for @trendsSearchHint.
   ///
   /// In en, this message translates to:
-  /// **'Search test name'**
+  /// **'Search test or body area'**
   String get trendsSearchHint;
 
   /// No description provided for @trendsLast6Months.
@@ -9379,6 +9379,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 result · See details} other{{count} results · See details}}'**
   String trendsSeeAllResults(int count);
+
+  /// No description provided for @trendsGroupBloodCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood count'**
+  String get trendsGroupBloodCount;
+
+  /// No description provided for @trendsGroupSugar.
+  ///
+  /// In en, this message translates to:
+  /// **'Sugar (diabetes)'**
+  String get trendsGroupSugar;
+
+  /// No description provided for @trendsGroupKidney.
+  ///
+  /// In en, this message translates to:
+  /// **'Kidney'**
+  String get trendsGroupKidney;
+
+  /// No description provided for @trendsGroupLiver.
+  ///
+  /// In en, this message translates to:
+  /// **'Liver'**
+  String get trendsGroupLiver;
+
+  /// No description provided for @trendsGroupThyroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Thyroid'**
+  String get trendsGroupThyroid;
+
+  /// No description provided for @trendsGroupCholesterol.
+  ///
+  /// In en, this message translates to:
+  /// **'Cholesterol (lipids)'**
+  String get trendsGroupCholesterol;
+
+  /// No description provided for @trendsGroupUrine.
+  ///
+  /// In en, this message translates to:
+  /// **'Urine'**
+  String get trendsGroupUrine;
+
+  /// No description provided for @trendsGroupVitaminsMinerals.
+  ///
+  /// In en, this message translates to:
+  /// **'Vitamins & minerals'**
+  String get trendsGroupVitaminsMinerals;
+
+  /// No description provided for @trendsGroupOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get trendsGroupOther;
+
+  /// No description provided for @trendsGroupTestCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 test} other{{count} tests}}'**
+  String trendsGroupTestCount(int count);
+
+  /// No description provided for @trendsOutOfRangeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Outside the report\'s range'**
+  String get trendsOutOfRangeTitle;
+
+  /// No description provided for @trendsOutOfRangeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest result of each test, compared with the range printed on its report.'**
+  String get trendsOutOfRangeHint;
 }
 
 class _AppLocalizationsDelegate

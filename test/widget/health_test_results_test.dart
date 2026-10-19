@@ -108,6 +108,7 @@ Future<void> _pump(
   double textScale = 1,
   Size size = const Size(1080, 6000),
   Locale? locale,
+  bool reduceMotion = false,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = size.width > 500 ? 2 : 1;
@@ -132,7 +133,7 @@ Future<void> _pump(
       supportedLocales: AppLanguages.supported,
       localizationsDelegates: appLocalizationsDelegates,
       builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
+        data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale), disableAnimations: reduceMotion),
         child: child!,
       ),
       home: TrendsScreen(initialPerson: person),
@@ -163,14 +164,15 @@ void main() {
 
     // Hemoglobin once, with its latest (report date 3 Aug, never the
     // printed 1 Aug or the upload date) and previous value.
-    expect(find.text('Hemoglobin'), findsOneWidget);
-    expect(find.text('11.2 g/dL'), findsOneWidget);
+    // Twice: its card in Blood count and the "outside the range" shortcut.
+    expect(find.text('Hemoglobin'), findsNWidgets(2));
+    expect(find.text('11.2 g/dL'), findsNWidgets(2));
     expect(find.text('3 August 2026'), findsWidgets);
     expect(find.text('1 August 2026'), findsNothing);
     expect(find.text('Previous: 12.5 g/dL, 10 May 2026'), findsOneWidget);
     expect(find.text('Lower than previous'), findsOneWidget);
     expect(find.text('2 results · See details'), findsOneWidget);
-    expect(find.text('Low'), findsOneWidget, reason: '11.2 below the printed 12 - 15');
+    expect(find.text('Low'), findsNWidgets(2), reason: '11.2 below the printed 12 - 15 (card and shortcut row)');
 
     // Single-result and non-numeric tests are listed with the value as written.
     for (final t in ['Urine Sugar', 'TSH', 'Platelets']) {
@@ -193,6 +195,124 @@ void main() {
     // Medicines and doses are not part of test results.
     expect(find.text('Amma prescription'), findsNothing);
     expect(find.textContaining('500 mg'), findsNothing);
+  });
+
+  testWidgets('groups by body area: fixed order, name and count, most recent first', (tester) async {
+    await _pump(tester);
+    for (final h in ['Blood count', 'Thyroid', 'Urine']) {
+      expect(find.text(h), findsOneWidget, reason: h);
+    }
+    for (final h in ['Sugar (diabetes)', 'Kidney', 'Liver', 'Cholesterol (lipids)', 'Vitamins & minerals', 'Other']) {
+      expect(find.text(h), findsNothing, reason: 'empty group hidden: $h');
+    }
+    expect(find.text('2 tests'), findsOneWidget);
+    expect(find.text('1 test'), findsNWidgets(2));
+    expect(_y(tester, 'Blood count'), lessThan(_y(tester, 'Thyroid')));
+    expect(_y(tester, 'Thyroid'), lessThan(_y(tester, 'Urine')));
+    // Hemoglobin (3 Aug) before Platelets (10 May), though both in Blood count.
+    final hb = tester.getTopLeft(find.byKey(const ValueKey('test-hemoglobin||g/dl'))).dy;
+    final plt = tester.getTopLeft(find.byKey(const ValueKey('test-platelets||'))).dy;
+    expect(hb, lessThan(plt));
+    expect(_y(tester, 'Blood count'), lessThan(hb));
+    expect(plt, lessThan(_y(tester, 'Thyroid')));
+  });
+
+  testWidgets('outside the range: latest High / Low only, at the top, opens details', (tester) async {
+    await _pump(tester);
+    final section = find.byKey(const ValueKey('outOfRange'));
+    expect(find.text("Outside the report's range"), findsOneWidget);
+    expect(find.descendant(of: section, matching: find.text('Hemoglobin')), findsOneWidget);
+    expect(find.descendant(of: section, matching: find.text('11.2 g/dL')), findsOneWidget);
+    expect(find.descendant(of: section, matching: find.text('Low')), findsOneWidget);
+    expect(find.descendant(of: section, matching: find.text('3 August 2026')), findsOneWidget);
+    // TSH's range has a unit in it: no flag, not listed. Undated creatinine is not listed.
+    expect(find.descendant(of: section, matching: find.text('TSH')), findsNothing);
+    expect(find.descendant(of: section, matching: find.text('Creatinine')), findsNothing);
+    expect(tester.getTopLeft(section).dy, lessThan(_y(tester, 'Blood count')));
+    await _tap(tester, find.descendant(of: section, matching: find.text('Hemoglobin')));
+    expect(find.byType(TestResultDetailScreen), findsOneWidget);
+    expect(tester.widget<TestResultDetailScreen>(find.byType(TestResultDetailScreen)).testKey, 'hemoglobin||g/dl');
+  });
+
+  testWidgets('outside the range is hidden when the latest results are within range', (tester) async {
+    await _pump(tester, docs: [
+      _doc(1, 'Old', personId: 1, documentDate: DateTime(2026, 1, 1), labs: const [
+        LabResult(testName: 'Hemoglobin', value: '10', unit: 'g/dL', referenceRange: '12 - 15'),
+      ]),
+      _doc(2, 'New', personId: 1, documentDate: DateTime(2026, 6, 1), labs: const [
+        LabResult(testName: 'Hemoglobin', value: '13', unit: 'g/dL', referenceRange: '12 - 15'),
+      ]),
+    ]);
+    expect(find.text("Outside the report's range"), findsNothing);
+    expect(find.text('Hemoglobin'), findsOneWidget);
+  });
+
+  testWidgets('groups collapse and expand; the choice is kept', (tester) async {
+    await _pump(tester);
+    const card = ValueKey('test-platelets||');
+    expect(find.byKey(card), findsOneWidget, reason: '12 tests or fewer: all open');
+    await _tap(tester, find.text('Blood count'));
+    expect(find.byKey(card), findsNothing);
+    expect(find.text('2 tests'), findsOneWidget, reason: 'header stays');
+    expect(find.text('Hemoglobin'), findsOneWidget, reason: 'the shortcut row stays');
+    await _tap(tester, find.text('Last 6 months'));
+    expect(find.byKey(card), findsNothing, reason: 'still closed after a filter change');
+    await _tap(tester, find.text('Blood count'));
+    expect(find.byKey(card), findsOneWidget);
+  });
+
+  testWidgets('reduced motion: groups open and close at once', (tester) async {
+    await _pump(tester, reduceMotion: true);
+    await tester.tap(find.text('Blood count'));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('test-platelets||')), findsNothing);
+    await tester.tap(find.text('Blood count'));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('test-platelets||')), findsOneWidget);
+  });
+
+  testWidgets('many tests: groups start closed except those with a test outside its range; search opens matches',
+      (tester) async {
+    await _pump(tester, docs: [
+      _doc(1, 'Big panel', personId: 1, documentDate: DateTime(2026, 7, 1), labs: [
+        for (var i = 1; i <= 12; i++) LabResult(testName: 'Marker $i', value: '$i'),
+        const LabResult(testName: 'Creatinine', value: '1.4', unit: 'mg/dL', referenceRange: '0.6 - 1.1'),
+        const LabResult(testName: 'TSH', value: '2', unit: 'uIU/mL', referenceRange: '0.4 - 4.0'),
+      ]),
+    ]);
+    expect(find.text('12 tests'), findsOneWidget);
+    expect(find.byKey(const ValueKey('test-marker1||')), findsNothing, reason: 'Other: closed');
+    expect(find.byKey(const ValueKey('test-tsh||uiu/ml')), findsNothing, reason: 'Thyroid: all within range, closed');
+    expect(find.byKey(const ValueKey('test-creatinine||mg/dl')), findsOneWidget, reason: 'Kidney has a High result');
+
+    await tester.enterText(find.byKey(const ValueKey('testSearch')), 'marker 1');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('test-marker1||')), findsOneWidget, reason: 'opened by the search');
+    expect(find.byKey(const ValueKey('test-marker10||')), findsOneWidget);
+    expect(find.text('Kidney'), findsNothing);
+
+    await tester.enterText(find.byKey(const ValueKey('testSearch')), 'thyroid');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('test-tsh||uiu/ml')), findsOneWidget, reason: 'group name matched');
+    expect(find.text('Other'), findsNothing);
+
+    await tester.enterText(find.byKey(const ValueKey('testSearch')), '');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('test-marker1||')), findsNothing, reason: 'closed again without a search');
+  });
+
+  testWidgets('search by group name finds its tests and the shortcut row', (tester) async {
+    await _pump(tester);
+    await tester.enterText(find.byKey(const ValueKey('testSearch')), 'blood');
+    await tester.pumpAndSettle();
+    expect(find.text('Hemoglobin'), findsNWidgets(2));
+    expect(find.text('Platelets'), findsOneWidget);
+    expect(find.text('TSH'), findsNothing);
+    expect(find.text('Urine Sugar'), findsNothing);
+    await tester.enterText(find.byKey(const ValueKey('testSearch')), 'urine');
+    await tester.pumpAndSettle();
+    expect(find.text('Urine Sugar'), findsOneWidget);
+    expect(find.text("Outside the report's range"), findsNothing);
   });
 
   testWidgets('a result printed several times in one report counts once, without a note here', (tester) async {
@@ -268,7 +388,7 @@ void main() {
     await _pump(tester);
     await tester.enterText(find.byKey(const ValueKey('testSearch')), 'hemo');
     await tester.pumpAndSettle();
-    expect(find.text('Hemoglobin'), findsOneWidget);
+    expect(find.text('Hemoglobin'), findsNWidgets(2));
     expect(find.text('TSH'), findsNothing);
     expect(find.text('1 result without a date'), findsNothing);
     await tester.enterText(find.byKey(const ValueKey('testSearch')), 'zzz');
@@ -280,7 +400,7 @@ void main() {
 
     // Last 6 months (from 2 Apr 2026): both hemoglobin dates are in; undated is out.
     await _tap(tester, find.text('Last 6 months'));
-    expect(find.text('Hemoglobin'), findsOneWidget);
+    expect(find.text('Hemoglobin'), findsNWidgets(2));
     expect(find.text('1 result without a date'), findsNothing);
     await _tap(tester, find.text('All time'));
     expect(find.text('1 result without a date'), findsOneWidget);
@@ -290,16 +410,18 @@ void main() {
     await _pump(tester);
     expect(find.text('Cholesterol'), findsNothing);
     await switchPerson(tester, 'Appa');
-    expect(find.text('Cholesterol'), findsOneWidget);
-    expect(find.text('250 mg/dL'), findsOneWidget);
-    expect(find.text('High'), findsOneWidget);
+    expect(find.text('Cholesterol'), findsNWidgets(2), reason: 'card and outside-the-range row');
+    expect(find.text('250 mg/dL'), findsNWidgets(2));
+    expect(find.text('High'), findsNWidgets(2));
+    expect(find.text('Cholesterol (lipids)'), findsOneWidget);
+    expect(find.text('Blood count'), findsNothing);
     expect(find.text('Hemoglobin'), findsNothing);
     expect(find.text('1 result without a date'), findsNothing);
   });
 
   testWidgets('"Everyone" never mixes people', (tester) async {
     await _pump(tester, person: PersonFilter.all);
-    expect(find.text('Hemoglobin'), findsOneWidget);
+    expect(find.text('Hemoglobin'), findsNWidgets(2));
     expect(find.text('Cholesterol'), findsNothing);
   });
 
@@ -320,7 +442,7 @@ void main() {
 
   for (final scale in const [1.0, 1.6]) {
     testWidgets('large text ${scale}x at 360dp: no overflow, details open', (tester) async {
-      await _pump(tester, textScale: scale, size: const Size(360, 3000));
+      await _pump(tester, textScale: scale, size: const Size(360, 5000));
       expect(tester.takeException(), isNull);
       await _tap(tester, find.text('1 result without a date'));
       expect(tester.takeException(), isNull);
@@ -330,12 +452,16 @@ void main() {
     });
 
     testWidgets('Tamil at 360dp ${scale}x: summary, details and empty state lay out', (tester) async {
-      await _pump(tester, textScale: scale, size: const Size(360, 3000), locale: AppLanguages.tamil);
+      await _pump(tester, textScale: scale, size: const Size(360, 5000), locale: AppLanguages.tamil);
       expect(tester.takeException(), isNull);
       expect(find.text('பரிசோதனை முடிவுகள்'), findsOneWidget);
       expect(find.text('தேதி இல்லாத 1 முடிவு'), findsOneWidget);
       expect(find.text('முந்தையதை விடக் குறைவு'), findsOneWidget);
-      expect(find.text('குறைவு'), findsOneWidget);
+      expect(find.text('குறைவு'), findsNWidgets(2));
+      expect(find.text('ரிப்போர்ட்டின் வரம்புக்கு வெளியே'), findsOneWidget);
+      expect(find.text('இரத்த அணுக்கள்'), findsOneWidget);
+      expect(find.text('2 பரிசோதனைகள்'), findsOneWidget);
+      expect(find.text('சிறுநீர்'), findsOneWidget);
       expect(find.text('கடந்த 6 மாதங்கள்'), findsOneWidget);
       await _tap(tester, find.text('Hemoglobin'));
       expect(find.byType(TrendChart), findsOneWidget);

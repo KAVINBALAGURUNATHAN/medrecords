@@ -5898,7 +5898,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get trendsSearchHint => 'Search test name';
+  String get trendsSearchHint => 'Search test or body area';
 
   @override
   String get trendsLast6Months => 'Last 6 months';
@@ -5957,4 +5957,49 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get trendsGroupBloodCount => 'Blood count';
+
+  @override
+  String get trendsGroupSugar => 'Sugar (diabetes)';
+
+  @override
+  String get trendsGroupKidney => 'Kidney';
+
+  @override
+  String get trendsGroupLiver => 'Liver';
+
+  @override
+  String get trendsGroupThyroid => 'Thyroid';
+
+  @override
+  String get trendsGroupCholesterol => 'Cholesterol (lipids)';
+
+  @override
+  String get trendsGroupUrine => 'Urine';
+
+  @override
+  String get trendsGroupVitaminsMinerals => 'Vitamins & minerals';
+
+  @override
+  String get trendsGroupOther => 'Other';
+
+  @override
+  String trendsGroupTestCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tests',
+      one: '1 test',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trendsOutOfRangeTitle => 'Outside the report\'s range';
+
+  @override
+  String get trendsOutOfRangeHint =>
+      'Latest result of each test, compared with the range printed on its report.';
 }

@@ -14,6 +14,7 @@ import '../../documents/presentation/add_record_flow.dart';
 import '../../people/domain/person.dart';
 import '../../people/presentation/active_person_widgets.dart';
 import '../domain/lab_values.dart';
+import '../domain/test_groups.dart';
 import '../domain/test_summary.dart';
 import 'medicines_taken_view.dart';
 import 'test_result_widgets.dart';
@@ -21,7 +22,9 @@ import '../../../l10n/l10n.dart';
 
 /// Health -> Test results: a compact summary of one person's lab results
 /// BY TEST (latest and previous value, direction, High / Low from the
-/// printed range). Each test opens its full history and chart; each
+/// printed range), grouped by body area (collapsible, most recently
+/// tested first), with a shortcut list of tests whose latest result is
+/// outside the printed range at the top. Each test opens its full history and chart; each
 /// result opens its source report in Records. Whole reports are browsed
 /// in Records, not here. Values are shown as written, never interpreted.
 class TrendsScreen extends StatefulWidget {
@@ -60,6 +63,14 @@ class _TrendsScreenState extends State<TrendsScreen> with ActivePersonState {
   /// Whether the "results without a date" list is open.
   bool _undatedOpen = false;
 
+  /// Groups the user opened or closed (kept while the screen is open).
+  /// Groups not in here use [_defaultExpanded].
+  final Map<TestGroup, bool> _expanded = {};
+
+  /// Opened / closed while searching; cleared when the search changes,
+  /// so groups with matches open again.
+  final Map<TestGroup, bool> _searchExpanded = {};
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -73,17 +84,43 @@ class _TrendsScreenState extends State<TrendsScreen> with ActivePersonState {
   List<MedicalDocument>? _viewDocs;
   PersonFilter? _viewPerson;
   TestResultsFilter? _viewFilter;
+  AppLocalizations? _viewL10n;
   TestResultsView _view = const TestResultsView(tests: [], undated: [], hasAnyResult: false);
 
   TestResultsView _viewFor(List<MedicalDocument> all, PersonFilter person) {
-    if (!identical(all, _viewDocs) || person != _viewPerson || !identical(_filter, _viewFilter)) {
+    final l = context.l10n;
+    if (!identical(all, _viewDocs) || person != _viewPerson || !identical(_filter, _viewFilter) || l != _viewL10n) {
       _viewDocs = all;
       _viewPerson = person;
       _viewFilter = _filter;
-      _view = buildTestResults(all.where(person.matches).toList(), filter: _filter, now: appNow());
+      _viewL10n = l;
+      _view = buildTestResults(
+        all.where(person.matches).toList(),
+        filter: _filter,
+        now: appNow(),
+        groupName: (g) => testGroupName(l, g),
+      );
     }
     return _view;
   }
+
+  /// All groups open for a short list (12 tests or fewer); otherwise only
+  /// groups with a test outside its range. While searching, every group
+  /// shown has a match and is open.
+  bool _isExpanded(TestResultsView view, TestGroupSection section) {
+    if (_filter.query.trim().isNotEmpty) return _searchExpanded[section.group] ?? true;
+    return _expanded[section.group] ?? (view.tests.length <= 12 || section.hasOutOfRange);
+  }
+
+  void _toggle(TestResultsView view, TestGroupSection section) {
+    final open = !_isExpanded(view, section);
+    setState(() => (_filter.query.trim().isNotEmpty ? _searchExpanded : _expanded)[section.group] = open);
+  }
+
+  void _openTest(BuildContext context, TestSummary t, PersonFilter person) =>
+      Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => TestResultDetailScreen(testKey: t.key, person: person),
+      ));
 
   /// The person actually shown.
   PersonFilter _effective(List<Person>? people) {
@@ -94,7 +131,10 @@ class _TrendsScreenState extends State<TrendsScreen> with ActivePersonState {
     return people.isNotEmpty ? PersonFilter.person(people.first.id) : PersonFilter.unassigned;
   }
 
-  void _setFilter(TestResultsFilter f) => setState(() => _filter = f);
+  void _setFilter(TestResultsFilter f) => setState(() {
+        if (f.query != _filter.query) _searchExpanded.clear();
+        _filter = f;
+      });
 
   void _clearFilters() {
     _search.clear();
@@ -216,16 +256,28 @@ class _TrendsScreenState extends State<TrendsScreen> with ActivePersonState {
                 action: SecondaryButton(label: l.trendsClearFilters, icon: AppIcons.close, onPressed: _clearFilters),
               ),
             ),
-      for (final t in view.tests)
+      if (view.outOfRange.isNotEmpty)
         (_) => Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.md),
-              child: TestSummaryCard(
-                key: ValueKey('test-${t.key}'),
-                summary: t,
-                showWhich: (nameCounts[t.name.toLowerCase()] ?? 0) > 1,
-                onOpen: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                  builder: (_) => TestResultDetailScreen(testKey: t.key, person: person),
-                )),
+              child: OutOfRangeSection(
+                key: const ValueKey('outOfRange'),
+                tests: view.outOfRange,
+                onOpen: (t) => _openTest(context, t, person),
+              ),
+            ),
+      for (final section in view.groups)
+        (_) => Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              child: TestGroupView(
+                section: section,
+                expanded: _isExpanded(view, section),
+                onToggle: () => _toggle(view, section),
+                cardBuilder: (context, t) => TestSummaryCard(
+                  key: ValueKey('test-${t.key}'),
+                  summary: t,
+                  showWhich: (nameCounts[t.name.toLowerCase()] ?? 0) > 1,
+                  onOpen: () => _openTest(context, t, person),
+                ),
               ),
             ),
       if (view.undated.isNotEmpty)

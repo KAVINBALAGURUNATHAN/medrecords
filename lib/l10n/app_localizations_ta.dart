@@ -5955,7 +5955,7 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get trendsSearchHint => 'பரிசோதனைப் பெயரைத் தேடு';
+  String get trendsSearchHint => 'பரிசோதனை அல்லது உடல் பகுதியைத் தேடு';
 
   @override
   String get trendsLast6Months => 'கடந்த 6 மாதங்கள்';
@@ -6015,4 +6015,49 @@ class AppLocalizationsTa extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get trendsGroupBloodCount => 'இரத்த அணுக்கள்';
+
+  @override
+  String get trendsGroupSugar => 'சர்க்கரை (நீரிழிவு)';
+
+  @override
+  String get trendsGroupKidney => 'சிறுநீரகம்';
+
+  @override
+  String get trendsGroupLiver => 'கல்லீரல்';
+
+  @override
+  String get trendsGroupThyroid => 'தைராய்டு';
+
+  @override
+  String get trendsGroupCholesterol => 'கொலஸ்ட்ரால் (கொழுப்பு)';
+
+  @override
+  String get trendsGroupUrine => 'சிறுநீர்';
+
+  @override
+  String get trendsGroupVitaminsMinerals => 'வைட்டமின்கள், தாதுக்கள்';
+
+  @override
+  String get trendsGroupOther => 'மற்றவை';
+
+  @override
+  String trendsGroupTestCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count பரிசோதனைகள்',
+      one: '1 பரிசோதனை',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trendsOutOfRangeTitle => 'ரிப்போர்ட்டின் வரம்புக்கு வெளியே';
+
+  @override
+  String get trendsOutOfRangeHint =>
+      'ஒவ்வொரு பரிசோதனையின் கடைசி முடிவு, அதன் ரிப்போர்ட்டில் அச்சிட்ட வரம்புடன் ஒப்பிடப்பட்டது.';
 }

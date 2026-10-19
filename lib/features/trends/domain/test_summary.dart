@@ -3,6 +3,7 @@ import '../../documents/domain/medical_document.dart';
 import '../../records/domain/record_category.dart';
 import 'lab_trends.dart';
 import 'lab_values.dart';
+import 'test_groups.dart';
 
 /// Which report dates Health -> Test results looks at.
 enum TestDateFilter { all, last6Months, last12Months, custom }
@@ -50,6 +51,15 @@ class TestResultsFilter {
     if (q.isEmpty) return true;
     return testName.toLowerCase().contains(q) || displayTestName(testName).toLowerCase().contains(q);
   }
+
+  /// Whether the search matches the test name or the name of its body-area
+  /// group ([groupName], as shown on screen; "kidney" finds every kidney
+  /// test).
+  bool matches(String testName, TestGroup group, String Function(TestGroup)? groupName) {
+    if (matchesName(testName)) return true;
+    if (groupName == null) return false;
+    return groupName(group).toLowerCase().contains(query.trim().toLowerCase());
+  }
 }
 
 /// One saved lab row of one report, as listed in Health.
@@ -86,9 +96,19 @@ enum TestDirection { up, down, same }
 
 /// One test (same name, specimen and unit) across a person's reports.
 class TestSummary {
-  const TestSummary({required this.key, required this.name, required this.unit, this.specimen, required this.results});
+  const TestSummary({
+    required this.key,
+    required this.name,
+    required this.unit,
+    this.specimen,
+    this.group = TestGroup.other,
+    required this.results,
+  });
 
   final String key;
+
+  /// Body-area group ([testGroupOf] of the latest result's name).
+  final TestGroup group;
 
   /// Name as written on the most recent report, made readable.
   final String name;
@@ -104,6 +124,13 @@ class TestSummary {
   final List<TestResultEntry> results;
 
   TestResultEntry get latest => results.first;
+
+  /// High / Low of the [latest] result only (strict [rangePositionOf]);
+  /// null when it is within its range or has no usable number or range.
+  RangePosition? get latestOutOfRange {
+    final p = latest.position;
+    return p == RangePosition.high || p == RangePosition.low ? p : null;
+  }
 
   /// The newest result from an EARLIER date than [latest], or null.
   TestResultEntry? get previous {
@@ -150,12 +177,36 @@ class TestSummary {
   }
 }
 
+/// One body-area group with its tests, most recently tested first.
+class TestGroupSection {
+  const TestGroupSection({required this.group, required this.tests});
+
+  final TestGroup group;
+  final List<TestSummary> tests;
+
+  bool get hasOutOfRange => tests.any((t) => t.latestOutOfRange != null);
+}
+
 /// Everything Health -> Test results shows for one person.
 class TestResultsView {
-  const TestResultsView({required this.tests, required this.undated, required this.hasAnyResult});
+  const TestResultsView({
+    required this.tests,
+    required this.undated,
+    required this.hasAnyResult,
+    this.groups = const [],
+    this.outOfRange = const [],
+  });
 
   /// One entry per test, by name.
   final List<TestSummary> tests;
+
+  /// Non-empty groups in [TestGroup] order; within a group newest latest
+  /// result first, then name A-Z.
+  final List<TestGroupSection> groups;
+
+  /// Tests whose LATEST result is High or Low against its printed range,
+  /// newest first, then name A-Z. They stay in their groups too.
+  final List<TestSummary> outOfRange;
 
   /// Results from reports without a date (never in latest, previous or a
   /// chart), newest added report first.
@@ -175,10 +226,12 @@ String testKeyOf(LabResult r) {
 
 /// Lab results of [documents] (already narrowed to one person) by test.
 /// Exact repeats within one report count once. [now] is for the date filter.
+/// [groupName] (the group names as shown) lets the search match a group.
 TestResultsView buildTestResults(
   List<MedicalDocument> documents, {
   TestResultsFilter filter = const TestResultsFilter(),
   required DateTime now,
+  String Function(TestGroup)? groupName,
 }) {
   final dated = <String, List<TestResultEntry>>{};
   final undated = <TestResultEntry>[];
@@ -190,7 +243,7 @@ TestResultsView buildTestResults(
     for (final (i, r) in doc.labResults.indexed) {
       if (repeats[i] != null || r.testName.trim().isEmpty) continue;
       any = true;
-      if (!filter.matchesName(r.testName) || !filter.includesDate(date, now)) continue;
+      if (!filter.includesDate(date, now) || !filter.matches(r.testName, testGroupOf(r.testName), groupName)) continue;
       final entry = TestResultEntry(key: testKeyOf(r), document: doc, result: r, index: i, date: date);
       if (date == null) {
         undated.add(entry);
@@ -216,6 +269,7 @@ TestResultsView buildTestResults(
       name: displayTestName(latest.testName),
       unit: unit == null || unit.isEmpty ? null : unit,
       specimen: key.split('|')[1].isEmpty ? null : 'urine',
+      group: testGroupOf(latest.testName),
       results: entries,
     ));
   }
@@ -224,5 +278,23 @@ TestResultsView buildTestResults(
     return byName != 0 ? byName : a.key.compareTo(b.key);
   });
   undated.sort(newestFirst);
-  return TestResultsView(tests: tests, undated: undated, hasAnyResult: any);
+
+  int recentFirst(TestSummary a, TestSummary b) {
+    final da = a.latest.date, db = b.latest.date;
+    if (da != db) {
+      if (da == null) return 1;
+      if (db == null) return -1;
+      return db.compareTo(da);
+    }
+    final byName = a.name.toLowerCase().compareTo(b.name.toLowerCase());
+    return byName != 0 ? byName : a.key.compareTo(b.key);
+  }
+
+  final groups = [
+    for (final g in TestGroup.values)
+      if (tests.where((t) => t.group == g).toList()..sort(recentFirst) case final inGroup when inGroup.isNotEmpty)
+        TestGroupSection(group: g, tests: inGroup),
+  ];
+  final outOfRange = tests.where((t) => t.latestOutOfRange != null).toList()..sort(recentFirst);
+  return TestResultsView(tests: tests, undated: undated, hasAnyResult: any, groups: groups, outOfRange: outOfRange);
 }
