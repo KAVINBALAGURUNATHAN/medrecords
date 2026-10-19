@@ -33,12 +33,19 @@ class _SearchScreenState extends State<SearchScreen> {
   String _text = '';
   Stream<List<MedicalDocument>>? _results;
   Stream<List<Person>>? _people;
-  PersonFilter _person = PersonFilter.all;
+  /// Whose records are searched: starts on the app's active person (never
+  /// everyone's records while one person is active); the chips change it
+  /// for this screen only.
+  PersonFilter? _chosen;
+  PersonFilter get _person => _chosen ?? PersonFilter.all;
+  set _person(PersonFilter value) => _chosen = value;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _people ??= AppScope.of(context).people?.watchAll();
+    final scope = AppScope.of(context);
+    _people ??= scope.people?.watchAll();
+    _chosen ??= scope.people == null ? PersonFilter.all : scope.activePerson.value;
   }
 
   @override
