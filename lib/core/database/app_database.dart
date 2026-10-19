@@ -14,6 +14,7 @@ import '../../features/documents/data/documents_table.dart';
 import '../../features/emergency/data/emergency_table.dart';
 import '../../features/medicines/data/medicines_tables.dart';
 import '../../features/records/data/hospitals_table.dart';
+import '../../features/records/domain/hospital_name.dart';
 import 'app_database.steps.dart';
 
 part 'app_database.g.dart';
@@ -182,6 +183,25 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(schema.appointments, schema.appointments.reminderMorningOf);
             await deriveAppointmentDateOrigins(m.database);
           },
+          from14To15: (m, schema) async {
+            // Hospitals (shared by the family) and hospital visits (per
+            // person, created only by the user). Records get links to
+            // both; the printed hospital text and Visit ID are untouched.
+            await m.createTable(schema.hospitals);
+            await m.createTable(schema.hospitalVisits);
+            await m.createIndex(schema.hospitalVisitsPersonIdIdx);
+            await m.createIndex(schema.hospitalVisitsHospitalIdIdx);
+            await m.createIndex(schema.hospitalVisitsPersonDateIdx);
+            await m.addColumn(schema.documents, schema.documents.hospitalId);
+            await m.addColumn(schema.documents, schema.documents.hospitalVisitId);
+            await m.createIndex(schema.documentsHospitalIdIdx);
+            await m.createIndex(schema.documentsHospitalVisitIdIdx);
+            await m.addColumn(schema.appointments, schema.appointments.hospitalId);
+            await m.addColumn(schema.appointments, schema.appointments.hospitalVisitId);
+            await m.createIndex(schema.appointmentsHospitalIdIdx);
+            await m.createIndex(schema.appointmentsHospitalVisitIdIdx);
+            await backfillHospitals(m.database);
+          },
         ),
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');
@@ -259,5 +279,62 @@ Future<void> deriveAppointmentDateOrigins(GeneratedDatabase db) async {
       documentDate: at(r.readNullable<int>('document_date')),
     );
     await db.customStatement('UPDATE appointments SET date_origin = ? WHERE id = ?', [origin.dbValue, r.read<int>('id')]);
+  }
+}
+
+/// v15: one hospital per distinct printed hospital name (by
+/// [hospitalMatchKey], so "Apollo Hospitals Pvt Ltd" and "APOLLO HOSPITAL"
+/// are one), from documents (by id) then appointments (by id). The first
+/// name seen is the display name; the location is the first
+/// documents.facility_location written for that hospital. Each record's
+/// hospital_id is set; its printed `hospital` text is never changed. No
+/// visits are created.
+Future<void> backfillHospitals(GeneratedDatabase db) async {
+  final docs = await db
+      .customSelect(
+        "SELECT id, hospital, facility_location FROM documents WHERE trim(coalesce(hospital, '')) <> '' ORDER BY id",
+      )
+      .get();
+  final appts = await db
+      .customSelect("SELECT id, hospital FROM appointments WHERE trim(coalesce(hospital, '')) <> '' ORDER BY id")
+      .get();
+  final names = <String, String>{}; // key -> first name seen
+  final locations = <String, String>{}; // key -> first location written
+  final docKeys = <int, String>{};
+  final apptKeys = <int, String>{};
+  String displayName(String name) => name.length > 200 ? name.substring(0, 200) : name;
+  for (final r in docs) {
+    final name = r.read<String>('hospital').trim();
+    final key = hospitalMatchKey(name);
+    if (key.isEmpty) continue;
+    names.putIfAbsent(key, () => displayName(name));
+    final location = r.readNullable<String>('facility_location')?.trim();
+    if (location != null && location.isNotEmpty) locations.putIfAbsent(key, () => location);
+    docKeys[r.read<int>('id')] = key;
+  }
+  for (final r in appts) {
+    final name = r.read<String>('hospital').trim();
+    final key = hospitalMatchKey(name);
+    if (key.isEmpty) continue;
+    names.putIfAbsent(key, () => displayName(name));
+    apptKeys[r.read<int>('id')] = key;
+  }
+  final now = appNow().millisecondsSinceEpoch ~/ 1000;
+  final ids = <String, int>{};
+  for (final MapEntry(:key, :value) in names.entries) {
+    await db.customStatement(
+      'INSERT INTO hospitals (name, location, match_key, created_at, updated_at) VALUES (?, ?, ?, ?, ?)',
+      [value, locations[key], key, now, now],
+    );
+    final row = await db
+        .customSelect('SELECT id FROM hospitals WHERE match_key = ?', variables: [Variable.withString(key)])
+        .getSingle();
+    ids[key] = row.read<int>('id');
+  }
+  for (final MapEntry(:key, :value) in docKeys.entries) {
+    await db.customStatement('UPDATE documents SET hospital_id = ? WHERE id = ?', [ids[value], key]);
+  }
+  for (final MapEntry(:key, :value) in apptKeys.entries) {
+    await db.customStatement('UPDATE appointments SET hospital_id = ? WHERE id = ?', [ids[value], key]);
   }
 }
