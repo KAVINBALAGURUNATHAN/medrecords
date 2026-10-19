@@ -9176,30 +9176,6 @@ abstract class AppLocalizations {
   /// **'Charts use only results written as plain numbers, from reports with a date. Reference ranges can differ between labs.'**
   String get trendsFootnote;
 
-  /// No description provided for @trendsChartsHeading.
-  ///
-  /// In en, this message translates to:
-  /// **'Changes over time'**
-  String get trendsChartsHeading;
-
-  /// No description provided for @trendsAllResultsHeading.
-  ///
-  /// In en, this message translates to:
-  /// **'All test results'**
-  String get trendsAllResultsHeading;
-
-  /// No description provided for @trendsShowChart.
-  ///
-  /// In en, this message translates to:
-  /// **'Show chart'**
-  String get trendsShowChart;
-
-  /// No description provided for @trendsHideChart.
-  ///
-  /// In en, this message translates to:
-  /// **'Hide chart'**
-  String get trendsHideChart;
-
   /// No description provided for @trendsOpenReport.
   ///
   /// In en, this message translates to:
@@ -9319,6 +9295,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =2{Printed twice in this report} other{Printed {count} times in this report}}'**
   String trendsPrintedTimes(int count);
+
+  /// No description provided for @trendsSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search test name'**
+  String get trendsSearchHint;
+
+  /// No description provided for @trendsLast6Months.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 6 months'**
+  String get trendsLast6Months;
+
+  /// No description provided for @trendsLast12Months.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 12 months'**
+  String get trendsLast12Months;
+
+  /// Previous result of a test and its report date.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous: {value}, {date}'**
+  String trendsPreviousValue(String value, String date);
+
+  /// No description provided for @trendsHigherThanPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Higher than previous'**
+  String get trendsHigherThanPrevious;
+
+  /// No description provided for @trendsLowerThanPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower than previous'**
+  String get trendsLowerThanPrevious;
+
+  /// No description provided for @trendsSameAsPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as previous'**
+  String get trendsSameAsPrevious;
+
+  /// No description provided for @trendsNoMatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching test results'**
+  String get trendsNoMatchTitle;
+
+  /// No description provided for @trendsNoMatchMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another name or date range.'**
+  String get trendsNoMatchMessage;
+
+  /// No description provided for @trendsClearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search and dates'**
+  String get trendsClearFilters;
+
+  /// No description provided for @trendsUndatedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 result without a date} other{{count} results without a date}}'**
+  String trendsUndatedCount(int count);
+
+  /// No description provided for @trendsAllResultsOfTest.
+  ///
+  /// In en, this message translates to:
+  /// **'All results'**
+  String get trendsAllResultsOfTest;
+
+  /// No description provided for @trendsChartNeedsTwoDates.
+  ///
+  /// In en, this message translates to:
+  /// **'A chart needs results written as numbers on 2 or more dates.'**
+  String get trendsChartNeedsTwoDates;
+
+  /// No description provided for @trendsSeeAllResults.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 result · See details} other{{count} results · See details}}'**
+  String trendsSeeAllResults(int count);
 }
 
 class _AppLocalizationsDelegate

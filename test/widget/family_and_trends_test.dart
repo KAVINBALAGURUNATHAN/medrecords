@@ -204,27 +204,26 @@ void main() {
     expect(find.descendant(of: find.byType(AppBar), matching: find.text('Health')), findsOneWidget);
     expect(find.text('Trends'), findsNothing);
 
-    // Every result is listed, also tests with only one result.
-    expect(find.text('All test results'), findsOneWidget);
+    // One compact entry per test, also tests with only one result.
+    expect(find.text('All test results'), findsNothing);
     expect(find.text('Urea'), findsOneWidget);
     expect(find.text('Sodium'), findsOneWidget);
     expect(find.text('30 mg/dL'), findsOneWidget);
     expect(find.text('140 mmol/L'), findsOneWidget);
-    expect(find.text('0.66 mg/dL'), findsOneWidget);
-    expect(find.text('0.80 mg/dL'), findsOneWidget);
-    expect(find.text('Range on report: 0.6 - 1.1 mg/dL'), findsNWidgets(2));
+    expect(find.text('Creatinine'), findsOneWidget);
+    expect(find.text('0.66 mg/dL'), findsOneWidget, reason: 'latest');
+    expect(find.text('Previous: 0.80 mg/dL, 5 March 2026'), findsOneWidget);
+    expect(find.text('Lower than previous'), findsOneWidget);
     expect(find.text('High'), findsNothing);
-
-    // Only creatinine has a chart, closed until asked for.
-    expect(find.text('Changes over time'), findsOneWidget);
-    expect(find.text('Creatinine (mg/dL)'), findsOneWidget);
-    expect(find.text('2 results'), findsOneWidget);
     expect(find.byType(TrendChart), findsNothing);
-    await tester.tap(find.text('Show chart'));
+
+    // Creatinine's details: chart (2 dates) and every value.
+    await tester.tap(find.text('Creatinine'));
     await tester.pumpAndSettle();
     expect(find.byType(TrendChart), findsOneWidget);
-    expect(find.text('Hide chart'), findsOneWidget);
-    expect(find.text('0.66 mg/dL'), findsNWidgets(2), reason: 'in the chart values and in the list');
+    expect(find.text('0.66 mg/dL'), findsOneWidget);
+    expect(find.text('0.80 mg/dL'), findsOneWidget);
+    expect(find.text('Range on report: 0.6 - 1.1'), findsNWidgets(2));
     expect(find.textContaining('reference range on the latest report (0.6 - 1.1)'), findsOneWidget);
     expect(find.text('Discuss results with your doctor.'), findsOneWidget);
   });

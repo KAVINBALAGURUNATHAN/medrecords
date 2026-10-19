@@ -1,0 +1,228 @@
+import '../../documents/domain/medical_details.dart';
+import '../../documents/domain/medical_document.dart';
+import '../../records/domain/record_category.dart';
+import 'lab_trends.dart';
+import 'lab_values.dart';
+
+/// Which report dates Health -> Test results looks at.
+enum TestDateFilter { all, last6Months, last12Months, custom }
+
+/// Search text and date filter for Health -> Test results.
+class TestResultsFilter {
+  const TestResultsFilter({this.query = '', this.dates = TestDateFilter.all, this.from, this.to});
+
+  /// Part of a test name, any case.
+  final String query;
+  final TestDateFilter dates;
+
+  /// First and last day of a [TestDateFilter.custom] range.
+  final DateTime? from;
+  final DateTime? to;
+
+  bool get isActive => query.trim().isNotEmpty || dates != TestDateFilter.all;
+
+  /// Whether a report dated [date] is in the date filter on [now].
+  /// Undated reports are only in [TestDateFilter.all].
+  bool includesDate(DateTime? date, DateTime now) {
+    if (dates == TestDateFilter.all) return true;
+    if (date == null) return false;
+    final day = DateTime(date.year, date.month, date.day);
+    final DateTime? first;
+    DateTime? last;
+    switch (dates) {
+      case TestDateFilter.all:
+        return true;
+      case TestDateFilter.last6Months:
+        first = DateTime(now.year, now.month - 6, now.day);
+      case TestDateFilter.last12Months:
+        first = DateTime(now.year - 1, now.month, now.day);
+      case TestDateFilter.custom:
+        first = from == null ? null : DateTime(from!.year, from!.month, from!.day);
+        last = to == null ? null : DateTime(to!.year, to!.month, to!.day);
+    }
+    if (first != null && day.isBefore(first)) return false;
+    if (last != null && day.isAfter(last)) return false;
+    return true;
+  }
+
+  bool matchesName(String testName) {
+    final q = query.trim().toLowerCase();
+    if (q.isEmpty) return true;
+    return testName.toLowerCase().contains(q) || displayTestName(testName).toLowerCase().contains(q);
+  }
+}
+
+/// One saved lab row of one report, as listed in Health.
+class TestResultEntry {
+  const TestResultEntry({
+    required this.key,
+    required this.document,
+    required this.result,
+    required this.index,
+    required this.date,
+  });
+
+  /// The test it belongs to ([testKeyOf]).
+  final String key;
+  final MedicalDocument document;
+  final LabResult result;
+
+  /// Position of [result] in the report's stored rows.
+  final int index;
+
+  /// The report's relevant date ([relevantDateOfDocument]); null = not
+  /// known. Never the upload date.
+  final DateTime? date;
+
+  /// The value when it is written as a plain number, else null.
+  double? get number => parseLabNumber(result.value);
+
+  /// High / Low only from a plainly numeric value and printed range.
+  RangePosition? get position => rangePositionOf(result);
+}
+
+/// Direction of the latest result against the previous one.
+enum TestDirection { up, down, same }
+
+/// One test (same name, specimen and unit) across a person's reports.
+class TestSummary {
+  const TestSummary({required this.key, required this.name, required this.unit, this.specimen, required this.results});
+
+  final String key;
+
+  /// Name as written on the most recent report, made readable.
+  final String name;
+
+  /// Unit as written, or null.
+  final String? unit;
+
+  /// "urine" when the test is written as a urine test, else null.
+  final String? specimen;
+
+  /// Dated results, newest first. A result printed several times in one
+  /// report is listed once ([isSameLabResult]).
+  final List<TestResultEntry> results;
+
+  TestResultEntry get latest => results.first;
+
+  /// The newest result from an EARLIER date than [latest], or null.
+  TestResultEntry? get previous {
+    final latestDate = latest.date!;
+    for (final r in results) {
+      if (r.date!.isBefore(latestDate)) return r;
+    }
+    return null;
+  }
+
+  /// Up / down / same, only when both results are plain numbers.
+  TestDirection? get direction {
+    final a = latest.number, b = previous?.number;
+    if (a == null || b == null) return null;
+    return a > b
+        ? TestDirection.up
+        : a < b
+            ? TestDirection.down
+            : TestDirection.same;
+  }
+
+  /// Chart data: per report its first numeric result, when there are
+  /// numeric results on two or more dates; null otherwise.
+  LabTrend? get trend {
+    final seen = <int>{};
+    final points = <TrendPoint>[];
+    for (final r in results.reversed) {
+      final value = r.number;
+      if (value == null || !seen.add(r.document.id)) continue;
+      points.add(TrendPoint(
+        date: r.date!,
+        value: value,
+        valueText: r.result.value!.trim(),
+        documentId: r.document.id,
+        referenceRange: r.result.referenceRange,
+      ));
+    }
+    if (points.map((p) => p.date).toSet().length < 2) return null;
+    points.sort((a, b) {
+      final byDate = a.date.compareTo(b.date);
+      return byDate != 0 ? byDate : a.documentId.compareTo(b.documentId);
+    });
+    return LabTrend(name: name, unit: unit, points: points);
+  }
+}
+
+/// Everything Health -> Test results shows for one person.
+class TestResultsView {
+  const TestResultsView({required this.tests, required this.undated, required this.hasAnyResult});
+
+  /// One entry per test, by name.
+  final List<TestSummary> tests;
+
+  /// Results from reports without a date (never in latest, previous or a
+  /// chart), newest added report first.
+  final List<TestResultEntry> undated;
+
+  /// Whether the documents have any lab result at all, before filtering.
+  final bool hasAnyResult;
+}
+
+/// The test a lab row belongs to: same normalised name, urine or not, and
+/// same unit. Different units are never combined.
+String testKeyOf(LabResult r) {
+  final specimen = specimenOf(r.testName) == 'urine' ? 'urine' : '';
+  final unit = (r.unit ?? '').trim().toLowerCase().replaceAll(RegExp(r'\s+'), '');
+  return '${normalizeTestName(r.testName)}|$specimen|$unit';
+}
+
+/// Lab results of [documents] (already narrowed to one person) by test.
+/// Exact repeats within one report count once. [now] is for the date filter.
+TestResultsView buildTestResults(
+  List<MedicalDocument> documents, {
+  TestResultsFilter filter = const TestResultsFilter(),
+  required DateTime now,
+}) {
+  final dated = <String, List<TestResultEntry>>{};
+  final undated = <TestResultEntry>[];
+  var any = false;
+  for (final doc in documents) {
+    if (doc.labResults.isEmpty) continue;
+    final date = relevantDateOfDocument(doc).date;
+    final repeats = repeatedRowIndexes(doc.labResults);
+    for (final (i, r) in doc.labResults.indexed) {
+      if (repeats[i] != null || r.testName.trim().isEmpty) continue;
+      any = true;
+      if (!filter.matchesName(r.testName) || !filter.includesDate(date, now)) continue;
+      final entry = TestResultEntry(key: testKeyOf(r), document: doc, result: r, index: i, date: date);
+      if (date == null) {
+        undated.add(entry);
+      } else {
+        dated.putIfAbsent(entry.key, () => []).add(entry);
+      }
+    }
+  }
+  int newestFirst(TestResultEntry a, TestResultEntry b) {
+    final byDate = (b.date ?? DateTime(0)).compareTo(a.date ?? DateTime(0));
+    if (byDate != 0) return byDate;
+    final byDoc = b.document.id.compareTo(a.document.id);
+    return byDoc != 0 ? byDoc : a.index.compareTo(b.index);
+  }
+
+  final tests = <TestSummary>[];
+  for (final MapEntry(:key, value: entries) in dated.entries) {
+    entries.sort(newestFirst);
+    final latest = entries.first.result;
+    final unit = latest.unit?.trim();
+    tests.add(TestSummary(
+      key: key,
+      name: displayTestName(latest.testName),
+      unit: unit == null || unit.isEmpty ? null : unit,
+      specimen: key.split('|')[1].isEmpty ? null : 'urine',
+      results: entries,
+    ));
+  }
+  tests.sort((a, b) {
+    final byName = a.name.toLowerCase().compareTo(b.name.toLowerCase());
+    return byName != 0 ? byName : a.key.compareTo(b.key);
+  });
+  undated.sort(newestFirst);
+  return TestResultsView(tests: tests, undated: undated, hasAnyResult: any);
+}

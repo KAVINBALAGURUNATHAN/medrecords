@@ -5842,18 +5842,6 @@ class AppLocalizationsTa extends AppLocalizations {
       'தேதி உள்ள ரிப்போர்ட்டுகளில் எண்ணாக எழுதிய முடிவுகள் மட்டுமே வரைபடத்தில் காட்டப்படும். ரிப்போர்ட்டில் உள்ள வரம்பு லேபுக்கு லேப் மாறலாம்.';
 
   @override
-  String get trendsChartsHeading => 'காலப்போக்கில் மாற்றங்கள்';
-
-  @override
-  String get trendsAllResultsHeading => 'அனைத்துப் பரிசோதனை முடிவுகள்';
-
-  @override
-  String get trendsShowChart => 'வரைபடத்தைக் காட்டு';
-
-  @override
-  String get trendsHideChart => 'வரைபடத்தை மறை';
-
-  @override
   String get trendsOpenReport => 'ரிப்போர்ட்டைத் திற';
 
   @override
@@ -5962,6 +5950,68 @@ class AppLocalizationsTa extends AppLocalizations {
       locale: localeName,
       other: 'இந்த ரிப்போர்ட்டில் $count முறை அச்சிடப்பட்டுள்ளது',
       two: 'இந்த ரிப்போர்ட்டில் இரண்டு முறை அச்சிடப்பட்டுள்ளது',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trendsSearchHint => 'பரிசோதனைப் பெயரைத் தேடு';
+
+  @override
+  String get trendsLast6Months => 'கடந்த 6 மாதங்கள்';
+
+  @override
+  String get trendsLast12Months => 'கடந்த 12 மாதங்கள்';
+
+  @override
+  String trendsPreviousValue(String value, String date) {
+    return 'முந்தையது: $value, $date';
+  }
+
+  @override
+  String get trendsHigherThanPrevious => 'முந்தையதை விட அதிகம்';
+
+  @override
+  String get trendsLowerThanPrevious => 'முந்தையதை விடக் குறைவு';
+
+  @override
+  String get trendsSameAsPrevious => 'முந்தையதைப் போலவே';
+
+  @override
+  String get trendsNoMatchTitle => 'பொருந்தும் பரிசோதனை முடிவுகள் இல்லை';
+
+  @override
+  String get trendsNoMatchMessage =>
+      'வேறு பெயர் அல்லது தேதி வரம்பை முயற்சி செய்யுங்கள்.';
+
+  @override
+  String get trendsClearFilters => 'தேடலையும் தேதிகளையும் அழி';
+
+  @override
+  String trendsUndatedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'தேதி இல்லாத $count முடிவுகள்',
+      one: 'தேதி இல்லாத 1 முடிவு',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trendsAllResultsOfTest => 'அனைத்து முடிவுகள்';
+
+  @override
+  String get trendsChartNeedsTwoDates =>
+      'வரைபடத்துக்கு, 2 அல்லது அதற்கு மேற்பட்ட தேதிகளில் எண்ணாக எழுதிய முடிவுகள் தேவை.';
+
+  @override
+  String trendsSeeAllResults(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count முடிவுகள் · விவரங்களைப் பார்',
+      one: '1 முடிவு · விவரங்களைப் பார்',
     );
     return '$_temp0';
   }

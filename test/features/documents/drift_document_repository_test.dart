@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:medrecords/core/database/app_database.dart';
@@ -492,5 +493,83 @@ void main() {
     expect(saved.followUpKind, FollowUpKind.none);
     expect(saved.followUpIntervalValue, isNull);
     expect(saved.followUpDate, isNull);
+  });
+
+  group('lab rows are stored once (Records and Health read the same rows)', () {
+    const kidney = [
+      // Synthetic: one value printed in two panels is stored as two rows,
+      // exactly as printed; nothing is merged or dropped when saving.
+      LabResult(testName: 'BLOOD UREA NITROGEN , SERUM', value: '14', unit: 'mg/dL'),
+      LabResult(testName: 'BLOOD UREA NITROGEN', value: '14', unit: 'mg/dL'),
+      LabResult(testName: 'CREATININE', value: '0.8', unit: 'mg/dL', page: 1),
+    ];
+
+    Future<int> labRowCount() async => (await db.select(db.labResults).get()).length;
+
+    Future<MedicalDocument> importLab(String name, {int? personId, String? hospital}) async =>
+        repo.importDocument(
+          sourcePath: (await sourceFile(name)).path,
+          metadata: NewDocumentMetadata(
+            type: DocumentType.labReport,
+            title: name,
+            hospital: hospital,
+            personId: personId,
+            labResults: kidney,
+          ),
+        );
+
+    test('saving the review again replaces the rows; it never appends', () async {
+      final doc = await importLab('a.pdf');
+      expect(await labRowCount(), 3);
+      var current = doc;
+      for (var i = 0; i < 3; i++) {
+        current = await repo.updateDocument(
+          current,
+          NewDocumentMetadata(type: DocumentType.labReport, title: 'Edited $i', labResults: current.labResults),
+        );
+      }
+      expect(await labRowCount(), 3);
+      expect(current.labResults.map((l) => l.testName), kidney.map((l) => l.testName));
+      expect(current.labResults.map((l) => l.page), [null, null, 1]);
+    });
+
+    test('a failed re-save leaves the earlier rows (one transaction)', () async {
+      final doc = await importLab('b.pdf');
+      await expectLater(
+        repo.updateDocument(
+          doc,
+          // person 999 does not exist: the foreign key fails after the old
+          // rows were deleted inside the transaction.
+          const NewDocumentMetadata(type: DocumentType.labReport, title: 'X', personId: 999, labResults: kidney),
+        ),
+        throwsA(anything),
+      );
+      expect(await labRowCount(), 3);
+      expect((await repo.findById(doc.id))!.labResults, hasLength(3));
+    });
+
+    test('reads never multiply rows by people, hospitals or visits', () async {
+      final amma = await db.into(db.people).insert(PeopleCompanion.insert(name: 'Synthetic A'));
+      final appa = await db.into(db.people).insert(PeopleCompanion.insert(name: 'Synthetic B'));
+      // Same hospital for both people, two visits each.
+      final a = await importLab('a.pdf', personId: amma, hospital: 'Testville Lab');
+      final b = await importLab('b.pdf', personId: appa, hospital: 'Testville Lab');
+      final hospitalId = a.hospitalId!;
+      expect(b.hospitalId, hospitalId);
+      for (final p in [amma, amma, appa, appa]) {
+        await db.into(db.hospitalVisits).insert(HospitalVisitsCompanion.insert(personId: p, hospitalId: Value(hospitalId)));
+      }
+      expect(await labRowCount(), 6);
+      for (final docs in [await repo.watchAll().first, await repo.watchSummaries().first]) {
+        expect(docs, hasLength(2));
+        for (final d in docs) {
+          expect(d.labResults, hasLength(3), reason: 'document ${d.id}');
+        }
+        // Each person sees only their own document's rows.
+        expect(docs.where((d) => d.personId == amma).single.id, a.id);
+        expect(docs.where((d) => d.personId == appa).single.id, b.id);
+      }
+      expect((await repo.findById(a.id))!.labResults, hasLength(3));
+    });
   });
 }

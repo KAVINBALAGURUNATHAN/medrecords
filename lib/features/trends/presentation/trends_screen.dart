@@ -3,31 +3,27 @@ import 'package:flutter/material.dart';
 import '../../../app_scope.dart';
 import '../../../core/security/app_logger.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/medical_disclaimer.dart';
-import '../../../core/widgets/section_header.dart';
+import '../../../core/widgets/option_chip.dart';
 import '../../../core/widgets/states.dart';
 import '../../documents/domain/medical_document.dart';
 import '../../documents/presentation/add_record_flow.dart';
-import '../../documents/presentation/document_details_screen.dart';
-import '../../documents/presentation/widgets/lab_results_table.dart';
 import '../../people/domain/person.dart';
 import '../../people/presentation/active_person_widgets.dart';
-import '../../records/domain/hospital.dart';
-import '../../records/presentation/record_labels.dart';
-import '../domain/lab_result_list.dart';
-import '../domain/lab_trends.dart';
 import '../domain/lab_values.dart';
+import '../domain/test_summary.dart';
 import 'medicines_taken_view.dart';
-import 'trend_chart.dart';
+import 'test_result_widgets.dart';
 import '../../../l10n/l10n.dart';
 
-/// Health -> Test results: every lab result of one person, grouped by the
-/// report's date (newest first, "Date not known" last), each report linked
-/// to its record. Tests with numeric results on two or more dates also get
-/// a chart in a compact "Changes over time" section above the list.
-/// Values are shown as written, never interpreted.
+/// Health -> Test results: a compact summary of one person's lab results
+/// BY TEST (latest and previous value, direction, High / Low from the
+/// printed range). Each test opens its full history and chart; each
+/// result opens its source report in Records. Whole reports are browsed
+/// in Records, not here. Values are shown as written, never interpreted.
 class TrendsScreen extends StatefulWidget {
   const TrendsScreen({super.key, this.initialPerson});
 
@@ -40,14 +36,6 @@ class TrendsScreen extends StatefulWidget {
   State<TrendsScreen> createState() => _TrendsScreenState();
 }
 
-/// Results and trends of one person, worked out once per data change.
-class _LabView {
-  const _LabView(this.groups, this.trends);
-
-  final List<LabResultDateGroup> groups;
-  final List<LabTrend> trends;
-}
-
 class _TrendsScreenState extends State<TrendsScreen> with ActivePersonState {
   PersonFilter get _selected => activePerson;
 
@@ -57,12 +45,20 @@ class _TrendsScreenState extends State<TrendsScreen> with ActivePersonState {
     overridePerson(widget.initialPerson);
   }
 
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
   Stream<List<MedicalDocument>>? _documents;
   Stream<List<Person>>? _people;
-  Stream<List<Hospital>>? _hospitals;
 
-  /// Trend charts the user opened (by [_trendKey]).
-  final _openTrends = <String>{};
+  final _search = TextEditingController();
+  TestResultsFilter _filter = const TestResultsFilter();
+
+  /// Whether the "results without a date" list is open.
+  bool _undatedOpen = false;
 
   @override
   void didChangeDependencies() {
@@ -70,21 +66,21 @@ class _TrendsScreenState extends State<TrendsScreen> with ActivePersonState {
     final scope = AppScope.of(context);
     _documents ??= scope.documents.watchSummaries();
     _people ??= scope.people?.watchAll();
-    _hospitals ??= scope.hospitals?.watchAll();
   }
 
-  // View of the last (documents, person) pair: rebuilds without new data
-  // (e.g. a person chip tap that selects the same person) reuse it.
+  // View of the last (documents, person, filter): rebuilds without new
+  // data reuse it.
   List<MedicalDocument>? _viewDocs;
-  PersonFilter? _viewFilter;
-  _LabView _view = const _LabView([], []);
+  PersonFilter? _viewPerson;
+  TestResultsFilter? _viewFilter;
+  TestResultsView _view = const TestResultsView(tests: [], undated: [], hasAnyResult: false);
 
-  _LabView _viewFor(List<MedicalDocument> all, PersonFilter filter) {
-    if (!identical(all, _viewDocs) || filter != _viewFilter) {
+  TestResultsView _viewFor(List<MedicalDocument> all, PersonFilter person) {
+    if (!identical(all, _viewDocs) || person != _viewPerson || !identical(_filter, _viewFilter)) {
       _viewDocs = all;
-      _viewFilter = filter;
-      final mine = all.where(filter.matches).toList();
-      _view = _LabView(groupLabResultsByDate(mine), buildLabTrends(mine));
+      _viewPerson = person;
+      _viewFilter = _filter;
+      _view = buildTestResults(all.where(person.matches).toList(), filter: _filter, now: appNow());
     }
     return _view;
   }
@@ -96,6 +92,27 @@ class _TrendsScreenState extends State<TrendsScreen> with ActivePersonState {
         people.any((p) => _selected.personId == p.id);
     if (!_selected.isAll && exists) return _selected;
     return people.isNotEmpty ? PersonFilter.person(people.first.id) : PersonFilter.unassigned;
+  }
+
+  void _setFilter(TestResultsFilter f) => setState(() => _filter = f);
+
+  void _clearFilters() {
+    _search.clear();
+    _setFilter(const TestResultsFilter());
+  }
+
+  Future<void> _pickCustomRange() async {
+    final now = appNow();
+    final from = _filter.from, to = _filter.to;
+    final range = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(1900),
+      lastDate: now.add(const Duration(days: 365)),
+      initialDateRange: (from != null && to != null) ? DateTimeRange(start: from, end: to) : null,
+      helpText: context.l10n.tlSelectDateRange,
+    );
+    if (range == null || !mounted) return;
+    _setFilter(TestResultsFilter(query: _filter.query, dates: TestDateFilter.custom, from: range.start, to: range.end));
   }
 
   @override
@@ -127,100 +144,98 @@ class _TrendsScreenState extends State<TrendsScreen> with ActivePersonState {
 
   Widget _labBody(BuildContext context) {
     return StreamBuilder<List<Person>>(
-        stream: _people,
-        builder: (context, peopleSnap) {
-          final people = _people == null ? null : peopleSnap.data;
-          if (_people != null && people == null) return const LoadingState();
-          final filter = _effective(people);
-          return StreamBuilder<List<Hospital>>(
-            stream: _hospitals,
-            builder: (context, hospitalSnap) {
-              // Until hospitals load, the name printed on the report is used.
-              final hospitals = {for (final h in hospitalSnap.data ?? const <Hospital>[]) h.id: h};
-              return StreamBuilder<List<MedicalDocument>>(
-                stream: _documents,
-                builder: (context, snapshot) {
-                  if (snapshot.hasError) {
-                    AppLogger.error('trends_load', snapshot.error!);
-                    return ErrorState(message: context.l10n.trendsLoadError);
-                  }
-                  final all = snapshot.data;
-                  if (all == null) return const LoadingState();
-                  final view = _viewFor(all, filter);
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (people != null)
-                        ActivePersonBar(
-                          people: people,
-                          selected: filter,
-                          onSelected: selectPerson,
-                          padding: const EdgeInsets.fromLTRB(AppSpacing.screen, 4, AppSpacing.screen, 8),
-                        ),
-                      Expanded(
-                        child: view.groups.isEmpty
-                            ? EmptyState(
-                                icon: AppIcons.science,
-                                title: context.l10n.trendsEmptyTitle,
-                                message: context.l10n.trendsEmptyMessage,
-                                action: PrimaryButton(
-                                  label: context.l10n.trendsAddRecord,
-                                  icon: AppIcons.add,
-                                  onPressed: () => startAddRecordFlow(context),
-                                ),
-                              )
-                            : _resultsList(context, view, hospitals),
-                      ),
-                      const SafeArea(
-                        top: false,
-                        child: MedicalDisclaimer(padding: EdgeInsets.fromLTRB(16, 4, 16, 8)),
-                      ),
-                    ],
-                  );
-                },
-              );
-            },
-          );
-        },
-      );
+      stream: _people,
+      builder: (context, peopleSnap) {
+        final people = _people == null ? null : peopleSnap.data;
+        if (_people != null && people == null) return const LoadingState();
+        final person = _effective(people);
+        return StreamBuilder<List<MedicalDocument>>(
+          stream: _documents,
+          builder: (context, snapshot) {
+            if (snapshot.hasError) {
+              AppLogger.error('trends_load', snapshot.error!);
+              return ErrorState(message: context.l10n.trendsLoadError);
+            }
+            final all = snapshot.data;
+            if (all == null) return const LoadingState();
+            final view = _viewFor(all, person);
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (people != null)
+                  ActivePersonBar(
+                    people: people,
+                    selected: person,
+                    onSelected: selectPerson,
+                    padding: const EdgeInsets.fromLTRB(AppSpacing.screen, 4, AppSpacing.screen, 8),
+                  ),
+                Expanded(
+                  child: !view.hasAnyResult
+                      ? EmptyState(
+                          icon: AppIcons.science,
+                          title: context.l10n.trendsEmptyTitle,
+                          message: context.l10n.trendsEmptyMessage,
+                          action: PrimaryButton(
+                            label: context.l10n.trendsAddRecord,
+                            icon: AppIcons.add,
+                            onPressed: () => startAddRecordFlow(context),
+                          ),
+                        )
+                      : _resultsList(context, view, person),
+                ),
+                const SafeArea(
+                  top: false,
+                  child: MedicalDisclaimer(padding: EdgeInsets.fromLTRB(16, 4, 16, 8)),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
   }
 
-  Widget _resultsList(BuildContext context, _LabView view, Map<int, Hospital> hospitals) {
+  Widget _resultsList(BuildContext context, TestResultsView view, PersonFilter person) {
     final l = context.l10n;
-    // One builder per list item, built lazily: open trend cards draw a chart.
+    // Display names shared by two tests (other unit or specimen) get a
+    // line saying which one it is.
+    final nameCounts = <String, int>{};
+    for (final t in view.tests) {
+      nameCounts.update(t.name.toLowerCase(), (n) => n + 1, ifAbsent: () => 1);
+    }
+    final nothing = view.tests.isEmpty && view.undated.isEmpty;
     final items = <WidgetBuilder>[
-      if (view.trends.isNotEmpty) ...[
-        (_) => SectionHeader(l.trendsChartsHeading),
-        for (final t in view.trends)
-          (_) => Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                child: _TrendCard(
-                  key: ValueKey('trend-${_trendKey(t)}'),
-                  trend: t,
-                  open: _openTrends.contains(_trendKey(t)),
-                  onToggle: () => setState(() {
-                    final k = _trendKey(t);
-                    if (!_openTrends.remove(k)) _openTrends.add(k);
-                  }),
-                ),
+      (_) => _filters(context),
+      if (nothing)
+        (_) => Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+              child: EmptyState(
+                icon: AppIcons.searchOff,
+                title: l.trendsNoMatchTitle,
+                message: l.trendsNoMatchMessage,
+                action: SecondaryButton(label: l.trendsClearFilters, icon: AppIcons.close, onPressed: _clearFilters),
               ),
-        (_) => const SizedBox(height: AppSpacing.lg),
-      ],
-      (_) => SectionHeader(l.trendsAllResultsHeading),
-      for (final g in view.groups) ...[
-        (_) => _DateHeader(date: g.date),
-        for (final r in g.reports)
-          (_) => Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                child: _ReportResultsCard(
-                  key: ValueKey('labReport-${r.document.id}'),
-                  report: r,
-                  date: g.date,
-                  hospital: _hospitalOf(r.document, hospitals),
-                ),
+            ),
+      for (final t in view.tests)
+        (_) => Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.md),
+              child: TestSummaryCard(
+                key: ValueKey('test-${t.key}'),
+                summary: t,
+                showWhich: (nameCounts[t.name.toLowerCase()] ?? 0) > 1,
+                onOpen: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (_) => TestResultDetailScreen(testKey: t.key, person: person),
+                )),
               ),
-      ],
-      (_) => const _Footnote(),
+            ),
+      if (view.undated.isNotEmpty)
+        (_) => UndatedResultsCard(
+              key: const ValueKey('undatedResults'),
+              results: view.undated,
+              open: _undatedOpen,
+              onToggle: () => setState(() => _undatedOpen = !_undatedOpen),
+            ),
+      if (!nothing) (_) => const TrendsFootnote(),
     ];
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(AppSpacing.screen, 0, AppSpacing.screen, AppSpacing.xxl),
@@ -228,347 +243,138 @@ class _TrendsScreenState extends State<TrendsScreen> with ActivePersonState {
       itemBuilder: (context, i) => items[i](context),
     );
   }
-}
 
-String _trendKey(LabTrend t) => '${normalizeTestName(t.name)}|${(t.unit ?? '').toLowerCase()}';
-
-/// The hospital the record is filed under, else the name printed on it.
-String? _hospitalOf(MedicalDocument d, Map<int, Hospital> hospitals) {
-  final h = d.hospitalId == null ? null : hospitals[d.hospitalId];
-  if (h != null) return hospitalDisplayName(h);
-  final printed = d.hospital?.trim();
-  return printed == null || printed.isEmpty ? null : printed;
-}
-
-String _dateText(BuildContext context, DateTime? date) =>
-    date == null ? context.l10n.recDateUnknown : formatLongDate(date, locale: context.l10n.localeName);
-
-Future<void> _openReport(BuildContext context, MedicalDocument summary) async {
-  // Summaries leave out the extracted text: open the full record.
-  final doc = await AppScope.of(context).documents.findById(summary.id);
-  if (doc == null || !context.mounted) return;
-  await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => DocumentDetailsScreen(document: doc)));
-}
-
-class _DateHeader extends StatelessWidget {
-  const _DateHeader({required this.date});
-
-  final DateTime? date;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.sm),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Semantics(
-            header: true,
-            child: Text(
-              _dateText(context, date),
-              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: AppColors.navy),
-            ),
-          ),
-          if (date == null)
-            Text(
-              context.l10n.trendsDateUnknownHint,
-              style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-/// One report's results; tapping anywhere opens the report.
-class _ReportResultsCard extends StatelessWidget {
-  const _ReportResultsCard({super.key, required this.report, required this.date, required this.hospital});
-
-  final LabReportResults report;
-  final DateTime? date;
-  final String? hospital;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final doc = report.document;
-    final muted = theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary);
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Semantics(
-        button: true,
-        onTapHint: context.l10n.trendsOpenReport,
-        child: InkWell(
-          onTap: () => _openReport(context, doc),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.sm, AppSpacing.sm),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 48),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              doc.type.displayTitle(doc.title),
-                              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-                            ),
-                            if (hospital != null) Text(hospital!, style: muted),
-                          ],
-                        ),
-                      ),
-                      const ExcludeSemantics(child: Icon(AppIcons.chevronRight, color: AppColors.textSecondary)),
-                    ],
-                  ),
-                ),
-                const Divider(),
-                for (final (i, item) in report.results.indexed) ...[
-                  if (i > 0) const Divider(height: 1),
-                  _ResultRow(item: item, date: date),
-                ],
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ResultRow extends StatelessWidget {
-  const _ResultRow({required this.item, required this.date});
-
-  final LabResultItem item;
-  final DateTime? date;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+  Widget _filters(BuildContext context) {
     final l = context.l10n;
-    final r = item.result;
-    final name = displayTestName(r.testName);
-    final value = r.value?.trim() ?? '';
-    final unit = r.unit?.trim() ?? '';
-    final valueText = [if (value.isNotEmpty) value, if (unit.isNotEmpty && value.isNotEmpty) unit].join(' ');
-    final range = r.referenceRange?.trim() ?? '';
-    // The unit is added unless the range already prints it.
-    final rangeText = range.isEmpty
-        ? null
-        : (unit.isEmpty || range.toLowerCase().contains(unit.toLowerCase()) ? range : '$range $unit');
-    final position = item.position;
-    final out = position == RangePosition.high || position == RangePosition.low;
-    final printedNote = item.timesPrinted > 1 ? l.trendsPrintedTimes(item.timesPrinted) : null;
-    final semantics = [
-      name,
-      if (valueText.isNotEmpty) l.labSemResult(valueText) else l.labSemNoResult,
-      _dateText(context, date),
-      if (rangeText != null) l.labSemRange(rangeText),
-      if (position == RangePosition.high) l.labSemHigh,
-      if (position == RangePosition.low) l.labSemLow,
-      ?printedNote,
-    ].join(', ');
-    return Semantics(
-      label: semantics,
-      excludeSemantics: true,
-      child: Padding(
-        padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.sm, right: AppSpacing.sm),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 12,
-              runSpacing: 2,
-              children: [
-                Text(name, style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
-                Text(
-                  valueText.isEmpty ? '—' : valueText,
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: out ? AppColors.coral : AppColors.navy,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
-              ],
-            ),
-            if (rangeText != null || out) ...[
-              const SizedBox(height: 4),
-              Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  if (rangeText != null)
-                    Text(l.labRangeOnReport(rangeText),
-                        style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary)),
-                  if (out) RangeBadge(position!),
-                ],
-              ),
-            ],
-            if (printedNote != null) ...[
-              const SizedBox(height: 2),
-              Text(printedNote, style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary)),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
+    final f = _filter;
+    String customLabel() {
+      if (f.dates != TestDateFilter.custom || f.from == null || f.to == null) return l.dateFilterCustom;
+      return '${formatShortDate(f.from!, locale: l.localeName)} – ${formatShortDate(f.to!, locale: l.localeName)}';
+    }
 
-class _Footnote extends StatelessWidget {
-  const _Footnote();
-
-  @override
-  Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary);
+    void dates(TestDateFilter d) => _setFilter(TestResultsFilter(query: f.query, dates: d));
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            context.l10n.trendsFootnote,
-            style: style,
-          ),
-          const SizedBox(height: 8),
-          Text(context.l10n.trendsDiscussWithDoctor,
-              style: style?.copyWith(fontWeight: FontWeight.w600, color: AppColors.text)),
-        ],
-      ),
-    );
-  }
-}
-
-/// A test with numeric results on two or more dates: name and count, and
-/// on tap the chart with each value as written.
-class _TrendCard extends StatelessWidget {
-  const _TrendCard({super.key, required this.trend, required this.open, required this.onToggle});
-
-  final LabTrend trend;
-  final bool open;
-  final VoidCallback onToggle;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final muted = theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary);
-    final rangeText = trend.latestRangeText;
-    final range = trend.latestRange;
-    final l = context.l10n;
-    final title = trend.unit == null ? trend.name : '${trend.name} (${trend.unit})';
-    final toggleLabel = open ? l.trendsHideChart : l.trendsShowChart;
-    return Card(
-      clipBehavior: Clip.antiAlias,
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Semantics(
-            button: true,
-            expanded: open,
-            child: InkWell(
-              onTap: onToggle,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.md, AppSpacing.md),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
-                            Text(l.trendsResultsCount(trend.points.length), style: muted),
-                            Text(
-                              toggleLabel,
-                              style: theme.textTheme.bodyMedium
-                                  ?.copyWith(color: AppColors.primary, fontWeight: FontWeight.w600),
-                            ),
-                          ],
-                        ),
-                      ),
-                      ExcludeSemantics(
-                        child: Icon(open ? AppIcons.expandLess : AppIcons.expandMore, color: AppColors.textSecondary),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+          TextField(
+            key: const ValueKey('testSearch'),
+            controller: _search,
+            textInputAction: TextInputAction.search,
+            decoration: InputDecoration(
+              prefixIcon: const Icon(AppIcons.search),
+              hintText: l.trendsSearchHint,
+              suffixIcon: f.query.isEmpty
+                  ? null
+                  : IconButton(
+                      tooltip: l.clearSearch,
+                      icon: const Icon(AppIcons.close),
+                      onPressed: () {
+                        _search.clear();
+                        _setFilter(TestResultsFilter(dates: f.dates, from: f.from, to: f.to));
+                      },
+                    ),
             ),
+            onChanged: (q) => _setFilter(TestResultsFilter(query: q, dates: f.dates, from: f.from, to: f.to)),
           ),
-          if (open)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.lg),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  TrendChart(trend: trend),
-                  const SizedBox(height: 8),
-                  if (range != null)
-                    Row(
-                      children: [
-                        ExcludeSemantics(
-                          child: Container(
-                            width: 16,
-                            height: 16,
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFDDF1E4),
-                              border: Border.all(color: AppColors.border),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(l.trendsShadedRange(rangeText ?? ''), style: muted),
-                        ),
-                      ],
-                    )
-                  else if (rangeText != null)
-                    Text(l.trendsLatestRange(rangeText), style: muted),
-                  const SizedBox(height: 8),
-                  const Divider(),
-                  for (final p in trend.points.reversed) _PointRow(point: p, unit: trend.unit),
-                ],
+          const SizedBox(height: AppSpacing.sm),
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              OptionChip(
+                label: l.dateFilterAll,
+                selected: f.dates == TestDateFilter.all,
+                onSelected: () => dates(TestDateFilter.all),
               ),
-            ),
+              OptionChip(
+                label: l.trendsLast6Months,
+                selected: f.dates == TestDateFilter.last6Months,
+                onSelected: () => dates(TestDateFilter.last6Months),
+              ),
+              OptionChip(
+                label: l.trendsLast12Months,
+                selected: f.dates == TestDateFilter.last12Months,
+                onSelected: () => dates(TestDateFilter.last12Months),
+              ),
+              OptionChip(
+                label: customLabel(),
+                icon: AppIcons.dateRange,
+                selected: f.dates == TestDateFilter.custom,
+                onSelected: _pickCustomRange,
+              ),
+            ],
+          ),
         ],
       ),
     );
   }
 }
 
-class _PointRow extends StatelessWidget {
-  const _PointRow({required this.point, required this.unit});
+/// Full history of one test of one person: chart (numeric results on two
+/// or more dates), then every result newest first, each opening its
+/// source report; results from undated reports last.
+class TestResultDetailScreen extends StatefulWidget {
+  const TestResultDetailScreen({super.key, required this.testKey, required this.person});
 
-  final TrendPoint point;
-  final String? unit;
+  /// [testKeyOf] of the test.
+  final String testKey;
+  final PersonFilter person;
+
+  @override
+  State<TestResultDetailScreen> createState() => _TestResultDetailScreenState();
+}
+
+class _TestResultDetailScreenState extends State<TestResultDetailScreen> {
+  Stream<List<MedicalDocument>>? _documents;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _documents ??= AppScope.of(context).documents.watchSummaries();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final position = ReferenceRange.parse(point.referenceRange)?.positionOf(point.value);
-    final value = unit == null ? point.valueText : '${point.valueText} $unit';
-    return MergeSemantics(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Wrap(
-          spacing: 12,
-          runSpacing: 4,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Text(formatLongDate(point.date, locale: context.l10n.localeName), style: theme.textTheme.bodyMedium),
-            Text(value, style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
-            if (position != null && position != RangePosition.within) RangeBadge(position),
-          ],
-        ),
-      ),
+    final l = context.l10n;
+    return StreamBuilder<List<MedicalDocument>>(
+      stream: _documents,
+      builder: (context, snapshot) {
+        final all = snapshot.data;
+        TestSummary? summary;
+        var undated = const <TestResultEntry>[];
+        if (all != null) {
+          final view = buildTestResults(all.where(widget.person.matches).toList(), now: appNow());
+          summary = view.tests.where((t) => t.key == widget.testKey).firstOrNull;
+          undated = [for (final r in view.undated) if (r.key == widget.testKey) r];
+        }
+        final title = summary?.name ?? (undated.isEmpty ? l.trendsTestResultsTab : displayTestName(undated.first.result.testName));
+        Widget body;
+        if (snapshot.hasError) {
+          AppLogger.error('trends_detail_load', snapshot.error!);
+          body = ErrorState(message: l.trendsLoadError);
+        } else if (all == null) {
+          body = const LoadingState();
+        } else if (summary == null && undated.isEmpty) {
+          body = EmptyState(icon: AppIcons.science, title: l.trendsEmptyTitle, message: l.trendsEmptyMessage);
+        } else {
+          body = TestHistoryList(summary: summary, undated: undated);
+        }
+        return Scaffold(
+          appBar: AppBar(title: Text(title)),
+          body: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: body),
+              const SafeArea(
+                top: false,
+                child: MedicalDisclaimer(padding: EdgeInsets.fromLTRB(16, 4, 16, 8)),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

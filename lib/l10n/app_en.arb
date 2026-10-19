@@ -4052,10 +4052,6 @@
   "trendsEmptyMessage": "Test results show here after you add a lab report in Records.",
   "trendsAddRecord": "Add record",
   "trendsFootnote": "Charts use only results written as plain numbers, from reports with a date. Reference ranges can differ between labs.",
-  "trendsChartsHeading": "Changes over time",
-  "trendsAllResultsHeading": "All test results",
-  "trendsShowChart": "Show chart",
-  "trendsHideChart": "Hide chart",
   "trendsOpenReport": "Open report",
   "trendsDateUnknownHint": "No date on these reports, so they are not in any chart.",
   "trendsDiscussWithDoctor": "Discuss results with your doctor.",
@@ -4159,6 +4155,45 @@
   },
   "trendsPrintedTimes": "{count, plural, =2{Printed twice in this report} other{Printed {count} times in this report}}",
   "@trendsPrintedTimes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trendsSearchHint": "Search test name",
+  "trendsLast6Months": "Last 6 months",
+  "trendsLast12Months": "Last 12 months",
+  "trendsPreviousValue": "Previous: {value}, {date}",
+  "@trendsPreviousValue": {
+    "description": "Previous result of a test and its report date.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "trendsHigherThanPrevious": "Higher than previous",
+  "trendsLowerThanPrevious": "Lower than previous",
+  "trendsSameAsPrevious": "Same as previous",
+  "trendsNoMatchTitle": "No matching test results",
+  "trendsNoMatchMessage": "Try another name or date range.",
+  "trendsClearFilters": "Clear search and dates",
+  "trendsUndatedCount": "{count, plural, =1{1 result without a date} other{{count} results without a date}}",
+  "@trendsUndatedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trendsAllResultsOfTest": "All results",
+  "trendsChartNeedsTwoDates": "A chart needs results written as numbers on 2 or more dates.",
+  "trendsSeeAllResults": "{count, plural, =1{1 result · See details} other{{count} results · See details}}",
+  "@trendsSeeAllResults": {
     "placeholders": {
       "count": {
         "type": "int"

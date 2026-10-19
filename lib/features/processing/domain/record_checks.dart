@@ -306,7 +306,9 @@ class PageLocator {
   }
 
   int? _pick(String name, String? detail, Set<int> used) {
-    final lines = _locator.find(name, max: 10000);
+    var lines = _locator.find(name, max: 10000);
+    // A long test name may be wrapped over two or three lines.
+    if (lines.isEmpty) lines = _locator.findWrapped(name, max: 10000);
     if (lines.isEmpty) return null;
     final withDetail = detail == null || detail.trim().isEmpty
         ? lines

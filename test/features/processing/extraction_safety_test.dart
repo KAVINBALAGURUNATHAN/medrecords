@@ -221,6 +221,48 @@ void main() {
       expect(labRowsForDisplay(labs).first.note, 'Page 1 · Also printed on page 3');
     });
 
+    test('rules: a value printed in several panels gives one row per printing, never more', () async {
+      // Synthetic, shaped like a real kidney report: BUN in two panels,
+      // creatinine in three, eGFR with its name wrapped over two lines.
+      const header = 'Test Name Result Unit Bio. Ref. Interval Method';
+      String page(List<String> lines) => lines.join('\n');
+      final joined = joinPages([
+        page([
+          'Testville Diagnostics', 'Laboratory Report', 'Patient Name: Test Person', 'Collected: 12 Aug 2026',
+          header, 'UREA. , SERUM 30.00 mg/dL 17-49 Calculated',
+          'BLOOD UREA NITROGEN , SERUM 14.0 mg/dL 8.0 - 23.0 Calculated',
+          header, 'BUN/CREATININE RATIO , SERUM',
+          'BLOOD UREA NITROGEN 14.0 mg/dL 8.0 - 23.0 Calculated',
+          'CREATININE 0.80 mg/dL 0.5-1 Jaffe',
+          '.eGFR - ESTIMATED GLOMERULAR', 'FILTRATION RATE', '88.10 mL/min/1.73m² >60 CKD-EPI Formula 2021',
+          header, 'CREATININE , SERUM 0.80 mg/dL 0.5-1 Jaffe',
+        ]),
+        page([header, 'SODIUM 140 mmol/L 136-145 ISE (Indirect)']),
+        page([
+          header, 'ESTIMATED GLOMERULAR FILTRATION RATE (EGFR) WITH CREATININE , SERUM',
+          'CREATININE 0.80 mg/dL 0.5-1 Jaffe',
+          'eGFR - ESTIMATED GLOMERULAR', 'FILTRATION RATE', '88.10 mL/min/1.73m² >60 CKD-EPI Formula 2021',
+        ]),
+      ]);
+      final out = await _rules.extract(joined.text, context: ExtractionContext(pageStartLines: joined.pageStartLines));
+      final labs = out.record.labResults.map((i) => i.value).toList();
+      int printed(String key) => labs.where((t) => normalizeTestName(t.testName) == key).length;
+      expect(printed(normalizeTestName('Blood Urea Nitrogen')), 2);
+      expect(printed(normalizeTestName('Creatinine')), 3);
+      expect(printed(normalizeTestName('eGFR - ESTIMATED GLOMERULAR FILTRATION RATE')), 2);
+      // Every row knows its page, wrapped names included.
+      expect(labs.where((t) => t.page == null), isEmpty);
+      expect([for (final t in labs) if (normalizeTestName(t.testName) == normalizeTestName('Creatinine')) t.page], [1, 1, 3]);
+      // Shown once each, with the transparent note.
+      final shown = labRowsForDisplay(labs);
+      final creatinine = shown.where((d) => normalizeTestName(d.result.testName) == normalizeTestName('Creatinine')).single;
+      expect(creatinine.note, 'Page 1 · Also printed on page 3');
+      final bun = shown.where((d) => normalizeTestName(d.result.testName) == normalizeTestName('Blood Urea Nitrogen')).single;
+      expect(bun.note, 'Page 1 · Printed twice in this report');
+      final egfr = shown.where((d) => d.result.testName.contains('eGFR')).single;
+      expect(egfr.note, 'Page 1 · Also printed on page 3');
+    });
+
     test('LLM rows get the page of the line their value is on', () {
       final joined = joinPages(['Lab Report\nCollected: 12 Aug 2026', 'Serum Creatinine 0.9 mg/dL 0.6 - 1.2']);
       final x = LlmMedicalExtractor.ground(

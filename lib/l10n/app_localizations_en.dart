@@ -5787,18 +5787,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Charts use only results written as plain numbers, from reports with a date. Reference ranges can differ between labs.';
 
   @override
-  String get trendsChartsHeading => 'Changes over time';
-
-  @override
-  String get trendsAllResultsHeading => 'All test results';
-
-  @override
-  String get trendsShowChart => 'Show chart';
-
-  @override
-  String get trendsHideChart => 'Hide chart';
-
-  @override
   String get trendsOpenReport => 'Open report';
 
   @override
@@ -5905,6 +5893,67 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other: 'Printed $count times in this report',
       two: 'Printed twice in this report',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trendsSearchHint => 'Search test name';
+
+  @override
+  String get trendsLast6Months => 'Last 6 months';
+
+  @override
+  String get trendsLast12Months => 'Last 12 months';
+
+  @override
+  String trendsPreviousValue(String value, String date) {
+    return 'Previous: $value, $date';
+  }
+
+  @override
+  String get trendsHigherThanPrevious => 'Higher than previous';
+
+  @override
+  String get trendsLowerThanPrevious => 'Lower than previous';
+
+  @override
+  String get trendsSameAsPrevious => 'Same as previous';
+
+  @override
+  String get trendsNoMatchTitle => 'No matching test results';
+
+  @override
+  String get trendsNoMatchMessage => 'Try another name or date range.';
+
+  @override
+  String get trendsClearFilters => 'Clear search and dates';
+
+  @override
+  String trendsUndatedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count results without a date',
+      one: '1 result without a date',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trendsAllResultsOfTest => 'All results';
+
+  @override
+  String get trendsChartNeedsTwoDates =>
+      'A chart needs results written as numbers on 2 or more dates.';
+
+  @override
+  String trendsSeeAllResults(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count results · See details',
+      one: '1 result · See details',
     );
     return '$_temp0';
   }

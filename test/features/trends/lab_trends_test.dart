@@ -2,9 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:medrecords/features/documents/domain/document_type.dart';
 import 'package:medrecords/features/documents/domain/medical_details.dart';
 import 'package:medrecords/features/documents/domain/medical_document.dart';
-import 'package:medrecords/features/trends/domain/lab_result_list.dart';
 import 'package:medrecords/features/trends/domain/lab_trends.dart';
 import 'package:medrecords/features/trends/domain/lab_values.dart';
+import 'package:medrecords/features/trends/domain/test_summary.dart';
 
 /// Synthetic values only.
 MedicalDocument _doc(int id, DateTime? date, List<LabResult> labs) => MedicalDocument(
@@ -164,48 +164,103 @@ void main() {
     });
   });
 
-  group('groupLabResultsByDate', () {
-    test('newest date first, unknown date last, never the upload date', () {
-      final groups = groupLabResultsByDate([
-        _doc(1, null, const [LabResult(testName: 'Urea', value: '30')]),
-        _doc(2, DateTime(2026, 1, 1), const [LabResult(testName: 'Urea', value: '25')]),
-        _doc(3, DateTime(2026, 5, 1), const [
-          LabResult(testName: 'Urea', value: '28', unit: 'mg/dL'),
-          LabResult(testName: 'Sodium', value: '140', unit: 'mmol/L'),
-        ]),
-        _doc(4, DateTime(2026, 6, 1), const []),
-      ]);
-      expect([for (final g in groups) g.date], [DateTime(2026, 5, 1), DateTime(2026, 1, 1), null]);
-      expect([for (final r in groups.first.reports.single.results) r.result.testName], ['Urea', 'Sodium']);
-      expect(groups.last.reports.single.document.id, 1);
+  group('buildTestResults (Health: one entry per test)', () {
+    final now = DateTime(2026, 10, 1);
+    LabResult r(String name, String value, {String? unit = 'mg/dL', String? range}) =>
+        LabResult(testName: name, value: value, unit: unit, referenceRange: range);
+
+    test('latest and previous come from different dates; direction is factual', () {
+      final v = buildTestResults([
+        _doc(1, DateTime(2026, 1, 1), [r('Creatinine', '0.8')]),
+        _doc(2, DateTime(2026, 6, 1), [r('CREATININE , SERUM', '1.1', range: '0.5-1')]),
+        _doc(3, DateTime(2026, 3, 1), [r('Creatinine', '0.9')]),
+      ], now: now);
+      final t = v.tests.single;
+      expect(t.latest.result.value, '1.1');
+      expect(t.latest.date, DateTime(2026, 6, 1));
+      expect(t.previous!.result.value, '0.9');
+      expect(t.previous!.date, DateTime(2026, 3, 1));
+      expect(t.direction, TestDirection.up);
+      expect(t.latest.position, RangePosition.high);
+      expect(t.trend!.points.map((p) => p.valueText), ['0.8', '0.9', '1.1']);
     });
 
-    test('exact repeats in one report are listed once; reports on one date are kept apart', () {
-      final groups = groupLabResultsByDate([
-        _doc(1, DateTime(2026, 1, 1), const [
-          LabResult(testName: 'Urea', value: '30', unit: 'mg/dL'),
-          LabResult(testName: 'UREA', value: '30', unit: 'mg/dL'),
-        ]),
-        _doc(2, DateTime(2026, 1, 1), const [LabResult(testName: 'Urea', value: '31', unit: 'mg/dL')]),
-      ]);
-      expect(groups, hasLength(1));
-      expect([for (final r in groups.single.reports) r.document.id], [2, 1]);
-      expect(groups.single.reports.last.results, hasLength(1));
+    test('lower, same, and no direction for a non-numeric value', () {
+      List<TestSummary> two(String a, String b) => buildTestResults([
+            _doc(1, DateTime(2026, 1, 1), [r('Urea', a)]),
+            _doc(2, DateTime(2026, 2, 1), [r('Urea', b)]),
+          ], now: now).tests;
+      expect(two('30', '25').single.direction, TestDirection.down);
+      expect(two('30', '30').single.direction, TestDirection.same);
+      expect(two('30', 'Pending').single.direction, isNull);
+      expect(two('30', 'Pending').single.trend, isNull, reason: 'one numeric date only');
     });
 
-    test('High / Low only with a plain numeric value and range', () {
-      final groups = groupLabResultsByDate([
-        _doc(1, DateTime(2026, 1, 1), const [
-          LabResult(testName: 'A', value: '5', referenceRange: '1 - 4'),
-          LabResult(testName: 'B', value: '0.5', referenceRange: '1 - 4'),
-          LabResult(testName: 'C', value: '2', referenceRange: '1 - 4'),
-          LabResult(testName: 'D', value: '5', referenceRange: 'see note'),
-          LabResult(testName: 'E', value: 'Positive', referenceRange: '1 - 4'),
-          LabResult(testName: 'F', value: '5'),
+    test('a chart needs numeric results on 2 dates; same-date reports have no previous', () {
+      final v = buildTestResults([
+        _doc(1, DateTime(2026, 1, 1), [r('Urea', '30')]),
+        _doc(2, DateTime(2026, 1, 1), [r('Urea', '31')]),
+      ], now: now);
+      expect(v.tests.single.trend, isNull);
+      expect(v.tests.single.previous, isNull);
+      expect(v.tests.single.results, hasLength(2));
+    });
+
+    test('different units and urine vs blood are separate tests, never mixed', () {
+      final v = buildTestResults([
+        _doc(1, DateTime(2026, 1, 1), [r('Glucose', '90'), r('Glucose, Urine', 'Nil', unit: null)]),
+        _doc(2, DateTime(2026, 2, 1), [r('Glucose', '5.1', unit: 'mmol/L')]),
+      ], now: now);
+      expect(v.tests, hasLength(3));
+      for (final t in v.tests) {
+        expect(t.trend, isNull);
+        expect(t.previous, isNull);
+      }
+    });
+
+    test('a value printed several times in one report counts once', () {
+      final v = buildTestResults([
+        _doc(1, DateTime(2026, 1, 1), [r('BLOOD UREA NITROGEN , SERUM', '14'), r('BLOOD UREA NITROGEN', '14')]),
+        _doc(2, DateTime(2026, 2, 1), [
+          r('CREATININE', '0.8'), r('CREATININE , SERUM', '0.8'), r('Creatinine', '0.8'),
         ]),
-      ]);
-      expect([for (final r in groups.single.reports.single.results) r.position],
-          [RangePosition.high, RangePosition.low, RangePosition.within, null, null, null]);
+        _doc(3, DateTime(2026, 1, 1), [r('Creatinine', '0.7')]),
+      ], now: now);
+      final bun = v.tests.firstWhere((t) => t.name == 'Blood Urea Nitrogen');
+      expect(bun.results, hasLength(1));
+      final cr = v.tests.firstWhere((t) => t.name.toLowerCase() == 'creatinine');
+      expect(cr.results, hasLength(2));
+      expect(cr.previous!.result.value, '0.7');
+    });
+
+    test('undated results are listed apart, never latest, previous or charted', () {
+      final v = buildTestResults([
+        _doc(1, null, [r('Urea', '40')]),
+        _doc(2, DateTime(2026, 1, 1), [r('Urea', '30')]),
+      ], now: now);
+      expect(v.tests.single.results.single.result.value, '30');
+      expect(v.undated.single.result.value, '40');
+    });
+
+    test('search by name and date filters', () {
+      final docs = [
+        _doc(1, DateTime(2025, 1, 1), [r('Urea', '30'), r('Sodium', '140', unit: 'mmol/L')]),
+        _doc(2, DateTime(2026, 6, 1), [r('Urea', '28')]),
+        _doc(3, null, [r('Urea', '29')]),
+      ];
+      final byName = buildTestResults(docs, filter: const TestResultsFilter(query: 'sod'), now: now);
+      expect(byName.tests.map((t) => t.name), ['Sodium']);
+      expect(byName.undated, isEmpty);
+      final recent = buildTestResults(docs, filter: const TestResultsFilter(dates: TestDateFilter.last6Months), now: now);
+      expect(recent.tests.single.results.single.result.value, '28');
+      expect(recent.undated, isEmpty, reason: 'undated only under All');
+      final custom = buildTestResults(docs,
+          filter: TestResultsFilter(dates: TestDateFilter.custom, from: DateTime(2024, 12, 1), to: DateTime(2025, 1, 1)),
+          now: now);
+      expect(custom.tests.map((t) => t.name), ['Sodium', 'Urea']);
+      expect(custom.hasAnyResult, isTrue);
+      expect(buildTestResults(docs, filter: const TestResultsFilter(query: 'zzz'), now: now).hasAnyResult, isTrue);
+      expect(buildTestResults(const [], now: now).hasAnyResult, isFalse);
     });
   });
 }
