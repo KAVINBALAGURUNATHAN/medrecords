@@ -412,13 +412,17 @@ class _HospitalPickerFieldState extends State<HospitalPickerField> {
           if (_chosen != null && original.isNotEmpty)
             Text(l.recPrintedOnDocument(original), style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textSecondary)),
           if (differs)
-            CheckboxListTile(
-              key: const ValueKey('useHospitalName'),
-              contentPadding: EdgeInsets.zero,
-              controlAffinity: ListTileControlAffinity.leading,
-              value: _useName,
-              onChanged: widget.enabled ? (v) => _setUseName(v ?? false) : null,
-              title: Text(l.recUseNameOnRecord(_chosen!.name)),
+            // Own Material so the tile's ink shows on decorated cards.
+            Material(
+              type: MaterialType.transparency,
+              child: CheckboxListTile(
+                key: const ValueKey('useHospitalName'),
+                contentPadding: EdgeInsets.zero,
+                controlAffinity: ListTileControlAffinity.leading,
+                value: _useName,
+                onChanged: widget.enabled ? (v) => _setUseName(v ?? false) : null,
+                title: Text(l.recUseNameOnRecord(_chosen!.name)),
+              ),
             ),
         ],
       ),

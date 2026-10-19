@@ -3,11 +3,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:medrecords/app_scope.dart';
 import 'package:medrecords/core/theme/app_theme.dart';
 import 'package:medrecords/features/appointments/domain/appointment.dart';
+import 'package:medrecords/features/appointments/presentation/appointment_form_screen.dart';
 import 'package:medrecords/features/documents/data/local_document_search.dart';
 import 'package:medrecords/features/documents/domain/document_query.dart';
 import 'package:medrecords/features/documents/domain/document_type.dart';
 import 'package:medrecords/features/documents/domain/medical_details.dart';
 import 'package:medrecords/features/documents/domain/medical_document.dart';
+import 'package:medrecords/features/documents/presentation/review_document_screen.dart';
 import 'package:medrecords/features/people/application/active_person.dart';
 import 'package:medrecords/features/people/domain/person.dart';
 import 'package:medrecords/features/records/application/records_view_mode.dart';
@@ -162,6 +164,7 @@ Future<RecordsEnv> pumpRecords(
   bool tamil = false,
   double textScale = 1,
   Size size = const Size(1080, 4000),
+  FakeAppointmentRepository? appointmentsRepo,
 }) async {
   final e = env ?? recordsWorld();
   if (person != null) await e.active.select(person);
@@ -175,7 +178,7 @@ Future<RecordsEnv> pumpRecords(
       documents: e.docs,
       search: LocalDocumentSearch(e.docs),
       people: FakePersonRepository(_people()),
-      appointments: FakeAppointmentRepository(e.world.appointments),
+      appointments: appointmentsRepo ?? FakeAppointmentRepository(e.world.appointments),
       hospitals: e.world.hospitalRepo,
       hospitalVisits: e.world.visitRepo,
       recordsBrowser: e.world.browser,
@@ -203,6 +206,17 @@ Future<void> _tap(WidgetTester tester, Finder f) async {
   await tester.pump();
   await tester.tap(f);
   await settleRecords(tester);
+}
+
+class _DraftsRepository extends FakeAppointmentRepository {
+  _DraftsRepository(super.appointments);
+  final drafts = <AppointmentDraft>[];
+
+  @override
+  Future<Appointment> update(int id, AppointmentDraft draft) {
+    drafts.add(draft);
+    return super.update(id, draft);
+  }
 }
 
 void main() {
@@ -523,6 +537,35 @@ void main() {
       await _tap(tester, find.widgetWithText(FilledButton, 'Save'));
       expect(env.world.hospitals.last.name, 'Synthetic Care Clinic');
       expect(env.world.hospitals.last.location, 'Test Nagar');
+    });
+
+    testWidgets('appointment form saves the chosen hospital id and keeps the typed text', (tester) async {
+      final env = recordsWorld();
+      final repo = _DraftsRepository(env.world.appointments);
+      await pumpRecords(
+        tester,
+        AppointmentFormScreen.edit(existing: env.world.appointments.single),
+        env: env,
+        appointmentsRepo: repo,
+      );
+      await _tap(tester, find.byKey(const ValueKey('chooseHospital')));
+      await _tap(tester, find.byKey(const ValueKey('hospitalOption-2')));
+      expect(find.text('Filed under: City Lab'), findsOneWidget);
+      await _tap(tester, find.text('Save appointment'));
+      expect(repo.drafts.single.hospitalId, 2);
+      expect(repo.drafts.single.hospital, 'Apollo Hospital', reason: 'typed text kept');
+    });
+
+    testWidgets('record edit (review screen) saves the chosen hospital and keeps the printed text', (tester) async {
+      final env = recordsWorld();
+      await pumpRecords(tester, ReviewDocumentScreen.edit(existing: env.world.docs.first), env: env);
+      expect(find.text('Filed under: Apollo Hospital, Chennai'), findsOneWidget, reason: 'current filing shown');
+      await _tap(tester, find.byKey(const ValueKey('chooseHospital')));
+      expect(find.text('Printed on the document: APOLLO HOSPITALS PVT LTD'), findsWidgets);
+      await _tap(tester, find.byKey(const ValueKey('hospitalOption-2')));
+      await _tap(tester, find.text('Save changes'));
+      expect(env.docs.updates.single.hospitalId, 2);
+      expect(env.docs.updates.single.hospital, 'APOLLO HOSPITALS PVT LTD');
     });
 
     testWidgets('picker field keeps the printed text unless the user opts in', (tester) async {
