@@ -86,12 +86,110 @@ RangePosition? rangePositionOf(LabResult result) {
 
 /// Key for matching the same test across reports: case and punctuation
 /// ignored, and a trailing specimen such as ", SERUM" dropped.
+///
+/// A known abbreviation and its full form ([knownTestOf]: "eGFR", "eGFR -
+/// ESTIMATED GLOMERULAR FILTRATION RATE", "Estimated Glomerular Filtration
+/// Rate (eGFR)" and a name cut off where it wrapped, "eGFR - ESTIMATED
+/// GLOMERULAR") give one key.
 String normalizeTestName(String name) {
+  final key = _rawTestKey(name);
+  return _knownTestOfKey(key)?.id ?? key;
+}
+
+String _rawTestKey(String name) {
   final lower = name.toLowerCase().trim();
   final stripped = lower.replaceFirst(_trailingSpecimen, '');
   final key = stripped.replaceAll(_nonAlnum, '');
   return key.isEmpty ? lower.replaceAll(_nonAlnum, '') : key;
 }
+
+/// A common test written as an abbreviation and/or its full form.
+class KnownTest {
+  const KnownTest(this.display, this.abbreviations, this.fullForms);
+
+  /// The readable name, abbreviation with its full form once
+  /// ("eGFR (Estimated Glomerular Filtration Rate)").
+  final String display;
+
+  /// Normalised abbreviations; the first is the matching key.
+  final List<String> abbreviations;
+
+  /// Normalised full forms.
+  final List<String> fullForms;
+
+  String get id => abbreviations.first;
+}
+
+// Only exact abbreviation / full-form pairs that name one test. Related but
+// different tests (Urea vs BUN, Haematocrit vs PCV, direct vs calculated
+// LDL, TLC vs WBC) are not merged.
+const knownTests = <KnownTest>[
+  KnownTest('eGFR (Estimated Glomerular Filtration Rate)', ['egfr'], ['estimatedglomerularfiltrationrate']),
+  KnownTest('BUN (Blood Urea Nitrogen)', ['bun'], ['bloodureanitrogen']),
+  KnownTest('HbA1c (Glycated Haemoglobin)', ['hba1c'],
+      ['glycatedhaemoglobin', 'glycatedhemoglobin', 'glycosylatedhaemoglobin', 'glycosylatedhemoglobin']),
+  KnownTest('TSH (Thyroid Stimulating Hormone)', ['tsh'], ['thyroidstimulatinghormone']),
+  KnownTest('SGPT / ALT (Alanine Aminotransferase)', ['sgpt', 'alt'], ['alanineaminotransferase', 'alaninetransaminase']),
+  KnownTest('SGOT / AST (Aspartate Aminotransferase)', ['sgot', 'ast'],
+      ['aspartateaminotransferase', 'aspartatetransaminase']),
+  KnownTest('ALP (Alkaline Phosphatase)', ['alp'], ['alkalinephosphatase']),
+  KnownTest('GGT (Gamma Glutamyl Transferase)', ['ggt', 'ggtp', 'gammagt'],
+      ['gammaglutamyltransferase', 'gammaglutamyltranspeptidase']),
+  KnownTest('LDL (Low-Density Lipoprotein) Cholesterol', ['ldl', 'ldlc', 'ldlcholesterol', 'cholesterolldl'],
+      ['lowdensitylipoprotein', 'lowdensitylipoproteincholesterol']),
+  KnownTest('HDL (High-Density Lipoprotein) Cholesterol', ['hdl', 'hdlc', 'hdlcholesterol', 'cholesterolhdl'],
+      ['highdensitylipoprotein', 'highdensitylipoproteincholesterol']),
+  KnownTest('VLDL (Very Low-Density Lipoprotein) Cholesterol', ['vldl', 'vldlc', 'vldlcholesterol', 'cholesterolvldl'],
+      ['verylowdensitylipoprotein', 'verylowdensitylipoproteincholesterol']),
+  KnownTest('MCV (Mean Corpuscular Volume)', ['mcv'], ['meancorpuscularvolume']),
+  KnownTest('MCH (Mean Corpuscular Haemoglobin)', ['mch'], ['meancorpuscularhaemoglobin', 'meancorpuscularhemoglobin']),
+  KnownTest('MCHC (Mean Corpuscular Haemoglobin Concentration)', ['mchc'],
+      ['meancorpuscularhaemoglobinconcentration', 'meancorpuscularhemoglobinconcentration']),
+  KnownTest('PCV (Packed Cell Volume)', ['pcv'], ['packedcellvolume']),
+  KnownTest('RBC (Red Blood Cell) Count', ['rbc', 'rbccount', 'totalrbccount'],
+      ['redbloodcellcount', 'redbloodcells', 'redbloodcell']),
+  KnownTest('WBC (White Blood Cell) Count', ['wbc', 'wbccount', 'totalwbccount'],
+      ['whitebloodcellcount', 'whitebloodcells', 'whitebloodcell']),
+  KnownTest('ESR (Erythrocyte Sedimentation Rate)', ['esr'], ['erythrocytesedimentationrate']),
+  KnownTest('FBS (Fasting Blood Sugar)', ['fbs'], ['fastingbloodsugar', 'bloodsugarfasting']),
+  KnownTest('PPBS (Post Prandial Blood Sugar)', ['ppbs'], ['postprandialbloodsugar', 'bloodsugarpostprandial']),
+];
+
+final Map<String, KnownTest> _knownByKey = () {
+  final out = <String, KnownTest>{};
+  for (final t in knownTests) {
+    for (final a in t.abbreviations) {
+      out[a] = t;
+      for (final f in t.fullForms) {
+        out[f] = t;
+        out['$a$f'] = t; // "eGFR - Estimated Glomerular Filtration Rate"
+        out['$f$a'] = t; // "Estimated Glomerular Filtration Rate (eGFR)"
+      }
+      for (final b in t.abbreviations) {
+        if (a != b) out['$a$b'] = t; // "SGPT (ALT)"
+      }
+    }
+  }
+  return out;
+}();
+
+KnownTest? _knownTestOfKey(String key) {
+  final hit = _knownByKey[key];
+  if (hit != null) return hit;
+  // An abbreviation followed by its full form cut off where the name
+  // wrapped ("eGFR - ESTIMATED GLOMERULAR").
+  for (final t in knownTests) {
+    final a = t.abbreviations.first;
+    if (!key.startsWith(a)) continue;
+    final rest = key.substring(a.length);
+    if (rest.length >= 6 && t.fullForms.any((f) => f.startsWith(rest))) return t;
+  }
+  return null;
+}
+
+/// The common test [name] is (abbreviation and/or full form, see
+/// [knownTests]), or null.
+KnownTest? knownTestOf(String name) => _knownTestOfKey(_rawTestKey(name));
 
 // Compiled once: these run for every lab row of every card and chart.
 final _trailingSpecimen = RegExp(r'(^|[\s,(\-]+)(whole blood|serum|plasma|blood|urine)\)?\s*$');
@@ -123,19 +221,67 @@ final _leadingSpecimen = RegExp(r'^\s*(serum|plasma|whole blood|blood|urine)\b(?
 String _plain(String? s) => (s ?? '').toLowerCase().replaceAll(_nonAlnumKeepDot, '');
 final _nonAlnumKeepDot = RegExp(r'[^a-z0-9.%<>]+');
 
-/// True when [b] is the same result as [a] printed again: same test (and
-/// specimen), same result and same unit, and the same reference range and
-/// method when both rows print one. A different value, unit, specimen,
-/// range or method is a different measurement, never a repeat. Rows
-/// without a result are never repeats.
+/// True when [b] is the same result as [a] printed again in the same
+/// report (reports often print a test in several panels):
+/// - the same test ([normalizeTestName]: abbreviation, full form and a name
+///   cut off where it wrapped are one test);
+/// - the same specimen: serum, plasma and blood are alike, urine is only
+///   ever the same as urine (a name without a specimen is not urine);
+/// - the same result: equal as numbers ("0.66" / "0.660"), or the same
+///   words;
+/// - the same unit, as written (spacing, case and "µ"/"²" spellings
+///   ignored; never converted);
+/// - the same reference range when both rows print one;
+/// - the same method when both rows print one, a trailing version or year
+///   ignored ("CKD-EPI Formula" / "CKD-EPI Formula 2021").
+/// Anything else is a different measurement, never a repeat. Rows without a
+/// result are never repeats.
 bool isSameLabResult(LabResult a, LabResult b) {
   if (_plain(a.value).isEmpty || _plain(b.value).isEmpty) return false;
   if (normalizeTestName(a.testName) != normalizeTestName(b.testName)) return false;
-  final sa = specimenOf(a.testName), sb = specimenOf(b.testName);
-  if (sa != null && sb != null && sa != sb) return false;
-  if (_plain(a.value) != _plain(b.value) || _plain(a.unit) != _plain(b.unit)) return false;
-  bool differs(String? x, String? y) => _plain(x).isNotEmpty && _plain(y).isNotEmpty && _plain(x) != _plain(y);
-  return !differs(a.referenceRange, b.referenceRange) && !differs(a.method, b.method);
+  final ca = _isUrine(a.testName), cb = _isUrine(b.testName);
+  if (ca != cb) return false;
+  if (!_sameValue(a.value, b.value) || _unitKey(a.unit) != _unitKey(b.unit)) return false;
+  return _sameRange(a.referenceRange, b.referenceRange) && _sameMethod(a.method, b.method);
+}
+
+bool _isUrine(String name) => specimenOf(name) == 'urine';
+
+bool _sameValue(String? a, String? b) {
+  final x = parseLabNumber(a), y = parseLabNumber(b);
+  if (x != null || y != null) return x != null && y != null && x == y;
+  return _plain(a) == _plain(b);
+}
+
+String _unitKey(String? u) => (u ?? '')
+    .toLowerCase()
+    .replaceAll(_space, '')
+    .replaceAll(_micro, 'u')
+    .replaceAll('²', '2')
+    .replaceAll('³', '3');
+final _space = RegExp(r'\s+');
+final _micro = RegExp('[µμ]');
+
+bool _sameRange(String? a, String? b) {
+  if (_plain(a).isEmpty || _plain(b).isEmpty) return true;
+  final x = ReferenceRange.parse(a), y = ReferenceRange.parse(b);
+  if (x != null && y != null) {
+    return x.low == y.low && x.high == y.high && x.lowInclusive == y.lowInclusive && x.highInclusive == y.highInclusive;
+  }
+  return _plain(a) == _plain(b);
+}
+
+/// A method without a trailing version or year ("CKD-EPI Formula 2021",
+/// "CKD-EPI (2009)", "IFCC v2" -> as without it).
+String _methodKey(String? m) => _plain((m ?? '').trim().replaceFirst(_methodVersion, ''));
+final _methodVersion = RegExp(
+  r'[\s,\-]*\(?\s*(?:(?:v|ver|version)\.?\s*\d+(?:\.\d+)*|(?:19|20)\d{2})\s*\)?\s*$',
+  caseSensitive: false,
+);
+
+bool _sameMethod(String? a, String? b) {
+  if (_plain(a).isEmpty || _plain(b).isEmpty) return true;
+  return _methodKey(a) == _methodKey(b);
 }
 
 /// For each lab row, the index of the earlier row it repeats exactly
@@ -162,16 +308,18 @@ class LabRowDisplay {
   /// Position of [result] in the stored rows.
   final int index;
 
-  /// Provenance / distinguishing note ("Page 2 · Also printed on page 4"),
-  /// or null.
+  /// Provenance / distinguishing note ("Page 2", "Method: Jaffe"), or
+  /// null.
   final String? note;
 }
 
-/// The rows to show for [results]: exact repeats ([isSameLabResult]) are
-/// collapsed into the first row with a note saying where they were printed
-/// again; tests with the same name but a different result, unit, specimen,
-/// range or method are shown separately with what tells them apart. Page
-/// numbers are mentioned only when the rows come from more than one page.
+/// The rows to show for [results]: repeats of the same result
+/// ([isSameLabResult]; rows saved before repeats were merged at extraction)
+/// are shown once, as the first printing, without a note; tests with the
+/// same name but a different result, unit, specimen, range or method are
+/// shown separately with what tells them apart. Page numbers are mentioned
+/// only when the rows come from more than one page. Stored rows are never
+/// removed.
 List<LabRowDisplay> labRowsForDisplay(List<LabResult> results, {AppLocalizations? l10n}) {
   final l = l10n ?? currentL10n;
   final repeats = repeatedRowIndexes(results);
@@ -195,27 +343,10 @@ List<LabRowDisplay> labRowsForDisplay(List<LabResult> results, {AppLocalizations
       final specimen = specimenOf(r.testName);
       if (specimen != null && others.any((o) => specimenOf(o.testName) != null && specimenOf(o.testName) != specimen)) {
         parts.add(l.trendsSpecimen('${specimen[0].toUpperCase()}${specimen.substring(1)}'));
-      } else if (_plain(r.method).isNotEmpty && others.any((o) => _plain(o.method) != _plain(r.method))) {
+      } else if (_plain(r.method).isNotEmpty && others.any((o) => _methodKey(o.method) != _methodKey(r.method))) {
         parts.add(l.trendsMethod(r.method!.trim()));
       } else if (!(multiPage && r.page != null && others.any((o) => o.page != r.page))) {
         parts.add(l.trendsAnotherResult);
-      }
-    }
-    final copies = [
-      for (final (j, rep) in repeats.indexed)
-        if (rep == i) results[j],
-    ];
-    if (copies.isNotEmpty) {
-      final otherPages = {
-        for (final c in copies)
-          if (c.page != null && c.page != r.page) c.page!,
-      }.toList()..sort();
-      if (otherPages.isNotEmpty) {
-        parts.add(l.trendsAlsoPrintedOn(otherPages.length, otherPages.join(', ')));
-      } else {
-        parts.add(
-          l.trendsPrintedTimes(copies.length + 1),
-        );
       }
     }
     out.add(LabRowDisplay(result: r, index: i, note: parts.isEmpty ? null : parts.join(' · ')));
@@ -224,15 +355,23 @@ List<LabRowDisplay> labRowsForDisplay(List<LabResult> results, {AppLocalizations
 }
 
 /// A test name as printed ("UREA. , SERUM", ".eGFR - ESTIMATED GLOMERULAR
-/// FILTRATION RATE") made readable for a card ("Urea", "eGFR"). Display
-/// only: the saved value is never changed.
+/// FILTRATION RATE") made readable for a card ("Urea", "eGFR (Estimated
+/// Glomerular Filtration Rate)"). Display only: the saved value is never
+/// changed.
 String displayTestName(String name) {
   var n = name.trim().replaceFirst(_leadingPunct, '');
   n = n.replaceFirst(_displaySpecimen, '');
   n = n.replaceAll(_spaceBeforePunct, '').replaceAll(_dotBeforeCommaOrEnd, '').trim();
+  // A known abbreviation: shown with its full form once.
+  final known = knownTestOf(n);
+  if (known != null) return known.display;
   // "eGFR - ESTIMATED ..." -> the short name before the dash.
   final dash = _shortNameDash.firstMatch(n);
-  if (dash != null) n = dash[1]!;
+  if (dash != null) {
+    n = dash[1]!;
+    final short = knownTestOf(n);
+    if (short != null) return short.display;
+  }
   final letters = n.replaceAll(_nonLetters, '');
   final caps = letters.replaceAll(_nonCaps, '').length;
   if (letters.isEmpty || caps / letters.length <= 0.8) return n;

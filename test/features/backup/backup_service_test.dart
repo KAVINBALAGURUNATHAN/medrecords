@@ -79,6 +79,7 @@ void main() {
     String title, {
     int? personId,
     List<LabResult> labs = const [],
+    List<ReferenceSection> refs = const [],
     DateTime? followUpDate,
     String? followUpTime,
   }) async {
@@ -92,6 +93,7 @@ void main() {
         documentDate: DateTime(2026, 9, 1),
         personId: personId,
         labResults: labs,
+        referenceSections: refs,
         followUpDate: followUpDate,
         followUpTime: followUpTime,
       ),
@@ -440,6 +442,55 @@ void main() {
     expect(docs.single.title, 'Old Synthetic');
     expect(docs.single.personId, isNull);
     expect(await repo.readOriginal(docs.single), _fakeFile('old'));
+  });
+
+  test('reference sections (v17) round-trip; a v16 backup restores with none', () async {
+    const table = ReferenceSection(title: 'Comment:', body: 'G1 Normal or high >=90\nG2 Mildly decreased 60-89', page: 3, firstLine: 64);
+    final a = await addDoc('Kidney', labs: const [LabResult(testName: 'eGFR', value: '88.10')], refs: const [table]);
+    final backup = await service.createBackup(_password, outputDir: outDir);
+    await repo.delete(a);
+    await service.applyRestore(await service.prepareRestore(backup, _password));
+    final restored = (await repo.watchAll().first).single;
+    expect(restored.labResults.single.testName, 'eGFR');
+    final ref = restored.referenceSections.single;
+    expect((ref.title, ref.body, ref.page, ref.firstLine), (table.title, table.body, table.page, table.firstLine));
+
+    // An older (v16) backup has no reference_sections table: restored and
+    // upgraded with the app migrations; the current table is replaced.
+    final verifier = SchemaVerifier(GeneratedHelper());
+    final raw = (await verifier.schemaAt(16)).rawDatabase;
+    raw.execute(
+      "INSERT INTO documents (document_type, title, file_path, file_kind, created_at) "
+      "VALUES ('lab_report', 'Old Synthetic', '${'c' * 32}.pdf', 'pdf', 1790859000)",
+    );
+    raw.execute("INSERT INTO lab_results (document_id, position, test_name, value) VALUES (1, 0, 'Creatinine', '0.9')");
+    final exportKey = Uint8List.fromList(List.filled(32, 7));
+    final exported = File(p('v16.db'));
+    raw.execute('ATTACH DATABASE ? AS enc KEY ?', [exported.path, sqlCipherKeyLiteral(exportKey)]);
+    raw.select("SELECT sqlcipher_export('enc')");
+    raw.execute('PRAGMA enc.user_version = 16');
+    raw.execute('DETACH DATABASE enc');
+    final file = File(p('v16.mrbak'));
+    final writer = await BackupWriter.create(file, _password, kdf: _testKdf);
+    await writer.addEntry(
+      'manifest.json',
+      BackupManifest(
+        appVersion: '1.0.0',
+        schemaVersion: 16,
+        createdAt: DateTime(2026, 9, 1),
+        counts: const BackupCounts(documents: 1, people: 0, files: 1),
+        databaseKey: exportKey,
+      ).toBytes(),
+    );
+    await writer.addEntry('database.sqlcipher', await exported.readAsBytes());
+    await writer.addEntry('files/${'c' * 32}.pdf', _fakeFile('old16'));
+    await writer.close();
+    await service.applyRestore(await service.prepareRestore(file, _password));
+    final docs = await repo.watchAll().first;
+    expect(docs.single.title, 'Old Synthetic');
+    expect(docs.single.labResults.single.testName, 'Creatinine');
+    expect(docs.single.referenceSections, isEmpty);
+    expect(await db.select(db.referenceSections).get(), isEmpty);
   });
 
   test('cancelling a prepared restore leaves the records and removes staging', () async {

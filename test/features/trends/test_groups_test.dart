@@ -134,7 +134,7 @@ void main() {
       final blood = v.groups.firstWhere((g) => g.group == TestGroup.bloodCount);
       expect([for (final t in blood.tests) t.name], ['Hemoglobin', 'Platelets'], reason: 'same date: A-Z');
       expect(v.tests.map((t) => t.name).toList(), [
-        'Creatinine', 'CRP', 'Ferritin', 'Hemoglobin', 'Platelets', 'Sodium', 'TSH', 'Urea', 'Urine Sugar',
+        'Creatinine', 'CRP', 'Ferritin', 'Hemoglobin', 'Platelets', 'Sodium', 'TSH (Thyroid Stimulating Hormone)', 'Urea', 'Urine Sugar',
       ], reason: 'the flat list keeps its A-Z order');
     });
 
@@ -143,7 +143,7 @@ void main() {
       // Hemoglobin was Low in January but is within range now: not listed.
       // TSH (only result High), Creatinine (latest High), Sodium and Ferritin
       // (Low) are; same date: A-Z. CRP's range has a unit in it: no flag, not listed.
-      expect([for (final t in v.outOfRange) t.name], ['Creatinine', 'Ferritin', 'Sodium', 'TSH']);
+      expect([for (final t in v.outOfRange) t.name], ['Creatinine', 'Ferritin', 'Sodium', 'TSH (Thyroid Stimulating Hormone)']);
       expect([for (final t in v.outOfRange) t.latestOutOfRange],
           [RangePosition.high, RangePosition.low, RangePosition.low, RangePosition.high]);
       expect(v.groups.firstWhere((g) => g.group == TestGroup.kidney).hasOutOfRange, isTrue);

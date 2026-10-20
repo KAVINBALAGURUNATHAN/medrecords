@@ -766,5 +766,14 @@
   "shareReviewNext": "Review next",
   "shareReviewOneByOne": "Review one by one",
   "shareStop": "Stop",
-  "shareFilesStay": "Files stay on this device."
+  "shareFilesStay": "Files stay on this device.",
+  "detReferenceInfo": "Reference information on this report ({count})",
+  "@detReferenceInfo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "detReferenceInfoHint": "Printed by the lab for comparison. These are not your results."
 }

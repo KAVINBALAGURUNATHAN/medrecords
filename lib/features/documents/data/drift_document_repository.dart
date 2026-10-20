@@ -225,6 +225,7 @@ class DriftDocumentRepository implements DocumentRepository {
           );
       // Details are replaced as a whole: the edited lists are the truth.
       await (_db.delete(_db.labResults)..where((t) => t.documentId.equals(id))).go();
+      await (_db.delete(_db.referenceSections)..where((t) => t.documentId.equals(id))).go();
       await (_db.delete(_db.medicines)..where((t) => t.documentId.equals(id))).go();
       await (_db.delete(_db.billItems)..where((t) => t.documentId.equals(id))).go();
       await (_db.delete(_db.imagingReports)..where((t) => t.documentId.equals(id))).go();
@@ -251,6 +252,18 @@ class DriftDocumentRepository implements DocumentRepository {
             flag: Value(_blankToNull(t.flag)),
             method: Value(_blankToNull(t.method)),
             page: Value(t.page),
+          ));
+    }
+    for (final (i, r) in m.referenceSections.indexed) {
+      final body = _blankToNull(r.body);
+      if (body == null) continue;
+      await _db.into(_db.referenceSections).insert(ReferenceSectionsCompanion.insert(
+            documentId: id,
+            position: i,
+            body: body,
+            title: Value(_blankToNull(r.title)),
+            page: Value(r.page),
+            firstLine: Value(r.firstLine),
           ));
     }
     for (final (i, med) in m.medicines.indexed) {
@@ -341,6 +354,10 @@ class DriftDocumentRepository implements DocumentRepository {
           ..where((t) => forRows(t.documentId))
           ..orderBy([(t) => OrderingTerm.asc(t.position)]))
         .get();
+    final refs = await (_db.select(_db.referenceSections)
+          ..where((t) => forRows(t.documentId))
+          ..orderBy([(t) => OrderingTerm.asc(t.position)]))
+        .get();
     final meds = await (_db.select(_db.medicines)
           ..where((t) => forRows(t.documentId))
           ..orderBy([(t) => OrderingTerm.asc(t.position)]))
@@ -365,6 +382,7 @@ class DriftDocumentRepository implements DocumentRepository {
     }
 
     final labsByDoc = byDoc(labs, (r) => r.documentId);
+    final refsByDoc = byDoc(refs, (r) => r.documentId);
     final medsByDoc = byDoc(meds, (r) => r.documentId);
     final itemsByDoc = byDoc(items, (r) => r.documentId);
     final imagingByDoc = {for (final r in imaging) r.documentId: r};
@@ -375,6 +393,7 @@ class DriftDocumentRepository implements DocumentRepository {
         _toDomain(
           row,
           labs: labsByDoc[row.id] ?? const [],
+          refs: refsByDoc[row.id] ?? const [],
           meds: medsByDoc[row.id] ?? const [],
           imaging: imagingByDoc[row.id],
           bill: billByDoc[row.id],
@@ -386,6 +405,7 @@ class DriftDocumentRepository implements DocumentRepository {
   static MedicalDocument _toDomain(
     DocumentRow row, {
     required List<LabResultRow> labs,
+    required List<ReferenceSectionRow> refs,
     required List<MedicineRow> meds,
     required ImagingReportRow? imaging,
     required MedicalBillRow? bill,
@@ -441,6 +461,9 @@ class DriftDocumentRepository implements DocumentRepository {
               method: t.method,
               page: t.page,
             ),
+        ],
+        referenceSections: [
+          for (final r in refs) ReferenceSection(title: r.title, body: r.body, page: r.page, firstLine: r.firstLine),
         ],
         medicines: [
           for (final m in meds)

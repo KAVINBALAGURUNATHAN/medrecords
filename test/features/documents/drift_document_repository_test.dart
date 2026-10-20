@@ -572,4 +572,38 @@ void main() {
       expect((await repo.findById(a.id))!.labResults, hasLength(3));
     });
   });
+
+  test('reference sections are saved per record, replaced on edit and deleted with it', () async {
+    const ref = ReferenceSection(title: 'Comment:', body: 'G1 Normal or high >=90\nG2 Mildly decreased 60-89', page: 3, firstLine: 64);
+    NewDocumentMetadata lab(String title, int person, List<ReferenceSection> refs) => NewDocumentMetadata(
+          type: DocumentType.labReport,
+          title: title,
+          documentDate: DateTime(2026, 3, 14),
+          personId: person,
+          labResults: const [LabResult(testName: 'eGFR', value: '88.10')],
+          referenceSections: refs,
+        );
+    final asha = await db.into(db.people).insert(PeopleCompanion.insert(name: 'Synthetic Asha'));
+    final ravi = await db.into(db.people).insert(PeopleCompanion.insert(name: 'Synthetic Ravi'));
+    final a = await repo.importDocument(sourcePath: (await sourceFile('a.pdf')).path, metadata: lab('A', asha, const [ref]));
+    final b = await repo.importDocument(sourcePath: (await sourceFile('b.pdf')).path, metadata: lab('B', ravi, const []));
+    final loadedA = (await repo.findById(a.id))!;
+    expect(loadedA.referenceSections.single.body, ref.body);
+    expect(loadedA.referenceSections.single.page, 3);
+    expect(loadedA.referenceSections.single.firstLine, 64);
+    expect(loadedA.labResults.single.testName, 'eGFR', reason: 'reference rows are never lab results');
+    // Patient isolation: another person's record has none.
+    expect((await repo.findById(b.id))!.referenceSections, isEmpty);
+    final all = await repo.watchAll().first;
+    expect(all.firstWhere((d) => d.id == b.id).referenceSections, isEmpty);
+    expect(all.firstWhere((d) => d.id == a.id).referenceSections, hasLength(1));
+    // Edit replaces the list as a whole.
+    await repo.updateDocument(loadedA, lab('A', asha, const []));
+    expect((await repo.findById(a.id))!.referenceSections, isEmpty);
+    await repo.updateDocument(loadedA, lab('A', asha, const [ref, ref]));
+    expect((await repo.findById(a.id))!.referenceSections, hasLength(2));
+    // Cascade on delete.
+    await repo.delete((await repo.findById(a.id))!);
+    expect(await db.select(db.referenceSections).get(), isEmpty);
+  });
 }

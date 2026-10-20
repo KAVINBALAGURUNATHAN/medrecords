@@ -1,6 +1,7 @@
 import '../../../core/utils/app_clock.dart';
 import '../../documents/domain/document_type.dart';
 import '../../documents/domain/medical_details.dart';
+import '../../trends/domain/test_groups.dart';
 import 'document_classifier.dart';
 import 'extracted_record.dart';
 import 'medical_info_extractor.dart';
@@ -1325,6 +1326,53 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
   /// (".eGFR - ESTIMATED GLOMERULAR" / "FILTRATION RATE").
   static final _labNamePart = RegExp(r"^\.?[A-Za-z][A-Za-z ()/.,%+\-'&]*$");
 
+  /// The line after a result row when it is only the rest of that row's
+  /// test name, wrapped ("FILTRATION RATE" under "eGFR - ESTIMATED
+  /// GLOMERULAR 88.10 mL/min/1.73m² >60"), or null. Conservative: letters,
+  /// spaces, brackets, hyphens and slashes only (a trailing ", SERUM" is
+  /// allowed), at most four words, written in the same case as the name,
+  /// and not a header, panel heading, method, note, footer or another test
+  /// (a known test, or a name whose result is on the line after it).
+  static String? _nameContinuation(List<String> lines, int i, String name) {
+    if (i + 1 >= lines.length) return null;
+    final next = lines[i + 1].trim();
+    if (next.isEmpty || next.length > 40 || !_continuationShape.hasMatch(next)) return null;
+    final bare = next.replaceFirst(_specimenSuffix, '').trim();
+    if (bare.isEmpty || bare.split(RegExp(r'\s+')).length > 4) return null;
+    if (_labHeader(next) != null || _notContinuation.hasMatch(bare) || _notATest.hasMatch(bare)) return null;
+    if (_labNotesHeading.hasMatch(next) || _interpretationRow.hasMatch(bare)) return null;
+    // A written result ("Albumin Nil") is a row of its own.
+    if (_labRowQualitative.hasMatch(next) || _qualitativeWord.hasMatch(bare)) return null;
+    // Same case as the name: an upper-case name continues in upper case.
+    final letters = name.replaceAll(RegExp('[^A-Za-z]'), '');
+    final caps = letters.replaceAll(RegExp('[^A-Z]'), '').length;
+    final upperName = letters.isNotEmpty && caps / letters.length > 0.8;
+    final upperNext = bare.replaceAll(RegExp('[^a-z]'), '').isEmpty;
+    if (upperName != upperNext) return null;
+    // Another test: known by name, or its result on the line after it.
+    if (testGroupOf(bare) != TestGroup.other) return null;
+    if (i + 2 < lines.length && _startsWithValue.hasMatch(lines[i + 2].trim())) return null;
+    return next;
+  }
+
+  static final _qualitativeWord = RegExp('\\b$_qualitative(?![A-Za-z])', caseSensitive: false);
+
+  static final _continuationShape = RegExp(r"^[A-Za-z][A-Za-z ()/\-]*(?:\s*,\s*[A-Za-z]+)?$");
+
+  /// Words of headings, methods, notes and footers: never part of a name.
+  static final _notContinuation = RegExp(
+    r'\b(?:test|tests|profile|panel|function|report|investigations?|examination|haematology|hematology|'
+    r'biochemistry|serology|immunology|pathology|microbiology|clinical|department|analysis|routine|complete|'
+    r'page|sample|specimen|method|methods|methodology|result|results|unit|units|reference|range|interval|normal|'
+    r'interpretation|note|notes|remarks?|comments?|end|printed|collected|received|reported|authori[sz]ed|'
+    r'verified|signature|pathologist|consultant|doctor|technologist|calculated|calculation|formula|derived|'
+    r'jaffe|enzymatic|kinetic|colorimetric|photometry|photometric|ise|direct|indirect|clia|eclia|cmia|elisa|hplc|'
+    r'immunoturbidimetry|turbidimetric|spectrophotometry|cytometry|impedance|microscopy|westergren|automated|'
+    r'hexokinase|god|pod|biuret|bcg|uricase|urease|ifcc|diazo|ckd|epi|mdrd|cockcroft|please|correlate|'
+    r'advised|suggested|kindly|hospital|laboratory|lab|patient)\b',
+    caseSensitive: false,
+  );
+
   /// A line starting with the result, its name on the line(s) above.
   static final _startsWithValue = RegExp(r'^[<>]?\s?\d[\d,]*(?:\.\d+)?\s');
 
@@ -1438,9 +1486,17 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
       }
       final value = m.namedGroup('value')!;
       final gap = RegExp(r'\d\s+\.|\.\s+\d').hasMatch(value);
+      // The rest of the name wrapped onto the next line ("eGFR - ESTIMATED
+      // GLOMERULAR 88.10 ..." / "FILTRATION RATE").
+      final rest = inTable && source == raw ? _nameContinuation(lines, i, name) : null;
+      if (rest != null) {
+        source = '$raw\n${lines[i + 1]}';
+        i++;
+        nameParts.clear();
+      }
       results.add((
         LabResult(
-          testName: name,
+          testName: rest == null ? name : '$name $rest',
           // As written; only the space after "<"/">" is dropped. A count
           // ("8 - 10") keeps its spacing.
           value: gap || RegExp(r'\d\s*(?:-|–|to)\s*\d').hasMatch(value) ? value : value.replaceAll(' ', ''),

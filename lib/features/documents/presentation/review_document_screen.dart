@@ -25,6 +25,9 @@ import '../../processing/domain/multi_document_hint.dart';
 import '../../../l10n/l10n.dart';
 import '../../records/presentation/hospital_picker.dart';
 import '../../processing/domain/source_locator.dart';
+import '../../processing/domain/grounding_validator.dart';
+import '../../processing/domain/record_checks.dart';
+import '../../processing/domain/section_classifier.dart';
 import '../../processing/domain/text_extraction.dart';
 import '../../processing/presentation/cloud_consent_dialog.dart';
 import '../../processing/presentation/handwriting_consent_sheet.dart';
@@ -37,6 +40,7 @@ import '../../trends/domain/lab_values.dart';
 import 'document_details_screen.dart';
 import 'document_viewer_screen.dart';
 import 'evidence_thumbnail.dart';
+import 'widgets/reference_info_section.dart';
 import '../../../core/widgets/motion.dart';
 
 /// Verification step between extraction and the database.
@@ -143,6 +147,9 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
   late Map<_F, _TextState> _text;
   bool _seeded = false;
   final _labs = <_LabRowState>[];
+
+  /// Reference information printed by the lab (not results).
+  final _refs = <_RefSectionState>[];
   final _meds = <_MedRowState>[];
   late _GroupState _imagingGroup;
   late _GroupState _billGroup;
@@ -229,6 +236,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
         followUpInstructions: ExtractedField.of(d.followUpInstructions),
         testsOrdered: ExtractedField.of(d.testsOrdered),
         labResults: [for (final l in d.labResults) ExtractedItem(l)],
+        referenceSections: [for (final s in d.referenceSections) ExtractedItem(s)],
         medicines: [for (final m in d.medicines) ExtractedItem(m)],
         imaging: ExtractedField.of(d.imaging),
         bill: ExtractedField.of(d.bill),
@@ -255,6 +263,9 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       s.dispose();
     }
     for (final r in _labs) {
+      r.dispose();
+    }
+    for (final r in _refs) {
       r.dispose();
     }
     for (final r in _meds) {
@@ -367,6 +378,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       final old = <void Function()>[
         for (final s in _text.values) s.dispose,
         for (final r in _labs) r.dispose,
+        for (final r in _refs) r.dispose,
         for (final r in _meds) r.dispose,
         for (final r in _billItems) r.dispose,
         _date.dispose,
@@ -426,6 +438,9 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     _labs
       ..clear()
       ..addAll(r.labResults.map(_LabRowState.fromExtracted));
+    _refs
+      ..clear()
+      ..addAll(r.referenceSections.map(_RefSectionState.fromExtracted));
     _meds
       ..clear()
       ..addAll(r.medicines.map(_MedRowState.fromExtracted));
@@ -481,6 +496,8 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       for (final f in const [_F.doctor, _F.hospital, _F.location, _F.department]) text(f),
       if (_showsLabs)
         for (final r in _labs) (r.target, r.needsReview),
+      if (_showsLabs)
+        for (final r in _refs) (r.target, r.needsReview),
       if (_showsMeds)
         for (final r in _meds) (r.target, r.needsReview),
       if (_showsImaging) (_imagingGroup.target, _imagingGroup.needsReview),
@@ -673,6 +690,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       // Pre-selected from the saved record when editing.
       personId: _personId,
       labResults: _showsLabs ? [for (final r in _labs) if (!r.isBlank) r.toResult()] : const [],
+      referenceSections: _showsLabs ? [for (final r in _refs) r.section] : const [],
       medicines: _showsMeds ? [for (final r in _meds) if (!r.isBlank) r.toMedicine()] : const [],
       imaging: _showsImaging
           ? ImagingReport(
@@ -704,6 +722,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       m.patientName, m.patientAge, m.patientSex, m.patientIdNumber, m.visitId, m.department, m.diagnosis,
       m.notes, m.followUpDate, m.followUpTime, m.followUpInstructions, m.testsOrdered, m.personId,
       for (final r in m.labResults) [r.testName, r.value, r.unit, r.referenceRange, r.flag],
+      for (final r in m.referenceSections) [r.title, r.body],
       for (final r in m.medicines) [r.name, r.dosage, r.frequency, r.duration, r.instructions],
       m.imaging?.scanType, m.imaging?.bodyPart, m.imaging?.findings, m.imaging?.impression,
       m.bill?.billNumber, m.bill?.totalAmount,
@@ -1033,6 +1052,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
             ],
           ),
           if (_showsLabs) _labSection(),
+          if (_showsLabs && _refs.isNotEmpty) _referenceSection(),
           if (_showsMeds) _medSection(),
           if (_showsImaging) _imagingSection(),
           if (_showsBill) _billSection(),
@@ -1559,11 +1579,99 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
                 ]),
                 _rowField(row.range, context.l10n.labColRange, onEdit: () => row.confirmed = true),
                 _rowField(row.method, context.l10n.labColMethod, onEdit: () => row.confirmed = true),
+                if (row.maybeReference)
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton.icon(
+                      icon: const Icon(AppIcons.info),
+                      label: Text(context.l10n.rvMoveToReference),
+                      onPressed: () => setState(() => _moveToReference(i)),
+                    ),
+                  ),
               ],
             ),
           _AddButton(label: context.l10n.rvAddTestResult, onPressed: () => setState(() => _labs.add(_LabRowState.blank()))),
         ],
       );
+
+  /// "Move to reference information": the row leaves the results. When a
+  /// reference section already holds its text, that section is kept (and
+  /// counted as checked); otherwise the row's own text becomes one.
+  void _moveToReference(int i) {
+    final row = _labs.removeAt(i);
+    final r = row.toResult();
+    final holder = _refs.where((s) {
+      final g = GroundingValidator(s.section.body);
+      return g.inSource(r.testName) && (r.value == null || g.inSource(r.value));
+    }).firstOrNull;
+    if (holder != null) {
+      holder.confirmed = true;
+    } else {
+      _refs.add(_RefSectionState(
+        ReferenceSection(body: [r.testName, ?r.value, ?r.unit, ?r.referenceRange].join(' '), page: r.page),
+        null,
+      ));
+    }
+    _disposeLater(row.dispose);
+  }
+
+  /// "These are my results": only lines that read as a measured result
+  /// (name, value, unit) move to Test results, each to be checked; the
+  /// section is removed.
+  void _theseAreMyResults(int i) {
+    final ref = _refs.removeAt(i);
+    for (final line in ref.section.lines) {
+      final r = SectionClassifier.measuredRowOf(line);
+      if (r != null) _labs.add(_LabRowState(r.withPage(ref.section.page), RecordChecks.maybeReferenceTableReason));
+    }
+    _disposeLater(ref.dispose);
+  }
+
+  Widget _referenceSection() {
+    final text = _sourceText;
+    return _SectionCard(
+      title: context.l10n.rvReferenceInfo,
+      icon: AppIcons.info,
+      children: [
+        Text(
+          context.l10n.rvReferenceInfoHint,
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
+        ),
+        for (final (i, ref) in _refs.indexed)
+          _RowCard(
+            title: (ref.section.title?.trim().isNotEmpty ?? false) ? ref.section.title!.trim() : context.l10n.rvReferenceInfo,
+            target: ref.target,
+            uncertainReason: ref.uncertainReason,
+            confirmed: ref.confirmed,
+            confirmLabel: context.l10n.rvKeepAsReference,
+            onConfirm: () => setState(() => ref.confirmed = true),
+            onRemove: () => setState(() => _disposeLater(_refs.removeAt(i).dispose)),
+            children: [
+              ReferenceSectionView(section: ReferenceSection(body: ref.section.body, page: ref.section.page)),
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  TextButton(
+                    onPressed: ref.section.lines.any((l) => SectionClassifier.measuredRowOf(l) != null)
+                        ? () => setState(() => _theseAreMyResults(i))
+                        : null,
+                    child: Text(context.l10n.rvTheseAreMyResults),
+                  ),
+                  if (text != null && text.trim().isNotEmpty && ref.section.lines.isNotEmpty)
+                    IconButton(
+                      tooltip: context.l10n.rvShowWhere(context.l10n.rvReferenceInfo),
+                      icon: const Icon(AppIcons.findInPage, color: AppColors.primary),
+                      onPressed: () => _showSource(context.l10n.rvReferenceInfo, ref.section.lines.last, text),
+                    ),
+                ],
+              ),
+            ],
+          ),
+      ],
+    );
+  }
 
   Widget _medSection() => _SectionCard(
         title: context.l10n.rvMedicines,
@@ -1758,6 +1866,10 @@ class _LabRowState {
   factory _LabRowState.fromExtracted(ExtractedItem<LabResult> i) =>
       _LabRowState(i.value, i.uncertainReason, flag: i.value.flag);
 
+  /// Flagged as maybe from a reference table: offers "Move to reference
+  /// information".
+  bool get maybeReference => uncertainReason != null && uncertainReason == RecordChecks.maybeReferenceTableReason;
+
   factory _LabRowState.blank() => _LabRowState(const LabResult(testName: ''), null)..confirmed = true;
 
   final TextEditingController name, value, unit, range, method;
@@ -1789,6 +1901,24 @@ class _LabRowState {
     }
     target.dispose();
   }
+}
+
+/// A reference section on the review screen.
+class _RefSectionState {
+  _RefSectionState(this.section, this.uncertainReason);
+
+  factory _RefSectionState.fromExtracted(ExtractedItem<ReferenceSection> i) =>
+      _RefSectionState(i.value, i.uncertainReason);
+
+  final ReferenceSection section;
+  final String? uncertainReason;
+
+  /// Kept as reference by the user.
+  bool confirmed = false;
+  final target = _Target('reference information');
+
+  bool get needsReview => uncertainReason != null && !confirmed;
+  void dispose() => target.dispose();
 }
 
 class _MedRowState {
@@ -2187,11 +2317,15 @@ class _RowCard extends StatelessWidget {
     this.uncertainReason,
     this.confirmed = false,
     this.onConfirm,
+    this.confirmLabel,
   });
 
   final String title;
   final List<Widget> children;
   final VoidCallback onRemove;
+
+  /// Label of the confirm button (default "Confirm").
+  final String? confirmLabel;
   final _Target? target;
   final String? uncertainReason;
   final bool confirmed;
@@ -2233,7 +2367,7 @@ class _RowCard extends StatelessWidget {
               padding: const EdgeInsets.only(right: 8),
               child: _CheckPrompt(
                 label: title,
-                confirmLabel: context.l10n.rvConfirm,
+                confirmLabel: confirmLabel ?? context.l10n.rvConfirm,
                 onConfirm: onConfirm!,
                 focusNode: target?.focus,
                 reason: uncertainReason,

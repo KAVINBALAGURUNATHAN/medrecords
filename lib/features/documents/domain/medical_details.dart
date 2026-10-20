@@ -42,6 +42,65 @@ class LabResult {
   );
 }
 
+/// Reference information printed by the lab for comparison (a CKD stage
+/// table, guideline categories): kept as written, never the patient's own
+/// results. Not used in Health, trends or the doctor summary. (v17)
+class ReferenceSection {
+  const ReferenceSection({this.title, required this.body, this.page, this.firstLine});
+
+  /// Heading as written ("Comment:", "KDIGO 2012"), if any.
+  final String? title;
+
+  /// The lines as written, joined with new lines.
+  final String body;
+
+  /// Page of the original (1-based), when known.
+  final int? page;
+
+  /// Line of the extracted text where it starts (1-based), for "show where".
+  final int? firstLine;
+
+  List<String> get lines => [
+        for (final l in body.split('\n'))
+          if (l.trim().isNotEmpty) l.trim(),
+      ];
+}
+
+/// One row of a reference table for display: optional category code,
+/// description and interval (with unit) as written.
+typedef ReferenceRow = ({String? code, String description, String interval});
+
+final _referenceRow = RegExp(
+  r'^((?:G[1-5][ab]?|A[1-3])(?:\s*(?:&|and|,)\s*(?:G[1-5][ab]?|A[1-3]))*|Stage\s*[0-5IV]+[ab]?|Grade\s*\d+|Class\s*[IV\d]+)?'
+  r'\s*[:\-–]?\s*([A-Za-z][A-Za-z ,/()\-]*?)?\s*'
+  r'((?:[<>≤≥]=?|=)\s*\d+(?:\.\d+)?|\d+(?:\.\d+)?\s*(?:-|–|to)\s*\d+(?:\.\d+)?)\s*([A-Za-z/%µ²0-9.]*)\s*$',
+  caseSensitive: false,
+);
+
+/// Rows of a reference table for display, only when EVERY line (after a
+/// header line without numbers) reads as code? + description + interval
+/// (+ unit); otherwise null and the lines are shown as written.
+List<ReferenceRow>? parseReferenceRows(String body) {
+  final rows = <ReferenceRow>[];
+  final lines = [for (final l in body.split('\n')) if (l.trim().isNotEmpty) l.trim()];
+  if (lines.isNotEmpty && !RegExp(r'\d').hasMatch(lines.first.replaceAll(RegExp(r'\([^)]*\)'), ''))) {
+    lines.removeAt(0);
+  }
+  for (final t in lines) {
+    final m = _referenceRow.firstMatch(t);
+    if (m == null) return null;
+    final code = m.group(1)?.trim();
+    final description = m.group(2)?.trim() ?? '';
+    if ((code == null || code.isEmpty) && description.isEmpty) return null;
+    rows.add((
+      code: code == null || code.isEmpty ? null : code,
+      description: description,
+      interval: [m.group(3)!.trim(), if ((m.group(4) ?? '').isNotEmpty) m.group(4)!].join(' '),
+    ));
+  }
+  return rows.length < 2 ? null : rows;
+}
+
 class Medicine {
   const Medicine({
     required this.name,

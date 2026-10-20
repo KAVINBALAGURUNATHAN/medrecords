@@ -482,7 +482,7 @@ void main() {
     // Name and value side by side; up to 3 tests, then a count.
     expect(find.text('Haemoglobin'), findsOneWidget);
     expect(find.text('13.1 g/dL'), findsOneWidget);
-    expect(find.text('WBC'), findsOneWidget);
+    expect(find.text('WBC (White Blood Cell) Count'), findsOneWidget);
     expect(find.text('7.2 10^3/uL'), findsOneWidget);
     expect(find.text('Platelets'), findsOneWidget);
     expect(find.text('+1 more test'), findsOneWidget);

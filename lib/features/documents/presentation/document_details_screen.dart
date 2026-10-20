@@ -22,6 +22,7 @@ import 'document_viewer_screen.dart';
 import 'review_document_screen.dart';
 import 'widgets/document_card.dart';
 import 'widgets/lab_results_table.dart';
+import 'widgets/reference_info_section.dart';
 import 'widgets/prescription_medicine_card.dart';
 import '../../../l10n/l10n.dart';
 import '../../records/domain/record_category.dart';
@@ -228,6 +229,8 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
                 ),
               ],
             ),
+          // Printed by the lab for comparison: outside Test results, closed.
+          if (doc.referenceSections.isNotEmpty) ReferenceInfoSection(sections: doc.referenceSections),
           if (doc.medicines.isNotEmpty && !medicinesFirst)
             PrescriptionMedicinesSection(document: doc, showReminders: reminders),
           if (imaging != null && !imaging.isEmpty)

@@ -108,7 +108,7 @@ void main() {
     expect(normalizeTestName('  HbA1c (Whole Blood)'), 'hba1c');
     expect(normalizeTestName('Serum'), 'serum');
     expect(displayTestName('UREA. , SERUM'), 'Urea');
-    expect(displayTestName('.eGFR - ESTIMATED GLOMERULAR FILTRATION RATE , SERUM'), 'eGFR');
+    expect(displayTestName('.eGFR - ESTIMATED GLOMERULAR FILTRATION RATE , SERUM'), 'eGFR (Estimated Glomerular Filtration Rate)');
   });
 
   testWidgets('loading skeleton: placeholder cards, no spinner, announced', (tester) async {

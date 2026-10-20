@@ -3200,6 +3200,18 @@ abstract class AppLocalizations {
   /// **'Files stay on this device.'**
   String get shareFilesStay;
 
+  /// No description provided for @detReferenceInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference information on this report ({count})'**
+  String detReferenceInfo(int count);
+
+  /// No description provided for @detReferenceInfoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Printed by the lab for comparison. These are not your results.'**
+  String get detReferenceInfoHint;
+
   /// Bottom tab. Must fit 5 tabs at 360dp: keep very short.
   ///
   /// In en, this message translates to:
@@ -8605,6 +8617,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Original document'**
   String get rvOriginalDocument;
+
+  /// No description provided for @rvReferenceInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference information on this report'**
+  String get rvReferenceInfo;
+
+  /// No description provided for @rvReferenceInfoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Printed by the lab for comparison. Not saved as your results.'**
+  String get rvReferenceInfoHint;
+
+  /// No description provided for @rvKeepAsReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep as reference'**
+  String get rvKeepAsReference;
+
+  /// No description provided for @rvTheseAreMyResults.
+  ///
+  /// In en, this message translates to:
+  /// **'These are my results'**
+  String get rvTheseAreMyResults;
+
+  /// No description provided for @rvMoveToReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to reference information'**
+  String get rvMoveToReference;
+
+  /// No description provided for @rvReasonMaybeReferenceTable.
+  ///
+  /// In en, this message translates to:
+  /// **'This may be from a table the lab printed for comparison, not your result. Check it against the original.'**
+  String get rvReasonMaybeReferenceTable;
+
+  /// No description provided for @rvReasonRangeBelowResult.
+  ///
+  /// In en, this message translates to:
+  /// **'This range was printed on the line below the result. Check it against the original.'**
+  String get rvReasonRangeBelowResult;
+
+  /// No description provided for @rvReasonCheckReferenceInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'This looks like information the lab printed for comparison. Check that these are not your results.'**
+  String get rvReasonCheckReferenceInfo;
 
   /// No description provided for @settingsTitle.
   ///

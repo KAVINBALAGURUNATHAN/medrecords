@@ -63,6 +63,7 @@ class MedicalDocument {
     this.hospitalId,
     this.hospitalVisitId,
     this.labResults = const [],
+    this.referenceSections = const [],
     this.medicines = const [],
     this.imaging,
     this.bill,
@@ -140,6 +141,9 @@ class MedicalDocument {
   /// What suggested the details (rules / on-device AI / cloud AI).
   final ExtractionEngine? extractionEngine;
   final List<LabResult> labResults;
+
+  /// Reference information printed by the lab (not the patient's results). (v17)
+  final List<ReferenceSection> referenceSections;
   final List<Medicine> medicines;
   final ImagingReport? imaging;
   final MedicalBill? bill;
@@ -196,6 +200,7 @@ class NewDocumentMetadata {
     this.personId,
     this.hospitalId,
     this.labResults = const [],
+    this.referenceSections = const [],
     this.medicines = const [],
     this.imaging,
     this.bill,
@@ -263,6 +268,9 @@ class NewDocumentMetadata {
   /// by the printed [hospital] text (same name key). (v15)
   final int? hospitalId;
   final List<LabResult> labResults;
+
+  /// Reference information printed by the lab (not the patient's results). (v17)
+  final List<ReferenceSection> referenceSections;
   final List<Medicine> medicines;
   final ImagingReport? imaging;
   final MedicalBill? bill;

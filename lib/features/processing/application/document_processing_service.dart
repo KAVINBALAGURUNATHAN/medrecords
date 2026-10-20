@@ -12,6 +12,8 @@ import 'cloud_consent_preference.dart';
 import '../domain/document_classifier.dart';
 import '../domain/evidence_box.dart';
 import '../domain/medicine_cross_check.dart';
+import '../domain/record_checks.dart';
+import '../domain/section_classifier.dart';
 import '../domain/page_image_renderer.dart';
 import '../domain/hybrid_medical_extractor.dart';
 import '../domain/extracted_record.dart';
@@ -428,8 +430,16 @@ class DocumentProcessingService {
       final box = boxes == null || boxes.isEmpty ? null : boxes[(n - 1).clamp(0, boxes.length - 1)];
       meds.add(box == null ? item : ExtractedItem(item.value.withPage(box.page), uncertainReason: item.uncertainReason));
     }
+    // No text to classify sections: a row that reads like a reference table
+    // entry ("G3a" / "45-59") says so instead of the generic reason.
+    final labs = [
+      for (final item in x.record.labResults)
+        SectionClassifier.looksLikeReferenceEntry(item.value)
+            ? ExtractedItem(item.value, uncertainReason: RecordChecks.maybeReferenceTableReason)
+            : item,
+    ];
     return LlmExtraction(
-      record: x.record.copyWith(medicines: MedicineCrossCheck.apply(meds)),
+      record: x.record.copyWith(labResults: labs, medicines: MedicineCrossCheck.apply(meds)),
       rejectedValues: x.rejectedValues,
       truncated: x.truncated,
     );

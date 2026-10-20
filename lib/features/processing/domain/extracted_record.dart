@@ -89,6 +89,7 @@ class ExtractedRecord {
     this.followUpInstructions = const ExtractedField.missing(),
     this.testsOrdered = const ExtractedField.missing(),
     this.labResults = const [],
+    this.referenceSections = const [],
     this.medicines = const [],
     this.imaging = const ExtractedField.missing(),
     this.bill = const ExtractedField.missing(),
@@ -154,6 +155,11 @@ class ExtractedRecord {
   final ExtractedField<String> followUpInstructions;
   final ExtractedField<String> testsOrdered;
   final List<ExtractedItem<LabResult>> labResults;
+
+  /// Reference information printed by the lab (a CKD stage table, guideline
+  /// categories), found by the section classifier. Uncertain when the
+  /// classifier was not sure. Never the patient's results.
+  final List<ExtractedItem<ReferenceSection>> referenceSections;
   final List<ExtractedItem<Medicine>> medicines;
   final ExtractedField<ImagingReport> imaging;
   final ExtractedField<MedicalBill> bill;
@@ -165,6 +171,7 @@ class ExtractedRecord {
     ExtractedField<DateTime>? reportDate,
     ExtractedField<DateTime>? followUpDate,
     List<ExtractedItem<LabResult>>? labResults,
+    List<ExtractedItem<ReferenceSection>>? referenceSections,
     List<ExtractedItem<Medicine>>? medicines,
   }) => ExtractedRecord(
     type: type,
@@ -189,6 +196,7 @@ class ExtractedRecord {
     followUpInstructions: followUpInstructions,
     testsOrdered: testsOrdered,
     labResults: labResults ?? this.labResults,
+    referenceSections: referenceSections ?? this.referenceSections,
     medicines: medicines ?? this.medicines,
     imaging: imaging,
     bill: bill,
@@ -210,5 +218,6 @@ class ExtractedRecord {
       (type.isUncertain ? 1 : 0) +
       _scalarFields.where((f) => f.isUncertain).length +
       labResults.where((i) => i.isUncertain).length +
+      referenceSections.where((i) => i.isUncertain).length +
       medicines.where((i) => i.isUncertain).length;
 }

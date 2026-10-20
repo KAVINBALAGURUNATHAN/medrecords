@@ -175,7 +175,7 @@ void main() {
     expect(find.text('Low'), findsNWidgets(2), reason: '11.2 below the printed 12 - 15 (card and shortcut row)');
 
     // Single-result and non-numeric tests are listed with the value as written.
-    for (final t in ['Urine Sugar', 'TSH', 'Platelets']) {
+    for (final t in ['Urine Sugar', 'TSH (Thyroid Stimulating Hormone)', 'Platelets']) {
       expect(find.text(t), findsOneWidget, reason: t);
     }
     expect(find.text('Nil'), findsOneWidget);
@@ -226,7 +226,7 @@ void main() {
     expect(find.descendant(of: section, matching: find.text('Low')), findsOneWidget);
     expect(find.descendant(of: section, matching: find.text('3 August 2026')), findsOneWidget);
     // TSH's range has a unit in it: no flag, not listed. Undated creatinine is not listed.
-    expect(find.descendant(of: section, matching: find.text('TSH')), findsNothing);
+    expect(find.descendant(of: section, matching: find.text('TSH (Thyroid Stimulating Hormone)')), findsNothing);
     expect(find.descendant(of: section, matching: find.text('Creatinine')), findsNothing);
     expect(tester.getTopLeft(section).dy, lessThan(_y(tester, 'Blood count')));
     await _tap(tester, find.descendant(of: section, matching: find.text('Hemoglobin')));
@@ -307,7 +307,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Hemoglobin'), findsNWidgets(2));
     expect(find.text('Platelets'), findsOneWidget);
-    expect(find.text('TSH'), findsNothing);
+    expect(find.text('TSH (Thyroid Stimulating Hormone)'), findsNothing);
     expect(find.text('Urine Sugar'), findsNothing);
     await tester.enterText(find.byKey(const ValueKey('testSearch')), 'urine');
     await tester.pumpAndSettle();
@@ -329,12 +329,12 @@ void main() {
         LabResult(testName: 'CREATININE', value: '0.8', unit: 'mg/dL', referenceRange: '0.5-1'),
       ]),
     ]);
-    expect(find.text('Blood Urea Nitrogen'), findsOneWidget);
+    expect(find.text('BUN (Blood Urea Nitrogen)'), findsOneWidget);
     expect(find.text('1 result · See details'), findsOneWidget, reason: 'BUN printed twice counts once');
     expect(find.text('Creatinine'), findsOneWidget);
     expect(find.text('2 results · See details'), findsOneWidget, reason: 'printed 3 times + 1 older report');
     expect(find.text('Same as previous'), findsOneWidget);
-    expect(find.textContaining('Printed'), findsNothing, reason: 'the note stays in Records');
+    expect(find.textContaining('Printed'), findsNothing, reason: 'no repeat note');
   });
 
   testWidgets('different units are separate tests, never mixed in one chart', (tester) async {
@@ -373,7 +373,7 @@ void main() {
 
   testWidgets('a single result has no chart; an undated result opens its report', (tester) async {
     await _pump(tester);
-    await _tap(tester, find.text('TSH'));
+    await _tap(tester, find.text('TSH (Thyroid Stimulating Hormone)'));
     expect(find.byType(TrendChart), findsNothing);
     expect(find.text('Range on report: 0.4 - 4.0 uIU/mL'), findsOneWidget);
     await tester.pageBack();
@@ -389,14 +389,14 @@ void main() {
     await tester.enterText(find.byKey(const ValueKey('testSearch')), 'hemo');
     await tester.pumpAndSettle();
     expect(find.text('Hemoglobin'), findsNWidgets(2));
-    expect(find.text('TSH'), findsNothing);
+    expect(find.text('TSH (Thyroid Stimulating Hormone)'), findsNothing);
     expect(find.text('1 result without a date'), findsNothing);
     await tester.enterText(find.byKey(const ValueKey('testSearch')), 'zzz');
     await tester.pumpAndSettle();
     expect(find.text('No matching test results'), findsOneWidget);
     expect(find.text('No test results yet'), findsNothing);
     await _tap(tester, find.text('Clear search and dates'));
-    expect(find.text('TSH'), findsOneWidget);
+    expect(find.text('TSH (Thyroid Stimulating Hormone)'), findsOneWidget);
 
     // Last 6 months (from 2 Apr 2026): both hemoglobin dates are in; undated is out.
     await _tap(tester, find.text('Last 6 months'));
@@ -472,6 +472,46 @@ void main() {
       await switchPerson(tester, 'Paati');
       expect(find.text('இன்னும் பரிசோதனை முடிவுகள் இல்லை'), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+  }
+
+  final egfrDocs = [
+    _doc(30, 'Kidney May', personId: 1, documentDate: DateTime(2026, 5, 1), labs: const [
+      LabResult(testName: 'eGFR', value: '90', unit: 'mL/min/1.73m²', referenceRange: '>60'),
+    ]),
+    _doc(31, 'Kidney August', personId: 1, documentDate: DateTime(2026, 8, 1), labs: const [
+      LabResult(
+          testName: 'eGFR - ESTIMATED GLOMERULAR', value: '88', unit: 'mL/min/1.73m²', referenceRange: '>60',
+          method: 'CKD-EPI Formula 2021'),
+      // A repeat saved before repeats were merged at extraction.
+      LabResult(
+          testName: 'eGFR - Estimated Glomerular Filtration Rate', value: '88', unit: 'mL/min/1.73m²',
+          referenceRange: '>60', method: 'CKD-EPI Formula'),
+    ]),
+    _doc(32, 'Appa kidney', personId: 2, documentDate: DateTime(2026, 8, 1), labs: const [
+      LabResult(testName: 'eGFR', value: '50', unit: 'mL/min/1.73m²', referenceRange: '>60'),
+    ]),
+  ];
+
+  for (final locale in [null, AppLanguages.tamil]) {
+    testWidgets('eGFR name variants are one Kidney test; long name wraps at 360dp 1.6x (${locale ?? 'en'})',
+        (tester) async {
+      await _pump(tester, docs: egfrDocs, textScale: 1.6, size: const Size(360, 5000), locale: locale);
+      expect(tester.takeException(), isNull);
+      const name = 'eGFR (Estimated Glomerular Filtration Rate)';
+      final card = find.text(name);
+      expect(card, findsOneWidget, reason: 'one test, not one per printed name');
+      final text = tester.widget<Text>(card);
+      expect(text.maxLines, isNull);
+      expect(text.overflow, isNot(TextOverflow.ellipsis));
+      expect(tester.getSize(card).height, greaterThan(40), reason: 'wrapped over several lines');
+      await _tap(tester, card);
+      expect(tester.takeException(), isNull);
+      // The full name heads the page, wrapped; Amma's two reports only.
+      final heading = tester.widget<Text>(find.text(name).first);
+      expect(heading.maxLines, isNull);
+      expect(find.byType(TrendChart), findsOneWidget);
+      expect(find.textContaining('50'), findsNothing, reason: "Appa's result is not Amma's");
     });
   }
 }

@@ -136,10 +136,11 @@ void main() {
     await tester.tap(find.text('Panel'));
     await tester.pumpAndSettle();
 
-    // The exact repeat of Alpha is collapsed into one row with a note.
+    // The exact repeat of Alpha (a row saved before repeats were merged)
+    // is shown once, without a note; both rows stay stored.
     expect(find.text('Low'), findsOneWidget);
     expect(find.text('High'), findsOneWidget); // Beta only
-    expect(find.text('Printed twice in this report'), findsOneWidget);
+    expect(find.text('Printed twice in this report'), findsNothing);
     expect(find.text('Range on report: Adult: 5-6, Child: 4-5'), findsOneWidget);
   });
 

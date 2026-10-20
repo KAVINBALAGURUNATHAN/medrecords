@@ -53,7 +53,8 @@ void main() {
     final tables = await inspector.tables();
     expect(tables.map((t) => t.name), [
       'appointments', 'bill_items', 'documents', 'dose_log', 'emergency_info', 'hospital_visits', 'hospitals', //
-      'imaging_reports', 'lab_results', 'medical_bills', 'medication_plans', 'medicines', 'people', 'reminders',
+      'imaging_reports', 'lab_results', 'medical_bills', 'medication_plans', 'medicines', 'people', //
+      'reference_sections', 'reminders',
     ]);
 
     final docs = tables.firstWhere((t) => t.name == 'documents');
@@ -168,6 +169,8 @@ void main() {
       'documents.documents_hospital_visit_id_idx',
       'appointments.appointments_hospital_id_idx',
       'appointments.appointments_hospital_visit_id_idx',
+      // v17
+      'reference_sections.reference_sections_document_id_idx',
     });
     final appointments = (await inspector.tables()).firstWhere((t) => t.name == 'appointments');
     expect(appointments.rowCount, 0);

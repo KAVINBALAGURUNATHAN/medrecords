@@ -126,19 +126,19 @@ void main() {
   group('A2 duplicate lab tests', () {
     const hb = LabResult(testName: 'Haemoglobin', value: '13.2', unit: 'g/dL', referenceRange: '13 - 17', page: 1);
 
-    test('an identical repeat is collapsed into one row with a note; all rows kept', () {
+    test('a saved identical repeat is shown once, without a note; all rows kept', () {
       final rows = [hb, const LabResult(testName: 'HAEMOGLOBIN', value: '13.2', unit: 'g/dL', page: 1)];
       final shown = labRowsForDisplay(rows);
       expect(shown, hasLength(1));
-      expect(shown.single.note, 'Printed twice in this report');
+      expect(shown.single.note, isNull);
       expect(rows, hasLength(2), reason: 'stored rows are never removed');
     });
 
-    test('provenance note names the other page', () {
+    test('provenance note: the page of the first printing only', () {
       final rows = [hb, const LabResult(testName: 'Glucose', value: '98', unit: 'mg/dL', page: 2), hb.withPage(3)];
       final shown = labRowsForDisplay(rows);
       expect(shown.map((d) => d.result.testName), ['Haemoglobin', 'Glucose']);
-      expect(shown.first.note, 'Page 1 · Also printed on page 3');
+      expect(shown.first.note, 'Page 1');
       expect(shown.last.note, 'Page 2');
     });
 
@@ -204,7 +204,7 @@ void main() {
       expect(joined.text.split('\n')[joined.pageStartLines[2] - 1], 'Haemoglobin 13.2 g/dL');
     });
 
-    test('rules: rows get the page they were printed on; a repeat gets its own page', () async {
+    test('rules: rows get the page they were printed on; a repeat is merged into the first printing', () async {
       final joined = joinPages([
         'Brightpath Testville Diagnostics\nLaboratory Report\nPatient Name: Test Person\nCollected: 12 Aug 2026\n'
             'Haemoglobin 13.2 g/dL 13.0 - 17.0',
@@ -216,12 +216,11 @@ void main() {
       expect(labs.map((t) => (t.testName, t.page)), [
         ('Haemoglobin', 1),
         ('Fasting Blood Sugar', 2),
-        ('Haemoglobin', 3),
       ]);
-      expect(labRowsForDisplay(labs).first.note, 'Page 1 · Also printed on page 3');
+      expect(labRowsForDisplay(labs).first.note, 'Page 1');
     });
 
-    test('rules: a value printed in several panels gives one row per printing, never more', () async {
+    test('rules: a value printed in several panels gives one row, with the first page', () async {
       // Synthetic, shaped like a real kidney report: BUN in two panels,
       // creatinine in three, eGFR with its name wrapped over two lines.
       const header = 'Test Name Result Unit Bio. Ref. Interval Method';
@@ -247,20 +246,17 @@ void main() {
       final out = await _rules.extract(joined.text, context: ExtractionContext(pageStartLines: joined.pageStartLines));
       final labs = out.record.labResults.map((i) => i.value).toList();
       int printed(String key) => labs.where((t) => normalizeTestName(t.testName) == key).length;
-      expect(printed(normalizeTestName('Blood Urea Nitrogen')), 2);
-      expect(printed(normalizeTestName('Creatinine')), 3);
-      expect(printed(normalizeTestName('eGFR - ESTIMATED GLOMERULAR FILTRATION RATE')), 2);
-      // Every row knows its page, wrapped names included.
+      expect(printed(normalizeTestName('Blood Urea Nitrogen')), 1);
+      expect(printed(normalizeTestName('Creatinine')), 1);
+      expect(printed(normalizeTestName('eGFR - ESTIMATED GLOMERULAR FILTRATION RATE')), 1);
+      // Every row knows its page (the first printing), wrapped names included.
       expect(labs.where((t) => t.page == null), isEmpty);
-      expect([for (final t in labs) if (normalizeTestName(t.testName) == normalizeTestName('Creatinine')) t.page], [1, 1, 3]);
-      // Shown once each, with the transparent note.
+      expect([for (final t in labs) if (normalizeTestName(t.testName) == normalizeTestName('Creatinine')) t.page], [1]);
       final shown = labRowsForDisplay(labs);
-      final creatinine = shown.where((d) => normalizeTestName(d.result.testName) == normalizeTestName('Creatinine')).single;
-      expect(creatinine.note, 'Page 1 · Also printed on page 3');
-      final bun = shown.where((d) => normalizeTestName(d.result.testName) == normalizeTestName('Blood Urea Nitrogen')).single;
-      expect(bun.note, 'Page 1 · Printed twice in this report');
-      final egfr = shown.where((d) => d.result.testName.contains('eGFR')).single;
-      expect(egfr.note, 'Page 1 · Also printed on page 3');
+      for (final key in ['Creatinine', 'Blood Urea Nitrogen', 'eGFR']) {
+        final row = shown.where((d) => normalizeTestName(d.result.testName) == normalizeTestName(key)).single;
+        expect(row.note, 'Page 1', reason: key);
+      }
     });
 
     test('LLM rows get the page of the line their value is on', () {

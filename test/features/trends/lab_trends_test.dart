@@ -91,9 +91,9 @@ void main() {
       const LabResult(testName: 'BUN', value: '14', unit: 'mg/dL', referenceRange: '8.0 - 23.0'),
       const LabResult(testName: 'Blood Urea Nitrogen', value: '15', unit: 'mg/dL', referenceRange: '8.0 - 23.0'),
     ];
-    // Only the exact reprint is a repeat; urea, "BUN" (another printed name)
-    // and a different value stay separate.
-    expect(repeatedRowIndexes(rows), [null, null, 1, null, null]);
+    // Exact reprints are repeats ("BUN" is the abbreviation of the same
+    // test); urea and a different value stay separate.
+    expect(repeatedRowIndexes(rows), [null, null, 1, 1, null]);
     // Specimens that really differ are still told apart.
     expect(
       isSameLabResult(const LabResult(testName: 'Glucose, Urine', value: '1', unit: 'g/dL'),
@@ -226,7 +226,7 @@ void main() {
         ]),
         _doc(3, DateTime(2026, 1, 1), [r('Creatinine', '0.7')]),
       ], now: now);
-      final bun = v.tests.firstWhere((t) => t.name == 'Blood Urea Nitrogen');
+      final bun = v.tests.firstWhere((t) => t.name == 'BUN (Blood Urea Nitrogen)');
       expect(bun.results, hasLength(1));
       final cr = v.tests.firstWhere((t) => t.name.toLowerCase() == 'creatinine');
       expect(cr.results, hasLength(2));

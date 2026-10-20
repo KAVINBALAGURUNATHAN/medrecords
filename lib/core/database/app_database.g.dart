@@ -3208,6 +3208,509 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
   }
 }
 
+class $ReferenceSectionsTable extends ReferenceSections
+    with TableInfo<$ReferenceSectionsTable, ReferenceSectionRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ReferenceSectionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _documentIdMeta = const VerificationMeta(
+    'documentId',
+  );
+  @override
+  late final GeneratedColumn<int> documentId = GeneratedColumn<int>(
+    'document_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES documents (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _positionMeta = const VerificationMeta(
+    'position',
+  );
+  @override
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('reference_table'),
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _bodyMeta = const VerificationMeta('body');
+  @override
+  late final GeneratedColumn<String> body = GeneratedColumn<String>(
+    'body',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pageMeta = const VerificationMeta('page');
+  @override
+  late final GeneratedColumn<int> page = GeneratedColumn<int>(
+    'page',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _firstLineMeta = const VerificationMeta(
+    'firstLine',
+  );
+  @override
+  late final GeneratedColumn<int> firstLine = GeneratedColumn<int>(
+    'first_line',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    documentId,
+    position,
+    kind,
+    title,
+    body,
+    page,
+    firstLine,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'reference_sections';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ReferenceSectionRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('document_id')) {
+      context.handle(
+        _documentIdMeta,
+        documentId.isAcceptableOrUnknown(data['document_id']!, _documentIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_documentIdMeta);
+    }
+    if (data.containsKey('position')) {
+      context.handle(
+        _positionMeta,
+        position.isAcceptableOrUnknown(data['position']!, _positionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_positionMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    }
+    if (data.containsKey('body')) {
+      context.handle(
+        _bodyMeta,
+        body.isAcceptableOrUnknown(data['body']!, _bodyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bodyMeta);
+    }
+    if (data.containsKey('page')) {
+      context.handle(
+        _pageMeta,
+        page.isAcceptableOrUnknown(data['page']!, _pageMeta),
+      );
+    }
+    if (data.containsKey('first_line')) {
+      context.handle(
+        _firstLineMeta,
+        firstLine.isAcceptableOrUnknown(data['first_line']!, _firstLineMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ReferenceSectionRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ReferenceSectionRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      documentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}document_id'],
+      )!,
+      position: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      ),
+      body: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}body'],
+      )!,
+      page: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}page'],
+      ),
+      firstLine: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}first_line'],
+      ),
+    );
+  }
+
+  @override
+  $ReferenceSectionsTable createAlias(String alias) {
+    return $ReferenceSectionsTable(attachedDatabase, alias);
+  }
+}
+
+class ReferenceSectionRow extends DataClass
+    implements Insertable<ReferenceSectionRow> {
+  final int id;
+  final int documentId;
+
+  /// Order on the report.
+  final int position;
+
+  /// Kind of reference information; only 'reference_table' for now.
+  final String kind;
+
+  /// Heading as written, if any.
+  final String? title;
+
+  /// The lines as written.
+  final String body;
+
+  /// Page of the original (1-based); null when unknown.
+  final int? page;
+
+  /// Line in the extracted text where it starts (1-based); for "show where".
+  final int? firstLine;
+  const ReferenceSectionRow({
+    required this.id,
+    required this.documentId,
+    required this.position,
+    required this.kind,
+    this.title,
+    required this.body,
+    this.page,
+    this.firstLine,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['document_id'] = Variable<int>(documentId);
+    map['position'] = Variable<int>(position);
+    map['kind'] = Variable<String>(kind);
+    if (!nullToAbsent || title != null) {
+      map['title'] = Variable<String>(title);
+    }
+    map['body'] = Variable<String>(body);
+    if (!nullToAbsent || page != null) {
+      map['page'] = Variable<int>(page);
+    }
+    if (!nullToAbsent || firstLine != null) {
+      map['first_line'] = Variable<int>(firstLine);
+    }
+    return map;
+  }
+
+  ReferenceSectionsCompanion toCompanion(bool nullToAbsent) {
+    return ReferenceSectionsCompanion(
+      id: Value(id),
+      documentId: Value(documentId),
+      position: Value(position),
+      kind: Value(kind),
+      title: title == null && nullToAbsent
+          ? const Value.absent()
+          : Value(title),
+      body: Value(body),
+      page: page == null && nullToAbsent ? const Value.absent() : Value(page),
+      firstLine: firstLine == null && nullToAbsent
+          ? const Value.absent()
+          : Value(firstLine),
+    );
+  }
+
+  factory ReferenceSectionRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ReferenceSectionRow(
+      id: serializer.fromJson<int>(json['id']),
+      documentId: serializer.fromJson<int>(json['documentId']),
+      position: serializer.fromJson<int>(json['position']),
+      kind: serializer.fromJson<String>(json['kind']),
+      title: serializer.fromJson<String?>(json['title']),
+      body: serializer.fromJson<String>(json['body']),
+      page: serializer.fromJson<int?>(json['page']),
+      firstLine: serializer.fromJson<int?>(json['firstLine']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'documentId': serializer.toJson<int>(documentId),
+      'position': serializer.toJson<int>(position),
+      'kind': serializer.toJson<String>(kind),
+      'title': serializer.toJson<String?>(title),
+      'body': serializer.toJson<String>(body),
+      'page': serializer.toJson<int?>(page),
+      'firstLine': serializer.toJson<int?>(firstLine),
+    };
+  }
+
+  ReferenceSectionRow copyWith({
+    int? id,
+    int? documentId,
+    int? position,
+    String? kind,
+    Value<String?> title = const Value.absent(),
+    String? body,
+    Value<int?> page = const Value.absent(),
+    Value<int?> firstLine = const Value.absent(),
+  }) => ReferenceSectionRow(
+    id: id ?? this.id,
+    documentId: documentId ?? this.documentId,
+    position: position ?? this.position,
+    kind: kind ?? this.kind,
+    title: title.present ? title.value : this.title,
+    body: body ?? this.body,
+    page: page.present ? page.value : this.page,
+    firstLine: firstLine.present ? firstLine.value : this.firstLine,
+  );
+  ReferenceSectionRow copyWithCompanion(ReferenceSectionsCompanion data) {
+    return ReferenceSectionRow(
+      id: data.id.present ? data.id.value : this.id,
+      documentId: data.documentId.present
+          ? data.documentId.value
+          : this.documentId,
+      position: data.position.present ? data.position.value : this.position,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      title: data.title.present ? data.title.value : this.title,
+      body: data.body.present ? data.body.value : this.body,
+      page: data.page.present ? data.page.value : this.page,
+      firstLine: data.firstLine.present ? data.firstLine.value : this.firstLine,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReferenceSectionRow(')
+          ..write('id: $id, ')
+          ..write('documentId: $documentId, ')
+          ..write('position: $position, ')
+          ..write('kind: $kind, ')
+          ..write('title: $title, ')
+          ..write('body: $body, ')
+          ..write('page: $page, ')
+          ..write('firstLine: $firstLine')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, documentId, position, kind, title, body, page, firstLine);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ReferenceSectionRow &&
+          other.id == this.id &&
+          other.documentId == this.documentId &&
+          other.position == this.position &&
+          other.kind == this.kind &&
+          other.title == this.title &&
+          other.body == this.body &&
+          other.page == this.page &&
+          other.firstLine == this.firstLine);
+}
+
+class ReferenceSectionsCompanion extends UpdateCompanion<ReferenceSectionRow> {
+  final Value<int> id;
+  final Value<int> documentId;
+  final Value<int> position;
+  final Value<String> kind;
+  final Value<String?> title;
+  final Value<String> body;
+  final Value<int?> page;
+  final Value<int?> firstLine;
+  const ReferenceSectionsCompanion({
+    this.id = const Value.absent(),
+    this.documentId = const Value.absent(),
+    this.position = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.title = const Value.absent(),
+    this.body = const Value.absent(),
+    this.page = const Value.absent(),
+    this.firstLine = const Value.absent(),
+  });
+  ReferenceSectionsCompanion.insert({
+    this.id = const Value.absent(),
+    required int documentId,
+    required int position,
+    this.kind = const Value.absent(),
+    this.title = const Value.absent(),
+    required String body,
+    this.page = const Value.absent(),
+    this.firstLine = const Value.absent(),
+  }) : documentId = Value(documentId),
+       position = Value(position),
+       body = Value(body);
+  static Insertable<ReferenceSectionRow> custom({
+    Expression<int>? id,
+    Expression<int>? documentId,
+    Expression<int>? position,
+    Expression<String>? kind,
+    Expression<String>? title,
+    Expression<String>? body,
+    Expression<int>? page,
+    Expression<int>? firstLine,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (documentId != null) 'document_id': documentId,
+      if (position != null) 'position': position,
+      if (kind != null) 'kind': kind,
+      if (title != null) 'title': title,
+      if (body != null) 'body': body,
+      if (page != null) 'page': page,
+      if (firstLine != null) 'first_line': firstLine,
+    });
+  }
+
+  ReferenceSectionsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? documentId,
+    Value<int>? position,
+    Value<String>? kind,
+    Value<String?>? title,
+    Value<String>? body,
+    Value<int?>? page,
+    Value<int?>? firstLine,
+  }) {
+    return ReferenceSectionsCompanion(
+      id: id ?? this.id,
+      documentId: documentId ?? this.documentId,
+      position: position ?? this.position,
+      kind: kind ?? this.kind,
+      title: title ?? this.title,
+      body: body ?? this.body,
+      page: page ?? this.page,
+      firstLine: firstLine ?? this.firstLine,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (documentId.present) {
+      map['document_id'] = Variable<int>(documentId.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (body.present) {
+      map['body'] = Variable<String>(body.value);
+    }
+    if (page.present) {
+      map['page'] = Variable<int>(page.value);
+    }
+    if (firstLine.present) {
+      map['first_line'] = Variable<int>(firstLine.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReferenceSectionsCompanion(')
+          ..write('id: $id, ')
+          ..write('documentId: $documentId, ')
+          ..write('position: $position, ')
+          ..write('kind: $kind, ')
+          ..write('title: $title, ')
+          ..write('body: $body, ')
+          ..write('page: $page, ')
+          ..write('firstLine: $firstLine')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $LabResultsTable extends LabResults
     with TableInfo<$LabResultsTable, LabResultRow> {
   @override
@@ -9550,6 +10053,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $HospitalsTable hospitals = $HospitalsTable(this);
   late final $HospitalVisitsTable hospitalVisits = $HospitalVisitsTable(this);
   late final $DocumentsTable documents = $DocumentsTable(this);
+  late final $ReferenceSectionsTable referenceSections =
+      $ReferenceSectionsTable(this);
   late final $LabResultsTable labResults = $LabResultsTable(this);
   late final $MedicinesTable medicines = $MedicinesTable(this);
   late final $ImagingReportsTable imagingReports = $ImagingReportsTable(this);
@@ -9593,6 +10098,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final Index documentsHospitalVisitIdIdx = Index(
     'documents_hospital_visit_id_idx',
     'CREATE INDEX documents_hospital_visit_id_idx ON documents (hospital_visit_id)',
+  );
+  late final Index referenceSectionsDocumentIdIdx = Index(
+    'reference_sections_document_id_idx',
+    'CREATE INDEX reference_sections_document_id_idx ON reference_sections (document_id)',
   );
   late final Index labResultsDocumentIdIdx = Index(
     'lab_results_document_id_idx',
@@ -9659,6 +10168,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     hospitals,
     hospitalVisits,
     documents,
+    referenceSections,
     labResults,
     medicines,
     imagingReports,
@@ -9677,6 +10187,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     documentsPersonIdIdx,
     documentsHospitalIdIdx,
     documentsHospitalVisitIdIdx,
+    referenceSectionsDocumentIdIdx,
     labResultsDocumentIdIdx,
     medicinesDocumentIdIdx,
     billItemsDocumentIdIdx,
@@ -9728,6 +10239,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('documents', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'documents',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('reference_sections', kind: UpdateKind.delete)],
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
@@ -12066,6 +12584,27 @@ final class $$DocumentsTableReferences
     );
   }
 
+  static MultiTypedResultKey<$ReferenceSectionsTable, List<ReferenceSectionRow>>
+  _referenceSectionsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.referenceSections,
+        aliasName: 'documents__id__reference_sections__document_id',
+      );
+
+  $$ReferenceSectionsTableProcessedTableManager get referenceSectionsRefs {
+    final manager = $$ReferenceSectionsTableTableManager(
+      $_db,
+      $_db.referenceSections,
+    ).filter((f) => f.documentId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _referenceSectionsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
   static MultiTypedResultKey<$LabResultsTable, List<LabResultRow>>
   _labResultsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.labResults,
@@ -12449,6 +12988,31 @@ class $$DocumentsTableFilterComposer
           ),
     );
     return composer;
+  }
+
+  Expression<bool> referenceSectionsRefs(
+    Expression<bool> Function($$ReferenceSectionsTableFilterComposer f) f,
+  ) {
+    final $$ReferenceSectionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.referenceSections,
+      getReferencedColumn: (t) => t.documentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ReferenceSectionsTableFilterComposer(
+            $db: $db,
+            $table: $db.referenceSections,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
   }
 
   Expression<bool> labResultsRefs(
@@ -13109,6 +13673,32 @@ class $$DocumentsTableAnnotationComposer
     return composer;
   }
 
+  Expression<T> referenceSectionsRefs<T extends Object>(
+    Expression<T> Function($$ReferenceSectionsTableAnnotationComposer a) f,
+  ) {
+    final $$ReferenceSectionsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.referenceSections,
+          getReferencedColumn: (t) => t.documentId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ReferenceSectionsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.referenceSections,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
   Expression<T> labResultsRefs<T extends Object>(
     Expression<T> Function($$LabResultsTableAnnotationComposer a) f,
   ) {
@@ -13327,6 +13917,7 @@ class $$DocumentsTableTableManager
             bool personId,
             bool hospitalId,
             bool hospitalVisitId,
+            bool referenceSectionsRefs,
             bool labResultsRefs,
             bool medicinesRefs,
             bool imagingReportsRefs,
@@ -13509,6 +14100,7 @@ class $$DocumentsTableTableManager
                 personId = false,
                 hospitalId = false,
                 hospitalVisitId = false,
+                referenceSectionsRefs = false,
                 labResultsRefs = false,
                 medicinesRefs = false,
                 imagingReportsRefs = false,
@@ -13521,6 +14113,7 @@ class $$DocumentsTableTableManager
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
+                    if (referenceSectionsRefs) db.referenceSections,
                     if (labResultsRefs) db.labResults,
                     if (medicinesRefs) db.medicines,
                     if (imagingReportsRefs) db.imagingReports,
@@ -13584,6 +14177,27 @@ class $$DocumentsTableTableManager
                       },
                   getPrefetchedDataCallback: (items) async {
                     return [
+                      if (referenceSectionsRefs)
+                        await $_getPrefetchedData<
+                          DocumentRow,
+                          $DocumentsTable,
+                          ReferenceSectionRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$DocumentsTableReferences
+                              ._referenceSectionsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$DocumentsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).referenceSectionsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.documentId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                       if (labResultsRefs)
                         await $_getPrefetchedData<
                           DocumentRow,
@@ -13776,6 +14390,7 @@ typedef $$DocumentsTableProcessedTableManager =
         bool personId,
         bool hospitalId,
         bool hospitalVisitId,
+        bool referenceSectionsRefs,
         bool labResultsRefs,
         bool medicinesRefs,
         bool imagingReportsRefs,
@@ -13785,6 +14400,388 @@ typedef $$DocumentsTableProcessedTableManager =
         bool remindersRefs,
         bool appointmentsRefs,
       })
+    >;
+typedef $$ReferenceSectionsTableCreateCompanionBuilder =
+    ReferenceSectionsCompanion Function({
+      Value<int> id,
+      required int documentId,
+      required int position,
+      Value<String> kind,
+      Value<String?> title,
+      required String body,
+      Value<int?> page,
+      Value<int?> firstLine,
+    });
+typedef $$ReferenceSectionsTableUpdateCompanionBuilder =
+    ReferenceSectionsCompanion Function({
+      Value<int> id,
+      Value<int> documentId,
+      Value<int> position,
+      Value<String> kind,
+      Value<String?> title,
+      Value<String> body,
+      Value<int?> page,
+      Value<int?> firstLine,
+    });
+
+final class $$ReferenceSectionsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $ReferenceSectionsTable,
+          ReferenceSectionRow
+        > {
+  $$ReferenceSectionsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $DocumentsTable _documentIdTable(_$AppDatabase db) => db.documents
+      .createAlias('reference_sections__document_id__documents__id');
+
+  $$DocumentsTableProcessedTableManager get documentId {
+    final $_column = $_itemColumn<int>('document_id')!;
+
+    final manager = $$DocumentsTableTableManager(
+      $_db,
+      $_db.documents,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_documentIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ReferenceSectionsTableFilterComposer
+    extends Composer<_$AppDatabase, $ReferenceSectionsTable> {
+  $$ReferenceSectionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get page => $composableBuilder(
+    column: $table.page,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get firstLine => $composableBuilder(
+    column: $table.firstLine,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$DocumentsTableFilterComposer get documentId {
+    final $$DocumentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableFilterComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ReferenceSectionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ReferenceSectionsTable> {
+  $$ReferenceSectionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get page => $composableBuilder(
+    column: $table.page,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get firstLine => $composableBuilder(
+    column: $table.firstLine,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$DocumentsTableOrderingComposer get documentId {
+    final $$DocumentsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableOrderingComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ReferenceSectionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ReferenceSectionsTable> {
+  $$ReferenceSectionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get body =>
+      $composableBuilder(column: $table.body, builder: (column) => column);
+
+  GeneratedColumn<int> get page =>
+      $composableBuilder(column: $table.page, builder: (column) => column);
+
+  GeneratedColumn<int> get firstLine =>
+      $composableBuilder(column: $table.firstLine, builder: (column) => column);
+
+  $$DocumentsTableAnnotationComposer get documentId {
+    final $$DocumentsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ReferenceSectionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ReferenceSectionsTable,
+          ReferenceSectionRow,
+          $$ReferenceSectionsTableFilterComposer,
+          $$ReferenceSectionsTableOrderingComposer,
+          $$ReferenceSectionsTableAnnotationComposer,
+          $$ReferenceSectionsTableCreateCompanionBuilder,
+          $$ReferenceSectionsTableUpdateCompanionBuilder,
+          (ReferenceSectionRow, $$ReferenceSectionsTableReferences),
+          ReferenceSectionRow,
+          PrefetchHooks Function({bool documentId})
+        > {
+  $$ReferenceSectionsTableTableManager(
+    _$AppDatabase db,
+    $ReferenceSectionsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ReferenceSectionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ReferenceSectionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ReferenceSectionsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> documentId = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String?> title = const Value.absent(),
+                Value<String> body = const Value.absent(),
+                Value<int?> page = const Value.absent(),
+                Value<int?> firstLine = const Value.absent(),
+              }) => ReferenceSectionsCompanion(
+                id: id,
+                documentId: documentId,
+                position: position,
+                kind: kind,
+                title: title,
+                body: body,
+                page: page,
+                firstLine: firstLine,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int documentId,
+                required int position,
+                Value<String> kind = const Value.absent(),
+                Value<String?> title = const Value.absent(),
+                required String body,
+                Value<int?> page = const Value.absent(),
+                Value<int?> firstLine = const Value.absent(),
+              }) => ReferenceSectionsCompanion.insert(
+                id: id,
+                documentId: documentId,
+                position: position,
+                kind: kind,
+                title: title,
+                body: body,
+                page: page,
+                firstLine: firstLine,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ReferenceSectionsTable, ReferenceSectionRow>(
+                    table,
+                  ),
+                  $$ReferenceSectionsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({documentId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (documentId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.documentId,
+                        referencedTable: $$ReferenceSectionsTableReferences
+                            ._documentIdTable(db),
+                        referencedColumn: $$ReferenceSectionsTableReferences
+                            ._documentIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ReferenceSectionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ReferenceSectionsTable,
+      ReferenceSectionRow,
+      $$ReferenceSectionsTableFilterComposer,
+      $$ReferenceSectionsTableOrderingComposer,
+      $$ReferenceSectionsTableAnnotationComposer,
+      $$ReferenceSectionsTableCreateCompanionBuilder,
+      $$ReferenceSectionsTableUpdateCompanionBuilder,
+      (ReferenceSectionRow, $$ReferenceSectionsTableReferences),
+      ReferenceSectionRow,
+      PrefetchHooks Function({bool documentId})
     >;
 typedef $$LabResultsTableCreateCompanionBuilder = LabResultsCompanion Function({
   Value<int> id,
@@ -18600,6 +19597,8 @@ class $AppDatabaseManager {
       $$HospitalVisitsTableTableManager(_db, _db.hospitalVisits);
   $$DocumentsTableTableManager get documents =>
       $$DocumentsTableTableManager(_db, _db.documents);
+  $$ReferenceSectionsTableTableManager get referenceSections =>
+      $$ReferenceSectionsTableTableManager(_db, _db.referenceSections);
   $$LabResultsTableTableManager get labResults =>
       $$LabResultsTableTableManager(_db, _db.labResults);
   $$MedicinesTableTableManager get medicines =>

@@ -641,7 +641,7 @@ class _Merge {
       out.add(
         ExtractedItem(
           LabResult(
-            testName: _shorter(a.value.testName, b.value.testName),
+            testName: _labName(a.value.testName, b.value.testName),
             value: value,
             unit: unit,
             referenceRange: range,
@@ -823,6 +823,21 @@ class _Merge {
     notes.add(currentL10n.rvNoteDiffers(label));
     return a;
   }
+
+  /// The shorter name, unless it is a known test's name cut off where it
+  /// wrapped ("eGFR - ESTIMATED GLOMERULAR") and the longer one, written in
+  /// the text, completes it.
+  String _labName(String a, String b) {
+    final short = _shorter(a, b);
+    final long = identical(short, a) ? b : a;
+    final ts = GroundingValidator.tight(short), tl = GroundingValidator.tight(long);
+    final known = knownTestOf(short);
+    if (known == null || known != knownTestOf(long) || tl.length <= ts.length || !tl.startsWith(ts)) return short;
+    if (_specimenWord.hasMatch(tl.substring(ts.length))) return short;
+    return v.inSource(long) ? long : short;
+  }
+
+  static final _specimenWord = RegExp(r'^(?:serum|plasma|wholeblood|blood|urine)$');
 
   static String _shorter(String a, String b) =>
       GroundingValidator.tight(a).length <= GroundingValidator.tight(b).length ? a : b;

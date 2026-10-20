@@ -411,10 +411,14 @@ class _TestResultDetailScreenState extends State<TestResultDetailScreen> {
         } else if (summary == null && undated.isEmpty) {
           body = EmptyState(icon: AppIcons.science, title: l.trendsEmptyTitle, message: l.trendsEmptyMessage);
         } else {
-          body = TestHistoryList(summary: summary, undated: undated);
+          body = TestHistoryList(summary: summary, undated: undated, title: title);
         }
+        // A long name ("eGFR (Estimated Glomerular Filtration Rate)") would
+        // be cut off in the app bar: it is shown in full, wrapped, as the
+        // first line of the page instead.
+        final showTitleInBody = body is TestHistoryList;
         return Scaffold(
-          appBar: AppBar(title: Text(title)),
+          appBar: AppBar(title: Text(showTitleInBody ? l.trendsTestResultsTab : title)),
           body: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

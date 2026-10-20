@@ -2,15 +2,19 @@ import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/date_format.dart';
 import '../../documents/domain/document_type.dart';
 import '../../documents/domain/medical_details.dart';
+import '../../trends/domain/lab_values.dart';
 import 'extracted_record.dart';
 import 'grounding_validator.dart';
 import 'medical_info_extractor.dart';
+import 'multi_document_hint.dart';
+import 'section_classifier.dart';
 import 'source_locator.dart';
 import '../../../l10n/l10n.dart';
 
 /// Deterministic checks and page provenance applied to every extraction
 /// (rules, LLM, hybrid) before the user reviews it. Checks only ever make a
-/// value UNCERTAIN (the user decides); they never invent or remove data.
+/// value UNCERTAIN (the user decides) or move rows to reference
+/// information; they never invent or discard data.
 ///
 /// Dates (none of these changes a date; they only ask the user to check):
 /// - Document date after today (one day of slack for time zones):
@@ -31,6 +35,12 @@ import '../../../l10n/l10n.dart';
 ///   UNCERTAIN.
 /// - Each lab row and medicine gets the page of the document it was read
 ///   from, when the page layout is known.
+/// - Rows read from a reference table the lab printed for comparison (a
+///   CKD stage table) are moved to reference information, never discarded;
+///   ranges printed on the lines below a result are attached, uncertain
+///   ([classifySections]).
+/// - The same lab result printed again in the same report (another panel,
+///   another page) is kept once ([mergeRepeatedLabs]), after the sections.
 abstract final class RecordChecks {
   /// A document date later than today plus this is treated as a misread
   /// (a day of slack for time zones).
@@ -118,20 +128,171 @@ abstract final class RecordChecks {
     }
     final grounding = GroundingValidator(source);
     final pages = PageLocator(source, context.pageStartLines);
-    final labPages = pages.labPages([for (final i in r.labResults) i.value]);
-    final labs = [
+    final rows = [for (final i in r.labResults) i.value];
+    final labLines = pages.labLines(rows);
+    final checked = [
       for (final (i, item) in r.labResults.indexed)
         ExtractedItem(
-          item.value.withPage(labPages[i]),
+          item.value.withPage(labLines[i] == null ? null : pages.pageOfLine(labLines[i]!)),
           uncertainReason: item.uncertainReason ?? labRowProblem(item.value, grounding),
         ),
     ];
+    // Sections first (reference tables / ranges), then repeats: rows moved
+    // to reference information are never merged, and a range attached from
+    // the lines below makes a row uncertain, so it is never merged either.
+    // Both steps only read [source], so applying the checks again gives the
+    // same record (idempotent).
+    final sections = classifySections(checked, labLines, source, context);
+    // Repeats are merged only within one report: never when the file looks
+    // like several documents or carries several visit dates.
+    final oneReport = sections.labs.length < 2 ||
+        (_severalDates(source) == null && !looksLikeSeveralDocuments(source, context.pageStartLines));
+    final labs = oneReport ? mergeRepeatedLabs(sections.labs) : sections.labs;
     final medPages = pages.medicinePages([for (final m in r.medicines) m.value]);
     final meds = [
       for (final (i, item) in r.medicines.indexed)
         ExtractedItem(item.value.withPage(medPages[i]), uncertainReason: item.uncertainReason),
     ];
-    return r.copyWith(date: date, reportDate: report, followUpDate: followUp, labResults: labs, medicines: meds);
+    return r.copyWith(
+      date: date,
+      reportDate: report,
+      followUpDate: followUp,
+      labResults: labs,
+      referenceSections: sections.referenceSections,
+      medicines: meds,
+    );
+  }
+
+  static String get maybeReferenceTableReason => currentL10n.rvReasonMaybeReferenceTable;
+  static String get rangeBelowResultReason => currentL10n.rvReasonRangeBelowResult;
+  static String get checkReferenceInfoReason => currentL10n.rvReasonCheckReferenceInfo;
+
+  /// Sorts lab rows against the report's sections ([SectionClassifier]),
+  /// given the 1-based line each row was read from ([labLines], null when
+  /// not found in the text):
+  /// - a row inside a reference table the classifier is sure of
+  ///   ([SectionDecision.autoAccepted]) is taken out of the results: its
+  ///   text is kept, as written, in the reference sections;
+  /// - a row inside a reference table it is less sure of, or a code /
+  ///   interval-only row in a section it cannot tell, stays a result but
+  ///   UNCERTAIN ([maybeReferenceTableReason]);
+  /// - hard veto: a row whose line holds a measured value with a known unit
+  ///   is never taken out (at most flagged);
+  /// - a result with no range followed, within 2 lines, by a reference
+  ///   range section ("Male: 13-17" / "Female: 12-15") gets those lines as
+  ///   its range, as written and joined with "; ", and is UNCERTAIN
+  ///   ([rangeBelowResultReason]). No range is picked by the patient's sex
+  ///   and an existing range is never replaced.
+  /// Reference tables (confidence at least [SectionRules.reviewAt]) become
+  /// reference sections, once each (the same table printed on several
+  /// pages is kept at its first page); uncertain below
+  /// [SectionRules.acceptAt]. Nothing is invented: every value is text of
+  /// [source].
+  static ({List<ExtractedItem<LabResult>> labs, List<ExtractedItem<ReferenceSection>> referenceSections})
+      classifySections(
+    List<ExtractedItem<LabResult>> rows,
+    List<int?> labLines,
+    String source,
+    ExtractionContext context,
+  ) {
+    if (source.trim().isEmpty) return (labs: rows, referenceSections: const []);
+    final decisions = const SectionClassifier().classify(
+      source,
+      pageStartLines: context.pageStartLines,
+      lowConfidenceLines: context.lowConfidenceLines,
+      ocrQuality: context.ocrQuality,
+    );
+    final labs = <ExtractedItem<LabResult>>[];
+    final rangeUsed = <SectionDecision>{};
+    for (final (i, item) in rows.indexed) {
+      final line = labLines[i];
+      final d = line == null ? null : SectionClassifier.atLine(decisions, line);
+      final row = line == null ? null : d?.section.rowAt(line);
+      final vetoed = row != null && row.measuredWithUnit;
+      if (d != null && d.bestGuess == SectionKind.referenceTable && d.autoAccepted && !vetoed) continue;
+      final flag = d != null &&
+          ((d.bestGuess == SectionKind.referenceTable && d.kind != SectionKind.uncertain) ||
+              (d.kind == SectionKind.uncertain && row != null && row.tableLike));
+      if (flag) {
+        labs.add(ExtractedItem(item.value, uncertainReason: item.uncertainReason ?? maybeReferenceTableReason));
+        continue;
+      }
+      final range = item.value.referenceRange?.trim() ?? '';
+      final below = range.isEmpty && line != null && row != null && row.measuredWithUnit && !row.hasInterval
+          ? decisions
+              .where((x) =>
+                  x.kind == SectionKind.referenceRange &&
+                  !rangeUsed.contains(x) &&
+                  x.section.headerRow == null &&
+                  x.section.firstContentLine > line &&
+                  x.section.firstContentLine - line <= SectionRules.rangeAfterLines &&
+                  x.section.rows.every((r) => r.intervalOnly))
+              .firstOrNull
+          : null;
+      if (below != null) {
+        rangeUsed.add(below);
+        final v = item.value;
+        labs.add(ExtractedItem(
+          LabResult(
+            testName: v.testName,
+            value: v.value,
+            unit: v.unit,
+            referenceRange: [for (final r in below.section.rows) r.text].join('; '),
+            flag: v.flag,
+            method: v.method,
+            page: v.page,
+          ),
+          uncertainReason: item.uncertainReason ?? rangeBelowResultReason,
+        ));
+        continue;
+      }
+      labs.add(item);
+    }
+    final seen = <String>{};
+    final refs = <ExtractedItem<ReferenceSection>>[];
+    for (final d in decisions) {
+      if (d.kind != SectionKind.referenceTable) continue;
+      final s = d.section;
+      final body = s.lines.join('\n');
+      if (body.trim().isEmpty || !seen.add(GroundingValidator.tight(body))) continue;
+      refs.add(ExtractedItem(
+        ReferenceSection(title: s.heading, body: body, page: s.page, firstLine: s.firstLine),
+        uncertainReason: d.autoAccepted ? null : checkReferenceInfoReason,
+      ));
+    }
+    return (labs: labs, referenceSections: refs);
+  }
+
+  /// The lab rows of ONE report with repeats of the same result merged
+  /// into the first printing (rules in [isSameLabResult]: same test and
+  /// specimen, same result, same unit, compatible range and method). The
+  /// first printing keeps its page; a range, method or flag only the repeat
+  /// printed fills the gap. Rows read unclearly are never merged: the user
+  /// checks each one. Different results, units, specimens, ranges or
+  /// methods stay separate rows.
+  static List<ExtractedItem<LabResult>> mergeRepeatedLabs(List<ExtractedItem<LabResult>> rows) {
+    final out = <ExtractedItem<LabResult>>[];
+    for (final row in rows) {
+      final i = row.isUncertain
+          ? -1
+          : out.indexWhere((k) => !k.isUncertain && isSameLabResult(k.value, row.value));
+      if (i < 0) {
+        out.add(row);
+        continue;
+      }
+      final k = out[i].value, d = row.value;
+      String? fill(String? kept, String? other) => kept == null || kept.trim().isEmpty ? other : kept;
+      out[i] = ExtractedItem(LabResult(
+        testName: k.testName,
+        value: k.value,
+        unit: k.unit,
+        referenceRange: fill(k.referenceRange, d.referenceRange),
+        flag: fill(k.flag, d.flag),
+        method: fill(k.method, d.method),
+        page: k.page ?? d.page,
+      ));
+    }
+    return out;
   }
 
   static DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
@@ -240,6 +401,14 @@ abstract final class RecordChecks {
     'bpm',
   };
 
+  /// True for a unit seen on lab reports (spaces and case ignored; "µ"
+  /// spellings and "²" as written in [_knownUnits]).
+  static bool isKnownUnit(String? unit) {
+    final u = unit?.trim().toLowerCase().replaceAll(' ', '');
+    if (u == null || u.isEmpty) return false;
+    return _knownUnits.contains(u) || _knownUnits.contains(u.replaceAll('μ', 'µ'));
+  }
+
   /// Why a lab row needs checking, or null.
   static String? labRowProblem(LabResult t, GroundingValidator source) {
     final value = t.value?.trim() ?? '';
@@ -293,14 +462,20 @@ class PageLocator {
     return page;
   }
 
+  /// Line (1-based) each lab row was read from, in order (null when not
+  /// found in the text). Known whether or not pages are.
+  List<int?> labLines(List<LabResult> rows) => _lines([for (final r in rows) (r.testName, r.value)]);
+
   /// Page of each lab row, in order (null when unknown).
-  List<int?> labPages(List<LabResult> rows) => _assign([for (final r in rows) (r.testName, r.value)]);
+  List<int?> labPages(List<LabResult> rows) =>
+      _known ? [for (final l in labLines(rows)) l == null ? null : pageOfLine(l)] : List.filled(rows.length, null);
 
   /// Page of each medicine, in order (null when unknown).
-  List<int?> medicinePages(List<Medicine> meds) => _assign([for (final m in meds) (m.name, m.dosage)]);
+  List<int?> medicinePages(List<Medicine> meds) => _known
+      ? [for (final l in _lines([for (final m in meds) (m.name, m.dosage)])) l == null ? null : pageOfLine(l)]
+      : List.filled(meds.length, null);
 
-  List<int?> _assign(List<(String, String?)> items) {
-    if (!_known) return List.filled(items.length, null);
+  List<int?> _lines(List<(String, String?)> items) {
     final used = <int>{};
     return [for (final (name, detail) in items) _pick(name, detail, used)];
   }
@@ -309,6 +484,16 @@ class PageLocator {
     var lines = _locator.find(name, max: 10000);
     // A long test name may be wrapped over two or three lines.
     if (lines.isEmpty) lines = _locator.findWrapped(name, max: 10000);
+    // Or wrapped after the result ("eGFR - ESTIMATED GLOMERULAR 92 ..." /
+    // "FILTRATION RATE"): the start of the name, on the result's line.
+    final words = name.trim().split(RegExp(r'\s+'));
+    for (var n = words.length - 1; lines.isEmpty && n >= 1; n--) {
+      final start = _locator.find(words.take(n).join(' '), max: 10000);
+      lines = [
+        for (final l in start)
+          if (detail != null && GroundingValidator(l.line).inSource(detail)) l,
+      ];
+    }
     if (lines.isEmpty) return null;
     final withDetail = detail == null || detail.trim().isEmpty
         ? lines
@@ -316,6 +501,6 @@ class PageLocator {
     final candidates = withDetail.isEmpty ? lines : withDetail;
     final pick = candidates.where((l) => !used.contains(l.lineNumber)).firstOrNull ?? candidates.first;
     used.add(pick.lineNumber);
-    return pageOfLine(pick.lineNumber);
+    return pick.lineNumber;
   }
 }

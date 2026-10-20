@@ -384,6 +384,127 @@ void main() {
 
   tearDownAll(() => FilePickerPlatform.instance = originalPlatform);
 
+  group('reference information (section classifier)', () {
+    const ckdText = '''
+SYNTHETIC TEST DATA - NOT A REAL MEDICAL RECORD
+Laboratory Report
+Patient: Test Patient
+Date: 15 Sep 2026
+Test Name Result Unit Bio. Ref. Interval
+Haemoglobin 13.1 g/dL 12.0 - 15.0
+eGFR 88.10 mL/min/1.73m2 >60
+G1 Normal or high >=90
+G2 Mildly decreased 60-89
+G3a Mildly to moderately decreased 45-59
+G3b Moderately to severely decreased 30-44
+G4 Severely decreased 15-29
+G5 Kidney failure <15
+''';
+
+    testWidgets('a sure table is shown as reference information and saved apart from results', (tester) async {
+      final h = await _pumpReview(tester, extractor: _FakeExtractor(text: ckdText));
+      expect(find.text('Reference information on this report'), findsWidgets);
+      // Nothing to check for it: it is kept as reference by default.
+      expect(find.text('Keep as reference'), findsNothing);
+      // A table with no measured result: nothing to move.
+      final mine = find.widgetWithText(TextButton, 'These are my results');
+      await tester.ensureVisible(mine);
+      expect(tester.widget<TextButton>(mine).onPressed, isNull);
+      await _tapSave(tester);
+      final saved = h.repo.imports.single;
+      expect(saved.labResults.map((r) => r.testName), isNot(contains(startsWith('G'))));
+      expect(saved.labResults.map((r) => r.testName), containsAll(['Haemoglobin', 'eGFR']));
+      expect(saved.referenceSections.single.body, contains('G5 Kidney failure <15'));
+    });
+
+    testWidgets('a probable table counts as pending until kept as reference', (tester) async {
+      const text = '''
+SYNTHETIC TEST DATA - NOT A REAL MEDICAL RECORD
+Laboratory Report
+Patient: Test Patient
+Date: 15 Sep 2026
+Haemoglobin 13.1 g/dL 12.0 - 15.0
+
+
+G1 >=90
+G2 60-89
+''';
+      final h = await _pumpReview(tester, extractor: _FakeExtractor(text: text));
+      await tester.tap(find.text('Save Record'));
+      await tester.pump();
+      expect(h.repo.imports, isEmpty, reason: 'the probable table must be checked first');
+      await tester.pumpAndSettle();
+      final keep = find.text('Keep as reference');
+      expect(keep, findsOneWidget);
+      await tester.ensureVisible(keep);
+      await tester.tap(keep);
+      await tester.pumpAndSettle();
+      // Any row flagged as maybe from the table: move it to reference.
+      while (find.text('Move to reference information').evaluate().isNotEmpty) {
+        await tester.ensureVisible(find.text('Move to reference information').first);
+        await tester.tap(find.text('Move to reference information').first);
+        await tester.pumpAndSettle();
+      }
+      await _tapSave(tester);
+      final saved = h.repo.imports.single;
+      expect(saved.referenceSections, hasLength(1));
+      expect(saved.labResults.map((r) => r.testName), ['Haemoglobin']);
+    });
+
+    testWidgets('"These are my results" moves only measured rows, to be checked', (tester) async {
+      final repo = _CapturingRepository();
+      final existing = MedicalDocument(
+        id: 7,
+        type: DocumentType.labReport,
+        title: 'Synthetic panel',
+        documentDate: DateTime(2026, 9, 15),
+        fileRef: '7.pdf',
+        fileKind: DocumentFileKind.pdf,
+        createdAt: DateTime(2026, 9, 15),
+        labResults: const [LabResult(testName: 'CREATININE', value: '0.72', unit: 'mg/dL')],
+        referenceSections: const [
+          ReferenceSection(body: 'Haemoglobin 13.2 g/dL 13-17\nG1 Normal or high >=90\nG2 Mildly decreased 60-89', page: 2),
+        ],
+      );
+      tester.view.physicalSize = const Size(900, 4000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(AppScope(
+        documents: repo,
+        search: LocalDocumentSearch(repo),
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          supportedLocales: AppLanguages.supported,
+          localizationsDelegates: appLocalizationsDelegates,
+          home: ReviewDocumentScreen.edit(existing: existing),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.text('Reference information on this report'), findsWidgets);
+      final mine = find.widgetWithText(TextButton, 'These are my results');
+      await tester.ensureVisible(mine);
+      await tester.tap(mine);
+      await tester.pumpAndSettle();
+      expect(find.text('These are my results'), findsNothing, reason: 'the section is gone');
+      // The moved row needs checking before saving.
+      await tester.tap(find.text('Save changes'));
+      await tester.pump();
+      expect(repo.updates, isEmpty);
+      await tester.pumpAndSettle();
+      final confirm = find.text('Confirm');
+      await tester.ensureVisible(confirm.first);
+      await tester.tap(confirm.first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save changes'));
+      await tester.pumpAndSettle();
+      final saved = repo.updates.single;
+      expect(saved.labResults.map((r) => r.testName), ['CREATININE', 'Haemoglobin']);
+      final moved = saved.labResults.last;
+      expect((moved.value, moved.unit, moved.referenceRange, moved.page), ('13.2', 'g/dL', '13-17', 2));
+      expect(saved.referenceSections, isEmpty);
+    });
+  });
+
   testWidgets('appointment slip: next visit date and time are read and saved', (tester) async {
     final h = await _pumpReview(tester, extractor: _FakeExtractor(text: _appointmentText));
     expect(find.text('Visit time'), findsOneWidget);

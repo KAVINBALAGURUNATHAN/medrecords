@@ -225,3 +225,32 @@ class BillItems extends Table {
   TextColumn get description => text()();
   TextColumn get amount => text().nullable()();
 }
+
+/// Reference information printed by the lab for comparison (a CKD stage
+/// table, a guideline category list): kept verbatim, never treated as the
+/// patient's results. (v17)
+@DataClassName('ReferenceSectionRow')
+@TableIndex(name: 'reference_sections_document_id_idx', columns: {#documentId})
+class ReferenceSections extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get documentId =>
+      integer().references(Documents, #id, onDelete: KeyAction.cascade)();
+
+  /// Order on the report.
+  IntColumn get position => integer()();
+
+  /// Kind of reference information; only 'reference_table' for now.
+  TextColumn get kind => text().withDefault(const Constant('reference_table'))();
+
+  /// Heading as written, if any.
+  TextColumn get title => text().nullable()();
+
+  /// The lines as written.
+  TextColumn get body => text()();
+
+  /// Page of the original (1-based); null when unknown.
+  IntColumn get page => integer().nullable()();
+
+  /// Line in the extracted text where it starts (1-based); for "show where".
+  IntColumn get firstLine => integer().nullable()();
+}

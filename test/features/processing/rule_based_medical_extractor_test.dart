@@ -607,26 +607,23 @@ Thyroid function within normal limits.''';
       expect(split.labResults, isEmpty);
     });
 
-    test('6 every row is kept in document order, repeats included', () {
+    test('6 rows in document order; the same result printed in several panels is kept once', () {
+      // BUN x2, creatinine x3 and eGFR x3 (one with "CKD-EPI Formula", the
+      // others "CKD-EPI Formula 2021") are one row each.
       expect(rows(r), 'UREA. , SERUM=21.40 mg/dL [17-49]; '
           'BLOOD UREA NITROGEN , SERUM=10.0 mg/dL [8.0 - 23.0]; '
-          'BLOOD UREA NITROGEN=10.0 mg/dL [8.0 - 23.0]; '
           'CREATININE=0.72 mg/dL [0.5-1]; '
           'eGFR - ESTIMATED GLOMERULAR FILTRATION RATE=88.10 mL/min/1.73m² [>60]; '
           'BUN / CREATININE RATIO=13.89 null [null]; '
-          'CREATININE , SERUM=0.72 mg/dL [0.5-1]; '
-          'eGFR - ESTIMATED GLOMERULAR FILTRATION RATE , SERUM=88.10 mL/min/1.73m² [>60]; '
           'SODIUM=139 mmol/L [136-145]; POTASSIUM=4.2 mmol/L [3.5-5.1]; CHLORIDE=103 mmol/L [98-107]; '
-          'CREATININE=0.72 mg/dL [0.5-1]; '
-          'eGFR - ESTIMATED GLOMERULAR FILTRATION RATE=88.10 mL/min/1.73m² [>60]; '
           'PROTEIN, TOTAL=7.02 g/dL [6.2-8.1]; ALBUMIN=4.10 g/dL [3.97-4.94]; '
           'GLOBULIN=2.92 g/dL [2.0-3.5]; A/G RATIO=1.40 null [0.9-2.0]');
       final creatinine = r.labResults.where((i) => i.value.testName.startsWith('CREATININE'));
-      expect(creatinine.map((i) => '${i.value.value} ${i.value.unit}'), ['0.72 mg/dL', '0.72 mg/dL', '0.72 mg/dL']);
+      expect(creatinine.map((i) => '${i.value.value} ${i.value.unit}'), ['0.72 mg/dL']);
       final repeated = run('Test Name Result Unit Bio. Ref. Interval\nCREATININE , SERUM 0.72 mg/dL 0.5-1\n'
           'CREATININE 0.91 mg/dL 0.5-1\nCREATININE , SERUM 0.72 mg/dL 0.5-1');
       expect(repeated.labResults.map((i) => '${i.value.testName}=${i.value.value}'),
-          ['CREATININE , SERUM=0.72', 'CREATININE=0.91', 'CREATININE , SERUM=0.72']);
+          ['CREATININE , SERUM=0.72', 'CREATININE=0.91'], reason: 'a different value is another result');
     });
 
     test('7 panel headings without a value are not rows', () {

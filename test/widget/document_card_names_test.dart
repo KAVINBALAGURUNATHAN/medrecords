@@ -9,12 +9,12 @@ import 'package:medrecords/features/trends/domain/lab_values.dart';
 void main() {
   test('printed test names become readable; codes kept', () {
     expect(displayTestName('UREA. , SERUM'), 'Urea');
-    expect(displayTestName('BLOOD UREA NITROGEN , SERUM'), 'Blood Urea Nitrogen');
-    expect(displayTestName('.eGFR - ESTIMATED GLOMERULAR FILTRATION RATE , SERUM'), 'eGFR');
+    expect(displayTestName('BLOOD UREA NITROGEN , SERUM'), 'BUN (Blood Urea Nitrogen)');
+    expect(displayTestName('.eGFR - ESTIMATED GLOMERULAR FILTRATION RATE , SERUM'), 'eGFR (Estimated Glomerular Filtration Rate)');
     expect(displayTestName('BUN / CREATININE RATIO'), 'BUN / Creatinine Ratio');
     expect(displayTestName('A/G RATIO'), 'A/G Ratio');
     expect(displayTestName('PROTEIN, TOTAL'), 'Protein, Total');
-    expect(displayTestName('HbA1c'), 'HbA1c');
+    expect(displayTestName('HbA1c'), 'HbA1c (Glycated Haemoglobin)');
     expect(displayTestName('Haemoglobin'), 'Haemoglobin');
   });
 

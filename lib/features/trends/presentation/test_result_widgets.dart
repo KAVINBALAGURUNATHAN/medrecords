@@ -322,10 +322,13 @@ class UndatedResultsCard extends StatelessWidget {
 /// A test's chart (when there is one) and every result, each opening its
 /// report.
 class TestHistoryList extends StatelessWidget {
-  const TestHistoryList({super.key, required this.summary, required this.undated});
+  const TestHistoryList({super.key, required this.summary, required this.undated, this.title});
 
   final TestSummary? summary;
   final List<TestResultEntry> undated;
+
+  /// The test's name, shown in full (wrapped) above its results.
+  final String? title;
 
   @override
   Widget build(BuildContext context) {
@@ -339,6 +342,13 @@ class TestHistoryList extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.md, AppSpacing.screen, AppSpacing.xxl),
       children: [
+        if (title != null) ...[
+          Semantics(
+            header: true,
+            child: Text(title!, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600)),
+          ),
+          const SizedBox(height: AppSpacing.md),
+        ],
         if (s != null) ...[
           if (trend != null) ...[
             TrendChart(trend: trend),

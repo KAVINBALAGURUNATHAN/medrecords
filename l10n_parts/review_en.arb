@@ -564,5 +564,13 @@
   "rvPreviewPdf": "Preview of the first page of the selected PDF",
   "rvPreviewImage": "Preview of the selected image",
   "rvPreviewUnavailable": "Preview not available",
-  "rvOriginalDocument": "Original document"
+  "rvOriginalDocument": "Original document",
+  "rvReferenceInfo": "Reference information on this report",
+  "rvReferenceInfoHint": "Printed by the lab for comparison. Not saved as your results.",
+  "rvKeepAsReference": "Keep as reference",
+  "rvTheseAreMyResults": "These are my results",
+  "rvMoveToReference": "Move to reference information",
+  "rvReasonMaybeReferenceTable": "This may be from a table the lab printed for comparison, not your result. Check it against the original.",
+  "rvReasonRangeBelowResult": "This range was printed on the line below the result. Check it against the original.",
+  "rvReasonCheckReferenceInfo": "This looks like information the lab printed for comparison. Check that these are not your results."
 }

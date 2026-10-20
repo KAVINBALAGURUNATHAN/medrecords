@@ -23,7 +23,7 @@ part 'app_database.g.dart';
   // Order matters for backup restore: rows are inserted in this order
   // (referenced tables first) and deleted in reverse.
   tables: [
-    People, Hospitals, HospitalVisits, Documents, LabResults, Medicines, ImagingReports, MedicalBills, BillItems, //
+    People, Hospitals, HospitalVisits, Documents, ReferenceSections, LabResults, Medicines, ImagingReports, MedicalBills, BillItems, //
     MedicationPlans, Reminders, EmergencyInfo, Appointments, DoseLog,
   ],
 )
@@ -56,7 +56,7 @@ class AppDatabase extends _$AppDatabase {
   /// Bump this and add a step in [migration] for every schema change.
   /// Then run: dart run drift_dev make-migrations
   @override
-  int get schemaVersion => 16;
+  int get schemaVersion => 17;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -210,6 +210,13 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(schema.reminders, schema.reminders.hasTime);
             await m.addColumn(schema.reminders, schema.reminders.hospitalId);
             await m.addColumn(schema.reminders, schema.reminders.snoozedUntil);
+          },
+          from16To17: (m, schema) async {
+            // Reference information printed by the lab (CKD stage tables,
+            // guideline categories): a new, empty table. Existing records
+            // are not re-read or changed; nothing is backfilled.
+            await m.createTable(schema.referenceSections);
+            await m.createIndex(schema.referenceSectionsDocumentIdIdx);
           },
         ),
         beforeOpen: (details) async {

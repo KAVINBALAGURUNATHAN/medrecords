@@ -1945,6 +1945,15 @@ class AppLocalizationsTa extends AppLocalizations {
   String get shareFilesStay => 'கோப்புகள் இந்த போனிலேயே இருக்கும்.';
 
   @override
+  String detReferenceInfo(int count) {
+    return 'இந்த ரிப்போர்ட்டில் உள்ள ஒப்பீட்டுத் தகவல் ($count)';
+  }
+
+  @override
+  String get detReferenceInfoHint =>
+      'ஒப்பிட்டுப் பார்க்க லேப் அச்சிட்டது. இவை உங்கள் முடிவுகள் அல்ல.';
+
+  @override
   String get navToday => 'இன்று';
 
   @override
@@ -5508,6 +5517,34 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get rvOriginalDocument => 'அசல் ஆவணம்';
+
+  @override
+  String get rvReferenceInfo => 'இந்த ரிப்போர்ட்டில் உள்ள ஒப்பீட்டுத் தகவல்';
+
+  @override
+  String get rvReferenceInfoHint =>
+      'ஒப்பிட்டுப் பார்க்க லேப் அச்சிட்டது. உங்கள் முடிவுகளாகச் சேமிக்கப்படாது.';
+
+  @override
+  String get rvKeepAsReference => 'ஒப்பீட்டுத் தகவலாக வை';
+
+  @override
+  String get rvTheseAreMyResults => 'இவை என் முடிவுகள்';
+
+  @override
+  String get rvMoveToReference => 'ஒப்பீட்டுத் தகவலுக்கு மாற்று';
+
+  @override
+  String get rvReasonMaybeReferenceTable =>
+      'இது ஒப்பிட்டுப் பார்க்க லேப் அச்சிட்ட அட்டவணையாக இருக்கலாம், உங்கள் முடிவு அல்ல. அசல் ஆவணத்துடன் ஒப்பிட்டுப் பாருங்கள்.';
+
+  @override
+  String get rvReasonRangeBelowResult =>
+      'இந்த வரம்பு முடிவுக்குக் கீழே உள்ள வரியில் அச்சிடப்பட்டுள்ளது. அசல் ஆவணத்துடன் ஒப்பிட்டுப் பாருங்கள்.';
+
+  @override
+  String get rvReasonCheckReferenceInfo =>
+      'இது ஒப்பிட்டுப் பார்க்க லேப் அச்சிட்ட தகவல் போலத் தெரிகிறது. இவை உங்கள் முடிவுகள் அல்ல என்பதைச் சரிபாருங்கள்.';
 
   @override
   String get settingsTitle => 'அமைப்புகள்';

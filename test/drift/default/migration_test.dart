@@ -22,6 +22,7 @@ import 'generated/schema_v13.dart' as v13;
 import 'generated/schema_v14.dart' as v14;
 import 'generated/schema_v15.dart' as v15;
 import 'generated/schema_v16.dart' as v16;
+import 'generated/schema_v17.dart' as v17;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -923,5 +924,62 @@ void main() {
     expect(row.hospitalId, isNull);
     expect(row.hasTime, isFalse);
     expect(row.title, 'Collect report');
+  });
+
+  test('migration from v16 to v17 keeps every record and adds an empty reference_sections table', () async {
+    const people = [v16.PeopleData(id: 1, name: 'Synthetic Asha', createdAt: 1789000000)];
+    const docs = [
+      v16.DocumentsData(
+        id: 1, personId: 1, documentType: 'lab_report', title: 'Synthetic kidney panel', //
+        filePath: 'docs/1.pdf', fileKind: 'pdf', createdAt: 1789100000, documentDate: 1789000000,
+        extractedText: 'eGFR 88.10 mL/min/1.73m2 >60\nG1 Normal or high >=90',
+      ),
+      v16.DocumentsData(
+        id: 2, documentType: 'prescription', title: 'Synthetic prescription', filePath: 'docs/2.jpg', //
+        fileKind: 'image', createdAt: 1789200000,
+      ),
+    ];
+    const labs = [
+      v16.LabResultsData(id: 1, documentId: 1, position: 0, testName: 'eGFR', value: '88.10', unit: 'mL/min/1.73m2', referenceRange: '>60', page: 1),
+      v16.LabResultsData(id: 2, documentId: 1, position: 1, testName: 'Creatinine', value: '0.9', unit: 'mg/dL'),
+    ];
+    const meds = [v16.MedicinesData(id: 1, documentId: 2, position: 0, name: 'Synthetic tablet 5 mg', dosage: '1-0-1')];
+    await verifier.testWithDataIntegrity(
+      oldVersion: 16,
+      newVersion: 17,
+      createOld: v16.DatabaseAtV16.new,
+      createNew: v17.DatabaseAtV17.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insertAll(oldDb.people, people);
+        batch.insertAll(oldDb.documents, docs);
+        batch.insertAll(oldDb.labResults, labs);
+        batch.insertAll(oldDb.medicines, meds);
+      },
+      validateItems: (newDb) async {
+        final d = await (newDb.select(newDb.documents)..orderBy([(r) => OrderingTerm(expression: r.id)])).get();
+        expect(d.map((r) => (r.id, r.title, r.extractedText, r.personId)),
+            [for (final o in docs) (o.id, o.title, o.extractedText, o.personId)]);
+        final l = await (newDb.select(newDb.labResults)..orderBy([(r) => OrderingTerm(expression: r.id)])).get();
+        expect(l.map((r) => (r.testName, r.value, r.unit, r.referenceRange, r.page)),
+            [for (final o in labs) (o.testName, o.value, o.unit, o.referenceRange, o.page)]);
+        final m = await newDb.select(newDb.medicines).get();
+        expect(m.single.name, meds.single.name);
+        expect(await newDb.select(newDb.referenceSections).get(), isEmpty, reason: 'nothing is backfilled');
+      },
+    );
+  });
+
+  test('v17 reference sections are deleted with their record', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final doc = await db.into(db.documents).insert(DocumentsCompanion.insert(
+          documentType: 'lab_report', title: 'Synthetic', filePath: 'x.pdf', fileKind: 'pdf'));
+    await db.into(db.referenceSections).insert(
+        ReferenceSectionsCompanion.insert(documentId: doc, position: 0, body: 'G1 Normal or high >=90'));
+    final row = await db.select(db.referenceSections).getSingle();
+    expect(row.kind, 'reference_table');
+    await (db.delete(db.documents)..where((d) => d.id.equals(doc))).go();
+    expect(await db.select(db.referenceSections).get(), isEmpty);
   });
 }

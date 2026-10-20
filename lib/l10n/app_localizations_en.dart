@@ -1934,6 +1934,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shareFilesStay => 'Files stay on this device.';
 
   @override
+  String detReferenceInfo(int count) {
+    return 'Reference information on this report ($count)';
+  }
+
+  @override
+  String get detReferenceInfoHint =>
+      'Printed by the lab for comparison. These are not your results.';
+
+  @override
   String get navToday => 'Today';
 
   @override
@@ -5458,6 +5467,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rvOriginalDocument => 'Original document';
+
+  @override
+  String get rvReferenceInfo => 'Reference information on this report';
+
+  @override
+  String get rvReferenceInfoHint =>
+      'Printed by the lab for comparison. Not saved as your results.';
+
+  @override
+  String get rvKeepAsReference => 'Keep as reference';
+
+  @override
+  String get rvTheseAreMyResults => 'These are my results';
+
+  @override
+  String get rvMoveToReference => 'Move to reference information';
+
+  @override
+  String get rvReasonMaybeReferenceTable =>
+      'This may be from a table the lab printed for comparison, not your result. Check it against the original.';
+
+  @override
+  String get rvReasonRangeBelowResult =>
+      'This range was printed on the line below the result. Check it against the original.';
+
+  @override
+  String get rvReasonCheckReferenceInfo =>
+      'This looks like information the lab printed for comparison. Check that these are not your results.';
 
   @override
   String get settingsTitle => 'Settings';
