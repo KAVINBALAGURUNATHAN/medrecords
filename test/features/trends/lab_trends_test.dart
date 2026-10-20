@@ -141,7 +141,7 @@ void main() {
       expect(trends, isEmpty);
     });
 
-    test('uses the report date, and skips non-numeric and undated results', () {
+    test('uses the collection date (not the later report date), and skips non-numeric and undated results', () {
       final trends = buildLabTrends([
         MedicalDocument(
           id: 1,
@@ -159,7 +159,7 @@ void main() {
         _doc(4, DateTime(2026, 3, 1), const [LabResult(testName: 'Glucose', value: '96', unit: 'mg/dL')]),
       ]);
       expect(trends, hasLength(1));
-      expect([for (final p in trends.single.points) p.date], [DateTime(2026, 1, 3), DateTime(2026, 3, 1)]);
+      expect([for (final p in trends.single.points) p.date], [DateTime(2026, 1, 1), DateTime(2026, 3, 1)]);
       expect([for (final p in trends.single.points) p.documentId], [1, 4]);
     });
   });

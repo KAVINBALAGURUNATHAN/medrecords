@@ -50,6 +50,9 @@ enum DateKind {
   /// The date printed on the document.
   printedOnDocument,
 
+  /// The sample collection date of a lab report.
+  collectionDate,
+
   /// The report ("Reported") date printed on a lab report.
   reportDate,
 
@@ -87,26 +90,70 @@ class RelevantDate {
 
 DateTime? _day(DateTime? d) => d == null ? null : DateTime(d.year, d.month, d.day);
 
-/// Relevant date of a document, per category:
-/// - lab tests: report date, else the date printed on the document;
+/// When the medical event of a document happened, per category. The one
+/// rule shared by the Timeline, Records browse, search results and Health:
+/// - lab tests: the date of the test ([documentDate]: the extractors put
+///   the sample collection date there, and the "Reported" date apart in
+///   [reportDate]), else the report date. A lab report's date is called
+///   the collection date only when a separate, different report date was
+///   also stored (then it can only have come from a collection label);
+///   when the two are the same day it is the report date; a lone date is
+///   just the date on the document;
 /// - bills: the bill date (the document date);
-/// - appointment slips, prescriptions and others: the printed date.
-/// Never [MedicalDocument.createdAt].
-RelevantDate relevantDateOfDocument(MedicalDocument doc) =>
-    relevantDateFor(RecordCategory.of(doc), documentDate: doc.documentDate, reportDate: doc.reportDate);
+/// - appointment slips: the appointment date the slip states (kept as its
+///   follow-up date), else the printed date;
+/// - prescriptions, doctor visits and others: the printed date.
+/// Never [MedicalDocument.createdAt] (the upload date): a record without a
+/// stored date is "date unknown".
+RelevantDate relevantDateOfDocument(MedicalDocument doc) => relevantDateFor(
+      RecordCategory.of(doc),
+      type: doc.type,
+      documentDate: doc.documentDate,
+      reportDate: doc.reportDate,
+      followUpDate: doc.followUpDate,
+    );
 
 /// Same rule from raw values (used by queries).
-RelevantDate relevantDateFor(RecordCategory category, {DateTime? documentDate, DateTime? reportDate}) =>
-    switch (category) {
-      RecordCategory.labTests => reportDate != null
-          ? RelevantDate(_day(reportDate), DateKind.reportDate)
-          : RelevantDate(_day(documentDate), DateKind.printedOnDocument),
-      RecordCategory.billsReceipts => RelevantDate(_day(documentDate), DateKind.billDate),
-      RecordCategory.appointments ||
-      RecordCategory.prescriptionsMedicines ||
-      RecordCategory.otherRecords =>
-        RelevantDate(_day(documentDate), DateKind.printedOnDocument),
-    };
+RelevantDate relevantDateFor(
+  RecordCategory category, {
+  DocumentType? type,
+  DateTime? documentDate,
+  DateTime? reportDate,
+  DateTime? followUpDate,
+}) {
+  final printed = _day(documentDate), report = _day(reportDate);
+  return switch (category) {
+    RecordCategory.labTests => printed == null
+        ? RelevantDate(report, DateKind.reportDate)
+        : printed == report
+            ? RelevantDate(printed, DateKind.reportDate)
+            : RelevantDate(
+                printed,
+                type == DocumentType.labReport && report != null
+                    ? DateKind.collectionDate
+                    : DateKind.printedOnDocument,
+              ),
+    RecordCategory.billsReceipts => RelevantDate(printed, DateKind.billDate),
+    RecordCategory.appointments => followUpDate != null
+        ? RelevantDate(_day(followUpDate), DateKind.appointmentDate)
+        : RelevantDate(printed, DateKind.printedOnDocument),
+    RecordCategory.prescriptionsMedicines ||
+    RecordCategory.otherRecords =>
+      RelevantDate(printed, DateKind.printedOnDocument),
+  };
+}
+
+/// Newest event first; records without a date last. Ties keep a stable
+/// order: newest id first. Never ordered by upload date.
+int compareByEventDate(RelevantDate a, int aId, RelevantDate b, int bId) {
+  final da = a.date, db = b.date;
+  if (da != db) {
+    if (da == null) return 1;
+    if (db == null) return -1;
+    return db.compareTo(da);
+  }
+  return bId.compareTo(aId);
+}
 
 /// An appointment is filed under its own day.
 RelevantDate relevantDateOfAppointment(Appointment a) => RelevantDate(_day(a.date), DateKind.appointmentDate);

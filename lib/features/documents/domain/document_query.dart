@@ -108,7 +108,7 @@ class DocumentQuery {
       (type == null || doc.type == type) &&
       (category == null || RecordCategory.of(doc) == category) &&
       (hospitalId == null || doc.hospitalId == hospitalId) &&
-      _matchesDate(doc.documentDate, now ?? appNow()) &&
+      _matchesDate(relevantDateOfDocument(doc).date, now ?? appNow()) &&
       _matchesText(doc, searchableText, textElsewhere);
 
   /// Every word must appear in at least one searchable field, including

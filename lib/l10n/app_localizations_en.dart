@@ -1721,7 +1721,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detFileType => 'File type';
 
   @override
-  String get detAddedOn => 'Added to this app on';
+  String get detAddedOn => 'Uploaded on';
 
   @override
   String get detHowRead => 'How the details were read';
@@ -4220,6 +4220,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recDateUnknownHint => 'No date on these records';
 
   @override
+  String get recKindCollection => 'Collection date';
+
+  @override
   String get recKindReport => 'Report date';
 
   @override
@@ -4233,7 +4236,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String recAddedOn(String date) {
-    return 'Added on $date';
+    return 'Uploaded on $date';
   }
 
   @override

@@ -30,6 +30,7 @@ import '../../settings/presentation/settings_screen.dart';
 import '../../summary/presentation/doctor_summary_screen.dart';
 import '../../trends/presentation/trends_screen.dart';
 import '../../records/domain/hospital.dart';
+import '../../records/domain/record_category.dart';
 import '../../records/presentation/record_labels.dart';
 import 'filter_sheet.dart';
 import '../../../l10n/l10n.dart';
@@ -570,15 +571,72 @@ class _Filtered {
       (forPerson: forPerson, visible: visible, types: types);
 }
 
-/// Marker for the group of documents that have no document date.
+/// Marker for the group of documents whose event date is not known.
 class _UndatedHeader {
   const _UndatedHeader();
 }
 
-/// Documents arrive sorted newest first with undated documents last; a
-/// month header is shown whenever the month changes, and undated documents
-/// are grouped under "Date not specified". The import date is never used
-/// as the medical date.
+/// The timeline's order: documents by when the medical event happened
+/// ([relevantDateOfDocument]: report / collection / bill / appointment /
+/// printed date), newest first, ties newest id first; appointments merged
+/// in on their scheduled day (before that day's records). Documents with
+/// no stored date go to a separate "Date not known" section at the end,
+/// by title. The upload date is never used to place an entry.
+@visibleForTesting
+List<Object> timelineEntries(List<MedicalDocument> documents, List<Appointment> appointments) {
+  // Each record once, whatever lists it came from.
+  final seen = <int>{};
+  final withDates = [
+    for (final d in documents)
+      if (seen.add(d.id)) (relevantDateOfDocument(d), d),
+  ]..sort((a, b) => compareByEventDate(a.$1, a.$2.id, b.$1, b.$2.id));
+  final dated = [
+    for (final (r, d) in withDates)
+      if (r.date case final date?) (date, d),
+  ];
+  final undated = [
+    for (final (r, d) in withDates)
+      if (r.isUnknown) d,
+  ];
+  undated.sort((a, b) {
+    final t = a.title.toLowerCase().compareTo(b.title.toLowerCase());
+    return t != 0 ? t : b.id.compareTo(a.id);
+  });
+  final appts = [...appointments]
+    ..sort((a, b) {
+      final c = b.startsAt.compareTo(a.startsAt);
+      return c != 0 ? c : b.id.compareTo(a.id);
+    });
+  var ai = 0;
+  final merged = <(DateTime, Object)>[];
+  for (final entry in dated) {
+    while (ai < appts.length && !dateOnly(appts[ai].date).isBefore(entry.$1)) {
+      merged.add((appts[ai].date, appts[ai]));
+      ai++;
+    }
+    merged.add(entry);
+  }
+  for (; ai < appts.length; ai++) {
+    merged.add((appts[ai].date, appts[ai]));
+  }
+
+  final items = <Object>[];
+  DateTime? month;
+  for (final (d, item) in merged) {
+    if (month == null || month.year != d.year || month.month != d.month) {
+      month = DateTime(d.year, d.month);
+      items.add(month);
+    }
+    items.add(item);
+  }
+  if (undated.isNotEmpty) {
+    items.add(const _UndatedHeader());
+    items.addAll(undated);
+  }
+  return items;
+}
+
+/// The timeline entries ([timelineEntries]) with month headers.
 class _TimelineList extends StatelessWidget {
   const _TimelineList({
     required this.documents,
@@ -601,45 +659,11 @@ class _TimelineList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final undated = documents.where((d) => d.documentDate == null).toList();
     final names = {for (final p in people) p.id: p.name};
-    // Newest first, appointments merged in by date. On the same day an
-    // appointment comes before the records.
-    final appointments = showAppointments
-        ? (allAppointments.where((a) => person.matchesPersonId(a.personId)).toList()
-          ..sort((a, b) => b.startsAt.compareTo(a.startsAt)))
-        : const <Appointment>[];
-    final dated = <(DateTime, Object)>[
-      for (final d in documents)
-        if (d.documentDate != null) (d.documentDate!, d),
-    ];
-    var ai = 0;
-    final merged = <(DateTime, Object)>[];
-    for (final entry in dated) {
-      while (ai < appointments.length && !dateOnly(appointments[ai].date).isBefore(dateOnly(entry.$1))) {
-        merged.add((appointments[ai].date, appointments[ai]));
-        ai++;
-      }
-      merged.add(entry);
-    }
-    for (; ai < appointments.length; ai++) {
-      merged.add((appointments[ai].date, appointments[ai]));
-    }
-
-    final items = <Object>[];
-    DateTime? month;
-    for (final (d, item) in merged) {
-      if (month == null || month.year != d.year || month.month != d.month) {
-        month = DateTime(d.year, d.month);
-        items.add(month);
-      }
-      items.add(item);
-    }
-    if (undated.isNotEmpty) {
-      items.add(const _UndatedHeader());
-      items.addAll(undated);
-    }
-
+    final items = timelineEntries(
+      documents,
+      showAppointments ? allAppointments.where((a) => person.matchesPersonId(a.personId)).toList() : const [],
+    );
     // Entries fade up once, staggered, when the list first appears.
     return StaggerScope(
       child: ListView.builder(
@@ -649,7 +673,7 @@ class _TimelineList extends StatelessWidget {
         index: i,
         child: switch (items[i]) {
         final DateTime month => _MonthHeader(label: formatMonthYear(month), first: i == 0),
-        _UndatedHeader() => _MonthHeader(label: context.l10n.docDateNotSpecified, first: i == 0),
+        _UndatedHeader() => _MonthHeader(label: context.l10n.recDateUnknown, first: i == 0),
         final MedicalDocument doc => Padding(
           padding: const EdgeInsets.only(bottom: AppSpacing.md),
           child: DocumentCard(document: doc, personName: names[doc.personId], onTap: () => onOpen(doc)),

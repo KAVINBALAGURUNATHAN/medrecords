@@ -65,7 +65,9 @@ void main() {
 
       final rx = DocumentCardContent.of(_prescription());
       expect(rx.details, isEmpty);
-      expect(rx.date, 'Date not specified');
+      expect(rx.date, 'Date not known');
+      expect(rx.eventDate, isNull);
+      expect(rx.uploaded, 'Uploaded on 1 Jan 2026', reason: 'the upload date is secondary, never the event date');
       expect(rx.summary, documentSummaryLines(_prescription()));
       expect(rx.summary.single, startsWith('2 medicines'));
     });
@@ -99,8 +101,9 @@ void main() {
       ),
     ));
     expect(tester.takeException(), isNull);
-    final date = tester.widget<Text>(find.text('4 March 2026'));
+    final date = tester.widget<Text>(find.text('4 March 2026 · Date on document'));
     expect(date.maxLines, 2);
+    expect(find.text('Uploaded on 1 Jan 2026'), findsOneWidget);
   });
 
   test('test-name helpers give the same results with precompiled patterns', () {

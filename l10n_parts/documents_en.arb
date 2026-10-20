@@ -631,7 +631,7 @@
   "detPatientId": "Hospital patient ID (UHID / MR number)",
   "detVisitId": "Visit ID",
   "detFileType": "File type",
-  "detAddedOn": "Added to this app on",
+  "detAddedOn": "Uploaded on",
   "detHowRead": "How the details were read",
   "detExtractedText": "Text read from the document",
   "detWhoFor": "Who is this for?",

@@ -278,7 +278,7 @@ void main() {
       // The bar names hospital and date: the cards do not repeat them.
       expect(find.text('Apollo Hospital'), findsNothing);
       expect(find.textContaining('20 October 2026'), findsNothing);
-      expect(find.text('Added on 2 Oct 2026'), findsNWidgets(2));
+      expect(find.text('Uploaded on 2 Oct 2026'), findsNWidgets(2));
       expect(find.text('Read from the PDF text'), findsNWidgets(2));
       expect(find.text('Checked by you'), findsNWidgets(2));
       expect(find.byKey(ValueKey('createVisit-${recordsDay.toIso8601String()}')), findsOneWidget);
@@ -439,7 +439,7 @@ void main() {
       expect(inCard('plain', find.text('20 October 2026 · Bill date')), findsOneWidget);
       expect(inCard('ctx', find.text('Apollo Hospital')), findsNothing);
       expect(inCard('ctx', find.textContaining('20 October 2026')), findsNothing);
-      expect(inCard('ctx', find.text('Added on 2 Oct 2026')), findsOneWidget);
+      expect(inCard('ctx', find.text('Uploaded on 2 Oct 2026')), findsOneWidget);
       expect(inCard('ctx', find.text('Checked by you')), findsOneWidget);
       expect(inCard('apptCtx', find.text('Dr. Synthetic Meena')), findsOneWidget);
       expect(inCard('apptCtx', find.text('10:30')), findsOneWidget, reason: 'the time still adds information');

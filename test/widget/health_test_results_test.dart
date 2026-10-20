@@ -56,7 +56,7 @@ MedicalDocument _doc(
     );
 
 final _docs = [
-  // Report date (3 Aug) differs from the printed date (1 Aug): 3 Aug is used.
+  // Collected 1 Aug, reported 3 Aug: the collection date (1 Aug) is used.
   _doc(10, 'Blood test August', personId: 1, documentDate: DateTime(2026, 8, 1), reportDate: DateTime(2026, 8, 3),
       hospital: 'CITY LAB PVT', hospitalId: 7, labs: const [
     LabResult(testName: 'Hemoglobin', value: '11.2', unit: 'g/dL', referenceRange: '12 - 15'),
@@ -162,13 +162,13 @@ void main() {
     expect(find.text('Blood test August'), findsNothing);
     expect(find.text('Blood test May'), findsNothing);
 
-    // Hemoglobin once, with its latest (report date 3 Aug, never the
-    // printed 1 Aug or the upload date) and previous value.
+    // Hemoglobin once, with its latest (collection date 1 Aug, never the
+    // later report date 3 Aug or the upload date) and previous value.
     // Twice: its card in Blood count and the "outside the range" shortcut.
     expect(find.text('Hemoglobin'), findsNWidgets(2));
     expect(find.text('11.2 g/dL'), findsNWidgets(2));
-    expect(find.text('3 August 2026'), findsWidgets);
-    expect(find.text('1 August 2026'), findsNothing);
+    expect(find.text('1 August 2026'), findsWidgets);
+    expect(find.text('3 August 2026'), findsNothing);
     expect(find.text('Previous: 12.5 g/dL, 10 May 2026'), findsOneWidget);
     expect(find.text('Lower than previous'), findsOneWidget);
     expect(find.text('2 results · See details'), findsOneWidget);
@@ -209,7 +209,7 @@ void main() {
     expect(find.text('1 test'), findsNWidgets(2));
     expect(_y(tester, 'Blood count'), lessThan(_y(tester, 'Thyroid')));
     expect(_y(tester, 'Thyroid'), lessThan(_y(tester, 'Urine')));
-    // Hemoglobin (3 Aug) before Platelets (10 May), though both in Blood count.
+    // Hemoglobin (1 Aug) before Platelets (10 May), though both in Blood count.
     final hb = tester.getTopLeft(find.byKey(const ValueKey('test-hemoglobin||g/dl'))).dy;
     final plt = tester.getTopLeft(find.byKey(const ValueKey('test-platelets||'))).dy;
     expect(hb, lessThan(plt));
@@ -224,7 +224,7 @@ void main() {
     expect(find.descendant(of: section, matching: find.text('Hemoglobin')), findsOneWidget);
     expect(find.descendant(of: section, matching: find.text('11.2 g/dL')), findsOneWidget);
     expect(find.descendant(of: section, matching: find.text('Low')), findsOneWidget);
-    expect(find.descendant(of: section, matching: find.text('3 August 2026')), findsOneWidget);
+    expect(find.descendant(of: section, matching: find.text('1 August 2026')), findsOneWidget);
     // TSH's range has a unit in it: no flag, not listed. Undated creatinine is not listed.
     expect(find.descendant(of: section, matching: find.text('TSH (Thyroid Stimulating Hormone)')), findsNothing);
     expect(find.descendant(of: section, matching: find.text('Creatinine')), findsNothing);
@@ -362,9 +362,9 @@ void main() {
     final chart = tester.widget<TrendChart>(find.byType(TrendChart));
     expect(chart.trend.unit, 'g/dL');
     expect([for (final p in chart.trend.points) p.valueText], ['12.5', '11.2']);
-    expect([for (final p in chart.trend.points) p.date], [DateTime(2026, 5, 10), DateTime(2026, 8, 3)]);
+    expect([for (final p in chart.trend.points) p.date], [DateTime(2026, 5, 10), DateTime(2026, 8, 1)]);
     expect(find.text('All results'), findsOneWidget);
-    expect(_y(tester, '3 August 2026'), lessThan(_y(tester, '10 May 2026')), reason: 'newest first');
+    expect(_y(tester, '1 August 2026'), lessThan(_y(tester, '10 May 2026')), reason: 'newest first');
     expect(find.text('Blood test August'), findsOneWidget);
     await _tap(tester, find.text('12.5 g/dL'));
     expect(find.byType(DocumentDetailsScreen), findsOneWidget);

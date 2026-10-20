@@ -2867,7 +2867,7 @@ abstract class AppLocalizations {
   /// No description provided for @detAddedOn.
   ///
   /// In en, this message translates to:
-  /// **'Added to this app on'**
+  /// **'Uploaded on'**
   String get detAddedOn;
 
   /// No description provided for @detHowRead.
@@ -6608,6 +6608,12 @@ abstract class AppLocalizations {
   /// **'No date on these records'**
   String get recDateUnknownHint;
 
+  /// No description provided for @recKindCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Collection date'**
+  String get recKindCollection;
+
   /// No description provided for @recKindReport.
   ///
   /// In en, this message translates to:
@@ -6635,7 +6641,7 @@ abstract class AppLocalizations {
   /// No description provided for @recAddedOn.
   ///
   /// In en, this message translates to:
-  /// **'Added on {date}'**
+  /// **'Uploaded on {date}'**
   String recAddedOn(String date);
 
   /// No description provided for @recSourcePdf.

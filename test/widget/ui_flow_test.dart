@@ -452,7 +452,7 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('undated document is grouped under "Date not specified"',
+  testWidgets('undated document is grouped under "Date not known"',
       (tester) async {
     await pumpApp(tester, [
       ...sample,
@@ -463,8 +463,10 @@ void main() {
         scrollable: find.byWidgetPredicate(
             (w) => w is Scrollable && w.axisDirection == AxisDirection.down));
     // One group header and one card date line.
-    expect(find.text('Date not specified'), findsNWidgets(2));
-    // The import date is never presented as the medical date.
+    expect(find.text('Date not known'), findsNWidgets(2));
+    // The import date is never presented as the medical date: only as
+    // the secondary "Uploaded on".
+    expect(find.text('Uploaded on 15 Aug 2026'), findsOneWidget);
     expect(find.text('15 August 2026'), findsNothing);
     expect(find.text('August 2026'), findsNothing);
   });

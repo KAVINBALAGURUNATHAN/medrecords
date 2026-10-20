@@ -58,7 +58,8 @@ void main() {
       }
     });
 
-    MedicalDocument doc(DocumentType type, {DateTime? date, DateTime? report, bool meds = false}) => MedicalDocument(
+    MedicalDocument doc(DocumentType type, {DateTime? date, DateTime? report, DateTime? followUp, bool meds = false}) =>
+        MedicalDocument(
           id: 1,
           type: type,
           title: 'Synthetic',
@@ -67,12 +68,30 @@ void main() {
           createdAt: DateTime(2026, 10, 1, 9, 30), // upload date: never used
           documentDate: date,
           reportDate: report,
+          followUpDate: followUp,
           medicines: meds ? const [Medicine(name: 'Synthetic Tab 5mg')] : const [],
         );
 
     test('relevant date and its kind per category; never the upload date', () {
+      // Lab: collection date (stored apart from a different report date),
+      // else the report date, else the date on the document.
       expect(relevantDateOfDocument(doc(DocumentType.labReport, date: DateTime(2026, 9, 1), report: DateTime(2026, 9, 3))),
+          RelevantDate(DateTime(2026, 9, 1), DateKind.collectionDate));
+      expect(relevantDateOfDocument(doc(DocumentType.labReport, date: DateTime(2026, 9, 3, 10), report: DateTime(2026, 9, 3))),
           RelevantDate(DateTime(2026, 9, 3), DateKind.reportDate));
+      expect(relevantDateOfDocument(doc(DocumentType.labReport, report: DateTime(2026, 9, 3))),
+          RelevantDate(DateTime(2026, 9, 3), DateKind.reportDate));
+      // A scan's own date is not called a collection date.
+      expect(relevantDateOfDocument(doc(DocumentType.scan, date: DateTime(2026, 9, 1), report: DateTime(2026, 9, 3))),
+          RelevantDate(DateTime(2026, 9, 1), DateKind.printedOnDocument));
+      // Appointment slip: the appointment date it states, else the printed date.
+      expect(relevantDateOfDocument(doc(DocumentType.appointment, date: DateTime(2026, 9, 1), followUp: DateTime(2026, 11, 2))),
+          RelevantDate(DateTime(2026, 11, 2), DateKind.appointmentDate));
+      expect(relevantDateOfDocument(doc(DocumentType.appointment, date: DateTime(2026, 9, 1))),
+          RelevantDate(DateTime(2026, 9, 1), DateKind.printedOnDocument));
+      // A follow-up date on a prescription is the next visit, not this one.
+      expect(relevantDateOfDocument(doc(DocumentType.prescription, date: DateTime(2026, 9, 1), followUp: DateTime(2026, 10, 1))),
+          RelevantDate(DateTime(2026, 9, 1), DateKind.printedOnDocument));
       expect(relevantDateOfDocument(doc(DocumentType.labReport, date: DateTime(2026, 9, 1))),
           RelevantDate(DateTime(2026, 9, 1), DateKind.printedOnDocument));
       expect(relevantDateOfDocument(doc(DocumentType.invoice, date: DateTime(2026, 9, 2))),

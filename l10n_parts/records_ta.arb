@@ -18,6 +18,7 @@
   "recLatest": "சமீபத்தியது: {date}",
   "recDateUnknown": "தேதி தெரியவில்லை",
   "recDateUnknownHint": "இந்தப் பதிவுகளில் தேதி இல்லை",
+  "recKindCollection": "மாதிரி எடுத்த தேதி",
   "recKindReport": "ரிப்போர்ட் தேதி",
   "recKindBill": "பில் தேதி",
   "recKindAppointment": "சந்திப்பு தேதி",

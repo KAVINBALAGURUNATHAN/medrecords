@@ -1297,7 +1297,7 @@
   "detPatientId": "Hospital patient ID (UHID / MR number)",
   "detVisitId": "Visit ID",
   "detFileType": "File type",
-  "detAddedOn": "Added to this app on",
+  "detAddedOn": "Uploaded on",
   "detHowRead": "How the details were read",
   "detExtractedText": "Text read from the document",
   "detWhoFor": "Who is this for?",
@@ -3166,11 +3166,12 @@
   },
   "recDateUnknown": "Date not known",
   "recDateUnknownHint": "No date on these records",
+  "recKindCollection": "Collection date",
   "recKindReport": "Report date",
   "recKindBill": "Bill date",
   "recKindAppointment": "Appointment date",
   "recKindPrinted": "Date on document",
-  "recAddedOn": "Added on {date}",
+  "recAddedOn": "Uploaded on {date}",
   "@recAddedOn": {
     "placeholders": {
       "date": {

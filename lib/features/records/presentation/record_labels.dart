@@ -37,6 +37,7 @@ extension RecordCategoryLabels on RecordCategory {
 
 /// "Report date", "Bill date", ...
 String dateKindLabel(DateKind kind, AppLocalizations l) => switch (kind) {
+      DateKind.collectionDate => l.recKindCollection,
       DateKind.reportDate => l.recKindReport,
       DateKind.billDate => l.recKindBill,
       DateKind.appointmentDate => l.recKindAppointment,

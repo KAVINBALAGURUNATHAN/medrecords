@@ -53,7 +53,7 @@ class DriftRecordsBrowser implements RecordsBrowser {
     final (docWhere, docVars) = personClause(filter, 'd.person_id');
     final catSql = documentCategorySql;
     final docRows = await _db.customSelect(
-      'SELECT d.id, d.person_id, d.document_type, d.title, d.document_date, d.report_date, d.hospital, '
+      'SELECT d.id, d.person_id, d.document_type, d.title, d.document_date, d.report_date, d.follow_up_date, d.hospital, '
       'd.hospital_id, h.name AS hospital_name, h.location AS hospital_location, d.hospital_visit_id, '
       'd.extraction_source, d.extraction_engine, d.created_at, '
       '$catSql AS category '
@@ -75,8 +75,10 @@ class DriftRecordsBrowser implements RecordsBrowser {
         documentType: DocumentType.fromName(r.read<String>('document_type')),
         relevantDate: relevantDateFor(
           cat,
+          type: DocumentType.fromName(r.read<String>('document_type')),
           documentDate: r.readNullable<DateTime>('document_date'),
           reportDate: r.readNullable<DateTime>('report_date'),
+          followUpDate: r.readNullable<DateTime>('follow_up_date'),
         ),
         hospitalId: r.readNullable<int>('hospital_id'),
         hospitalName: r.readNullable<String>('hospital_name'),

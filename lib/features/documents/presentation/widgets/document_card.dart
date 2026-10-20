@@ -13,6 +13,8 @@ import '../../../trends/domain/lab_values.dart';
 import '../../domain/medical_details.dart';
 import '../../domain/medical_document.dart';
 import '../../domain/medicine_readable.dart';
+import '../../../records/domain/record_category.dart';
+import '../../../records/presentation/record_labels.dart';
 import '../../../translate/presentation/translation_widgets.dart';
 
 extension DocumentTypeIcon on DocumentType {
@@ -114,6 +116,8 @@ class DocumentCardContent {
     required this.title,
     required this.details,
     required this.date,
+    required this.eventDate,
+    required this.uploaded,
     required this.lab,
     required this.summary,
     required this.semanticLabel,
@@ -129,8 +133,13 @@ class DocumentCardContent {
   static final _cache = Expando<DocumentCardContent>('DocumentCardContent');
 
   factory DocumentCardContent._compute(MedicalDocument document) {
-    final documentDate = document.documentDate;
-    final date = documentDate == null ? currentL10n.docDateNotSpecified : formatLongDate(documentDate);
+    // When it happened (never the upload date), and which date that is.
+    final relevant = relevantDateOfDocument(document);
+    final eventDate = relevant.date;
+    final date = eventDate == null
+        ? currentL10n.recDateUnknown
+        : '${formatLongDate(eventDate)} · ${dateKindLabel(relevant.kind, currentL10n)}';
+    final uploaded = currentL10n.recAddedOn(formatShortDate(document.createdAt));
     // A generic title ("Lab Report") only repeats the type: lead with the
     // hospital instead, which is how people recognise a report.
     final genericTitle = document.title.trim().toLowerCase() == document.type.label.toLowerCase();
@@ -146,6 +155,8 @@ class DocumentCardContent {
       title: title,
       details: details,
       date: date,
+      eventDate: eventDate,
+      uploaded: uploaded,
       lab: lab,
       summary: document.labResults.isEmpty ? summaryLines : const <String>[],
       semanticLabel: [
@@ -154,6 +165,7 @@ class DocumentCardContent {
         date,
         if (details.isNotEmpty) details,
         ...summaryLines,
+        uploaded,
       ].join(', '),
     );
   }
@@ -164,7 +176,16 @@ class DocumentCardContent {
 
   /// Hospital and doctor, when they exist ("" otherwise).
   final String details;
+
+  /// "12 March 2026 · Report date", or "Date not known".
   final String date;
+
+  /// The day the medical event happened ([relevantDateOfDocument]); null
+  /// when the record has no stored date.
+  final DateTime? eventDate;
+
+  /// "Uploaded on 2 Oct 2026": secondary, never the event date.
+  final String uploaded;
   final ({List<CardLabRow> rows, int more}) lab;
 
   /// Summary lines for records without lab results.
@@ -195,14 +216,14 @@ class DocumentCard extends StatelessWidget {
     final lab = content.lab;
     final muted = theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary);
     final personName = this.personName;
-    final documentDate = document.documentDate;
+    final eventDate = content.eventDate;
     // "Today", "3 days ago"… next to the full date, for recent records.
-    final relative = documentDate == null ? null : relativePastDay(documentDate);
+    final relative = eventDate == null ? null : relativePastDay(eventDate);
     final date = Text(
       relative == null ? content.date : '$relative · ${content.date}',
       maxLines: 2,
       overflow: TextOverflow.ellipsis,
-      style: documentDate == null
+      style: eventDate == null
           ? muted
           : theme.textTheme.bodyMedium?.copyWith(
               color: AppColors.text,
@@ -296,6 +317,8 @@ class DocumentCard extends StatelessWidget {
                   const SizedBox(height: AppSpacing.sm),
                   _Tag(personName, icon: AppIcons.person),
                 ],
+                const SizedBox(height: AppSpacing.xs),
+                Text(content.uploaded, maxLines: 2, overflow: TextOverflow.ellipsis, style: muted),
               ],
             ),
           ),

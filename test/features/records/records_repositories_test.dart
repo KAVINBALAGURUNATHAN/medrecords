@@ -275,7 +275,8 @@ void main() {
       final asha = await people.add(name: 'Synthetic Asha');
       final ravi = await people.add(name: 'Synthetic Ravi');
       final day = DateTime(2026, 9, 10);
-      final lab = await addDoc(personId: asha.id, hospital: 'Apollo Hospital', reportDate: day, date: DateTime(2026, 9, 9));
+      // Collected on the day, reported later: filed under the collection day.
+      final lab = await addDoc(personId: asha.id, hospital: 'Apollo Hospital', reportDate: DateTime(2026, 9, 12), date: day);
       final bill = await addDoc(personId: asha.id, type: DocumentType.invoice, hospital: 'APOLLO HOSPITALS', date: day);
       final ap = await appointments.add(AppointmentDraft(date: day, personId: asha.id, hospital: 'Apollo Hospital'));
       // Same hospital and day, other person: never grouped with Asha.
@@ -311,7 +312,7 @@ void main() {
       final aLab = await addDoc(personId: asha.id, hospital: 'Apollo Hospital', date: day);
       final rLab = await addDoc(personId: ravi.id, hospital: 'Apollo Hospital', date: day);
       final aLab2 =
-          await addDoc(personId: asha.id, hospital: 'Apollo Hospital', date: DateTime(2026, 8, 1), reportDate: DateTime(2026, 8, 3));
+          await addDoc(personId: asha.id, hospital: 'Apollo Hospital', reportDate: DateTime(2026, 8, 3));
       final aUndated = await addDoc(personId: asha.id, type: DocumentType.scan, hospital: 'Apollo Hospital');
       final aNoHosp = await addDoc(personId: asha.id, date: day);
       await addDoc(personId: asha.id, type: DocumentType.prescription, date: day);

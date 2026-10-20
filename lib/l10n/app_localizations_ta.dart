@@ -4251,6 +4251,9 @@ class AppLocalizationsTa extends AppLocalizations {
   String get recDateUnknownHint => 'இந்தப் பதிவுகளில் தேதி இல்லை';
 
   @override
+  String get recKindCollection => 'மாதிரி எடுத்த தேதி';
+
+  @override
   String get recKindReport => 'ரிப்போர்ட் தேதி';
 
   @override
