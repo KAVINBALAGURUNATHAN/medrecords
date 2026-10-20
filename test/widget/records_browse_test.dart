@@ -3,19 +3,23 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:medrecords/app_scope.dart';
 import 'package:medrecords/core/theme/app_theme.dart';
 import 'package:medrecords/features/appointments/domain/appointment.dart';
+import 'package:medrecords/features/appointments/presentation/appointment_details_screen.dart';
 import 'package:medrecords/features/appointments/presentation/appointment_form_screen.dart';
 import 'package:medrecords/features/documents/data/local_document_search.dart';
 import 'package:medrecords/features/documents/domain/document_query.dart';
 import 'package:medrecords/features/documents/domain/document_type.dart';
 import 'package:medrecords/features/documents/domain/medical_details.dart';
 import 'package:medrecords/features/documents/domain/medical_document.dart';
+import 'package:medrecords/features/documents/presentation/document_details_screen.dart';
 import 'package:medrecords/features/documents/presentation/review_document_screen.dart';
 import 'package:medrecords/features/people/application/active_person.dart';
 import 'package:medrecords/features/people/domain/person.dart';
 import 'package:medrecords/features/records/application/records_view_mode.dart';
 import 'package:medrecords/features/records/domain/hospital.dart';
 import 'package:medrecords/features/records/domain/hospital_name.dart';
+import 'package:medrecords/features/records/domain/record_browse.dart';
 import 'package:medrecords/features/records/domain/record_category.dart';
+import 'package:medrecords/features/records/presentation/browse_widgets.dart';
 import 'package:medrecords/features/records/presentation/hospital_picker.dart';
 import 'package:medrecords/features/records/presentation/hospitals_settings_screen.dart';
 import 'package:medrecords/features/records/presentation/records_browse_screens.dart';
@@ -83,7 +87,15 @@ List<Person> _people() => [
   Person(id: 2, name: 'Test Ravi', relation: 'Son', createdAt: DateTime(2026, 1, 1)),
 ];
 
-RecordsEnv recordsWorld({List<HospitalVisit>? visits, bool linked = false}) {
+/// Extra records for Kanimozhi's lab tests: a second Apollo date (one
+/// record) and a dated record with no hospital, so Apollo and "Hospital
+/// not known" each have two date groups.
+List<MedicalDocument> moreDates() => [
+  _doc(7, 'Lipid K', personId: 1, date: DateTime(2026, 8, 5), hospitalId: 1, hospital: 'Apollo Hospital'),
+  _doc(8, 'Urine K', personId: 1, date: DateTime(2026, 7, 1)),
+];
+
+RecordsEnv recordsWorld({List<HospitalVisit>? visits, bool linked = false, List<MedicalDocument> extra = const []}) {
   final docs = [
     _doc(
       1,
@@ -108,6 +120,7 @@ RecordsEnv recordsWorld({List<HospitalVisit>? visits, bool linked = false}) {
       hospital: 'City Lab',
       medicines: const [Medicine(name: 'Synthetol 500')],
     ),
+    ...extra,
   ];
   final appointments = [
     Appointment(
@@ -223,7 +236,7 @@ void main() {
   setUpAll(initAppDateFormatting);
 
   group('By category navigation', () {
-    testWidgets('Person -> Category -> Hospital -> Date -> Records shows only that person', (tester) async {
+    testWidgets('Person -> Category -> Hospital (one date) -> Records shows only that person', (tester) async {
       await pumpRecords(tester, const RecordsTab(), person: const PersonFilter.person(1));
       expect(find.text('By category'), findsOneWidget);
       expect(find.text('Timeline'), findsOneWidget);
@@ -240,63 +253,197 @@ void main() {
       expect(find.text('Apollo Hospital'), findsOneWidget);
       expect(find.text('Chennai'), findsOneWidget);
       expect(find.text('Hospital not known'), findsOneWidget);
+      // One date each: shown plainly, never as "Latest".
+      expect(find.text('20 Oct 2026'), findsOneWidget);
+      expect(find.text('Date not known'), findsOneWidget);
+      expect(find.textContaining('Latest'), findsNothing);
+      expect(find.text('2 records'), findsOneWidget);
       // Unknown bucket last.
       expect(
         tester.getTopLeft(find.text('Hospital not known')).dy,
         greaterThan(tester.getTopLeft(find.text('Apollo Hospital')).dy),
       );
 
+      // One date with two records: straight to the records (no Dates screen).
       await _tap(tester, find.byKey(const ValueKey('hospitalTile-1')));
-      expect(find.text('Kanimozhi · Lab tests · Apollo Hospital'), findsOneWidget);
-      expect(find.text('20 October 2026'), findsOneWidget);
-      expect(find.text('Date on document / Report date'), findsOneWidget);
-
-      await _tap(tester, find.byKey(ValueKey('dateGroup-${recordsDay.toIso8601String()}')));
+      expect(find.byType(HospitalDatesScreen), findsNothing);
+      expect(find.byType(DateRecordsScreen), findsOneWidget);
+      expect(
+        find.descendant(of: find.byType(AppBar), matching: find.text('Kanimozhi · Lab tests · Apollo Hospital · 20 Oct 2026')),
+        findsOneWidget,
+      );
       expect(find.text('Blood count K'), findsOneWidget);
       expect(find.text('Thyroid K'), findsOneWidget);
       expect(find.text('Blood count R'), findsNothing, reason: 'another patient at the same hospital and date');
-      expect(find.text('20 October 2026 · Report date'), findsOneWidget);
-      expect(find.text('20 October 2026 · Date on document'), findsOneWidget);
+      // The bar names hospital and date: the cards do not repeat them.
+      expect(find.text('Apollo Hospital'), findsNothing);
+      expect(find.textContaining('20 October 2026'), findsNothing);
       expect(find.text('Added on 2 Oct 2026'), findsNWidgets(2));
       expect(find.text('Read from the PDF text'), findsNWidgets(2));
       expect(find.text('Checked by you'), findsNWidgets(2));
+      expect(find.byKey(ValueKey('createVisit-${recordsDay.toIso8601String()}')), findsOneWidget);
+
+      Navigator.of(tester.element(find.byType(DateRecordsScreen))).pop();
+      await settleRecords(tester);
+      expect(find.byType(CategoryHospitalsScreen), findsOneWidget, reason: 'back returns to the hospitals');
     });
 
-    testWidgets('the second patient sees only their records', (tester) async {
+    testWidgets('a hospital with one date and one record opens the record; back returns to the hospitals', (
+      tester,
+    ) async {
       await pumpRecords(tester, const RecordsTab(), person: const PersonFilter.person(2));
       await _tap(tester, find.byKey(const ValueKey('categoryTile-labTests')));
       expect(find.text('Hospital not known'), findsNothing);
       await _tap(tester, find.byKey(const ValueKey('hospitalTile-1')));
-      await _tap(tester, find.byKey(ValueKey('dateGroup-${recordsDay.toIso8601String()}')));
-      expect(find.text('Blood count R'), findsOneWidget);
+      expect(find.byType(DocumentDetailsScreen), findsOneWidget);
+      expect(find.byType(HospitalDatesScreen), findsNothing);
+      expect(find.byType(DateRecordsScreen), findsNothing);
+      expect(find.text('Blood count R'), findsWidgets);
       expect(find.text('Blood count K'), findsNothing);
-      expect(find.text('Thyroid K'), findsNothing);
+      Navigator.of(tester.element(find.byType(DocumentDetailsScreen))).pop();
+      await settleRecords(tester);
+      expect(find.byType(CategoryHospitalsScreen), findsOneWidget);
+      expect(find.byType(DocumentDetailsScreen), findsNothing);
     });
 
-    testWidgets('unknown hospital and unknown date buckets are reachable', (tester) async {
+    testWidgets('unknown hospital with one undated record opens it directly', (tester) async {
       await pumpRecords(tester, const RecordsTab(), person: const PersonFilter.person(1));
       await _tap(tester, find.byKey(const ValueKey('categoryTile-labTests')));
       await _tap(tester, find.byKey(const ValueKey('hospitalTile-unknown')));
-      expect(find.text('Date not known'), findsOneWidget);
-      expect(find.text('No date on these records'), findsOneWidget);
-      await _tap(tester, find.byKey(const ValueKey('dateGroup-unknown')));
-      expect(find.text('Old scan K'), findsOneWidget);
-      expect(find.text('Date not known'), findsWidgets);
+      expect(find.byType(DocumentDetailsScreen), findsOneWidget);
+      expect(find.text('Old scan K'), findsWidgets);
+      Navigator.of(tester.element(find.byType(DocumentDetailsScreen))).pop();
+      await settleRecords(tester);
+      expect(find.byType(CategoryHospitalsScreen), findsOneWidget);
     });
 
-    testWidgets('bills show "Bill date"; appointments list appointments with "Appointment date"', (tester) async {
+    testWidgets('several dates: hospital card shows "Latest", the Dates screen lists them', (tester) async {
+      await pumpRecords(
+        tester,
+        const RecordsTab(),
+        env: recordsWorld(extra: moreDates()),
+        person: const PersonFilter.person(1),
+      );
+      await _tap(tester, find.byKey(const ValueKey('categoryTile-labTests')));
+      expect(find.text('Latest: 20 Oct 2026'), findsOneWidget, reason: 'Apollo: 2 dates');
+      expect(find.text('Latest: 1 Jul 2026'), findsOneWidget, reason: 'not known: a date and no date');
+      expect(find.text('3 records'), findsOneWidget);
+
+      await _tap(tester, find.byKey(const ValueKey('hospitalTile-1')));
+      expect(find.byType(HospitalDatesScreen), findsOneWidget);
+      expect(find.text('Kanimozhi · Lab tests · Apollo Hospital'), findsOneWidget);
+      expect(find.text('Apollo Hospital'), findsNothing, reason: 'no heading repeating the bar');
+      expect(find.text('20 October 2026'), findsOneWidget);
+      expect(find.text('5 August 2026'), findsOneWidget);
+      expect(find.text('Date on document / Report date'), findsOneWidget);
+      // Create visit only for the date with two records.
+      expect(find.byKey(ValueKey('createVisit-${recordsDay.toIso8601String()}')), findsOneWidget);
+      expect(find.byKey(ValueKey('createVisit-${DateTime(2026, 8, 5).toIso8601String()}')), findsNothing);
+
+      // One record on 5 Aug: opens it; back returns to the dates.
+      await _tap(tester, find.byKey(ValueKey('dateGroup-${DateTime(2026, 8, 5).toIso8601String()}')));
+      expect(find.byType(DocumentDetailsScreen), findsOneWidget);
+      expect(find.byType(DateRecordsScreen), findsNothing);
+      Navigator.of(tester.element(find.byType(DocumentDetailsScreen))).pop();
+      await settleRecords(tester);
+      expect(find.byType(HospitalDatesScreen), findsOneWidget);
+
+      // Two records on 20 Oct: the list.
+      await _tap(tester, find.byKey(ValueKey('dateGroup-${recordsDay.toIso8601String()}')));
+      expect(find.byType(DateRecordsScreen), findsOneWidget);
+      expect(find.text('Blood count K'), findsOneWidget);
+      expect(find.text('Thyroid K'), findsOneWidget);
+    });
+
+    testWidgets('Dates screen: breadcrumb in the bar, in full below only when the bar cuts it', (tester) async {
+      Future<void> pumpDates(Size size) => pumpRecords(
+        tester,
+        const HospitalDatesScreen(
+          filter: PersonFilter.person(1),
+          category: RecordCategory.labTests,
+          hospital: HospitalRef.hospital(1),
+          hospitalName: 'Apollo Hospital',
+          personName: 'Kanimozhi',
+        ),
+        env: recordsWorld(extra: moreDates()),
+        size: size,
+      );
+      const crumb = 'Kanimozhi · Lab tests · Apollo Hospital';
+      await pumpDates(const Size(2400, 4000));
+      expect(find.descendant(of: find.byType(AppBar), matching: find.text(crumb)), findsOneWidget);
+      expect(find.byKey(const ValueKey('fullCrumb')), findsNothing, reason: 'fits in the bar: not repeated');
+      expect(find.text('Apollo Hospital'), findsNothing, reason: 'no separate hospital heading');
+
+      await pumpDates(const Size(360, 740));
+      expect(find.byKey(const ValueKey('fullCrumb')), findsOneWidget, reason: 'cut in the bar: readable in full');
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('unknown hospital and unknown date buckets with several dates', (tester) async {
+      await pumpRecords(
+        tester,
+        const RecordsTab(),
+        env: recordsWorld(extra: moreDates()),
+        person: const PersonFilter.person(1),
+      );
+      await _tap(tester, find.byKey(const ValueKey('categoryTile-labTests')));
+      await _tap(tester, find.byKey(const ValueKey('hospitalTile-unknown')));
+      expect(find.byType(HospitalDatesScreen), findsOneWidget);
+      expect(find.text('Date not known'), findsOneWidget);
+      expect(find.text('No date on these records'), findsOneWidget);
+      expect(find.text('1 July 2026'), findsOneWidget);
+      await _tap(tester, find.byKey(const ValueKey('dateGroup-unknown')));
+      expect(find.byType(DocumentDetailsScreen), findsOneWidget, reason: 'one undated record opens directly');
+      expect(find.text('Old scan K'), findsWidgets);
+    });
+
+    testWidgets('bills and appointments with one record open directly', (tester) async {
       await pumpRecords(tester, const RecordsTab(), person: const PersonFilter.person(1));
       await _tap(tester, find.byKey(const ValueKey('categoryTile-billsReceipts')));
+      expect(find.text('20 Oct 2026'), findsOneWidget);
       await _tap(tester, find.byKey(const ValueKey('hospitalTile-1')));
-      expect(find.text('Bill date'), findsOneWidget);
-      Navigator.of(tester.element(find.text('Bill date'))).popUntil((r) => r.isFirst);
+      expect(find.byType(DocumentDetailsScreen), findsOneWidget);
+      Navigator.of(tester.element(find.byType(DocumentDetailsScreen))).popUntil((r) => r.isFirst);
       await settleRecords(tester);
       await _tap(tester, find.byKey(const ValueKey('categoryTile-appointments')));
       await _tap(tester, find.byKey(const ValueKey('hospitalTile-1')));
-      expect(find.text('Appointment date'), findsOneWidget);
-      await _tap(tester, find.byKey(ValueKey('dateGroup-${recordsDay.toIso8601String()}')));
-      expect(find.text('Dr. Synthetic Meena'), findsOneWidget);
-      expect(find.text('20 October 2026 · 10:30 · Appointment date'), findsOneWidget);
+      expect(find.byType(AppointmentDetailsScreen), findsOneWidget, reason: 'the scheduled visit opens directly');
+      expect(find.byType(DateRecordsScreen), findsNothing);
+    });
+
+    testWidgets('record cards elsewhere keep hospital and date; in context they leave them out', (tester) async {
+      final env = recordsWorld();
+      final apptEntry = (await env.world.browser.entries(
+        const PersonFilter.person(1),
+        category: RecordCategory.appointments,
+      )).single;
+      final docEntry = (await env.world.browser.entries(
+        const PersonFilter.person(1),
+        category: RecordCategory.billsReceipts,
+      )).single;
+      await pumpRecords(
+        tester,
+        Scaffold(
+          body: ListView(
+            children: [
+              RecordEntryCard(key: const ValueKey('plain'), entry: docEntry),
+              RecordEntryCard(key: const ValueKey('ctx'), entry: docEntry, inHospitalDateContext: true),
+              RecordEntryCard(key: const ValueKey('apptCtx'), entry: apptEntry, inHospitalDateContext: true),
+            ],
+          ),
+        ),
+        env: env,
+      );
+      Finder inCard(String key, Finder f) => find.descendant(of: find.byKey(ValueKey(key)), matching: f);
+      expect(inCard('plain', find.text('Apollo Hospital')), findsOneWidget);
+      expect(inCard('plain', find.text('20 October 2026 · Bill date')), findsOneWidget);
+      expect(inCard('ctx', find.text('Apollo Hospital')), findsNothing);
+      expect(inCard('ctx', find.textContaining('20 October 2026')), findsNothing);
+      expect(inCard('ctx', find.text('Added on 2 Oct 2026')), findsOneWidget);
+      expect(inCard('ctx', find.text('Checked by you')), findsOneWidget);
+      expect(inCard('apptCtx', find.text('Dr. Synthetic Meena')), findsOneWidget);
+      expect(inCard('apptCtx', find.text('10:30')), findsOneWidget, reason: 'the time still adds information');
+      expect(inCard('apptCtx', find.textContaining('20 October 2026')), findsNothing);
     });
 
     testWidgets('Everyone shows the Family list; a person opens their categories without changing Viewing', (
@@ -379,10 +526,11 @@ void main() {
       expect(find.byKey(const ValueKey('visitSuggestion')), findsNothing);
     });
 
-    testWidgets('Hospital screen: "Create visit from these records"', (tester) async {
+    testWidgets('"Create visit from these records" on the records of a single-date hospital', (tester) async {
       final env = await pumpRecords(tester, const RecordsTab(), person: const PersonFilter.person(1));
       await _tap(tester, find.byKey(const ValueKey('categoryTile-labTests')));
       await _tap(tester, find.byKey(const ValueKey('hospitalTile-1')));
+      expect(find.byType(DateRecordsScreen), findsOneWidget, reason: 'one date: the Dates screen is skipped');
       await _tap(tester, find.byKey(ValueKey('createVisit-${recordsDay.toIso8601String()}')));
       expect(find.text('Visit created'), findsOneWidget);
       expect(env.world.visits.single.visitDate, recordsDay);
@@ -395,7 +543,6 @@ void main() {
       );
       expect(find.byKey(ValueKey('createVisit-${recordsDay.toIso8601String()}')), findsNothing, reason: 'all linked');
       // The record cards now show the visit chip.
-      await _tap(tester, find.byKey(ValueKey('dateGroup-${recordsDay.toIso8601String()}')));
       expect(find.text('Part of visit · Apollo Hospital 20 Oct 2026'), findsNWidgets(2));
     });
 

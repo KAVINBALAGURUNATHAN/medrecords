@@ -9,7 +9,7 @@ import 'package:medrecords/features/records/presentation/records_browse_screens.
 import 'package:medrecords/features/records/presentation/visit_screen.dart';
 import 'package:medrecords/l10n/l10n.dart';
 
-import '../widget/records_browse_test.dart' show pumpRecords, recordsDay, recordsWorld, settleRecords;
+import '../widget/records_browse_test.dart' show moreDates, pumpRecords, recordsDay, recordsWorld, settleRecords;
 
 /// Records organisation screens in Tamil and English on a 360dp phone at
 /// 1.6x text: no overflow. Synthetic data only.
@@ -20,11 +20,17 @@ void main() {
   for (final tamil in [true, false]) {
     final lang = tamil ? 'Tamil' : 'English';
     group('$lang, 360dp, 1.6x', () {
-      Future<void> pump(WidgetTester tester, Widget home, {PersonFilter? person, bool linked = false}) =>
+      Future<void> pump(
+        WidgetTester tester,
+        Widget home, {
+        PersonFilter? person,
+        bool linked = false,
+        bool severalDates = false,
+      }) =>
           pumpRecords(
             tester,
             home,
-            env: recordsWorld(linked: linked),
+            env: recordsWorld(linked: linked, extra: severalDates ? moreDates() : const []),
             person: person,
             tamil: tamil,
             textScale: 1.6,
@@ -65,6 +71,54 @@ void main() {
           ),
         );
         expect(find.byKey(const ValueKey('hospitalTile-unknown')), findsOneWidget);
+        await scrollAll(tester);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('hospital list: "Latest" for several dates', (tester) async {
+        const screen = CategoryHospitalsScreen(
+          filter: PersonFilter.person(1),
+          category: RecordCategory.labTests,
+          personName: 'Kanimozhi',
+        );
+        await pump(tester, screen, severalDates: true);
+        expect(find.textContaining(tamil ? 'சமீபத்தியது' : 'Latest'), findsNWidgets(2));
+        await scrollAll(tester);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('hospital list: one date shown plainly; tapping opens its records', (tester) async {
+        const screen = CategoryHospitalsScreen(
+          filter: PersonFilter.person(1),
+          category: RecordCategory.labTests,
+          personName: 'Kanimozhi',
+        );
+        await pump(tester, screen);
+        expect(find.textContaining(tamil ? 'சமீபத்தியது' : 'Latest'), findsNothing);
+        await tester.tap(find.byKey(const ValueKey('hospitalTile-1')));
+        await settleRecords(tester);
+        expect(find.byType(HospitalDatesScreen), findsNothing);
+        expect(find.byType(DateRecordsScreen), findsOneWidget);
+        expect(find.byKey(const ValueKey('fullCrumb')), findsOneWidget, reason: 'long crumb readable in full');
+        expect(find.byKey(ValueKey('createVisit-${recordsDay.toIso8601String()}')), findsOneWidget);
+        await scrollAll(tester);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('date groups, several dates (Create visit only for two or more)', (tester) async {
+        await pump(
+          tester,
+          const HospitalDatesScreen(
+            filter: PersonFilter.person(1),
+            category: RecordCategory.labTests,
+            hospital: HospitalRef.hospital(1),
+            hospitalName: 'Apollo Hospital',
+            personName: 'Kanimozhi',
+          ),
+          severalDates: true,
+        );
+        expect(find.byKey(ValueKey('createVisit-${recordsDay.toIso8601String()}')), findsOneWidget);
+        expect(find.byKey(ValueKey('createVisit-${DateTime(2026, 8, 5).toIso8601String()}')), findsNothing);
         await scrollAll(tester);
         expect(tester.takeException(), isNull);
       });

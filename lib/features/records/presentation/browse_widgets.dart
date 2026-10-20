@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -207,9 +208,19 @@ String entryDateLine(RecordEntry e, AppLocalizations l) {
 /// under (and which kind of date), when it was added, how it was read,
 /// and the visit it belongs to.
 class RecordEntryCard extends StatelessWidget {
-  const RecordEntryCard({super.key, required this.entry, this.visitName, this.onOpenVisit});
+  const RecordEntryCard({
+    super.key,
+    required this.entry,
+    this.visitName,
+    this.onOpenVisit,
+    this.inHospitalDateContext = false,
+  });
 
   final RecordEntry entry;
+
+  /// Shown on a screen that already names the hospital and the date: the
+  /// hospital and date lines are left out (an appointment keeps its time).
+  final bool inHospitalDateContext;
 
   /// "Apollo Hospital 12 Jan 2026" when the record is in a visit.
   final String? visitName;
@@ -229,8 +240,8 @@ class RecordEntryCard extends StatelessWidget {
       title: title,
       lines: [
         if (!isDoc) l.apptTitle,
-        hospital,
-        entryDateLine(e, l),
+        if (!inHospitalDateContext) ...[hospital, entryDateLine(e, l)],
+        if (inHospitalDateContext && e.appointmentTime != null) e.appointmentTime!,
         if (e.addedAt != null) l.recAddedOn(formatShortDate(e.addedAt!)),
       ],
       onTap: () => openRecordEntry(context, e),
@@ -252,6 +263,50 @@ class RecordEntryCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Opens the records of one date at one hospital: a single record opens
+/// straight away (its details), several open [openList].
+Future<void> openRecordsOrSingle(BuildContext context, List<RecordEntry> records, VoidCallback openList) async {
+  if (records.length == 1) return openRecordEntry(context, records.single);
+  openList();
+}
+
+/// A breadcrumb app-bar title ("Kanimozhi · Lab tests · Apollo Hospital")
+/// that wraps to two lines, the bar growing to fit. [truncated] tells the
+/// screen the crumb still did not fit, so it can show it in full below.
+class CrumbTitle {
+  CrumbTitle._(this.text, this.height, this.truncated);
+
+  factory CrumbTitle.of(BuildContext context, String text) {
+    final theme = Theme.of(context);
+    final style = theme.appBarTheme.titleTextStyle ?? theme.textTheme.titleLarge;
+    final width = MediaQuery.sizeOf(context).width - kToolbarHeight - 2 * AppSpacing.screen;
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      locale: Localizations.maybeLocaleOf(context),
+      maxLines: 2,
+      ellipsis: '…',
+    )..layout(maxWidth: math.max(width, 1));
+    final result = CrumbTitle._(
+      text,
+      math.max(kToolbarHeight, painter.height + AppSpacing.lg),
+      painter.didExceedMaxLines,
+    );
+    painter.dispose();
+    return result;
+  }
+
+  final String text;
+  final double height;
+  final bool truncated;
+
+  PreferredSizeWidget appBar() => AppBar(
+        toolbarHeight: height,
+        title: Text(text, maxLines: 2, overflow: TextOverflow.ellipsis),
+      );
 }
 
 /// Opens a document's details (loaded in full) or an appointment's.

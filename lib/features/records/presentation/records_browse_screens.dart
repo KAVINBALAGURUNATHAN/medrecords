@@ -438,7 +438,42 @@ String crumbs(List<String?> parts) => [
         if (p != null && p.isNotEmpty) p,
     ].join(' · ');
 
+class _HospitalsData {
+  const _HospitalsData(this.buckets, this.entries);
+  final List<HospitalBucket> buckets;
+  final List<RecordEntry> entries;
+}
+
+/// Opens one date at one hospital: a single record opens directly,
+/// several open [DateRecordsScreen].
+Future<void> _openDate(
+  BuildContext context, {
+  required PersonFilter filter,
+  required RecordCategory category,
+  required HospitalRef hospital,
+  required DateTime? date,
+  required List<RecordEntry> records,
+  required String hospitalCrumb,
+}) {
+  final l = context.l10n;
+  return openRecordsOrSingle(
+    context,
+    records,
+    () => Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => DateRecordsScreen(
+        filter: filter,
+        category: category,
+        hospital: hospital,
+        date: date,
+        title: crumbs([hospitalCrumb, if (date != null) formatShortDate(date) else l.recDateUnknown]),
+      ),
+    )),
+  );
+}
+
 /// Hospitals with records in a category, "Hospital not known" last.
+/// A hospital with one date skips the dates list (and one record there
+/// opens that record).
 class CategoryHospitalsScreen extends StatelessWidget {
   const CategoryHospitalsScreen({super.key, required this.filter, required this.category, this.personName});
 
@@ -446,45 +481,77 @@ class CategoryHospitalsScreen extends StatelessWidget {
   final RecordCategory category;
   final String? personName;
 
+  void _open(BuildContext context, HospitalBucket b, List<RecordEntry> entries) {
+    final l = context.l10n;
+    final ref = b.isUnknown ? const HospitalRef.unknown() : HospitalRef.hospital(b.hospitalId!);
+    final groups = dateGroupsIn(entries, ref);
+    if (groups.length == 1) {
+      final date = groups.single.date;
+      _openDate(
+        context,
+        filter: filter,
+        category: category,
+        hospital: ref,
+        date: date,
+        records: recordsAt(entries, ref, date),
+        hospitalCrumb: crumbs([personName, category.label(l), bucketName(b, l)]),
+      );
+      return;
+    }
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => HospitalDatesScreen(
+        filter: filter,
+        category: category,
+        hospital: ref,
+        hospitalName: bucketName(b, l),
+        personName: personName,
+      ),
+    ));
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final browser = AppScope.of(context).recordsBrowser!;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(crumbs([personName, category.label(l)]), maxLines: 1, overflow: TextOverflow.ellipsis),
-      ),
-      body: RecordsLoader<List<HospitalBucket>>(
-        load: () => browser.hospitalsIn(filter, category),
-        builder: (context, buckets) {
+      appBar: CrumbTitle.of(context, crumbs([personName, category.label(l)])).appBar(),
+      body: RecordsLoader<_HospitalsData>(
+        load: () async => _HospitalsData(
+          await browser.hospitalsIn(filter, category),
+          await browser.entries(filter, category: category),
+        ),
+        builder: (context, data) {
+          final buckets = data.buckets;
           if (buckets.isEmpty) {
             return EmptyState(icon: category.icon, title: l.recEmptyCategory, message: l.recEmptyCategoryHint);
           }
           return BrowseList(
             children: [
               for (final b in buckets)
-                BrowseTile(
-                  key: ValueKey('hospitalTile-${b.hospitalId ?? 'unknown'}'),
-                  icon: b.isUnknown ? AppIcons.help : AppIcons.hospitalBuilding,
-                  iconColor: b.isUnknown ? AppColors.amber : AppColors.primary,
-                  iconBackground: b.isUnknown ? AppColors.amberSoft : AppColors.lightBlue,
-                  title: bucketName(b, l),
-                  lines: [
-                    if (b.isUnknown) l.recHospitalUnknownHint,
-                    if (!b.isUnknown && b.location != null) b.location!,
-                    l.recCount(b.recordCount),
-                    if (b.latestDate != null) l.recLatest(formatShortDate(b.latestDate!)),
-                  ],
-                  onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                    builder: (_) => HospitalDatesScreen(
-                      filter: filter,
-                      category: category,
-                      hospital: b.isUnknown ? const HospitalRef.unknown() : HospitalRef.hospital(b.hospitalId!),
-                      hospitalName: bucketName(b, l),
-                      personName: personName,
-                    ),
-                  )),
-                ),
+                Builder(builder: (context) {
+                  final groups = dateGroupsIn(
+                    data.entries,
+                    b.isUnknown ? const HospitalRef.unknown() : HospitalRef.hospital(b.hospitalId!),
+                  );
+                  // One date: that date plainly; several: the latest.
+                  final String? when = groups.length == 1
+                      ? (groups.single.date == null ? l.recDateUnknown : formatShortDate(groups.single.date!))
+                      : (b.latestDate == null ? null : l.recLatest(formatShortDate(b.latestDate!)));
+                  return BrowseTile(
+                    key: ValueKey('hospitalTile-${b.hospitalId ?? 'unknown'}'),
+                    icon: b.isUnknown ? AppIcons.help : AppIcons.hospitalBuilding,
+                    iconColor: b.isUnknown ? AppColors.amber : AppColors.primary,
+                    iconBackground: b.isUnknown ? AppColors.amberSoft : AppColors.lightBlue,
+                    title: bucketName(b, l),
+                    lines: [
+                      if (b.isUnknown) l.recHospitalUnknownHint,
+                      if (!b.isUnknown && b.location != null) b.location!,
+                      l.recCount(b.recordCount),
+                      ?when,
+                    ],
+                    onTap: () => _open(context, b, data.entries),
+                  );
+                }),
             ],
           );
         },
@@ -494,7 +561,8 @@ class CategoryHospitalsScreen extends StatelessWidget {
 }
 
 /// One hospital in a category: dates newest first ("Date not known"
-/// last), each with the kind of date and "Create visit from these records".
+/// last), each with the kind of date and, for two or more records,
+/// "Create visit from these records". A date with one record opens it.
 class HospitalDatesScreen extends StatelessWidget {
   const HospitalDatesScreen({
     super.key,
@@ -517,8 +585,9 @@ class HospitalDatesScreen extends StatelessWidget {
     final scope = AppScope.of(context);
     final browser = scope.recordsBrowser!;
     final title = crumbs([personName, category.label(l), hospitalName]);
+    final crumb = CrumbTitle.of(context, title);
     return Scaffold(
-      appBar: AppBar(title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis)),
+      appBar: crumb.appBar(),
       body: RecordsLoader<List<RecordEntry>>(
         load: () async => [
           for (final e in await browser.entries(filter, category: category))
@@ -530,7 +599,8 @@ class HospitalDatesScreen extends StatelessWidget {
             return EmptyState(icon: AppIcons.hospitalBuilding, title: l.recEmptyHere, message: l.recEmptyHereHint);
           }
           return BrowseList(
-            header: [Text(hospitalName, style: AppTheme.sectionTitle)],
+            // The bar names the hospital; in full here only if it is cut.
+            header: [if (crumb.truncated) _CrumbLine(title)],
             children: [
               for (final g in groups)
                 Builder(builder: (context) {
@@ -539,9 +609,6 @@ class HospitalDatesScreen extends StatelessWidget {
                         ..sort((a, b) => a.index.compareTo(b.index)))
                       .map((k) => dateKindLabel(k, l))
                       .join(' / ');
-                  final unlinked = records.where((r) => r.hospitalVisitId == null).toList();
-                  final personId = filter.personId;
-                  final canCreate = personId != null && g.date != null && unlinked.isNotEmpty && scope.hospitalVisits != null;
                   return BrowseTile(
                     key: ValueKey('dateGroup-${g.date?.toIso8601String() ?? 'unknown'}'),
                     icon: g.isUnknown ? AppIcons.eventBusy : AppIcons.calendarToday,
@@ -549,32 +616,22 @@ class HospitalDatesScreen extends StatelessWidget {
                     iconBackground: g.isUnknown ? AppColors.amberSoft : AppColors.lightBlue,
                     title: g.isUnknown ? l.recDateUnknown : formatLongDate(g.date!),
                     lines: [g.isUnknown ? l.recDateUnknownHint : kinds, l.recCount(g.recordCount)],
-                    onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                      builder: (_) => DateRecordsScreen(
-                        filter: filter,
-                        category: category,
-                        hospital: hospital,
-                        date: g.date,
-                        title: crumbs([title, if (g.date != null) formatShortDate(g.date!) else l.recDateUnknown]),
-                      ),
-                    )),
-                    footer: canCreate
-                        ? Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: TextButton.icon(
-                              key: ValueKey('createVisit-${g.date!.toIso8601String()}'),
-                              onPressed: () => createVisitFromEntries(
-                                context,
-                                personId: personId,
-                                hospitalId: hospital.id,
-                                date: g.date,
-                                entries: records,
-                              ),
-                              icon: const Icon(AppIcons.add),
-                              label: Text(l.recCreateVisit),
-                            ),
-                          )
-                        : null,
+                    onTap: () => _openDate(
+                      context,
+                      filter: filter,
+                      category: category,
+                      hospital: hospital,
+                      date: g.date,
+                      records: records,
+                      hospitalCrumb: title,
+                    ),
+                    footer: _CreateVisitButton.maybe(
+                      context,
+                      filter: filter,
+                      hospital: hospital,
+                      date: g.date,
+                      records: records,
+                    ),
                   );
                 }),
             ],
@@ -585,13 +642,78 @@ class HospitalDatesScreen extends StatelessWidget {
   }
 }
 
+/// The full breadcrumb, in small text, when the app bar had to cut it.
+class _CrumbLine extends StatelessWidget {
+  const _CrumbLine(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Text(
+        text,
+        key: const ValueKey('fullCrumb'),
+        style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary),
+      );
+}
+
+/// "Create visit from these records": only for two or more records of a
+/// person on a known date, some not yet in a visit. (One record is added
+/// to a visit from its own details.)
+class _CreateVisitButton extends StatelessWidget {
+  const _CreateVisitButton._({
+    required this.personId,
+    required this.hospital,
+    required this.date,
+    required this.records,
+  });
+
+  static Widget? maybe(
+    BuildContext context, {
+    required PersonFilter filter,
+    required HospitalRef hospital,
+    required DateTime? date,
+    required List<RecordEntry> records,
+  }) {
+    final personId = filter.personId;
+    final can = personId != null &&
+        date != null &&
+        records.length >= 2 &&
+        records.any((r) => r.hospitalVisitId == null) &&
+        AppScope.of(context).hospitalVisits != null;
+    if (!can) return null;
+    return _CreateVisitButton._(personId: personId, hospital: hospital, date: date, records: records);
+  }
+
+  final int personId;
+  final HospitalRef hospital;
+  final DateTime date;
+  final List<RecordEntry> records;
+
+  @override
+  Widget build(BuildContext context) => Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: TextButton.icon(
+          key: ValueKey('createVisit-${date.toIso8601String()}'),
+          onPressed: () => createVisitFromEntries(
+            context,
+            personId: personId,
+            hospitalId: hospital.id,
+            date: date,
+            entries: records,
+          ),
+          icon: const Icon(AppIcons.add),
+          label: Text(context.l10n.recCreateVisit),
+        ),
+      );
+}
+
 class _DateRecords {
   const _DateRecords(this.entries, this.visitNames);
   final List<RecordEntry> entries;
   final Map<int, String> visitNames;
 }
 
-/// The records on one date at one hospital.
+/// The records on one date at one hospital. The bar names both, so the
+/// cards leave out their hospital and date lines.
 class DateRecordsScreen extends StatelessWidget {
   const DateRecordsScreen({
     super.key,
@@ -612,8 +734,9 @@ class DateRecordsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final scope = AppScope.of(context);
+    final crumb = CrumbTitle.of(context, title);
     return Scaffold(
-      appBar: AppBar(title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis)),
+      appBar: crumb.appBar(),
       body: RecordsLoader<_DateRecords>(
         load: () async {
           final entries = await scope.recordsBrowser!.records(filter, category, hospital, date);
@@ -624,12 +747,23 @@ class DateRecordsScreen extends StatelessWidget {
           if (data.entries.isEmpty) {
             return EmptyState(icon: AppIcons.description, title: l.recEmptyHere, message: l.recEmptyHereHint);
           }
+          final create = _CreateVisitButton.maybe(
+            context,
+            filter: filter,
+            hospital: hospital,
+            date: date,
+            records: data.entries,
+          );
           return BrowseList(
-            header: [Text(title, style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary))],
+            header: [
+              if (crumb.truncated) _CrumbLine(title),
+              ?create,
+            ],
             children: [
               for (final e in data.entries)
                 RecordEntryCard(
                   entry: e,
+                  inHospitalDateContext: true,
                   visitName: e.hospitalVisitId == null ? null : data.visitNames[e.hospitalVisitId],
                   onOpenVisit: e.hospitalVisitId == null ? null : () => openVisit(context, e.hospitalVisitId!),
                 ),
