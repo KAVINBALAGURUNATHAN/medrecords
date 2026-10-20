@@ -4515,6 +4515,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recAnyHospital => 'Any hospital';
 
   @override
+  String get recKindConsultation => 'Consultation date';
+
+  @override
+  String get recKindPrescription => 'Prescription date';
+
+  @override
   String get rvReasonFutureDate =>
       'This date is after today. Check the document date.';
 
@@ -5498,6 +5504,18 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get rvReasonCheckReferenceInfo =>
       'This looks like information the lab printed for comparison. Check that these are not your results.';
+
+  @override
+  String rvDateKindAsPrinted(String kind) {
+    return '$kind (as printed)';
+  }
+
+  @override
+  String get rvDateKindLabel => 'Kind of date';
+
+  @override
+  String get rvDateKindHint =>
+      'Optional. Choose what this date is, if you know.';
 
   @override
   String get settingsTitle => 'Settings';

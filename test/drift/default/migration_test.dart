@@ -23,6 +23,7 @@ import 'generated/schema_v14.dart' as v14;
 import 'generated/schema_v15.dart' as v15;
 import 'generated/schema_v16.dart' as v16;
 import 'generated/schema_v17.dart' as v17;
+import 'generated/schema_v18.dart' as v18;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -981,5 +982,51 @@ void main() {
     expect(row.kind, 'reference_table');
     await (db.delete(db.documents)..where((d) => d.id.equals(doc))).go();
     expect(await db.select(db.referenceSections).get(), isEmpty);
+  });
+
+  test('migration from v17 to v18 keeps every record and leaves the date kind unknown', () async {
+    const people = [v17.PeopleData(id: 1, name: 'Synthetic Asha', createdAt: 1789000000)];
+    const docs = [
+      v17.DocumentsData(
+        id: 1, personId: 1, documentType: 'lab_report', title: 'Synthetic CBC', //
+        filePath: 'docs/1.pdf', fileKind: 'pdf', createdAt: 1789100000, documentDate: 1789000000,
+        reportDate: 1789086400, extractedText: 'Collected on 01/09/2026\nHb 13.2 g/dL',
+      ),
+      v17.DocumentsData(
+        id: 2, documentType: 'prescription', title: 'Synthetic prescription', filePath: 'docs/2.jpg', //
+        fileKind: 'image', createdAt: 1789200000, documentDate: 1789150000, doctor: 'Dr. Synthetic',
+      ),
+      v17.DocumentsData(
+        id: 3, documentType: 'invoice', title: 'Synthetic bill', filePath: 'docs/3.pdf', //
+        fileKind: 'pdf', createdAt: 1789300000,
+      ),
+    ];
+    const labs = [v17.LabResultsData(id: 1, documentId: 1, position: 0, testName: 'Haemoglobin', value: '13.2', unit: 'g/dL')];
+    const refs = [v17.ReferenceSectionsData(id: 1, documentId: 1, position: 0, kind: 'reference_table', body: 'G1 >=90')];
+    await verifier.testWithDataIntegrity(
+      oldVersion: 17,
+      newVersion: 18,
+      createOld: v17.DatabaseAtV17.new,
+      createNew: v18.DatabaseAtV18.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insertAll(oldDb.people, people);
+        batch.insertAll(oldDb.documents, docs);
+        batch.insertAll(oldDb.labResults, labs);
+        batch.insertAll(oldDb.referenceSections, refs);
+      },
+      validateItems: (newDb) async {
+        final d = await (newDb.select(newDb.documents)..orderBy([(r) => OrderingTerm(expression: r.id)])).get();
+        expect(
+          d.map((r) => (r.id, r.title, r.documentType, r.documentDate, r.reportDate, r.doctor, r.extractedText, r.personId, r.createdAt)),
+          [for (final o in docs) (o.id, o.title, o.documentType, o.documentDate, o.reportDate, o.doctor, o.extractedText, o.personId, o.createdAt)],
+        );
+        expect(d.map((r) => r.documentDateKind), everyElement(isNull), reason: 'no backfill: legacy rows stay unknown');
+        final l = await newDb.select(newDb.labResults).get();
+        expect(l.single.value, '13.2');
+        final rs = await newDb.select(newDb.referenceSections).get();
+        expect(rs.single.body, 'G1 >=90');
+      },
+    );
   });
 }

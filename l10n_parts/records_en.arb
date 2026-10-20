@@ -115,5 +115,7 @@
   "recNameRequired": "Write a name",
   "recFilterCategory": "Category",
   "recFilterHospital": "Hospital or clinic",
-  "recAnyHospital": "Any hospital"
+  "recAnyHospital": "Any hospital",
+  "recKindConsultation": "Consultation date",
+  "recKindPrescription": "Prescription date"
 }

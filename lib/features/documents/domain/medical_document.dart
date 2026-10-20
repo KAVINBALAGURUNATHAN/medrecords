@@ -1,3 +1,4 @@
+import 'document_date_kind.dart';
 import 'document_type.dart';
 import 'follow_up.dart';
 import 'medical_details.dart';
@@ -35,6 +36,7 @@ class MedicalDocument {
     required this.fileKind,
     required this.createdAt,
     this.documentDate,
+    this.documentDateKind,
     this.reportDate,
     this.doctor,
     this.doctorRole,
@@ -86,6 +88,11 @@ class MedicalDocument {
   /// Date written on the document; null when it has none. Never the
   /// import date (that is [createdAt]).
   final DateTime? documentDate;
+
+  /// What kind of date [documentDate] is (v18): from its printed label, or
+  /// chosen by the user. Null = unknown, as for every record saved before
+  /// v18; never inferred from the document type.
+  final DocumentDateKind? documentDateKind;
 
   /// Date the report was issued, when written separately.
   final DateTime? reportDate;
@@ -172,6 +179,7 @@ class NewDocumentMetadata {
     required this.type,
     required this.title,
     this.documentDate,
+    this.documentDateKind,
     this.reportDate,
     this.doctor,
     this.doctorRole,
@@ -209,6 +217,11 @@ class NewDocumentMetadata {
   final DocumentType type;
   final String title;
   final DateTime? documentDate;
+
+  /// What kind of date [documentDate] is (v18): from its printed label, or
+  /// chosen by the user. Null = unknown, as for every record saved before
+  /// v18; never inferred from the document type.
+  final DocumentDateKind? documentDateKind;
 
   /// Date the report was issued, when written separately.
   final DateTime? reportDate;

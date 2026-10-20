@@ -6,6 +6,7 @@ import '../../../core/storage/document_file_store.dart';
 import '../../../core/utils/clock_time.dart';
 import '../../records/data/drift_hospital_repository.dart';
 import '../../records/data/record_ownership.dart';
+import '../domain/document_date_kind.dart';
 import '../domain/document_repository.dart';
 import '../domain/document_type.dart';
 import '../domain/follow_up.dart';
@@ -135,6 +136,7 @@ class DriftDocumentRepository implements DocumentRepository {
                 documentType: metadata.type.name,
                 title: metadata.title.trim(),
                 documentDate: Value(_dateOnlyOrNull(metadata.documentDate)),
+                documentDateKind: Value(_dateKindOrNull(metadata)),
                 reportDate: Value(_dateOnlyOrNull(metadata.reportDate)),
                 patientIdNumber: Value(_blankToNull(metadata.patientIdNumber)),
                 visitId: Value(_blankToNull(metadata.visitId)),
@@ -199,6 +201,7 @@ class DriftDocumentRepository implements DocumentRepository {
               documentType: Value(metadata.type.name),
               title: Value(metadata.title.trim()),
               documentDate: Value(_dateOnlyOrNull(metadata.documentDate)),
+              documentDateKind: Value(_dateKindOrNull(metadata)),
               reportDate: Value(_dateOnlyOrNull(metadata.reportDate)),
               doctor: Value(_blankToNull(metadata.doctor)),
               doctorRole: Value(_blankToNull(metadata.doctorRole)),
@@ -402,6 +405,10 @@ class DriftDocumentRepository implements DocumentRepository {
     ];
   }
 
+  /// The kind of the document date; none without a date.
+  static String? _dateKindOrNull(NewDocumentMetadata m) =>
+      m.documentDate == null ? null : m.documentDateKind?.dbValue;
+
   static MedicalDocument _toDomain(
     DocumentRow row, {
     required List<LabResultRow> labs,
@@ -416,6 +423,7 @@ class DriftDocumentRepository implements DocumentRepository {
         type: DocumentType.fromName(row.documentType),
         title: row.title,
         documentDate: row.documentDate,
+        documentDateKind: row.documentDate == null ? null : DocumentDateKind.fromDb(row.documentDateKind),
         reportDate: row.reportDate,
         patientIdNumber: row.patientIdNumber,
         visitId: row.visitId,

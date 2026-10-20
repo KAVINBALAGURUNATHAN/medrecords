@@ -7124,6 +7124,18 @@ abstract class AppLocalizations {
   /// **'Any hospital'**
   String get recAnyHospital;
 
+  /// No description provided for @recKindConsultation.
+  ///
+  /// In en, this message translates to:
+  /// **'Consultation date'**
+  String get recKindConsultation;
+
+  /// No description provided for @recKindPrescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Prescription date'**
+  String get recKindPrescription;
+
   /// No description provided for @rvReasonFutureDate.
   ///
   /// In en, this message translates to:
@@ -8671,6 +8683,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This looks like information the lab printed for comparison. Check that these are not your results.'**
   String get rvReasonCheckReferenceInfo;
+
+  /// No description provided for @rvDateKindAsPrinted.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind} (as printed)'**
+  String rvDateKindAsPrinted(String kind);
+
+  /// No description provided for @rvDateKindLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Kind of date'**
+  String get rvDateKindLabel;
+
+  /// No description provided for @rvDateKindHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Choose what this date is, if you know.'**
+  String get rvDateKindHint;
 
   /// No description provided for @settingsTitle.
   ///

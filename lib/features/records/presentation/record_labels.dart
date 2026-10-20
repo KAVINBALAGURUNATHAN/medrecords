@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../l10n/l10n.dart';
+import '../../documents/domain/document_date_kind.dart';
 import '../../documents/domain/medical_details.dart';
 import '../domain/hospital.dart';
 import '../domain/record_browse.dart';
@@ -42,6 +43,19 @@ String dateKindLabel(DateKind kind, AppLocalizations l) => switch (kind) {
       DateKind.billDate => l.recKindBill,
       DateKind.appointmentDate => l.recKindAppointment,
       DateKind.printedOnDocument => l.recKindPrinted,
+      DateKind.consultationDate => l.recKindConsultation,
+      DateKind.prescriptionDate => l.recKindPrescription,
+    };
+
+/// "Collection date", "Consultation date", "Date on document" (issue).
+String documentDateKindLabel(DocumentDateKind kind, AppLocalizations l) => switch (kind) {
+      DocumentDateKind.collection => l.recKindCollection,
+      DocumentDateKind.report => l.recKindReport,
+      DocumentDateKind.consultation => l.recKindConsultation,
+      DocumentDateKind.prescription => l.recKindPrescription,
+      DocumentDateKind.bill => l.recKindBill,
+      DocumentDateKind.appointment => l.recKindAppointment,
+      DocumentDateKind.issue => l.recKindPrinted,
     };
 
 /// How a document's details were read; null when nothing to say.

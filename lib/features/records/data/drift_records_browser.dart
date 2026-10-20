@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/utils/clock_time.dart';
+import '../../documents/domain/document_date_kind.dart';
 import '../../documents/domain/document_type.dart';
 import '../../documents/domain/medical_details.dart';
 import '../../people/domain/person.dart';
@@ -53,7 +54,7 @@ class DriftRecordsBrowser implements RecordsBrowser {
     final (docWhere, docVars) = personClause(filter, 'd.person_id');
     final catSql = documentCategorySql;
     final docRows = await _db.customSelect(
-      'SELECT d.id, d.person_id, d.document_type, d.title, d.document_date, d.report_date, d.follow_up_date, d.hospital, '
+      'SELECT d.id, d.person_id, d.document_type, d.title, d.document_date, d.document_date_kind, d.report_date, d.follow_up_date, d.hospital, '
       'd.hospital_id, h.name AS hospital_name, h.location AS hospital_location, d.hospital_visit_id, '
       'd.extraction_source, d.extraction_engine, d.created_at, '
       '$catSql AS category '
@@ -77,6 +78,7 @@ class DriftRecordsBrowser implements RecordsBrowser {
           cat,
           type: DocumentType.fromName(r.read<String>('document_type')),
           documentDate: r.readNullable<DateTime>('document_date'),
+          documentDateKind: DocumentDateKind.fromDb(r.readNullable<String>('document_date_kind')),
           reportDate: r.readNullable<DateTime>('report_date'),
           followUpDate: r.readNullable<DateTime>('follow_up_date'),
         ),

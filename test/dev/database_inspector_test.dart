@@ -68,6 +68,7 @@ void main() {
       'doctor_role', 'doctor_source_label', 'person_id', 'follow_up_time',
       'follow_up_kind', 'follow_up_interval_value', 'follow_up_interval_unit',
       'hospital_id', 'hospital_visit_id', // v15
+      'document_date_kind', // v18
     ]);
     expect(docs.columns.firstWhere((c) => c.name == 'id').primaryKey, isTrue);
     expect(

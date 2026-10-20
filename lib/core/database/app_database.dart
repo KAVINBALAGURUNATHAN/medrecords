@@ -56,7 +56,7 @@ class AppDatabase extends _$AppDatabase {
   /// Bump this and add a step in [migration] for every schema change.
   /// Then run: dart run drift_dev make-migrations
   @override
-  int get schemaVersion => 17;
+  int get schemaVersion => 18;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -217,6 +217,12 @@ class AppDatabase extends _$AppDatabase {
             // are not re-read or changed; nothing is backfilled.
             await m.createTable(schema.referenceSections);
             await m.createIndex(schema.referenceSectionsDocumentIdIdx);
+          },
+          from17To18: (m, schema) async {
+            // What kind of date the document date is (collection, report,
+            // consultation, ...). Additive only: existing records keep
+            // NULL (unknown) and keep today's behaviour; nothing is guessed.
+            await m.addColumn(schema.documents, schema.documents.documentDateKind);
           },
         ),
         beforeOpen: (details) async {

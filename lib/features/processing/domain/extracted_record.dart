@@ -1,3 +1,4 @@
+import '../../documents/domain/document_date_kind.dart';
 import '../../documents/domain/document_type.dart';
 import '../../documents/domain/medical_details.dart';
 
@@ -70,6 +71,7 @@ class ExtractedRecord {
     required this.type,
     this.title = const ExtractedField.missing(),
     this.date = const ExtractedField.missing(),
+    this.dateKind,
     this.reportDate = const ExtractedField.missing(),
     this.patientIdNumber = const ExtractedField.missing(),
     this.visitId = const ExtractedField.missing(),
@@ -113,6 +115,12 @@ class ExtractedRecord {
   /// Heading of the document, e.g. "Laboratory Report - Diabetes Panel".
   final ExtractedField<String> title;
   final ExtractedField<DateTime> date;
+
+  /// What kind of date [date] is, from the label printed next to it
+  /// ("Collected on" -> collection, plain "Date:" -> issue). Null when the
+  /// date was read without a label, or no date was read. Never inferred
+  /// from the document type.
+  final DocumentDateKind? dateKind;
 
   /// "Reported" date, when written separately from the document date.
   final ExtractedField<DateTime> reportDate;
@@ -177,6 +185,7 @@ class ExtractedRecord {
     type: type,
     title: title,
     date: date ?? this.date,
+    dateKind: dateKind,
     reportDate: reportDate ?? this.reportDate,
     patientIdNumber: patientIdNumber,
     visitId: visitId,

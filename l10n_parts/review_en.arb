@@ -572,5 +572,9 @@
   "rvMoveToReference": "Move to reference information",
   "rvReasonMaybeReferenceTable": "This may be from a table the lab printed for comparison, not your result. Check it against the original.",
   "rvReasonRangeBelowResult": "This range was printed on the line below the result. Check it against the original.",
-  "rvReasonCheckReferenceInfo": "This looks like information the lab printed for comparison. Check that these are not your results."
+  "rvReasonCheckReferenceInfo": "This looks like information the lab printed for comparison. Check that these are not your results.",
+  "rvDateKindAsPrinted": "{kind} (as printed)",
+  "@rvDateKindAsPrinted": {"placeholders": {"kind": {"type": "String"}}},
+  "rvDateKindLabel": "Kind of date",
+  "rvDateKindHint": "Optional. Choose what this date is, if you know."
 }

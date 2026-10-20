@@ -1575,6 +1575,17 @@ class $DocumentsTable extends Documents
       'REFERENCES hospital_visits (id) ON DELETE SET NULL',
     ),
   );
+  static const VerificationMeta _documentDateKindMeta = const VerificationMeta(
+    'documentDateKind',
+  );
+  @override
+  late final GeneratedColumn<String> documentDateKind = GeneratedColumn<String>(
+    'document_date_kind',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1612,6 +1623,7 @@ class $DocumentsTable extends Documents
     followUpIntervalUnit,
     hospitalId,
     hospitalVisitId,
+    documentDateKind,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1894,6 +1906,15 @@ class $DocumentsTable extends Documents
         ),
       );
     }
+    if (data.containsKey('document_date_kind')) {
+      context.handle(
+        _documentDateKindMeta,
+        documentDateKind.isAcceptableOrUnknown(
+          data['document_date_kind']!,
+          _documentDateKindMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -2043,6 +2064,10 @@ class $DocumentsTable extends Documents
         DriftSqlType.int,
         data['${effectivePrefix}hospital_visit_id'],
       ),
+      documentDateKind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}document_date_kind'],
+      ),
     );
   }
 
@@ -2150,6 +2175,13 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
   /// The hospital visit (of the same person) this record belongs to, set
   /// only by the user. Not the printed Visit ID ([visitId]).
   final int? hospitalVisitId;
+
+  /// What kind of date [documentDate] is, from the label printed next to it
+  /// (DocumentDateKind.dbValue: collection / report / consultation /
+  /// prescription / bill / appointment / issue). Null = unknown: records
+  /// saved before v18 or a date read without a label. Never inferred from
+  /// the document type.
+  final String? documentDateKind;
   const DocumentRow({
     required this.id,
     required this.documentType,
@@ -2186,6 +2218,7 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
     this.followUpIntervalUnit,
     this.hospitalId,
     this.hospitalVisitId,
+    this.documentDateKind,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2282,6 +2315,9 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
     }
     if (!nullToAbsent || hospitalVisitId != null) {
       map['hospital_visit_id'] = Variable<int>(hospitalVisitId);
+    }
+    if (!nullToAbsent || documentDateKind != null) {
+      map['document_date_kind'] = Variable<String>(documentDateKind);
     }
     return map;
   }
@@ -2381,6 +2417,9 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
       hospitalVisitId: hospitalVisitId == null && nullToAbsent
           ? const Value.absent()
           : Value(hospitalVisitId),
+      documentDateKind: documentDateKind == null && nullToAbsent
+          ? const Value.absent()
+          : Value(documentDateKind),
     );
   }
 
@@ -2433,6 +2472,7 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
       ),
       hospitalId: serializer.fromJson<int?>(json['hospitalId']),
       hospitalVisitId: serializer.fromJson<int?>(json['hospitalVisitId']),
+      documentDateKind: serializer.fromJson<String?>(json['documentDateKind']),
     );
   }
   @override
@@ -2474,6 +2514,7 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
       'followUpIntervalUnit': serializer.toJson<String?>(followUpIntervalUnit),
       'hospitalId': serializer.toJson<int?>(hospitalId),
       'hospitalVisitId': serializer.toJson<int?>(hospitalVisitId),
+      'documentDateKind': serializer.toJson<String?>(documentDateKind),
     };
   }
 
@@ -2513,6 +2554,7 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
     Value<String?> followUpIntervalUnit = const Value.absent(),
     Value<int?> hospitalId = const Value.absent(),
     Value<int?> hospitalVisitId = const Value.absent(),
+    Value<String?> documentDateKind = const Value.absent(),
   }) => DocumentRow(
     id: id ?? this.id,
     documentType: documentType ?? this.documentType,
@@ -2569,6 +2611,9 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
     hospitalVisitId: hospitalVisitId.present
         ? hospitalVisitId.value
         : this.hospitalVisitId,
+    documentDateKind: documentDateKind.present
+        ? documentDateKind.value
+        : this.documentDateKind,
   );
   DocumentRow copyWithCompanion(DocumentsCompanion data) {
     return DocumentRow(
@@ -2655,6 +2700,9 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
       hospitalVisitId: data.hospitalVisitId.present
           ? data.hospitalVisitId.value
           : this.hospitalVisitId,
+      documentDateKind: data.documentDateKind.present
+          ? data.documentDateKind.value
+          : this.documentDateKind,
     );
   }
 
@@ -2695,7 +2743,8 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
           ..write('followUpIntervalValue: $followUpIntervalValue, ')
           ..write('followUpIntervalUnit: $followUpIntervalUnit, ')
           ..write('hospitalId: $hospitalId, ')
-          ..write('hospitalVisitId: $hospitalVisitId')
+          ..write('hospitalVisitId: $hospitalVisitId, ')
+          ..write('documentDateKind: $documentDateKind')
           ..write(')'))
         .toString();
   }
@@ -2737,6 +2786,7 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
     followUpIntervalUnit,
     hospitalId,
     hospitalVisitId,
+    documentDateKind,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -2776,7 +2826,8 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
           other.followUpIntervalValue == this.followUpIntervalValue &&
           other.followUpIntervalUnit == this.followUpIntervalUnit &&
           other.hospitalId == this.hospitalId &&
-          other.hospitalVisitId == this.hospitalVisitId);
+          other.hospitalVisitId == this.hospitalVisitId &&
+          other.documentDateKind == this.documentDateKind);
 }
 
 class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
@@ -2815,6 +2866,7 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
   final Value<String?> followUpIntervalUnit;
   final Value<int?> hospitalId;
   final Value<int?> hospitalVisitId;
+  final Value<String?> documentDateKind;
   const DocumentsCompanion({
     this.id = const Value.absent(),
     this.documentType = const Value.absent(),
@@ -2851,6 +2903,7 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
     this.followUpIntervalUnit = const Value.absent(),
     this.hospitalId = const Value.absent(),
     this.hospitalVisitId = const Value.absent(),
+    this.documentDateKind = const Value.absent(),
   });
   DocumentsCompanion.insert({
     this.id = const Value.absent(),
@@ -2888,6 +2941,7 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
     this.followUpIntervalUnit = const Value.absent(),
     this.hospitalId = const Value.absent(),
     this.hospitalVisitId = const Value.absent(),
+    this.documentDateKind = const Value.absent(),
   }) : documentType = Value(documentType),
        title = Value(title),
        filePath = Value(filePath),
@@ -2928,6 +2982,7 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
     Expression<String>? followUpIntervalUnit,
     Expression<int>? hospitalId,
     Expression<int>? hospitalVisitId,
+    Expression<String>? documentDateKind,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -2968,6 +3023,7 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
         'follow_up_interval_unit': followUpIntervalUnit,
       if (hospitalId != null) 'hospital_id': hospitalId,
       if (hospitalVisitId != null) 'hospital_visit_id': hospitalVisitId,
+      if (documentDateKind != null) 'document_date_kind': documentDateKind,
     });
   }
 
@@ -3007,6 +3063,7 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
     Value<String?>? followUpIntervalUnit,
     Value<int?>? hospitalId,
     Value<int?>? hospitalVisitId,
+    Value<String?>? documentDateKind,
   }) {
     return DocumentsCompanion(
       id: id ?? this.id,
@@ -3045,6 +3102,7 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
       followUpIntervalUnit: followUpIntervalUnit ?? this.followUpIntervalUnit,
       hospitalId: hospitalId ?? this.hospitalId,
       hospitalVisitId: hospitalVisitId ?? this.hospitalVisitId,
+      documentDateKind: documentDateKind ?? this.documentDateKind,
     );
   }
 
@@ -3162,6 +3220,9 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
     if (hospitalVisitId.present) {
       map['hospital_visit_id'] = Variable<int>(hospitalVisitId.value);
     }
+    if (documentDateKind.present) {
+      map['document_date_kind'] = Variable<String>(documentDateKind.value);
+    }
     return map;
   }
 
@@ -3202,7 +3263,8 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
           ..write('followUpIntervalValue: $followUpIntervalValue, ')
           ..write('followUpIntervalUnit: $followUpIntervalUnit, ')
           ..write('hospitalId: $hospitalId, ')
-          ..write('hospitalVisitId: $hospitalVisitId')
+          ..write('hospitalVisitId: $hospitalVisitId, ')
+          ..write('documentDateKind: $documentDateKind')
           ..write(')'))
         .toString();
   }
@@ -12489,6 +12551,7 @@ typedef $$DocumentsTableCreateCompanionBuilder = DocumentsCompanion Function({
   Value<String?> followUpIntervalUnit,
   Value<int?> hospitalId,
   Value<int?> hospitalVisitId,
+  Value<String?> documentDateKind,
 });
 typedef $$DocumentsTableUpdateCompanionBuilder = DocumentsCompanion Function({
   Value<int> id,
@@ -12526,6 +12589,7 @@ typedef $$DocumentsTableUpdateCompanionBuilder = DocumentsCompanion Function({
   Value<String?> followUpIntervalUnit,
   Value<int?> hospitalId,
   Value<int?> hospitalVisitId,
+  Value<String?> documentDateKind,
 });
 
 final class $$DocumentsTableReferences
@@ -12918,6 +12982,11 @@ class $$DocumentsTableFilterComposer
 
   ColumnFilters<String> get followUpIntervalUnit => $composableBuilder(
     column: $table.followUpIntervalUnit,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get documentDateKind => $composableBuilder(
+    column: $table.documentDateKind,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -13385,6 +13454,11 @@ class $$DocumentsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get documentDateKind => $composableBuilder(
+    column: $table.documentDateKind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$PeopleTableOrderingComposer get personId {
     final $$PeopleTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -13601,6 +13675,11 @@ class $$DocumentsTableAnnotationComposer
 
   GeneratedColumn<String> get followUpIntervalUnit => $composableBuilder(
     column: $table.followUpIntervalUnit,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get documentDateKind => $composableBuilder(
+    column: $table.documentDateKind,
     builder: (column) => column,
   );
 
@@ -13976,6 +14055,7 @@ class $$DocumentsTableTableManager
                 Value<String?> followUpIntervalUnit = const Value.absent(),
                 Value<int?> hospitalId = const Value.absent(),
                 Value<int?> hospitalVisitId = const Value.absent(),
+                Value<String?> documentDateKind = const Value.absent(),
               }) => DocumentsCompanion(
                 id: id,
                 documentType: documentType,
@@ -14012,6 +14092,7 @@ class $$DocumentsTableTableManager
                 followUpIntervalUnit: followUpIntervalUnit,
                 hospitalId: hospitalId,
                 hospitalVisitId: hospitalVisitId,
+                documentDateKind: documentDateKind,
               ),
           createCompanionCallback:
               ({
@@ -14050,6 +14131,7 @@ class $$DocumentsTableTableManager
                 Value<String?> followUpIntervalUnit = const Value.absent(),
                 Value<int?> hospitalId = const Value.absent(),
                 Value<int?> hospitalVisitId = const Value.absent(),
+                Value<String?> documentDateKind = const Value.absent(),
               }) => DocumentsCompanion.insert(
                 id: id,
                 documentType: documentType,
@@ -14086,6 +14168,7 @@ class $$DocumentsTableTableManager
                 followUpIntervalUnit: followUpIntervalUnit,
                 hospitalId: hospitalId,
                 hospitalVisitId: hospitalVisitId,
+                documentDateKind: documentDateKind,
               ),
           withReferenceMapper: (p0) => p0
               .map(

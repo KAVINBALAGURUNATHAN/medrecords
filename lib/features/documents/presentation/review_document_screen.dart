@@ -24,6 +24,7 @@ import '../../processing/domain/medicine_name_matcher.dart';
 import '../../processing/domain/multi_document_hint.dart';
 import '../../../l10n/l10n.dart';
 import '../../records/presentation/hospital_picker.dart';
+import '../../records/presentation/record_labels.dart' show documentDateKindLabel;
 import '../../processing/domain/source_locator.dart';
 import '../../processing/domain/grounding_validator.dart';
 import '../../processing/domain/record_checks.dart';
@@ -32,6 +33,7 @@ import '../../processing/domain/text_extraction.dart';
 import '../../processing/presentation/cloud_consent_dialog.dart';
 import '../../processing/presentation/handwriting_consent_sheet.dart';
 import '../data/document_picker.dart';
+import '../domain/document_date_kind.dart';
 import '../domain/document_repository.dart';
 import '../domain/document_type.dart';
 import '../domain/medical_details.dart';
@@ -140,6 +142,15 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
   late _TimeState _followUpTime;
   late _DateState _reportDate;
 
+  /// What kind of date [_date] is: read from the label printed next to it,
+  /// or chosen by the user. Cleared when the user changes the date (the
+  /// printed label no longer applies) unless they choose a kind again.
+  DocumentDateKind? _dateKind;
+
+  /// [_dateKind] was read from the document in this review (shown as
+  /// "... (as printed)"), not chosen by the user or loaded from a save.
+  bool _dateKindPrinted = false;
+
   /// Doctor's role and label exactly as the document states them; null
   /// when the document gives no role (never inferred).
   String? _doctorRole;
@@ -182,6 +193,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     _personAnswered = widget.existing != null || _personId != null;
     if (widget.existing case final doc?) {
       _seed(_recordFrom(doc), typeFromRecord: true);
+      _dateKindPrinted = false; // saved value: may have been chosen by the user
       _phase = _Phase.review;
       _started = true; // nothing to process
     } else {
@@ -217,6 +229,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
         type: ExtractedField.found(d.type),
         title: ExtractedField.of(d.title),
         date: ExtractedField.of(d.documentDate),
+        dateKind: d.documentDate == null ? null : d.documentDateKind,
         reportDate: ExtractedField.of(d.reportDate),
         doctor: ExtractedField.of(d.doctor),
         doctorRole: d.doctorRole,
@@ -405,6 +418,8 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     _title.text = _type.displayTitle(r.title.value ?? _type.label);
     _titleEdited = r.title.value != null;
     _date = _DateState(r.date);
+    _dateKind = r.date.value == null ? null : r.dateKind;
+    _dateKindPrinted = _dateKind != null;
     _followUpDate = _DateState(r.followUpDate);
     _followUpTime = _TimeState(r.followUpTime);
     _reportDate = _DateState(r.reportDate);
@@ -555,9 +570,22 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     );
     if (picked != null) {
       setState(() {
+        if (identical(state, _date)) _dateChanged(picked);
         state.value = picked;
         state.confirmed = true;
       });
+    }
+  }
+
+  /// The document date is being set to [to] by hand: a different day
+  /// drops the kind (the printed label was for the old date); the same
+  /// day keeps it.
+  void _dateChanged(DateTime? to) {
+    final from = _date.value;
+    final same = from != null && to != null && from.year == to.year && from.month == to.month && from.day == to.day;
+    if (!same) {
+      _dateKind = null;
+      _dateKindPrinted = false;
     }
   }
 
@@ -658,6 +686,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       type: _type,
       title: _title.text,
       documentDate: _date.value,
+      documentDateKind: _date.value == null ? null : _dateKind,
       doctor: t(_F.doctor),
       doctorRole: t(_F.doctor) == null ? null : _doctorRole,
       doctorSourceLabel: t(_F.doctor) == null ? null : _doctorSourceLabel,
@@ -718,7 +747,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
   String _snapshot() {
     final m = _buildMetadata();
     return [
-      m.type, m.title, m.documentDate, m.reportDate, m.doctor, m.hospital, m.facilityLocation,
+      m.type, m.title, m.documentDate, m.documentDateKind, m.reportDate, m.doctor, m.hospital, m.facilityLocation,
       m.patientName, m.patientAge, m.patientSex, m.patientIdNumber, m.visitId, m.department, m.diagnosis,
       m.notes, m.followUpDate, m.followUpTime, m.followUpInstructions, m.testsOrdered, m.personId,
       for (final r in m.labResults) [r.testName, r.value, r.unit, r.referenceRange, r.flag],
@@ -995,6 +1024,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
                 validator: (v) => (v == null || v.trim().isEmpty) ? context.l10n.rvEnterTitle : null,
               ),
               _dateField(_showsLabs ? context.l10n.rvDateCollection : context.l10n.detDate, _date, help: context.l10n.rvDocumentDate),
+              if (_date.value != null) _dateKindField(),
               if (_showsIds) _dateField(context.l10n.detReportDate, _reportDate, help: context.l10n.detReportDate),
             ],
           ),
@@ -1468,10 +1498,14 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
                       tooltip: context.l10n.rvClearField(label),
                       icon: const Icon(AppIcons.close),
                       onPressed: () => setState(() {
+                        if (identical(s, _date)) _dateChanged(null);
                         s.value = null;
                         s.confirmed = true;
                       }),
                     ),
+              helperText: identical(s, _date) && s.value != null && _dateKind != null && _dateKindPrinted
+                  ? context.l10n.rvDateKindAsPrinted(documentDateKindLabel(_dateKind!, context.l10n))
+                  : null,
             ),
             child: Text(
               s.value == null ? context.l10n.notSpecified : formatLongDate(s.value!),
@@ -1485,6 +1519,46 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       ), _evidence.fields[identical(s, _date) ? 'document_date' : identical(s, _reportDate) ? 'report_date' : 'follow_up_date'], label),
     );
   }
+
+  /// Optional: what kind of date the document date is. Unknown is a
+  /// valid answer ("Not specified"); nothing is guessed from the type.
+  Widget _dateKindField() => DropdownButtonFormField<DocumentDateKind?>(
+        key: ValueKey(('date-kind', _dateKind)),
+        initialValue: _dateKind,
+        isExpanded: true,
+        decoration: InputDecoration(
+          labelText: context.l10n.rvDateKindLabel,
+          helperText: context.l10n.rvDateKindHint,
+          helperMaxLines: 2,
+        ),
+        items: [
+          DropdownMenuItem<DocumentDateKind?>(
+            value: null,
+            child: Text(context.l10n.notSpecified, overflow: TextOverflow.ellipsis),
+          ),
+          for (final k in _dateKindChoices)
+            DropdownMenuItem<DocumentDateKind?>(
+              value: k,
+              child: Text(documentDateKindLabel(k, context.l10n), overflow: TextOverflow.ellipsis),
+            ),
+        ],
+        onChanged: _saving
+            ? null
+            : (k) => setState(() {
+                  _dateKind = k;
+                  _dateKindPrinted = false;
+                }),
+      );
+
+  static const _dateKindChoices = [
+    DocumentDateKind.collection,
+    DocumentDateKind.report,
+    DocumentDateKind.consultation,
+    DocumentDateKind.prescription,
+    DocumentDateKind.bill,
+    DocumentDateKind.appointment,
+    DocumentDateKind.issue,
+  ];
 
   Future<void> _pickTime(_TimeState state) async {
     final current = parseClockTime(state.value);

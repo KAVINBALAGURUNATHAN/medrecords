@@ -144,6 +144,15 @@ class Documents extends Table {
   /// only by the user. Not the printed Visit ID ([visitId]).
   IntColumn get hospitalVisitId =>
       integer().nullable().references(HospitalVisits, #id, onDelete: KeyAction.setNull)();
+
+  // ---- v18 ----
+
+  /// What kind of date [documentDate] is, from the label printed next to it
+  /// (DocumentDateKind.dbValue: collection / report / consultation /
+  /// prescription / bill / appointment / issue). Null = unknown: records
+  /// saved before v18 or a date read without a label. Never inferred from
+  /// the document type.
+  TextColumn get documentDateKind => text().nullable()();
 }
 
 @DataClassName('LabResultRow')

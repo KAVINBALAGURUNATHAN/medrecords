@@ -4553,6 +4553,12 @@ class AppLocalizationsTa extends AppLocalizations {
   String get recAnyHospital => 'எந்த மருத்துவமனையும்';
 
   @override
+  String get recKindConsultation => 'டாக்டரைப் பார்த்த தேதி';
+
+  @override
+  String get recKindPrescription => 'மருந்துச் சீட்டுத் தேதி';
+
+  @override
   String get rvReasonFutureDate =>
       'இந்தத் தேதி இன்றைக்குப் பிறகு வருகிறது. ஆவணத் தேதியைச் சரிபாருங்கள்.';
 
@@ -5548,6 +5554,18 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get rvReasonCheckReferenceInfo =>
       'இது ஒப்பிட்டுப் பார்க்க லேப் அச்சிட்ட தகவல் போலத் தெரிகிறது. இவை உங்கள் முடிவுகள் அல்ல என்பதைச் சரிபாருங்கள்.';
+
+  @override
+  String rvDateKindAsPrinted(String kind) {
+    return '$kind (ஆவணத்தில் உள்ளபடி)';
+  }
+
+  @override
+  String get rvDateKindLabel => 'தேதியின் வகை';
+
+  @override
+  String get rvDateKindHint =>
+      'விருப்பம் இருந்தால் மட்டும். இந்தத் தேதி எதைக் குறிக்கிறது என்று தெரிந்தால் தேர்வு செய்யுங்கள்.';
 
   @override
   String get settingsTitle => 'அமைப்புகள்';

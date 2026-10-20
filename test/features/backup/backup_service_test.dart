@@ -17,6 +17,7 @@ import 'package:medrecords/features/appointments/domain/appointment.dart';
 import 'package:medrecords/features/documents/domain/follow_up.dart';
 import 'package:medrecords/features/emergency/data/drift_emergency_repository.dart';
 import 'package:medrecords/features/emergency/domain/emergency_details.dart';
+import 'package:medrecords/features/documents/domain/document_date_kind.dart';
 import 'package:medrecords/features/documents/domain/document_type.dart';
 import 'package:medrecords/features/documents/domain/medical_details.dart';
 import 'package:medrecords/features/documents/domain/medical_document.dart';
@@ -491,6 +492,65 @@ void main() {
     expect(docs.single.labResults.single.testName, 'Creatinine');
     expect(docs.single.referenceSections, isEmpty);
     expect(await db.select(db.referenceSections).get(), isEmpty);
+  });
+
+  test('the document date kind (v18) round-trips; a v17 backup restores with the kind unknown', () async {
+    final src = File(p('src_visit.pdf'));
+    await src.writeAsBytes(_fakeFile('visit'));
+    final visit = await repo.importDocument(
+      sourcePath: src.path,
+      metadata: NewDocumentMetadata(
+        type: DocumentType.prescription,
+        title: 'Synthetic visit',
+        documentDate: DateTime(2026, 9, 4),
+        documentDateKind: DocumentDateKind.consultation,
+      ),
+    );
+    final lab = await addDoc('Synthetic lab');
+    final backup = await service.createBackup(_password, outputDir: outDir);
+    await repo.delete(visit);
+    await repo.delete(lab);
+    await service.applyRestore(await service.prepareRestore(backup, _password));
+    final restored = {for (final d in await repo.watchAll().first) d.title: d};
+    expect(restored['Synthetic visit']!.documentDateKind, DocumentDateKind.consultation);
+    expect(restored['Synthetic visit']!.documentDate, DateTime(2026, 9, 4));
+    expect(restored['Synthetic lab']!.documentDateKind, isNull);
+
+    // A v17 backup has no document_date_kind column: it restores, every
+    // value kept, and the kind stays unknown (nothing is guessed).
+    final verifier = SchemaVerifier(GeneratedHelper());
+    final raw = (await verifier.schemaAt(17)).rawDatabase;
+    raw.execute(
+      "INSERT INTO documents (document_type, title, file_path, file_kind, created_at, document_date, report_date) "
+      "VALUES ('lab_report', 'Old Synthetic', '${'d' * 32}.pdf', 'pdf', 1790859000, 1790793000, 1790879400)",
+    );
+    final exportKey = Uint8List.fromList(List.filled(32, 9));
+    final exported = File(p('v17.db'));
+    raw.execute('ATTACH DATABASE ? AS enc KEY ?', [exported.path, sqlCipherKeyLiteral(exportKey)]);
+    raw.select("SELECT sqlcipher_export('enc')");
+    raw.execute('PRAGMA enc.user_version = 17');
+    raw.execute('DETACH DATABASE enc');
+    final file = File(p('v17.mrbak'));
+    final writer = await BackupWriter.create(file, _password, kdf: _testKdf);
+    await writer.addEntry(
+      'manifest.json',
+      BackupManifest(
+        appVersion: '1.0.0',
+        schemaVersion: 17,
+        createdAt: DateTime(2026, 9, 1),
+        counts: const BackupCounts(documents: 1, people: 0, files: 1),
+        databaseKey: exportKey,
+      ).toBytes(),
+    );
+    await writer.addEntry('database.sqlcipher', await exported.readAsBytes());
+    await writer.addEntry('files/${'d' * 32}.pdf', _fakeFile('old17'));
+    await writer.close();
+    await service.applyRestore(await service.prepareRestore(file, _password));
+    final old = (await repo.watchAll().first).single;
+    expect(old.title, 'Old Synthetic');
+    expect(old.documentDate, DateTime.fromMillisecondsSinceEpoch(1790793000 * 1000));
+    expect(old.reportDate, DateTime.fromMillisecondsSinceEpoch(1790879400 * 1000));
+    expect(old.documentDateKind, isNull);
   });
 
   test('cancelling a prepared restore leaves the records and removes staging', () async {

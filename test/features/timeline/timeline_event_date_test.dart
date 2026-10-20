@@ -5,6 +5,7 @@ import 'package:medrecords/core/theme/app_theme.dart';
 import 'package:medrecords/core/utils/app_clock.dart';
 import 'package:medrecords/features/appointments/domain/appointment.dart';
 import 'package:medrecords/features/documents/data/local_document_search.dart';
+import 'package:medrecords/features/documents/domain/document_date_kind.dart';
 import 'package:medrecords/features/documents/domain/document_type.dart';
 import 'package:medrecords/features/documents/domain/medical_document.dart';
 import 'package:medrecords/features/people/domain/person.dart';
@@ -24,6 +25,7 @@ MedicalDocument _doc(
   String title, {
   DocumentType type = DocumentType.labReport,
   DateTime? date,
+  DocumentDateKind? kind,
   DateTime? report,
   DateTime? followUp,
   DateTime? uploaded,
@@ -38,6 +40,7 @@ MedicalDocument _doc(
       fileKind: DocumentFileKind.pdf,
       createdAt: uploaded ?? appNow(),
       documentDate: date,
+      documentDateKind: kind,
       reportDate: report,
       followUpDate: followUp,
       hospital: hospital,
@@ -250,6 +253,42 @@ void main() {
         expect(find.textContaining(l.recKindCollection), findsOneWidget);
         expect(find.text(l.recDateUnknown), findsNWidgets(2));
         expect(find.textContaining(l.recAddedOn('').trim()), findsNWidgets(2));
+      });
+    }
+
+    testWidgets('the printed kind of date labels the card (v18); unknown kinds keep the old label', (tester) async {
+      await _pump(tester, [
+        _doc(1, 'Visit', type: DocumentType.prescription, date: DateTime(2026, 9, 4), kind: DocumentDateKind.consultation),
+        _doc(2, 'Blood test', date: DateTime(2026, 9, 1), kind: DocumentDateKind.collection),
+        _doc(3, 'Kidney panel', date: DateTime(2026, 8, 20), report: DateTime(2026, 8, 22), kind: DocumentDateKind.issue),
+        _doc(4, 'Rx', type: DocumentType.prescription, date: DateTime(2026, 8, 10), kind: DocumentDateKind.prescription),
+        _doc(5, 'Old lab', date: DateTime(2026, 8, 1), report: DateTime(2026, 8, 3)),
+      ]);
+      expect(tester.takeException(), isNull);
+      expect(find.text('4 September 2026 · Consultation date'), findsOneWidget);
+      expect(find.text('1 September 2026 · Collection date'), findsOneWidget);
+      expect(find.text('20 August 2026 · Date on document'), findsOneWidget, reason: 'a plain "Date:" is not a collection date');
+      expect(find.text('10 August 2026 · Prescription date'), findsOneWidget);
+      expect(find.text('1 August 2026 · Collection date'), findsOneWidget, reason: 'legacy rule unchanged');
+    });
+
+    for (final tamil in const [false, true]) {
+      testWidgets('${tamil ? 'Tamil' : 'English'} at 360dp, 1.6x text: consultation and prescription dates fit',
+          (tester) async {
+        await _pump(
+          tester,
+          [
+            _doc(1, 'Visit', type: DocumentType.doctorVisit, date: DateTime(2026, 9, 4), kind: DocumentDateKind.consultation,
+                hospital: 'Synthetic Hospital'),
+            _doc(2, 'Rx', type: DocumentType.prescription, date: DateTime(2026, 9, 2), kind: DocumentDateKind.prescription),
+          ],
+          tamil: tamil,
+          textScale: 1.6,
+        );
+        expect(tester.takeException(), isNull);
+        final l = lookupAppLocalizations(tamil ? AppLanguages.tamil : AppLanguages.english);
+        expect(find.textContaining(l.recKindConsultation), findsOneWidget);
+        expect(find.textContaining(l.recKindPrescription), findsOneWidget);
       });
     }
   });

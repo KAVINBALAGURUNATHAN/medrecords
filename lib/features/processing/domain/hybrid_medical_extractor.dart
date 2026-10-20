@@ -235,6 +235,9 @@ class _Merge {
       type: type,
       title: _text('title', r.title, l.title),
       date: date,
+      // The kind comes only from the label the rules read next to the
+      // date; kept only when the merged date is that same date.
+      dateKind: date.value != null && r.date.value != null && _sameDay(date.value!, r.date.value!) ? r.dateKind : null,
       doctor: _text('doctor', r.doctor, l.doctor),
       // The role comes only from a label written in the document.
       doctorRole: r.doctorRole ?? l.doctorRole,

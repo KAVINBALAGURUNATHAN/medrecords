@@ -1,4 +1,5 @@
 import '../../appointments/domain/appointment.dart';
+import '../../documents/domain/document_date_kind.dart';
 import '../../documents/domain/document_type.dart';
 import '../../documents/domain/medical_document.dart';
 
@@ -61,6 +62,13 @@ enum DateKind {
 
   /// The day of an appointment.
   appointmentDate,
+
+  /// The consultation / visit date ("Visit date", "Date of consultation")
+  /// of a prescription or doctor visit. Only from a printed label.
+  consultationDate,
+
+  /// The date printed as "Prescription date" / "Rx date".
+  prescriptionDate,
 }
 
 /// The date a record is filed under, and what kind of date it is. [date]
@@ -102,13 +110,23 @@ DateTime? _day(DateTime? d) => d == null ? null : DateTime(d.year, d.month, d.da
 /// - bills: the bill date (the document date);
 /// - appointment slips: the appointment date the slip states (kept as its
 ///   follow-up date), else the printed date;
-/// - prescriptions, doctor visits and others: the printed date.
+/// - prescriptions, doctor visits and others: the printed date, and
+///   nothing else when there is none (never the report or follow-up date).
+/// When the kind of the document date is known (v18,
+/// [MedicalDocument.documentDateKind], from the printed label), the same
+/// date is filed but labelled by that kind: collection -> "Collection
+/// date", report -> "Report date", consultation -> "Consultation date",
+/// prescription -> "Prescription date", bill -> "Bill date", appointment
+/// -> "Appointment date", issue (a plain "Date:") -> "Date on document".
+/// A null kind (records saved before v18, unlabelled dates) keeps the
+/// rules above unchanged.
 /// Never [MedicalDocument.createdAt] (the upload date): a record without a
 /// stored date is "date unknown".
 RelevantDate relevantDateOfDocument(MedicalDocument doc) => relevantDateFor(
       RecordCategory.of(doc),
       type: doc.type,
       documentDate: doc.documentDate,
+      documentDateKind: doc.documentDateKind,
       reportDate: doc.reportDate,
       followUpDate: doc.followUpDate,
     );
@@ -118,10 +136,18 @@ RelevantDate relevantDateFor(
   RecordCategory category, {
   DocumentType? type,
   DateTime? documentDate,
+  DocumentDateKind? documentDateKind,
   DateTime? reportDate,
   DateTime? followUpDate,
 }) {
   final printed = _day(documentDate), report = _day(reportDate);
+  final known = _labelled(documentDateKind);
+  // A known kind labels the printed date; which date is filed is the same
+  // as for an unknown kind. An appointment slip's stated appointment day
+  // still wins over its printed date.
+  if (printed != null && known != null && !(category == RecordCategory.appointments && followUpDate != null)) {
+    return RelevantDate(printed, known);
+  }
   return switch (category) {
     RecordCategory.labTests => printed == null
         ? RelevantDate(report, DateKind.reportDate)
@@ -142,6 +168,17 @@ RelevantDate relevantDateFor(
       RelevantDate(printed, DateKind.printedOnDocument),
   };
 }
+
+DateKind? _labelled(DocumentDateKind? kind) => switch (kind) {
+      null => null,
+      DocumentDateKind.collection => DateKind.collectionDate,
+      DocumentDateKind.report => DateKind.reportDate,
+      DocumentDateKind.consultation => DateKind.consultationDate,
+      DocumentDateKind.prescription => DateKind.prescriptionDate,
+      DocumentDateKind.bill => DateKind.billDate,
+      DocumentDateKind.appointment => DateKind.appointmentDate,
+      DocumentDateKind.issue => DateKind.printedOnDocument,
+    };
 
 /// Newest event first; records without a date last. Ties keep a stable
 /// order: newest id first. Never ordered by upload date.

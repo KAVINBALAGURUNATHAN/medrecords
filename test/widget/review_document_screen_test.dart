@@ -9,6 +9,7 @@ import 'package:medrecords/app_scope.dart';
 import 'package:medrecords/core/theme/app_theme.dart';
 import 'package:medrecords/features/documents/data/document_picker.dart';
 import 'package:medrecords/features/documents/data/local_document_search.dart';
+import 'package:medrecords/features/documents/domain/document_date_kind.dart';
 import 'package:medrecords/features/documents/domain/document_repository.dart';
 import 'package:medrecords/features/documents/domain/document_type.dart';
 import 'package:medrecords/features/documents/domain/medical_details.dart';
@@ -730,6 +731,99 @@ G2 60-89
       expect(tester.takeException(), isNull);
       expect(find.text('1 item to check'), findsOneWidget);
     });
+  });
+
+  group('kind of date (v18)', () {
+    final collected = _labText.replaceFirst('Date: 15 Sep 2026', 'Collected on: 15 Sep 2026');
+
+    Future<void> pickDay(WidgetTester tester, String day) async {
+      await tester.tap(find.text('15 September 2026'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(day));
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('the printed label is shown and saved with the date', (tester) async {
+      final h = await _pumpReview(tester, extractor: _FakeExtractor(text: collected));
+      expect(find.text('Collection date (as printed)'), findsOneWidget);
+      expect(find.text('Kind of date'), findsOneWidget);
+      await _tapSave(tester);
+      final m = h.repo.imports.single;
+      expect(m.documentDate, DateTime(2026, 9, 15));
+      expect(m.documentDateKind, DocumentDateKind.collection);
+    });
+
+    testWidgets('a plain "Date:" is the date on the document', (tester) async {
+      final h = await _pumpReview(tester, extractor: _FakeExtractor(text: _labText));
+      expect(find.text('Date on document (as printed)'), findsOneWidget);
+      await _tapSave(tester);
+      expect(h.repo.imports.single.documentDateKind, DocumentDateKind.issue);
+    });
+
+    testWidgets('keeping the same day keeps the kind', (tester) async {
+      final h = await _pumpReview(tester, extractor: _FakeExtractor(text: collected));
+      await pickDay(tester, '15');
+      expect(find.text('Collection date (as printed)'), findsOneWidget);
+      await _tapSave(tester);
+      expect(h.repo.imports.single.documentDateKind, DocumentDateKind.collection);
+    });
+
+    testWidgets('changing the date by hand clears the kind', (tester) async {
+      final h = await _pumpReview(tester, extractor: _FakeExtractor(text: collected));
+      await pickDay(tester, '20');
+      expect(find.text('Collection date (as printed)'), findsNothing);
+      await _tapSave(tester);
+      final m = h.repo.imports.single;
+      expect(m.documentDate, DateTime(2026, 9, 20));
+      expect(m.documentDateKind, isNull);
+    });
+
+    testWidgets('after changing the date the user may choose a kind', (tester) async {
+      final h = await _pumpReview(tester, extractor: _FakeExtractor(text: collected));
+      await pickDay(tester, '20');
+      await tester.ensureVisible(find.byType(DropdownButtonFormField<DocumentDateKind?>));
+      await tester.tap(find.byType(DropdownButtonFormField<DocumentDateKind?>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Report date').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Report date (as printed)'), findsNothing, reason: 'chosen, not printed');
+      await _tapSave(tester);
+      expect(h.repo.imports.single.documentDateKind, DocumentDateKind.report);
+    });
+
+    testWidgets('clearing the date clears the kind and hides the choice', (tester) async {
+      final h = await _pumpReview(tester, extractor: _FakeExtractor(text: collected));
+      await tester.tap(find.byTooltip('Clear Date / Collection date'));
+      await tester.pumpAndSettle();
+      expect(find.text('Kind of date'), findsNothing);
+      await _tapSave(tester);
+      final m = h.repo.imports.single;
+      expect(m.documentDate, isNull);
+      expect(m.documentDateKind, isNull);
+    });
+
+    for (final tamil in [false, true]) {
+      testWidgets('${tamil ? 'Tamil' : 'English'} at 360dp, 1.6x text: date kind fits', (tester) async {
+        await _pumpReview(
+          tester,
+          extractor: _FakeExtractor(text: collected),
+          textScale: 1.6,
+          size: const Size(360, 5000),
+          locale: tamil ? AppLanguages.tamil : AppLanguages.english,
+        );
+        expect(tester.takeException(), isNull);
+        final l = currentL10n;
+        expect(find.text(l.rvDateKindAsPrinted(l.recKindCollection)), findsOneWidget);
+        final dropdown = find.byType(DropdownButtonFormField<DocumentDateKind?>);
+        expect(tester.getSize(dropdown).height, greaterThanOrEqualTo(48));
+        await tester.ensureVisible(dropdown);
+        await tester.tap(dropdown);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(find.text(l.recKindConsultation).last, findsOneWidget);
+      });
+    }
   });
 
   group('family member', () {

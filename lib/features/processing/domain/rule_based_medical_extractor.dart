@@ -1,4 +1,5 @@
 import '../../../core/utils/app_clock.dart';
+import '../../documents/domain/document_date_kind.dart';
 import '../../documents/domain/document_type.dart';
 import '../../documents/domain/medical_details.dart';
 import '../../trends/domain/test_groups.dart';
@@ -86,6 +87,8 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
                   reason: currentL10n.rvReasonTypeUnclear),
       title: check.text(_title(lines, hospital)),
       date: dateField,
+      // The kind of date, only from the label actually printed next to it.
+      dateKind: date == null ? null : DocumentDateKind.fromPrintedLabel(date.label),
       doctor: doctor == null
           ? const ExtractedField.missing()
           : doctor.ambiguous
@@ -350,11 +353,12 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
     'Patient Name', 'Patient ID', 'Patient', 'Pt. Name', 'Pt Name', 'Pt', 'Child Name', 'Child',
     'Name', 'பெயர்', 'Age / Gender', 'Age/Gender', 'Age / Sex', 'Age/Sex', 'Age',
     'Sex', 'Gender', 'Blood group', 'Referred by', 'Ref. by', 'Ref by', 'Sample ID',
-    'Sample collected', 'Sample collection date', 'Collection date', 'Sample date', 'Collected on', 'Collected',
-    'Reported on', 'Reported',
+    'Sample collected', 'Sample collection date', 'Collection date', 'Sample date', 'Specimen collected',
+    'Collected on', 'Collected', 'Reported on', 'Reported',
     'Report date', 'Treating doctor', 'Attending doctor', 'Referring doctor', 'Ref Doctor', 'Ref. Doctor', 'Doctor',
     'Consultant', 'Physician',
-    'Visit date', 'Study date', 'Bill date', 'Invoice date', 'Date of admission',
+    'Visit date', 'Date of visit', 'Date of consultation', 'Consultation date', 'OPD date', 'Prescription date',
+    'Rx date', 'Study date', 'Bill date', 'Invoice date', 'Receipt date', 'Date of admission',
     // Birth-date labels come before "Date" so "Date of Birth" is not read
     // as the document date.
     'Date of discharge', 'Appointment date', 'Date of Birth', 'D.O.B.', 'D.O.B', 'DOB', 'Date', 'Dt', 'Bill number', 'Bill No',
@@ -382,7 +386,8 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
     'Study date', 'Booked on', 'Ward / Bed', 'Age / Gender', 'Age/Gender', 'Age / Sex', 'Time', 'Age/Sex', 'Age',
     'Sex', 'Gender', 'Visit date', 'Visit ID', 'IP No', 'UHID/MR No', 'UHID', 'MR No', 'MRN', 'Collected on', 'Collected', 'Ref. by',
     'Ref. By', 'Ref by', 'Ref By', 'Referred by', 'Ref Doctor', 'Ref. Doctor', 'Referring Doctor', 'Referring doctor',
-    'Lab No', 'Ward', 'Date of admission',
+    'Lab No', 'Ward', 'Date of admission', 'Date of consultation', 'Date of Consultation', 'Date of visit',
+    'Date of Visit', 'Consultation date', 'Consultation Date', 'OPD date', 'OPD Date',
     'Date of discharge', 'Date of Birth', 'DOB', 'D.O.B', 'Dt',
   ];
 
@@ -992,35 +997,36 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
   static const _dateLabelsByType = {
     DocumentType.labReport: [
       'Collected', 'Collected on', 'Sample collected', 'Sample collection date', 'Collection date', 'Sample date',
-      'Reported', 'Reported on', 'Report date', 'Date', 'Dt',
+      'Specimen collected', 'Reported', 'Reported on', 'Report date', 'Date', 'Dt',
     ],
     DocumentType.scan: ['Study date', 'Date', 'Dt', 'Reported', 'Report date'],
-    DocumentType.invoice: ['Bill date', 'Invoice date', 'Date', 'Dt'],
+    DocumentType.invoice: ['Bill date', 'Invoice date', 'Receipt date', 'Date', 'Dt'],
     DocumentType.dischargeSummary: ['Discharged', 'Date of discharge', 'Date', 'Dt'],
     DocumentType.appointment: ['Appointment date', 'Date', 'Dt'],
   };
   static const _defaultDateLabels = [
-    'Date', 'Dt', 'Visit date', 'Report date', 'Reported', 'Collected', 'Study date', 'Bill date',
+    'Date', 'Dt', 'Visit date', 'Date of visit', 'Date of consultation', 'Consultation date', 'OPD date',
+    'Prescription date', 'Rx date', 'Report date', 'Reported', 'Collected', 'Study date', 'Bill date',
   ];
 
-  static ({DateTime value, bool ambiguous, bool labelled, String sourceLine})? _documentDate(
+  static ({DateTime value, bool ambiguous, bool labelled, String? label, String sourceLine})? _documentDate(
       Map<String, String> fields, List<String> lines, DocumentType type) {
     for (final label in _dateLabelsByType[type] ?? _defaultDateLabels) {
       final v = fields[label.toLowerCase()];
       final d = v == null ? null : _parseDate(v);
-      if (d != null) return (value: d.$1, ambiguous: d.$2, labelled: true, sourceLine: v!);
+      if (d != null) return (value: d.$1, ambiguous: d.$2, labelled: true, label: label, sourceLine: v!);
     }
     // No labelled date: offer a date only if it is the only one in the
     // document, and only as "uncertain".
     final found = <DateTime>{};
-    ({DateTime value, bool ambiguous, bool labelled, String sourceLine})? only;
+    ({DateTime value, bool ambiguous, bool labelled, String? label, String sourceLine})? only;
     for (final line in lines) {
       final read = _Lookalike.digits(_withoutBirthDate(line));
       for (final (re, build) in _datePatterns) {
         for (final m in re.allMatches(read)) {
           final d = build(m);
           if (d != null && found.add(d.$1)) {
-            only = (value: d.$1, ambiguous: d.$2, labelled: false, sourceLine: line);
+            only = (value: d.$1, ambiguous: d.$2, labelled: false, label: null, sourceLine: line);
           }
         }
       }
@@ -1037,7 +1043,7 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
         final day = int.parse('${m[1]}${m[2] ?? ''}'), month = int.parse('${m[3]}${m[4] ?? ''}');
         final d = _date(int.parse(m[5]!), month, day);
         if (d != null) {
-          return (value: d.$1, ambiguous: day <= 12 && day != month, labelled: false, sourceLine: line);
+          return (value: d.$1, ambiguous: day <= 12 && day != month, labelled: false, label: null, sourceLine: line);
         }
       }
     }
