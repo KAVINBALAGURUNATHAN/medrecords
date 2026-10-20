@@ -1400,6 +1400,48 @@ abstract class AppLocalizations {
   /// **'Open it instead of scheduling another visit?'**
   String get apptAlreadyLinkedMessage;
 
+  /// No description provided for @apptReminderPassedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder time has passed: {date} at {time}. No notification will be sent for that time.'**
+  String apptReminderPassedAt(String date, String time);
+
+  /// No description provided for @apptReminderWillFire.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll be reminded on {date} at {time}.'**
+  String apptReminderWillFire(String date, String time);
+
+  /// No description provided for @apptReminderDayOfWillFire.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll also be reminded on the day of the visit: {date} at {time}.'**
+  String apptReminderDayOfWillFire(String date, String time);
+
+  /// No description provided for @apptReminderDayOfStillSet.
+  ///
+  /// In en, this message translates to:
+  /// **'The reminder on the day of the visit is still set: {date} at {time}.'**
+  String apptReminderDayOfStillSet(String date, String time);
+
+  /// No description provided for @apptReminderDayOfPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'Day-of-visit reminder time has passed: {date} at {time}. No notification will be sent for that time.'**
+  String apptReminderDayOfPassed(String date, String time);
+
+  /// No description provided for @apptReminderSuggestOnDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind on {date} at {time} instead'**
+  String apptReminderSuggestOnDay(String date, String time);
+
+  /// No description provided for @apptReminderPassedDayOfStill.
+  ///
+  /// In en, this message translates to:
+  /// **'The first reminder time has passed; you\'ll still be reminded on {date} at {time}.'**
+  String apptReminderPassedDayOfStill(String date, String time);
+
   /// App name (task switcher).
   ///
   /// In en, this message translates to:

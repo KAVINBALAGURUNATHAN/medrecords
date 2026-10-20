@@ -763,6 +763,41 @@ class AppLocalizationsTa extends AppLocalizations {
       'இன்னொரு வருகையை அமைப்பதற்குப் பதிலாக அதைத் திறக்கவா?';
 
   @override
+  String apptReminderPassedAt(String date, String time) {
+    return 'நினைவூட்டல் நேரம் கடந்துவிட்டது: $date, $time. அந்த நேரத்துக்கு அறிவிப்பு எதுவும் வராது.';
+  }
+
+  @override
+  String apptReminderWillFire(String date, String time) {
+    return '$date அன்று $time மணிக்கு உங்களுக்கு நினைவூட்டப்படும்.';
+  }
+
+  @override
+  String apptReminderDayOfWillFire(String date, String time) {
+    return 'வருகை நாளான $date அன்றும் $time மணிக்கு நினைவூட்டப்படும்.';
+  }
+
+  @override
+  String apptReminderDayOfStillSet(String date, String time) {
+    return 'வருகை நாளுக்கான நினைவூட்டல் இன்னும் அமைக்கப்பட்டுள்ளது: $date, $time.';
+  }
+
+  @override
+  String apptReminderDayOfPassed(String date, String time) {
+    return 'வருகை நாளுக்கான நினைவூட்டல் நேரம் கடந்துவிட்டது: $date, $time. அந்த நேரத்துக்கு அறிவிப்பு எதுவும் வராது.';
+  }
+
+  @override
+  String apptReminderSuggestOnDay(String date, String time) {
+    return 'பதிலாக $date அன்று $time மணிக்கு நினைவூட்டு';
+  }
+
+  @override
+  String apptReminderPassedDayOfStill(String date, String time) {
+    return 'முதல் நினைவூட்டல் நேரம் கடந்துவிட்டது; $date அன்று $time மணிக்கு இன்னும் நினைவூட்டப்படும்.';
+  }
+
+  @override
   String get appTitle => 'மருத்துவப் பதிவுகள்';
 
   @override

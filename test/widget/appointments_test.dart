@@ -593,12 +593,106 @@ void main() {
       final env = await _pump(tester, DocumentDetailsScreen(document: doc), docs: [doc]);
       await _tap(tester, find.text('Schedule a visit'));
       await _tap(tester, find.byType(SwitchListTile));
-      expect(find.text(reminderPassedMessage), findsOneWidget);
+      final yesterday = formatLongDate(today.subtract(const Duration(days: 1)));
+      expect(
+          find.text('Reminder time has passed: $yesterday at 9:00 AM. No notification will be sent for that time.'),
+          findsOneWidget);
+      expect(find.text('Change reminder time'), findsOneWidget);
       await _save(tester);
       expect(find.text('This date has passed. Save as a past visit?'), findsNothing);
       expect(env.appointments.appointments, hasLength(1));
       expect(find.textContaining(reminderPassedMessage), findsOneWidget);
       expect(env.scheduler.permissionRequests, 0, reason: 'nothing will be scheduled');
+    });
+  });
+
+  group('reminder status in the form (reported case: 20 Oct 2026 11:56)', () {
+    final now = DateTime(2026, 10, 20, 11, 56);
+    const passed =
+        'Reminder time has passed: 20 October 2026 at 9:00 AM. No notification will be sent for that time.';
+    Appointment visit({bool morningOf = false}) => Appointment(
+          id: 4,
+          date: DateTime(2026, 10, 21),
+          time: '10:00',
+          reminderEnabled: true,
+          reminderOffset: ReminderOffset.dayBefore,
+          reminderTime: '09:00',
+          reminderMorningOf: morningOf,
+          createdAt: DateTime(2026, 10, 1),
+          updatedAt: DateTime(2026, 10, 1),
+        );
+
+    // Opened from a screen with a Scaffold, so the snackbar shown after
+    // Save (when the form closes) can be read.
+    Future<_Env> openForm(WidgetTester tester, Appointment a) async {
+      final env = await _pump(
+        tester,
+        Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () => Navigator.of(context)
+                  .push<void>(MaterialPageRoute(builder: (_) => AppointmentFormScreen.edit(existing: a))),
+              child: const Text('open form'),
+            ),
+          ),
+        ),
+        appointments: [a],
+      );
+      await _tap(tester, find.text('open form'));
+      return env;
+    }
+
+    testWidgets('passed reminder: exact date and time, Change opens the time picker', (tester) async {
+      setTestToday(now);
+      await openForm(tester, visit());
+      expect(find.text(passed), findsOneWidget);
+      expect(find.textContaining("You'll be reminded"), findsNothing);
+      await _tap(tester, find.text('Change reminder time'));
+      expect(find.byType(TimePickerDialog), findsOneWidget);
+    });
+
+    testWidgets('one-tap suggestion moves it to the visit day; saving then requests permission', (tester) async {
+      setTestToday(now);
+      final env = await openForm(tester, visit());
+      await _tap(tester, find.text('Remind on 21 October 2026 at 9:00 AM instead'));
+      expect(find.text(passed), findsNothing);
+      expect(find.text("You'll be reminded on 21 October 2026 at 9:00 AM."), findsOneWidget);
+      await _save(tester);
+      final saved = env.appointments.appointments.single;
+      expect(saved.reminderOffset, ReminderOffset.sameDay);
+      expect(saved.reminderAlertAt, DateTime(2026, 10, 21, 9));
+      expect(find.text('Changes saved.'), findsOneWidget);
+      expect(env.scheduler.permissionRequests, 1);
+    });
+
+    testWidgets('saving with a passed reminder never says a reminder was set', (tester) async {
+      setTestToday(now);
+      final env = await openForm(tester, visit());
+      await _save(tester);
+      expect(find.text('Changes saved. $reminderPassedMessage'), findsOneWidget);
+      expect(find.textContaining("You'll"), findsNothing);
+      expect(env.scheduler.permissionRequests, 0);
+    });
+
+    testWidgets('extra day-of alert still to come: its own line, and the save note says so', (tester) async {
+      setTestToday(now);
+      final env = await openForm(tester, visit(morningOf: true));
+      expect(find.text(passed), findsOneWidget);
+      expect(find.text('The reminder on the day of the visit is still set: 21 October 2026 at 8:00 AM.'),
+          findsOneWidget);
+      await _save(tester);
+      expect(
+          find.text("Changes saved. The first reminder time has passed; you'll still be reminded on "
+              '21 October 2026 at 8:00 AM.'),
+          findsOneWidget);
+      expect(env.scheduler.permissionRequests, 1);
+    });
+
+    testWidgets('future reminder: confirmation line only', (tester) async {
+      setTestToday(DateTime(2026, 10, 20, 8));
+      await openForm(tester, visit());
+      expect(find.text("You'll be reminded on 20 October 2026 at 9:00 AM."), findsOneWidget);
+      expect(find.text('Change reminder time'), findsNothing);
     });
   });
 }

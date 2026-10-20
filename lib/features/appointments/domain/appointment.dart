@@ -346,6 +346,85 @@ bool reminderAlreadyPassed(AppointmentDraft draft, {DateTime? now}) {
   return at != null && !at.isAfter(now ?? appNow());
 }
 
+/// One alert of an appointment reminder: the reminder itself, or the
+/// optional extra alert on the day of the visit ([dayOf]). [passed] = not
+/// after "now", so it is not scheduled (the same rule as the notification
+/// planner, which only schedules alerts after now).
+typedef ReminderAlertStatus = ({DateTime at, bool dayOf, bool passed});
+
+/// The alerts of [draft] in order (reminder first, then the day-of alert),
+/// each compared as a full local date and time against [now] (appNow()).
+List<ReminderAlertStatus> reminderAlertStatuses(AppointmentDraft draft, {DateTime? now}) {
+  final n = now ?? appNow();
+  return [
+    if (draft.reminderAlertAt case final at?) (at: at, dayOf: false, passed: !at.isAfter(n)),
+    if (draft.morningAlertAt case final at?) (at: at, dayOf: true, passed: !at.isAfter(n)),
+  ];
+}
+
+/// True when the reminder is on and at least one of its alerts is still
+/// to come (so something will be scheduled).
+bool reminderWillNotify(AppointmentDraft draft, {DateTime? now}) =>
+    reminderAlertStatuses(draft, now: now).any((s) => !s.passed);
+
+/// What the form says about each alert, e.g.
+/// "Reminder time has passed: 20 October 2026 at 9:00 AM. No notification
+/// will be sent for that time." / "You'll be reminded on 20 October 2026 at
+/// 9:00 AM." Never says an alert is set when it will not be scheduled.
+List<String> reminderStatusLines(AppointmentDraft draft, {DateTime? now, AppLocalizations? l10n}) {
+  final l = l10n ?? currentL10n;
+  final statuses = reminderAlertStatuses(draft, now: now);
+  final mainPassed = statuses.any((s) => !s.dayOf && s.passed);
+  return [
+    for (final s in statuses)
+      _statusLine(
+        l,
+        s,
+        mainPassed: mainPassed,
+        date: formatLongDate(s.at, locale: l.localeName),
+        time: formatClockTime12(_hhmmOf(s.at), l10n: l),
+      ),
+  ];
+}
+
+String _statusLine(AppLocalizations l, ReminderAlertStatus s,
+    {required bool mainPassed, required String date, required String time}) {
+  if (!s.dayOf) return s.passed ? l.apptReminderPassedAt(date, time) : l.apptReminderWillFire(date, time);
+  if (s.passed) return l.apptReminderDayOfPassed(date, time);
+  return mainPassed ? l.apptReminderDayOfStillSet(date, time) : l.apptReminderDayOfWillFire(date, time);
+}
+
+String _hhmmOf(DateTime d) => '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+
+/// After saving: what to add to "Visit scheduled." about the reminder.
+/// Null when every alert is still to come (nothing to warn about).
+/// Never says a reminder was set when nothing will be scheduled.
+String? reminderSaveNote(AppointmentDraft draft, {DateTime? now, AppLocalizations? l10n}) {
+  final l = l10n ?? currentL10n;
+  final statuses = reminderAlertStatuses(draft, now: now);
+  if (statuses.isEmpty || !statuses.any((s) => s.passed)) return null;
+  final next = statuses.where((s) => !s.passed).firstOrNull;
+  if (next == null) return l.apptReminderPassed;
+  return l.apptReminderPassedDayOfStill(
+      formatLongDate(next.at, locale: l.localeName), formatClockTime12(_hhmmOf(next.at), l10n: l));
+}
+
+/// A one-tap fix offered when a "1 day before" reminder has passed: the
+/// same time on the day of the visit, only when that is still to come and
+/// (with a visit time) before the visit. Null otherwise. Never applied
+/// without the user tapping it.
+DateTime? sameDayReminderSuggestion(AppointmentDraft draft, {DateTime? now}) {
+  final at = draft.reminderAlertAt;
+  if (draft.reminderOffset != ReminderOffset.dayBefore || at == null) return null;
+  final n = now ?? appNow();
+  if (at.isAfter(n)) return null;
+  final day = dateOnly(draft.date);
+  final candidate = DateTime(day.year, day.month, day.day, at.hour, at.minute);
+  if (!candidate.isAfter(n)) return null;
+  if (normalizeClockTime(draft.time) != null && !candidate.isBefore(atClockTime(day, draft.time))) return null;
+  return candidate;
+}
+
 /// For lists (timeline, Visits, Today): "Linked record: Prescription —
 /// date not specified" and "Date chosen by you". Empty for an appointment
 /// without a linked record. The suggested wording is the general one here

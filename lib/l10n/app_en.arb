@@ -502,6 +502,83 @@
   "apptDupScheduleAnyway": "Schedule anyway",
   "apptAlreadyLinkedTitle": "A visit is already scheduled from this record",
   "apptAlreadyLinkedMessage": "Open it instead of scheduling another visit?",
+  "apptReminderPassedAt": "Reminder time has passed: {date} at {time}. No notification will be sent for that time.",
+  "@apptReminderPassedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "apptReminderWillFire": "You'll be reminded on {date} at {time}.",
+  "@apptReminderWillFire": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "apptReminderDayOfWillFire": "You'll also be reminded on the day of the visit: {date} at {time}.",
+  "@apptReminderDayOfWillFire": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "apptReminderDayOfStillSet": "The reminder on the day of the visit is still set: {date} at {time}.",
+  "@apptReminderDayOfStillSet": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "apptReminderDayOfPassed": "Day-of-visit reminder time has passed: {date} at {time}. No notification will be sent for that time.",
+  "@apptReminderDayOfPassed": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "apptReminderSuggestOnDay": "Remind on {date} at {time} instead",
+  "@apptReminderSuggestOnDay": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "apptReminderPassedDayOfStill": "The first reminder time has passed; you'll still be reminded on {date} at {time}.",
+  "@apptReminderPassedDayOfStill": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "appTitle": "Medical Records",
   "@appTitle": {
     "description": "App name (task switcher)."

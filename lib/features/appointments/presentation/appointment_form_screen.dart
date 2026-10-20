@@ -255,7 +255,9 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
       final ok = await showConfirmationDialog(context, title: w.title, message: w.message, confirmLabel: w.confirmLabel);
       if (!ok || !mounted) return;
     }
-    final reminderPassed = reminderAlreadyPassed(draft);
+    // Only alerts still to come are scheduled; say exactly that.
+    final reminderNote = reminderSaveNote(draft, l10n: l);
+    final willNotify = reminderWillNotify(draft);
     final scope = AppScope.of(context);
     final repo = scope.appointments;
     if (repo == null) return;
@@ -293,9 +295,8 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
     try {
       final saved = _existing == null ? await repo.add(draft) : await repo.update(_existing.id, draft);
       var message = _existing == null ? l.apptSaved : l.apptChangesSaved;
-      if (reminderPassed) {
-        message = '$message ${l.apptReminderPassed}';
-      } else if (saved.reminderEnabled && scope.reminderScheduler != null) {
+      if (reminderNote != null) message = '$message $reminderNote';
+      if (willNotify && saved.reminderEnabled && scope.reminderScheduler != null) {
         final allowed = await scope.reminderScheduler!.requestPermission();
         if (!allowed) {
           message = '$message ${l.apptNotificationsOff}';
@@ -316,8 +317,6 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
     final theme = Theme.of(context);
     final date = _date;
     final draft = _draft;
-    final alertAt = draft?.reminderAlertAt;
-    final passed = draft != null && reminderAlreadyPassed(draft);
     final l = context.l10n;
     return Scaffold(
       appBar: AppBar(title: Text(_existing == null ? l.apptNew : l.apptEdit)),
@@ -413,7 +412,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
             ),
           ],
           const SizedBox(height: 16),
-          _reminderSection(theme, alertAt, passed),
+          _reminderSection(theme, draft),
         ],
       ),
       // Pinned like the record screen's bar, so Save stays visible however
@@ -438,7 +437,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
     );
   }
 
-  Widget _reminderSection(ThemeData theme, DateTime? alertAt, bool passed) {
+  Widget _reminderSection(ThemeData theme, AppointmentDraft? draft) {
     final l = context.l10n;
     final timeText = formatClockTime12(_reminderTime ?? defaultReminderTime(_offset, _time));
     return Card(
@@ -492,17 +491,63 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
                   title: Text(l.apptMorningAlertOption(formatClockTime12(morningAlertTime))),
                   onChanged: (v) => setState(() => _morningOf = v ?? false),
                 ),
-              if (passed)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                  child: Text(
-                    l.apptReminderPassed,
-                    style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.errorStrong),
-                  ),
-                ),
+              if (draft != null) _reminderStatus(theme, draft),
             ],
           ],
         ),
+      ),
+    );
+  }
+
+  /// When each alert fires, or that its time has passed (then nothing is
+  /// sent for it), with "Change reminder time" and, for a passed "1 day
+  /// before" reminder, a one-tap "Remind on (visit day) at (time) instead".
+  Widget _reminderStatus(ThemeData theme, AppointmentDraft draft) {
+    final l = context.l10n;
+    final statuses = reminderAlertStatuses(draft);
+    if (statuses.isEmpty) return const SizedBox.shrink();
+    final lines = reminderStatusLines(draft, l10n: l);
+    final mainPassed = statuses.any((s) => !s.dayOf && s.passed);
+    final suggestion = sameDayReminderSuggestion(draft);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final (i, s) in statuses.indexed)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text(
+                lines[i],
+                style: theme.textTheme.bodyMedium
+                    ?.copyWith(color: s.passed ? AppColors.errorStrong : AppColors.textSecondary),
+              ),
+            ),
+          if (mainPassed) ...[
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                icon: const Icon(AppIcons.schedule),
+                label: Text(l.medChangeReminderTime),
+                onPressed: _offset == ReminderOffset.custom ? _pickCustomReminder : _pickReminderTime,
+              ),
+            ),
+            if (suggestion != null)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton(
+                  onPressed: () => setState(() {
+                    _offset = ReminderOffset.sameDay;
+                    _reminderTime = _hhmm(TimeOfDay.fromDateTime(suggestion));
+                  }),
+                  child: Text(l.apptReminderSuggestOnDay(
+                    formatLongDate(suggestion, locale: l.localeName),
+                    formatClockTime12(_hhmm(TimeOfDay.fromDateTime(suggestion)), l10n: l),
+                  )),
+                ),
+              ),
+          ],
+        ],
       ),
     );
   }

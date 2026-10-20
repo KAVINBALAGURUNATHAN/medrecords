@@ -757,6 +757,41 @@ class AppLocalizationsEn extends AppLocalizations {
       'Open it instead of scheduling another visit?';
 
   @override
+  String apptReminderPassedAt(String date, String time) {
+    return 'Reminder time has passed: $date at $time. No notification will be sent for that time.';
+  }
+
+  @override
+  String apptReminderWillFire(String date, String time) {
+    return 'You\'ll be reminded on $date at $time.';
+  }
+
+  @override
+  String apptReminderDayOfWillFire(String date, String time) {
+    return 'You\'ll also be reminded on the day of the visit: $date at $time.';
+  }
+
+  @override
+  String apptReminderDayOfStillSet(String date, String time) {
+    return 'The reminder on the day of the visit is still set: $date at $time.';
+  }
+
+  @override
+  String apptReminderDayOfPassed(String date, String time) {
+    return 'Day-of-visit reminder time has passed: $date at $time. No notification will be sent for that time.';
+  }
+
+  @override
+  String apptReminderSuggestOnDay(String date, String time) {
+    return 'Remind on $date at $time instead';
+  }
+
+  @override
+  String apptReminderPassedDayOfStill(String date, String time) {
+    return 'The first reminder time has passed; you\'ll still be reminded on $date at $time.';
+  }
+
+  @override
   String get appTitle => 'Medical Records';
 
   @override
