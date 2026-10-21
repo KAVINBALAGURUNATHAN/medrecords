@@ -32,6 +32,7 @@ import 'features/medicines/data/drift_medicines_repository.dart';
 import 'features/medicines/data/local_notifications_gateway.dart';
 import 'features/people/application/active_person.dart';
 import 'features/people/data/drift_person_repository.dart';
+import 'features/records/application/records_filter.dart';
 import 'features/records/application/records_view_mode.dart';
 import 'features/records/data/drift_hospital_repository.dart';
 import 'features/records/data/drift_hospital_visit_repository.dart';
@@ -200,6 +201,7 @@ Future<void> main() async {
     people: people,
     activePerson: activePerson,
     recordsView: recordsView,
+    recordsFilter: RecordsFilter(),
     emergency: DriftEmergencyRepository(database),
     medicines: medicines,
     appointments: appointments,

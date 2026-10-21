@@ -2090,7 +2090,9 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
   final String? doctor;
   final String? hospital;
 
-  /// Opaque DocumentFileStore reference (not an absolute path).
+  /// Opaque DocumentFileStore reference (not an absolute path): a flat
+  /// `<32 hex>.<ext>` from older versions or
+  /// `medical_records/YYYY/MM/<32 hex>.<ext>` (see DocumentRefs).
   final String filePath;
 
   /// DocumentFileKind.name

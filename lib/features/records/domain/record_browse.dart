@@ -1,3 +1,5 @@
+import '../../../core/utils/app_clock.dart';
+import '../../documents/domain/document_query.dart';
 import '../../documents/domain/document_type.dart';
 import '../../documents/domain/medical_details.dart';
 import '../../people/domain/person.dart';
@@ -25,6 +27,7 @@ class RecordEntry {
     this.appointmentTime,
     this.hospitalLocation,
     this.addedAt,
+    this.hasDetails = true,
   });
 
   final RecordSource source;
@@ -75,6 +78,11 @@ class RecordEntry {
   /// When the record was added to the app (shown as "Added on", never
   /// used for filing).
   final DateTime? addedAt;
+
+  /// Whether the document has details the user checked on the review
+  /// screen (see `DriftRecordsBrowser.hasDetailsSql`). False for a file
+  /// saved without details ("Save file only"): nothing was checked.
+  final bool hasDetails;
 
   /// Documents are saved only after the user checked them on the review
   /// screen; appointments are typed by the user.
@@ -170,9 +178,54 @@ abstract interface class RecordsBrowser {
   /// Records on [date] (date only; null = date unknown).
   Future<List<RecordEntry>> records(PersonFilter filter, RecordCategory category, HospitalRef hospital, DateTime? date);
 
-  /// All records of the filter in [category] (or every category), newest
-  /// relevant date first, undated last.
-  Future<List<RecordEntry>> entries(PersonFilter filter, {RecordCategory? category});
+  /// Records of the filter, newest relevant (event) date first, undated
+  /// last, then newest id first. Every given condition is AND-ed and
+  /// filtered in SQL:
+  /// - [category]: null = every category;
+  /// - [hospital]: null = any hospital; [HospitalRef.unknown] = only
+  ///   records without a matched hospital;
+  /// - [from] (inclusive) and [toExclusive]: the event date is in
+  ///   [from, toExclusive); undated records never match a bound;
+  /// - [undatedOnly]: only records whose event date is not known;
+  /// - [type]: null = every document type.
+  Future<List<RecordEntry>> entries(
+    PersonFilter filter, {
+    RecordCategory? category,
+    HospitalRef? hospital,
+    DateTime? from,
+    DateTime? toExclusive,
+    bool undatedOnly = false,
+    DocumentType? type,
+  });
+}
+
+/// [filter]'s records matching [query]'s filters, all applied in SQL
+/// ([RecordsBrowser.entries]; the same rules as
+/// [DocumentQuery.matchesEntry]). A [category] or [hospital] the screen
+/// fixes replaces the query's own (the locked filter sections).
+Future<List<RecordEntry>> filteredEntries(
+  RecordsBrowser browser,
+  PersonFilter filter,
+  DocumentQuery query, {
+  RecordCategory? category,
+  HospitalRef? hospital,
+  bool lockCategory = false,
+  bool lockHospital = false,
+  DateTime? now,
+}) {
+  final (from, toExclusive) = query.dateBounds(now ?? appNow());
+  final HospitalRef? queryHospital = query.hospitalId != null
+      ? HospitalRef.hospital(query.hospitalId!)
+      : (query.unknownHospital ? const HospitalRef.unknown() : null);
+  return browser.entries(
+    filter,
+    category: lockCategory ? category : query.category,
+    hospital: lockHospital ? hospital : queryHospital,
+    from: from,
+    toExclusive: toExclusive,
+    undatedOnly: query.dateFilter == DateFilter.unknown,
+    type: query.type,
+  );
 }
 
 /// Hospitals of [entries] by name, the unknown-hospital bucket last.

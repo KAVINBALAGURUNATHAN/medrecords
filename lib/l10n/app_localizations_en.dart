@@ -1779,6 +1779,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tlFilterRecords => 'Filter records';
 
   @override
+  String tlFilterViewing(String name) {
+    return 'Viewing: $name';
+  }
+
+  @override
   String get tlAddRecord => 'Add record';
 
   @override
@@ -4523,6 +4528,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recHospitalsTitle => 'Hospitals & clinics';
+
+  @override
+  String get recByHospitalTitle => 'All records by hospital';
+
+  @override
+  String get recByHospitalHint =>
+      'Every category, grouped by hospital or clinic';
 
   @override
   String get recHospitalsSubtitle => 'Edit names, merge duplicates';

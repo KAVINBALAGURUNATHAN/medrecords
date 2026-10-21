@@ -11,6 +11,7 @@ import '../../../core/database/app_database.dart';
 import '../../../core/database/database_encryption.dart';
 import '../../../core/security/app_logger.dart';
 import '../../../core/security/encryption_keys.dart';
+import '../../../core/storage/document_file_store.dart';
 import '../../../core/storage/encrypted_document_file_store.dart';
 import '../../../core/utils/app_clock.dart';
 import 'backup_container.dart';
@@ -54,7 +55,13 @@ class BackupManifest {
   });
 
   static const app = 'medrecords';
-  static const format = 1;
+
+  /// Written by this version. 2: document files may be in monthly folders
+  /// (`files/medical_records/YYYY/MM/<name>`); 1: flat names only.
+  static const format = 2;
+
+  /// Formats this version can restore.
+  static const readableFormats = {1, 2};
 
   final String appVersion;
   final int schemaVersion;
@@ -83,7 +90,10 @@ class BackupManifest {
       throw const InvalidBackupFileException('bad_manifest');
     }
     if (json is! Map || json['app'] != app) throw const InvalidBackupFileException('not_a_backup');
-    if (json['format'] != format) throw const InvalidBackupFileException('unsupported_version');
+    final fileFormat = json['format'];
+    // A later layout: made by a newer version of the app.
+    if (fileFormat is int && fileFormat > format) throw const NewerBackupException();
+    if (!readableFormats.contains(fileFormat)) throw const InvalidBackupFileException('unsupported_version');
     final schema = json['schemaVersion'];
     final created = DateTime.tryParse('${json['createdAt']}');
     final key = json['databaseKey'];
@@ -229,7 +239,7 @@ class BackupService {
       final people = await _count('mr_export.people');
       final refs = (await _db.customSelect('SELECT file_path FROM mr_export.documents').get())
           .map((r) => r.read<String>('file_path'))
-          .where(EncryptedDocumentFileStore.validRef.hasMatch)
+          .where(DocumentRefs.isValid)
           .toSet()
           .toList();
       return (counts: BackupCounts(documents: documents, people: people, files: refs.length), refs: refs, schema: schema);
@@ -263,7 +273,9 @@ class BackupService {
           hasDb = true;
         } else if (entry.name.startsWith(_filePrefix)) {
           final ref = entry.name.substring(_filePrefix.length);
-          if (!EncryptedDocumentFileStore.validRef.hasMatch(ref) || refs.contains(ref)) {
+          // Flat (older versions) or monthly; anything else could escape
+          // the store. writeRef creates the monthly folders in staging.
+          if (!DocumentRefs.isValid(ref) || refs.contains(ref)) {
             throw const InvalidBackupFileException('bad_entry');
           }
           await stagedFiles.writeRef(ref, entry.data);
@@ -349,7 +361,8 @@ class BackupService {
     _db.markTablesUpdated(_db.allTables);
     AppLogger.event('backup_restored');
 
-    // Cleanup; failures only leave unreferenced encrypted files behind.
+    // Cleanup (flat and monthly files); failures only leave unreferenced
+    // encrypted files behind, which the startup sweep quarantines.
     try {
       final referenced = (await _db.customSelect('SELECT file_path FROM documents').get())
           .map((r) => r.read<String>('file_path'))

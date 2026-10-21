@@ -88,7 +88,9 @@ class _AssignRecordsScreenState extends State<AssignRecordsScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _documents ??= AppScope.of(context).documents.watchSummaries();
+    // The screen lists only records without a person: only those are
+    // loaded (filtered in SQL).
+    _documents ??= AppScope.of(context).documents.watchSummaries(person: PersonFilter.unassigned);
   }
 
   Future<void> _assign(List<MedicalDocument> unassigned) async {

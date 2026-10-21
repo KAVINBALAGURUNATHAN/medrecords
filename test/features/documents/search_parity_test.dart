@@ -11,6 +11,11 @@ import 'package:medrecords/features/documents/domain/document_query.dart';
 import 'package:medrecords/features/documents/domain/document_type.dart';
 import 'package:medrecords/features/documents/domain/medical_document.dart';
 
+import 'package:medrecords/features/people/domain/person.dart';
+import 'package:medrecords/features/records/data/drift_records_browser.dart';
+import 'package:medrecords/features/records/domain/record_browse.dart';
+import 'package:medrecords/features/records/domain/record_category.dart';
+
 import '../../helpers/synthetic_records.dart';
 
 /// The search before the light list: every word must appear in the joined,
@@ -141,5 +146,102 @@ void main() {
     // The details screen still gets the whole record.
     final withText = full.firstWhere((d) => d.extractedText != null);
     expect((await repo.findById(withText.id))!.extractedText, withText.extractedText);
+  });
+
+  group('filters: DocumentQuery.matches (Dart) == RecordsBrowser.entries (SQL)', () {
+    late AppDatabase fdb;
+    late DriftDocumentRepository frepo;
+    late DriftRecordsBrowser browser;
+    late List<MedicalDocument> all;
+    const h1 = 1, h2 = 2;
+
+    setUpAll(() async {
+      fdb = AppDatabase(NativeDatabase.memory());
+      frepo = DriftDocumentRepository(
+          fdb, LocalDocumentFileStore(Directory('${Directory.systemTemp.path}/mr_parity_unused2')));
+      browser = DriftRecordsBrowser(fdb);
+      await fdb.into(fdb.people).insert(PeopleCompanion.insert(id: const Value(1), name: 'Synthetic One'));
+      await fdb.into(fdb.people).insert(PeopleCompanion.insert(id: const Value(2), name: 'Synthetic Two'));
+      await fdb.into(fdb.hospitals).insert(HospitalsCompanion.insert(id: const Value(h1), name: 'Synthetic A', matchKey: 'a'));
+      await fdb.into(fdb.hospitals).insert(HospitalsCompanion.insert(id: const Value(h2), name: 'Synthetic B', matchKey: 'b'));
+      DateTime? day(int i, int salt) =>
+          (i * salt) % 4 == 0 ? null : DateTime(2026, 1 + (i * salt) % 6, 1 + (i * 7 + salt) % 28);
+      await fdb.batch((b) {
+        for (var i = 1; i <= 240; i++) {
+          final type = DocumentType.values[i % DocumentType.values.length];
+          b.insert(
+            fdb.documents,
+            DocumentsCompanion.insert(
+              id: Value(i),
+              documentType: type.name,
+              title: 'Synthetic $i',
+              filePath: 's$i.pdf',
+              fileKind: 'pdf',
+              personId: Value(const [1, 2, null][i % 3]),
+              hospitalId: Value(const [h1, h2, null][(i ~/ 3) % 3]),
+              documentDate: Value(day(i, 3)),
+              reportDate: Value(day(i, 5)),
+              followUpDate: Value(day(i, 7)),
+            ),
+          );
+          if (i % 2 == 0) {
+            b.insert(fdb.medicines, MedicinesCompanion.insert(documentId: i, position: 0, name: 'Synthetic med'));
+          }
+        }
+      });
+      all = await frepo.watchAll().first;
+    });
+
+    tearDownAll(() => fdb.close());
+
+    test('person x category x hospital x date give the same records in the same order', () async {
+      final now = DateTime(2026, 4, 15);
+      final dateQueries = [
+        const DocumentQuery(),
+        const DocumentQuery(dateFilter: DateFilter.unknown),
+        DocumentQuery(dateFilter: DateFilter.custom, customStart: DateTime(2026, 2, 1), customEnd: DateTime(2026, 3, 31)),
+        const DocumentQuery(dateFilter: DateFilter.thisMonth),
+      ];
+      final hospitals = <(int?, bool, HospitalRef?)>[
+        (null, false, null),
+        (h1, false, const HospitalRef.hospital(h1)),
+        (null, true, const HospitalRef.unknown()),
+      ];
+      var nonEmpty = 0;
+      for (final person in [const PersonFilter.person(1), const PersonFilter.person(2), PersonFilter.unassigned]) {
+        for (final category in <RecordCategory?>[null, ...RecordCategory.values]) {
+          for (final (hospitalId, unknownHospital, ref) in hospitals) {
+            for (final dq in dateQueries) {
+              final q = DocumentQuery(
+                person: person,
+                category: category,
+                hospitalId: hospitalId,
+                unknownHospital: unknownHospital,
+                dateFilter: dq.dateFilter,
+                customStart: dq.customStart,
+                customEnd: dq.customEnd,
+              );
+              final dart = [
+                for (final d in all)
+                  if (q.matches(d, now: now)) d,
+              ]..sort((a, b) => compareByEventDate(relevantDateOfDocument(a), a.id, relevantDateOfDocument(b), b.id));
+              final (from, to) = q.dateBounds(now);
+              final sql = await browser.entries(
+                person,
+                category: category,
+                hospital: ref,
+                from: from,
+                toExclusive: to,
+                undatedOnly: q.dateFilter == DateFilter.unknown,
+              );
+              expect(sql.map((e) => e.id), dart.map((d) => d.id),
+                  reason: '$person $category hospital=$hospitalId unknown=$unknownHospital ${q.dateFilter}');
+              if (dart.isNotEmpty) nonEmpty++;
+            }
+          }
+        }
+      }
+      expect(nonEmpty, greaterThan(40), reason: 'the combinations really return records');
+    });
   });
 }

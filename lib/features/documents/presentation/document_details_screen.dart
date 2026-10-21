@@ -31,6 +31,28 @@ import '../../records/presentation/record_labels.dart' show documentDateKindLabe
 import '../../records/presentation/visit_flows.dart';
 import '../../translate/presentation/translation_widgets.dart';
 
+/// Opens the complete record [id] only when it still belongs to [owner]
+/// (the person it was listed for; [PersonFilter.all] in Everyone mode
+/// skips the check). When it is missing or now belongs to someone else,
+/// "Unable to open this document." is shown and nothing is opened: never
+/// a different record or another person's.
+Future<void> openOwnedDocument(BuildContext context, int id, PersonFilter owner) async {
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  MedicalDocument? doc;
+  try {
+    doc = await AppScope.of(context).documents.findOwned(id, owner);
+  } catch (e) {
+    AppLogger.error('document_open', e);
+  }
+  if (!context.mounted) return;
+  if (doc == null) {
+    messenger?.showSnackBar(SnackBar(content: Text(context.l10n.viewerOpenError)));
+    return;
+  }
+  final found = doc;
+  await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => DocumentDetailsScreen(document: found)));
+}
+
 /// Shows the user-verified medical information stored for one document.
 /// Empty sections are hidden; nothing is ever filled with placeholder values.
 class DocumentDetailsScreen extends StatefulWidget {
@@ -61,7 +83,9 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
   Future<void> _loadFullRecord() async {
     final documents = AppScope.of(context).documents;
     try {
-      final full = await documents.findById(_doc.id);
+      // Only while it still belongs to the person it was opened for; else
+      // the listed summary of this same record stays on screen.
+      final full = await documents.findOwned(_doc.id, PersonFilter.forDocument(_doc));
       if (full != null && mounted) setState(() => _doc = full);
     } catch (e) {
       AppLogger.error('document_details_load', e);

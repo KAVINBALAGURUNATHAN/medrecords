@@ -15,6 +15,7 @@ import 'package:medrecords/features/summary/data/summary_sharer.dart';
 import 'package:medrecords/features/summary/domain/doctor_summary.dart';
 import 'package:medrecords/features/summary/domain/summary_text.dart';
 import 'package:medrecords/features/trends/domain/lab_values.dart';
+import 'package:medrecords/features/trends/domain/test_summary.dart';
 import 'package:medrecords/l10n/l10n.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdfrx/pdfrx.dart' hide PdfDocument;
@@ -74,6 +75,30 @@ DoctorSummary _build(List<MedicalDocument> docs, {PersonFilter subject = const P
     );
 
 void main() {
+  test('a lab report with only a report date is dated by it, as in Health', () {
+    final report = MedicalDocument(
+      id: 50,
+      type: DocumentType.labReport,
+      title: 'Report-date-only lab',
+      fileRef: '50.pdf',
+      fileKind: DocumentFileKind.pdf,
+      createdAt: DateTime(2026, 10, 1),
+      reportDate: DateTime(2026, 9, 10),
+      personId: 1,
+      diagnosis: 'Synthetic finding',
+      labResults: [_lab('Glucose', '101')],
+    );
+    final summary = _build([report]);
+    final health = buildTestResults([report], now: _now);
+    expect(health.undated, isEmpty);
+    expect(summary.undatedLabReports, 0);
+    expect(summary.labTests.single.latest.date, health.tests.single.latest.date);
+    expect(summary.labTests.single.latest.date, DateTime(2026, 9, 10));
+    expect(summary.firstDate, DateTime(2026, 9, 10));
+    expect(summary.diagnoses.single.date, DateTime(2026, 9, 10));
+    expect(summary.documents.single.date, DateTime(2026, 9, 10));
+  });
+
   group('lab results', () {
     test('latest value with date, then up to 4 previous values oldest first', () {
       final docs = [

@@ -12,6 +12,7 @@ import 'features/medicines/domain/dose_log_repository.dart';
 import 'features/medicines/domain/medicines_repository.dart';
 import 'features/people/application/active_person.dart';
 import 'features/people/domain/person_repository.dart';
+import 'features/records/application/records_filter.dart';
 import 'features/records/application/records_view_mode.dart';
 import 'features/records/domain/hospital.dart';
 import 'features/records/domain/record_browse.dart';
@@ -47,6 +48,7 @@ class AppScope extends InheritedWidget {
     this.picker = const DocumentPicker(),
     this._activePerson,
     this._recordsView,
+    this._recordsFilter,
     required super.child,
   });
 
@@ -118,6 +120,15 @@ class AppScope extends InheritedWidget {
 
   static final _fallbackView = Expando<RecordsViewMode>('recordsView');
 
+  final RecordsFilter? _recordsFilter;
+
+  /// The Records filters shared by the Timeline and the drill-down
+  /// screens (this session only). Without one given (tests), one per
+  /// document repository.
+  RecordsFilter get recordsFilter => _recordsFilter ?? (_fallbackFilter[documents] ??= RecordsFilter());
+
+  static final _fallbackFilter = Expando<RecordsFilter>('recordsFilter');
+
   /// Whose records every tab shows, and who new records, medicines and
   /// appointments are for. Without one given (tests), one in-memory value
   /// is shared by everything using the same document repository.
@@ -150,5 +161,6 @@ class AppScope extends InheritedWidget {
       translation != oldWidget.translation ||
       picker != oldWidget.picker ||
       _activePerson != oldWidget._activePerson ||
-      _recordsView != oldWidget._recordsView;
+      _recordsView != oldWidget._recordsView ||
+      _recordsFilter != oldWidget._recordsFilter;
 }

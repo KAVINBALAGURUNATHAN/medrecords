@@ -10,6 +10,7 @@ import '../../helpers/identity.dart';
 import 'package:medrecords/core/database/app_database.dart';
 import 'package:medrecords/core/database/database_encryption.dart';
 import 'package:medrecords/core/security/encryption_keys.dart';
+import 'package:medrecords/core/security/secure_startup.dart';
 import 'package:medrecords/core/storage/encrypted_document_file_store.dart';
 import 'package:medrecords/features/backup/data/backup_container.dart';
 import 'package:medrecords/features/backup/data/backup_service.dart';
@@ -632,5 +633,145 @@ void main() {
     expect((d.hospitalId, d.hospitalVisitId, d.hospital), (h.id, v.id, 'Apollo Hospitals Pvt Ltd'));
     final a = (await appointments.findById(ap.id))!;
     expect((a.hospitalId, a.hospitalVisitId, a.hospital), (h.id, v.id, 'APOLLO HOSPITAL'));
+  });
+
+  group('monthly folders (backup format 2)', () {
+    File stored(String ref) => File([p('documents'), ...ref.split('/')].join(Platform.pathSeparator));
+
+    /// A record saved by an older version: flat file name.
+    Future<String> addFlatDoc(String title, String hexChar) async {
+      final ref = '${hexChar * 32}.pdf';
+      await files.writeRef(ref, _fakeFile(title));
+      await db.into(db.documents).insert(
+          DocumentsCompanion.insert(documentType: 'lab_report', title: title, filePath: ref, fileKind: 'pdf'));
+      return ref;
+    }
+
+    /// Copy of [backup] whose manifest says [format].
+    Future<File> withFormat(File backup, Object? format) async {
+      final entries = await (await BackupReader.open(backup, _password)).entries().toList();
+      final out = File(p('format_$format.mrbak'));
+      final writer = await BackupWriter.create(out, _password, kdf: _testKdf);
+      for (final e in entries) {
+        if (e.name == 'manifest.json') {
+          final json = jsonDecode(utf8.decode(e.data)) as Map<String, Object?>;
+          json['format'] = format;
+          await writer.addEntry(e.name, utf8.encode(jsonEncode(json)));
+        } else {
+          await writer.addEntry(e.name, e.data);
+        }
+      }
+      await writer.close();
+      return out;
+    }
+
+    test('mixed flat and monthly files round-trip; entries keep the canonical path', () async {
+      final flat = await addFlatDoc('Old flat', 'a');
+      final monthly = await addDoc('New monthly');
+      expect(monthly.fileRef, startsWith('medical_records/2026/10/'));
+
+      final backup = await service.createBackup(_password, outputDir: outDir);
+      final entries = await (await BackupReader.open(backup, _password)).entries().toList();
+      final manifest = jsonDecode(utf8.decode(entries.first.data)) as Map;
+      expect(manifest['format'], 2);
+      expect(entries.map((e) => e.name), containsAll(['files/$flat', 'files/${monthly.fileRef}']));
+
+      // Wipe both, plus a newer monthly record that the restore must remove.
+      for (final d in await repo.watchAll().first) {
+        await repo.delete(d);
+      }
+      final later = await addDoc('Later');
+      expect(stored(later.fileRef).existsSync(), isTrue);
+
+      final prepared = await service.prepareRestore(backup, _password);
+      // Staging holds the month folders.
+      final staged = workDir.listSync(recursive: true).whereType<File>().map((f) => f.path).toList();
+      expect(staged.where((s) => s.contains('medical_records')), hasLength(1));
+      await service.applyRestore(prepared);
+
+      final docs = await repo.watchAll().first;
+      expect(docs.map((d) => d.fileRef).toSet(), {flat, monthly.fileRef});
+      for (final d in docs) {
+        expect(await repo.readOriginal(d), _fakeFile(d.title));
+      }
+      expect(stored(later.fileRef).existsSync(), isFalse, reason: 'nested unreferenced file cleaned up');
+      expect((await files.listRefs()).toSet(), {flat, monthly.fileRef});
+      expect(workDir.listSync(), isEmpty);
+    });
+
+    test('a format 1 backup (flat names) still restores', () async {
+      final flat = await addFlatDoc('Old flat', 'b');
+      final v1 = await withFormat(await service.createBackup(_password, outputDir: outDir), 1);
+      await repo.delete((await repo.watchAll().first).single);
+      await service.applyRestore(await service.prepareRestore(v1, _password));
+      final doc = (await repo.watchAll().first).single;
+      expect(doc.fileRef, flat);
+      expect(await repo.readOriginal(doc), _fakeFile('Old flat'));
+    });
+
+    test('format 2 is accepted; a later format is refused as newer, a broken one as invalid', () async {
+      await addDoc('Alpha');
+      final backup = await service.createBackup(_password, outputDir: outDir);
+      final v2 = await withFormat(backup, 2);
+      await service.discardRestore(await service.prepareRestore(v2, _password));
+      await expectLater(
+          service.prepareRestore(await withFormat(backup, 3), _password), throwsA(isA<NewerBackupException>()));
+      await expectLater(service.prepareRestore(await withFormat(backup, 0), _password),
+          throwsA(isA<InvalidBackupFileException>()));
+      await expectLater(service.prepareRestore(await withFormat(backup, 'two'), _password),
+          throwsA(isA<InvalidBackupFileException>()));
+      expect(workDir.listSync(), isEmpty);
+      expect(await titles(), ['Alpha'], reason: 'nothing changed');
+    });
+
+    test('file entries outside the reference rules are refused', () async {
+      await addDoc('Alpha');
+      final backup = await service.createBackup(_password, outputDir: outDir);
+      for (final bad in [
+        'files/medical_records/2026/13/${'c' * 32}.pdf',
+        'files/medical_records/../${'c' * 32}.pdf',
+        'files/medical_records\\2026\\10\\${'c' * 32}.pdf',
+      ]) {
+        final entries = await (await BackupReader.open(backup, _password)).entries().toList();
+        final out = File(p('bad.mrbak'));
+        final writer = await BackupWriter.create(out, _password, kdf: _testKdf);
+        for (final e in entries) {
+          await writer.addEntry(e.name.startsWith('files/') ? bad : e.name, e.data);
+        }
+        await writer.close();
+        await expectLater(service.prepareRestore(out, _password), throwsA(isA<InvalidBackupFileException>()),
+            reason: bad);
+      }
+      expect(workDir.listSync(), isEmpty);
+    });
+
+    test('a crash during restore leaves only unreferenced files, which the sweep quarantines', () async {
+      final gone = await addDoc('Gone');
+      final backup = await service.createBackup(_password, outputDir: outDir);
+      await repo.delete(gone);
+      final current = await addDoc('Current');
+      await service.prepareRestore(backup, _password);
+
+      // Simulated crash after the staged files were moved in, before the
+      // rows were replaced: move them the way applyRestore does.
+      final stagingRoot = workDir.listSync().whereType<Directory>().single;
+      final staged = files.withRoot(Directory('${stagingRoot.path}${Platform.pathSeparator}files'));
+      for (final ref in await staged.listRefs()) {
+        await staged.moveTo(files, ref);
+      }
+      expect(stored(gone.fileRef).existsSync(), isTrue);
+
+      final now = DateTime(2026, 10, 9);
+      stored(gone.fileRef).setLastModifiedSync(now.subtract(const Duration(days: 2)));
+      stored(current.fileRef).setLastModifiedSync(now.subtract(const Duration(days: 2)));
+      final report = await recoverDocumentStorage(database: db, files: files, now: () => now);
+      await service.cleanUpLeftovers();
+
+      expect(report.quarantined, 1);
+      expect(stored(gone.fileRef).existsSync(), isFalse);
+      expect(await repo.readOriginal(current), _fakeFile('Current'), reason: 'live record untouched');
+      expect(await titles(), ['Current']);
+      expect(workDir.listSync(), isEmpty);
+    });
   });
 }

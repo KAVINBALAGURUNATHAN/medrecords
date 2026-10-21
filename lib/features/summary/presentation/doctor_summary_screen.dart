@@ -10,6 +10,7 @@ import '../../../core/widgets/medical_disclaimer.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/states.dart';
 import '../../documents/domain/medical_document.dart';
+import '../../documents/presentation/document_details_screen.dart';
 import '../../documents/presentation/widgets/lab_results_table.dart';
 import '../../medicines/domain/dose_log.dart';
 import '../../medicines/domain/dose_trends.dart';
@@ -115,7 +116,9 @@ class _DoctorSummaryScreenState extends State<DoctorSummaryScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final scope = AppScope.of(context);
-    _documents ??= scope.documents.watchSummaries();
+    // Only the subject's records are loaded (everyone's only without
+    // family members, when the subject is All).
+    _documents ??= scope.documents.watchSummaries(person: widget.subject);
     _people ??= scope.people?.watchAll();
     // Doses marked in the last 30 days (only when the dose log exists).
     if (scope.doseLog != null && scope.medicines != null && _doses == null) {
@@ -217,7 +220,7 @@ class _DoctorSummaryScreenState extends State<DoctorSummaryScreen> {
                       title: context.l10n.sumNoRecordsFor(summary.name),
                       message: context.l10n.sumNoRecordsMessage(summary.name),
                     )
-                  : _SummaryPreview(summary: summary, canShare: widget.sharer.canShare);
+                  : _SummaryPreview(summary: summary, canShare: widget.sharer.canShare, owner: widget.subject);
             }
             final ready = summary != null && !summary.isEmpty;
             return Scaffold(
@@ -247,10 +250,14 @@ class _DoctorSummaryScreenState extends State<DoctorSummaryScreen> {
 }
 
 class _SummaryPreview extends StatelessWidget {
-  const _SummaryPreview({required this.summary, required this.canShare});
+  const _SummaryPreview({required this.summary, required this.canShare, required this.owner});
 
   final DoctorSummary summary;
   final bool canShare;
+
+  /// Whose summary it is: a row opens its source report only while the
+  /// report still belongs to them.
+  final PersonFilter owner;
 
   @override
   Widget build(BuildContext context) {
@@ -316,7 +323,7 @@ class _SummaryPreview extends StatelessWidget {
         if (s.labTests.isEmpty)
           _SummaryCard(children: [_None(l.sumNoTests)])
         else ...[
-          for (final t in s.labTests) ...[_LabTestCard(test: t), const SizedBox(height: 8)],
+          for (final t in s.labTests) ...[_LabTestCard(test: t, owner: owner), const SizedBox(height: 8)],
           Text(l.sumFlagNote, style: muted),
         ],
         if (s.undatedLabReports > 0) ...[
@@ -338,7 +345,9 @@ class _SummaryPreview extends StatelessWidget {
           _SummaryCard(children: [
             for (final (i, m) in s.medicines.indexed) ...[
               if (i > 0) const Divider(height: 20),
-              MergeSemantics(
+              _OpenSource(
+                documentId: m.documentId,
+                owner: owner,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -375,7 +384,9 @@ class _SummaryPreview extends StatelessWidget {
           if (s.diagnoses.isEmpty) _None(l.sumNoDiagnoses),
           for (final (i, d) in s.diagnoses.indexed) ...[
             if (i > 0) const Divider(height: 20),
-            MergeSemantics(
+            _OpenSource(
+              documentId: d.documentId,
+              owner: owner,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -392,7 +403,9 @@ class _SummaryPreview extends StatelessWidget {
         _SummaryCard(children: [
           for (final (i, d) in s.documents.indexed) ...[
             if (i > 0) const Divider(height: 20),
-            MergeSemantics(
+            _OpenSource(
+              documentId: d.id,
+              owner: owner,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -499,9 +512,10 @@ class _None extends StatelessWidget {
 }
 
 class _LabTestCard extends StatelessWidget {
-  const _LabTestCard({required this.test});
+  const _LabTestCard({required this.test, required this.owner});
 
   final SummaryLabTest test;
+  final PersonFilter owner;
 
   @override
   Widget build(BuildContext context) {
@@ -509,7 +523,9 @@ class _LabTestCard extends StatelessWidget {
     final muted = theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary);
     final position = test.latest.position;
     return _SummaryCard(children: [
-      MergeSemantics(
+      _OpenSource(
+        documentId: test.latest.documentId,
+        owner: owner,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -538,4 +554,31 @@ class _LabTestCard extends StatelessWidget {
       ),
     ]);
   }
+}
+
+/// A preview row that opens the report it came from (only while it
+/// still belongs to [owner]). The PDF is unchanged.
+class _OpenSource extends StatelessWidget {
+  const _OpenSource({required this.documentId, required this.owner, required this.child});
+
+  final int documentId;
+  final PersonFilter owner;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppRadius.control),
+          onTap: () => openOwnedDocument(context, documentId, owner),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Row(
+              children: [
+                Expanded(child: child),
+                const ExcludeSemantics(child: Icon(AppIcons.chevronRight, color: AppColors.textSecondary)),
+              ],
+            ),
+          ),
+        ),
+      );
 }

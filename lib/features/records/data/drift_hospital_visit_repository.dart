@@ -109,32 +109,30 @@ class DriftHospitalVisitRepository implements HospitalVisitRepository {
     if (visit == null) return null;
     // Only the visit's person's rows are read (the ownership rule keeps
     // links same-person; the person filter here makes sure of it).
-    final docIds = await (_db.selectOnly(_db.documents)
-          ..addColumns([_db.documents.id])
-          ..where(_db.documents.hospitalVisitId.equals(visitId) & _db.documents.personId.equals(visit.personId)))
-        .map((r) => r.read(_db.documents.id)!)
-        .get();
+    // Newest event date first (the same rule as Records browse and the
+    // Timeline), undated last, then newest id.
+    final docIds = await _db.customSelect(
+      'SELECT d.id, ${DriftRecordsBrowser.eventDateSql} AS event_date FROM documents d '
+      'WHERE d.hospital_visit_id = ? AND d.person_id = ? '
+      'ORDER BY event_date IS NULL, event_date DESC, d.id DESC',
+      variables: [Variable.withInt(visitId), Variable.withInt(visit.personId)],
+      readsFrom: {_db.documents},
+    ).map((r) => r.read<int>('id')).get();
     final apptIds = await (_db.selectOnly(_db.appointments)
           ..addColumns([_db.appointments.id])
           ..where(
               _db.appointments.hospitalVisitId.equals(visitId) & _db.appointments.personId.equals(visit.personId)))
         .map((r) => r.read(_db.appointments.id)!)
         .get();
+    // A visit holds a handful of records: loaded one by one, in order,
+    // only while they belong to the visit's person.
+    final owner = PersonFilter.person(visit.personId);
     final docs = <MedicalDocument>[
-      for (final id in docIds) ?await _documents.findById(id),
+      for (final id in docIds) ?await _documents.findOwned(id, owner),
     ];
     final appts = <Appointment>[
       for (final id in apptIds) ?await _appointments.findById(id),
     ]..sort(compareAppointments);
-    docs.sort((a, b) {
-      final da = a.documentDate, db = b.documentDate;
-      if (da != db) {
-        if (da == null) return 1;
-        if (db == null) return -1;
-        return db.compareTo(da);
-      }
-      return b.id.compareTo(a.id);
-    });
     return HospitalVisitContents(visit: visit, documents: docs, appointments: appts);
   }
 

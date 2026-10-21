@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:medrecords/features/appointments/domain/appointment.dart';
+import 'package:medrecords/features/documents/domain/document_type.dart';
+import 'package:medrecords/features/documents/domain/medical_details.dart';
 import 'package:medrecords/features/documents/domain/medical_document.dart';
 import 'package:medrecords/features/people/domain/person.dart';
 import 'package:medrecords/features/records/domain/hospital.dart';
@@ -58,14 +60,28 @@ class FakeRecordsWorld {
     appointments[i] = copyAppointment(appointments[i], hospitalId: hospitalId, keepHospital: false);
   }
 
-  List<RecordEntry> entries(PersonFilter filter, {RecordCategory? category}) {
+  List<RecordEntry> entries(
+    PersonFilter filter, {
+    RecordCategory? category,
+    HospitalRef? hospital,
+    DateTime? from,
+    DateTime? toExclusive,
+    bool undatedOnly = false,
+    DocumentType? type,
+  }) {
     if (filter.isAll) throw ArgumentError('all');
     final out = <RecordEntry>[];
     for (final d in docs) {
       if (!filter.matches(d)) continue;
       final cat = RecordCategory.of(d);
       if (category != null && cat != category) continue;
-      final h = hospital(d.hospitalId);
+      if (type != null && d.type != type) continue;
+      final h = this.hospital(d.hospitalId);
+      if (hospital != null && h?.id != hospital.id) continue;
+      final date = relevantDateOfDocument(d).date;
+      if (undatedOnly && date != null) continue;
+      if (from != null && (date == null || date.isBefore(from))) continue;
+      if (toExclusive != null && (date == null || !date.isBefore(toExclusive))) continue;
       out.add(
         RecordEntry(
           source: RecordSource.document,
@@ -83,6 +99,12 @@ class FakeRecordsWorld {
           extractionSource: d.extractionSource,
           extractionEngine: d.extractionEngine,
           addedAt: d.createdAt,
+          hasDetails: (d.extractionSource != null && d.extractionSource != ExtractionSource.manual) ||
+              d.labResults.isNotEmpty ||
+              d.medicines.isNotEmpty ||
+              d.documentDate != null ||
+              d.reportDate != null ||
+              d.doctor != null,
         ),
       );
     }
@@ -184,8 +206,23 @@ class FakeRecordsBrowser implements RecordsBrowser {
   ) async => recordsAt(w.entries(filter, category: category), hospital, date);
 
   @override
-  Future<List<RecordEntry>> entries(PersonFilter filter, {RecordCategory? category}) async =>
-      w.entries(filter, category: category);
+  Future<List<RecordEntry>> entries(
+    PersonFilter filter, {
+    RecordCategory? category,
+    HospitalRef? hospital,
+    DateTime? from,
+    DateTime? toExclusive,
+    bool undatedOnly = false,
+    DocumentType? type,
+  }) async => w.entries(
+    filter,
+    category: category,
+    hospital: hospital,
+    from: from,
+    toExclusive: toExclusive,
+    undatedOnly: undatedOnly,
+    type: type,
+  );
 }
 
 class FakeHospitalRepository implements HospitalRepository {

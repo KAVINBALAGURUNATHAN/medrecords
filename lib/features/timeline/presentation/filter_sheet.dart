@@ -25,20 +25,45 @@ String dateFilterLabel(DocumentQuery query) {
 
 /// Resolves to the new filters, or null if the sheet was dismissed.
 /// [hospitalIds] limits the hospital choices to those with records here
-/// (null = every saved hospital).
-Future<DocumentQuery?> showFilterSheet(BuildContext context, DocumentQuery current, {Set<int>? hospitalIds}) =>
+/// (null = every saved hospital). [lockCategory] / [lockHospital] hide
+/// the section a screen already fixes (its value is kept as it was).
+/// [viewing] names whose records are shown ("Viewing: Kanimozhi"); the
+/// person is changed with the app-wide pill, never here.
+Future<DocumentQuery?> showFilterSheet(
+  BuildContext context,
+  DocumentQuery current, {
+  Set<int>? hospitalIds,
+  bool lockCategory = false,
+  bool lockHospital = false,
+  String? viewing,
+}) =>
     showModalBottomSheet<DocumentQuery>(
       sheetAnimationStyle: AppMotion.sheetStyle,
       context: context,
       isScrollControlled: true,
-      builder: (_) => _FilterSheet(initial: current, hospitalIds: hospitalIds),
+      builder: (_) => _FilterSheet(
+        initial: current,
+        hospitalIds: hospitalIds,
+        lockCategory: lockCategory,
+        lockHospital: lockHospital,
+        viewing: viewing,
+      ),
     );
 
 class _FilterSheet extends StatefulWidget {
-  const _FilterSheet({required this.initial, this.hospitalIds});
+  const _FilterSheet({
+    required this.initial,
+    this.hospitalIds,
+    this.lockCategory = false,
+    this.lockHospital = false,
+    this.viewing,
+  });
 
   final DocumentQuery initial;
   final Set<int>? hospitalIds;
+  final bool lockCategory;
+  final bool lockHospital;
+  final String? viewing;
 
   @override
   State<_FilterSheet> createState() => _FilterSheetState();
@@ -59,8 +84,23 @@ class _FilterSheetState extends State<_FilterSheet> {
   });
 
   void _setHospital(int? id) => setState(() {
-    _query = _query.copyWith(hospitalId: id, clearHospital: id == null);
+    _query = _query.copyWith(clearHospital: true).copyWith(hospitalId: id);
   });
+
+  void _setUnknownHospital() => setState(() {
+    _query = _query.copyWith(clearHospital: true).copyWith(unknownHospital: true);
+  });
+
+  /// Reset clears every filter shown here; the person, the search text
+  /// and a section the screen fixes are kept.
+  DocumentQuery _reset() {
+    var q = _query.cleared();
+    if (widget.lockCategory && _query.category != null) q = q.copyWith(category: _query.category);
+    if (widget.lockHospital) {
+      q = q.copyWith(hospitalId: _query.hospitalId, unknownHospital: _query.unknownHospital);
+    }
+    return q;
+  }
 
   void _setType(DocumentType? type) => setState(() {
     _query = _query.copyWith(type: type, clearType: type == null);
@@ -107,6 +147,22 @@ class _FilterSheetState extends State<_FilterSheet> {
                       style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
                     ),
                   ),
+                  if (widget.viewing case final name?) ...[
+                    const SizedBox(height: 4),
+                    Row(
+                      key: const ValueKey('filterViewing'),
+                      children: [
+                        const ExcludeSemantics(child: Icon(AppIcons.person, size: 20, color: AppColors.textSecondary)),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            context.l10n.tlFilterViewing(name),
+                            style: theme.textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                   const SizedBox(height: 20),
                   SectionHeader(context.l10n.tlTypeOfRecord),
                   Wrap(
@@ -126,27 +182,29 @@ class _FilterSheetState extends State<_FilterSheet> {
                         ),
                     ],
                   ),
-                  const SizedBox(height: 20),
-                  SectionHeader(context.l10n.recFilterCategory),
-                  Wrap(
-                    spacing: 8,
-                    children: [
-                      OptionChip(
-                        label: context.l10n.tlAll,
-                        selected: _query.category == null,
-                        onSelected: () => _setCategory(null),
-                      ),
-                      for (final c in RecordCategory.values)
+                  if (!widget.lockCategory) ...[
+                    const SizedBox(height: 20),
+                    SectionHeader(context.l10n.recFilterCategory),
+                    Wrap(
+                      spacing: 8,
+                      children: [
                         OptionChip(
-                          key: ValueKey('filterCategory-${c.name}'),
-                          label: c.label(context.l10n),
-                          icon: c.icon,
-                          selected: _query.category == c,
-                          onSelected: () => _setCategory(c),
+                          label: context.l10n.tlAll,
+                          selected: _query.category == null,
+                          onSelected: () => _setCategory(null),
                         ),
-                    ],
-                  ),
-                  if (_hospitals != null)
+                        for (final c in RecordCategory.values)
+                          OptionChip(
+                            key: ValueKey('filterCategory-${c.name}'),
+                            label: c.label(context.l10n),
+                            icon: c.icon,
+                            selected: _query.category == c,
+                            onSelected: () => _setCategory(c),
+                          ),
+                      ],
+                    ),
+                  ],
+                  if (_hospitals != null && !widget.lockHospital)
                     StreamBuilder<List<Hospital>>(
                       stream: _hospitals,
                       builder: (context, snap) {
@@ -155,7 +213,6 @@ class _FilterSheetState extends State<_FilterSheet> {
                           for (final h in snap.data ?? const <Hospital>[])
                             if (ids == null || ids.contains(h.id) || h.id == _query.hospitalId) h,
                         ];
-                        if (shown.isEmpty) return const SizedBox.shrink();
                         return Padding(
                           padding: const EdgeInsets.only(top: 20),
                           child: Column(
@@ -167,7 +224,7 @@ class _FilterSheetState extends State<_FilterSheet> {
                                 children: [
                                   OptionChip(
                                     label: context.l10n.recAnyHospital,
-                                    selected: _query.hospitalId == null,
+                                    selected: _query.hospitalId == null && !_query.unknownHospital,
                                     onSelected: () => _setHospital(null),
                                   ),
                                   for (final h in shown)
@@ -178,6 +235,14 @@ class _FilterSheetState extends State<_FilterSheet> {
                                       selected: _query.hospitalId == h.id,
                                       onSelected: () => _setHospital(h.id),
                                     ),
+                                  // Records without a matched hospital; never merged with a named one.
+                                  OptionChip(
+                                    key: const ValueKey('filterHospital-unknown'),
+                                    label: context.l10n.recHospitalUnknown,
+                                    icon: AppIcons.help,
+                                    selected: _query.hospitalId == null && _query.unknownHospital,
+                                    onSelected: _setUnknownHospital,
+                                  ),
                                 ],
                               ),
                             ],
@@ -192,12 +257,17 @@ class _FilterSheetState extends State<_FilterSheet> {
                     children: [
                       for (final filter in DateFilter.values)
                         OptionChip(
+                          key: ValueKey('filterDate-${filter.name}'),
                           label: filter == DateFilter.custom
                               ? (_query.dateFilter == DateFilter.custom
                                     ? dateFilterLabel(_query)
                                     : context.l10n.tlCustomEllipsis)
                               : filter.label,
-                          icon: filter == DateFilter.custom ? AppIcons.dateRange : null,
+                          icon: switch (filter) {
+                            DateFilter.custom => AppIcons.dateRange,
+                            DateFilter.unknown => AppIcons.eventBusy,
+                            _ => null,
+                          },
                           selected: _query.dateFilter == filter,
                           onSelected: () => filter == DateFilter.custom ? _pickCustomRange() : _setDate(filter),
                         ),
@@ -219,7 +289,7 @@ class _FilterSheetState extends State<_FilterSheet> {
                 Expanded(
                   child: SecondaryButton(
                     label: context.l10n.tlReset,
-                    onPressed: () => Navigator.pop(context, DocumentQuery(text: _query.text)),
+                    onPressed: () => Navigator.pop(context, _reset()),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -232,6 +302,69 @@ class _FilterSheetState extends State<_FilterSheet> {
               ],
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The chosen filters as removable chips, the number of records shown and
+/// "Clear all" (which keeps the person). A section the screen fixes
+/// ([lockCategory] / [lockHospital]) is not shown; [showType] adds the
+/// type where no type chips are shown above.
+class ActiveFilters extends StatelessWidget {
+  const ActiveFilters({
+    super.key,
+    required this.filters,
+    required this.resultCount,
+    required this.onChanged,
+    this.lockCategory = false,
+    this.lockHospital = false,
+    this.showType = false,
+    this.padding = const EdgeInsets.fromLTRB(AppSpacing.screen, 0, AppSpacing.screen, 4),
+  });
+
+  final DocumentQuery filters;
+  final int resultCount;
+  final ValueChanged<DocumentQuery> onChanged;
+  final bool lockCategory;
+  final bool lockHospital;
+  final bool showType;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: padding,
+      child: Wrap(
+        spacing: 8,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          if (showType && filters.type != null)
+            ActiveFilterChip(label: filters.type!.displayLabel, onRemove: () => onChanged(filters.withoutType())),
+          if (filters.dateFilter != DateFilter.all)
+            ActiveFilterChip(label: dateFilterLabel(filters), onRemove: () => onChanged(filters.withoutDate())),
+          if (filters.category case final c? when !lockCategory)
+            ActiveFilterChip(label: c.label(context.l10n), onRemove: () => onChanged(filters.withoutCategory())),
+          if (filters.hospitalId case final id? when !lockHospital)
+            FutureBuilder<Hospital?>(
+              future: AppScope.of(context).hospitals?.findById(id),
+              builder: (context, snap) => ActiveFilterChip(
+                label: snap.data?.name ?? context.l10n.recFilterHospital,
+                onRemove: () => onChanged(filters.withoutHospital()),
+              ),
+            )
+          else if (filters.unknownHospital && !lockHospital)
+            ActiveFilterChip(label: context.l10n.recHospitalUnknown, onRemove: () => onChanged(filters.withoutHospital())),
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              context.l10n.tlRecordCount(resultCount),
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
+          ),
+          TextButton(onPressed: () => onChanged(filters.cleared()), child: Text(context.l10n.tlClearAll)),
         ],
       ),
     );

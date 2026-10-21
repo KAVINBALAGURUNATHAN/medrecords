@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../../../app_scope.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../documents/domain/medical_document.dart';
 import '../../documents/presentation/document_details_screen.dart';
 import '../../documents/presentation/widgets/lab_results_table.dart';
+import '../../people/domain/person.dart';
 import '../domain/lab_values.dart';
 import '../domain/test_groups.dart';
 import '../domain/test_summary.dart';
@@ -15,10 +15,9 @@ import '../../../l10n/l10n.dart';
 
 /// Opens the source report of a result in Records (document details).
 Future<void> openSourceReport(BuildContext context, MedicalDocument summary) async {
-  // Summaries leave out the extracted text: open the full record.
-  final doc = await AppScope.of(context).documents.findById(summary.id);
-  if (doc == null || !context.mounted) return;
-  await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => DocumentDetailsScreen(document: doc)));
+  // Summaries leave out the extracted text: open the full record, only
+  // while it belongs to the person whose results are shown.
+  await openOwnedDocument(context, summary.id, PersonFilter.forDocument(summary));
 }
 
 /// "0.8 mg/dL": the value as written, with its unit.

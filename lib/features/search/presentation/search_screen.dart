@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app_scope.dart';
 import '../../../core/security/app_logger.dart';
+import '../../../core/utils/date_format.dart';
 import '../../../core/widgets/app_search_bar.dart';
 import '../../../core/widgets/states.dart';
 import '../../documents/domain/document_query.dart';
@@ -12,7 +13,9 @@ import '../../documents/presentation/document_details_screen.dart';
 import '../../documents/presentation/widgets/document_card.dart';
 import '../../people/domain/person.dart';
 import '../../timeline/presentation/filter_sheet.dart';
+import '../../people/presentation/active_person_widgets.dart';
 import '../../people/presentation/person_widgets.dart';
+import '../../records/domain/record_category.dart';
 import '../../../l10n/l10n.dart';
 import '../../../core/theme/app_icons.dart';
 
@@ -41,7 +44,11 @@ class _SearchScreenState extends State<SearchScreen> {
   PersonFilter get _person => _chosen ?? PersonFilter.all;
 
   /// Category, hospital, type and date filters (the text is in [_text]).
-  DocumentQuery _filters = const DocumentQuery();
+  /// Starts from the Records filters; changed here for this screen only.
+  DocumentQuery? _ownFilters;
+  DocumentQuery get _filters => _ownFilters ?? const DocumentQuery();
+  set _filters(DocumentQuery value) => _ownFilters = value;
+  List<Person>? _peopleNow;
   set _person(PersonFilter value) => _chosen = value;
 
   @override
@@ -50,6 +57,13 @@ class _SearchScreenState extends State<SearchScreen> {
     final scope = AppScope.of(context);
     _people ??= scope.people?.watchAll();
     _chosen ??= scope.people == null ? PersonFilter.all : scope.activePerson.value;
+    if (_ownFilters == null) {
+      _ownFilters = scope.recordsFilter.value;
+      // Filters already chosen in Records show their results straight away.
+      if (_filters.hasFilters) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => _run(_controller.text.trim()));
+      }
+    }
   }
 
   @override
@@ -74,7 +88,16 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   Future<void> _openFilters() async {
-    final result = await showFilterSheet(context, _filters);
+    // Hospital choices: only those with records of whoever is searched.
+    final docs = await AppScope.of(context).documents.watchSummaries(person: _person).first;
+    if (!mounted) return;
+    final people = _peopleNow;
+    final result = await showFilterSheet(
+      context,
+      _filters,
+      hospitalIds: {for (final d in docs) ?d.hospitalId},
+      viewing: people == null ? null : activePersonName(_person, people, context.l10n),
+    );
     if (result == null || !mounted) return;
     setState(() => _filters = result.withText(''));
     if (_filters.hasFilters || _controller.text.trim().isNotEmpty) {
@@ -92,7 +115,8 @@ class _SearchScreenState extends State<SearchScreen> {
     setState(() {
       _pending = false;
       _text = text;
-      _results = AppScope.of(context).search.search(DocumentQuery(text: text));
+      // Only the chosen person's records are loaded (filtered in SQL).
+      _results = AppScope.of(context).search.search(DocumentQuery(text: text, person: _person));
     });
   }
 
@@ -125,13 +149,17 @@ class _SearchScreenState extends State<SearchScreen> {
               stream: _people,
               builder: (context, snapshot) {
                 final people = snapshot.data;
+                _peopleNow = people;
                 if (people == null || people.isEmpty) return const SizedBox.shrink();
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: PersonSwitcher(
                     people: people,
                     selected: _person,
-                    onSelected: (p) => setState(() => _person = p),
+                    onSelected: (p) {
+                      setState(() => _person = p);
+                      if (_results != null) _run(_controller.text.trim());
+                    },
                   ),
                 );
               },
@@ -173,9 +201,11 @@ class _SearchScreenState extends State<SearchScreen> {
             message: _text.isEmpty ? context.l10n.tlNoMatchFilters : context.l10n.srchNoMatch(_text),
           );
         }
+        // Same order and "Date not known" section as the Timeline.
+        final items = timelineEntries(results);
         return ListView.separated(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-          itemCount: results.length + 1,
+          itemCount: items.length + 1,
           separatorBuilder: (_, i) => SizedBox(height: i == 0 ? 4 : 12),
           itemBuilder: (context, i) {
             if (i == 0) {
@@ -189,18 +219,43 @@ class _SearchScreenState extends State<SearchScreen> {
                 ),
               );
             }
-            final doc = results[i - 1];
-            return DocumentCard(
-              document: doc,
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => DocumentDetailsScreen(document: doc),
+            return switch (items[i - 1]) {
+              final DateTime month => _SectionHeader(formatMonthYear(month)),
+              UndatedSection() => _SectionHeader(context.l10n.recDateUnknown),
+              final MedicalDocument doc => DocumentCard(
+                  document: doc,
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => DocumentDetailsScreen(document: doc),
+                    ),
+                  ),
                 ),
-              ),
-            );
+              _ => const SizedBox.shrink(),
+            };
           },
         );
       },
+    );
+  }
+}
+
+/// A month (or "Date not known") heading in the results.
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader(this.label);
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Semantics(
+        header: true,
+        child: Text(
+          label,
+          style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.primary, fontWeight: FontWeight.w700),
+        ),
+      ),
     );
   }
 }

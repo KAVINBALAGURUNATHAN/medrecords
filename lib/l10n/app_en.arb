@@ -1335,6 +1335,14 @@
   "tlClearFilters": "Clear filters",
   "tlFilterOn": "Filter records (filters on)",
   "tlFilterRecords": "Filter records",
+  "tlFilterViewing": "Viewing: {name}",
+  "@tlFilterViewing": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "tlAddRecord": "Add record",
   "tlAddRecordTooltip": "Add a medical record",
   "tlStepAdd": "Add a PDF or a photo of a report.",
@@ -3387,6 +3395,8 @@
   "recNoHospitalsYet": "No hospitals saved yet.",
   "recNoHospitalMatch": "No saved hospital matches.",
   "recHospitalsTitle": "Hospitals & clinics",
+  "recByHospitalTitle": "All records by hospital",
+  "recByHospitalHint": "Every category, grouped by hospital or clinic",
   "recHospitalsSubtitle": "Edit names, merge duplicates",
   "recHospitalsHint": "Records are sorted under these names. The names printed on records never change.",
   "recHospitalsEmpty": "No hospitals yet",

@@ -98,11 +98,44 @@ status, finished days in the week strip.
 
 ## Bottom navigation
 
-Tabs: Today, Records, Medicines, Health, More. The Health screen (also titled
+Tabs: Today, Records, Reminders, Health, More. The Health screen (also titled
 "Health"; opened from the Records menu too) has two sub-tabs: Test results
 and Medicines taken. The Visit Schedule is a
 pushed screen, opened from "View all" next to Today's "Next visit" heading
 and from More.
+
+## Records: views, hospital view and filters
+
+- The Records tab has two views, "By category" (default) and "Timeline",
+  switched with one two-segment control (no third segment: Tamil at 1.6x
+  would not fit). Search opens from both.
+- By category, for one person: the five category tiles, then one more tile
+  "All records by hospital" (every category at once). Category or All →
+  Hospital → Date → Records; a hospital with one date skips the dates list
+  and a single record opens straight away. In the all-categories view the
+  cards also name their category. "Hospital not known" is its own bucket,
+  last, with an amber help icon; differently named hospitals are never
+  merged here (merging is only in Hospitals & clinics settings).
+- Timeline and Search use the same order: event date (the date the record is filed under),
+  newest first, month headings, and a "Date not known" section last.
+  Several records on the same date are all listed with their details.
+- Filters: one bottom sheet (Type, Category, Hospital or clinic, Date) with
+  "Viewing: <person>" read-only at the top; the person is changed only with
+  the app-wide pill, and Reset / Clear all keep it. Hospital choices are
+  only that person's hospitals, plus "Hospital not known"; Date includes
+  "Date not known". All choices are AND-ed (in SQL for the drill-down
+  screens). The filter button shows a dot while filters are on, and the
+  chosen filters show as removable chips with the record count and
+  "Clear all".
+- The drill-down screens (category, hospital, date) have the same filter
+  button; the section the screen already fixes (its category / hospital)
+  is hidden in the sheet and not shown as a chip.
+- Timeline and the drill-down screens share one filter, kept for the app
+  session (not saved): it survives switching views and changing person.
+  When nothing matches, "No matching records" offers "Clear filters".
+  Search starts from it but changes only its own copy.
+- "Checked by you" shows only on records with details the user checked; a
+  file saved without details does not get it.
 
 ## Visit Schedule vs hospital visits
 

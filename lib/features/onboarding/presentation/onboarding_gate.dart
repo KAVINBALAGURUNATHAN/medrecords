@@ -37,7 +37,7 @@ class _OnboardingGateState extends State<OnboardingGate> {
   Future<void> _checkExistingRecords() async {
     var hasRecords = false;
     try {
-      hasRecords = (await AppScope.of(context).documents.watchSummaries().first).isNotEmpty;
+      hasRecords = await AppScope.of(context).documents.watchHasAny().first;
     } catch (e) {
       AppLogger.error('onboarding_check', e);
     }

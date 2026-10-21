@@ -205,3 +205,51 @@ int compareByEventDate(RelevantDate a, int aId, RelevantDate b, int bId) {
   }
   return bId.compareTo(aId);
 }
+
+/// Marker for the group of documents whose event date is not known.
+class UndatedSection {
+  const UndatedSection();
+}
+
+/// The timeline's order: documents by when the medical event happened
+/// ([relevantDateOfDocument]: report / collection / bill / appointment /
+/// printed date), newest first, ties newest id first. Documents only:
+/// scheduled visits live in Visit Schedule / Today. Documents with
+/// no stored date go to a separate "Date not known" section at the end,
+/// by title. The upload date is never used to place an entry. Items are
+/// month starts ([DateTime]), [UndatedSection] and [MedicalDocument]s;
+/// shared by the Timeline and Search.
+List<Object> timelineEntries(List<MedicalDocument> documents) {
+  // Each record once, whatever lists it came from.
+  final seen = <int>{};
+  final withDates = [
+    for (final d in documents)
+      if (seen.add(d.id)) (relevantDateOfDocument(d), d),
+  ]..sort((a, b) => compareByEventDate(a.$1, a.$2.id, b.$1, b.$2.id));
+  final dated = [
+    for (final (r, d) in withDates)
+      if (r.date case final date?) (date, d),
+  ];
+  final undated = [
+    for (final (r, d) in withDates)
+      if (r.isUnknown) d,
+  ];
+  undated.sort((a, b) {
+    final t = a.title.toLowerCase().compareTo(b.title.toLowerCase());
+    return t != 0 ? t : b.id.compareTo(a.id);
+  });
+  final items = <Object>[];
+  DateTime? month;
+  for (final (d, item) in dated) {
+    if (month == null || month.year != d.year || month.month != d.month) {
+      month = DateTime(d.year, d.month);
+      items.add(month);
+    }
+    items.add(item);
+  }
+  if (undated.isNotEmpty) {
+    items.add(const UndatedSection());
+    items.addAll(undated);
+  }
+  return items;
+}

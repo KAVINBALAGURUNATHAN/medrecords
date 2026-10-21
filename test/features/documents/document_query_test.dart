@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:medrecords/features/documents/domain/document_query.dart';
 import 'package:medrecords/features/documents/domain/document_type.dart';
 import 'package:medrecords/features/documents/domain/medical_document.dart';
+import 'package:medrecords/features/people/domain/person.dart';
 
 MedicalDocument doc({
   DocumentType type = DocumentType.labReport,
@@ -71,5 +72,76 @@ void main() {
     expect(q.matches(doc(date: DateTime(2026, 9, 30)), now: now), isTrue);
     expect(q.matches(doc(date: DateTime(2026, 10, 1)), now: now), isFalse);
     expect(q.matches(doc(date: DateTime(2026, 8, 31)), now: now), isFalse);
+  });
+
+  MedicalDocument rec({
+    DocumentType type = DocumentType.labReport,
+    DateTime? date,
+    DateTime? report,
+    DateTime? followUp,
+    int? personId,
+    int? hospitalId,
+  }) =>
+      MedicalDocument(
+        id: 1,
+        type: type,
+        title: 'Synthetic',
+        documentDate: date,
+        reportDate: report,
+        followUpDate: followUp,
+        personId: personId,
+        hospitalId: hospitalId,
+        fileRef: 'x.pdf',
+        fileKind: DocumentFileKind.pdf,
+        createdAt: now,
+      );
+
+  test('person filter', () {
+    final mine = rec(personId: 1), theirs = rec(personId: 2), nobody = rec();
+    const q = DocumentQuery(person: PersonFilter.person(1));
+    expect([mine, theirs, nobody].map((d) => q.matches(d, now: now)), [true, false, false]);
+    const u = DocumentQuery(person: PersonFilter.unassigned);
+    expect([mine, theirs, nobody].map((d) => u.matches(d, now: now)), [false, false, true]);
+    expect([mine, theirs, nobody].every((d) => const DocumentQuery().matches(d, now: now)), isTrue);
+    expect(q.hasFilters, isFalse, reason: 'whose records is not a filter chip');
+  });
+
+  test('Date not known matches only records without an event date', () {
+    const q = DocumentQuery(dateFilter: DateFilter.unknown);
+    expect(q.matches(rec(), now: now), isTrue);
+    expect(q.matches(rec(date: now), now: now), isFalse);
+    // A lab dated only by its report date, a slip only by its appointment day.
+    expect(q.matches(rec(report: DateTime(2026, 9, 1)), now: now), isFalse);
+    expect(q.matches(rec(type: DocumentType.appointment, followUp: DateTime(2026, 9, 1)), now: now), isFalse);
+    // A prescription is never dated by its report or follow-up date.
+    expect(
+      q.matches(rec(type: DocumentType.prescription, report: DateTime(2026, 9, 1), followUp: DateTime(2026, 9, 2)),
+          now: now),
+      isTrue,
+    );
+    expect(q.hasFilters, isTrue);
+    expect(q.withoutDate().dateFilter, DateFilter.all);
+  });
+
+  test('date ranges use the event date', () {
+    final q = DocumentQuery(
+        dateFilter: DateFilter.custom, customStart: DateTime(2026, 9, 1), customEnd: DateTime(2026, 9, 30));
+    expect(q.matches(rec(report: DateTime(2026, 9, 10)), now: now), isTrue, reason: 'lab: report date');
+    expect(
+        q.matches(rec(type: DocumentType.appointment, date: DateTime(2026, 8, 1), followUp: DateTime(2026, 9, 5)),
+            now: now),
+        isTrue,
+        reason: 'slip: the appointment day wins');
+    expect(q.matches(rec(type: DocumentType.prescription, report: DateTime(2026, 9, 10)), now: now), isFalse);
+  });
+
+  test('unknown hospital', () {
+    const q = DocumentQuery(unknownHospital: true);
+    expect(q.matches(rec(), now: now), isTrue);
+    expect(q.matches(rec(hospitalId: 3), now: now), isFalse);
+    expect(q.hasFilters, isTrue);
+    expect(q.withoutHospital().unknownHospital, isFalse);
+    expect(const DocumentQuery(hospitalId: 3).matches(rec(hospitalId: 3), now: now), isTrue);
+    expect(q.copyWith(person: const PersonFilter.person(2)).unknownHospital, isTrue);
   });
 }

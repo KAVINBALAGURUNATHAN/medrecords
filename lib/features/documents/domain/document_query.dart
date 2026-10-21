@@ -1,5 +1,7 @@
 import '../../../core/utils/app_clock.dart';
 import '../../../l10n/l10n.dart';
+import '../../people/domain/person.dart';
+import '../../records/domain/record_browse.dart';
 import '../../records/domain/record_category.dart';
 import 'document_type.dart';
 import 'medical_document.dart';
@@ -9,7 +11,10 @@ enum DateFilter {
   thisMonth,
   last3Months,
   thisYear,
-  custom;
+  custom,
+
+  /// Only records whose date is not known ("Date not known").
+  unknown;
 
   /// "Last 3 months" in the user's language.
   String get label => switch (this) {
@@ -18,6 +23,8 @@ enum DateFilter {
         last3Months => currentL10n.dateFilterLast3Months,
         thisYear => currentL10n.dateFilterThisYear,
         custom => currentL10n.dateFilterCustom,
+        // Same words as the "Date not known" group in Records browse.
+        unknown => currentL10n.recDateUnknown,
       };
 }
 
@@ -35,9 +42,18 @@ class DocumentQuery {
     this.customEnd,
     this.category,
     this.hospitalId,
+    this.unknownHospital = false,
+    this.person = PersonFilter.all,
   });
 
   final String text;
+
+  /// Whose records: one person, the unassigned ones, or everyone (default).
+  final PersonFilter person;
+
+  /// Only records without a matched hospital (ignored when [hospitalId]
+  /// is set).
+  final bool unknownHospital;
 
   /// null = every category (v15 browse categories).
   final RecordCategory? category;
@@ -53,7 +69,10 @@ class DocumentQuery {
   final DateTime? customStart;
   final DateTime? customEnd;
 
-  bool get hasFilters => type != null || dateFilter != DateFilter.all || category != null || hospitalId != null;
+  /// Filters the user chose (the person is not one: it is whose records
+  /// are shown).
+  bool get hasFilters =>
+      type != null || dateFilter != DateFilter.all || category != null || hospitalId != null || unknownHospital;
 
   /// A copy with the given values changed; `clear*` set one to null.
   DocumentQuery copyWith({
@@ -67,6 +86,8 @@ class DocumentQuery {
     bool clearCategory = false,
     int? hospitalId,
     bool clearHospital = false,
+    bool? unknownHospital,
+    PersonFilter? person,
   }) {
     final date = dateFilter ?? this.dateFilter;
     final keepRange = dateFilter == null;
@@ -78,6 +99,8 @@ class DocumentQuery {
       customEnd: keepRange ? this.customEnd : customEnd,
       category: clearCategory ? null : (category ?? this.category),
       hospitalId: clearHospital ? null : (hospitalId ?? this.hospitalId),
+      unknownHospital: clearHospital ? false : (unknownHospital ?? this.unknownHospital),
+      person: person ?? this.person,
     );
   }
 
@@ -90,6 +113,26 @@ class DocumentQuery {
   DocumentQuery withoutCategory() => copyWith(clearCategory: true);
 
   DocumentQuery withoutHospital() => copyWith(clearHospital: true);
+
+  /// No filters; the search text and the person are kept (the person is
+  /// changed by the app-wide pill, never by Reset / Clear all).
+  DocumentQuery cleared() => DocumentQuery(text: text, person: person);
+
+  /// Without the filters a screen fixes itself (a drill-down screen's
+  /// category or hospital), which it shows and applies on its own.
+  DocumentQuery withoutLocked({bool category = false, bool hospital = false}) => copyWith(
+        clearCategory: category,
+        clearHospital: hospital,
+      );
+
+  /// The filters (not the text or person) for a browse [entry]: the same
+  /// rules as [matches] and as the SQL of `RecordsBrowser.entries`
+  /// ([filteredEntries]); kept in parity by tests.
+  bool matchesEntry(RecordEntry entry, {DateTime? now}) =>
+      (type == null || entry.documentType == type) &&
+      (category == null || entry.category == category) &&
+      (hospitalId != null ? entry.hospitalId == hospitalId : !unknownHospital || entry.hospitalId == null) &&
+      _matchesDate(entry.relevantDate.date, now ?? appNow());
 
   /// The lowercased words of [text]; each must be found for a match.
   List<String> get terms =>
@@ -105,9 +148,10 @@ class DocumentQuery {
     String? searchableText,
     bool Function(String term)? textElsewhere,
   }) =>
+      person.matches(doc) &&
       (type == null || doc.type == type) &&
       (category == null || RecordCategory.of(doc) == category) &&
-      (hospitalId == null || doc.hospitalId == hospitalId) &&
+      (hospitalId != null ? doc.hospitalId == hospitalId : !unknownHospital || doc.hospitalId == null) &&
       _matchesDate(relevantDateOfDocument(doc).date, now ?? appNow()) &&
       _matchesText(doc, searchableText, textElsewhere);
 
@@ -142,10 +186,13 @@ class DocumentQuery {
         ?doc.extractedText,
       ];
 
-  /// Undated documents only match "All time": they cannot be placed in a
-  /// date range, and the import date is not a medical date.
+  /// Undated documents only match "All time" and "Date not known": they
+  /// cannot be placed in a date range, and the import date is not a
+  /// medical date. [date] is the event date ([relevantDateOfDocument], the
+  /// same rule as `DriftRecordsBrowser.eventDateSql`).
   bool _matchesDate(DateTime? date, DateTime now) {
     if (dateFilter == DateFilter.all) return true;
+    if (dateFilter == DateFilter.unknown) return date == null;
     if (date == null) return false;
     final (start, end) = dateBounds(now);
     return (start == null || !date.isBefore(start)) &&
@@ -157,7 +204,7 @@ class DocumentQuery {
     final today = DateTime(now.year, now.month, now.day);
     final tomorrow = DateTime(now.year, now.month, now.day + 1);
     return switch (dateFilter) {
-      DateFilter.all => (null, null),
+      DateFilter.all || DateFilter.unknown => (null, null),
       DateFilter.thisMonth => (
           DateTime(now.year, now.month),
           DateTime(now.year, now.month + 1),

@@ -6,7 +6,11 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/identity.dart';
+import '../../helpers/test_clock.dart';
 import 'package:medrecords/core/database/app_database.dart';
+import 'package:medrecords/core/security/secure_startup.dart';
+import 'package:medrecords/core/storage/document_file_store.dart';
+import 'package:medrecords/core/storage/encrypted_document_file_store.dart';
 import 'package:medrecords/core/storage/local_document_file_store.dart';
 import 'package:medrecords/features/documents/data/drift_document_repository.dart';
 import 'package:medrecords/features/documents/domain/document_repository.dart';
@@ -67,7 +71,7 @@ void main() {
     expect(doc.fileRef, isNot(contains('Patient')));
     expect(await source.readAsBytes(), _fakePdf);
     expect(await repo.readOriginal(doc), _fakePdf);
-    expect(storeDir.listSync(), hasLength(1));
+    expect(storeDir.listSync(recursive: true).whereType<File>(), hasLength(1));
   });
 
   test('date-only values keep their calendar day (UTC input, late evening)', () async {
@@ -125,7 +129,7 @@ void main() {
           sourcePath: source.path, metadata: meta('   ', DateTime(2026))),
       throwsA(anything),
     );
-    expect(storeDir.listSync(), isEmpty);
+    expect(storeDir.listSync(recursive: true).whereType<File>(), isEmpty);
     expect(await repo.watchAll().first, isEmpty);
   });
 
@@ -137,7 +141,7 @@ void main() {
     await repo.delete(doc);
 
     expect(await repo.findById(doc.id), isNull);
-    expect(storeDir.listSync(), isEmpty);
+    expect(storeDir.listSync(recursive: true).whereType<File>(), isEmpty);
     expect(source.existsSync(), isTrue);
   });
 
@@ -608,4 +612,176 @@ void main() {
     await repo.delete((await repo.findById(a.id))!);
     expect(await db.select(db.referenceSections).get(), isEmpty);
   });
+
+  group('encrypted monthly storage', () {
+    final key = Uint8List.fromList(List.generate(32, (i) => i * 3));
+    late Directory docsDir;
+    late EncryptedDocumentFileStore files;
+    late DriftDocumentRepository encRepo;
+
+    setUp(() {
+      docsDir = Directory('${tmp.path}/documents');
+      files = EncryptedDocumentFileStore(docsDir, key);
+      encRepo = DriftDocumentRepository(db, files);
+    });
+
+    File fileOf(String ref) => File([docsDir.path, ...ref.split('/')].join(Platform.pathSeparator));
+    int storedFiles() => docsDir.existsSync() ? docsDir.listSync(recursive: true).whereType<File>().length : 0;
+    Future<int> rows() async => (await db.select(db.documents).get()).length;
+
+    test('import files under medical_records/YYYY/MM of the save time, same month as createdAt', () async {
+      setTestToday(DateTime(2026, 3, 14, 10));
+      final doc = await encRepo.importDocument(
+          sourcePath: (await sourceFile('a.pdf')).path, metadata: meta('Monthly', DateTime(2025, 1, 2)));
+      expect(doc.fileRef, matches(RegExp(r'^medical_records/2026/03/[0-9a-f]{32}\.pdf$')),
+          reason: 'filed by save time, not the document date');
+      expect(doc.createdAt.year, 2026);
+      expect(doc.createdAt.month, 3);
+      expect(EncryptedDocumentFileStore.isEncrypted(await fileOf(doc.fileRef).readAsBytes()), isTrue);
+      expect(await encRepo.readOriginal(doc), _fakePdf);
+      final row = await (db.select(db.documents)..where((d) => d.id.equals(doc.id))).getSingle();
+      expect(row.filePath, doc.fileRef);
+    });
+
+    test('a save just before midnight on 31 December stays in December of that year', () async {
+      setTestToday(DateTime(2025, 12, 31, 23, 59, 59));
+      final doc = await encRepo.importDocument(
+          sourcePath: (await sourceFile('a.pdf')).path, metadata: meta('Year end', DateTime(2025, 12, 1)));
+      expect(doc.fileRef, startsWith('medical_records/2025/12/'));
+      expect((doc.createdAt.year, doc.createdAt.month), (2025, 12));
+    });
+
+    test('a failed transaction leaves no file', () async {
+      await expectLater(
+        encRepo.importDocument(sourcePath: (await sourceFile('a.pdf')).path, metadata: meta('   ', DateTime(2026))),
+        throwsA(anything),
+      );
+      expect(await rows(), 0);
+      expect(storedFiles(), 0);
+    });
+
+    test('a failure reading the row back after the commit keeps the file of the committed row', () async {
+      final failing = _FailingFindRepository(db, files);
+      await expectLater(
+        failing.importDocument(sourcePath: (await sourceFile('a.pdf')).path, metadata: meta('Kept', DateTime(2026))),
+        throwsA(isA<StateError>()),
+      );
+      final row = (await db.select(db.documents).get()).single;
+      expect(fileOf(row.filePath).existsSync(), isTrue);
+      expect(await files.read(row.filePath), _fakePdf);
+    });
+
+    test('an encryption failure stores nothing and saves no row', () async {
+      final broken = DriftDocumentRepository(db, _ThrowingStore());
+      await expectLater(
+        broken.importDocument(sourcePath: (await sourceFile('a.pdf')).path, metadata: meta('x', DateTime(2026))),
+        throwsA(isA<StateError>()),
+      );
+      expect(await rows(), 0);
+    });
+
+    test('an identity rejection writes no file', () async {
+      final mother = await db.into(db.people).insert(PeopleCompanion.insert(name: 'Sample Mother'));
+      await expectLater(
+        encRepo.importDocument(
+          sourcePath: (await sourceFile('a.pdf')).path,
+          metadata: NewDocumentMetadata(
+              type: DocumentType.labReport, title: 'x', patientName: 'MRS TESTA', personId: mother),
+        ),
+        throwsA(anything),
+      );
+      expect(await rows(), 0);
+      expect(storedFiles(), 0);
+    });
+
+    test('the same content imported twice is still detected and gets two distinct files', () async {
+      NewDocumentMetadata hashed(String t) =>
+          NewDocumentMetadata(type: DocumentType.labReport, title: t, contentHash: 'synthetic-hash');
+      final first = await encRepo.importDocument(sourcePath: (await sourceFile('a.pdf')).path, metadata: hashed('One'));
+      expect((await encRepo.findByContentHash('synthetic-hash'))?.id, first.id);
+      final second = await encRepo.importDocument(sourcePath: (await sourceFile('a.pdf')).path, metadata: hashed('Two'));
+      expect(second.fileRef, isNot(first.fileRef));
+      expect(storedFiles(), 2);
+      expect(await encRepo.readOriginal(second), _fakePdf);
+    });
+
+    test('delete removes the file the row points to, not the caller copy', () async {
+      final a = await encRepo.importDocument(sourcePath: (await sourceFile('a.pdf')).path, metadata: meta('A', DateTime(2026)));
+      final b = await encRepo.importDocument(sourcePath: (await sourceFile('b.pdf')).path, metadata: meta('B', DateTime(2026)));
+      final stale = MedicalDocument(
+          id: a.id, type: a.type, title: a.title, fileRef: b.fileRef, fileKind: a.fileKind, createdAt: a.createdAt);
+      await encRepo.delete(stale);
+      expect(await encRepo.findById(a.id), isNull);
+      expect(fileOf(a.fileRef).existsSync(), isFalse);
+      expect(fileOf(b.fileRef).existsSync(), isTrue, reason: "another record's file is never deleted");
+      expect(await encRepo.readOriginal(b), _fakePdf);
+    });
+
+    test('legacy flat documents (encrypted or still plaintext) open and delete', () async {
+      final encrypted = '${'a' * 32}.pdf';
+      final plain = '${'b' * 32}.pdf';
+      await files.writeRef(encrypted, _fakePdf);
+      await fileOf(plain).writeAsBytes(_fakePdf);
+      for (final ref in [encrypted, plain]) {
+        await db.into(db.documents).insert(DocumentsCompanion.insert(
+            documentType: 'prescription', title: 'Old $ref', filePath: ref, fileKind: 'pdf'));
+      }
+      final docs = await encRepo.watchAll().first;
+      expect(docs, hasLength(2));
+      for (final d in docs) {
+        expect(await encRepo.readOriginal(d), _fakePdf);
+        await encRepo.delete(d);
+        expect(fileOf(d.fileRef).existsSync(), isFalse);
+      }
+      expect(await rows(), 0);
+    });
+
+    test('missing, corrupted or swapped files surface an error and never open another file', () async {
+      final a = await encRepo.importDocument(sourcePath: (await sourceFile('a.pdf')).path, metadata: meta('A', DateTime(2026)));
+      final other = Uint8List.fromList('%PDF-1.4 other synthetic'.codeUnits);
+      final b = await encRepo.importDocument(
+          sourcePath: (await sourceFile('b.pdf', other)).path, metadata: meta('B', DateTime(2026)));
+      // B's file copied over A's: A must not show B's content.
+      await fileOf(b.fileRef).copy(fileOf(a.fileRef).path);
+      await expectLater(encRepo.readOriginal(a), throwsA(isA<DocumentDecryptionException>()));
+      final bytes = await fileOf(b.fileRef).readAsBytes();
+      bytes[40] ^= 0xFF;
+      await fileOf(b.fileRef).writeAsBytes(bytes);
+      await expectLater(encRepo.readOriginal(b), throwsA(isA<DocumentDecryptionException>()));
+      await fileOf(b.fileRef).delete();
+      await expectLater(encRepo.readOriginal(b), throwsA(isA<FileSystemException>()));
+    });
+
+    test('a crash between the file write and the commit leaves a file the sweep quarantines', () async {
+      final kept = await encRepo.importDocument(sourcePath: (await sourceFile('a.pdf')).path, metadata: meta('Kept', DateTime(2026)));
+      // Simulated crash: the file was written, the row never committed.
+      final orphan = await files.importCopy((await sourceFile('b.pdf')).path, extension: 'pdf');
+      final now = DateTime(2026, 10, 5);
+      await fileOf(orphan).setLastModified(now.subtract(const Duration(days: 2)));
+      await fileOf(kept.fileRef).setLastModified(now.subtract(const Duration(days: 2)));
+      final report = await recoverDocumentStorage(database: db, files: files, now: () => now);
+      expect(report.quarantined, 1);
+      expect(fileOf(orphan).existsSync(), isFalse);
+      expect(await encRepo.readOriginal(kept), _fakePdf, reason: 'referenced file untouched');
+    });
+  });
+}
+
+class _FailingFindRepository extends DriftDocumentRepository {
+  _FailingFindRepository(super.db, super.files);
+
+  @override
+  Future<MedicalDocument?> findById(int id) async => throw StateError('synthetic read failure');
+}
+
+class _ThrowingStore implements DocumentFileStore {
+  @override
+  Future<String> importCopy(String sourcePath, {required String extension, DateTime? at}) async =>
+      throw StateError('synthetic encryption failure');
+
+  @override
+  Future<Uint8List> read(String ref) => throw UnimplementedError();
+
+  @override
+  Future<void> delete(String ref) async {}
 }

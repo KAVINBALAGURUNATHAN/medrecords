@@ -5,8 +5,10 @@ import 'package:medrecords/features/records/domain/record_browse.dart';
 import 'package:medrecords/features/records/domain/record_category.dart';
 import 'package:medrecords/features/records/presentation/hospital_picker.dart';
 import 'package:medrecords/features/records/presentation/hospitals_settings_screen.dart';
+import 'package:medrecords/features/records/presentation/record_labels.dart';
 import 'package:medrecords/features/records/presentation/records_browse_screens.dart';
 import 'package:medrecords/features/records/presentation/visit_screen.dart';
+import 'package:medrecords/features/search/presentation/search_screen.dart';
 import 'package:medrecords/l10n/l10n.dart';
 
 import '../widget/records_browse_test.dart' show moreDates, pumpRecords, recordsDay, recordsWorld, settleRecords;
@@ -153,6 +155,63 @@ void main() {
         );
         expect(find.byKey(const ValueKey('recordEntry-document-2')), findsOneWidget);
         await scrollAll(tester);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('all records by hospital, its filter sheet and chips', (tester) async {
+        await pump(
+          tester,
+          const CategoryHospitalsScreen(filter: PersonFilter.person(1), category: null, personName: 'Kanimozhi'),
+        );
+        expect(find.byKey(const ValueKey('hospitalTile-unknown')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await tester.tap(find.byKey(const ValueKey('drillFilters')));
+        await settleRecords(tester);
+        expect(find.byKey(const ValueKey('filterViewing')), findsOneWidget);
+        for (final key in ['filterDate-unknown', 'filterHospital-unknown']) {
+          final chip = find.byKey(ValueKey(key));
+          await tester.ensureVisible(chip);
+          await settleRecords(tester);
+          await tester.tap(chip);
+          await settleRecords(tester);
+        }
+        expect(tester.takeException(), isNull);
+        await tester.tap(find.text(currentL10n.tlShowResults));
+        await settleRecords(tester);
+        expect(find.byKey(const ValueKey('hospitalTile-unknown')), findsOneWidget);
+        expect(find.text(currentL10n.tlClearAll), findsOneWidget);
+        await scrollAll(tester);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('all-category records on one date name their category', (tester) async {
+        await pump(
+          tester,
+          DateRecordsScreen(
+            filter: const PersonFilter.person(1),
+            category: null,
+            hospital: const HospitalRef.hospital(1),
+            date: recordsDay,
+            title: 'Kanimozhi · All records by hospital · Apollo Hospital · 20 Oct 2026',
+          ),
+        );
+        expect(find.text(RecordCategory.billsReceipts.label(currentL10n)), findsOneWidget);
+        await scrollAll(tester);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('Search: month and "Date not known" sections', (tester) async {
+        await pump(tester, const SearchScreen(), person: const PersonFilter.person(1));
+        await tester.enterText(find.byType(TextField), 'k');
+        await settleRecords(tester);
+        expect(find.text(currentL10n.srchFound(4)), findsOneWidget);
+        // Down to the "Date not known" section at the end.
+        final results = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).last;
+        for (var i = 0; i < 6; i++) {
+          await tester.drag(results, const Offset(0, -400));
+          await settleRecords(tester);
+        }
+        expect(find.text(currentL10n.recDateUnknown), findsWidgets);
         expect(tester.takeException(), isNull);
       });
 

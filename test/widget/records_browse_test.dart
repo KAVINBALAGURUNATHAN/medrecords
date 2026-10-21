@@ -465,7 +465,7 @@ void main() {
 
       await _tap(tester, find.byKey(const ValueKey('familyRow-2')));
       expect(find.byType(PersonRecordsScreen), findsOneWidget);
-      expect(find.text('1 record'), findsOneWidget);
+      expect(find.text('1 record'), findsNWidgets(2), reason: 'its one category and "All records by hospital"');
       expect(env.active.value, PersonFilter.all, reason: 'app-wide Viewing stays Everyone');
 
       Navigator.of(tester.element(find.byType(PersonRecordsScreen))).pop();

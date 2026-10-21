@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import '../../people/domain/patient_identity.dart';
+import '../../people/domain/person.dart';
 import 'medical_document.dart';
 
 class UnsupportedDocumentFormatException implements Exception {
@@ -18,18 +19,35 @@ abstract interface class DocumentRepository {
   /// first (undated documents last). Emits again on every change.
   Stream<List<MedicalDocument>> watchAll();
 
-  /// Same documents, order and details as [watchAll], but without
+  /// Same order and details as [watchAll], but without
   /// [MedicalDocument.extractedText] (always null here): the full PDF/OCR
   /// text can be large and lists never show it. Use [findById] for one
   /// complete record (details and edit screens).
-  Stream<List<MedicalDocument>> watchSummaries();
+  ///
+  /// Only the documents of [person] (one person, or the unassigned ones),
+  /// filtered in the database together with their details; another
+  /// person's documents, lab results or medicines are never loaded.
+  /// [PersonFilter.all] (the default) is for screens that intentionally
+  /// span everyone (Everyone mode, assigning records).
+  Stream<List<MedicalDocument>> watchSummaries({PersonFilter person = PersonFilter.all});
 
-  /// Ids of documents whose extracted text contains [term], ignoring case
-  /// exactly like `String.toLowerCase` does. Done in the database so the
-  /// text is not loaded for every search.
-  Future<Set<int>> idsWithExtractedTextContaining(String term);
+  /// Whether any document exists. Emits again on every change. Cheap: no
+  /// rows or details are loaded.
+  Stream<bool> watchHasAny();
 
+  /// Ids of documents of [person] whose extracted text contains [term],
+  /// ignoring case exactly like `String.toLowerCase` does. Done in the
+  /// database so the text is not loaded for every search.
+  Future<Set<int>> idsWithExtractedTextContaining(String term, {PersonFilter person = PersonFilter.all});
+
+  /// The complete record [id], whoever it belongs to. Screens opening a
+  /// record for the person being viewed use [findOwned].
   Future<MedicalDocument?> findById(int id);
+
+  /// The complete record [id] only when it belongs to [owner] (one person,
+  /// or unassigned); null when it is missing or belongs to someone else.
+  /// [PersonFilter.all] skips the check (Everyone mode).
+  Future<MedicalDocument?> findOwned(int id, PersonFilter owner);
 
   /// A document whose original file has exactly this SHA-256, if any.
   Future<MedicalDocument?> findByContentHash(String contentHash);

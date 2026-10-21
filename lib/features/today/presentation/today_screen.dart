@@ -16,7 +16,6 @@ import '../../appointments/domain/appointment.dart';
 import '../../appointments/domain/appointment_repository.dart';
 import '../../appointments/presentation/appointment_flows.dart';
 import '../../appointments/presentation/appointments_screen.dart';
-import '../../documents/domain/medical_document.dart';
 import '../../documents/presentation/add_record_flow.dart';
 import '../../medicines/domain/dose_log.dart';
 import '../../medicines/domain/dose_trends.dart';
@@ -70,7 +69,9 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver, 
   Object? _error;
 
   List<Person>? _people;
-  List<MedicalDocument>? _documents;
+  /// Whether any record exists (only used to tell a new user; no
+  /// records are loaded for it).
+  bool? _hasDocuments;
   List<MedicationPlan>? _plans;
   List<Reminder>? _reminders;
   List<Appointment>? _appointments;
@@ -105,7 +106,7 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver, 
     }
 
     listen(scope.people?.watchAll(), (v) => _people = v, 'today_people');
-    listen(scope.documents.watchSummaries(), (v) => _documents = v, 'today_documents');
+    listen(scope.documents.watchHasAny(), (v) => _hasDocuments = v, 'today_documents');
     listen(scope.medicines?.watchPlans(), (v) => _plans = v, 'today_plans');
     listen(scope.medicines?.watchReminders(), (v) => _reminders = v, 'today_reminders');
     listen(scope.appointments?.watchAll(), (v) => _appointments = v, 'today_appointments');
@@ -175,7 +176,7 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver, 
   Widget _body(BuildContext context, AppScope scope) {
     final l = context.l10n;
     if (_error != null) return ErrorState(message: l.todayLoadError);
-    final loading = _documents == null ||
+    final loading = _hasDocuments == null ||
         (scope.medicines != null && (_plans == null || _reminders == null)) ||
         (scope.appointments != null && _appointments == null) ||
         (scope.doseLog != null && _doses == null);
@@ -187,7 +188,7 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver, 
     final now = appNow();
     final plans = _plans ?? const <MedicationPlan>[];
     final appointments = _appointments ?? const <Appointment>[];
-    final isNew = _documents!.isEmpty && plans.isEmpty && appointments.isEmpty;
+    final isNew = !_hasDocuments! && plans.isEmpty && appointments.isEmpty;
 
     final children = <Widget>[
       Padding(

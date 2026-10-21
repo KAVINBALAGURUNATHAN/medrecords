@@ -5,6 +5,7 @@ import '../database/app_database.dart';
 import '../database/database_encryption.dart';
 import '../storage/encrypted_document_file_store.dart';
 import '../perf/frame_stats.dart';
+import '../utils/app_clock.dart';
 import 'app_logger.dart';
 import 'encryption_keys.dart';
 import 'secret_store.dart';
@@ -122,5 +123,32 @@ Future<StartupResult> openSecureStorage({
   }
 
   FrameStats.mark('ss_legacy_files');
+  // Leftovers of a crash during an import, delete or restore. Never fatal.
+  try {
+    await recoverDocumentStorage(database: database, files: files);
+  } catch (e) {
+    AppLogger.error('document_storage_sweep', e);
+  }
+
+  FrameStats.mark('ss_storage_sweep');
   return SecureStorageReady(database: database, files: files, databaseFile: dbFile);
+}
+
+/// Startup sweep of the document store against the database (see
+/// [EncryptedDocumentFileStore.sweep]). When the referenced paths cannot be
+/// read, only temp files and expired quarantine are cleaned.
+Future<StorageSweepReport> recoverDocumentStorage({
+  required AppDatabase database,
+  required EncryptedDocumentFileStore files,
+  DateTime Function() now = appNow,
+}) async {
+  Set<String>? referenced;
+  try {
+    referenced = {
+      for (final r in await database.customSelect('SELECT file_path FROM documents').get()) r.read<String>('file_path'),
+    };
+  } catch (e) {
+    AppLogger.error('document_storage_sweep_query', e);
+  }
+  return files.sweep(referenced: referenced, now: now());
 }

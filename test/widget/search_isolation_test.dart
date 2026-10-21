@@ -13,6 +13,9 @@ import 'ui_flow_test.dart' show FakePersonRepository, FakeRepository, doc;
 /// Synthetic names only.
 void main() {
   Future<void> pumpSearch(WidgetTester tester, PersonFilter active) async {
+    // Tall enough for every result under its month heading.
+    tester.view.physicalSize = const Size(1080, 3000);
+    addTearDown(tester.view.reset);
     final docs = FakeRepository([
       doc(1, 'Synthetic lab Asha', DateTime(2026, 9, 10), hospital: 'Apollo Hospital', personId: 1),
       doc(2, 'Synthetic lab Ravi', DateTime(2026, 9, 10), hospital: 'Apollo Hospital', personId: 2),

@@ -36,7 +36,9 @@ class Documents extends Table {
   TextColumn get doctor => text().nullable()();
   TextColumn get hospital => text().nullable()();
 
-  /// Opaque DocumentFileStore reference (not an absolute path).
+  /// Opaque DocumentFileStore reference (not an absolute path): a flat
+  /// `<32 hex>.<ext>` from older versions or
+  /// `medical_records/YYYY/MM/<32 hex>.<ext>` (see DocumentRefs).
   TextColumn get filePath => text().unique()();
 
   /// DocumentFileKind.name

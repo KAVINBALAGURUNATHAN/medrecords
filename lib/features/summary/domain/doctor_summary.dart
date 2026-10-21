@@ -7,6 +7,7 @@ import '../../documents/domain/document_type.dart';
 import '../../documents/domain/medical_document.dart';
 import '../../medicines/domain/dose_log.dart';
 import '../../people/domain/person.dart';
+import '../../records/domain/record_category.dart';
 import '../../trends/domain/lab_values.dart';
 import '../../../l10n/l10n.dart';
 
@@ -245,7 +246,7 @@ class DoctorSummary {
     List<SummaryMissedDoses> missedDoses = const [],
   }) {
     final docs = documents.where(subject.matches).toList()..sort(_newestFirst);
-    final dated = docs.where((d) => d.documentDate != null).toList();
+    final dated = docs.where((d) => _date(d) != null).toList();
 
     final relation = person?.relation?.trim();
     return DoctorSummary(
@@ -259,8 +260,8 @@ class DoctorSummary {
       generatedAt: now,
       age: _latestWritten(docs, (d) => d.patientAge),
       sex: _latestWritten(docs, (d) => d.patientSex),
-      firstDate: dated.isEmpty ? null : dated.last.documentDate,
-      lastDate: dated.isEmpty ? null : dated.first.documentDate,
+      firstDate: dated.isEmpty ? null : _date(dated.last),
+      lastDate: dated.isEmpty ? null : _date(dated.first),
       labTests: _labTests(dated),
       medicines: _medicines(dated, now),
       diagnoses: [
@@ -268,7 +269,7 @@ class DoctorSummary {
           if (_text(d.diagnosis) case final text?)
             SummaryDiagnosis(
               text: text,
-              date: d.documentDate,
+              date: _date(d),
               documentType: d.type,
               hospital: _text(d.hospital),
               doctor: _text(d.doctor),
@@ -279,7 +280,7 @@ class DoctorSummary {
         for (final d in docs)
           SummaryDocument(
             id: d.id,
-            date: d.documentDate,
+            date: _date(d),
             type: d.type,
             title: d.title,
             hospital: _text(d.hospital),
@@ -291,21 +292,26 @@ class DoctorSummary {
           if (m.missed > 0) m,
       ],
       undatedLabReports: docs
-          .where((d) => d.documentDate == null && d.labResults.any((r) => _text(r.value) != null))
+          .where((d) => _date(d) == null && d.labResults.any((r) => _text(r.value) != null))
           .length,
       undatedPrescriptions: docs
           .where((d) =>
-              d.documentDate == null &&
+              _date(d) == null &&
               d.type == DocumentType.prescription &&
               d.medicines.isNotEmpty)
           .length,
     );
   }
 
-  /// Newest document date first, undated last; ties by id (newest first).
+  /// The date a document is filed under everywhere (Timeline, Records,
+  /// Health): [relevantDateOfDocument], e.g. a lab report with only a
+  /// report date is dated by it. Null = date not known.
+  static DateTime? _date(MedicalDocument d) => relevantDateOfDocument(d).date;
+
+  /// Newest event date first, undated last; ties by id (newest first).
   static int _newestFirst(MedicalDocument a, MedicalDocument b) {
-    final da = a.documentDate;
-    final db = b.documentDate;
+    final da = _date(a);
+    final db = _date(b);
     if (da == null && db == null) return b.id.compareTo(a.id);
     if (da == null) return 1;
     if (db == null) return -1;
@@ -326,7 +332,7 @@ class DoctorSummary {
   ) {
     for (final d in newestFirst) {
       final t = _text(field(d));
-      if (t != null) return WrittenValue(text: t, date: d.documentDate, documentId: d.id);
+      if (t != null) return WrittenValue(text: t, date: _date(d), documentId: d.id);
     }
     return null;
   }
@@ -345,7 +351,7 @@ class DoctorSummary {
         if (!seenInDoc.add(key)) continue;
         groups.putIfAbsent(key, () => []).add((
           SummaryLabValue(
-            date: doc.documentDate!,
+            date: _date(doc)!,
             value: value,
             documentId: doc.id,
             referenceRange: _text(r.referenceRange),
@@ -387,8 +393,8 @@ class DoctorSummary {
     return [
       for (final d in datedNewestFirst)
         if (d.type == DocumentType.prescription &&
-            !d.documentDate!.isBefore(from) &&
-            d.documentDate!.isBefore(DateTime(today.year, today.month, today.day + 1)))
+            !_date(d)!.isBefore(from) &&
+            _date(d)!.isBefore(DateTime(today.year, today.month, today.day + 1)))
           for (final m in d.medicines)
             if (_text(m.name) case final name?)
               SummaryMedicine(
@@ -397,7 +403,7 @@ class DoctorSummary {
                 frequency: _text(m.frequency),
                 duration: _text(m.duration),
                 doctor: _text(d.doctor),
-                prescribedOn: d.documentDate!,
+                prescribedOn: _date(d)!,
                 documentId: d.id,
               ),
     ];

@@ -109,6 +109,7 @@ Future<void> _pump(
   Size size = const Size(1080, 6000),
   Locale? locale,
   bool reduceMotion = false,
+  FakeRepository? repository,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = size.width > 500 ? 2 : 1;
@@ -117,7 +118,7 @@ Future<void> _pump(
     setCurrentLocale(locale);
     addTearDown(() => setCurrentLocale(AppLanguages.english));
   }
-  final repo = FakeRepository(List.of(docs ?? _docs));
+  final repo = repository ?? FakeRepository(List.of(docs ?? _docs));
   await tester.pumpWidget(AppScope(
     documents: repo,
     search: LocalDocumentSearch(repo),
@@ -140,6 +141,21 @@ Future<void> _pump(
     ),
   ));
   await tester.pumpAndSettle();
+}
+
+/// The first load fails; later ones work.
+class _FlakyRepository extends FakeRepository {
+  _FlakyRepository(super.docs);
+  var failures = 1;
+
+  @override
+  Stream<List<MedicalDocument>> watchSummaries({PersonFilter person = PersonFilter.all}) {
+    if (failures > 0) {
+      failures--;
+      return Stream.error(StateError('synthetic load failure'));
+    }
+    return super.watchSummaries(person: person);
+  }
 }
 
 Future<void> _tap(WidgetTester tester, Finder f) async {
@@ -423,6 +439,14 @@ void main() {
     await _pump(tester, person: PersonFilter.all);
     expect(find.text('Hemoglobin'), findsNWidgets(2));
     expect(find.text('Cholesterol'), findsNothing);
+  });
+
+  testWidgets('a load error offers Try again, which loads again', (tester) async {
+    await _pump(tester, repository: _FlakyRepository(List.of(_docs)));
+    expect(find.text('Try Again'), findsOneWidget);
+    await _tap(tester, find.text('Try Again'));
+    expect(find.text('Try Again'), findsNothing);
+    expect(find.text('Hemoglobin'), findsWidgets);
   });
 
   testWidgets('empty state only when the person has no lab results', (tester) async {

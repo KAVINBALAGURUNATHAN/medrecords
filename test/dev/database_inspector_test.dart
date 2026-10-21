@@ -106,14 +106,14 @@ void main() {
   test('deleting a documents row also removes its stored file', () async {
     await addDoc('A');
     await addDoc('B');
-    expect(storeDir.listSync(), hasLength(2));
+    expect(storeDir.listSync(recursive: true).whereType<File>(), hasLength(2));
     final table = (await inspector.tables()).firstWhere((t) => t.name == 'documents');
     final row = (await inspector.rows(table)).first;
 
     await inspector.deleteRow(table, row);
 
     expect((await inspector.tables()).firstWhere((t) => t.name == 'documents').rowCount, 1);
-    expect(storeDir.listSync(), hasLength(1));
+    expect(storeDir.listSync(recursive: true).whereType<File>(), hasLength(1));
   });
 
   test('emergency_info is listed with its real columns', () async {

@@ -9,6 +9,7 @@ import 'package:medrecords/features/documents/domain/document_date_kind.dart';
 import 'package:medrecords/features/documents/domain/document_type.dart';
 import 'package:medrecords/features/documents/domain/medical_document.dart';
 import 'package:medrecords/features/people/domain/person.dart';
+import 'package:medrecords/features/records/domain/record_category.dart';
 import 'package:medrecords/features/timeline/presentation/timeline_screen.dart';
 import 'package:medrecords/l10n/l10n.dart';
 

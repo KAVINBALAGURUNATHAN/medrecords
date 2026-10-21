@@ -65,6 +65,9 @@ class PersonFilter {
         _Kind.person => id == personId,
       };
 
+  /// The filter for an owner id: that person, or unassigned for null.
+  static PersonFilter ofOwner(int? personId) => personId == null ? unassigned : PersonFilter.person(personId);
+
   /// The filter that shows [doc]'s owner (unassigned when it has none).
   static PersonFilter forDocument(MedicalDocument doc) =>
       doc.personId == null ? unassigned : PersonFilter.person(doc.personId!);

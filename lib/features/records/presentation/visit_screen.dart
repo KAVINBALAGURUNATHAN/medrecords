@@ -15,6 +15,7 @@ import '../../appointments/presentation/appointment_flows.dart';
 import '../../documents/domain/medical_document.dart';
 import '../../documents/presentation/document_details_screen.dart';
 import '../../documents/presentation/widgets/document_card.dart';
+import '../../people/domain/person.dart';
 import '../domain/hospital.dart';
 import '../domain/record_category.dart';
 import 'browse_widgets.dart';
@@ -217,9 +218,8 @@ class _VisitDocumentTile extends StatelessWidget {
       ],
       trailing: _RemoveMenu(onRemove: onRemove),
       onTap: () async {
-        final full = await AppScope.of(context).documents.findById(d.id);
-        if (full == null || !context.mounted) return;
-        await Navigator.of(context).push(MaterialPageRoute(builder: (_) => DocumentDetailsScreen(document: full)));
+        // Only while it still belongs to the person it was listed for.
+        await openOwnedDocument(context, d.id, PersonFilter.forDocument(d));
       },
     );
   }

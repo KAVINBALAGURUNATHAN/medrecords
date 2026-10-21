@@ -1789,6 +1789,11 @@ class AppLocalizationsTa extends AppLocalizations {
   String get tlFilterRecords => 'பதிவுகளை வடிகட்டு';
 
   @override
+  String tlFilterViewing(String name) {
+    return 'பார்ப்பது: $name';
+  }
+
+  @override
   String get tlAddRecord => 'பதிவைச் சேர்';
 
   @override
@@ -4562,6 +4567,13 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get recHospitalsTitle => 'மருத்துவமனைகள் & கிளினிக்குகள்';
+
+  @override
+  String get recByHospitalTitle => 'மருத்துவமனை வாரியாக எல்லாப் பதிவுகளும்';
+
+  @override
+  String get recByHospitalHint =>
+      'எல்லா வகைகளும், மருத்துவமனை அல்லது கிளினிக் வாரியாக';
 
   @override
   String get recHospitalsSubtitle => 'பெயர்களைத் திருத்து, நகல்களை ஒன்றாக்கு';

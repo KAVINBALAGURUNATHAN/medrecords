@@ -7,6 +7,7 @@ import '../../../core/utils/app_clock.dart';
 import '../../appointments/domain/appointment.dart';
 import '../../appointments/domain/appointment_repository.dart';
 import '../../documents/domain/document_repository.dart';
+import '../../people/domain/person.dart';
 import '../domain/dose_log_repository.dart';
 import '../domain/medication_plan.dart';
 import '../domain/medicines_repository.dart';
@@ -98,9 +99,15 @@ class ReminderSync {
   Future<void> _run() async {
     final plans = _plans!;
     final sources = <int, PrescriptionSource>{};
-    for (final id in {for (final p in plans) ?p.documentId}) {
+    // A source record is read only while it belongs to the plan's person
+    // (never another person's doctor or date in a notification).
+    final planOwners = <int, int?>{};
+    for (final p in plans) {
+      if (p.documentId case final id?) planOwners.putIfAbsent(id, () => p.personId);
+    }
+    for (final MapEntry(key: id, value: owner) in planOwners.entries) {
       try {
-        final doc = await documents.findById(id);
+        final doc = await documents.findOwned(id, PersonFilter.ofOwner(owner));
         if (doc != null) sources[id] = PrescriptionSource(doctor: doc.doctor, date: doc.documentDate);
       } catch (e) {
         AppLogger.error('reminders_source', e);
@@ -110,12 +117,15 @@ class ReminderSync {
     // tomorrow at 10:30 AM"), read from their record.
     final visits = <int, VisitSource>{};
     final reminders = _reminders!;
-    for (final id in {
-      for (final r in reminders)
-        if (r.kind == ReminderKind.followUp && !r.done) ?r.documentId,
-    }) {
+    final reminderOwners = <int, int?>{};
+    for (final r in reminders) {
+      if (r.kind == ReminderKind.followUp && !r.done && r.documentId != null) {
+        reminderOwners.putIfAbsent(r.documentId!, () => r.personId);
+      }
+    }
+    for (final MapEntry(key: id, value: owner) in reminderOwners.entries) {
       try {
-        final doc = await documents.findById(id);
+        final doc = await documents.findOwned(id, PersonFilter.ofOwner(owner));
         if (doc?.followUpDate case final date?) {
           visits[id] = VisitSource(date: date, time: doc!.followUpTime, doctor: doc.doctor, hospital: doc.hospital);
         }

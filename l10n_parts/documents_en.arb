@@ -669,6 +669,8 @@
   "tlClearFilters": "Clear filters",
   "tlFilterOn": "Filter records (filters on)",
   "tlFilterRecords": "Filter records",
+  "tlFilterViewing": "Viewing: {name}",
+  "@tlFilterViewing": {"placeholders": {"name": {"type": "String"}}},
   "tlAddRecord": "Add record",
   "tlAddRecordTooltip": "Add a medical record",
   "tlStepAdd": "Add a PDF or a photo of a report.",

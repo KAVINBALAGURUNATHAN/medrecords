@@ -1,7 +1,7 @@
 import 'dart:io';
-import 'dart:math';
 import 'dart:typed_data';
 
+import '../utils/app_clock.dart';
 import 'document_file_store.dart';
 
 /// Plain (unencrypted) file store inside an app-private directory.
@@ -14,15 +14,12 @@ class LocalDocumentFileStore implements DocumentFileStore {
   /// Must be app-private, e.g. getApplicationSupportDirectory()/documents.
   final Directory _root;
 
-  static final _random = Random.secure();
-  static final _validRef = RegExp(r'^[0-9a-f]{32}\.[a-z0-9]{1,5}$');
-
   @override
   Future<String> importCopy(String sourcePath,
-      {required String extension}) async {
-    await _root.create(recursive: true);
-    final ref = '${_randomHex(16)}.${extension.toLowerCase()}';
+      {required String extension, DateTime? at}) async {
+    final ref = DocumentRefs.create(at ?? appNow(), extension);
     final target = File(_pathFor(ref));
+    await target.parent.create(recursive: true);
     await File(sourcePath).copy(target.path);
     return ref;
   }
@@ -39,14 +36,9 @@ class LocalDocumentFileStore implements DocumentFileStore {
   /// Rejects anything that is not a ref we generated, so a corrupted or
   /// malicious DB value can never point outside the store (path traversal).
   String _pathFor(String ref) {
-    if (!_validRef.hasMatch(ref)) {
+    if (!DocumentRefs.isValid(ref)) {
       throw ArgumentError.value(ref, 'ref', 'Invalid document reference');
     }
-    return '${_root.path}${Platform.pathSeparator}$ref';
+    return [_root.path, ...ref.split('/')].join(Platform.pathSeparator);
   }
-
-  static String _randomHex(int bytes) => List.generate(
-        bytes,
-        (_) => _random.nextInt(256).toRadixString(16).padLeft(2, '0'),
-      ).join();
 }

@@ -14,15 +14,26 @@ import '../../../l10n/l10n.dart';
 import '../../appointments/presentation/appointment_flows.dart';
 import '../../documents/presentation/document_details_screen.dart';
 import '../../documents/presentation/widgets/document_card.dart';
+import '../../people/domain/person.dart';
 import '../domain/record_browse.dart';
 import 'record_labels.dart';
 
 /// Runs [load] and runs it again whenever records, hospitals or visits
 /// change. Shows a skeleton the first time, a friendly error on failure.
 class RecordsLoader<T> extends StatefulWidget {
-  const RecordsLoader({super.key, required this.load, required this.builder, this.skeletonCount = 4});
+  const RecordsLoader({
+    super.key,
+    required this.load,
+    required this.builder,
+    this.skeletonCount = 4,
+    this.reloadOn,
+  });
 
   final Future<T> Function() load;
+
+  /// Loads again (keeping the shown value meanwhile) when this changes,
+  /// e.g. the filters.
+  final Object? reloadOn;
   final Widget Function(BuildContext context, T value) builder;
   final int skeletonCount;
 
@@ -44,6 +55,12 @@ class _RecordsLoaderState<T> extends State<RecordsLoader<T>> {
       _changes = AppScope.of(context).recordsBrowser?.changes.listen((_) => _reload());
       _reload();
     }
+  }
+
+  @override
+  void didUpdateWidget(RecordsLoader<T> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.reloadOn != widget.reloadOn) _reload();
   }
 
   Future<void> _reload() async {
@@ -214,9 +231,13 @@ class RecordEntryCard extends StatelessWidget {
     this.visitName,
     this.onOpenVisit,
     this.inHospitalDateContext = false,
+    this.showCategory = false,
   });
 
   final RecordEntry entry;
+
+  /// Adds the record's category (a list across every category).
+  final bool showCategory;
 
   /// Shown on a screen that already names the hospital and the date: the
   /// hospital and date lines are left out (an appointment keeps its time).
@@ -240,6 +261,7 @@ class RecordEntryCard extends StatelessWidget {
       title: title,
       lines: [
         if (!isDoc) l.apptTitle,
+        if (showCategory) e.category.label(l),
         if (!inHospitalDateContext) ...[hospital, entryDateLine(e, l)],
         if (inHospitalDateContext && e.appointmentTime != null) e.appointmentTime!,
         if (e.addedAt != null) l.recAddedOn(formatShortDate(e.addedAt!)),
@@ -251,7 +273,8 @@ class RecordEntryCard extends StatelessWidget {
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           if (source != null) InfoTag(icon: AppIcons.findInPage, label: source),
-          if (isDoc) InfoTag(icon: AppIcons.checkCircle, label: l.recCheckedByYou, color: AppColors.success),
+          // Only when there were details to check (not "Save file only").
+          if (isDoc && e.hasDetails) InfoTag(icon: AppIcons.checkCircle, label: l.recCheckedByYou, color: AppColors.success),
           if (visitName != null)
             ActionChip(
               avatar: const Icon(AppIcons.localHospital, size: 18),
@@ -278,10 +301,11 @@ Future<void> openRecordsOrSingle(BuildContext context, List<RecordEntry> records
 class CrumbTitle {
   CrumbTitle._(this.text, this.height, this.truncated);
 
-  factory CrumbTitle.of(BuildContext context, String text) {
+  /// [actions]: icon buttons the bar shows after the title.
+  factory CrumbTitle.of(BuildContext context, String text, {int actions = 0}) {
     final theme = Theme.of(context);
     final style = theme.appBarTheme.titleTextStyle ?? theme.textTheme.titleLarge;
-    final width = MediaQuery.sizeOf(context).width - kToolbarHeight - 2 * AppSpacing.screen;
+    final width = MediaQuery.sizeOf(context).width - kToolbarHeight * (1 + actions) - 2 * AppSpacing.screen;
     final painter = TextPainter(
       text: TextSpan(text: text, style: style),
       textDirection: Directionality.of(context),
@@ -303,9 +327,10 @@ class CrumbTitle {
   final double height;
   final bool truncated;
 
-  PreferredSizeWidget appBar() => AppBar(
+  PreferredSizeWidget appBar({List<Widget>? actions}) => AppBar(
         toolbarHeight: height,
         title: Text(text, maxLines: 2, overflow: TextOverflow.ellipsis),
+        actions: actions,
       );
 }
 
@@ -315,7 +340,6 @@ Future<void> openRecordEntry(BuildContext context, RecordEntry e) async {
     await openAppointment(context, e.id);
     return;
   }
-  final doc = await AppScope.of(context).documents.findById(e.id);
-  if (doc == null || !context.mounted) return;
-  await Navigator.of(context).push(MaterialPageRoute(builder: (_) => DocumentDetailsScreen(document: doc)));
+  // Only while it still belongs to the person it was listed for.
+  await openOwnedDocument(context, e.id, PersonFilter.ofOwner(e.personId));
 }

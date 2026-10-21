@@ -9,6 +9,7 @@ import 'package:medrecords/features/documents/data/local_document_search.dart';
 import 'package:medrecords/features/documents/domain/document_type.dart';
 import 'package:medrecords/features/documents/domain/medical_details.dart';
 import 'package:medrecords/features/documents/domain/medical_document.dart';
+import 'package:medrecords/features/documents/presentation/document_details_screen.dart';
 import 'package:medrecords/features/people/domain/person.dart';
 import 'package:medrecords/features/summary/data/summary_sharer.dart';
 import 'package:medrecords/features/summary/presentation/doctor_summary_screen.dart';
@@ -122,6 +123,19 @@ void main() {
     expect(ascii.decode(sharer.shared.single.$1.sublist(0, 4)), '%PDF');
     expect(sharer.shared.single.$2, 'Health-summary-2026-10-05.pdf');
     expect(find.text('Share PDF'), findsOneWidget, reason: 'button is ready again');
+  });
+
+  testWidgets('a preview row opens its source report', (tester) async {
+    await pumpSummary(tester, subject: const PersonFilter.person(1), sharer: FakeSharer());
+    final row = find.text('Parent prescription');
+    await tester.scrollUntilVisible(row, 300, scrollable: find.byType(Scrollable).first);
+    await tester.pump();
+    await tester.tap(row);
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.byType(DocumentDetailsScreen), findsOneWidget);
+    expect(tester.widget<DocumentDetailsScreen>(find.byType(DocumentDetailsScreen)).document.id, 3);
   });
 
   testWidgets('without sharing on the platform, only the preview is shown', (tester) async {

@@ -215,6 +215,7 @@
   "tlClearFilters": "வடிகட்டிகளை அழி",
   "tlFilterOn": "பதிவுகளை வடிகட்டு (வடிகட்டி உள்ளது)",
   "tlFilterRecords": "பதிவுகளை வடிகட்டு",
+  "tlFilterViewing": "பார்ப்பது: {name}",
   "tlAddRecord": "பதிவைச் சேர்",
   "tlAddRecordTooltip": "மருத்துவப் பதிவைச் சேர்",
   "tlStepAdd": "ரிப்போர்ட்டின் PDF அல்லது புகைப்படத்தைச் சேருங்கள்.",

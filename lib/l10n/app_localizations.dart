@@ -2966,6 +2966,12 @@ abstract class AppLocalizations {
   /// **'Filter records'**
   String get tlFilterRecords;
 
+  /// No description provided for @tlFilterViewing.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewing: {name}'**
+  String tlFilterViewing(String name);
+
   /// No description provided for @tlAddRecord.
   ///
   /// In en, this message translates to:
@@ -7105,6 +7111,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hospitals & clinics'**
   String get recHospitalsTitle;
+
+  /// No description provided for @recByHospitalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All records by hospital'**
+  String get recByHospitalTitle;
+
+  /// No description provided for @recByHospitalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Every category, grouped by hospital or clinic'**
+  String get recByHospitalHint;
 
   /// No description provided for @recHospitalsSubtitle.
   ///

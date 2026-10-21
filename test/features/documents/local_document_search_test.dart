@@ -6,6 +6,7 @@ import 'package:medrecords/features/documents/domain/document_query.dart';
 import 'package:medrecords/features/documents/domain/document_repository.dart';
 import 'package:medrecords/features/documents/domain/document_type.dart';
 import 'package:medrecords/features/documents/domain/medical_document.dart';
+import 'package:medrecords/features/people/domain/person.dart';
 
 MedicalDocument _doc(int id, String title) => MedicalDocument(
       id: id,
@@ -24,8 +25,12 @@ class _CountingRepository implements DocumentRepository {
   final textHits = <String, Set<int>>{};
   final lookups = <String>[];
 
+  /// Person filters asked for, in order.
+  final persons = <PersonFilter>[];
+
   @override
-  Stream<List<MedicalDocument>> watchSummaries() {
+  Stream<List<MedicalDocument>> watchSummaries({PersonFilter person = PersonFilter.all}) {
+    persons.add(person);
     listens++;
     StreamSubscription<List<MedicalDocument>>? sub;
     late final StreamController<List<MedicalDocument>> c;
@@ -40,7 +45,7 @@ class _CountingRepository implements DocumentRepository {
   }
 
   @override
-  Future<Set<int>> idsWithExtractedTextContaining(String term) async {
+  Future<Set<int>> idsWithExtractedTextContaining(String term, {PersonFilter person = PersonFilter.all}) async {
     lookups.add(term);
     return textHits[term] ?? const {};
   }

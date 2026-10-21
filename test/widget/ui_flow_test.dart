@@ -36,14 +36,27 @@ class FakeRepository implements DocumentRepository {
     }
   }
 
-  @override
-  Stream<List<MedicalDocument>> watchSummaries() => watchAll();
+  /// Every [watchSummaries] person filter asked for, in order.
+  final summaryRequests = <PersonFilter>[];
 
   @override
-  Future<Set<int>> idsWithExtractedTextContaining(String term) async => {
+  Stream<List<MedicalDocument>> watchSummaries({PersonFilter person = PersonFilter.all}) {
+    summaryRequests.add(person);
+    return watchAll().map((all) => all.where(person.matches).toList());
+  }
+
+  @override
+  Stream<bool> watchHasAny() => watchAll().map((all) => all.isNotEmpty);
+
+  @override
+  Future<Set<int>> idsWithExtractedTextContaining(String term, {PersonFilter person = PersonFilter.all}) async => {
         for (final d in docs)
-          if (d.extractedText?.toLowerCase().contains(term.toLowerCase()) ?? false) d.id,
+          if (person.matches(d) && (d.extractedText?.toLowerCase().contains(term.toLowerCase()) ?? false)) d.id,
       };
+
+  @override
+  Future<MedicalDocument?> findOwned(int id, PersonFilter owner) async =>
+      docs.where((d) => d.id == id && owner.matches(d)).firstOrNull;
 
   @override
   Future<void> delete(MedicalDocument document) async {

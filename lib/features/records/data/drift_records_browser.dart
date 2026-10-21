@@ -47,20 +47,89 @@ class DriftRecordsBrowser implements RecordsBrowser {
     return ('$column = ?', [Variable.withInt(filter.personId!)]);
   }
 
+  /// SQL for a document's event date (the date [relevantDateFor] files it
+  /// under; null = date unknown). `d` is the documents alias. Dates are
+  /// stored as local midnight, so no truncation is needed. Kept in parity
+  /// with [relevantDateFor] by test/features/records/event_date_sql_test.dart:
+  /// - appointment slips: the stated appointment day, else the printed date;
+  /// - lab reports and scans: the printed date, else the report date;
+  /// - everything else (and unknown stored types): the printed date only.
+  static const String eventDateSql = "CASE WHEN d.document_type = 'appointment' "
+      'THEN COALESCE(d.follow_up_date, d.document_date) '
+      "WHEN d.document_type IN ('labReport', 'scan') "
+      'THEN COALESCE(d.document_date, d.report_date) '
+      'ELSE d.document_date END';
+
+  /// SQL for whether a document has details the user checked (`d` is the
+  /// documents alias), for "Checked by you". True when the text was read
+  /// from the file (PDF text / OCR) and reviewed, or any checked value is
+  /// stored: lab results, medicines, scan report, bill or bill items, or a
+  /// date / doctor / diagnosis / notes / tests field. A file saved with
+  /// "Save file only" (source `manual`, nothing else) has none.
+  static const String hasDetailsSql =
+      "((d.extraction_source IS NOT NULL AND d.extraction_source <> 'manual') "
+      'OR EXISTS (SELECT 1 FROM lab_results x WHERE x.document_id = d.id) '
+      'OR EXISTS (SELECT 1 FROM medicines x WHERE x.document_id = d.id) '
+      'OR EXISTS (SELECT 1 FROM imaging_reports x WHERE x.document_id = d.id) '
+      'OR EXISTS (SELECT 1 FROM medical_bills x WHERE x.document_id = d.id) '
+      'OR EXISTS (SELECT 1 FROM bill_items x WHERE x.document_id = d.id) '
+      'OR COALESCE(d.document_date, d.report_date, d.follow_up_date, d.doctor, d.diagnosis, d.notes, d.tests_ordered) '
+      'IS NOT NULL)';
+
   @override
-  Future<List<RecordEntry>> entries(PersonFilter filter, {RecordCategory? category}) async {
+  Future<List<RecordEntry>> entries(
+    PersonFilter filter, {
+    RecordCategory? category,
+    HospitalRef? hospital,
+    DateTime? from,
+    DateTime? toExclusive,
+    bool undatedOnly = false,
+    DocumentType? type,
+  }) async {
     final result = <RecordEntry>[];
     final (docWhere, docVars) = personClause(filter, 'd.person_id');
     final catSql = documentCategorySql;
+    final where = <String>[docWhere];
+    final vars = <Variable>[...docVars];
+    if (category != null) {
+      where.add('$catSql = ?');
+      vars.add(Variable.withString(category.name));
+    }
+    if (hospital != null) {
+      if (hospital.isUnknown) {
+        where.add('d.hospital_id IS NULL');
+      } else {
+        where.add('d.hospital_id = ?');
+        vars.add(Variable.withInt(hospital.id!));
+      }
+    }
+    if (type != null) {
+      // Unknown stored names load as DocumentType.other.
+      where.add(type == DocumentType.other
+          ? "(d.document_type = 'other' OR d.document_type NOT IN "
+              "(${DocumentType.values.map((t) => "'${t.name}'").join(', ')}))"
+          : 'd.document_type = ?');
+      if (type != DocumentType.other) vars.add(Variable.withString(type.name));
+    }
+    if (undatedOnly) where.add('($eventDateSql) IS NULL');
+    if (from != null) {
+      where.add('($eventDateSql) >= ?');
+      vars.add(Variable.withDateTime(from));
+    }
+    if (toExclusive != null) {
+      where.add('($eventDateSql) < ?');
+      vars.add(Variable.withDateTime(toExclusive));
+    }
     final docRows = await _db.customSelect(
       'SELECT d.id, d.person_id, d.document_type, d.title, d.document_date, d.document_date_kind, d.report_date, d.follow_up_date, d.hospital, '
       'd.hospital_id, h.name AS hospital_name, h.location AS hospital_location, d.hospital_visit_id, '
       'd.extraction_source, d.extraction_engine, d.created_at, '
-      '$catSql AS category '
+      '$catSql AS category, $eventDateSql AS event_date, $hasDetailsSql AS has_details '
       'FROM documents d LEFT JOIN hospitals h ON h.id = d.hospital_id '
-      'WHERE $docWhere${category == null ? '' : ' AND $catSql = ?'}',
-      variables: [...docVars, if (category != null) Variable.withString(category.name)],
-      readsFrom: {_db.documents, _db.hospitals, _db.medicines},
+      'WHERE ${where.join(' AND ')} '
+      'ORDER BY event_date IS NULL, event_date DESC, d.id DESC',
+      variables: vars,
+      readsFrom: {_db.documents, _db.hospitals, _db.medicines, _db.labResults, _db.imagingReports, _db.medicalBills, _db.billItems},
     ).get();
     for (final r in docRows) {
       final cat = RecordCategory.values.byName(r.read<String>('category'));
@@ -89,8 +158,11 @@ class DriftRecordsBrowser implements RecordsBrowser {
         extractionEngine: ExtractionEngine.values.where((e) => e.name == engine).firstOrNull,
         hospitalLocation: r.readNullable<String>('hospital_location'),
         addedAt: r.readNullable<DateTime>('created_at'),
+        hasDetails: r.read<bool>('has_details'),
       ));
     }
+    // Already in compareEntries order (event date desc, undated last, id
+    // desc); kept as a stable re-sort for safety.
     result.sort(compareEntries);
     return result;
   }
@@ -152,7 +224,7 @@ class DriftRecordsBrowser implements RecordsBrowser {
 
   @override
   Future<List<DateGroup>> dateGroups(PersonFilter filter, RecordCategory category, HospitalRef hospital) async =>
-      dateGroupsOf(await entries(filter, category: category), hospital);
+      dateGroupsOf(await entries(filter, category: category, hospital: hospital), hospital);
 
   /// Dates of [entries] at [hospital], newest first, "date unknown" last.
   static List<DateGroup> dateGroupsOf(List<RecordEntry> entries, HospitalRef hospital) =>
@@ -165,7 +237,26 @@ class DriftRecordsBrowser implements RecordsBrowser {
     HospitalRef hospital,
     DateTime? date,
   ) async =>
-      recordsOf(await entries(filter, category: category), hospital, date);
+      recordsOf(await _recordsOn(filter, category, hospital, date), hospital, date);
+
+  /// [category] records at [hospital] on [date] (null = date unknown),
+  /// filtered in SQL.
+  Future<List<RecordEntry>> _recordsOn(
+    PersonFilter filter,
+    RecordCategory category,
+    HospitalRef hospital,
+    DateTime? date,
+  ) {
+    if (date == null) return entries(filter, category: category, hospital: hospital, undatedOnly: true);
+    final day = DateTime(date.year, date.month, date.day);
+    return entries(
+      filter,
+      category: category,
+      hospital: hospital,
+      from: day,
+      toExclusive: DateTime(day.year, day.month, day.day + 1),
+    );
+  }
 
   /// [entries] at [hospital] on [date] (null = date unknown).
   static List<RecordEntry> recordsOf(List<RecordEntry> entries, HospitalRef hospital, DateTime? date) =>

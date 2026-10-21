@@ -44,6 +44,9 @@ class _EmergencyCardScreenState extends State<EmergencyCardScreen> {
   Stream<List<Person>>? _people;
   Stream<Map<int, EmergencyDetails>>? _cards;
   Stream<List<MedicalDocument>>? _documents;
+
+  /// Whose documents [_documents] loads: only the card's person.
+  int? _documentsFor;
   Stream<List<MedicationPlan>>? _plans;
   int? _selectedId;
 
@@ -61,8 +64,26 @@ class _EmergencyCardScreenState extends State<EmergencyCardScreen> {
     if (_people == null) _selectedId ??= scope.activePerson.value.personId;
     _people ??= scope.people?.watchAll() ?? Stream.value(const []);
     _cards ??= scope.emergency?.watchAll() ?? Stream.value(const {});
-    _documents ??= scope.documents.watchSummaries();
     _plans ??= scope.medicines?.watchPlans() ?? Stream.value(const []);
+  }
+
+  /// The person whose card is shown (the chosen one, else Me / the first).
+  int? _cardPersonId(List<Person>? people) {
+    if (people == null || people.isEmpty) return null;
+    final ordered = meFirst(people);
+    return (ordered.where((p) => p.id == _selectedId).firstOrNull ?? ordered.first).id;
+  }
+
+  /// Only the card person's records are loaded (filtered in SQL).
+  Stream<List<MedicalDocument>> _documentsOf(int? personId) {
+    if (_documents == null || _documentsFor != personId) {
+      _documentsFor = personId;
+      // No people: no card, so no records are needed.
+      _documents = personId == null
+          ? Stream.value(const [])
+          : AppScope.of(context).documents.watchSummaries(person: PersonFilter.person(personId));
+    }
+    return _documents!;
   }
 
   Future<void> _edit(Person person, EmergencyDetails? existing) async {
@@ -144,7 +165,7 @@ class _EmergencyCardScreenState extends State<EmergencyCardScreen> {
       builder: (context, peopleSnap) => StreamBuilder<Map<int, EmergencyDetails>>(
         stream: _cards,
         builder: (context, cardsSnap) => StreamBuilder<List<MedicalDocument>>(
-          stream: _documents,
+          stream: _documentsOf(_cardPersonId(peopleSnap.data)),
           builder: (context, docsSnap) => StreamBuilder<List<MedicationPlan>>(
             stream: _plans,
             builder: (context, plansSnap) => _build(context, peopleSnap, cardsSnap, docsSnap, plansSnap),

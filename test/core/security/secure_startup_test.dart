@@ -104,6 +104,59 @@ void main() {
     expect(dbFile().readAsBytesSync(), before);
   });
 
+  group('startup recovery sweep', () {
+    File stored(String ref) =>
+        File(['${support.path}${Platform.pathSeparator}documents', ...ref.split('/')].join(Platform.pathSeparator));
+
+    Future<(SecureStorageReady, String, String)> seed() async {
+      final first = await openSecureStorage(supportDir: support, secrets: secrets, openDatabase: open) as SecureStorageReady;
+      final src = File('${support.path}${Platform.pathSeparator}src.pdf')..writeAsBytesSync('%PDF-1.4 synthetic'.codeUnits);
+      final kept = await first.files.importCopy(src.path, extension: 'pdf', at: DateTime(2026, 9, 1));
+      final orphan = await first.files.importCopy(src.path, extension: 'pdf', at: DateTime(2026, 9, 1));
+      await first.database.into(first.database.documents).insert(
+          DocumentsCompanion.insert(documentType: 'prescription', title: 'Synthetic', filePath: kept, fileKind: 'pdf'));
+      // Older than a day by the app clock (the test clock).
+      final old = DateTime(2026, 9, 1);
+      stored(kept).setLastModifiedSync(old);
+      stored(orphan).setLastModifiedSync(old);
+      File('${stored(kept).path}.tmp').writeAsBytesSync([1]);
+      return (first, kept, orphan);
+    }
+
+    test('runs after the database opens: temp removed, orphan quarantined, referenced kept', () async {
+      final (first, kept, orphan) = await seed();
+      await first.database.close();
+
+      final ready = await openSecureStorage(supportDir: support, secrets: secrets, openDatabase: open) as SecureStorageReady;
+      expect(File('${stored(kept).path}.tmp').existsSync(), isFalse);
+      expect(stored(orphan).existsSync(), isFalse);
+      expect(File(ready.files.quarantinePathFor(orphan)).existsSync(), isTrue);
+      expect(await ready.files.read(kept), '%PDF-1.4 synthetic'.codeUnits);
+      await ready.database.close();
+    });
+
+    test('an empty documents table never quarantines existing files', () async {
+      final (first, kept, orphan) = await seed();
+      await first.database.delete(first.database.documents).go();
+      await first.database.close();
+
+      final ready = await openSecureStorage(supportDir: support, secrets: secrets, openDatabase: open) as SecureStorageReady;
+      expect(stored(kept).existsSync(), isTrue);
+      expect(stored(orphan).existsSync(), isTrue);
+      await ready.database.close();
+    });
+
+    test('a failing documents query skips the quarantine but still removes temp files', () async {
+      final (first, kept, orphan) = await seed();
+      await first.database.close(); // every query now fails
+      final report = await recoverDocumentStorage(database: first.database, files: first.files);
+      expect(report.quarantined, 0);
+      expect(report.tempFilesDeleted, 1);
+      expect(stored(orphan).existsSync(), isTrue);
+      expect(stored(kept).existsSync(), isTrue);
+    });
+  });
+
   test('AppInfo.version matches pubspec.yaml', () {
     final pubspec = File('pubspec.yaml').readAsStringSync();
     final version = RegExp(r'^version:\s*(\S+)', multiLine: true).firstMatch(pubspec)!.group(1);

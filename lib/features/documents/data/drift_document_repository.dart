@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/security/app_logger.dart';
 import '../../../core/storage/document_file_store.dart';
+import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/clock_time.dart';
 import '../../people/domain/patient_identity.dart';
 import '../../people/domain/person.dart';
@@ -32,27 +33,56 @@ class DriftDocumentRepository implements DocumentRepository {
       ]);
     // Details are written in the same transaction as their document, so a
     // change to `documents` is enough to know when to reload.
-    return query.watch().asyncMap((rows) => _withDetails(rows, allDocuments: true));
+    return query.watch().asyncMap((rows) => _withDetails(rows, ownedBy: PersonFilter.all));
   }
 
+  /// `person_id = ?` / `IS NULL` for one person or the unassigned
+  /// documents; null for [PersonFilter.all] (no condition).
+  static (String, List<Variable>)? _personSql(PersonFilter person, String column) {
+    if (person.isAll) return null;
+    if (person.isUnassigned) return ('$column IS NULL', const []);
+    return ('$column = ?', [Variable.withInt(person.personId!)]);
+  }
+
+  /// The same condition as a drift expression on `documents`.
+  Expression<bool> _ownedBy(PersonFilter person) => person.isAll
+      ? const Constant(true)
+      : person.isUnassigned
+          ? _db.documents.personId.isNull()
+          : _db.documents.personId.equals(person.personId!);
+
   @override
-  Stream<List<MedicalDocument>> watchSummaries() {
+  Stream<List<MedicalDocument>> watchSummaries({PersonFilter person = PersonFilter.all}) {
     final table = _db.documents;
     // Every column except extracted_text, so new columns are never missed.
     final columns = [
       for (final c in table.$columns)
         if (c.name != table.extractedText.name) '"${c.name}"',
     ].join(', ');
-    // Same order as watchAll (served by documents_timeline_idx).
+    final owner = _personSql(person, 'person_id');
+    // Same order as watchAll (served by documents_timeline_idx; one person
+    // by documents_person_id_idx).
     return _db
         .customSelect(
           'SELECT $columns FROM "${table.actualTableName}" '
+          '${owner == null ? '' : 'WHERE ${owner.$1} '}'
           'ORDER BY document_date DESC, created_at DESC, id DESC',
+          variables: owner?.$2 ?? const [],
           readsFrom: {table},
         )
         .watch()
-        .asyncMap((rows) => _withDetails([for (final r in rows) table.map(r.data)], allDocuments: true));
+        .asyncMap((rows) => _withDetails([for (final r in rows) table.map(r.data)], ownedBy: person));
   }
+
+  @override
+  Stream<bool> watchHasAny() => _db
+      .customSelect(
+        'SELECT EXISTS (SELECT 1 FROM "${_db.documents.actualTableName}") AS any_doc',
+        readsFrom: {_db.documents},
+      )
+      .watch()
+      .map((rows) => rows.single.read<bool>('any_doc'))
+      .distinct();
 
   /// GLOB matching text with a character outside [ranges] (code points).
   static String _globAnyOutside(List<(int, int)> ranges) =>
@@ -75,18 +105,25 @@ class DriftDocumentRepository implements DocumentRepository {
   static final _ascii = RegExp(r'^[\x00-\x7F]*$');
 
   @override
-  Future<Set<int>> idsWithExtractedTextContaining(String term) async {
+  Future<Set<int>> idsWithExtractedTextContaining(String term, {PersonFilter person = PersonFilter.all}) async {
     final needle = term.toLowerCase();
     if (needle.isEmpty) return const {};
     final glob = _ascii.hasMatch(needle) ? _mayLowercaseToAscii : _mayLowercaseDifferently;
     // A match in SQLite's lowercase is also one in Dart's (the word is
     // already lowercase). Otherwise text that may lowercase differently
     // is returned as t and checked in Dart.
+    // Only the person's documents (person_id = ?3 / IS NULL).
+    final owner = person.isAll
+        ? null
+        : person.isUnassigned
+            ? ('person_id IS NULL', const <Variable>[])
+            : ('person_id = ?3', [Variable.withInt(person.personId!)]);
     final rows = await _db.customSelect(
       'SELECT id, CASE WHEN instr(lower(extracted_text), ?1) > 0 THEN NULL ELSE extracted_text END AS t '
       'FROM documents WHERE extracted_text IS NOT NULL '
+      '${owner == null ? '' : 'AND ${owner.$1} '}'
       'AND (instr(lower(extracted_text), ?1) > 0 OR extracted_text GLOB ?2)',
-      variables: [Variable.withString(needle), Variable.withString(glob)],
+      variables: [Variable.withString(needle), Variable.withString(glob), ...?owner?.$2],
       readsFrom: {_db.documents},
     ).get();
     return {
@@ -99,6 +136,13 @@ class DriftDocumentRepository implements DocumentRepository {
   @override
   Future<MedicalDocument?> findById(int id) async {
     final row = await (_db.select(_db.documents)..where((d) => d.id.equals(id)))
+        .getSingleOrNull();
+    return row == null ? null : (await _withDetails([row])).single;
+  }
+
+  @override
+  Future<MedicalDocument?> findOwned(int id, PersonFilter owner) async {
+    final row = await (_db.select(_db.documents)..where((d) => d.id.equals(id) & _ownedBy(owner)))
         .getSingleOrNull();
     return row == null ? null : (await _withDetails([row])).single;
   }
@@ -127,10 +171,15 @@ class DriftDocumentRepository implements DocumentRepository {
       resolution: metadata.identity,
     );
 
-    // File first, then the rows: the DB never references a missing file.
-    final ref = await _files.importCopy(sourcePath, extension: extension);
+    // One timestamp for the folder (medical_records/YYYY/MM) and the row.
+    final now = appNow();
+    // File first (encrypted, verified, renamed), then the rows: the DB never
+    // references a missing file. A crash in between leaves an unreferenced
+    // file that the startup sweep quarantines.
+    final ref = await _files.importCopy(sourcePath, extension: extension, at: now);
+    final int id;
     try {
-      final id = await _db.transaction(() async {
+      id = await _db.transaction(() async {
         // Filed under the hospital with the same name key; the printed
         // text is stored as entered.
         final hospitalId = await chosenOrMatchedHospitalId(
@@ -174,19 +223,26 @@ class DriftDocumentRepository implements DocumentRepository {
                 contentHash: Value(metadata.contentHash),
                 personId: Value(metadata.personId),
                 hospitalId: Value(hospitalId),
+                createdAt: Value(now),
               ),
             );
         await _insertDetails(id, metadata);
         return id;
       });
-      AppLogger.event('document_imported');
-      return (await findById(id))!;
     } catch (e) {
-      // Roll back the copied file so no orphan remains.
-      await _files.delete(ref);
+      // Nothing was committed: remove the copied file so no orphan remains.
+      try {
+        await _files.delete(ref);
+      } catch (deleteError) {
+        AppLogger.error('document_import_rollback', deleteError);
+      }
       AppLogger.error('document_import', e);
       rethrow;
     }
+    // Committed: from here on the file belongs to the row and is never
+    // deleted, even if reading the row back fails.
+    AppLogger.event('document_imported');
+    return (await findById(id))!;
   }
 
   @override
@@ -369,27 +425,41 @@ class DriftDocumentRepository implements DocumentRepository {
   @override
   Future<void> delete(MedicalDocument document) async {
     // Row first, so the timeline never shows an entry without a file.
-    // Details go with it (ON DELETE CASCADE).
-    await _db.transaction(
-      () => (_db.delete(_db.documents)..where((d) => d.id.equals(document.id)))
-          .go(),
-    );
-    try {
-      await _files.delete(document.fileRef);
-    } catch (e) {
-      AppLogger.error('document_file_delete', e);
+    // Details go with it (ON DELETE CASCADE). The file is the one the row
+    // points to now (read in the same transaction), not the caller's copy.
+    final fileRef = await _db.transaction(() async {
+      final row = await (_db.select(_db.documents)..where((d) => d.id.equals(document.id))).getSingleOrNull();
+      await (_db.delete(_db.documents)..where((d) => d.id.equals(document.id))).go();
+      return row?.filePath;
+    });
+    if (fileRef != null) {
+      try {
+        await _files.delete(fileRef);
+      } catch (e) {
+        // Left unreferenced; the startup sweep quarantines it.
+        AppLogger.error('document_file_delete', e);
+      }
     }
     AppLogger.event('document_deleted');
   }
 
   /// Loads structured details for [rows] with one query per detail table.
-  /// With [allDocuments] (rows are every document) the detail tables are
-  /// read whole instead of through a long `IN (...)` list.
-  Future<List<MedicalDocument>> _withDetails(List<DocumentRow> rows, {bool allDocuments = false}) async {
+  /// With [ownedBy] (rows are every document of that person filter) the
+  /// detail rows are selected by a `document_id IN (SELECT id ...)`
+  /// subquery on that person (the whole tables for [PersonFilter.all])
+  /// instead of a long `IN (...)` list; never another person's details.
+  Future<List<MedicalDocument>> _withDetails(List<DocumentRow> rows, {PersonFilter? ownedBy}) async {
     if (rows.isEmpty) return const [];
     final ids = rows.map((r) => r.id).toList();
-    Expression<bool> forRows(GeneratedColumn<int> documentId) =>
-        allDocuments ? const Constant(true) : documentId.isIn(ids);
+    Expression<bool> forRows(GeneratedColumn<int> documentId) => switch (ownedBy) {
+          null => documentId.isIn(ids),
+          final p when p.isAll => const Constant(true),
+          final p => documentId.isInQuery(
+              _db.selectOnly(_db.documents)
+                ..addColumns([_db.documents.id])
+                ..where(_ownedBy(p)),
+            ),
+        };
 
     final labs = await (_db.select(_db.labResults)
           ..where((t) => forRows(t.documentId))

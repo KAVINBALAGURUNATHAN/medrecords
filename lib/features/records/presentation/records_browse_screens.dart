@@ -3,14 +3,17 @@ import 'package:flutter/material.dart';
 import '../../../app_scope.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/date_format.dart';
+import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/states.dart';
 import '../../../l10n/l10n.dart';
+import '../../documents/domain/document_query.dart';
 import '../../documents/presentation/add_record_flow.dart';
 import '../../people/domain/person.dart';
 import '../../people/presentation/active_person_widgets.dart';
 import '../../people/presentation/person_widgets.dart';
 import '../../search/presentation/search_screen.dart';
 import '../../settings/presentation/settings_screen.dart';
+import '../../timeline/presentation/filter_sheet.dart';
 import '../../timeline/presentation/timeline_screen.dart';
 import '../application/records_view_mode.dart';
 import '../domain/hospital.dart';
@@ -337,7 +340,7 @@ class _PersonCategoriesViewState extends State<PersonCategoriesView> {
     return _CategoriesData(counts, suggestions, names);
   }
 
-  void _open(RecordCategory c) => Navigator.of(context).push(MaterialPageRoute(
+  void _open(RecordCategory? c) => Navigator.of(context).push(MaterialPageRoute(
         builder: (_) => CategoryHospitalsScreen(filter: widget.filter, category: c, personName: widget.personName),
       ));
 
@@ -372,6 +375,14 @@ class _PersonCategoriesViewState extends State<PersonCategoriesView> {
                 lines: [c.hint(l), l.recCount(data.counts[c] ?? 0)],
                 onTap: () => _open(c),
               ),
+            // Every category at once, by hospital (not a third mode).
+            BrowseTile(
+              key: const ValueKey('allByHospitalTile'),
+              icon: AppIcons.hospitalBuilding,
+              title: l.recByHospitalTitle,
+              lines: [l.recByHospitalHint, l.recCount(total)],
+              onTap: () => _open(null),
+            ),
           ],
         );
       },
@@ -438,10 +449,133 @@ String crumbs(List<String?> parts) => [
         if (p != null && p.isNotEmpty) p,
     ].join(' · ');
 
-class _HospitalsData {
-  const _HospitalsData(this.buckets, this.entries);
-  final List<HospitalBucket> buckets;
-  final List<RecordEntry> entries;
+/// A drill-down screen's records: all of them, and those matching the
+/// Records filters (the same list when no filter is on).
+class _Drill {
+  const _Drill(this.all, this.shown);
+  final List<RecordEntry> all;
+  final List<RecordEntry> shown;
+}
+
+/// [filter]'s records in [category] (null = every category) at
+/// [hospital] (null = any), unfiltered and with the Records [query]
+/// applied in SQL. The screen's own category / hospital replace the
+/// query's (those filter sections are locked there).
+Future<_Drill> _loadDrill(
+  RecordsBrowser browser,
+  PersonFilter filter,
+  DocumentQuery query, {
+  RecordCategory? category,
+  HospitalRef? hospital,
+}) async {
+  final all = await browser.entries(filter, category: category, hospital: hospital);
+  final on = query.withoutLocked(category: category != null, hospital: hospital != null).hasFilters;
+  final shown = !on
+      ? all
+      : await filteredEntries(
+          browser,
+          filter,
+          query,
+          category: category,
+          hospital: hospital,
+          lockCategory: category != null,
+          lockHospital: hospital != null,
+        );
+  return _Drill(all, shown);
+}
+
+/// The filter button of a drill-down screen (a dot while filters are on),
+/// opening the Timeline's filter sheet without the sections the screen
+/// fixes. The choice is the shared Records filter.
+class DrillFilterButton extends StatelessWidget {
+  const DrillFilterButton({
+    super.key,
+    required this.filter,
+    required this.category,
+    required this.lockHospital,
+    this.personName,
+  });
+
+  final PersonFilter filter;
+  final RecordCategory? category;
+  final bool lockHospital;
+  final String? personName;
+
+  Future<void> _open(BuildContext context) async {
+    final scope = AppScope.of(context);
+    final records = scope.recordsFilter;
+    // Hospital choices: only those with this person's records here.
+    final entries = await scope.recordsBrowser!.entries(filter, category: category);
+    if (!context.mounted) return;
+    final result = await showFilterSheet(
+      context,
+      records.value,
+      hospitalIds: {for (final e in entries) ?e.hospitalId},
+      lockCategory: category != null,
+      lockHospital: lockHospital,
+      viewing: personName,
+    );
+    if (result != null) records.value = result;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final on = AppScope.of(context)
+        .recordsFilter
+        .value
+        .withoutLocked(category: category != null, hospital: lockHospital)
+        .hasFilters;
+    return IconButton(
+      key: const ValueKey('drillFilters'),
+      tooltip: on ? l.tlFilterOn : l.tlFilterRecords,
+      icon: Badge(isLabelVisible: on, smallSize: 8, child: const Icon(AppIcons.filterList)),
+      onPressed: () => _open(context),
+    );
+  }
+}
+
+/// The chosen filters above a drill-down list (null when none is on).
+Widget? _drillChips(BuildContext context, int count, {required bool lockCategory, required bool lockHospital}) {
+  final records = AppScope.of(context).recordsFilter;
+  if (!records.value.withoutLocked(category: lockCategory, hospital: lockHospital).hasFilters) return null;
+  return ActiveFilters(
+    filters: records.value,
+    resultCount: count,
+    onChanged: (q) => records.value = q,
+    lockCategory: lockCategory,
+    lockHospital: lockHospital,
+    showType: true,
+    padding: EdgeInsets.zero,
+  );
+}
+
+/// Records exist here but none match the filters: the chips, then "No
+/// matching records" with Clear filters.
+Widget _noMatching(BuildContext context, Widget? chips) {
+  final l = context.l10n;
+  final records = AppScope.of(context).recordsFilter;
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (chips != null)
+        Padding(padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.sm, AppSpacing.screen, 0), child: chips),
+      Expanded(
+        child: EmptyState(
+          icon: AppIcons.filterListOff,
+          title: l.tlNoMatching,
+          message: l.tlNoMatchFilters,
+          action: SecondaryButton(label: l.tlClearFilters, onPressed: () => records.value = records.value.cleared()),
+        ),
+      ),
+    ],
+  );
+}
+
+/// Rebuilds [builder] whenever the shared Records filter changes.
+Widget _withFilters(BuildContext context, Widget Function(BuildContext context, DocumentQuery query) builder) {
+  final records = AppScope.of(context).recordsFilter;
+  return ListenableBuilder(listenable: records, builder: (context, _) => builder(context, records.value));
 }
 
 /// Opens one date at one hospital: a single record opens directly,
@@ -449,11 +583,12 @@ class _HospitalsData {
 Future<void> _openDate(
   BuildContext context, {
   required PersonFilter filter,
-  required RecordCategory category,
+  required RecordCategory? category,
   required HospitalRef hospital,
   required DateTime? date,
   required List<RecordEntry> records,
   required String hospitalCrumb,
+  String? personName,
 }) {
   final l = context.l10n;
   return openRecordsOrSingle(
@@ -466,20 +601,26 @@ Future<void> _openDate(
         hospital: hospital,
         date: date,
         title: crumbs([hospitalCrumb, if (date != null) formatShortDate(date) else l.recDateUnknown]),
+        personName: personName,
       ),
     )),
   );
 }
 
-/// Hospitals with records in a category, "Hospital not known" last.
-/// A hospital with one date skips the dates list (and one record there
-/// opens that record).
+/// Hospitals with records in a category ([category] null = every
+/// category: "All records by hospital"), "Hospital not known" last.
+/// Differently named hospitals are never merged. A hospital with one
+/// date skips the dates list (and one record there opens that record).
 class CategoryHospitalsScreen extends StatelessWidget {
   const CategoryHospitalsScreen({super.key, required this.filter, required this.category, this.personName});
 
   final PersonFilter filter;
-  final RecordCategory category;
+
+  /// Null = every category.
+  final RecordCategory? category;
   final String? personName;
+
+  String _title(AppLocalizations l) => category?.label(l) ?? l.recByHospitalTitle;
 
   void _open(BuildContext context, HospitalBucket b, List<RecordEntry> entries) {
     final l = context.l10n;
@@ -494,7 +635,8 @@ class CategoryHospitalsScreen extends StatelessWidget {
         hospital: ref,
         date: date,
         records: recordsAt(entries, ref, date),
-        hospitalCrumb: crumbs([personName, category.label(l), bucketName(b, l)]),
+        hospitalCrumb: crumbs([personName, _title(l), bucketName(b, l)]),
+        personName: personName,
       );
       return;
     }
@@ -513,24 +655,29 @@ class CategoryHospitalsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final browser = AppScope.of(context).recordsBrowser!;
-    return Scaffold(
-      appBar: CrumbTitle.of(context, crumbs([personName, category.label(l)])).appBar(),
-      body: RecordsLoader<_HospitalsData>(
-        load: () async => _HospitalsData(
-          await browser.hospitalsIn(filter, category),
-          await browser.entries(filter, category: category),
-        ),
+    return _withFilters(context, (context, query) => Scaffold(
+      appBar: CrumbTitle.of(context, crumbs([personName, _title(l)]), actions: 1).appBar(actions: [
+        DrillFilterButton(filter: filter, category: category, lockHospital: false, personName: personName),
+      ]),
+      body: RecordsLoader<_Drill>(
+        reloadOn: query,
+        load: () => _loadDrill(browser, filter, query, category: category),
         builder: (context, data) {
-          final buckets = data.buckets;
-          if (buckets.isEmpty) {
-            return EmptyState(icon: category.icon, title: l.recEmptyCategory, message: l.recEmptyCategoryHint);
+          final chips = _drillChips(context, data.shown.length, lockCategory: category != null, lockHospital: false);
+          if (data.all.isEmpty) {
+            return category == null
+                ? EmptyState(icon: AppIcons.hospitalBuilding, title: l.recEmptyTitle, message: l.recEmptyHint)
+                : EmptyState(icon: category!.icon, title: l.recEmptyCategory, message: l.recEmptyCategoryHint);
           }
+          if (data.shown.isEmpty) return _noMatching(context, chips);
+          final buckets = hospitalBucketsOf(data.shown);
           return BrowseList(
+            header: [?chips],
             children: [
               for (final b in buckets)
                 Builder(builder: (context) {
                   final groups = dateGroupsIn(
-                    data.entries,
+                    data.shown,
                     b.isUnknown ? const HospitalRef.unknown() : HospitalRef.hospital(b.hospitalId!),
                   );
                   // One date: that date plainly; several: the latest.
@@ -549,20 +696,21 @@ class CategoryHospitalsScreen extends StatelessWidget {
                       l.recCount(b.recordCount),
                       ?when,
                     ],
-                    onTap: () => _open(context, b, data.entries),
+                    onTap: () => _open(context, b, data.shown),
                   );
                 }),
             ],
           );
         },
       ),
-    );
+    ));
   }
 }
 
-/// One hospital in a category: dates newest first ("Date not known"
-/// last), each with the kind of date and, for two or more records,
-/// "Create visit from these records". A date with one record opens it.
+/// One hospital in a category ([category] null = every category): dates
+/// newest first ("Date not known" last), each with the kind of date and,
+/// for two or more records, "Create visit from these records". A date
+/// with one record opens it.
 class HospitalDatesScreen extends StatelessWidget {
   const HospitalDatesScreen({
     super.key,
@@ -574,7 +722,9 @@ class HospitalDatesScreen extends StatelessWidget {
   });
 
   final PersonFilter filter;
-  final RecordCategory category;
+
+  /// Null = every category.
+  final RecordCategory? category;
   final HospitalRef hospital;
   final String hospitalName;
   final String? personName;
@@ -582,25 +732,27 @@ class HospitalDatesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final scope = AppScope.of(context);
-    final browser = scope.recordsBrowser!;
-    final title = crumbs([personName, category.label(l), hospitalName]);
-    final crumb = CrumbTitle.of(context, title);
-    return Scaffold(
-      appBar: crumb.appBar(),
-      body: RecordsLoader<List<RecordEntry>>(
-        load: () async => [
-          for (final e in await browser.entries(filter, category: category))
-            if (e.hospitalId == hospital.id) e,
-        ],
-        builder: (context, entries) {
-          final groups = dateGroupsIn(entries, hospital);
-          if (groups.isEmpty) {
+    final browser = AppScope.of(context).recordsBrowser!;
+    final title = crumbs([personName, category?.label(l) ?? l.recByHospitalTitle, hospitalName]);
+    final crumb = CrumbTitle.of(context, title, actions: 1);
+    return _withFilters(context, (context, query) => Scaffold(
+      appBar: crumb.appBar(actions: [
+        DrillFilterButton(filter: filter, category: category, lockHospital: true, personName: personName),
+      ]),
+      body: RecordsLoader<_Drill>(
+        reloadOn: query,
+        load: () => _loadDrill(browser, filter, query, category: category, hospital: hospital),
+        builder: (context, data) {
+          final entries = data.shown;
+          final chips = _drillChips(context, entries.length, lockCategory: category != null, lockHospital: true);
+          if (data.all.isEmpty) {
             return EmptyState(icon: AppIcons.hospitalBuilding, title: l.recEmptyHere, message: l.recEmptyHereHint);
           }
+          if (entries.isEmpty) return _noMatching(context, chips);
+          final groups = dateGroupsIn(entries, hospital);
           return BrowseList(
             // The bar names the hospital; in full here only if it is cut.
-            header: [if (crumb.truncated) _CrumbLine(title)],
+            header: [if (crumb.truncated) _CrumbLine(title), ?chips],
             children: [
               for (final g in groups)
                 Builder(builder: (context) {
@@ -624,6 +776,7 @@ class HospitalDatesScreen extends StatelessWidget {
                       date: g.date,
                       records: records,
                       hospitalCrumb: title,
+                      personName: personName,
                     ),
                     footer: _CreateVisitButton.maybe(
                       context,
@@ -638,7 +791,7 @@ class HospitalDatesScreen extends StatelessWidget {
           );
         },
       ),
-    );
+    ));
   }
 }
 
@@ -707,13 +860,18 @@ class _CreateVisitButton extends StatelessWidget {
 }
 
 class _DateRecords {
-  const _DateRecords(this.entries, this.visitNames);
+  const _DateRecords(this.all, this.entries, this.visitNames);
+
+  /// Every record on the date here (before the filters).
+  final List<RecordEntry> all;
   final List<RecordEntry> entries;
   final Map<int, String> visitNames;
 }
 
-/// The records on one date at one hospital. The bar names both, so the
-/// cards leave out their hospital and date lines.
+/// The records on one date at one hospital ([category] null = every
+/// category; the cards then name their category). The bar names both, so
+/// the cards leave out their hospital and date lines. Several records on
+/// the same date are all listed with their details to choose from.
 class DateRecordsScreen extends StatelessWidget {
   const DateRecordsScreen({
     super.key,
@@ -722,31 +880,42 @@ class DateRecordsScreen extends StatelessWidget {
     required this.hospital,
     required this.date,
     required this.title,
+    this.personName,
   });
 
   final PersonFilter filter;
-  final RecordCategory category;
+
+  /// Null = every category.
+  final RecordCategory? category;
   final HospitalRef hospital;
   final DateTime? date;
   final String title;
+  final String? personName;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final scope = AppScope.of(context);
-    final crumb = CrumbTitle.of(context, title);
-    return Scaffold(
-      appBar: crumb.appBar(),
+    final crumb = CrumbTitle.of(context, title, actions: 1);
+    return _withFilters(context, (context, query) => Scaffold(
+      appBar: crumb.appBar(actions: [
+        DrillFilterButton(filter: filter, category: category, lockHospital: true, personName: personName),
+      ]),
       body: RecordsLoader<_DateRecords>(
+        reloadOn: query,
         load: () async {
-          final entries = await scope.recordsBrowser!.records(filter, category, hospital, date);
+          final drill = await _loadDrill(scope.recordsBrowser!, filter, query, category: category, hospital: hospital);
+          final all = recordsAt(drill.all, hospital, date);
+          final entries = recordsAt(drill.shown, hospital, date);
           final names = await loadVisitNames(scope, [for (final e in entries) ?e.hospitalVisitId], l);
-          return _DateRecords(entries, names);
+          return _DateRecords(all, entries, names);
         },
         builder: (context, data) {
-          if (data.entries.isEmpty) {
+          final chips = _drillChips(context, data.entries.length, lockCategory: category != null, lockHospital: true);
+          if (data.all.isEmpty) {
             return EmptyState(icon: AppIcons.description, title: l.recEmptyHere, message: l.recEmptyHereHint);
           }
+          if (data.entries.isEmpty) return _noMatching(context, chips);
           final create = _CreateVisitButton.maybe(
             context,
             filter: filter,
@@ -757,6 +926,7 @@ class DateRecordsScreen extends StatelessWidget {
           return BrowseList(
             header: [
               if (crumb.truncated) _CrumbLine(title),
+              ?chips,
               ?create,
             ],
             children: [
@@ -764,6 +934,7 @@ class DateRecordsScreen extends StatelessWidget {
                 RecordEntryCard(
                   entry: e,
                   inHospitalDateContext: true,
+                  showCategory: category == null,
                   visitName: e.hospitalVisitId == null ? null : data.visitNames[e.hospitalVisitId],
                   onOpenVisit: e.hospitalVisitId == null ? null : () => openVisit(context, e.hospitalVisitId!),
                 ),
@@ -771,6 +942,6 @@ class DateRecordsScreen extends StatelessWidget {
           );
         },
       ),
-    );
+    ));
   }
 }

@@ -180,13 +180,20 @@ class _CapturingRepository implements DocumentRepository {
   Stream<List<MedicalDocument>> watchAll() => Stream.value(const []);
 
   @override
-  Stream<List<MedicalDocument>> watchSummaries() => Stream.value(const []);
+  Stream<List<MedicalDocument>> watchSummaries({PersonFilter person = PersonFilter.all}) => Stream.value(const []);
 
   @override
-  Future<Set<int>> idsWithExtractedTextContaining(String term) async => const {};
+  Stream<bool> watchHasAny() => Stream.value(false);
+
+  @override
+  Future<Set<int>> idsWithExtractedTextContaining(String term, {PersonFilter person = PersonFilter.all}) async =>
+      const {};
 
   @override
   Future<MedicalDocument?> findById(int id) async => null;
+
+  @override
+  Future<MedicalDocument?> findOwned(int id, PersonFilter owner) async => null;
 
   @override
   Future<void> assignPerson(int documentId, int? personId, {IdentityResolution? identity}) => throw UnimplementedError();

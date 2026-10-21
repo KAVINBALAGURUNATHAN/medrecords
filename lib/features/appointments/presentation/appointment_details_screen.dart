@@ -36,6 +36,7 @@ class _AppointmentDetailsScreenState extends State<AppointmentDetailsScreen> {
   Stream<List<Person>>? _people;
   Future<MedicalDocument?>? _source;
   int? _sourceId;
+  int? _sourcePersonId;
   bool _deleting = false;
 
   @override
@@ -48,10 +49,15 @@ class _AppointmentDetailsScreenState extends State<AppointmentDetailsScreen> {
     _people ??= scope.people?.watchAll().asBroadcastStream();
   }
 
-  Future<MedicalDocument?> _sourceFor(int? id) {
-    if (id != _sourceId || _source == null) {
+  /// The visit's source record, only while it belongs to the visit's
+  /// person (the link is hidden otherwise: never another person's record).
+  Future<MedicalDocument?> _sourceFor(int? id, int? personId) {
+    if (id != _sourceId || personId != _sourcePersonId || _source == null) {
       _sourceId = id;
-      _source = id == null ? Future.value(null) : AppScope.of(context).documents.findById(id);
+      _sourcePersonId = personId;
+      _source = id == null
+          ? Future.value(null)
+          : AppScope.of(context).documents.findOwned(id, PersonFilter.ofOwner(personId));
     }
     return _source!;
   }
@@ -264,7 +270,7 @@ class _AppointmentDetailsScreenState extends State<AppointmentDetailsScreen> {
       );
     }
     return FutureBuilder<MedicalDocument?>(
-      future: _sourceFor(a.sourceDocumentId),
+      future: _sourceFor(a.sourceDocumentId, a.personId),
       builder: (context, snap) {
         final doc = snap.data;
         return Column(

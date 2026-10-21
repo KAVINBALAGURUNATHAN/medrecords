@@ -25,9 +25,7 @@ import '../../search/presentation/search_screen.dart';
 import '../../settings/presentation/settings_screen.dart';
 import '../../summary/presentation/doctor_summary_screen.dart';
 import '../../trends/presentation/trends_screen.dart';
-import '../../records/domain/hospital.dart';
 import '../../records/domain/record_category.dart';
-import '../../records/presentation/record_labels.dart';
 import 'filter_sheet.dart';
 import '../../../l10n/l10n.dart';
 
@@ -43,9 +41,19 @@ class TimelineScreen extends StatefulWidget {
 
 class _TimelineScreenState extends State<TimelineScreen> with ActivePersonState {
   Stream<List<MedicalDocument>>? _documents;
+
+  /// Whose documents [_documents] loads (filtered in SQL).
+  PersonFilter? _documentsFor;
+
+  /// Whether anyone has records (first-run guide vs "no records for X").
+  Stream<bool>? _hasAny;
   Stream<List<Person>>? _people;
   Stream<Map<int, EmergencyDetails>>? _emergency;
-  DocumentQuery _filters = const DocumentQuery();
+  /// The Records filters, shared with the drill-down screens (kept when
+  /// switching between "By category" and "Timeline", and when the
+  /// person changes; session only).
+  DocumentQuery get _filters => AppScope.of(context).recordsFilter.value;
+  set _filters(DocumentQuery value) => AppScope.of(context).recordsFilter.value = value;
   /// Whose records are shown: the app-wide active person.
   PersonFilter get _person => activePerson;
   set _person(PersonFilter value) => selectPerson(value);
@@ -99,7 +107,6 @@ class _TimelineScreenState extends State<TimelineScreen> with ActivePersonState 
   void didChangeDependencies() {
     super.didChangeDependencies();
     final scope = AppScope.of(context);
-    _documents ??= scope.documents.watchSummaries();
     _people ??= scope.people?.watchAll();
     // Emergency cards belong to people: shown only with family members.
     if (scope.people != null) {
@@ -107,15 +114,33 @@ class _TimelineScreenState extends State<TimelineScreen> with ActivePersonState 
     }
   }
 
-  void _retry() => setState(() => _documents = AppScope.of(context).documents.watchSummaries());
+  /// Only the shown person's records are loaded (everyone's in Everyone
+  /// mode); a new query starts when the person changes.
+  Stream<List<MedicalDocument>> _documentsOf(PersonFilter person) {
+    if (_documents == null || _documentsFor != person) {
+      _documentsFor = person;
+      _documents = AppScope.of(context).documents.watchSummaries(person: person);
+    }
+    return _documents!;
+  }
+
+  void _retry() => setState(() {
+        _documents = null;
+        _hasAny = null;
+      });
 
   /// The new record is for the active person (asked first when everyone
   /// is shown); the flow confirms whose records it was saved to.
   Future<void> _addRecord() => startAddRecordFlow(context);
 
-  Future<void> _openFilters() async {
+  Future<void> _openFilters(List<Person>? people) async {
     final forPerson = _filtered?.forPerson ?? const <MedicalDocument>[];
-    final result = await showFilterSheet(context, _filters, hospitalIds: {for (final d in forPerson) ?d.hospitalId});
+    final result = await showFilterSheet(
+      context,
+      _filters,
+      hospitalIds: {for (final d in forPerson) ?d.hospitalId},
+      viewing: people == null ? null : activePersonName(_person, people, context.l10n),
+    );
     if (result != null) setState(() => _filters = result);
   }
 
@@ -138,6 +163,14 @@ class _TimelineScreenState extends State<TimelineScreen> with ActivePersonState 
 
   @override
   Widget build(BuildContext context) {
+    // Filters changed elsewhere (a drill-down screen) show here too.
+    return ListenableBuilder(
+      listenable: AppScope.of(context).recordsFilter,
+      builder: (context, _) => _build(context),
+    );
+  }
+
+  Widget _build(BuildContext context) {
     return StreamBuilder<List<Person>>(
       stream: _people,
       builder: (context, peopleSnap) {
@@ -151,9 +184,13 @@ class _TimelineScreenState extends State<TimelineScreen> with ActivePersonState 
         }
         return StreamBuilder<Map<int, EmergencyDetails>>(
           stream: _emergency,
-          builder: (context, cardsSnap) => StreamBuilder<List<MedicalDocument>>(
-            stream: _documents,
-            builder: (context, snapshot) => _buildScaffold(context, snapshot, people, cardsSnap.data ?? const {}),
+          builder: (context, cardsSnap) => StreamBuilder<bool>(
+            stream: _hasAny ??= AppScope.of(context).documents.watchHasAny(),
+            builder: (context, anySnap) => StreamBuilder<List<MedicalDocument>>(
+              stream: _documentsOf(_person),
+              builder: (context, snapshot) =>
+                  _buildScaffold(context, snapshot, anySnap, people, cardsSnap.data ?? const {}),
+            ),
           ),
         );
       },
@@ -163,24 +200,28 @@ class _TimelineScreenState extends State<TimelineScreen> with ActivePersonState 
   Widget _buildScaffold(
     BuildContext context,
     AsyncSnapshot<List<MedicalDocument>> snapshot,
+    AsyncSnapshot<bool> anySnap,
     List<Person>? people,
     Map<int, EmergencyDetails> cards,
   ) {
+    // The shown person's records only (everyone's in Everyone mode).
     final all = snapshot.data;
+    final anyone = anySnap.data;
     final canEmergency = _emergency != null;
     // The chip shows when the selected person has a card (or, with
     // everyone selected, when anyone has one).
     final showEmergencyChip =
         canEmergency && (_person.personId == null ? cards.isNotEmpty : cards.containsKey(_person.personId));
-    final hasRecords = all != null && all.isNotEmpty;
+    // Anyone has records (the shown person may have none yet).
+    final hasRecords = all != null && anyone == true;
 
     final Widget body;
-    if (snapshot.hasError) {
-      AppLogger.error('timeline_load', snapshot.error!);
+    if (snapshot.hasError || anySnap.hasError) {
+      AppLogger.error('timeline_load', (snapshot.error ?? anySnap.error)!);
       body = ErrorState(message: context.l10n.tlLoadError, onRetry: _retry);
-    } else if (all == null) {
+    } else if (all == null || anyone == null) {
       body = const CardListSkeleton();
-    } else if (all.isEmpty) {
+    } else if (!anyone) {
       final guide = _FirstRunGuide(onAdd: _addRecord, canReceiveShares: AppScope.of(context).shares != null);
       body = widget.header == null
           ? guide
@@ -217,7 +258,7 @@ class _TimelineScreenState extends State<TimelineScreen> with ActivePersonState 
               ),
             ),
           if (_filters.hasFilters)
-            _ActiveFilters(
+            ActiveFilters(
               filters: _filters,
               resultCount: visible.length,
               onChanged: (q) => setState(() => _filters = q),
@@ -241,7 +282,7 @@ class _TimelineScreenState extends State<TimelineScreen> with ActivePersonState 
                     message: context.l10n.tlNoMatchFilters,
                     action: SecondaryButton(
                       label: context.l10n.tlClearFilters,
-                      onPressed: () => setState(() => _filters = const DocumentQuery()),
+                      onPressed: () => setState(() => _filters = _filters.cleared()),
                     ),
                   ),
           ),
@@ -264,7 +305,7 @@ class _TimelineScreenState extends State<TimelineScreen> with ActivePersonState 
           IconButton(
             tooltip: _filters.hasFilters ? context.l10n.tlFilterOn : context.l10n.tlFilterRecords,
             icon: Badge(isLabelVisible: _filters.hasFilters, smallSize: 8, child: const Icon(AppIcons.filterList)),
-            onPressed: hasRecords ? _openFilters : null,
+            onPressed: hasRecords ? () => _openFilters(people) : null,
           ),
           PopupMenuButton<VoidCallback>(
             tooltip: context.l10n.detMoreOptions,
@@ -478,49 +519,6 @@ class _TypeChips extends StatelessWidget {
   }
 }
 
-class _ActiveFilters extends StatelessWidget {
-  const _ActiveFilters({required this.filters, required this.resultCount, required this.onChanged});
-
-  final DocumentQuery filters;
-  final int resultCount;
-  final ValueChanged<DocumentQuery> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.screen, 0, AppSpacing.screen, 4),
-      child: Wrap(
-        spacing: 8,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          // The type is shown by the selected chip above.
-          if (filters.dateFilter != DateFilter.all)
-            ActiveFilterChip(label: dateFilterLabel(filters), onRemove: () => onChanged(filters.withoutDate())),
-          if (filters.category case final c?)
-            ActiveFilterChip(label: c.label(context.l10n), onRemove: () => onChanged(filters.withoutCategory())),
-          if (filters.hospitalId case final id?)
-            FutureBuilder<Hospital?>(
-              future: AppScope.of(context).hospitals?.findById(id),
-              builder: (context, snap) => ActiveFilterChip(
-                label: snap.data?.name ?? context.l10n.recFilterHospital,
-                onRemove: () => onChanged(filters.withoutHospital()),
-              ),
-            ),
-          Semantics(
-            liveRegion: true,
-            child: Text(
-              context.l10n.tlRecordCount(resultCount),
-              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-            ),
-          ),
-          TextButton(onPressed: () => onChanged(const DocumentQuery()), child: Text(context.l10n.tlClearAll)),
-        ],
-      ),
-    );
-  }
-}
-
 /// The timeline's lists for one record list, person and filter choice.
 class _Filtered {
   const _Filtered({
@@ -543,53 +541,6 @@ class _Filtered {
 
   ({List<MedicalDocument> forPerson, List<MedicalDocument> visible, Set<DocumentType> types}) get lists =>
       (forPerson: forPerson, visible: visible, types: types);
-}
-
-/// Marker for the group of documents whose event date is not known.
-class _UndatedHeader {
-  const _UndatedHeader();
-}
-
-/// The timeline's order: documents by when the medical event happened
-/// ([relevantDateOfDocument]: report / collection / bill / appointment /
-/// printed date), newest first, ties newest id first. Documents only:
-/// scheduled visits live in Visit Schedule / Today. Documents with
-/// no stored date go to a separate "Date not known" section at the end,
-/// by title. The upload date is never used to place an entry.
-@visibleForTesting
-List<Object> timelineEntries(List<MedicalDocument> documents) {
-  // Each record once, whatever lists it came from.
-  final seen = <int>{};
-  final withDates = [
-    for (final d in documents)
-      if (seen.add(d.id)) (relevantDateOfDocument(d), d),
-  ]..sort((a, b) => compareByEventDate(a.$1, a.$2.id, b.$1, b.$2.id));
-  final dated = [
-    for (final (r, d) in withDates)
-      if (r.date case final date?) (date, d),
-  ];
-  final undated = [
-    for (final (r, d) in withDates)
-      if (r.isUnknown) d,
-  ];
-  undated.sort((a, b) {
-    final t = a.title.toLowerCase().compareTo(b.title.toLowerCase());
-    return t != 0 ? t : b.id.compareTo(a.id);
-  });
-  final items = <Object>[];
-  DateTime? month;
-  for (final (d, item) in dated) {
-    if (month == null || month.year != d.year || month.month != d.month) {
-      month = DateTime(d.year, d.month);
-      items.add(month);
-    }
-    items.add(item);
-  }
-  if (undated.isNotEmpty) {
-    items.add(const _UndatedHeader());
-    items.addAll(undated);
-  }
-  return items;
 }
 
 /// The timeline entries ([timelineEntries]) with month headers.
@@ -617,7 +568,7 @@ class _TimelineList extends StatelessWidget {
         index: i,
         child: switch (items[i]) {
         final DateTime month => _MonthHeader(label: formatMonthYear(month), first: i == 0),
-        _UndatedHeader() => _MonthHeader(label: context.l10n.recDateUnknown, first: i == 0),
+        UndatedSection() => _MonthHeader(label: context.l10n.recDateUnknown, first: i == 0),
         final MedicalDocument doc => Padding(
           padding: const EdgeInsets.only(bottom: AppSpacing.md),
           child: DocumentCard(document: doc, personName: names[doc.personId], onTap: () => onOpen(doc)),

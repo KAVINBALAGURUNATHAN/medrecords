@@ -55,7 +55,19 @@ class _TrendsScreenState extends State<TrendsScreen> with ActivePersonState {
   }
 
   Stream<List<MedicalDocument>>? _documents;
+
+  /// Whose documents [_documents] loads (filtered in SQL, with their lab
+  /// results): never another person's values.
+  PersonFilter? _documentsFor;
   Stream<List<Person>>? _people;
+
+  Stream<List<MedicalDocument>> _documentsOf(PersonFilter person) {
+    if (_documents == null || _documentsFor != person) {
+      _documentsFor = person;
+      _documents = AppScope.of(context).documents.watchSummaries(person: person);
+    }
+    return _documents!;
+  }
 
   final _search = TextEditingController();
   TestResultsFilter _filter = const TestResultsFilter();
@@ -75,7 +87,6 @@ class _TrendsScreenState extends State<TrendsScreen> with ActivePersonState {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final scope = AppScope.of(context);
-    _documents ??= scope.documents.watchSummaries();
     _people ??= scope.people?.watchAll();
   }
 
@@ -190,11 +201,15 @@ class _TrendsScreenState extends State<TrendsScreen> with ActivePersonState {
         if (_people != null && people == null) return const LoadingState();
         final person = _effective(people);
         return StreamBuilder<List<MedicalDocument>>(
-          stream: _documents,
+          stream: _documentsOf(person),
           builder: (context, snapshot) {
             if (snapshot.hasError) {
               AppLogger.error('trends_load', snapshot.error!);
-              return ErrorState(message: context.l10n.trendsLoadError);
+              // Retry starts a new query.
+              return ErrorState(
+                message: context.l10n.trendsLoadError,
+                onRetry: () => setState(() => _documents = null),
+              );
             }
             final all = snapshot.data;
             if (all == null) return const LoadingState();
@@ -384,7 +399,8 @@ class _TestResultDetailScreenState extends State<TestResultDetailScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _documents ??= AppScope.of(context).documents.watchSummaries();
+    // Only this person's documents and lab results are loaded.
+    _documents ??= AppScope.of(context).documents.watchSummaries(person: widget.person);
   }
 
   @override
@@ -405,7 +421,10 @@ class _TestResultDetailScreenState extends State<TestResultDetailScreen> {
         Widget body;
         if (snapshot.hasError) {
           AppLogger.error('trends_detail_load', snapshot.error!);
-          body = ErrorState(message: l.trendsLoadError);
+          body = ErrorState(
+            message: l.trendsLoadError,
+            onRetry: () => setState(() => _documents = AppScope.of(context).documents.watchSummaries(person: widget.person)),
+          );
         } else if (all == null) {
           body = const LoadingState();
         } else if (summary == null && undated.isEmpty) {

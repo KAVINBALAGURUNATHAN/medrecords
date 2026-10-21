@@ -48,7 +48,19 @@ class _MedicinesScreenState extends State<MedicinesScreen> with ActivePersonStat
     overridePerson(widget.initialPerson);
   }
   Stream<List<MedicalDocument>>? _documents;
+
+  /// Whose documents [_documents] loads (filtered in SQL; everyone's only
+  /// in Everyone mode).
+  PersonFilter? _documentsFor;
   Stream<List<Person>>? _people;
+
+  Stream<List<MedicalDocument>> _documentsOf(PersonFilter person) {
+    if (_documents == null || _documentsFor != person) {
+      _documentsFor = person;
+      _documents = AppScope.of(context).documents.watchSummaries(person: person);
+    }
+    return _documents!;
+  }
   Stream<List<MedicationPlan>>? _plans;
   Stream<List<Reminder>>? _reminders;
   Stream<List<DoseEntry>>? _doses;
@@ -57,7 +69,6 @@ class _MedicinesScreenState extends State<MedicinesScreen> with ActivePersonStat
   void didChangeDependencies() {
     super.didChangeDependencies();
     final scope = AppScope.of(context);
-    _documents ??= scope.documents.watchSummaries();
     _people ??= scope.people?.watchAll();
     _plans ??= scope.medicines?.watchPlans();
     _reminders ??= scope.medicines?.watchReminders();
@@ -89,7 +100,7 @@ class _MedicinesScreenState extends State<MedicinesScreen> with ActivePersonStat
         body: StreamBuilder<List<Person>>(
           stream: _people,
           builder: (context, peopleSnap) => StreamBuilder<List<MedicalDocument>>(
-            stream: _documents,
+            stream: _documentsOf(_person),
             builder: (context, docsSnap) => StreamBuilder<List<MedicationPlan>>(
               stream: _plans,
               builder: (context, plansSnap) => StreamBuilder<List<Reminder>>(
