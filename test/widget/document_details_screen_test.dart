@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:medrecords/core/widgets/metadata_row.dart';
+import 'package:medrecords/features/documents/domain/document_date_kind.dart';
 import 'package:medrecords/features/documents/domain/document_type.dart';
 import 'package:medrecords/features/documents/domain/medical_details.dart';
 import 'package:medrecords/features/documents/domain/medical_document.dart';
@@ -154,5 +155,52 @@ void main() {
     await tester.pumpAndSettle();
     final edit = tester.widget<ReviewDocumentScreen>(find.byType(ReviewDocumentScreen));
     expect(edit.existing?.extractedText, 'SYNTHETIC OCR TEXT 123');
+  });
+
+  group('the date line says what kind of date it is', () {
+    MedicalDocument kinded(DocumentDateKind? kind, {int id = 1}) => MedicalDocument(
+          id: id,
+          type: DocumentType.labReport,
+          title: 'Blood test',
+          documentDate: DateTime(2025, 11, 27),
+          documentDateKind: kind,
+          fileRef: '1.pdf',
+          fileKind: DocumentFileKind.pdf,
+          createdAt: DateTime(2026, 10, 2),
+        );
+
+    testWidgets('collection: "<date> · Collection date"; upload date stays separate', (tester) async {
+      await tall(tester);
+      final d = kinded(DocumentDateKind.collection);
+      await pumpScreen(tester, docs: [d], home: DocumentDetailsScreen(document: d));
+      expect(find.textContaining('27 November 2025 · Collection date', findRichText: true), findsOneWidget);
+      await openMoreDetails(tester);
+      expect(metadataValue(tester, 'Date'), '27 November 2025 · Collection date');
+      expect(metadataValue(tester, 'Uploaded on'), '2 October 2026');
+    });
+
+    testWidgets('a plain "Date:" is "Date on document"; study and discharge have their own label', (tester) async {
+      await tall(tester);
+      for (final (kind, label) in [
+        (DocumentDateKind.issue, 'Date on document'),
+        (DocumentDateKind.study, 'Study date'),
+        (DocumentDateKind.discharge, 'Discharge date'),
+        (DocumentDateKind.consultation, 'Consultation date'),
+      ]) {
+        final d = kinded(kind, id: 10 + kind.index);
+        await tester.pumpWidget(const SizedBox());
+        await pumpScreen(tester, docs: [d], home: DocumentDetailsScreen(document: d));
+        expect(find.textContaining('27 November 2025 · $label', findRichText: true), findsOneWidget, reason: label);
+      }
+    });
+
+    testWidgets('unknown kind: the date alone', (tester) async {
+      await tall(tester);
+      final d = kinded(null);
+      await pumpScreen(tester, docs: [d], home: DocumentDetailsScreen(document: d));
+      await openMoreDetails(tester);
+      expect(metadataValue(tester, 'Date'), '27 November 2025');
+      expect(find.textContaining('Date on document', findRichText: true), findsNothing);
+    });
   });
 }

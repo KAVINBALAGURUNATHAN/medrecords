@@ -3330,6 +3330,8 @@
   "recAnyHospital": "Any hospital",
   "recKindConsultation": "Consultation date",
   "recKindPrescription": "Prescription date",
+  "recKindStudy": "Study date",
+  "recKindDischarge": "Discharge date",
   "rvReasonFutureDate": "This date is after today. Check the document date.",
   "rvReasonTwoDigitFutureYear": "The year is written with two digits and reads as a future year. Check the date.",
   "rvReasonEarlyDate": "This date is before 1950. Check the year.",

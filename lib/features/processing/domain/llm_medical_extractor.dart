@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import '../../../core/utils/clock_time.dart';
+import '../../documents/domain/document_date_kind.dart';
 import '../../documents/domain/document_type.dart';
 import '../../documents/domain/medical_details.dart';
 import 'extracted_record.dart';
@@ -50,6 +51,7 @@ Rules:
 - For every value, "evidence" is the exact text copied from the document that contains it.
 - Set "unclear": true when the text is garbled, misspelled by the scan, or you are unsure how to read it.
 - Dates: "value" as YYYY-MM-DD, "evidence" as written. If day and month could be swapped (e.g. 05/06/2026), set "unclear": true.
+- date_label (optional): the label printed next to "date", copied exactly as written (e.g. "Collected on", "Visit date", "Date"); null when the date has no label.
 - diagnosis: only when the document explicitly labels a diagnosis (for example "Diagnosis:", "Dx:", "Imp:", "Impression:", "Final diagnosis"). Symptoms or medicines are NOT a diagnosis.
 - Medicines: one entry per medicine. "dosage" is the strength or amount as written (e.g. "500 mg", "1 tab", "5 ml"). "frequency" as written (e.g. "OD", "BD", "TDS", "HS", "SOS", "1-0-1", "twice daily"). "duration" as written (e.g. "x 5d", "for 2 weeks", "3 months"). "instructions" as written (e.g. "after food").
 - Lines such as "Review after 1 week" are follow-up, not medicines or tests.
@@ -63,7 +65,7 @@ JSON shape (F means {"value": string or null, "evidence": string or null, "uncle
 {
  "document_type": "lab_report" | "prescription" | "doctor_visit" | "imaging" | "discharge_summary" | "appointment" | "bill" | "other",
  "type_unclear": boolean,
- "title": F, "date": F, "doctor": F, "hospital": F, "patient_name": F, "department": F,
+ "title": F, "date": F, "date_label": F, "doctor": F, "hospital": F, "patient_name": F, "department": F,
  "diagnosis": F, "notes": F, "follow_up_date": F, "follow_up_time": F, "follow_up_instructions": F, "follow_up_kind": F, "tests_ordered": F,
  "medicines": [{"name": string, "dosage": string|null, "frequency": string|null, "duration": string|null, "instructions": string|null, "evidence": string, "unclear": boolean}],
  "lab_results": [{"test_name": string, "value": string|null, "unit": string|null, "reference_range": string|null, "flag": string|null, "evidence": string, "unclear": boolean}],
@@ -533,13 +535,65 @@ class _Grounder {
     return text({'value': evidence, 'evidence': evidence, 'unclear': f['unclear']});
   }
 
+  /// What kind of date the document date is, from the model's verbatim
+  /// `date_label` mapped with the rule extractor's label table. Kept only
+  /// when that label is written in the document next to the date (on the
+  /// date's line, before it, or on the line just above); never for a photo
+  /// (nothing to check against) and never guessed from the document type.
+  DocumentDateKind? dateKind(Object? raw, Object? rawDate, ExtractedField<DateTime> date) {
+    if (unverified || date.value == null) return null;
+    final label = raw is Map ? _str(_obj(raw)['value']) : _str(raw);
+    final kind = DocumentDateKind.fromPrintedLabel(label);
+    if (kind == null || !inSource(label)) return null;
+    final needle = DocumentDateKind.normalizeLabel(label!);
+    final evidence = _str(_obj(rawDate)['evidence']);
+    for (var i = 0; i < _lines.length; i++) {
+      final line = _lines[i];
+      final end = _dateAt(line, date.value!, evidence);
+      if (end < 0) continue;
+      if (_labelBefore(line.substring(0, end), needle)) return kind;
+      if (i > 0 && _lines[i - 1].trim().length <= 60 && _labelBefore(_lines[i - 1], needle)) return kind;
+    }
+    return null;
+  }
+
+  /// The part of [line] up to the end of the date [day] (its evidence as
+  /// written, or the whole line when the line shows that date some other
+  /// way); -1 when the line does not show that date.
+  static int _dateAt(String line, DateTime day, String? evidence) {
+    final e = evidence?.trim().toLowerCase();
+    if (e != null && e.isNotEmpty) {
+      final i = line.toLowerCase().indexOf(e);
+      if (i >= 0) return i + e.length;
+    }
+    final dates = RuleBasedMedicalExtractor.datesWritten(line).keys;
+    return dates.any((d) => _sameDay(d, day)) ? line.length : -1;
+  }
+
+  /// [text] contains [label] (normalised) as whole words, and the label is
+  /// not part of a longer one that is not the document date ("Next visit
+  /// date", "Follow-up date", "Date of birth").
+  static bool _labelBefore(String text, String label) {
+    final t = DocumentDateKind.normalizeLabel(text.replaceAll(RegExp(r'[:\-–—]'), ' '));
+    for (final m in RegExp('(?:^|(?<=[^a-z]))${RegExp.escape(label)}(?![a-z])').allMatches(t)) {
+      final before = t.substring(0, m.start);
+      final after = t.substring(m.end);
+      if (RegExp(r'(?:next|follow up|followup|review|last|previous)\s*$').hasMatch(before)) continue;
+      if (RegExp(r'^\s*of\s+birth').hasMatch(after)) continue;
+      return true;
+    }
+    return false;
+  }
+
   ExtractedRecord build(Map<String, Object?> j) {
     final dl = doctorLabel(j['doctor_label']);
     final followUp = date(j['follow_up_date']);
+    final documentDate = date(j['date']);
     return ExtractedRecord(
       type: type(j),
       title: text(j['title']),
-      date: date(j['date']),
+      date: documentDate,
+      dateKind: dateKind(j['date_label'], j['date'], documentDate),
       doctor: text(j['doctor'], isName: true),
       doctorRole: dl.role,
       doctorSourceLabel: dl.label,

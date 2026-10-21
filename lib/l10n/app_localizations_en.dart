@@ -4521,6 +4521,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recKindPrescription => 'Prescription date';
 
   @override
+  String get recKindStudy => 'Study date';
+
+  @override
+  String get recKindDischarge => 'Discharge date';
+
+  @override
   String get rvReasonFutureDate =>
       'This date is after today. Check the document date.';
 

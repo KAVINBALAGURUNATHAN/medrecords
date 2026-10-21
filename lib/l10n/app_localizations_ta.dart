@@ -4559,6 +4559,12 @@ class AppLocalizationsTa extends AppLocalizations {
   String get recKindPrescription => 'மருந்துச் சீட்டுத் தேதி';
 
   @override
+  String get recKindStudy => 'ஸ்கேன் எடுத்த தேதி';
+
+  @override
+  String get recKindDischarge => 'டிஸ்சார்ஜ் தேதி';
+
+  @override
   String get rvReasonFutureDate =>
       'இந்தத் தேதி இன்றைக்குப் பிறகு வருகிறது. ஆவணத் தேதியைச் சரிபாருங்கள்.';
 

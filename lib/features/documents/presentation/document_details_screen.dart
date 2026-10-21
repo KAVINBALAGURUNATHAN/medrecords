@@ -26,6 +26,7 @@ import 'widgets/reference_info_section.dart';
 import 'widgets/prescription_medicine_card.dart';
 import '../../../l10n/l10n.dart';
 import '../../records/domain/record_category.dart';
+import '../../records/presentation/record_labels.dart' show documentDateKindLabel;
 import '../../records/presentation/visit_flows.dart';
 import '../../translate/presentation/translation_widgets.dart';
 
@@ -316,8 +317,13 @@ List<Widget> _billRows(AppLocalizations l, MedicalBill bill) => _divided([
   if (_hasText(bill.totalAmount)) _AmountRow(label: l.detTotal, amount: bill.totalAmount, bold: true),
 ]);
 
-/// What, when, where and who: "Lab Report · 2 days ago · 30 Sep 2026",
-/// the title in large type, then the hospital and doctor.
+/// What kind of date the document date is ("Collection date"; "Date on
+/// document" for a plain "Date:"), only when known. Never the upload date.
+String? _kindLabel(MedicalDocument doc, AppLocalizations l10n) =>
+    doc.documentDate == null || doc.documentDateKind == null ? null : documentDateKindLabel(doc.documentDateKind!, l10n);
+
+/// What, when, where and who: "Lab Report · 2 days ago · 30 Sep 2026 ·
+/// Collection date", the title in large type, then the hospital and doctor.
 class _Header extends StatelessWidget {
   const _Header({required this.doc});
 
@@ -342,7 +348,9 @@ class _Header extends StatelessWidget {
                   style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600),
                 ),
               TextSpan(
-                text: date == null ? l10n.docDateNotSpecified : [?relativePastDay(date), formatLongDate(date)].join(' · '),
+                text: date == null
+                    ? l10n.docDateNotSpecified
+                    : [?relativePastDay(date), formatLongDate(date), ?_kindLabel(doc, l10n)].join(' · '),
                 style: date == null ? null : const TextStyle(color: AppColors.text, fontWeight: FontWeight.w600),
               ),
             ],
@@ -482,7 +490,12 @@ class _MoreDetails extends StatelessWidget {
           ..._divided([
             MetadataRow(label: l10n.detType, value: doc.type.displayLabel),
             // Kept even when missing: an unknown date matters.
-            MetadataRow(label: l10n.detDate, value: documentDate == null ? null : formatLongDate(documentDate)),
+            MetadataRow(
+              label: l10n.detDate,
+              value: documentDate == null
+                  ? null
+                  : [formatLongDate(documentDate), ?_kindLabel(doc, l10n)].join(' · '),
+            ),
             if (doc.reportDate case final d?) MetadataRow(label: l10n.detReportDate, value: formatLongDate(d)),
             // "Dr.SELF" (a self-referral) is stored as written but not shown.
             if (isRealDoctor(doc.doctor))

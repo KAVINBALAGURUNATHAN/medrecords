@@ -7136,6 +7136,18 @@ abstract class AppLocalizations {
   /// **'Prescription date'**
   String get recKindPrescription;
 
+  /// No description provided for @recKindStudy.
+  ///
+  /// In en, this message translates to:
+  /// **'Study date'**
+  String get recKindStudy;
+
+  /// No description provided for @recKindDischarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Discharge date'**
+  String get recKindDischarge;
+
   /// No description provided for @rvReasonFutureDate.
   ///
   /// In en, this message translates to:

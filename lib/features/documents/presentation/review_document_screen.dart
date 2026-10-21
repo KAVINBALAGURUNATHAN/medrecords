@@ -1557,6 +1557,8 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     DocumentDateKind.prescription,
     DocumentDateKind.bill,
     DocumentDateKind.appointment,
+    DocumentDateKind.study,
+    DocumentDateKind.discharge,
     DocumentDateKind.issue,
   ];
 

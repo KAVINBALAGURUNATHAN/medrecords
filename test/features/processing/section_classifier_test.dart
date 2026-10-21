@@ -32,7 +32,8 @@ const _ckdRows = [
   'G5 Kidney failure < 15',
 ];
 
-String _read(String path) => File(path).readAsStringSync();
+// Line endings normalised: a checkout may give the fixture CRLF endings.
+String _read(String path) => File(path).readAsStringSync().replaceAll('\r\n', '\n');
 
 ExtractedRecord _rules(String text, {ExtractionContext context = const ExtractionContext()}) =>
     const RuleBasedMedicalExtractor().extractRecord(text, const DocumentClassifier().classify(text), context: context);

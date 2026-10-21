@@ -105,5 +105,7 @@
   "recFilterHospital": "மருத்துவமனை அல்லது கிளினிக்",
   "recAnyHospital": "எந்த மருத்துவமனையும்",
   "recKindConsultation": "டாக்டரைப் பார்த்த தேதி",
-  "recKindPrescription": "மருந்துச் சீட்டுத் தேதி"
+  "recKindPrescription": "மருந்துச் சீட்டுத் தேதி",
+  "recKindStudy": "ஸ்கேன் எடுத்த தேதி",
+  "recKindDischarge": "டிஸ்சார்ஜ் தேதி"
 }

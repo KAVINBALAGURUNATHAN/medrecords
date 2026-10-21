@@ -255,7 +255,7 @@ def test_follow_up_time_is_an_optional_field_in_schema_version_1():
     assert props["follow_up_time"] == props["follow_up_date"]
     assert "follow_up_time" not in REPLY_JSON_SCHEMA["required"]
     assert set(F_FIELDS) <= set(REPLY_JSON_SCHEMA["required"])
-    assert OPTIONAL_F_FIELDS == ["follow_up_time", "follow_up_kind"]
+    assert OPTIONAL_F_FIELDS == ["follow_up_time", "follow_up_kind", "date_label"]
     # Replies with and without the new field are both accepted.
     assert validate_reply(REPLY) == REPLY
     with_time = {**REPLY, "follow_up_time": {"status": "FOUND", "value": "10:30", "evidence": "10:30 AM"}}
@@ -274,6 +274,17 @@ def test_follow_up_kind_is_an_optional_field_in_schema_version_1():
         "follow_up_kind": {"status": "FOUND", "value": "conditional", "evidence": "Return if symptoms worsen"},
     }
     assert validate_reply(with_kind) == with_kind
+
+
+def test_date_label_is_an_optional_field_in_schema_version_1():
+    from app.schema import validate_reply
+
+    props = REPLY_JSON_SCHEMA["properties"]
+    assert props["date_label"] == props["document_date"]
+    assert "date_label" not in REPLY_JSON_SCHEMA["required"]
+    assert validate_reply(REPLY) == REPLY
+    with_label = {**REPLY, "date_label": {"status": "FOUND", "value": "Collected on", "evidence": "Collected on"}}
+    assert validate_reply(with_label) == with_label
 
 
 def test_gemini_sends_every_page_image_before_the_text():

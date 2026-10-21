@@ -37,6 +37,7 @@ F_FIELDS = [
 OPTIONAL_F_FIELDS = [
     "follow_up_time",
     "follow_up_kind",
+    "date_label",
 ]
 
 DOCUMENT_TYPES = [

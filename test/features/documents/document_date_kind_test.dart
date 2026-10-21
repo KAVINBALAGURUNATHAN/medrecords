@@ -13,6 +13,7 @@ import 'package:medrecords/features/people/domain/person.dart';
 import 'package:medrecords/features/processing/domain/document_classifier.dart';
 import 'package:medrecords/features/processing/domain/extracted_record.dart';
 import 'package:medrecords/features/processing/domain/hybrid_medical_extractor.dart';
+import 'package:medrecords/features/processing/domain/llm_medical_extractor.dart';
 import 'package:medrecords/features/processing/domain/medical_info_extractor.dart';
 import 'package:medrecords/features/processing/domain/record_checks.dart';
 import 'package:medrecords/features/records/data/drift_records_browser.dart';
@@ -47,6 +48,37 @@ Rx
 2. Tab Placebocin 250 mg 0-0-1 x 3 days
 ''';
 
+/// A synthetic scan report with [dateLine] near the top.
+String _scan(String dateLine) => '''
+SYNTHETIC IMAGING CENTRE
+Patient Name: Test Person
+$dateLine
+ULTRASOUND ABDOMEN
+Findings: Liver is normal in size and echotexture.
+Impression: Normal study.
+''';
+
+/// A synthetic discharge summary with [dateLine] near the top.
+String _discharge(String dateLine) => '''
+SYNTHETIC GENERAL HOSPITAL
+DISCHARGE SUMMARY
+Patient Name: Test Person
+Date of admission: 20/08/2026
+$dateLine
+Diagnosis: Synthetic viral fever
+Hospital course: Uneventful.
+''';
+
+/// What the AI read, in the shape every AI reader is grounded in.
+ExtractedRecord _ai(String text, {required String date, required String evidence, Object? label, bool photo = false}) {
+  final json = <String, Object?>{
+    'document_type': 'prescription',
+    'date': {'value': date, 'evidence': evidence, 'unclear': false},
+    'date_label': ?label,
+  };
+  return (photo ? LlmMedicalExtractor.groundUnverified(json) : LlmMedicalExtractor.ground(json, text)).record;
+}
+
 void main() {
   group('label to kind', () {
     test('printed labels map to their kind; anything else is unknown', () {
@@ -76,8 +108,11 @@ void main() {
       for (final MapEntry(:key, :value) in expected.entries) {
         expect(DocumentDateKind.fromPrintedLabel(key), value, reason: key);
       }
-      expect(DocumentDateKind.fromPrintedLabel('Study date'), isNull);
-      expect(DocumentDateKind.fromPrintedLabel('Date of discharge'), isNull);
+      expect(DocumentDateKind.fromPrintedLabel('Study date'), DocumentDateKind.study);
+      expect(DocumentDateKind.fromPrintedLabel('Date of discharge'), DocumentDateKind.discharge);
+      for (final notADocumentDate in ['Date of Birth', 'DOB', 'D.O.B', 'Next visit date', 'Follow-up date', 'Review date', 'Next visit']) {
+        expect(DocumentDateKind.fromPrintedLabel(notADocumentDate), isNull, reason: notADocumentDate);
+      }
       expect(DocumentDateKind.fromPrintedLabel(null), isNull);
     });
 
@@ -86,7 +121,7 @@ void main() {
         expect(DocumentDateKind.fromDb(k.dbValue), k);
       }
       expect(DocumentDateKind.values.map((k) => k.dbValue).toSet(),
-          {'collection', 'report', 'consultation', 'prescription', 'bill', 'appointment', 'issue'});
+          {'collection', 'report', 'consultation', 'prescription', 'bill', 'appointment', 'study', 'discharge', 'issue'});
       expect(DocumentDateKind.fromDb(null), isNull);
       expect(DocumentDateKind.fromDb('something'), isNull);
     });
@@ -302,6 +337,175 @@ Total Amount 500.00
       final entries = await DriftRecordsBrowser(db).entries(PersonFilter.unassigned);
       final kinds = {for (final e in entries) e.relevantDate.date!.day: e.relevantDate.kind};
       expect(kinds, {1: DateKind.consultationDate, 2: DateKind.collectionDate, 3: DateKind.printedOnDocument});
+    });
+  });
+
+  group('study, discharge, capitals and labels mid-line', () {
+    test('scan labels -> study', () {
+      for (final label in ['Study date', 'Date of study', 'Exam date', 'Scan date', 'STUDY DATE']) {
+        final r = _run(_scan('$label: 01/09/2026'));
+        expect(r.type.value, DocumentType.scan, reason: label);
+        expect(r.date.value, DateTime(2026, 9, 1), reason: label);
+        expect(r.dateKind, DocumentDateKind.study, reason: label);
+      }
+    });
+
+    test('discharge labels -> discharge; the admission date is not the document date', () {
+      for (final label in ['Date of discharge', 'Discharge date', 'Discharged on']) {
+        final r = _run(_discharge('$label: 01/09/2026'));
+        expect(r.type.value, DocumentType.dischargeSummary, reason: label);
+        expect(r.date.value, DateTime(2026, 9, 1), reason: label);
+        expect(r.dateKind, DocumentDateKind.discharge, reason: label);
+      }
+    });
+
+    test('any case, spacing and punctuation', () {
+      final cases = {
+        _rx('VISIT DATE: 01/09/2026'): DocumentDateKind.consultation,
+        _rx('Visit Date : 01/09/2026'): DocumentDateKind.consultation,
+        _rx('Date of Consultation- 01/09/2026'): DocumentDateKind.consultation,
+        _lab('Sample Collected On: 01/09/2026'): DocumentDateKind.collection,
+        _lab('SAMPLE COLLECTED ON 01/09/2026'): DocumentDateKind.collection,
+      };
+      for (final MapEntry(key: text, value: kind) in cases.entries) {
+        final r = _run(text);
+        expect(r.date.value, DateTime(2026, 9, 1), reason: text);
+        expect(r.dateKind, kind, reason: text);
+      }
+    });
+
+    test('a date label after other fields on the same line', () {
+      for (final line in [
+        'UHID: 123 Visit Date: 01/09/2026',
+        'UHID: 123   VISIT DATE: 01/09/2026',
+        'SYNTHETIC OPD Visit Date: 01/09/2026',
+        'Patient ID: SYN-9 Date of Consultation: 01/09/2026',
+      ]) {
+        final r = _run(_rx(line));
+        expect(r.date.value, DateTime(2026, 9, 1), reason: line);
+        expect(r.dateKind, DocumentDateKind.consultation, reason: line);
+      }
+      final lab = _run(_lab('Sample ID: SYN-4 Sample Collected On: 01/09/2026'));
+      expect(lab.date.value, DateTime(2026, 9, 1));
+      expect(lab.dateKind, DocumentDateKind.collection);
+    });
+
+    test('the specific label wins over a plain "Date"', () {
+      final r = _run(_rx('Date: 03/09/2026\nVisit date: 01/09/2026'));
+      expect(r.date.value, DateTime(2026, 9, 1));
+      expect(r.dateKind, DocumentDateKind.consultation);
+    });
+
+    test('a birth date is never the document date or its kind', () {
+      for (final line in ['DOB: 12/03/1980', 'Date of Birth: 12/03/1980', 'DATE OF BIRTH: 12/03/1980', 'UHID: 1 D.O.B: 12/03/1980']) {
+        final r = _run(_rx('$line\nVisit date: 01/09/2026'));
+        expect(r.date.value, DateTime(2026, 9, 1), reason: line);
+        expect(r.dateKind, DocumentDateKind.consultation, reason: line);
+        final only = _run(_rx(line));
+        expect(only.date.value, isNull, reason: '$line alone');
+        expect(only.dateKind, isNull, reason: '$line alone');
+      }
+    });
+
+    test('a next visit / follow-up date never becomes a consultation date', () {
+      for (final line in [
+        'Next visit date: 15/12/2026',
+        'NEXT VISIT DATE: 15/12/2026',
+        'UHID: 123 Next Visit Date: 15/12/2026',
+        'Follow-up date: 15/12/2026',
+        'UHID: 123 Follow-up Date: 15/12/2026',
+      ]) {
+        final r = _run(_rx('Date: 01/09/2026\n$line'));
+        expect(r.date.value, DateTime(2026, 9, 1), reason: line);
+        expect(r.dateKind, DocumentDateKind.issue, reason: line);
+        expect(r.followUpDate.value, DateTime(2026, 12, 15), reason: line);
+      }
+    });
+  });
+
+  group('AI date_label', () {
+    final text = _lab('Sample Collected On: 27/11/2025\nReported on: 28/11/2025');
+
+    test('a label written next to the date gives its kind (same table as the rules)', () {
+      final r = _ai(text, date: '2025-11-27', evidence: '27/11/2025', label: 'Sample Collected On');
+      expect(r.date.value, DateTime(2025, 11, 27));
+      expect(r.dateKind, DocumentDateKind.collection);
+      final f = _ai(text, date: '2025-11-27', evidence: 'Sample Collected On: 27/11/2025', label: {'value': 'Collected on'});
+      expect(f.dateKind, DocumentDateKind.collection, reason: 'F-shaped label, evidence with the label in it');
+    });
+
+    test('a label not written in the document, or not next to that date, is no kind', () {
+      expect(_ai(text, date: '2025-11-27', evidence: '27/11/2025', label: 'Visit date').dateKind, isNull);
+      expect(_ai(text, date: '2025-11-27', evidence: '27/11/2025', label: 'Reported on').dateKind, isNull,
+          reason: '"Reported on" is written, but beside another date');
+      expect(_ai(text, date: '2025-11-27', evidence: '27/11/2025', label: 'Patient Name').dateKind, isNull,
+          reason: 'not a date label');
+      expect(_ai(text, date: '2025-11-27', evidence: '27/11/2025').dateKind, isNull, reason: 'no label');
+    });
+
+    test('a label on the line above the date counts', () {
+      final above = _rx('Visit date\n01/09/2026');
+      expect(_ai(above, date: '2026-09-01', evidence: '01/09/2026', label: 'Visit date').dateKind,
+          DocumentDateKind.consultation);
+    });
+
+    test('next visit and birth-date labels are never the document date kind', () {
+      final t = _rx('Next visit date: 15/12/2026');
+      expect(_ai(t, date: '2026-12-15', evidence: '15/12/2026', label: 'Visit date').dateKind, isNull);
+      final dob = _rx('Date of Birth: 12/03/1980');
+      expect(_ai(dob, date: '1980-03-12', evidence: '12/03/1980', label: 'Date').dateKind, isNull);
+    });
+
+    test('a photo has nothing to check the label against: no kind', () {
+      expect(_ai('', date: '2025-11-27', evidence: '27/11/2025', label: 'Collected on', photo: true).dateKind, isNull);
+    });
+
+    test('hybrid: the rules kind wins on the same day', () {
+      final rulesText = _rx('Visit date: 01/09/2026');
+      final rules = _run(rulesText);
+      final ai = _ai(rulesText, date: '2026-09-01', evidence: '01/09/2026', label: 'Rx date');
+      expect(ai.dateKind, isNull, reason: '"Rx date" is not written');
+      final aiVisit = _ai(rulesText, date: '2026-09-01', evidence: '01/09/2026', label: 'Visit date');
+      expect(aiVisit.dateKind, DocumentDateKind.consultation);
+      expect(HybridMedicalExtractor.merge(rulesText, rules, aiVisit).record.dateKind, DocumentDateKind.consultation);
+    });
+
+    test('hybrid: an ungrounded AI label gives no kind', () {
+      final unlabelled = _rx('Seen on 01/09/2026 and 05/09/2026');
+      final ai = _ai(unlabelled, date: '2026-09-05', evidence: '05/09/2026', label: 'Visit date');
+      expect(ai.dateKind, isNull);
+      expect(HybridMedicalExtractor.merge(unlabelled, _run(unlabelled), ai).record.dateKind, isNull);
+    });
+
+    test('hybrid: a grounded AI kind is used for a date only the AI read', () {
+      final t = _rx('Seen 01/09/2026 / Rx date: 05/09/2026');
+      final ai = _ai(t, date: '2026-09-05', evidence: '05/09/2026', label: 'Rx date');
+      expect(ai.dateKind, DocumentDateKind.prescription);
+      final noRulesDate = ExtractedRecord(type: const ExtractedField.found(DocumentType.prescription));
+      final out = HybridMedicalExtractor.merge(t, noRulesDate, ai).record;
+      expect(out.date.value, DateTime(2026, 9, 5));
+      expect(out.dateKind, DocumentDateKind.prescription);
+    });
+  });
+
+  group('relevantDateFor: study and discharge', () {
+    final d = DateTime(2026, 9, 1);
+    test('scan with a study kind -> Study date; discharge summary with a discharge kind -> Discharge date', () {
+      expect(
+        relevantDateFor(RecordCategory.labTests,
+            type: DocumentType.scan, documentDate: d, documentDateKind: DocumentDateKind.study),
+        RelevantDate(d, DateKind.studyDate),
+      );
+      expect(
+        relevantDateFor(RecordCategory.otherRecords,
+            type: DocumentType.dischargeSummary, documentDate: d, documentDateKind: DocumentDateKind.discharge),
+        RelevantDate(d, DateKind.dischargeDate),
+      );
+      expect(
+        relevantDateFor(RecordCategory.otherRecords, type: DocumentType.dischargeSummary, documentDate: d),
+        RelevantDate(d, DateKind.printedOnDocument),
+        reason: 'never inferred from the type',
+      );
     });
   });
 }

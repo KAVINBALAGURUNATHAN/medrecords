@@ -353,12 +353,13 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
     'Patient Name', 'Patient ID', 'Patient', 'Pt. Name', 'Pt Name', 'Pt', 'Child Name', 'Child',
     'Name', 'பெயர்', 'Age / Gender', 'Age/Gender', 'Age / Sex', 'Age/Sex', 'Age',
     'Sex', 'Gender', 'Blood group', 'Referred by', 'Ref. by', 'Ref by', 'Sample ID',
-    'Sample collected', 'Sample collection date', 'Collection date', 'Sample date', 'Specimen collected',
-    'Collected on', 'Collected', 'Reported on', 'Reported',
+    'Sample collected on', 'Sample collected', 'Sample collection date', 'Collection date', 'Date of collection',
+    'Sample date', 'Specimen collected on', 'Specimen collected', 'Collected on', 'Collected', 'Reported on', 'Reported',
     'Report date', 'Treating doctor', 'Attending doctor', 'Referring doctor', 'Ref Doctor', 'Ref. Doctor', 'Doctor',
     'Consultant', 'Physician',
     'Visit date', 'Date of visit', 'Date of consultation', 'Consultation date', 'OPD date', 'Prescription date',
-    'Rx date', 'Study date', 'Bill date', 'Invoice date', 'Receipt date', 'Date of admission',
+    'Rx date', 'Study date', 'Date of study', 'Exam date', 'Examination date', 'Scan date', 'Bill date',
+    'Invoice date', 'Receipt date', 'Date of admission', 'Discharge date', 'Discharged on',
     // Birth-date labels come before "Date" so "Date of Birth" is not read
     // as the document date.
     'Date of discharge', 'Appointment date', 'Date of Birth', 'D.O.B.', 'D.O.B', 'DOB', 'Date', 'Dt', 'Bill number', 'Bill No',
@@ -366,7 +367,7 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
     'MR No', 'MR Number', 'MRN', 'Visit ID', 'Visit No', 'Center location', 'Centre location', 'Branch',
     'Ward / Bed', 'Admitted', 'Discharged', 'Department', 'Dept', 'Hospital', 'Clinic',
     'Payer', 'Accession', 'Modality', 'Booking ref', 'Booked on', 'Time', 'Purpose',
-    'Location', 'Next visit', 'Follow-up date', 'Follow up date', 'Follow-up on',
+    'Location', 'Next visit date', 'Next visit', 'Follow-up date', 'Follow up date', 'Follow-up on',
     'Review on', 'Review date', 'Next review', 'Diagnosis',
   ];
 
@@ -391,6 +392,20 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
     'Date of discharge', 'Date of Birth', 'DOB', 'D.O.B', 'Dt',
   ];
 
+  /// Date labels (and the labels of dates that are NOT the document date,
+  /// so they take their own column) also matched in any case anywhere on a
+  /// line. Longest label wins at a position, so "Next visit date" is never
+  /// read as a "Visit date" and "Date of Birth" never as a "Date".
+  static const _midLineDateLabels = [
+    'Visit date', 'Date of visit', 'Date of consultation', 'Consultation date', 'OPD date', 'Prescription date',
+    'Rx date', 'Sample collected on', 'Sample collected', 'Sample collection date', 'Collection date',
+    'Date of collection', 'Sample date', 'Specimen collected on', 'Specimen collected', 'Collected on',
+    'Reported on', 'Report date', 'Study date', 'Date of study', 'Exam date', 'Examination date', 'Scan date',
+    'Bill date', 'Invoice date', 'Receipt date', 'Appointment date', 'Date of admission', 'Date of discharge',
+    'Discharge date', 'Discharged on', 'Date of Birth', 'Next visit date', 'Next visit', 'Follow-up date',
+    'Follow up date', 'Next review', 'Review date',
+  ];
+
   /// Lower-cased label -> value, first occurrence wins.
   static Map<String, String> _labelledFields(List<String> lines) {
     final fields = <String, String>{};
@@ -400,26 +415,53 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
     }
 
     for (final line in lines) {
+      // The longest label that starts the line ("Sample collected on"
+      // before "Sample collected", "Date of Birth" before "Date").
       String? start;
       for (final label in _lineStartLabels) {
+        if (start != null && label.length <= start.length) continue;
         final re = _colonOnlyLabels.contains(label)
             ? RegExp('^${RegExp.escape(label)}(?=\\s*:)', caseSensitive: false)
             : RegExp('^${RegExp.escape(label)}(?=\\s*[:\\-–]|\\s)', caseSensitive: false);
-        if (re.hasMatch(line)) {
-          start = label;
-          break;
-        }
+        if (re.hasMatch(line)) start = label;
       }
-      if (start == null) continue;
-      final rest = line.substring(start.length).replaceFirst(RegExp(r'^\s*[:\-–]?\s*'), '');
+      // A line that starts with something else may still carry a date
+      // label further on ("SYNTHETIC CLINIC Visit Date: 12/03/2026"); then
+      // only a label followed by a colon or dash counts.
+      final rest = start == null ? ' $line' : line.substring(start.length).replaceFirst(RegExp(r'^\s*[:\-–]?\s*'), '');
 
       // Mid-line labels split the line into columns
       // ("Patient: X IP No: Y Age/Sex: Z"). Longest label wins at a position.
       final splits = <(int, String)>[];
-      for (final label in _midLineLabels) {
-        for (final m in RegExp('(?<=\\s)${RegExp.escape(label)}(?=\\s*:|\\s)').allMatches(rest)) {
+      if (start != null) {
+        for (final label in _midLineLabels) {
+          for (final m in RegExp('(?<=\\s)${RegExp.escape(label)}(?=\\s*:|\\s)').allMatches(rest)) {
+            splits.add((m.start, label));
+          }
+        }
+      }
+      // Date labels in any case ("UHID: 123 VISIT DATE: 12/03/2026"),
+      // followed by a colon, a dash or the date itself.
+      final after = start == null ? r'(?=\s*[:\-–])' : r'(?=\s*[:\-–]|\s+\d)';
+      for (final label in _midLineDateLabels) {
+        for (final m in RegExp('(?<=\\s)${RegExp.escape(label)}$after', caseSensitive: false).allMatches(rest)) {
           splits.add((m.start, label));
         }
+      }
+      if (start == null) {
+        if (splits.isEmpty) continue;
+        // Only the dated columns are read from such a line; the text before
+        // the first label is not a field.
+        splits.sort((a, b) => a.$1 != b.$1 ? a.$1.compareTo(b.$1) : b.$2.length.compareTo(a.$2.length));
+        final cols = <(int, String)>[];
+        for (final s in splits) {
+          if (cols.isEmpty || s.$1 >= cols.last.$1 + cols.last.$2.length) cols.add(s);
+        }
+        for (var i = 0; i < cols.length; i++) {
+          final (at, label) = cols[i];
+          put(label, rest.substring(at + label.length, i + 1 < cols.length ? cols[i + 1].$1 : rest.length));
+        }
+        continue;
       }
       splits.sort((a, b) => a.$1 != b.$1 ? a.$1.compareTo(b.$1) : b.$2.length.compareTo(a.$2.length));
       final columns = <(int, String)>[];
@@ -996,17 +1038,22 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
 
   static const _dateLabelsByType = {
     DocumentType.labReport: [
-      'Collected', 'Collected on', 'Sample collected', 'Sample collection date', 'Collection date', 'Sample date',
-      'Specimen collected', 'Reported', 'Reported on', 'Report date', 'Date', 'Dt',
+      'Collected', 'Collected on', 'Sample collected', 'Sample collected on', 'Sample collection date',
+      'Collection date', 'Date of collection', 'Sample date', 'Specimen collected', 'Specimen collected on',
+      'Reported', 'Reported on', 'Report date', 'Date', 'Dt',
     ],
-    DocumentType.scan: ['Study date', 'Date', 'Dt', 'Reported', 'Report date'],
+    DocumentType.scan: [
+      'Study date', 'Date of study', 'Exam date', 'Examination date', 'Scan date', 'Date', 'Dt', 'Reported',
+      'Report date',
+    ],
     DocumentType.invoice: ['Bill date', 'Invoice date', 'Receipt date', 'Date', 'Dt'],
-    DocumentType.dischargeSummary: ['Discharged', 'Date of discharge', 'Date', 'Dt'],
+    DocumentType.dischargeSummary: ['Discharged', 'Discharged on', 'Date of discharge', 'Discharge date', 'Date', 'Dt'],
     DocumentType.appointment: ['Appointment date', 'Date', 'Dt'],
   };
+  // A specific consultation / prescription label wins over a plain "Date".
   static const _defaultDateLabels = [
-    'Date', 'Dt', 'Visit date', 'Date of visit', 'Date of consultation', 'Consultation date', 'OPD date',
-    'Prescription date', 'Rx date', 'Report date', 'Reported', 'Collected', 'Study date', 'Bill date',
+    'Visit date', 'Date of visit', 'Date of consultation', 'Consultation date', 'OPD date',
+    'Prescription date', 'Rx date', 'Date', 'Dt', 'Report date', 'Reported', 'Collected', 'Study date', 'Bill date',
   ];
 
   static ({DateTime value, bool ambiguous, bool labelled, String? label, String sourceLine})? _documentDate(
@@ -1053,7 +1100,7 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
   static final _spacedDate = RegExp(r'\b(\d)\s?(\d)?\s*/\s*(\d)\s?(\d)?\s*/\s*(\d{4})\b');
 
   static const _followUpLabels = [
-    'Next visit', 'Follow-up date', 'Follow up date', 'Follow-up on', 'Review on',
+    'Next visit date', 'Next visit','Follow-up date', 'Follow up date', 'Follow-up on', 'Review on',
     'Review date', 'Next review',
   ];
 

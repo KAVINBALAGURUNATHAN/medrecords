@@ -117,5 +117,7 @@
   "recFilterHospital": "Hospital or clinic",
   "recAnyHospital": "Any hospital",
   "recKindConsultation": "Consultation date",
-  "recKindPrescription": "Prescription date"
+  "recKindPrescription": "Prescription date",
+  "recKindStudy": "Study date",
+  "recKindDischarge": "Discharge date"
 }

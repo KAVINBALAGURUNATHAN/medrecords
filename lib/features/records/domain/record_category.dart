@@ -69,6 +69,14 @@ enum DateKind {
 
   /// The date printed as "Prescription date" / "Rx date".
   prescriptionDate,
+
+  /// The date a scan was done ("Study date", "Exam date", "Scan date").
+  /// Only from a printed label.
+  studyDate,
+
+  /// The discharge date ("Date of discharge") of a discharge summary.
+  /// Only from a printed label.
+  dischargeDate,
 }
 
 /// The date a record is filed under, and what kind of date it is. [date]
@@ -117,7 +125,9 @@ DateTime? _day(DateTime? d) => d == null ? null : DateTime(d.year, d.month, d.da
 /// date is filed but labelled by that kind: collection -> "Collection
 /// date", report -> "Report date", consultation -> "Consultation date",
 /// prescription -> "Prescription date", bill -> "Bill date", appointment
-/// -> "Appointment date", issue (a plain "Date:") -> "Date on document".
+/// -> "Appointment date", study (a scan's "Study date") -> "Study date",
+/// discharge ("Date of discharge") -> "Discharge date", issue (a plain
+/// "Date:") -> "Date on document".
 /// A null kind (records saved before v18, unlabelled dates) keeps the
 /// rules above unchanged.
 /// Never [MedicalDocument.createdAt] (the upload date): a record without a
@@ -177,6 +187,8 @@ DateKind? _labelled(DocumentDateKind? kind) => switch (kind) {
       DocumentDateKind.prescription => DateKind.prescriptionDate,
       DocumentDateKind.bill => DateKind.billDate,
       DocumentDateKind.appointment => DateKind.appointmentDate,
+      DocumentDateKind.study => DateKind.studyDate,
+      DocumentDateKind.discharge => DateKind.dischargeDate,
       DocumentDateKind.issue => DateKind.printedOnDocument,
     };
 

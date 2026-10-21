@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import '../../../core/security/app_logger.dart';
+import '../../documents/domain/document_date_kind.dart';
 import '../../documents/domain/document_type.dart';
 import '../../documents/domain/medical_details.dart';
 import '../../trends/domain/lab_values.dart';
@@ -235,9 +236,7 @@ class _Merge {
       type: type,
       title: _text('title', r.title, l.title),
       date: date,
-      // The kind comes only from the label the rules read next to the
-      // date; kept only when the merged date is that same date.
-      dateKind: date.value != null && r.date.value != null && _sameDay(date.value!, r.date.value!) ? r.dateKind : null,
+      dateKind: _dateKind(date),
       doctor: _text('doctor', r.doctor, l.doctor),
       // The role comes only from a label written in the document.
       doctorRole: r.doctorRole ?? l.doctorRole,
@@ -405,6 +404,20 @@ class _Merge {
   }
 
   // ----------------------------------------------------------------- dates
+
+  /// The kind of the merged document date, only ever from a printed label:
+  /// the rules' kind when the merged date is the date the rules read; the
+  /// AI's kind (already grounded: its label is written next to that date)
+  /// when the rules read no kind for that day or the date came from the AI
+  /// only. Never from the document type.
+  DocumentDateKind? _dateKind(ExtractedField<DateTime> date) {
+    final d = date.value;
+    if (d == null) return null;
+    final fromRules = r.date.value != null && _sameDay(d, r.date.value!);
+    final fromAi = l.date.value != null && _sameDay(d, l.date.value!);
+    if (fromRules && r.dateKind != null) return r.dateKind;
+    return fromAi ? l.dateKind : null;
+  }
 
   ExtractedField<DateTime> _date(
     String field,

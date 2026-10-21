@@ -45,6 +45,8 @@ String dateKindLabel(DateKind kind, AppLocalizations l) => switch (kind) {
       DateKind.printedOnDocument => l.recKindPrinted,
       DateKind.consultationDate => l.recKindConsultation,
       DateKind.prescriptionDate => l.recKindPrescription,
+      DateKind.studyDate => l.recKindStudy,
+      DateKind.dischargeDate => l.recKindDischarge,
     };
 
 /// "Collection date", "Consultation date", "Date on document" (issue).
@@ -55,6 +57,8 @@ String documentDateKindLabel(DocumentDateKind kind, AppLocalizations l) => switc
       DocumentDateKind.prescription => l.recKindPrescription,
       DocumentDateKind.bill => l.recKindBill,
       DocumentDateKind.appointment => l.recKindAppointment,
+      DocumentDateKind.study => l.recKindStudy,
+      DocumentDateKind.discharge => l.recKindDischarge,
       DocumentDateKind.issue => l.recKindPrinted,
     };
 
