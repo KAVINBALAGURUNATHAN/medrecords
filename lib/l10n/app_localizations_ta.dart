@@ -1990,6 +1990,101 @@ class AppLocalizationsTa extends AppLocalizations {
   String get recordsScreenTitle => 'பதிவுகள்';
 
   @override
+  String idNameOnDocument(String name) {
+    return 'ஆவணத்தில் உள்ள பெயர்: $name';
+  }
+
+  @override
+  String idSelectedPerson(String name) {
+    return 'தேர்ந்தெடுத்தவர்: $name';
+  }
+
+  @override
+  String get idMatchesProfile => 'சுயவிவரப் பெயருடன் பொருந்துகிறது';
+
+  @override
+  String get idMismatchTitle => 'நோயாளியின் பெயர் பொருந்தவில்லை';
+
+  @override
+  String get idMismatchBody =>
+      'இந்த ஆவணம் வேறொருவருடையதாகத் தெரிகிறது. சேமிப்பதற்கு முன் சரியான குடும்ப உறுப்பினரைத் தேர்ந்தெடுங்கள்.';
+
+  @override
+  String get idChooseAnother => 'வேறு நோயாளியைத் தேர்ந்தெடு';
+
+  @override
+  String get idCancelImport => 'சேர்ப்பதை ரத்து செய்';
+
+  @override
+  String get idConfirmDespite => 'பெயர் வேறுபட்டாலும் உறுதிசெய்';
+
+  @override
+  String idConfirmTitle(String name) {
+    return '$name பெயரில் சேமிக்கவா?';
+  }
+
+  @override
+  String idConfirmBody(String docName, String name) {
+    return 'ஆவணத்தில் உள்ள பெயர் ($docName) $name அவர்களின் சுயவிவரத்தில் உள்ள பெயரிலிருந்து வேறுபடுகிறது. இது $name அவர்களின் பதிவு என்று உறுதியாகத் தெரிந்தால் மட்டுமே தொடருங்கள் (எ.கா. மருத்துவமனை பெயரை வேறு விதமாக எழுதியிருந்தால்).';
+  }
+
+  @override
+  String idConfirmYes(String name) {
+    return 'ஆம், இது $name அவர்களின் பதிவு';
+  }
+
+  @override
+  String idConfirmedDespite(String name) {
+    return 'இது $name அவர்களின் பதிவு என்று நீங்கள் உறுதிசெய்தீர்கள்.';
+  }
+
+  @override
+  String get idNotFoundTitle => 'ஆவணத்தில் நோயாளியின் பெயர் இல்லை';
+
+  @override
+  String get idUnclearTitle =>
+      'நோயாளியின் பெயரைத் தெளிவாகப் படிக்க முடியவில்லை';
+
+  @override
+  String idReadAs(String name) {
+    return 'படித்தது: $name';
+  }
+
+  @override
+  String get idCheckPersonHint =>
+      'சேமிப்பதற்கு முன் இந்தப் பதிவு சரியான நபருடையதா என்று பாருங்கள்.';
+
+  @override
+  String idThisIsFor(String name) {
+    return 'இது $name அவர்களுக்கானது';
+  }
+
+  @override
+  String idConfirmedFor(String name) {
+    return 'உறுதிசெய்யப்பட்டது: இந்தப் பதிவு $name அவர்களுக்கானது.';
+  }
+
+  @override
+  String get idSaveBlocked =>
+      'சேமிப்பதற்கு முன் இது யாருடைய பதிவு என்று உறுதிசெய்யுங்கள்.';
+
+  @override
+  String get idNameMatches => 'பெயர் பொருந்துகிறது';
+
+  @override
+  String idMoveBody(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count பதிவுகளில் உள்ள பெயர்கள் $name அவர்களின் சுயவிவரப் பெயரிலிருந்து வேறுபடுகின்றன.',
+      one:
+          'இந்தப் பதிவில் உள்ள பெயர் $name அவர்களின் சுயவிவரப் பெயரிலிருந்து வேறுபடுகிறது.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get medDoseStatusTaken => 'எடுக்கப்பட்டது';
 
   @override
@@ -4190,7 +4285,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get recViewSwitchLabel => 'பதிவுகளை எப்படிக் காட்ட வேண்டும்';
 
   @override
-  String get recCatLabTests => 'லேப் பரிசோதனைகள்';
+  String get recCatLabTests => 'லேப் ரிப்போர்ட்டுகள்';
 
   @override
   String get recCatLabTestsHint => 'இரத்தப் பரிசோதனை, ஸ்கேன், எக்ஸ்-ரே';
@@ -4200,12 +4295,6 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get recCatBillsHint => 'மருத்துவமனை பில், மருந்தகம் ரசீது';
-
-  @override
-  String get recCatAppointments => 'டாக்டர் சந்திப்புகள்';
-
-  @override
-  String get recCatAppointmentsHint => 'சந்திப்புச் சீட்டுகள், அமைத்த வருகைகள்';
 
   @override
   String get recCatPrescriptions => 'மருந்துச் சீட்டு & மருந்துகள்';
@@ -4218,7 +4307,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get recCatOtherHint =>
-      'டிஸ்சார்ஜ் சுருக்கம், தடுப்பூசி, பரிந்துரைக் கடிதம்';
+      'டிஸ்சார்ஜ் சுருக்கம், தடுப்பூசி, பரிந்துரைக் கடிதம், சந்திப்புச் சீட்டு';
 
   @override
   String recCount(int count) {

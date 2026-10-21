@@ -77,7 +77,6 @@ void main() {
     'appointment details': (_) => const AppointmentDetailsScreen(appointmentId: 1),
     'appointment form': (a) => AppointmentFormScreen.edit(existing: a, startWithReminder: true),
     'Appointments list': (_) => const AppointmentsScreen(),
-    'timeline entry': (_) => const TimelineScreen(),
   };
 
   final origins = {

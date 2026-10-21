@@ -4,6 +4,8 @@ import '../../../core/database/app_database.dart';
 import '../../../core/security/app_logger.dart';
 import '../../../core/storage/document_file_store.dart';
 import '../../../core/utils/clock_time.dart';
+import '../../people/domain/patient_identity.dart';
+import '../../people/domain/person.dart';
 import '../../records/data/drift_hospital_repository.dart';
 import '../../records/data/record_ownership.dart';
 import '../domain/document_date_kind.dart';
@@ -118,6 +120,12 @@ class DriftDocumentRepository implements DocumentRepository {
     final extension = _extensionOf(sourcePath);
     final kind = DocumentFileKind.fromExtension(extension);
     if (kind == null) throw UnsupportedDocumentFormatException(extension);
+    // Whose record: checked before anything is copied or written.
+    enforceIdentity(
+      person: await _person(metadata.personId),
+      savedName: metadata.patientName,
+      resolution: metadata.identity,
+    );
 
     // File first, then the rows: the DB never references a missing file.
     final ref = await _files.importCopy(sourcePath, extension: extension);
@@ -186,6 +194,25 @@ class DriftDocumentRepository implements DocumentRepository {
     final id = document.id;
     await _db.transaction(() async {
       final stored = await (_db.select(_db.documents)..where((d) => d.id.equals(id))).getSingleOrNull();
+      if (stored != null) {
+        // Moved to another person: both the saved and the new patient name
+        // must belong to them. Same person: only a changed name is checked
+        // (records saved earlier were settled when they were saved).
+        if (stored.personId != metadata.personId) {
+          enforceIdentity(
+            person: await _person(metadata.personId),
+            savedName: metadata.patientName,
+            storedName: stored.patientName,
+            resolution: metadata.identity,
+          );
+        } else if (normalizePersonName(stored.patientName) != normalizePersonName(metadata.patientName)) {
+          enforceIdentity(
+            person: await _person(metadata.personId),
+            savedName: metadata.patientName,
+            resolution: metadata.identity,
+          );
+        }
+      }
       final hospital = _blankToNull(metadata.hospital);
       // Same printed hospital: keep its filing (the user may have merged
       // or renamed hospitals). Changed: filed by the new name.
@@ -314,14 +341,25 @@ class DriftDocumentRepository implements DocumentRepository {
   }
 
   @override
-  Future<void> assignPerson(int documentId, int? personId) async {
+  Future<void> assignPerson(int documentId, int? personId, {IdentityResolution? identity}) async {
     await _db.transaction(() async {
+      final stored = await (_db.select(_db.documents)..where((d) => d.id.equals(documentId))).getSingleOrNull();
+      if (stored != null && stored.personId != personId) {
+        enforceIdentity(person: await _person(personId), savedName: stored.patientName, resolution: identity);
+      }
       await (_db.update(_db.documents)..where((d) => d.id.equals(documentId)))
           .write(DocumentsCompanion(personId: Value(personId)));
       // A record never stays in another person's visit.
       await RecordOwnership.dropForeignVisitLinks(_db);
     });
     AppLogger.event('document_person_assigned');
+  }
+
+  /// The family member [id] as stored now (the name the check compares).
+  Future<Person?> _person(int? id) async {
+    if (id == null) return null;
+    final row = await (_db.select(_db.people)..where((p) => p.id.equals(id))).getSingleOrNull();
+    return row == null ? null : Person(id: row.id, name: row.name, relation: row.relation, createdAt: row.createdAt);
   }
 
   @override

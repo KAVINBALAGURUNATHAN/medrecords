@@ -187,6 +187,8 @@ void main() {
       await _settle(tester);
 
       expect(find.text('For: Kanimozhi'), findsOneWidget);
+      await tester.tap(find.text('This is for Kanimozhi'));
+      await _settle(tester);
       await tester.enterText(find.widgetWithText(TextFormField, 'Title'), 'Shared report');
       await tester.tap(find.text('Save Record'));
       await _settle(tester);

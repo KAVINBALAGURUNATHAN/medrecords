@@ -3,6 +3,8 @@ import 'dart:typed_data';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../helpers/identity.dart';
 import 'package:medrecords/core/database/app_database.dart';
 import 'package:medrecords/core/storage/local_document_file_store.dart';
 import 'package:medrecords/features/documents/data/drift_document_repository.dart';
@@ -44,7 +46,7 @@ void main() {
         title: 'Prescription',
         doctor: 'Dr Test',
         documentDate: DateTime(2026, 9, 20),
-        personId: personId,
+        personId: personId, identity: chosenBy(personId),
         medicines: const [Medicine(name: 'Test tablet 500 mg', dosage: '1 tablet', frequency: '1-0-1', duration: 'x 5 days')],
       ),
     );

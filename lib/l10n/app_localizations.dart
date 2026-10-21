@@ -3284,6 +3284,132 @@ abstract class AppLocalizations {
   /// **'Medical Records'**
   String get recordsScreenTitle;
 
+  /// No description provided for @idNameOnDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Name on document: {name}'**
+  String idNameOnDocument(String name);
+
+  /// No description provided for @idSelectedPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected: {name}'**
+  String idSelectedPerson(String name);
+
+  /// No description provided for @idMatchesProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Matches the profile name'**
+  String get idMatchesProfile;
+
+  /// No description provided for @idMismatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Patient name mismatch'**
+  String get idMismatchTitle;
+
+  /// No description provided for @idMismatchBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This document seems to be for someone else. Choose the right family member before saving.'**
+  String get idMismatchBody;
+
+  /// No description provided for @idChooseAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another patient'**
+  String get idChooseAnother;
+
+  /// No description provided for @idCancelImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel import'**
+  String get idCancelImport;
+
+  /// No description provided for @idConfirmDespite.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm identity despite mismatch'**
+  String get idConfirmDespite;
+
+  /// No description provided for @idConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save under {name}?'**
+  String idConfirmTitle(String name);
+
+  /// No description provided for @idConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The name on the document ({docName}) is different from the name in {name}\'s profile. Continue only if you are sure this is {name}\'s record, for example when the hospital spelled the name differently.'**
+  String idConfirmBody(String docName, String name);
+
+  /// No description provided for @idConfirmYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, it is {name}\'s record'**
+  String idConfirmYes(String name);
+
+  /// No description provided for @idConfirmedDespite.
+  ///
+  /// In en, this message translates to:
+  /// **'You confirmed this is {name}\'s record.'**
+  String idConfirmedDespite(String name);
+
+  /// No description provided for @idNotFoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Patient name not found on the document'**
+  String get idNotFoundTitle;
+
+  /// No description provided for @idUnclearTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Patient name couldn\'t be read clearly'**
+  String get idUnclearTitle;
+
+  /// No description provided for @idReadAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Read as: {name}'**
+  String idReadAs(String name);
+
+  /// No description provided for @idCheckPersonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Check that this record is for the right person before saving.'**
+  String get idCheckPersonHint;
+
+  /// No description provided for @idThisIsFor.
+  ///
+  /// In en, this message translates to:
+  /// **'This is for {name}'**
+  String idThisIsFor(String name);
+
+  /// No description provided for @idConfirmedFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed: this record is for {name}.'**
+  String idConfirmedFor(String name);
+
+  /// No description provided for @idSaveBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Check whose record this is before saving.'**
+  String get idSaveBlocked;
+
+  /// No description provided for @idNameMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Name matches'**
+  String get idNameMatches;
+
+  /// No description provided for @idMoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{The name on this record is different from {name}\'s profile name.} other{The names on {count} of these records are different from {name}\'s profile name.}}'**
+  String idMoveBody(int count, String name);
+
   /// No description provided for @medDoseStatusTaken.
   ///
   /// In en, this message translates to:
@@ -6515,7 +6641,7 @@ abstract class AppLocalizations {
   /// No description provided for @recCatLabTests.
   ///
   /// In en, this message translates to:
-  /// **'Lab tests'**
+  /// **'Lab reports'**
   String get recCatLabTests;
 
   /// No description provided for @recCatLabTestsHint.
@@ -6535,18 +6661,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hospital bills, pharmacy receipts'**
   String get recCatBillsHint;
-
-  /// No description provided for @recCatAppointments.
-  ///
-  /// In en, this message translates to:
-  /// **'Appointments'**
-  String get recCatAppointments;
-
-  /// No description provided for @recCatAppointmentsHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Appointment slips and scheduled visits'**
-  String get recCatAppointmentsHint;
 
   /// No description provided for @recCatPrescriptions.
   ///
@@ -6569,7 +6683,7 @@ abstract class AppLocalizations {
   /// No description provided for @recCatOtherHint.
   ///
   /// In en, this message translates to:
-  /// **'Discharge summaries, vaccinations, referrals'**
+  /// **'Discharge summaries, vaccinations, referrals, appointment slips'**
   String get recCatOtherHint;
 
   /// No description provided for @recCount.

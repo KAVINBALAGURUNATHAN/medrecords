@@ -3,6 +3,8 @@ import 'dart:typed_data';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../helpers/identity.dart';
 import 'package:medrecords/core/database/app_database.dart';
 import 'package:medrecords/core/storage/local_document_file_store.dart';
 import 'package:medrecords/features/appointments/data/drift_appointment_repository.dart';
@@ -208,7 +210,7 @@ void main() {
           followUpDate: _day,
           followUpTime: '10:00',
           hospital: 'Test Clinic',
-          personId: personId,
+          personId: personId, identity: chosenBy(personId),
         ),
       );
     }
@@ -248,8 +250,10 @@ void main() {
       );
       expect(_ids(dup), [saved.id]);
 
-      // The letter itself stays in Records under Appointments and opens.
-      final entries = await DriftRecordsBrowser(db).entries(PersonFilter.person(asha.id), category: RecordCategory.appointments);
+      // The letter itself stays in Records under Other records and opens;
+      // the scheduled visit is not a record.
+      final entries = await DriftRecordsBrowser(db).entries(PersonFilter.person(asha.id), category: RecordCategory.otherRecords);
+      expect(entries.where((e) => e.source == RecordSource.appointment), isEmpty);
       final docEntry = entries.where((e) => e.source == RecordSource.document).single;
       expect(docEntry.id, doc.id);
       expect((await documents.findById(docEntry.id))?.type, DocumentType.appointment);

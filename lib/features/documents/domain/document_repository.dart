@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import '../../people/domain/patient_identity.dart';
 import 'medical_document.dart';
 
 class UnsupportedDocumentFormatException implements Exception {
@@ -33,6 +34,13 @@ abstract interface class DocumentRepository {
   /// A document whose original file has exactly this SHA-256, if any.
   Future<MedicalDocument?> findByContentHash(String contentHash);
 
+  /// Saving for a person the document does not name, or without a clear
+  /// name, throws `IdentityNotResolvedException` unless
+  /// [NewDocumentMetadata.identity] covers it (see `enforceIdentity`).
+  /// Applies to [importDocument], [updateDocument] (when the person or the
+  /// patient name changes) and [assignPerson]. Restoring a backup does not
+  /// go through this interface.
+  ///
   /// Copies the file at [sourcePath] into private storage and records its
   /// metadata and structured details. The source file is never modified.
   /// If any step fails, no partial record or orphan file is left behind.
@@ -49,8 +57,10 @@ abstract interface class DocumentRepository {
   Future<MedicalDocument> updateDocument(MedicalDocument document, NewDocumentMetadata metadata);
 
   /// Sets (or with null, clears) the family member a record belongs to.
-  /// Nothing else about the record changes.
-  Future<void> assignPerson(int documentId, int? personId);
+  /// Nothing else about the record changes. Moving it to a person whose
+  /// name differs from the record's patient name (or a record without one)
+  /// needs [identity].
+  Future<void> assignPerson(int documentId, int? personId, {IdentityResolution? identity});
 
   /// The original file contents, byte-for-byte as imported.
   Future<Uint8List> readOriginal(MedicalDocument document);

@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:medrecords/features/appointments/domain/appointment.dart';
 import 'package:medrecords/features/documents/domain/document_type.dart';
 import 'package:medrecords/features/documents/domain/medical_details.dart';
 import 'package:medrecords/features/documents/domain/medical_document.dart';
@@ -49,7 +48,10 @@ void main() {
       expect(c(DocumentType.labReport), RecordCategory.labTests);
       expect(c(DocumentType.scan), RecordCategory.labTests);
       expect(c(DocumentType.invoice), RecordCategory.billsReceipts);
-      expect(c(DocumentType.appointment), RecordCategory.appointments);
+      expect(c(DocumentType.appointment), RecordCategory.otherRecords);
+      // Scheduled visits are not records: there is no Appointments category.
+      expect(RecordCategory.values.map((c) => c.name),
+          ['labTests', 'billsReceipts', 'prescriptionsMedicines', 'otherRecords']);
       expect(c(DocumentType.prescription), RecordCategory.prescriptionsMedicines);
       expect(c(DocumentType.doctorVisit, meds: true), RecordCategory.prescriptionsMedicines);
       expect(c(DocumentType.doctorVisit), RecordCategory.otherRecords);
@@ -103,13 +105,6 @@ void main() {
         final r = relevantDateOfDocument(doc(t));
         expect(r.isUnknown, isTrue, reason: '${t.name}: no printed date -> date unknown, not the upload date');
       }
-      final appt = Appointment(
-        id: 1,
-        date: DateTime(2026, 11, 5),
-        createdAt: DateTime(2026, 10, 1),
-        updatedAt: DateTime(2026, 10, 1),
-      );
-      expect(relevantDateOfAppointment(appt), RelevantDate(DateTime(2026, 11, 5), DateKind.appointmentDate));
     });
   });
 }

@@ -277,7 +277,7 @@ Total Amount 500.00
 
     test('an appointment slip still files under its stated appointment day', () {
       final rd = relevantDateFor(
-        RecordCategory.appointments,
+        RecordCategory.otherRecords,
         type: DocumentType.appointment,
         documentDate: d,
         documentDateKind: DocumentDateKind.issue,

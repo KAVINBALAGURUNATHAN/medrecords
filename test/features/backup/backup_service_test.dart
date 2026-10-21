@@ -5,6 +5,8 @@ import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:drift_dev/api/migrations_native.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../helpers/identity.dart';
 import 'package:medrecords/core/database/app_database.dart';
 import 'package:medrecords/core/database/database_encryption.dart';
 import 'package:medrecords/core/security/encryption_keys.dart';
@@ -92,7 +94,7 @@ void main() {
         type: DocumentType.labReport,
         title: title,
         documentDate: DateTime(2026, 9, 1),
-        personId: personId,
+        personId: personId, identity: chosenBy(personId),
         labResults: labs,
         referenceSections: refs,
         followUpDate: followUpDate,
@@ -258,7 +260,7 @@ void main() {
         title: 'Rx',
         documentDate: DateTime(2026, 9, 15),
         followUpInstructions: 'Review after 4 weeks',
-        personId: asha.id,
+        personId: asha.id, identity: chosenBy(asha.id),
       ),
     );
     await appointments.add(AppointmentDraft(
@@ -604,7 +606,7 @@ void main() {
         hospital: 'Apollo Hospitals Pvt Ltd',
         facilityLocation: 'Synthetic Road',
         documentDate: DateTime(2026, 9, 1),
-        personId: asha.id,
+        personId: asha.id, identity: chosenBy(asha.id),
       ),
     );
     final ap = await appointments.add(

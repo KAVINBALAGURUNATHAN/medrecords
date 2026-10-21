@@ -116,7 +116,7 @@ void main() {
       final items = timelineEntries([
         _doc(1, 'Old report', report: DateTime(2025, 3, 10), uploaded: today),
         _doc(2, 'Recent bill', type: DocumentType.invoice, date: DateTime(2026, 9, 1), uploaded: DateTime(2026, 1, 1)),
-      ], const []);
+      ]);
       expect(_ids(items), ['2026-09', 'd2', '2025-03', 'd1']);
     });
 
@@ -127,23 +127,8 @@ void main() {
         _doc(2, 'B', date: DateTime(2026, 8, 20), report: DateTime(2026, 9, 2)),
         _doc(3, 'C', type: DocumentType.prescription, date: DateTime(2026, 8, 5), uploaded: DateTime(2026, 8, 6)),
         _doc(4, 'D', type: DocumentType.invoice, date: DateTime(2026, 9, 1)),
-      ], const []);
+      ]);
       expect(_ids(items), ['2026-09', 'd4', '2026-08', 'd2', 'd3', 'd1']);
-    });
-
-    test('appointments are placed on their scheduled day among documents, before that day\'s records', () {
-      final items = timelineEntries(
-        [
-          _doc(1, 'Sep', date: DateTime(2026, 9, 1)),
-          _doc(2, 'Jul', date: DateTime(2026, 7, 1)),
-          _doc(3, 'Same day', date: DateTime(2026, 8, 15)),
-        ],
-        [
-          _appt(10, DateTime(2026, 8, 15)),
-          _appt(11, DateTime(2026, 11, 3)),
-        ],
-      );
-      expect(_ids(items), ['2026-11', 'a11', '2026-09', 'd1', '2026-08', 'a10', 'd3', '2026-07', 'd2']);
     });
 
     test('records without a date go to a separate section at the end, not sorted by upload', () {
@@ -154,24 +139,21 @@ void main() {
         _doc(3, 'Alpha note', type: DocumentType.other, uploaded: DateTime(2025, 1, 1)),
         // An appointment slip with neither its appointment date nor a printed date.
         _doc(4, 'Slip', type: DocumentType.appointment, uploaded: today),
-      ], const []);
+      ]);
       expect(_ids(items), ['2026-01', 'd2', '?', 'd3', 'd4', 'd1']);
     });
 
-    test('no duplicates: a record listed twice is shown once; a visit and its record are one entry each', () {
+    test('no duplicates: a record listed twice is shown once; documents only', () {
       final rx = _doc(1, 'Prescription', type: DocumentType.prescription, date: DateTime(2026, 9, 1));
-      final items = timelineEntries(
-        [rx, rx, _doc(2, 'Lab', date: DateTime(2026, 9, 1))],
-        [_appt(10, DateTime(2026, 9, 20), sourceDocumentId: 1)],
-      );
-      expect(_ids(items), ['2026-09', 'a10', 'd2', 'd1']);
+      final items = timelineEntries([rx, rx, _doc(2, 'Lab', date: DateTime(2026, 9, 1))]);
+      expect(_ids(items), ['2026-09', 'd2', 'd1']);
     });
 
     test('an appointment slip is filed under the appointment date it states', () {
       final items = timelineEntries([
         _doc(1, 'Slip', type: DocumentType.appointment, date: DateTime(2026, 9, 1), followUp: DateTime(2026, 11, 2)),
         _doc(2, 'Lab', date: DateTime(2026, 10, 1)),
-      ], const []);
+      ]);
       expect(_ids(items), ['2026-11', 'd1', '2026-10', 'd2']);
     });
   });
@@ -207,7 +189,7 @@ void main() {
       expect(tester.getTopLeft(find.text('Undated note')).dy, greaterThan(header));
     });
 
-    testWidgets('patient isolation: only the active person\'s records and visits', (tester) async {
+    testWidgets('patient isolation: only the active person\'s records; no scheduled visits', (tester) async {
       final people = [
         Person(id: 1, name: 'Synthetic Asha', createdAt: DateTime(2026, 1, 1)),
         Person(id: 2, name: 'Synthetic Ravi', createdAt: DateTime(2026, 1, 1)),
@@ -227,7 +209,7 @@ void main() {
       );
       await switchPerson(tester, 'Synthetic Asha');
       expect(find.text('Asha lab'), findsOneWidget);
-      expect(find.text('Dr. Asha Visit'), findsOneWidget);
+      expect(find.text('Dr. Asha Visit'), findsNothing, reason: 'scheduled visits are not on the Timeline');
       expect(find.text('Ravi lab'), findsNothing);
       expect(find.text('Ravi undated'), findsNothing);
       expect(find.text('Dr. Ravi Visit'), findsNothing);

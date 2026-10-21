@@ -4,15 +4,11 @@ import '../../../app_scope.dart';
 import '../../../core/security/app_logger.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/app_clock.dart';
-import '../../../core/utils/clock_time.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../core/widgets/buttons.dart';
-import '../../../core/widgets/icon_well.dart';
 import '../../../core/widgets/motion.dart';
 import '../../../core/widgets/option_chip.dart';
 import '../../../core/widgets/states.dart';
-import '../../appointments/domain/appointment.dart';
-import '../../appointments/presentation/appointment_flows.dart';
 import '../../documents/domain/document_query.dart';
 import '../../documents/domain/document_type.dart';
 import '../../documents/domain/medical_document.dart';
@@ -49,7 +45,6 @@ class _TimelineScreenState extends State<TimelineScreen> with ActivePersonState 
   Stream<List<MedicalDocument>>? _documents;
   Stream<List<Person>>? _people;
   Stream<Map<int, EmergencyDetails>>? _emergency;
-  Stream<List<Appointment>>? _appointments;
   DocumentQuery _filters = const DocumentQuery();
   /// Whose records are shown: the app-wide active person.
   PersonFilter get _person => activePerson;
@@ -88,23 +83,14 @@ class _TimelineScreenState extends State<TimelineScreen> with ActivePersonState 
     );
   }
 
-  _TimelineList _timelineList(List<MedicalDocument> visible, List<Person> people, List<Appointment> appointments) {
+  _TimelineList _timelineList(List<MedicalDocument> visible, List<Person> people) {
     final cached = _list;
-    if (cached != null &&
-        identical(cached.documents, visible) &&
-        identical(cached.people, people) &&
-        identical(cached.allAppointments, appointments) &&
-        cached.person == _person &&
-        cached.showAppointments == !_filters.hasFilters) {
+    if (cached != null && identical(cached.documents, visible) && identical(cached.people, people)) {
       return cached;
     }
     return _list = _TimelineList(
       documents: visible,
       people: people,
-      allAppointments: appointments,
-      person: _person,
-      // Appointments are shown on their date when no record filter is on.
-      showAppointments: !_filters.hasFilters,
       onOpen: (d) => _push(DocumentDetailsScreen(document: d)),
     );
   }
@@ -115,7 +101,6 @@ class _TimelineScreenState extends State<TimelineScreen> with ActivePersonState 
     final scope = AppScope.of(context);
     _documents ??= scope.documents.watchSummaries();
     _people ??= scope.people?.watchAll();
-    _appointments ??= scope.appointments?.watchAll();
     // Emergency cards belong to people: shown only with family members.
     if (scope.people != null) {
       _emergency ??= scope.emergency?.watchAll();
@@ -166,18 +151,9 @@ class _TimelineScreenState extends State<TimelineScreen> with ActivePersonState 
         }
         return StreamBuilder<Map<int, EmergencyDetails>>(
           stream: _emergency,
-          builder: (context, cardsSnap) => StreamBuilder<List<Appointment>>(
-            stream: _appointments,
-            builder: (context, apptSnap) => StreamBuilder<List<MedicalDocument>>(
-              stream: _documents,
-              builder: (context, snapshot) => _buildScaffold(
-                context,
-                snapshot,
-                people,
-                cardsSnap.data ?? const {},
-                apptSnap.data ?? const <Appointment>[],
-              ),
-            ),
+          builder: (context, cardsSnap) => StreamBuilder<List<MedicalDocument>>(
+            stream: _documents,
+            builder: (context, snapshot) => _buildScaffold(context, snapshot, people, cardsSnap.data ?? const {}),
           ),
         );
       },
@@ -189,7 +165,6 @@ class _TimelineScreenState extends State<TimelineScreen> with ActivePersonState 
     AsyncSnapshot<List<MedicalDocument>> snapshot,
     List<Person>? people,
     Map<int, EmergencyDetails> cards,
-    List<Appointment> appointments,
   ) {
     final all = snapshot.data;
     final canEmergency = _emergency != null;
@@ -248,9 +223,8 @@ class _TimelineScreenState extends State<TimelineScreen> with ActivePersonState 
               onChanged: (q) => setState(() => _filters = q),
             ),
           Expanded(
-            child: visible.isNotEmpty ||
-                    (!_filters.hasFilters && appointments.any((a) => _person.matchesPersonId(a.personId)))
-                ? _timelineList(visible, people ?? const [], appointments)
+            child: visible.isNotEmpty
+                ? _timelineList(visible, people ?? const [])
                 : forPerson.isEmpty
                 ? EmptyState(
                     icon: AppIcons.personSearch,
@@ -578,12 +552,12 @@ class _UndatedHeader {
 
 /// The timeline's order: documents by when the medical event happened
 /// ([relevantDateOfDocument]: report / collection / bill / appointment /
-/// printed date), newest first, ties newest id first; appointments merged
-/// in on their scheduled day (before that day's records). Documents with
+/// printed date), newest first, ties newest id first. Documents only:
+/// scheduled visits live in Visit Schedule / Today. Documents with
 /// no stored date go to a separate "Date not known" section at the end,
 /// by title. The upload date is never used to place an entry.
 @visibleForTesting
-List<Object> timelineEntries(List<MedicalDocument> documents, List<Appointment> appointments) {
+List<Object> timelineEntries(List<MedicalDocument> documents) {
   // Each record once, whatever lists it came from.
   final seen = <int>{};
   final withDates = [
@@ -602,27 +576,9 @@ List<Object> timelineEntries(List<MedicalDocument> documents, List<Appointment> 
     final t = a.title.toLowerCase().compareTo(b.title.toLowerCase());
     return t != 0 ? t : b.id.compareTo(a.id);
   });
-  final appts = [...appointments]
-    ..sort((a, b) {
-      final c = b.startsAt.compareTo(a.startsAt);
-      return c != 0 ? c : b.id.compareTo(a.id);
-    });
-  var ai = 0;
-  final merged = <(DateTime, Object)>[];
-  for (final entry in dated) {
-    while (ai < appts.length && !dateOnly(appts[ai].date).isBefore(entry.$1)) {
-      merged.add((appts[ai].date, appts[ai]));
-      ai++;
-    }
-    merged.add(entry);
-  }
-  for (; ai < appts.length; ai++) {
-    merged.add((appts[ai].date, appts[ai]));
-  }
-
   final items = <Object>[];
   DateTime? month;
-  for (final (d, item) in merged) {
+  for (final (d, item) in dated) {
     if (month == null || month.year != d.year || month.month != d.month) {
       month = DateTime(d.year, d.month);
       items.add(month);
@@ -642,28 +598,16 @@ class _TimelineList extends StatelessWidget {
     required this.documents,
     required this.people,
     required this.onOpen,
-    this.allAppointments = const [],
-    this.person = PersonFilter.all,
-    this.showAppointments = true,
   });
 
   final List<MedicalDocument> documents;
   final List<Person> people;
   final ValueChanged<MedicalDocument> onOpen;
 
-  /// Every appointment; those of [person] are shown on their date as
-  /// separate entries.
-  final List<Appointment> allAppointments;
-  final PersonFilter person;
-  final bool showAppointments;
-
   @override
   Widget build(BuildContext context) {
     final names = {for (final p in people) p.id: p.name};
-    final items = timelineEntries(
-      documents,
-      showAppointments ? allAppointments.where((a) => person.matchesPersonId(a.personId)).toList() : const [],
-    );
+    final items = timelineEntries(documents);
     // Entries fade up once, staggered, when the list first appears.
     return StaggerScope(
       child: ListView.builder(
@@ -677,10 +621,6 @@ class _TimelineList extends StatelessWidget {
         final MedicalDocument doc => Padding(
           padding: const EdgeInsets.only(bottom: AppSpacing.md),
           child: DocumentCard(document: doc, personName: names[doc.personId], onTap: () => onOpen(doc)),
-        ),
-        final Appointment a => Padding(
-          padding: const EdgeInsets.only(bottom: AppSpacing.md),
-          child: _AppointmentEntry(appointment: a, personName: names[a.personId]),
         ),
         _ => const SizedBox.shrink(),
       },
@@ -729,59 +669,6 @@ class _EmergencyChip extends StatelessWidget {
       tooltip: context.l10n.tlOpenEmergency,
       materialTapTargetSize: MaterialTapTargetSize.padded,
       onPressed: onPressed,
-    );
-  }
-}
-
-/// An appointment on the timeline: a calendar icon, "Appointment", the
-/// time and doctor, and the record it came from. Opens the appointment.
-class _AppointmentEntry extends StatelessWidget {
-  const _AppointmentEntry({required this.appointment, this.personName});
-
-  final Appointment appointment;
-  final String? personName;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final a = appointment;
-    final muted = theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary);
-    final who = [
-      for (final s in [a.doctor, a.hospital])
-        if (s != null && s.trim().isNotEmpty) s.trim(),
-    ].join(' · ');
-    return PressScale(
-      child: Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => openAppointment(context, a.id),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const IconWell(icon: AppIcons.event),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(context.l10n.apptSingle, style: theme.textTheme.labelLarge?.copyWith(color: AppColors.primary)),
-                    Text(
-                      '${formatLongDate(a.date)}, ${a.time == null ? context.l10n.tlTimeNotSet : formatClockTime12(a.time!)}',
-                      style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600, color: AppColors.navy),
-                    ),
-                    if (who.isNotEmpty) Text(who, style: theme.textTheme.bodyLarge),
-                    if (personName != null) Text(personName!, style: muted),
-                    for (final line in appointmentSourceLines(a, l10n: context.l10n)) Text(line, style: muted),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-      ),
     );
   }
 }

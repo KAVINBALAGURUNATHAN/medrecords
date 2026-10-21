@@ -9,6 +9,7 @@ import '../../../l10n/l10n.dart';
 import '../../documents/domain/medical_document.dart';
 import '../../documents/presentation/widgets/document_card.dart';
 import '../domain/person.dart';
+import 'identity_widgets.dart';
 import 'person_widgets.dart';
 
 /// A gentle note on Records (everyone shown): "3 records are not assigned
@@ -96,16 +97,32 @@ class _AssignRecordsScreenState extends State<AssignRecordsScreen> {
     if (repo == null) return;
     final messenger = ScaffoldMessenger.of(context);
     final l = context.l10n;
-    final choice = await showPersonPicker(context, repository: repo, current: PersonFilter.unassigned);
+    final chosenDocs = [for (final d in unassigned) if (_selected.contains(d.id)) d];
+    final names = {for (final d in chosenDocs) d.patientName}.toList();
+    final choice = await showPersonPicker(
+      context,
+      repository: repo,
+      current: PersonFilter.unassigned,
+      // One name across the selection: suggest the members it matches.
+      documentName: names.length == 1 ? names.single : null,
+    );
     final id = choice?.personId;
     if (id == null || !mounted) return;
+    final people = await repo.watchAll().first;
+    if (!mounted) return;
+    // Records naming someone else need the warning and explicit confirmation.
+    final identity = await resolveReassignment(
+      context,
+      patientNames: [for (final d in chosenDocs) d.patientName],
+      person: people.where((p) => p.id == id).firstOrNull,
+    );
+    if (identity == null || !mounted) return;
     setState(() => _busy = true);
-    final ids = [for (final d in unassigned) if (_selected.contains(d.id)) d.id];
+    final ids = [for (final d in chosenDocs) d.id];
     try {
       for (final docId in ids) {
-        await scope.documents.assignPerson(docId, id);
+        await scope.documents.assignPerson(docId, id, identity: identity);
       }
-      final people = await repo.watchAll().first;
       final name = people.where((p) => p.id == id).firstOrNull?.name ?? l.peopleUnknown;
       messenger.showSnackBar(SnackBar(content: Text(l.peopleAssigned(ids.length, name))));
       if (!mounted) return;

@@ -1979,6 +1979,98 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recordsScreenTitle => 'Medical Records';
 
   @override
+  String idNameOnDocument(String name) {
+    return 'Name on document: $name';
+  }
+
+  @override
+  String idSelectedPerson(String name) {
+    return 'Selected: $name';
+  }
+
+  @override
+  String get idMatchesProfile => 'Matches the profile name';
+
+  @override
+  String get idMismatchTitle => 'Patient name mismatch';
+
+  @override
+  String get idMismatchBody =>
+      'This document seems to be for someone else. Choose the right family member before saving.';
+
+  @override
+  String get idChooseAnother => 'Choose another patient';
+
+  @override
+  String get idCancelImport => 'Cancel import';
+
+  @override
+  String get idConfirmDespite => 'Confirm identity despite mismatch';
+
+  @override
+  String idConfirmTitle(String name) {
+    return 'Save under $name?';
+  }
+
+  @override
+  String idConfirmBody(String docName, String name) {
+    return 'The name on the document ($docName) is different from the name in $name\'s profile. Continue only if you are sure this is $name\'s record, for example when the hospital spelled the name differently.';
+  }
+
+  @override
+  String idConfirmYes(String name) {
+    return 'Yes, it is $name\'s record';
+  }
+
+  @override
+  String idConfirmedDespite(String name) {
+    return 'You confirmed this is $name\'s record.';
+  }
+
+  @override
+  String get idNotFoundTitle => 'Patient name not found on the document';
+
+  @override
+  String get idUnclearTitle => 'Patient name couldn\'t be read clearly';
+
+  @override
+  String idReadAs(String name) {
+    return 'Read as: $name';
+  }
+
+  @override
+  String get idCheckPersonHint =>
+      'Check that this record is for the right person before saving.';
+
+  @override
+  String idThisIsFor(String name) {
+    return 'This is for $name';
+  }
+
+  @override
+  String idConfirmedFor(String name) {
+    return 'Confirmed: this record is for $name.';
+  }
+
+  @override
+  String get idSaveBlocked => 'Check whose record this is before saving.';
+
+  @override
+  String get idNameMatches => 'Name matches';
+
+  @override
+  String idMoveBody(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'The names on $count of these records are different from $name\'s profile name.',
+      one: 'The name on this record is different from $name\'s profile name.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get medDoseStatusTaken => 'Taken';
 
   @override
@@ -4161,7 +4253,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recViewSwitchLabel => 'How to show records';
 
   @override
-  String get recCatLabTests => 'Lab tests';
+  String get recCatLabTests => 'Lab reports';
 
   @override
   String get recCatLabTestsHint => 'Blood tests, scans, X-rays';
@@ -4173,12 +4265,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recCatBillsHint => 'Hospital bills, pharmacy receipts';
 
   @override
-  String get recCatAppointments => 'Appointments';
-
-  @override
-  String get recCatAppointmentsHint => 'Appointment slips and scheduled visits';
-
-  @override
   String get recCatPrescriptions => 'Prescriptions & medicines';
 
   @override
@@ -4188,7 +4274,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recCatOther => 'Other records';
 
   @override
-  String get recCatOtherHint => 'Discharge summaries, vaccinations, referrals';
+  String get recCatOtherHint =>
+      'Discharge summaries, vaccinations, referrals, appointment slips';
 
   @override
   String recCount(int count) {

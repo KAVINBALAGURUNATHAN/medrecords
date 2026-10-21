@@ -432,7 +432,7 @@ class _SuggestionCard extends StatelessWidget {
   }
 }
 
-/// "Kanimozhi · Lab tests · Apollo Hospital" (parts that are known).
+/// "Kanimozhi · Lab reports · Apollo Hospital" (parts that are known).
 String crumbs(List<String?> parts) => [
       for (final p in parts)
         if (p != null && p.isNotEmpty) p,

@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:medrecords/features/appointments/domain/appointment.dart';
-import 'package:medrecords/features/documents/domain/document_type.dart';
 import 'package:medrecords/features/documents/domain/medical_document.dart';
 import 'package:medrecords/features/people/domain/person.dart';
 import 'package:medrecords/features/records/domain/hospital.dart';
@@ -86,29 +85,6 @@ class FakeRecordsWorld {
           addedAt: d.createdAt,
         ),
       );
-    }
-    if (category == null || category == RecordCategory.appointments) {
-      for (final a in appointments) {
-        if (!filter.matchesPersonId(a.personId)) continue;
-        final h = hospital(a.hospitalId);
-        out.add(
-          RecordEntry(
-            source: RecordSource.appointment,
-            id: a.id,
-            personId: a.personId,
-            category: RecordCategory.appointments,
-            title: a.doctor ?? a.hospital ?? DocumentType.appointment.label,
-            relevantDate: relevantDateOfAppointment(a),
-            hospitalId: h?.id,
-            hospitalName: h?.name,
-            hospitalLocation: h?.location,
-            printedHospital: a.hospital,
-            hospitalVisitId: a.hospitalVisitId,
-            appointmentTime: a.time,
-            addedAt: a.createdAt,
-          ),
-        );
-      }
     }
     out.sort((a, b) {
       final da = a.relevantDate.date, db = b.relevantDate.date;
@@ -421,27 +397,26 @@ class FakeHospitalVisitRepository implements HospitalVisitRepository {
 
   @override
   Future<List<VisitSuggestion>> suggestVisits(int personId) async {
-    final groups = <(int, DateTime), List<RecordEntry>>{};
+    // Scheduled visits are not records (not in browse), but still group.
+    final groups = <(int, DateTime), (List<int>, List<int>)>{};
     for (final e in w.entries(PersonFilter.person(personId))) {
       final d = e.relevantDate.date;
       if (e.hospitalId == null || d == null || e.hospitalVisitId != null) continue;
-      (groups[(e.hospitalId!, d)] ??= []).add(e);
+      (groups[(e.hospitalId!, d)] ??= (<int>[], <int>[])).$1.add(e.id);
+    }
+    for (final a in w.appointments) {
+      if (a.personId != personId || a.hospitalId == null || a.hospitalVisitId != null) continue;
+      (groups[(a.hospitalId!, DateTime(a.date.year, a.date.month, a.date.day))] ??= (<int>[], <int>[])).$2.add(a.id);
     }
     return [
       for (final MapEntry(:key, :value) in groups.entries)
-        if (value.length >= 2)
+        if (value.$1.length + value.$2.length >= 2)
           VisitSuggestion(
             personId: personId,
             hospitalId: key.$1,
             date: key.$2,
-            documentIds: [
-              for (final e in value)
-                if (e.source == RecordSource.document) e.id,
-            ],
-            appointmentIds: [
-              for (final e in value)
-                if (e.source == RecordSource.appointment) e.id,
-            ],
+            documentIds: value.$1,
+            appointmentIds: value.$2,
           ),
     ]..sort((a, b) => b.date.compareTo(a.date));
   }

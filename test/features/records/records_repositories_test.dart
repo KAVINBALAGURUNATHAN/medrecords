@@ -4,6 +4,8 @@ import 'dart:typed_data';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../helpers/identity.dart';
 import 'package:medrecords/core/database/app_database.dart';
 import 'package:medrecords/core/storage/local_document_file_store.dart';
 import 'package:medrecords/features/appointments/data/drift_appointment_repository.dart';
@@ -70,7 +72,7 @@ void main() {
         reportDate: reportDate,
         hospital: hospital,
         facilityLocation: location,
-        personId: personId,
+        personId: personId, identity: chosenBy(personId),
         medicines: medicines,
       ),
     );
@@ -238,7 +240,7 @@ void main() {
       await visits.linkDocument(v.id, doc2.id);
       await visits.linkAppointment(v.id, ap.id);
 
-      await documents.assignPerson(doc.id, ravi.id);
+      await documents.assignPerson(doc.id, ravi.id, identity: chosenBy(ravi.id));
       expect((await documents.findById(doc.id))!.hospitalVisitId, isNull);
       final edited = await documents.updateDocument(
           doc2, const NewDocumentMetadata(type: DocumentType.labReport, title: 'Moved', personId: null));
@@ -328,10 +330,9 @@ void main() {
       expect(await browser.categoryCounts(me), {
         RecordCategory.labTests: 4,
         RecordCategory.billsReceipts: 1,
-        RecordCategory.appointments: 2,
         RecordCategory.prescriptionsMedicines: 2,
-        RecordCategory.otherRecords: 1,
-      });
+        RecordCategory.otherRecords: 2,
+      }, reason: 'the appointment slip is in Other records; the scheduled visit is not counted');
       expect(() => browser.categoryCounts(PersonFilter.all), throwsArgumentError);
 
       final hosp = await browser.hospitalsIn(me, RecordCategory.labTests);
@@ -356,20 +357,29 @@ void main() {
       final ravis = await browser.records(PersonFilter.person(ravi.id), RecordCategory.labTests, apollo, day);
       expect(ravis.map((e) => e.id), [rLab.id]);
 
-      final appts = await browser.entries(me, category: RecordCategory.appointments);
-      expect(appts.map((e) => (e.source, e.id, e.relevantDate.kind)), [
-        (RecordSource.appointment, aAppt.id, DateKind.appointmentDate),
-        (RecordSource.document, aSlip.id, DateKind.printedOnDocument),
-      ]);
-      expect(appts.first.hospitalId, isNot(aLab.hospitalId), reason: '"Apollo" is a different key');
+      final others = await browser.entries(me, category: RecordCategory.otherRecords);
+      expect(others.map((e) => e.source), everyElement(RecordSource.document));
+      expect(others.map((e) => e.id), contains(aSlip.id));
+      final slipEntry = others.firstWhere((e) => e.id == aSlip.id);
+      expect(slipEntry.relevantDate.kind, DateKind.printedOnDocument);
+      // The scheduled visit is in no browse level.
+      final all = await browser.entries(me);
+      expect(all.where((e) => e.source == RecordSource.appointment || e.id == aAppt.id && e.source != RecordSource.document),
+          isEmpty);
+      for (final c in RecordCategory.values) {
+        for (final h in await browser.hospitalsIn(me, c)) {
+          expect(h.name, isNot('Apollo'), reason: "the scheduled visit's hospital ($c) is not a records bucket");
+        }
+      }
 
       final unassigned = await browser.categoryCounts(PersonFilter.unassigned);
       expect(unassigned[RecordCategory.labTests], 1);
       expect(unassigned.values.reduce((a, b) => a + b), 1);
 
       final everyone = await browser.everyoneSummary();
-      expect(everyone.map((p) => (p.personId, p.total)), [(asha.id, 10), (ravi.id, 1), (null, 1)]);
-      expect(everyone.first.counts[RecordCategory.appointments], 2);
+      expect(everyone.map((p) => (p.personId, p.total)), [(asha.id, 9), (ravi.id, 1), (null, 1)],
+          reason: 'scheduled visits are not counted');
+      expect(everyone.first.counts[RecordCategory.otherRecords], 2);
     });
 
     test('entries carry extraction source and the linked visit', () async {
@@ -380,7 +390,7 @@ void main() {
         metadata: NewDocumentMetadata(
           type: DocumentType.labReport,
           title: 'OCR report',
-          personId: asha.id,
+          personId: asha.id, identity: chosenBy(asha.id),
           extractionSource: ExtractionSource.ocr,
           extractionEngine: ExtractionEngine.rules,
         ),

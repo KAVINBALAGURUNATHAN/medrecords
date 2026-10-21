@@ -54,7 +54,7 @@ settings screen is "அமைப்புகள்".
 | Record | பதிவு, pl. பதிவுகள் | | tab "பதிவுகள்" |
 | Document | ஆவணம் | | |
 | Report | ரிப்போர்ட், pl. ரிப்போர்ட்டுகள் | ரிப்போர்ட்கள் | |
-| Lab report | லேப் ரிப்போர்ட் | (ஆய்வக அறிக்கை) | |
+| Lab report | லேப் ரிப்போர்ட், pl. லேப் ரிப்போர்ட்டுகள் | (ஆய்வக அறிக்கை) | Records category "Lab reports" |
 | Lab | லேப் | ஆய்வகம் | "லேபுக்கு லேப் மாறலாம்" |
 | Prescription | மருந்துச் சீட்டு | | |
 | Bill / Invoice | பில் | | |
@@ -67,7 +67,7 @@ settings screen is "அமைப்புகள்".
 | Scheduled visit (one item) | அமைத்த வருகை | சந்திப்பு (for an item of the Visit Schedule) | "Edit scheduled visit" = அமைத்த வருகையைத் திருத்து |
 | Schedule a visit | வருகையை அமை | வருகையை ஏற்பாடு செய், வருகையைத் திட்டமிடு, சந்திப்பை அமை | "Visit scheduled" = வருகை அமைக்கப்பட்டது; "Schedule anyway" = இருந்தாலும் அமை |
 | Hospital visit (records of one trip) | மருத்துவமனை வருகை; inside it: வருகை | | "Add to a visit…" = வருகையில் சேர்…; never அட்டவணை |
-| Appointment | சந்திப்பு (general reminder category); in notifications and as a document type: டாக்டர் சந்திப்பு | | Records category "Appointments" (slips/letters) = டாக்டர் சந்திப்புகள் |
+| Appointment | சந்திப்பு (general reminder category); in notifications and as a document type: டாக்டர் சந்திப்பு | | appointment slips are filed under Records' "Other records" (no Appointments category) |
 | Health (tab and screen) | உடல்நலம் | மாற்றங்கள் (as the screen title) | the tab, its screen title and every link that opens it (Records menu) |
 | Visit / next visit | வருகை / அடுத்த வருகை | அடுத்த டாக்டர் வருகை | "டாக்டர் வருகை" reads as "the doctor came" |
 | Follow-up (visit) | மறு வருகை | | follow-up date = மறு வருகைத் தேதி |
@@ -167,9 +167,11 @@ Both use வருகை ("visit"), so the second word always says which one is 
 - **Hospital visit** (மருத்துவமனை வருகை) groups the records of one past trip
   to a hospital, in Records: "இந்த வருகையில் உள்ள பதிவுகள்", "வருகையில் சேர்…".
   It never uses அட்டவணை or அமைத்த.
-- Records' "Appointments" category (டாக்டர் சந்திப்புகள்) is about documents:
-  appointment slips and letters (சந்திப்புச் சீட்டுகள்); scheduled visits are
-  also listed there by their day.
+- Records has no "Appointments" category: appointment slips and letters
+  (சந்திப்புச் சீட்டு) are in "Other records" (மற்ற பதிவுகள்); scheduled visits
+  are not records and are not listed in Records or the Timeline.
+- Records category "Lab reports" = லேப் ரிப்போர்ட்டுகள் (plural of the
+  document type லேப் ரிப்போர்ட்); the Health tab's "Test results" is unchanged.
 
 ## Sentences built from parts
 

@@ -16,6 +16,7 @@ import '../domain/medical_details.dart';
 import '../domain/medical_document.dart';
 import '../../medicines/presentation/document_reminder_actions.dart';
 import '../../people/domain/person.dart';
+import '../../people/presentation/identity_widgets.dart';
 import '../../people/presentation/person_widgets.dart';
 import '../../trends/presentation/trends_screen.dart';
 import 'document_viewer_screen.dart';
@@ -88,10 +89,24 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
     final people = scope.people;
     if (people == null) return;
     final messenger = ScaffoldMessenger.of(context);
-    final choice = await showPersonPicker(context, repository: people, current: PersonFilter.forDocument(_doc));
-    if (choice == null || !mounted) return;
+    final choice = await showPersonPicker(
+      context,
+      repository: people,
+      current: PersonFilter.forDocument(_doc),
+      documentName: _doc.patientName,
+    );
+    if (choice == null || !mounted || choice.personId == _doc.personId) return;
+    final everyone = await people.watchAll().first;
+    if (!mounted) return;
+    // A different name on the record needs the same two steps as an import.
+    final identity = await resolveReassignment(
+      context,
+      patientNames: [_doc.patientName],
+      person: everyone.where((p) => p.id == choice.personId).firstOrNull,
+    );
+    if (identity == null || !mounted) return;
     try {
-      await scope.documents.assignPerson(_doc.id, choice.personId);
+      await scope.documents.assignPerson(_doc.id, choice.personId, identity: identity);
       final updated = await scope.documents.findById(_doc.id);
       if (updated != null && mounted) setState(() => _doc = updated);
     } catch (e) {

@@ -1,7 +1,6 @@
 import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
-import '../../../core/utils/clock_time.dart';
 import '../../documents/domain/document_date_kind.dart';
 import '../../documents/domain/document_type.dart';
 import '../../documents/domain/medical_details.dart';
@@ -92,42 +91,12 @@ class DriftRecordsBrowser implements RecordsBrowser {
         addedAt: r.readNullable<DateTime>('created_at'),
       ));
     }
-    if (category == null || category == RecordCategory.appointments) {
-      final (apWhere, apVars) = personClause(filter, 'a.person_id');
-      final apRows = await _db.customSelect(
-        'SELECT a.id, a.person_id, a.date, a.time, a.doctor, a.hospital, a.hospital_id, '
-        'h.name AS hospital_name, h.location AS hospital_location, a.hospital_visit_id, a.created_at '
-        'FROM appointments a LEFT JOIN hospitals h ON h.id = a.hospital_id WHERE $apWhere',
-        variables: apVars,
-        readsFrom: {_db.appointments, _db.hospitals},
-      ).get();
-      for (final r in apRows) {
-        final date = r.read<DateTime>('date');
-        final doctor = r.readNullable<String>('doctor');
-        final hospital = r.readNullable<String>('hospital');
-        result.add(RecordEntry(
-          source: RecordSource.appointment,
-          id: r.read<int>('id'),
-          personId: r.readNullable<int>('person_id'),
-          category: RecordCategory.appointments,
-          title: doctor ?? hospital ?? DocumentType.appointment.label,
-          relevantDate: RelevantDate(_day(date), DateKind.appointmentDate),
-          hospitalId: r.readNullable<int>('hospital_id'),
-          hospitalName: r.readNullable<String>('hospital_name'),
-          printedHospital: hospital,
-          hospitalVisitId: r.readNullable<int>('hospital_visit_id'),
-          appointmentTime: normalizeClockTime(r.readNullable<String>('time')),
-          hospitalLocation: r.readNullable<String>('hospital_location'),
-          addedAt: r.readNullable<DateTime>('created_at'),
-        ));
-      }
-    }
     result.sort(compareEntries);
     return result;
   }
 
-  /// Newest relevant date first, undated last; then documents before
-  /// appointments, newest id first.
+  /// Newest relevant date first, undated last; then newest id first.
+  /// Documents only: scheduled visits (appointments) are not records.
   static int compareEntries(RecordEntry a, RecordEntry b) {
     final da = a.relevantDate.date;
     final db = b.relevantDate.date;
@@ -153,10 +122,9 @@ class DriftRecordsBrowser implements RecordsBrowser {
   Future<List<PersonCategorySummary>> everyoneSummary() async {
     final rows = await _db.customSelect(
       'SELECT person_id, category, count(*) AS n FROM ('
-      'SELECT d.person_id AS person_id, $documentCategorySql AS category FROM documents d '
-      "UNION ALL SELECT a.person_id AS person_id, '${RecordCategory.appointments.name}' AS category FROM appointments a"
+      'SELECT d.person_id AS person_id, $documentCategorySql AS category FROM documents d'
       ') GROUP BY person_id, category',
-      readsFrom: {_db.documents, _db.appointments, _db.medicines},
+      readsFrom: {_db.documents, _db.medicines},
     ).get();
     final byPerson = <int?, Map<RecordCategory, int>>{};
     Map<RecordCategory, int> empty() => {for (final c in RecordCategory.values) c: 0};
@@ -203,5 +171,3 @@ class DriftRecordsBrowser implements RecordsBrowser {
   static List<RecordEntry> recordsOf(List<RecordEntry> entries, HospitalRef hospital, DateTime? date) =>
       recordsAt(entries, hospital, date);
 }
-
-DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);

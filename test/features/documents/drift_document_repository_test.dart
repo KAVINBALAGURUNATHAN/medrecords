@@ -4,6 +4,8 @@ import 'dart:typed_data';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../helpers/identity.dart';
 import 'package:medrecords/core/database/app_database.dart';
 import 'package:medrecords/core/storage/local_document_file_store.dart';
 import 'package:medrecords/features/documents/data/drift_document_repository.dart';
@@ -513,7 +515,7 @@ void main() {
             type: DocumentType.labReport,
             title: name,
             hospital: hospital,
-            personId: personId,
+            personId: personId, identity: chosenBy(personId),
             labResults: kidney,
           ),
         );
@@ -579,7 +581,7 @@ void main() {
           type: DocumentType.labReport,
           title: title,
           documentDate: DateTime(2026, 3, 14),
-          personId: person,
+          personId: person, identity: chosenBy(person),
           labResults: const [LabResult(testName: 'eGFR', value: '88.10')],
           referenceSections: refs,
         );

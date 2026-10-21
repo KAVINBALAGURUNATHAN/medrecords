@@ -147,7 +147,7 @@ void main() {
             category: RecordCategory.labTests,
             hospital: const HospitalRef.hospital(1),
             date: recordsDay,
-            title: 'Kanimozhi · Lab tests · Apollo Hospital · 20 Oct 2026',
+            title: 'Kanimozhi · Lab reports · Apollo Hospital · 20 Oct 2026',
           ),
           linked: true,
         );

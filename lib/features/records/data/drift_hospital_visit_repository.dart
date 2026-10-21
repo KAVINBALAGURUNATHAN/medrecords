@@ -149,6 +149,15 @@ class DriftHospitalVisitRepository implements HospitalVisitRepository {
       final g = groups.putIfAbsent((hospital, date), () => (<int>[], <int>[]));
       (e.source == RecordSource.document ? g.$1 : g.$2).add(e.id);
     }
+    // Scheduled visits are not in Records browse, but a hospital visit may
+    // still group them: read them here, on their own day.
+    final appts = await (_db.select(_db.appointments)
+          ..where((a) => a.personId.equals(personId) & a.hospitalId.isNotNull() & a.hospitalVisitId.isNull()))
+        .get();
+    for (final a in appts) {
+      final day = DateTime(a.date.year, a.date.month, a.date.day);
+      groups.putIfAbsent((a.hospitalId!, day), () => (<int>[], <int>[])).$2.add(a.id);
+    }
     final result = [
       for (final MapEntry(:key, :value) in groups.entries)
         if (value.$1.length + value.$2.length >= 2)

@@ -47,6 +47,7 @@ void main() {
       // Documents.
       'docTypePrescription': 'மருந்துச் சீட்டு',
       'docTypeLabReport': 'லேப் ரிப்போர்ட்',
+      'recCatLabTests': 'லேப் ரிப்போர்ட்டுகள்',
       'detDiagnosis': 'நோயறிதல்',
       // Appointments and visits.
       'apptSchedule': 'வருகையை அமை',
@@ -59,7 +60,6 @@ void main() {
       'moreAppointments': 'வருகை அட்டவணை',
       'apptSingle': 'அமைத்த வருகை',
       'recVisitTitle': 'மருத்துவமனை வருகை',
-      'recCatAppointments': 'டாக்டர் சந்திப்புகள்',
       'apptFollowUp': 'மறு வருகை',
       'docFollowUp': 'மறு வருகை',
       'medFollowUp': 'மறு வருகை',

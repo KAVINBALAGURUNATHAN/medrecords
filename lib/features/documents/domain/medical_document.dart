@@ -1,3 +1,4 @@
+import '../../people/domain/patient_identity.dart';
 import 'document_date_kind.dart';
 import 'document_type.dart';
 import 'follow_up.dart';
@@ -212,11 +213,18 @@ class NewDocumentMetadata {
     this.medicines = const [],
     this.imaging,
     this.bill,
+    this.identity,
   });
 
   final DocumentType type;
   final String title;
   final DateTime? documentDate;
+
+  /// How the user settled whose record this is, checked again by the
+  /// repository against the names on the record (see `enforceIdentity`).
+  /// Required whenever the document's name does not match [personId]'s
+  /// name or there is no clear name; never stored.
+  final IdentityResolution? identity;
 
   /// What kind of date [documentDate] is (v18): from its printed label, or
   /// chosen by the user. Null = unknown, as for every record saved before

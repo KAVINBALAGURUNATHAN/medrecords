@@ -5,6 +5,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/confirmation_dialog.dart';
 import '../../../core/widgets/option_chip.dart';
+import '../domain/patient_identity.dart';
 import '../domain/person.dart';
 import '../domain/person_repository.dart';
 import '../../../l10n/l10n.dart';
@@ -296,10 +297,14 @@ Future<void> showManagePeopleSheet(BuildContext context, {required PersonReposit
 
 /// Lets the user choose who a record belongs to. Resolves to the chosen
 /// filter (a person or unassigned), or null when dismissed.
+/// With [documentName] (the patient name on the record), members whose
+/// name matches it are listed first with "Name matches" — a suggestion
+/// only; nothing is chosen for the user.
 Future<PersonFilter?> showPersonPicker(
   BuildContext context, {
   required PersonRepository repository,
   required PersonFilter current,
+  String? documentName,
 }) {
   return showModalBottomSheet<PersonFilter>(sheetAnimationStyle: AppMotion.sheetStyle, 
     context: context,
@@ -307,15 +312,20 @@ Future<PersonFilter?> showPersonPicker(
     builder: (sheetContext) => StreamBuilder<List<Person>>(
       stream: repository.watchAll(),
       builder: (context, snapshot) {
-        final people = snapshot.data ?? const <Person>[];
+        final all = snapshot.data ?? const <Person>[];
+        final matching = identityCandidates(documentName, all);
+        final people = [...matching, for (final p in all) if (!matching.contains(p)) p];
         final theme = Theme.of(context);
         final l = context.l10n;
-        Widget option(PersonFilter value, String label, IconData icon) {
+        Widget option(PersonFilter value, String label, IconData icon, {bool nameMatches = false}) {
           final selected = value == current;
           return ListTile(
             minTileHeight: 56,
             leading: Icon(icon, color: AppColors.primary),
             title: Text(label),
+            subtitle: nameMatches
+                ? Text(l.idNameMatches, style: const TextStyle(fontSize: 16, color: AppColors.success))
+                : null,
             selected: selected,
             trailing: selected ? Icon(AppIcons.check, color: AppColors.primary, semanticLabel: l.peopleSelected) : null,
             onTap: () => Navigator.pop(sheetContext, value),
@@ -331,7 +341,8 @@ Future<PersonFilter?> showPersonPicker(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                 child: Semantics(header: true, child: Text(l.peopleWhoseRecord, style: theme.textTheme.titleLarge)),
               ),
-              for (final p in people) option(PersonFilter.person(p.id), p.displayName, AppIcons.person),
+              for (final p in people)
+                option(PersonFilter.person(p.id), p.displayName, AppIcons.person, nameMatches: matching.contains(p)),
               option(PersonFilter.unassigned, l.peopleUnassigned, AppIcons.help),
               ListTile(
                 minTileHeight: 56,

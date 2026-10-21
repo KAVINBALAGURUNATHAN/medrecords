@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:medrecords/app_scope.dart';
 import 'package:medrecords/core/theme/app_theme.dart';
+import 'package:medrecords/core/widgets/buttons.dart';
 import 'package:medrecords/features/documents/data/document_picker.dart';
 import 'package:medrecords/features/documents/data/local_document_search.dart';
 import 'package:medrecords/features/documents/domain/document_date_kind.dart';
@@ -15,6 +16,7 @@ import 'package:medrecords/features/documents/domain/document_type.dart';
 import 'package:medrecords/features/documents/domain/medical_details.dart';
 import 'package:medrecords/features/documents/domain/medical_document.dart';
 import 'package:medrecords/features/documents/presentation/review_document_screen.dart';
+import 'package:medrecords/features/people/domain/patient_identity.dart';
 import 'package:medrecords/features/people/domain/person.dart';
 import 'package:medrecords/features/people/domain/person_repository.dart';
 import 'package:medrecords/features/processing/application/cloud_consent_preference.dart';
@@ -43,6 +45,9 @@ Doctor: Dr. Test Name
 Date: 15 Sep 2026
 Haemoglobin 13.1 g/dL 12.0 - 15.0
 ''';
+
+/// [_labText] for the patient [name].
+String _labTextFor(String name) => _labText.replaceFirst('Patient: Test Patient', 'Patient: $name');
 
 /// Same layout, but OCR could not read the last letter of the doctor.
 const _ocrUnclearDoctorText = '''
@@ -184,7 +189,7 @@ class _CapturingRepository implements DocumentRepository {
   Future<MedicalDocument?> findById(int id) async => null;
 
   @override
-  Future<void> assignPerson(int documentId, int? personId) => throw UnimplementedError();
+  Future<void> assignPerson(int documentId, int? personId, {IdentityResolution? identity}) => throw UnimplementedError();
 
   @override
   Future<MedicalDocument> updateDocument(MedicalDocument document, NewDocumentMetadata metadata) async {
@@ -835,7 +840,7 @@ G2 60-89
     testWidgets('import with everyone shown: "Who is this for?" first; the choice is saved', (tester) async {
       final h = await _pumpReview(
         tester,
-        extractor: _FakeExtractor(text: _labText),
+        extractor: _FakeExtractor(text: _labTextFor('Test Parent')),
         people: FakePersonRepository(List.of(people)),
       );
       expect(find.text('Who is this for?'), findsOneWidget);
@@ -861,7 +866,7 @@ G2 60-89
     testWidgets('import with a person active: preselected as "For: …"', (tester) async {
       final h = await _pumpReview(
         tester,
-        extractor: _FakeExtractor(text: _labText),
+        extractor: _FakeExtractor(text: _labTextFor('Test Self')),
         people: FakePersonRepository(List.of(people)),
         initialPerson: const PersonFilter.person(2),
       );
@@ -873,7 +878,7 @@ G2 60-89
 
     testWidgets('import: a new person can be added from "Who is this for?"', (tester) async {
       final repo = FakePersonRepository(List.of(people));
-      final h = await _pumpReview(tester, extractor: _FakeExtractor(text: _labText), people: repo);
+      final h = await _pumpReview(tester, extractor: _FakeExtractor(text: _labTextFor('Test Child')), people: repo);
 
       await tester.tap(find.text('Add family member'));
       await tester.pumpAndSettle();
@@ -902,14 +907,15 @@ G2 60-89
       expect(h.repo.imports.single.personId, isNull);
     });
 
-    testWidgets('import: saving without answering keeps it unassigned', (tester) async {
+    testWidgets('import: Save waits until "Who is this for?" is answered (Unassigned is chosen, never assumed)',
+        (tester) async {
       final h = await _pumpReview(
         tester,
         extractor: _FakeExtractor(text: _labText),
         people: FakePersonRepository(List.of(people)),
       );
       await _tapSave(tester);
-      expect(h.repo.imports.single.personId, isNull);
+      expect(h.repo.imports, isEmpty);
     });
 
     Future<_CapturingRepository> pumpEdit(WidgetTester tester, MedicalDocument existing) async {
@@ -956,6 +962,227 @@ G2 60-89
       await tester.tap(find.text('Save changes'));
       await tester.pumpAndSettle();
       expect(repo.updates.single.personId, isNull);
+    });
+  });
+
+  group('patient identity', () {
+    // Synthetic family: the document names "MRS TESTA"; the active person
+    // is "Sample Mother".
+    List<Person> family() => [
+          Person(id: 1, name: 'Sample Mother', relation: 'Mother', createdAt: DateTime(2026, 1, 1)),
+          Person(id: 2, name: 'Sample Son', relation: 'Son', createdAt: DateTime(2026, 1, 2)),
+          Person(id: 3, name: 'Testa', createdAt: DateTime(2026, 1, 3)),
+        ];
+    final testaText = _labTextFor('MRS TESTA');
+    final noNameText = _labText.replaceFirst('Patient: Test Patient\n', '');
+
+    Future<_Harness> pumpMismatch(WidgetTester tester, {FakePersonRepository? people, Size? size, double textScale = 1, Locale? locale}) =>
+        _pumpReview(
+          tester,
+          extractor: _FakeExtractor(text: testaText),
+          people: people ?? FakePersonRepository(family()),
+          initialPerson: const PersonFilter.person(1),
+          size: size ?? const Size(900, 4000),
+          textScale: textScale,
+          locale: locale,
+        );
+
+    PrimaryButton saveButton(WidgetTester tester) =>
+        tester.widget<PrimaryButton>(find.widgetWithText(PrimaryButton, 'Save Record'));
+
+    testWidgets('mismatch: warning card, both names, Save disabled, no "save anyway"', (tester) async {
+      final h = await pumpMismatch(tester);
+      expect(find.byKey(const ValueKey('identityMismatch')), findsOneWidget);
+      expect(find.text('Patient name mismatch'), findsOneWidget);
+      expect(find.textContaining('Name on document: '), findsOneWidget);
+      expect(find.textContaining('TESTA'), findsWidgets);
+      expect(find.text('Selected: Sample Mother (Mother)'), findsOneWidget);
+      expect(saveButton(tester).onPressed, isNull);
+      expect(find.textContaining('anyway'), findsNothing);
+      for (final label in ['Choose another patient', 'Add family member', 'Cancel import', 'Confirm identity despite mismatch']) {
+        expect(find.text(label), findsOneWidget, reason: label);
+      }
+      // "Save file only" is held back too.
+      final fileOnly = find.widgetWithText(TextButton, 'Save file only (add details later)');
+      if (fileOnly.evaluate().isNotEmpty) expect(tester.widget<TextButton>(fileOnly).onPressed, isNull);
+      expect(h.repo.imports, isEmpty);
+    });
+
+    testWidgets('choose another patient: matching members first with "Name matches"; the check runs again',
+        (tester) async {
+      final h = await pumpMismatch(tester);
+      await tester.tap(find.text('Choose another patient'));
+      await tester.pumpAndSettle();
+      final tiles = find.descendant(of: find.byType(BottomSheet), matching: find.byType(ListTile));
+      expect(find.descendant(of: tiles.first, matching: find.text('Testa')), findsOneWidget, reason: 'candidate first');
+      expect(find.text('Name matches'), findsOneWidget);
+      await tester.tap(find.text('Testa'));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('identityMismatch')), findsNothing);
+      expect(find.byKey(const ValueKey('identityMatch')), findsOneWidget);
+      expect(find.text('For: Testa'), findsOneWidget);
+      await _tapSave(tester);
+      final saved = h.repo.imports.single;
+      expect(saved.personId, 3);
+      expect(saved.identity?.decision, IdentityDecision.verifiedMatch);
+      expect(saved.identity?.personId, 3);
+    });
+
+    testWidgets('choosing another member who also mismatches keeps Save disabled', (tester) async {
+      final h = await pumpMismatch(tester);
+      await tester.tap(find.text('Choose another patient'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sample Son (Son)'));
+      await tester.pumpAndSettle();
+      expect(find.text('Selected: Sample Son (Son)'), findsOneWidget);
+      expect(saveButton(tester).onPressed, isNull);
+      expect(h.repo.imports, isEmpty);
+    });
+
+    testWidgets('add family member: the name field starts empty; then the user chooses them', (tester) async {
+      final people = FakePersonRepository(family().where((p) => p.id != 3).toList());
+      final h = await pumpMismatch(tester, people: people);
+      await tester.tap(find.text('Add family member'));
+      await tester.pumpAndSettle();
+      final name = find.widgetWithText(TextField, 'Name');
+      expect(tester.widget<TextField>(name).controller!.text, isEmpty, reason: 'never prefilled from the document');
+      await tester.enterText(name, 'Testa');
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      // Not assigned by itself: the picker asks.
+      expect(find.text('Whose record is this?'), findsOneWidget);
+      expect(saveButton(tester).onPressed, isNull);
+      await tester.tap(find.descendant(of: find.byType(BottomSheet), matching: find.text('Testa')));
+      await tester.pumpAndSettle();
+      await _tapSave(tester);
+      final added = people.people.singleWhere((p) => p.name == 'Testa');
+      expect(h.repo.imports.single.personId, added.id);
+    });
+
+    testWidgets('cancel import discards: nothing saved', (tester) async {
+      final h = await pumpMismatch(tester);
+      await tester.tap(find.text('Cancel import'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Discard'));
+      await tester.pumpAndSettle();
+      expect(h.popResult, isFalse);
+      expect(find.byType(ReviewDocumentScreen), findsNothing);
+      expect(h.repo.imports, isEmpty);
+    });
+
+    testWidgets('confirm despite mismatch takes two explicit steps', (tester) async {
+      final h = await pumpMismatch(tester);
+      await tester.tap(find.text('Confirm identity despite mismatch'));
+      await tester.pumpAndSettle();
+      expect(find.text('Save under Sample Mother?'), findsOneWidget);
+      await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Cancel')));
+      await tester.pumpAndSettle();
+      expect(saveButton(tester).onPressed, isNull, reason: 'backing out changes nothing');
+
+      await tester.tap(find.text('Confirm identity despite mismatch'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text("Yes, it is Sample Mother's record"));
+      await tester.pumpAndSettle();
+      expect(find.text("You confirmed this is Sample Mother's record."), findsOneWidget);
+      expect(saveButton(tester).onPressed, isNotNull);
+      await _tapSave(tester);
+      final saved = h.repo.imports.single;
+      expect(saved.personId, 1);
+      expect(saved.identity?.decision, IdentityDecision.userConfirmedDespiteMismatch);
+      expect(saved.identity?.documentName, contains('TESTA'));
+    });
+
+    testWidgets('editing the name field to the profile name does not clear the mismatch', (tester) async {
+      final h = await pumpMismatch(tester);
+      await tester.enterText(find.widgetWithText(TextFormField, 'Patient name'), 'Sample Mother');
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('identityMismatch')), findsOneWidget);
+      expect(saveButton(tester).onPressed, isNull);
+      expect(h.repo.imports, isEmpty);
+    });
+
+    testWidgets('match: unchanged flow with a quiet "Name on document" line', (tester) async {
+      final h = await _pumpReview(
+        tester,
+        extractor: _FakeExtractor(text: _labTextFor('Smt. Testa')),
+        people: FakePersonRepository(family()),
+        initialPerson: const PersonFilter.person(3),
+      );
+      expect(find.byKey(const ValueKey('identityMatch')), findsOneWidget);
+      expect(find.text('Matches the profile name'), findsOneWidget);
+      await _tapSave(tester);
+      expect(h.repo.imports.single.personId, 3);
+    });
+
+    testWidgets('no name on the document: the preselected person must be confirmed', (tester) async {
+      final h = await _pumpReview(
+        tester,
+        extractor: _FakeExtractor(text: noNameText),
+        people: FakePersonRepository(family()),
+        initialPerson: const PersonFilter.person(1),
+      );
+      expect(find.text('Patient name not found on the document'), findsOneWidget);
+      expect(saveButton(tester).onPressed, isNull);
+      await tester.tap(find.text('This is for Sample Mother'));
+      await tester.pumpAndSettle();
+      expect(find.text('Confirmed: this record is for Sample Mother.'), findsOneWidget);
+      await _tapSave(tester);
+      final saved = h.repo.imports.single;
+      expect(saved.personId, 1);
+      expect(saved.identity?.decision, IdentityDecision.userConfirmedUnverified);
+    });
+
+    testWidgets('Tamil and English at 360dp, 1.6x text: the mismatch card fits', (tester) async {
+      for (final locale in [AppLanguages.english, const Locale('ta')]) {
+        await pumpMismatch(tester, size: const Size(360, 6000), textScale: 1.6, locale: locale);
+        expect(find.byKey(const ValueKey('identityMismatch')), findsOneWidget);
+        expect(tester.takeException(), isNull, reason: '$locale');
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('edit: moving to a person the record does not name needs the confirmation', (tester) async {
+      tester.view.physicalSize = const Size(900, 4000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final repo = _CapturingRepository();
+      final existing = MedicalDocument(
+        id: 7,
+        type: DocumentType.labReport,
+        title: 'Synthetic panel',
+        patientName: 'MRS TESTA',
+        fileRef: 'saved.pdf',
+        fileKind: DocumentFileKind.pdf,
+        createdAt: DateTime(2026, 9, 1),
+        personId: 3,
+      );
+      await tester.pumpWidget(AppScope(
+        documents: repo,
+        search: LocalDocumentSearch(repo),
+        picker: const _NoDiscardPicker(),
+        people: FakePersonRepository(family()),
+        child: MaterialApp(theme: AppTheme.light(), home: ReviewDocumentScreen.edit(existing: existing)),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('identityMismatch')), findsNothing, reason: 'nothing changed yet');
+
+      await tester.tap(find.text('Family member'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sample Mother (Mother)'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('identityMismatch')), findsOneWidget);
+      final save = find.widgetWithText(PrimaryButton, 'Save changes');
+      expect(tester.widget<PrimaryButton>(save).onPressed, isNull);
+
+      await tester.tap(find.text('Confirm identity despite mismatch'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text("Yes, it is Sample Mother's record"));
+      await tester.pumpAndSettle();
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      expect(repo.updates.single.personId, 1);
+      expect(repo.updates.single.identity?.decision, IdentityDecision.userConfirmedDespiteMismatch);
     });
   });
 

@@ -13,8 +13,10 @@ import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/confirmation_dialog.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../medicines/presentation/document_reminders_sheet.dart' show offerRemindersAfterSave;
+import '../../people/domain/patient_identity.dart';
 import '../../people/domain/person.dart';
 import '../../people/presentation/active_person_widgets.dart';
+import '../../people/presentation/identity_widgets.dart';
 import '../../people/presentation/person_widgets.dart';
 import '../../processing/application/document_processing_service.dart';
 import '../../processing/domain/evidence_box.dart';
@@ -177,6 +179,19 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
   /// person, chosen in "Who is this for?", or an existing record.
   bool _personAnswered = false;
 
+  /// Family members, for the patient-name check (null until loaded).
+  List<Person>? _peopleNow;
+  StreamSubscription<List<Person>>? _peopleSub;
+
+  /// The patient name as read from the document (or saved record), before
+  /// any edit; [_docNameFound] when it was read without doubt.
+  String? _docName;
+  bool _docNameFound = false;
+
+  /// What the user decided about whose record this is: for one person and
+  /// the names as they were then. A change of either asks again.
+  ({int? personId, String names, IdentityDecision decision})? _identityAck;
+
   /// Scroll position of the form (for "Next item to check").
   final _scroll = ScrollController();
 
@@ -262,6 +277,9 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     _picker = scope.picker;
     _processing = scope.processing;
     _people ??= scope.people?.watchAll();
+    _peopleSub ??= scope.people?.watchAll().listen((p) {
+      if (mounted) setState(() => _peopleNow = p);
+    });
     _loadMatcher();
     if (!_started) {
       _started = true;
@@ -287,6 +305,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     for (final r in _billItems) {
       r.dispose();
     }
+    _peopleSub?.cancel();
     _scroll.dispose();
     _typeTarget.dispose();
     _date.dispose();
@@ -408,6 +427,8 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       });
     }
     _lastVisited = null;
+    _docName = r.patientName.value;
+    _docNameFound = r.patientName.isFound;
     _type = r.type.value ?? DocumentType.other;
     _typeNeedsReview = r.type.isUncertain;
     _typeReason = r.type.reason;
@@ -589,6 +610,140 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     }
   }
 
+  // ------------------------------------------------- whose record is this
+
+  /// The patient name as it will be saved (the user may have edited it).
+  String? get _fieldName => _blankToNull(_text[_F.patient]!.controller.text);
+
+  /// The name field was read unclearly and is not yet confirmed.
+  bool get _nameUncertain => _text[_F.patient]!.needsReview;
+
+  /// The name read without doubt (new import) or the saved name of a record
+  /// that is moved to someone else (edit): what the check is made against,
+  /// besides [_fieldName]. An edit of the field never hides it.
+  String? get _checkedDocName {
+    if (_editing) return widget.existing!.personId != _personId ? widget.existing!.patientName : null;
+    return _docNameFound ? _docName : null;
+  }
+
+  List<String?> get _identityNames => [_checkedDocName, _fieldName];
+
+  String get _namesKey => [for (final n in _identityNames) normalizePersonName(n)].join('|');
+
+  /// The family member chosen, once the people list is loaded.
+  Person? get _selectedPerson => _peopleNow?.where((p) => p.id == _personId).firstOrNull;
+
+  /// Null when there is nothing to check: no people feature, or an edit
+  /// that changes neither the person nor the patient name (settled when it
+  /// was saved).
+  IdentityStatus? get _identity {
+    if (_people == null) return null;
+    if (_editing) {
+      final e = widget.existing!;
+      if (e.personId == _personId && normalizePersonName(e.patientName) == normalizePersonName(_fieldName)) return null;
+    }
+    // People list still loading: not settled yet.
+    if (_personId != null && _selectedPerson == null) return IdentityStatus.unverified;
+    return checkIdentityAll(_identityNames, uncertain: _nameUncertain, person: _selectedPerson);
+  }
+
+  /// What the save carries for the repository's check, or null while the
+  /// user still has to settle whose record this is.
+  IdentityResolution? get _identityResolution {
+    final status = _identity;
+    IdentityResolution r(IdentityDecision d) => IdentityResolution(
+          d,
+          personId: _personId,
+          documentName: _checkedDocName ?? _fieldName,
+          nameUncertain: _nameUncertain,
+        );
+    final ack = _identityAck;
+    final acked = ack != null && ack.personId == _personId && ack.names == _namesKey ? ack.decision : null;
+    switch (status) {
+      case null:
+        return r(acked ?? IdentityDecision.userChoseOtherPerson);
+      case IdentityStatus.match:
+        return r(IdentityDecision.verifiedMatch);
+      case IdentityStatus.noPerson:
+        return _personAnswered ? r(acked ?? IdentityDecision.userChoseOtherPerson) : null;
+      case IdentityStatus.unverified:
+        if (_personId != null && _selectedPerson == null) return null;
+        final hasName = _identityNames.any((n) => normalizePersonName(n).isNotEmpty);
+        return acked != null && decisionCovers(acked, IdentityStatus.unverified, documentHasName: hasName)
+            ? r(acked)
+            : null;
+      case IdentityStatus.mismatch:
+        return acked == IdentityDecision.userConfirmedDespiteMismatch ? r(acked!) : null;
+    }
+  }
+
+  bool get _identityBlocksSave => _identityResolution == null;
+
+  /// The user chose [id] themself (picker or "Who is this for?").
+  /// Changes only this record, never the app's active person.
+  void _personChosen(int? id) => setState(() {
+        _personId = id;
+        _personAnswered = true;
+        _identityAck = (personId: id, names: _namesKey, decision: IdentityDecision.userChoseOtherPerson);
+      });
+
+  void _ackIdentity(IdentityDecision decision) =>
+      setState(() => _identityAck = (personId: _personId, names: _namesKey, decision: decision));
+
+  /// The name on the record that is not [person]'s.
+  String? _mismatchedName(Person person) =>
+      _identityNames.where((n) => checkIdentity(n, person: person) == IdentityStatus.mismatch).firstOrNull;
+
+  Future<void> _confirmDespiteMismatch() async {
+    final person = _selectedPerson;
+    if (person == null) return;
+    final sure = await confirmIdentityDespiteMismatch(
+      context,
+      documentName: _mismatchedName(person) ?? '',
+      personName: person.name,
+    );
+    if (sure && mounted) _ackIdentity(IdentityDecision.userConfirmedDespiteMismatch);
+  }
+
+  /// "Add family member": the usual add dialog with an empty name (never
+  /// filled in from the document); then the user chooses who it is for.
+  Future<void> _addMemberForIdentity() async {
+    final repo = AppScope.of(context).people;
+    if (repo == null) return;
+    final person = await addPersonFlow(context, repo);
+    if (person == null || !mounted) return;
+    await _choosePerson();
+  }
+
+  Widget _identitySection() {
+    final status = _identity;
+    final person = _selectedPerson;
+    if (status == null || status == IdentityStatus.noPerson) return const SizedBox.shrink();
+    if (_personId != null && person == null) return const SizedBox.shrink();
+    final shownName = status == IdentityStatus.mismatch && person != null
+        ? _mismatchedName(person)
+        : _fieldName ?? _checkedDocName;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: IdentityCheckCard(
+        status: status,
+        documentName: shownName,
+        uncertain: _nameUncertain,
+        person: person,
+        resolved: _identityResolution != null,
+        editing: _editing,
+        enabled: !_saving,
+        onChooseAnother: _choosePerson,
+        onAddMember: _addMemberForIdentity,
+        onCancel: _cancel,
+        onConfirmDespite: _confirmDespiteMismatch,
+        onConfirmPerson: () => _ackIdentity(
+          _extracted ? IdentityDecision.userConfirmedUnverified : IdentityDecision.manualEntry,
+        ),
+      ),
+    );
+  }
+
   // ---------------------------------------------------------------- saving
 
   Future<void> _save() async {
@@ -599,6 +754,10 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     final pending = _pending;
     if (pending > 0) {
       _snack(context.l10n.rvPendingBeforeSave(pending));
+      return;
+    }
+    if (_identityBlocksSave) {
+      _snack(context.l10n.idSaveBlocked);
       return;
     }
 
@@ -655,6 +814,10 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       confirmLabel: context.l10n.rvSaveFileOnly,
     );
     if (!ok || !mounted) return;
+    if (_identityBlocksSave) {
+      _snack(context.l10n.idSaveBlocked);
+      return;
+    }
     setState(() => _saving = true);
     final navigator = Navigator.of(context);
     try {
@@ -667,6 +830,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
               extractionSource: ExtractionSource.manual,
               contentHash: _contentHash,
               personId: _personId,
+              identity: _identityResolution,
             ),
           );
       widget.onSaved?.call(saved);
@@ -718,6 +882,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       contentHash: _contentHash,
       // Pre-selected from the saved record when editing.
       personId: _personId,
+      identity: _identityResolution,
       labResults: _showsLabs ? [for (final r in _labs) if (!r.isBlank) r.toResult()] : const [],
       referenceSections: _showsLabs ? [for (final r in _refs) r.section] : const [],
       medicines: _showsMeds ? [for (final r in _meds) if (!r.isBlank) r.toMedicine()] : const [],
@@ -949,7 +1114,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
                           label: _editing ? context.l10n.rvSaveChanges : context.l10n.rvSaveRecord,
                           loadingLabel: context.l10n.rvSaving,
                           loading: _saving,
-                          onPressed: busy ? null : _save,
+                          onPressed: busy || _identityBlocksSave ? null : _save,
                         ),
                       ),
                     ],
@@ -975,6 +1140,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
             _forPersonSection(),
             const SizedBox(height: 12),
           ],
+          if (_personAnswered) _identitySection(),
           if (_editing)
             _InfoLine(context.l10n.rvEditingInfo)
           else
@@ -1159,7 +1325,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
             Align(
               alignment: Alignment.centerLeft,
               child: TextButton.icon(
-                onPressed: _saving ? null : _saveFileOnly,
+                onPressed: _saving || _identityBlocksSave ? null : _saveFileOnly,
                 icon: const Icon(AppIcons.save),
                 label: Text(context.l10n.rvSaveFileOnlyLater),
               ),
@@ -1212,12 +1378,10 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       context,
       repository: repo,
       current: _personId == null ? PersonFilter.unassigned : PersonFilter.person(_personId!),
+      documentName: _checkedDocName ?? _fieldName,
     );
     if (choice == null || !mounted) return;
-    setState(() {
-      _personId = choice.personId;
-      _personAnswered = true;
-    });
+    _personChosen(choice.personId);
   }
 
   /// Top of a new record's form: "For: Kanimozhi · Change" once it is
@@ -1277,10 +1441,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
             ),
           );
         }
-        void answer(int? id) => setState(() {
-              _personId = id;
-              _personAnswered = true;
-            });
+        void answer(int? id) => _personChosen(id);
         Widget choice({required Widget leading, required String label, required VoidCallback onTap, bool first = false}) =>
             ListTile(
               autofocus: first,

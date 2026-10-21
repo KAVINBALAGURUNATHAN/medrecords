@@ -3,6 +3,8 @@ import 'dart:typed_data';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../helpers/identity.dart';
 import 'package:medrecords/core/database/app_database.dart';
 import 'package:medrecords/core/storage/local_document_file_store.dart';
 import 'package:medrecords/features/documents/data/drift_document_repository.dart';
@@ -41,7 +43,7 @@ void main() {
         type: DocumentType.labReport,
         title: 'Report $n',
         documentDate: DateTime(2026, 9, n),
-        personId: personId,
+        personId: personId, identity: chosenBy(personId),
       ),
     );
   }
@@ -68,7 +70,7 @@ void main() {
     final doc = await addDoc();
     expect(doc.personId, isNull);
 
-    await documents.assignPerson(doc.id, p.id);
+    await documents.assignPerson(doc.id, p.id, identity: chosenBy(p.id));
     expect((await documents.findById(doc.id))!.personId, p.id);
 
     await documents.assignPerson(doc.id, null);
@@ -83,7 +85,7 @@ void main() {
 
     final updated = await documents.updateDocument(
       doc,
-      NewDocumentMetadata(type: doc.type, title: 'Edited', personId: q.id),
+      NewDocumentMetadata(type: doc.type, title: 'Edited', personId: q.id, identity: chosenBy(q.id)),
     );
     expect(updated.personId, q.id);
     expect(updated.title, 'Edited');

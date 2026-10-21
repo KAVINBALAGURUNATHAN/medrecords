@@ -13,6 +13,7 @@ import 'package:medrecords/features/documents/domain/document_repository.dart';
 import 'package:medrecords/features/documents/domain/document_type.dart';
 import 'package:medrecords/features/documents/domain/medical_details.dart';
 import 'package:medrecords/features/documents/domain/medical_document.dart';
+import 'package:medrecords/features/people/domain/patient_identity.dart';
 import 'package:medrecords/features/people/domain/person.dart';
 import 'package:medrecords/features/people/domain/person_repository.dart';
 import 'package:medrecords/features/timeline/presentation/timeline_screen.dart';
@@ -75,7 +76,7 @@ class FakeRepository implements DocumentRepository {
   final assignments = <(int, int?)>[];
 
   @override
-  Future<void> assignPerson(int documentId, int? personId) async {
+  Future<void> assignPerson(int documentId, int? personId, {IdentityResolution? identity}) async {
     assignments.add((documentId, personId));
     final i = docs.indexWhere((d) => d.id == documentId);
     docs[i] = withPerson(docs[i], personId);

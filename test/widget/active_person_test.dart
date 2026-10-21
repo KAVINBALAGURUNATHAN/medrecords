@@ -4,6 +4,7 @@ import 'package:medrecords/app_scope.dart';
 import 'package:medrecords/core/theme/app_theme.dart';
 import 'package:medrecords/features/documents/data/document_picker.dart';
 import 'package:medrecords/features/documents/data/local_document_search.dart';
+import 'package:medrecords/features/documents/domain/document_type.dart';
 import 'package:medrecords/features/documents/domain/medical_document.dart';
 import 'package:medrecords/features/appointments/presentation/appointments_screen.dart';
 import 'package:medrecords/features/emergency/presentation/emergency_card_screen.dart';
@@ -255,6 +256,11 @@ void main() {
       await _addRecordFor(tester, picker);
       expect(find.text('For: Kanimozhi'), findsOneWidget);
       expect(find.text('Who is this for?'), findsNothing);
+      // Nothing was read, so no name to compare: the preselected active
+      // person must be confirmed (it is never evidence by itself).
+      expect(find.text('Patient name not found on the document'), findsOneWidget);
+      await tester.tap(find.text('This is for Kanimozhi'));
+      await _settle(tester);
       await _saveRecord(tester);
 
       expect(env.docs.imports.single.personId, 1);
@@ -315,6 +321,8 @@ void main() {
       final env = await _pump(tester, home: const TimelineScreen(), active: active, picker: picker);
 
       await _addRecordFor(tester, picker);
+      await tester.tap(find.text('This is for Kanimozhi'));
+      await _settle(tester);
       await tester.tap(find.textContaining('Save file only'));
       await _settle(tester);
       await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.textContaining('Save file only')));
@@ -405,6 +413,46 @@ void main() {
       await tester.tap(find.byTooltip('Close'));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('unassignedBanner')), findsNothing);
+    });
+
+    testWidgets('Assign: a record naming someone else needs the warning and an explicit confirmation',
+        (tester) async {
+      final env = await _pump(tester, home: const AssignRecordsScreen(), docs: [
+        MedicalDocument(
+          id: 5,
+          type: DocumentType.labReport,
+          title: 'Loose report D',
+          patientName: 'MRS TESTA',
+          fileRef: 'd.pdf',
+          fileKind: DocumentFileKind.pdf,
+          createdAt: DateTime(2026, 9, 5),
+        ),
+      ]);
+      Future<void> pickKanimozhi() async {
+        await tester.tap(find.text('Loose report D'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Assign 1 record'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Kanimozhi (Daughter)'));
+        await tester.pumpAndSettle();
+      }
+
+      await pickKanimozhi();
+      expect(find.text('Patient name mismatch'), findsOneWidget);
+      expect(find.text('Name on document: MRS TESTA'), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(env.docs.assignments, isEmpty, reason: 'never moved silently');
+
+      await tester.tap(find.text('Loose report D')); // clear the selection
+      await tester.pumpAndSettle();
+      await pickKanimozhi();
+      await tester.tap(find.text('Confirm identity despite mismatch'));
+      await tester.pumpAndSettle();
+      expect(env.docs.assignments, isEmpty, reason: 'second step still to come');
+      await tester.tap(find.text("Yes, it is Kanimozhi's record"));
+      await tester.pumpAndSettle();
+      expect(env.docs.assignments, [(5, 1)]);
     });
 
     testWidgets('no banner while one person is shown', (tester) async {

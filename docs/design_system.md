@@ -114,10 +114,11 @@ Two different things, worded so they are never confused:
 | Words (EN) | "Visit Schedule" (screen, More item), "Scheduled visit" (one item), "Schedule a visit" (create), "Next visit" (Today) | "Hospital visit", "Records in this visit", "Add to a visit…", "New visit" |
 | Words (TA) | வருகை அட்டவணை, அமைத்த வருகை, வருகையை அமை, அடுத்த வருகை | மருத்துவமனை வருகை, இந்த வருகையில் உள்ள பதிவுகள், வருகையில் சேர்… |
 
-- Records holds documents. Its "Appointments" category (TA டாக்டர்
-  சந்திப்புகள்) keeps appointment slips/letters and also lists scheduled
-  visits by their day; a scheduled visit linked to a hospital visit shows
-  under "From your Visit Schedule".
+- Records holds documents only. There is no "Appointments" category:
+  appointment slips/letters are under "Other records", and scheduled visits
+  appear nowhere in Records browse, its counts or the Timeline (they live in
+  Visit Schedule and Today). A scheduled visit linked to a hospital visit
+  still shows in that visit under "From your Visit Schedule".
 - Create action: one per state. Empty Visit Schedule: the empty state's
   "Schedule a visit" button and no FAB. With visits: the list and one
   "Schedule a visit" FAB.

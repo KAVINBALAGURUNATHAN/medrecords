@@ -469,20 +469,16 @@ void main() {
     });
   });
 
-  testWidgets('timeline shows appointments as separate entries on their date', (tester) async {
+  testWidgets('scheduled visits are not on the timeline; the Visit Schedule still lists them', (tester) async {
     final doc = _rx(documentDate: DateTime(2026, 9, 15), instructions: 'Review after 4 weeks');
     await _pump(tester, const TimelineScreen(), docs: [doc], appointments: [_appt(date: DateTime(2026, 10, 13))]);
-    expect(find.text('Scheduled visit'), findsOneWidget);
-    expect(find.text('13 October 2026, 10:00 AM'), findsOneWidget);
-    expect(find.text('Linked record: Prescription — 15 Sep 2026'), findsOneWidget);
-    expect(find.text('Date chosen by you'), findsOneWidget);
-    expect(find.textContaining('From: '), findsNothing);
-    expect(find.text('October 2026'), findsOneWidget);
-    // The interval-only follow-up is on the record card, not an appointment.
+    expect(find.text('Scheduled visit'), findsNothing);
+    expect(find.text('13 October 2026, 10:00 AM'), findsNothing);
+    expect(find.text('October 2026'), findsNothing);
+    // The record itself is still on the timeline, with its follow-up line.
     expect(find.text('Follow-up: Review after 4 weeks'), findsOneWidget);
-    expect(tester.getTopLeft(find.text('Scheduled visit')).dy, lessThan(tester.getTopLeft(find.text('Prescription').first).dy));
-    await _tap(tester, find.text('Scheduled visit'));
-    expect(find.byType(AppointmentDetailsScreen), findsOneWidget);
+    await _pump(tester, const AppointmentsScreen(), docs: [doc], appointments: [_appt(date: DateTime(2026, 10, 13))]);
+    expect(find.text('13 October 2026'), findsOneWidget);
   });
 
   testWidgets('an interval-only follow-up adds no timeline appointment', (tester) async {

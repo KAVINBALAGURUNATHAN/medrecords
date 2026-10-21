@@ -272,7 +272,7 @@ Future<void> openRecordsOrSingle(BuildContext context, List<RecordEntry> records
   openList();
 }
 
-/// A breadcrumb app-bar title ("Kanimozhi · Lab tests · Apollo Hospital")
+/// A breadcrumb app-bar title ("Kanimozhi · Lab reports · Apollo Hospital")
 /// that wraps to two lines, the bar growing to fit. [truncated] tells the
 /// screen the crumb still did not fit, so it can show it in full below.
 class CrumbTitle {

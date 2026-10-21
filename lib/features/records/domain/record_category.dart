@@ -1,4 +1,3 @@
-import '../../appointments/domain/appointment.dart';
 import '../../documents/domain/document_date_kind.dart';
 import '../../documents/domain/document_type.dart';
 import '../../documents/domain/medical_document.dart';
@@ -6,6 +5,8 @@ import '../../documents/domain/medical_document.dart';
 /// How records are grouped for browsing: Patient -> Category ->
 /// Hospital/Clinic -> Date -> Records. Worked out from the record (no
 /// table); persisted nowhere, so values can be renamed freely.
+/// Scheduled visits (the appointments table) are not records: they live in
+/// Visit Schedule / Today, never in Records browse or the Timeline.
 enum RecordCategory {
   /// Lab reports and scans / imaging.
   labTests,
@@ -13,14 +14,11 @@ enum RecordCategory {
   /// Bills, invoices and receipts.
   billsReceipts,
 
-  /// Appointments (the appointments table) and appointment-slip documents.
-  appointments,
-
   /// Prescriptions, and doctor visits that list medicines.
   prescriptionsMedicines,
 
   /// Everything else: discharge summaries, vaccinations, referrals,
-  /// doctor visits without medicines, other.
+  /// appointment slips, doctor visits without medicines, other.
   otherRecords;
 
   /// The category of a document of [type].
@@ -33,12 +31,12 @@ enum RecordCategory {
   static RecordCategory forType(DocumentType type, {required bool hasMedicines}) => switch (type) {
         DocumentType.labReport || DocumentType.scan => labTests,
         DocumentType.invoice => billsReceipts,
-        DocumentType.appointment => appointments,
         DocumentType.prescription => prescriptionsMedicines,
         DocumentType.doctorVisit => hasMedicines ? prescriptionsMedicines : otherRecords,
         DocumentType.dischargeSummary ||
         DocumentType.vaccination ||
         DocumentType.referral ||
+        DocumentType.appointment ||
         DocumentType.other =>
           otherRecords,
       };
@@ -152,11 +150,18 @@ RelevantDate relevantDateFor(
 }) {
   final printed = _day(documentDate), report = _day(reportDate);
   final known = _labelled(documentDateKind);
+  // Appointment slips (filed under Other records) keep their own rule.
+  final slip = type == DocumentType.appointment;
   // A known kind labels the printed date; which date is filed is the same
   // as for an unknown kind. An appointment slip's stated appointment day
   // still wins over its printed date.
-  if (printed != null && known != null && !(category == RecordCategory.appointments && followUpDate != null)) {
+  if (printed != null && known != null && !(slip && followUpDate != null)) {
     return RelevantDate(printed, known);
+  }
+  if (slip) {
+    return followUpDate != null
+        ? RelevantDate(_day(followUpDate), DateKind.appointmentDate)
+        : RelevantDate(printed, DateKind.printedOnDocument);
   }
   return switch (category) {
     RecordCategory.labTests => printed == null
@@ -170,9 +175,6 @@ RelevantDate relevantDateFor(
                     : DateKind.printedOnDocument,
               ),
     RecordCategory.billsReceipts => RelevantDate(printed, DateKind.billDate),
-    RecordCategory.appointments => followUpDate != null
-        ? RelevantDate(_day(followUpDate), DateKind.appointmentDate)
-        : RelevantDate(printed, DateKind.printedOnDocument),
     RecordCategory.prescriptionsMedicines ||
     RecordCategory.otherRecords =>
       RelevantDate(printed, DateKind.printedOnDocument),
@@ -203,6 +205,3 @@ int compareByEventDate(RelevantDate a, int aId, RelevantDate b, int bId) {
   }
   return bId.compareTo(aId);
 }
-
-/// An appointment is filed under its own day.
-RelevantDate relevantDateOfAppointment(Appointment a) => RelevantDate(_day(a.date), DateKind.appointmentDate);

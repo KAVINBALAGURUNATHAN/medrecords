@@ -14,7 +14,6 @@ extension RecordCategoryLabels on RecordCategory {
   String label(AppLocalizations l) => switch (this) {
         RecordCategory.labTests => l.recCatLabTests,
         RecordCategory.billsReceipts => l.recCatBills,
-        RecordCategory.appointments => l.recCatAppointments,
         RecordCategory.prescriptionsMedicines => l.recCatPrescriptions,
         RecordCategory.otherRecords => l.recCatOther,
       };
@@ -22,7 +21,6 @@ extension RecordCategoryLabels on RecordCategory {
   String hint(AppLocalizations l) => switch (this) {
         RecordCategory.labTests => l.recCatLabTestsHint,
         RecordCategory.billsReceipts => l.recCatBillsHint,
-        RecordCategory.appointments => l.recCatAppointmentsHint,
         RecordCategory.prescriptionsMedicines => l.recCatPrescriptionsHint,
         RecordCategory.otherRecords => l.recCatOtherHint,
       };
@@ -30,7 +28,6 @@ extension RecordCategoryLabels on RecordCategory {
   IconData get icon => switch (this) {
         RecordCategory.labTests => AppIcons.science,
         RecordCategory.billsReceipts => AppIcons.receiptLong,
-        RecordCategory.appointments => AppIcons.event,
         RecordCategory.prescriptionsMedicines => AppIcons.medication,
         RecordCategory.otherRecords => AppIcons.description,
       };
