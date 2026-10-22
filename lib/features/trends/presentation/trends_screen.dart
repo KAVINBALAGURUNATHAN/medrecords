@@ -64,7 +64,7 @@ class _TrendsScreenState extends State<TrendsScreen> with ActivePersonState {
   Stream<List<MedicalDocument>> _documentsOf(PersonFilter person) {
     if (_documents == null || _documentsFor != person) {
       _documentsFor = person;
-      _documents = AppScope.of(context).documents.watchSummaries(person: person);
+      _documents = watchTestDocuments(AppScope.of(context).documents, person);
     }
     return _documents!;
   }

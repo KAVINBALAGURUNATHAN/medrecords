@@ -1,0 +1,37 @@
+SYNTHETIC TEST DATA - NOT A REAL MEDICAL RECORD - FOR APP TESTING ONLY
+Testvale Heart Institute
+Dr. A Synthcard MD DM (Cardiology) | Dr. B Fictiva MS MCh | Dr. C Placeholder MD
+12 Sample Road, Fictional Town
+DISCHARGE SUMMARY
+Name of Patient: Synthetic Kumar Age/Sex: 58/M
+UHID: SYN-0042-77 IP No: IP/24/1234
+Department: Cardiology Ward: CCU
+DOA: 20.06.2024 10:30 AM DOD: 24.06.2024
+Consultant: Dr. Synthia Rao
+Final Diagnosis:
+1. Coronary artery disease
+2. LBBB
+3. Type 2 diabetes mellitus; Hypertension
+Brief History: Chest pain for 15 days
+H/O Parkinson's disease
+Presenting Complaints: Chest pain on exertion, breathlessness
+On Examination:
+CVS: S1 S2 heard, no murmur
+Vitals: BP 130/80 mmHg, PR 82/min
+CAG Done: 21.06.2024
+CAG Findings: Minimal CAD; slow flow in LAD and RCA
+ECHO: EF 60%, no RWMA
+ECG: Sinus rhythm, LBBB
+Investigations:
+Haemoglobin 13.2 g/dL 13.0 - 17.0
+Chest X-ray: No active lesion
+Course in Hospital: Managed medically with antiplatelets and statins.
+Condition at Discharge: Stable
+Discharge Medications:
+1. Tab Aspirin 75 mg OD PO x 30 days
+2. Tab Atorvastatin 40 mg HS x 30 days
+Advice on Discharge:
+- Low salt diet
+- Review after 1 week in Cardiology OPD
+Dr. Synthia Rao
+Consultant Cardiologist

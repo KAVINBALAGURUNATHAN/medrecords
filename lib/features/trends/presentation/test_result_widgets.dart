@@ -425,6 +425,7 @@ String testGroupName(AppLocalizations l, TestGroup g) => switch (g) {
       TestGroup.cholesterol => l.trendsGroupCholesterol,
       TestGroup.urine => l.trendsGroupUrine,
       TestGroup.vitaminsMinerals => l.trendsGroupVitaminsMinerals,
+      TestGroup.bloodChemistry => l.trendsGroupBloodChemistry,
       TestGroup.other => l.trendsGroupOther,
     };
 

@@ -1275,7 +1275,7 @@
   "detBillNumber": "Bill number",
   "detTotal": "Total",
   "detMoreDetails": "More details",
-  "detMoreDetailsHint": "Record details, ID numbers and the text read from the document",
+  "detMoreDetailsHint": "Record details and the text read from the document",
   "detType": "Type",
   "detDate": "Date",
   "detReportDate": "Report date",
@@ -1294,8 +1294,6 @@
   "detPatient": "Patient",
   "detAge": "Age",
   "detGender": "Gender",
-  "detPatientId": "Hospital patient ID (UHID / MR number)",
-  "detVisitId": "Visit ID",
   "detFileType": "File type",
   "detAddedOn": "Uploaded on",
   "detHowRead": "How the details were read",
@@ -1450,6 +1448,17 @@
     }
   },
   "detReferenceInfoHint": "Printed by the lab for comparison. These are not your results.",
+  "detRefColCategory": "Category",
+  "detRefColDescription": "Description",
+  "detRefColRange": "Range",
+  "detRefColRangeUnit": "Range ({unit})",
+  "@detRefColRangeUnit": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
   "navToday": "Today",
   "@navToday": {
     "description": "Bottom tab. Must fit 5 tabs at 360dp: keep very short."
@@ -3765,7 +3774,6 @@
   "rvDateCollection": "Date / Collection date",
   "rvDocumentDate": "Document date",
   "rvPatientName": "Patient name",
-  "rvPatientIdShort": "UHID / MR number",
   "rvSectionDoctor": "Doctor & hospital",
   "rvDoctorSlashRole": "Doctor / {role}",
   "@rvDoctorSlashRole": {
@@ -4010,6 +4018,7 @@
   "rvReasonMaybeReferenceTable": "This may be from a table the lab printed for comparison, not your result. Check it against the original.",
   "rvReasonRangeBelowResult": "This range was printed on the line below the result. Check it against the original.",
   "rvReasonCheckReferenceInfo": "This looks like information the lab printed for comparison. Check that these are not your results.",
+  "rvReasonReferenceTableUnclear": "Some lines of this table could not be read clearly. Check it against the original.",
   "rvDateKindAsPrinted": "{kind} (as printed)",
   "@rvDateKindAsPrinted": {
     "placeholders": {
@@ -4020,6 +4029,96 @@
   },
   "rvDateKindLabel": "Kind of date",
   "rvDateKindHint": "Optional. Choose what this date is, if you know.",
+  "rvReasonConflictingDates": "Different dates are printed for this ({dates}). Check which one is right.",
+  "@rvReasonConflictingDates": {
+    "placeholders": {
+      "dates": {
+        "type": "String"
+      }
+    }
+  },
+  "rvReasonAbbreviationAmbiguous": "This abbreviation can mean different things. Check it against the original.",
+  "rvReasonAbbreviationUnknown": "Unknown abbreviation, kept as written. Check it against the original.",
+  "dsClinicalSummary": "Clinical summary",
+  "dsAdmissionDate": "Admission date",
+  "dsDischargeDate": "Discharge date",
+  "dsWard": "Ward",
+  "dsBriefHistory": "Brief history",
+  "dsPresentingComplaints": "Presenting complaints",
+  "dsPastHistory": "Past medical history",
+  "dsHospitalCourse": "Course in hospital",
+  "dsExamination": "Examination findings",
+  "dsVitals": "Vital signs",
+  "dsDischargeCondition": "Condition at discharge",
+  "dsDiagnoses": "Diagnoses",
+  "dsDiagnosisN": "Diagnosis {n}",
+  "@dsDiagnosisN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dsProcedures": "Procedures",
+  "dsProcedureN": "Procedure {n}",
+  "@dsProcedureN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dsEcgEcho": "ECG and ECHO",
+  "dsEcgN": "ECG {n}",
+  "@dsEcgN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dsEchoN": "ECHO {n}",
+  "@dsEchoN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dsInvestigations": "Other investigations",
+  "dsInvestigationN": "Investigation {n}",
+  "@dsInvestigationN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dsFollowUpInstructions": "Follow-up instructions",
+  "dsInstructionN": "Instruction {n}",
+  "@dsInstructionN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dsMedicinesAtDischarge": "Medicines at discharge",
+  "dsAsWritten": "As written",
+  "dsFindings": "Findings",
+  "dsItemDate": "Date",
+  "dsStageAdmission": "On admission",
+  "dsStageProvisional": "Provisional",
+  "dsStageFinal": "Final",
+  "dsStageLabel": "Diagnosis kind",
+  "dsAddDiagnosis": "Add diagnosis",
+  "dsAddProcedure": "Add procedure",
+  "dsAddEcg": "Add ECG",
+  "dsAddEcho": "Add ECHO",
+  "dsAddInvestigation": "Add investigation",
+  "dsAddInstruction": "Add instruction",
+  "dsNoneFound": "None found in the document. Add one if it is written.",
+  "dsRoute": "Route",
   "settingsTitle": "Settings",
   "settingsLanguageHeader": "Language",
   "languageRowTitle": "Language / மொழி",
@@ -4430,6 +4529,7 @@
   "trendsGroupCholesterol": "Cholesterol (lipids)",
   "trendsGroupUrine": "Urine",
   "trendsGroupVitaminsMinerals": "Vitamins & minerals",
+  "trendsGroupBloodChemistry": "Blood chemistry",
   "trendsGroupOther": "Other",
   "trendsGroupTestCount": "{count, plural, =1{1 test} other{{count} tests}}",
   "@trendsGroupTestCount": {

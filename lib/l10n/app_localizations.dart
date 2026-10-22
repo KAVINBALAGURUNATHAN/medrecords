@@ -2777,7 +2777,7 @@ abstract class AppLocalizations {
   /// No description provided for @detMoreDetailsHint.
   ///
   /// In en, this message translates to:
-  /// **'Record details, ID numbers and the text read from the document'**
+  /// **'Record details and the text read from the document'**
   String get detMoreDetailsHint;
 
   /// No description provided for @detType.
@@ -2845,18 +2845,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Gender'**
   String get detGender;
-
-  /// No description provided for @detPatientId.
-  ///
-  /// In en, this message translates to:
-  /// **'Hospital patient ID (UHID / MR number)'**
-  String get detPatientId;
-
-  /// No description provided for @detVisitId.
-  ///
-  /// In en, this message translates to:
-  /// **'Visit ID'**
-  String get detVisitId;
 
   /// No description provided for @detFileType.
   ///
@@ -3217,6 +3205,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Printed by the lab for comparison. These are not your results.'**
   String get detReferenceInfoHint;
+
+  /// No description provided for @detRefColCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get detRefColCategory;
+
+  /// No description provided for @detRefColDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get detRefColDescription;
+
+  /// No description provided for @detRefColRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Range'**
+  String get detRefColRange;
+
+  /// No description provided for @detRefColRangeUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Range ({unit})'**
+  String detRefColRangeUnit(String unit);
 
   /// Bottom tab. Must fit 5 tabs at 360dp: keep very short.
   ///
@@ -8192,12 +8204,6 @@ abstract class AppLocalizations {
   /// **'Patient name'**
   String get rvPatientName;
 
-  /// No description provided for @rvPatientIdShort.
-  ///
-  /// In en, this message translates to:
-  /// **'UHID / MR number'**
-  String get rvPatientIdShort;
-
   /// No description provided for @rvSectionDoctor.
   ///
   /// In en, this message translates to:
@@ -8828,6 +8834,12 @@ abstract class AppLocalizations {
   /// **'This looks like information the lab printed for comparison. Check that these are not your results.'**
   String get rvReasonCheckReferenceInfo;
 
+  /// No description provided for @rvReasonReferenceTableUnclear.
+  ///
+  /// In en, this message translates to:
+  /// **'Some lines of this table could not be read clearly. Check it against the original.'**
+  String get rvReasonReferenceTableUnclear;
+
   /// No description provided for @rvDateKindAsPrinted.
   ///
   /// In en, this message translates to:
@@ -8845,6 +8857,252 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Optional. Choose what this date is, if you know.'**
   String get rvDateKindHint;
+
+  /// No description provided for @rvReasonConflictingDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Different dates are printed for this ({dates}). Check which one is right.'**
+  String rvReasonConflictingDates(String dates);
+
+  /// No description provided for @rvReasonAbbreviationAmbiguous.
+  ///
+  /// In en, this message translates to:
+  /// **'This abbreviation can mean different things. Check it against the original.'**
+  String get rvReasonAbbreviationAmbiguous;
+
+  /// No description provided for @rvReasonAbbreviationUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown abbreviation, kept as written. Check it against the original.'**
+  String get rvReasonAbbreviationUnknown;
+
+  /// No description provided for @dsClinicalSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Clinical summary'**
+  String get dsClinicalSummary;
+
+  /// No description provided for @dsAdmissionDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Admission date'**
+  String get dsAdmissionDate;
+
+  /// No description provided for @dsDischargeDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Discharge date'**
+  String get dsDischargeDate;
+
+  /// No description provided for @dsWard.
+  ///
+  /// In en, this message translates to:
+  /// **'Ward'**
+  String get dsWard;
+
+  /// No description provided for @dsBriefHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Brief history'**
+  String get dsBriefHistory;
+
+  /// No description provided for @dsPresentingComplaints.
+  ///
+  /// In en, this message translates to:
+  /// **'Presenting complaints'**
+  String get dsPresentingComplaints;
+
+  /// No description provided for @dsPastHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Past medical history'**
+  String get dsPastHistory;
+
+  /// No description provided for @dsHospitalCourse.
+  ///
+  /// In en, this message translates to:
+  /// **'Course in hospital'**
+  String get dsHospitalCourse;
+
+  /// No description provided for @dsExamination.
+  ///
+  /// In en, this message translates to:
+  /// **'Examination findings'**
+  String get dsExamination;
+
+  /// No description provided for @dsVitals.
+  ///
+  /// In en, this message translates to:
+  /// **'Vital signs'**
+  String get dsVitals;
+
+  /// No description provided for @dsDischargeCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'Condition at discharge'**
+  String get dsDischargeCondition;
+
+  /// No description provided for @dsDiagnoses.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnoses'**
+  String get dsDiagnoses;
+
+  /// No description provided for @dsDiagnosisN.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnosis {n}'**
+  String dsDiagnosisN(int n);
+
+  /// No description provided for @dsProcedures.
+  ///
+  /// In en, this message translates to:
+  /// **'Procedures'**
+  String get dsProcedures;
+
+  /// No description provided for @dsProcedureN.
+  ///
+  /// In en, this message translates to:
+  /// **'Procedure {n}'**
+  String dsProcedureN(int n);
+
+  /// No description provided for @dsEcgEcho.
+  ///
+  /// In en, this message translates to:
+  /// **'ECG and ECHO'**
+  String get dsEcgEcho;
+
+  /// No description provided for @dsEcgN.
+  ///
+  /// In en, this message translates to:
+  /// **'ECG {n}'**
+  String dsEcgN(int n);
+
+  /// No description provided for @dsEchoN.
+  ///
+  /// In en, this message translates to:
+  /// **'ECHO {n}'**
+  String dsEchoN(int n);
+
+  /// No description provided for @dsInvestigations.
+  ///
+  /// In en, this message translates to:
+  /// **'Other investigations'**
+  String get dsInvestigations;
+
+  /// No description provided for @dsInvestigationN.
+  ///
+  /// In en, this message translates to:
+  /// **'Investigation {n}'**
+  String dsInvestigationN(int n);
+
+  /// No description provided for @dsFollowUpInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow-up instructions'**
+  String get dsFollowUpInstructions;
+
+  /// No description provided for @dsInstructionN.
+  ///
+  /// In en, this message translates to:
+  /// **'Instruction {n}'**
+  String dsInstructionN(int n);
+
+  /// No description provided for @dsMedicinesAtDischarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicines at discharge'**
+  String get dsMedicinesAtDischarge;
+
+  /// No description provided for @dsAsWritten.
+  ///
+  /// In en, this message translates to:
+  /// **'As written'**
+  String get dsAsWritten;
+
+  /// No description provided for @dsFindings.
+  ///
+  /// In en, this message translates to:
+  /// **'Findings'**
+  String get dsFindings;
+
+  /// No description provided for @dsItemDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get dsItemDate;
+
+  /// No description provided for @dsStageAdmission.
+  ///
+  /// In en, this message translates to:
+  /// **'On admission'**
+  String get dsStageAdmission;
+
+  /// No description provided for @dsStageProvisional.
+  ///
+  /// In en, this message translates to:
+  /// **'Provisional'**
+  String get dsStageProvisional;
+
+  /// No description provided for @dsStageFinal.
+  ///
+  /// In en, this message translates to:
+  /// **'Final'**
+  String get dsStageFinal;
+
+  /// No description provided for @dsStageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnosis kind'**
+  String get dsStageLabel;
+
+  /// No description provided for @dsAddDiagnosis.
+  ///
+  /// In en, this message translates to:
+  /// **'Add diagnosis'**
+  String get dsAddDiagnosis;
+
+  /// No description provided for @dsAddProcedure.
+  ///
+  /// In en, this message translates to:
+  /// **'Add procedure'**
+  String get dsAddProcedure;
+
+  /// No description provided for @dsAddEcg.
+  ///
+  /// In en, this message translates to:
+  /// **'Add ECG'**
+  String get dsAddEcg;
+
+  /// No description provided for @dsAddEcho.
+  ///
+  /// In en, this message translates to:
+  /// **'Add ECHO'**
+  String get dsAddEcho;
+
+  /// No description provided for @dsAddInvestigation.
+  ///
+  /// In en, this message translates to:
+  /// **'Add investigation'**
+  String get dsAddInvestigation;
+
+  /// No description provided for @dsAddInstruction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add instruction'**
+  String get dsAddInstruction;
+
+  /// No description provided for @dsNoneFound.
+  ///
+  /// In en, this message translates to:
+  /// **'None found in the document. Add one if it is written.'**
+  String get dsNoneFound;
+
+  /// No description provided for @dsRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Route'**
+  String get dsRoute;
 
   /// No description provided for @settingsTitle.
   ///
@@ -9757,6 +10015,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Vitamins & minerals'**
   String get trendsGroupVitaminsMinerals;
+
+  /// No description provided for @trendsGroupBloodChemistry.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood chemistry'**
+  String get trendsGroupBloodChemistry;
 
   /// No description provided for @trendsGroupOther.
   ///

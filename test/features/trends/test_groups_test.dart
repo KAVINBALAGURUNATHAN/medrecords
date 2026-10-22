@@ -7,10 +7,12 @@ import 'package:medrecords/features/trends/domain/test_groups.dart';
 import 'package:medrecords/features/trends/domain/test_summary.dart';
 
 /// Synthetic values only.
-MedicalDocument _doc(int id, DateTime? date, List<LabResult> labs) => MedicalDocument(
+MedicalDocument _doc(int id, DateTime? date, List<LabResult> labs, {String? title, String? text}) =>
+    MedicalDocument(
       id: id,
       type: DocumentType.labReport,
-      title: 'Report $id',
+      title: title ?? 'Report $id',
+      extractedText: text,
       fileRef: '$id.pdf',
       fileKind: DocumentFileKind.pdf,
       createdAt: DateTime(2026, 10, 1),
@@ -27,6 +29,7 @@ String _label(TestGroup g) => switch (g) {
       TestGroup.cholesterol => 'Cholesterol (lipids)',
       TestGroup.urine => 'Urine',
       TestGroup.vitaminsMinerals => 'Vitamins & minerals',
+      TestGroup.bloodChemistry => 'Blood chemistry',
       TestGroup.other => 'Other',
     };
 
@@ -49,8 +52,7 @@ void main() {
       ],
       TestGroup.liver: [
         'Bilirubin Total', 'Total Bilirubin', 'Bilirubin (Direct)', 'Indirect Bilirubin', 'SGOT', 'AST',
-        'SGOT (AST)', 'SGPT', 'ALT', 'SGPT/ALT', 'ALP', 'Alkaline Phosphatase', 'GGT', 'Albumin',
-        'Total Protein', 'A/G Ratio', 'Globulin',
+        'SGOT (AST)', 'SGPT', 'ALT', 'SGPT/ALT', 'ALP', 'Alkaline Phosphatase', 'GGT',
       ],
       TestGroup.thyroid: ['TSH', 'T3', 'T4', 'Free T4', 'FT3', 'Thyroid Stimulating Hormone'],
       TestGroup.cholesterol: [
@@ -62,6 +64,11 @@ void main() {
       ],
       TestGroup.vitaminsMinerals: [
         'Vitamin D', '25-OH Vitamin D', 'Vitamin B12', 'Iron', 'Serum Iron', 'Ferritin', 'Calcium',
+      ],
+      // Shared by kidney and liver reports: never one organ by name alone.
+      TestGroup.bloodChemistry: [
+        'Albumin', 'Total Protein', 'Protein, Total', 'PROTEIN, TOTAL', 'A/G Ratio', 'Globulin', 'Serum Albumin',
+        'ALBUMIN , SERUM', 'Albumin/Globulin Ratio',
       ],
       TestGroup.other: [
         'CRP', 'Pus Cells', 'Dengue NS1', 'HbsAg', 'Hemo Something', 'Sugarcane', 'Kidney', 'Liver panel',
@@ -79,7 +86,7 @@ void main() {
     test('a urine specimen always wins over the test name', () {
       expect(testGroupOf('Glucose'), TestGroup.sugar);
       expect(testGroupOf('Glucose, Urine'), TestGroup.urine);
-      expect(testGroupOf('Albumin'), TestGroup.liver);
+      expect(testGroupOf('Albumin'), TestGroup.bloodChemistry);
       expect(testGroupOf('Albumin, Urine'), TestGroup.urine);
       expect(testGroupOf('Creatinine (Urine)'), TestGroup.urine);
     });
@@ -174,6 +181,157 @@ void main() {
 
       final noLabels = buildTestResults(docs, now: now, filter: const TestResultsFilter(query: 'kidney'));
       expect(noLabels.tests, isEmpty, reason: 'group names are only searched when given');
+    });
+  });
+  group('report panel: title or printed heading, never the tests on it', () {
+    final now = DateTime(2026, 10, 2);
+    // The shared rows of a kidney screen (synthetic values).
+    const shared = [
+      LabResult(testName: 'Protein, Total', value: '6.71', unit: 'g/dL', referenceRange: '6.4 - 8.3'),
+      LabResult(testName: 'Albumin', value: '4.00', unit: 'g/dL', referenceRange: '3.5 - 5.2'),
+      LabResult(testName: 'Globulin', value: '2.71', unit: 'g/dL', referenceRange: '2.0 - 3.5'),
+      LabResult(testName: 'A/G Ratio', value: '1.48', referenceRange: '1.0 - 2.1'),
+    ];
+    const kidneyText = 'SYNTHETIC LAB\nKIDNEY FUNCTION SCREEN\nTest Result Unit Reference\n'
+        'Creatinine 0.9 mg/dL 0.6 - 1.1\nProtein, Total 6.71 g/dL 6.4 - 8.3\nAlbumin 4.00 g/dL 3.5 - 5.2';
+    Map<String, TestGroup> groupsOf(List<MedicalDocument> docs) =>
+        {for (final t in buildTestResults(docs, now: now).tests) t.name: t.group};
+
+    MedicalDocument titled(String title, {String? text}) => _doc(1, null, const [], title: title, text: text);
+
+    test('equivalent phrases name the same panel; unknown is null', () {
+      const cases = {
+        'KIDNEY FUNCTION SCREEN': ReportPanel.kidney,
+        'Kidney Function Test (KFT)': ReportPanel.kidney,
+        'Renal Function Test': ReportPanel.kidney,
+        'RENAL PROFILE': ReportPanel.kidney,
+        'KFT': ReportPanel.kidney,
+        'RFT - Serum': ReportPanel.kidney,
+        'LIVER FUNCTION TEST': ReportPanel.liver,
+        'Liver Function Test (LFT)': ReportPanel.liver,
+        'LFT': ReportPanel.liver,
+        'Hepatic Function Panel': ReportPanel.liver,
+        'Hepatic Panel': ReportPanel.liver,
+        'LIPID PROFILE': ReportPanel.lipid,
+        'Thyroid Profile': ReportPanel.thyroid,
+        'Thyroid Function Test': ReportPanel.thyroid,
+        'HbA1c Report': ReportPanel.diabetes,
+        'Glucose Test': ReportPanel.diabetes,
+        'COMPLETE BLOOD COUNT (CBC)': ReportPanel.bloodCount,
+        'Haemogram': ReportPanel.bloodCount,
+      };
+      for (final MapEntry(key: title, value: panel) in cases.entries) {
+        expect(reportPanelOf(titled(title)), panel, reason: title);
+        expect(reportPanelOf(titled('Lab report', text: 'Synthetic Lab\n$title\nAlbumin 4.0 g/dL')), panel,
+            reason: 'printed heading: $title');
+      }
+      for (final title in [
+        'Lab report', 'Report 1', 'Blood test August', 'Glucose', 'Albumin', 'Kidney', 'Liver panel test results 2026',
+        'Liver & Kidney Function Test', 'Comment: kidney function is reduced', 'Appa lipid profile',
+      ]) {
+        expect(reportPanelOf(titled(title)), isNull, reason: title);
+      }
+      // Two panels printed on one report: no single panel.
+      expect(reportPanelOf(titled('Lab report', text: 'LIVER FUNCTION TEST\nAlbumin 4.0\nKIDNEY FUNCTION TEST')), isNull);
+      // A sentence in the text never names a panel.
+      expect(reportPanelOf(titled('Lab report', text: 'Albumin is part of the liver function test and kidney profile')),
+          isNull);
+      // Never from biomarker names.
+      expect(reportPanelOf(_doc(1, null, shared)), isNull);
+    });
+
+    test('KIDNEY FUNCTION SCREEN: its protein, albumin, globulin and A/G are Kidney, never Liver', () {
+      final docs = [
+        _doc(1, DateTime(2026, 9, 1), [
+          const LabResult(testName: 'Creatinine', value: '0.9', unit: 'mg/dL', referenceRange: '0.6 - 1.1'),
+          ...shared,
+        ], text: kidneyText),
+      ];
+      expect(groupsOf(docs), {
+        'Creatinine': TestGroup.kidney,
+        'Protein, Total': TestGroup.kidney,
+        'Albumin': TestGroup.kidney,
+        'Globulin': TestGroup.kidney,
+        'A/G Ratio (Albumin/Globulin Ratio)': TestGroup.kidney,
+      });
+      // The same from the title alone.
+      expect(groupsOf([_doc(1, DateTime(2026, 9, 1), shared, title: 'KIDNEY FUNCTION SCREEN')]).values.toSet(),
+          {TestGroup.kidney});
+      final v = buildTestResults(docs, now: now);
+      expect([for (final g in v.groups) g.group], [TestGroup.kidney]);
+    });
+
+    test('no panel named: Blood chemistry, never Liver', () {
+      final v = buildTestResults([_doc(1, DateTime(2026, 9, 1), shared)], now: now);
+      expect({for (final t in v.tests) t.group}, {TestGroup.bloodChemistry});
+      expect([for (final g in v.groups) g.group], [TestGroup.bloodChemistry]);
+    });
+
+    test('LIVER FUNCTION TEST: Liver, albumin included; unambiguous tests unchanged', () {
+      final docs = [
+        _doc(1, DateTime(2026, 9, 1), const [
+          LabResult(testName: 'SGPT', value: '30', unit: 'U/L'),
+          LabResult(testName: 'Bilirubin Total', value: '0.8', unit: 'mg/dL'),
+          LabResult(testName: 'Albumin', value: '4.1', unit: 'g/dL'),
+        ], title: 'LIVER FUNCTION TEST'),
+        // Kidney tests on a liver report stay Kidney.
+        _doc(2, DateTime(2026, 9, 2), const [
+          LabResult(testName: 'Creatinine', value: '0.9', unit: 'mg/dL'),
+          LabResult(testName: 'Urea', value: '25', unit: 'mg/dL'),
+        ], text: 'LIVER FUNCTION TEST'),
+      ];
+      final groups = groupsOf(docs);
+      expect(groups.values.where((g) => g == TestGroup.liver), hasLength(3));
+      expect(groups['Albumin'], TestGroup.liver);
+      expect(groups['Bilirubin Total'], TestGroup.liver);
+      expect(groups['Creatinine'], TestGroup.kidney);
+      expect(groups['Urea'], TestGroup.kidney);
+    });
+
+    test('one card per test: agreeing panels keep it; conflicting panels are Blood chemistry', () {
+      final kidneyJan = _doc(1, DateTime(2026, 1, 5), [shared[1]], title: 'Renal Profile');
+      final plainMay = _doc(2, DateTime(2026, 5, 5), [shared[1]]);
+      final kidneyAug = _doc(3, DateTime(2026, 8, 5), [shared[1]], text: 'KFT\nAlbumin 4.2 g/dL');
+      final liverSep = _doc(4, DateTime(2026, 9, 5), [shared[1]], title: 'Hepatic Function Panel');
+
+      var v = buildTestResults([kidneyJan, plainMay, kidneyAug], now: now);
+      expect(v.tests.single.group, TestGroup.kidney, reason: 'every named panel is kidney');
+      expect(v.tests.single.results, hasLength(3));
+
+      v = buildTestResults([kidneyJan, plainMay, kidneyAug, liverSep], now: now);
+      expect(v.tests.single.group, TestGroup.bloodChemistry, reason: 'kidney and liver reports disagree');
+      expect(v.groups.single.group, TestGroup.bloodChemistry);
+
+      v = buildTestResults([liverSep, plainMay], now: now);
+      expect(v.tests.single.group, TestGroup.liver);
+    });
+
+    test('the group is decided from all reports, whatever the date filter', () {
+      final docs = [
+        _doc(1, DateTime(2025, 1, 5), [shared[1]], title: 'Liver Function Test'),
+        _doc(2, DateTime(2026, 9, 5), [shared[1]], title: 'Renal Function Test'),
+      ];
+      final v = buildTestResults(docs, now: now, filter: const TestResultsFilter(dates: TestDateFilter.last6Months));
+      expect(v.tests.single.results, hasLength(1));
+      expect(v.tests.single.group, TestGroup.bloodChemistry);
+    });
+
+    test('search by the new group name', () {
+      final docs = [
+        _doc(1, DateTime(2026, 9, 1), shared),
+        _doc(2, DateTime(2026, 9, 1), const [LabResult(testName: 'Creatinine', value: '0.9', unit: 'mg/dL')]),
+      ];
+      final v =
+          buildTestResults(docs, now: now, filter: const TestResultsFilter(query: 'blood chem'), groupName: _label);
+      expect([for (final t in v.tests) t.name], ['A/G Ratio (Albumin/Globulin Ratio)', 'Albumin', 'Globulin', 'Protein, Total']);
+      expect([for (final g in v.groups) g.group], [TestGroup.bloodChemistry]);
+    });
+
+    test('a urine albumin stays Urine whatever the panel', () {
+      final v = buildTestResults([
+        _doc(1, DateTime(2026, 9, 1), const [LabResult(testName: 'Urine Albumin', value: 'Nil')], title: 'KFT'),
+      ], now: now);
+      expect(v.tests.single.group, TestGroup.urine);
     });
   });
 }

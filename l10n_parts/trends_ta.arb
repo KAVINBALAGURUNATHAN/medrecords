@@ -50,6 +50,7 @@
   "trendsGroupCholesterol": "கொலஸ்ட்ரால் (கொழுப்பு)",
   "trendsGroupUrine": "சிறுநீர்",
   "trendsGroupVitaminsMinerals": "வைட்டமின்கள், தாதுக்கள்",
+  "trendsGroupBloodChemistry": "இரத்த வேதியியல்",
   "trendsGroupOther": "மற்றவை",
   "trendsGroupTestCount": "{count, plural, =1{1 பரிசோதனை} other{{count} பரிசோதனைகள்}}",
   "trendsOutOfRangeTitle": "ரிப்போர்ட்டின் வரம்புக்கு வெளியே",

@@ -2139,10 +2139,12 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
   /// the document/collection date in [documentDate].
   final DateTime? reportDate;
 
-  /// Hospital patient identifier as written (UHID / MR No).
+  /// No longer used (v19): hospital identifiers are never stored. Kept
+  /// as an always-NULL column (the v19 step set every value to NULL);
+  /// dropping it would mean rebuilding `documents`.
   final String? patientIdNumber;
 
-  /// Visit / encounter identifier as written.
+  /// No longer used (v19); always NULL, like [patientIdNumber].
   final String? visitId;
 
   /// The doctor's role as the document states it ("Referring doctor");
@@ -4486,6 +4488,15 @@ class $MedicinesTable extends Medicines
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _routeMeta = const VerificationMeta('route');
+  @override
+  late final GeneratedColumn<String> route = GeneratedColumn<String>(
+    'route',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -4497,6 +4508,7 @@ class $MedicinesTable extends Medicines
     duration,
     instructions,
     page,
+    route,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -4570,6 +4582,12 @@ class $MedicinesTable extends Medicines
         page.isAcceptableOrUnknown(data['page']!, _pageMeta),
       );
     }
+    if (data.containsKey('route')) {
+      context.handle(
+        _routeMeta,
+        route.isAcceptableOrUnknown(data['route']!, _routeMeta),
+      );
+    }
     return context;
   }
 
@@ -4615,6 +4633,10 @@ class $MedicinesTable extends Medicines
         DriftSqlType.int,
         data['${effectivePrefix}page'],
       ),
+      route: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}route'],
+      ),
     );
   }
 
@@ -4637,6 +4659,9 @@ class MedicineRow extends DataClass implements Insertable<MedicineRow> {
   /// Page of the original document the medicine was read from (1-based);
   /// null when unknown (all rows saved before v11). (v11)
   final int? page;
+
+  /// Route as printed ("Oral", "IV", "SC"); null when not printed. (v19)
+  final String? route;
   const MedicineRow({
     required this.id,
     required this.documentId,
@@ -4647,6 +4672,7 @@ class MedicineRow extends DataClass implements Insertable<MedicineRow> {
     this.duration,
     this.instructions,
     this.page,
+    this.route,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -4670,6 +4696,9 @@ class MedicineRow extends DataClass implements Insertable<MedicineRow> {
     if (!nullToAbsent || page != null) {
       map['page'] = Variable<int>(page);
     }
+    if (!nullToAbsent || route != null) {
+      map['route'] = Variable<String>(route);
+    }
     return map;
   }
 
@@ -4692,6 +4721,9 @@ class MedicineRow extends DataClass implements Insertable<MedicineRow> {
           ? const Value.absent()
           : Value(instructions),
       page: page == null && nullToAbsent ? const Value.absent() : Value(page),
+      route: route == null && nullToAbsent
+          ? const Value.absent()
+          : Value(route),
     );
   }
 
@@ -4710,6 +4742,7 @@ class MedicineRow extends DataClass implements Insertable<MedicineRow> {
       duration: serializer.fromJson<String?>(json['duration']),
       instructions: serializer.fromJson<String?>(json['instructions']),
       page: serializer.fromJson<int?>(json['page']),
+      route: serializer.fromJson<String?>(json['route']),
     );
   }
   @override
@@ -4725,6 +4758,7 @@ class MedicineRow extends DataClass implements Insertable<MedicineRow> {
       'duration': serializer.toJson<String?>(duration),
       'instructions': serializer.toJson<String?>(instructions),
       'page': serializer.toJson<int?>(page),
+      'route': serializer.toJson<String?>(route),
     };
   }
 
@@ -4738,6 +4772,7 @@ class MedicineRow extends DataClass implements Insertable<MedicineRow> {
     Value<String?> duration = const Value.absent(),
     Value<String?> instructions = const Value.absent(),
     Value<int?> page = const Value.absent(),
+    Value<String?> route = const Value.absent(),
   }) => MedicineRow(
     id: id ?? this.id,
     documentId: documentId ?? this.documentId,
@@ -4748,6 +4783,7 @@ class MedicineRow extends DataClass implements Insertable<MedicineRow> {
     duration: duration.present ? duration.value : this.duration,
     instructions: instructions.present ? instructions.value : this.instructions,
     page: page.present ? page.value : this.page,
+    route: route.present ? route.value : this.route,
   );
   MedicineRow copyWithCompanion(MedicinesCompanion data) {
     return MedicineRow(
@@ -4764,6 +4800,7 @@ class MedicineRow extends DataClass implements Insertable<MedicineRow> {
           ? data.instructions.value
           : this.instructions,
       page: data.page.present ? data.page.value : this.page,
+      route: data.route.present ? data.route.value : this.route,
     );
   }
 
@@ -4778,7 +4815,8 @@ class MedicineRow extends DataClass implements Insertable<MedicineRow> {
           ..write('frequency: $frequency, ')
           ..write('duration: $duration, ')
           ..write('instructions: $instructions, ')
-          ..write('page: $page')
+          ..write('page: $page, ')
+          ..write('route: $route')
           ..write(')'))
         .toString();
   }
@@ -4794,6 +4832,7 @@ class MedicineRow extends DataClass implements Insertable<MedicineRow> {
     duration,
     instructions,
     page,
+    route,
   );
   @override
   bool operator ==(Object other) =>
@@ -4807,7 +4846,8 @@ class MedicineRow extends DataClass implements Insertable<MedicineRow> {
           other.frequency == this.frequency &&
           other.duration == this.duration &&
           other.instructions == this.instructions &&
-          other.page == this.page);
+          other.page == this.page &&
+          other.route == this.route);
 }
 
 class MedicinesCompanion extends UpdateCompanion<MedicineRow> {
@@ -4820,6 +4860,7 @@ class MedicinesCompanion extends UpdateCompanion<MedicineRow> {
   final Value<String?> duration;
   final Value<String?> instructions;
   final Value<int?> page;
+  final Value<String?> route;
   const MedicinesCompanion({
     this.id = const Value.absent(),
     this.documentId = const Value.absent(),
@@ -4830,6 +4871,7 @@ class MedicinesCompanion extends UpdateCompanion<MedicineRow> {
     this.duration = const Value.absent(),
     this.instructions = const Value.absent(),
     this.page = const Value.absent(),
+    this.route = const Value.absent(),
   });
   MedicinesCompanion.insert({
     this.id = const Value.absent(),
@@ -4841,6 +4883,7 @@ class MedicinesCompanion extends UpdateCompanion<MedicineRow> {
     this.duration = const Value.absent(),
     this.instructions = const Value.absent(),
     this.page = const Value.absent(),
+    this.route = const Value.absent(),
   }) : documentId = Value(documentId),
        position = Value(position),
        name = Value(name);
@@ -4854,6 +4897,7 @@ class MedicinesCompanion extends UpdateCompanion<MedicineRow> {
     Expression<String>? duration,
     Expression<String>? instructions,
     Expression<int>? page,
+    Expression<String>? route,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -4865,6 +4909,7 @@ class MedicinesCompanion extends UpdateCompanion<MedicineRow> {
       if (duration != null) 'duration': duration,
       if (instructions != null) 'instructions': instructions,
       if (page != null) 'page': page,
+      if (route != null) 'route': route,
     });
   }
 
@@ -4878,6 +4923,7 @@ class MedicinesCompanion extends UpdateCompanion<MedicineRow> {
     Value<String?>? duration,
     Value<String?>? instructions,
     Value<int?>? page,
+    Value<String?>? route,
   }) {
     return MedicinesCompanion(
       id: id ?? this.id,
@@ -4889,6 +4935,7 @@ class MedicinesCompanion extends UpdateCompanion<MedicineRow> {
       duration: duration ?? this.duration,
       instructions: instructions ?? this.instructions,
       page: page ?? this.page,
+      route: route ?? this.route,
     );
   }
 
@@ -4922,6 +4969,9 @@ class MedicinesCompanion extends UpdateCompanion<MedicineRow> {
     if (page.present) {
       map['page'] = Variable<int>(page.value);
     }
+    if (route.present) {
+      map['route'] = Variable<String>(route.value);
+    }
     return map;
   }
 
@@ -4936,7 +4986,8 @@ class MedicinesCompanion extends UpdateCompanion<MedicineRow> {
           ..write('frequency: $frequency, ')
           ..write('duration: $duration, ')
           ..write('instructions: $instructions, ')
-          ..write('page: $page')
+          ..write('page: $page, ')
+          ..write('route: $route')
           ..write(')'))
         .toString();
   }
@@ -5938,6 +5989,1313 @@ class BillItemsCompanion extends UpdateCompanion<BillItemRow> {
           ..write('position: $position, ')
           ..write('description: $description, ')
           ..write('amount: $amount')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $DischargeDetailsTable extends DischargeDetails
+    with TableInfo<$DischargeDetailsTable, DischargeDetailsRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DischargeDetailsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _documentIdMeta = const VerificationMeta(
+    'documentId',
+  );
+  @override
+  late final GeneratedColumn<int> documentId = GeneratedColumn<int>(
+    'document_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES documents (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _admissionDateMeta = const VerificationMeta(
+    'admissionDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> admissionDate =
+      GeneratedColumn<DateTime>(
+        'admission_date',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _dischargeDateMeta = const VerificationMeta(
+    'dischargeDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> dischargeDate =
+      GeneratedColumn<DateTime>(
+        'discharge_date',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _wardMeta = const VerificationMeta('ward');
+  @override
+  late final GeneratedColumn<String> ward = GeneratedColumn<String>(
+    'ward',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _briefHistoryMeta = const VerificationMeta(
+    'briefHistory',
+  );
+  @override
+  late final GeneratedColumn<String> briefHistory = GeneratedColumn<String>(
+    'brief_history',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _presentingComplaintsMeta =
+      const VerificationMeta('presentingComplaints');
+  @override
+  late final GeneratedColumn<String> presentingComplaints =
+      GeneratedColumn<String>(
+        'presenting_complaints',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _pastHistoryMeta = const VerificationMeta(
+    'pastHistory',
+  );
+  @override
+  late final GeneratedColumn<String> pastHistory = GeneratedColumn<String>(
+    'past_history',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _hospitalCourseMeta = const VerificationMeta(
+    'hospitalCourse',
+  );
+  @override
+  late final GeneratedColumn<String> hospitalCourse = GeneratedColumn<String>(
+    'hospital_course',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _examinationMeta = const VerificationMeta(
+    'examination',
+  );
+  @override
+  late final GeneratedColumn<String> examination = GeneratedColumn<String>(
+    'examination',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _vitalsMeta = const VerificationMeta('vitals');
+  @override
+  late final GeneratedColumn<String> vitals = GeneratedColumn<String>(
+    'vitals',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dischargeConditionMeta =
+      const VerificationMeta('dischargeCondition');
+  @override
+  late final GeneratedColumn<String> dischargeCondition =
+      GeneratedColumn<String>(
+        'discharge_condition',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  @override
+  List<GeneratedColumn> get $columns => [
+    documentId,
+    admissionDate,
+    dischargeDate,
+    ward,
+    briefHistory,
+    presentingComplaints,
+    pastHistory,
+    hospitalCourse,
+    examination,
+    vitals,
+    dischargeCondition,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'discharge_details';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DischargeDetailsRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('document_id')) {
+      context.handle(
+        _documentIdMeta,
+        documentId.isAcceptableOrUnknown(data['document_id']!, _documentIdMeta),
+      );
+    }
+    if (data.containsKey('admission_date')) {
+      context.handle(
+        _admissionDateMeta,
+        admissionDate.isAcceptableOrUnknown(
+          data['admission_date']!,
+          _admissionDateMeta,
+        ),
+      );
+    }
+    if (data.containsKey('discharge_date')) {
+      context.handle(
+        _dischargeDateMeta,
+        dischargeDate.isAcceptableOrUnknown(
+          data['discharge_date']!,
+          _dischargeDateMeta,
+        ),
+      );
+    }
+    if (data.containsKey('ward')) {
+      context.handle(
+        _wardMeta,
+        ward.isAcceptableOrUnknown(data['ward']!, _wardMeta),
+      );
+    }
+    if (data.containsKey('brief_history')) {
+      context.handle(
+        _briefHistoryMeta,
+        briefHistory.isAcceptableOrUnknown(
+          data['brief_history']!,
+          _briefHistoryMeta,
+        ),
+      );
+    }
+    if (data.containsKey('presenting_complaints')) {
+      context.handle(
+        _presentingComplaintsMeta,
+        presentingComplaints.isAcceptableOrUnknown(
+          data['presenting_complaints']!,
+          _presentingComplaintsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('past_history')) {
+      context.handle(
+        _pastHistoryMeta,
+        pastHistory.isAcceptableOrUnknown(
+          data['past_history']!,
+          _pastHistoryMeta,
+        ),
+      );
+    }
+    if (data.containsKey('hospital_course')) {
+      context.handle(
+        _hospitalCourseMeta,
+        hospitalCourse.isAcceptableOrUnknown(
+          data['hospital_course']!,
+          _hospitalCourseMeta,
+        ),
+      );
+    }
+    if (data.containsKey('examination')) {
+      context.handle(
+        _examinationMeta,
+        examination.isAcceptableOrUnknown(
+          data['examination']!,
+          _examinationMeta,
+        ),
+      );
+    }
+    if (data.containsKey('vitals')) {
+      context.handle(
+        _vitalsMeta,
+        vitals.isAcceptableOrUnknown(data['vitals']!, _vitalsMeta),
+      );
+    }
+    if (data.containsKey('discharge_condition')) {
+      context.handle(
+        _dischargeConditionMeta,
+        dischargeCondition.isAcceptableOrUnknown(
+          data['discharge_condition']!,
+          _dischargeConditionMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {documentId};
+  @override
+  DischargeDetailsRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DischargeDetailsRow(
+      documentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}document_id'],
+      )!,
+      admissionDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}admission_date'],
+      ),
+      dischargeDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}discharge_date'],
+      ),
+      ward: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ward'],
+      ),
+      briefHistory: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}brief_history'],
+      ),
+      presentingComplaints: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}presenting_complaints'],
+      ),
+      pastHistory: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}past_history'],
+      ),
+      hospitalCourse: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hospital_course'],
+      ),
+      examination: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}examination'],
+      ),
+      vitals: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}vitals'],
+      ),
+      dischargeCondition: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}discharge_condition'],
+      ),
+    );
+  }
+
+  @override
+  $DischargeDetailsTable createAlias(String alias) {
+    return $DischargeDetailsTable(attachedDatabase, alias);
+  }
+}
+
+class DischargeDetailsRow extends DataClass
+    implements Insertable<DischargeDetailsRow> {
+  final int documentId;
+
+  /// "Date of admission" / "DOA" as written (date only).
+  final DateTime? admissionDate;
+
+  /// "Date of discharge" / "DOD" as written (date only). The record's
+  /// medical event date when set (see relevantDateFor).
+  final DateTime? dischargeDate;
+
+  /// Ward as written ("Medical Ward B").
+  final String? ward;
+
+  /// The texts below are kept as written, each from its own printed
+  /// section: "Brief history" / "History of present illness".
+  final String? briefHistory;
+
+  /// "Presenting complaints" / "Chief complaints" / "C/O".
+  final String? presentingComplaints;
+
+  /// "Past history" / "Past medical history" / "H/O".
+  final String? pastHistory;
+
+  /// "Course in hospital" / "Treatment given".
+  final String? hospitalCourse;
+
+  /// "On examination" / "General examination" / "O/E".
+  final String? examination;
+
+  /// "Vitals" ("BP 130/80 mmHg, PR 82/min").
+  final String? vitals;
+
+  /// "Condition at discharge".
+  final String? dischargeCondition;
+  const DischargeDetailsRow({
+    required this.documentId,
+    this.admissionDate,
+    this.dischargeDate,
+    this.ward,
+    this.briefHistory,
+    this.presentingComplaints,
+    this.pastHistory,
+    this.hospitalCourse,
+    this.examination,
+    this.vitals,
+    this.dischargeCondition,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['document_id'] = Variable<int>(documentId);
+    if (!nullToAbsent || admissionDate != null) {
+      map['admission_date'] = Variable<DateTime>(admissionDate);
+    }
+    if (!nullToAbsent || dischargeDate != null) {
+      map['discharge_date'] = Variable<DateTime>(dischargeDate);
+    }
+    if (!nullToAbsent || ward != null) {
+      map['ward'] = Variable<String>(ward);
+    }
+    if (!nullToAbsent || briefHistory != null) {
+      map['brief_history'] = Variable<String>(briefHistory);
+    }
+    if (!nullToAbsent || presentingComplaints != null) {
+      map['presenting_complaints'] = Variable<String>(presentingComplaints);
+    }
+    if (!nullToAbsent || pastHistory != null) {
+      map['past_history'] = Variable<String>(pastHistory);
+    }
+    if (!nullToAbsent || hospitalCourse != null) {
+      map['hospital_course'] = Variable<String>(hospitalCourse);
+    }
+    if (!nullToAbsent || examination != null) {
+      map['examination'] = Variable<String>(examination);
+    }
+    if (!nullToAbsent || vitals != null) {
+      map['vitals'] = Variable<String>(vitals);
+    }
+    if (!nullToAbsent || dischargeCondition != null) {
+      map['discharge_condition'] = Variable<String>(dischargeCondition);
+    }
+    return map;
+  }
+
+  DischargeDetailsCompanion toCompanion(bool nullToAbsent) {
+    return DischargeDetailsCompanion(
+      documentId: Value(documentId),
+      admissionDate: admissionDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(admissionDate),
+      dischargeDate: dischargeDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dischargeDate),
+      ward: ward == null && nullToAbsent ? const Value.absent() : Value(ward),
+      briefHistory: briefHistory == null && nullToAbsent
+          ? const Value.absent()
+          : Value(briefHistory),
+      presentingComplaints: presentingComplaints == null && nullToAbsent
+          ? const Value.absent()
+          : Value(presentingComplaints),
+      pastHistory: pastHistory == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pastHistory),
+      hospitalCourse: hospitalCourse == null && nullToAbsent
+          ? const Value.absent()
+          : Value(hospitalCourse),
+      examination: examination == null && nullToAbsent
+          ? const Value.absent()
+          : Value(examination),
+      vitals: vitals == null && nullToAbsent
+          ? const Value.absent()
+          : Value(vitals),
+      dischargeCondition: dischargeCondition == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dischargeCondition),
+    );
+  }
+
+  factory DischargeDetailsRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DischargeDetailsRow(
+      documentId: serializer.fromJson<int>(json['documentId']),
+      admissionDate: serializer.fromJson<DateTime?>(json['admissionDate']),
+      dischargeDate: serializer.fromJson<DateTime?>(json['dischargeDate']),
+      ward: serializer.fromJson<String?>(json['ward']),
+      briefHistory: serializer.fromJson<String?>(json['briefHistory']),
+      presentingComplaints: serializer.fromJson<String?>(
+        json['presentingComplaints'],
+      ),
+      pastHistory: serializer.fromJson<String?>(json['pastHistory']),
+      hospitalCourse: serializer.fromJson<String?>(json['hospitalCourse']),
+      examination: serializer.fromJson<String?>(json['examination']),
+      vitals: serializer.fromJson<String?>(json['vitals']),
+      dischargeCondition: serializer.fromJson<String?>(
+        json['dischargeCondition'],
+      ),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'documentId': serializer.toJson<int>(documentId),
+      'admissionDate': serializer.toJson<DateTime?>(admissionDate),
+      'dischargeDate': serializer.toJson<DateTime?>(dischargeDate),
+      'ward': serializer.toJson<String?>(ward),
+      'briefHistory': serializer.toJson<String?>(briefHistory),
+      'presentingComplaints': serializer.toJson<String?>(presentingComplaints),
+      'pastHistory': serializer.toJson<String?>(pastHistory),
+      'hospitalCourse': serializer.toJson<String?>(hospitalCourse),
+      'examination': serializer.toJson<String?>(examination),
+      'vitals': serializer.toJson<String?>(vitals),
+      'dischargeCondition': serializer.toJson<String?>(dischargeCondition),
+    };
+  }
+
+  DischargeDetailsRow copyWith({
+    int? documentId,
+    Value<DateTime?> admissionDate = const Value.absent(),
+    Value<DateTime?> dischargeDate = const Value.absent(),
+    Value<String?> ward = const Value.absent(),
+    Value<String?> briefHistory = const Value.absent(),
+    Value<String?> presentingComplaints = const Value.absent(),
+    Value<String?> pastHistory = const Value.absent(),
+    Value<String?> hospitalCourse = const Value.absent(),
+    Value<String?> examination = const Value.absent(),
+    Value<String?> vitals = const Value.absent(),
+    Value<String?> dischargeCondition = const Value.absent(),
+  }) => DischargeDetailsRow(
+    documentId: documentId ?? this.documentId,
+    admissionDate: admissionDate.present
+        ? admissionDate.value
+        : this.admissionDate,
+    dischargeDate: dischargeDate.present
+        ? dischargeDate.value
+        : this.dischargeDate,
+    ward: ward.present ? ward.value : this.ward,
+    briefHistory: briefHistory.present ? briefHistory.value : this.briefHistory,
+    presentingComplaints: presentingComplaints.present
+        ? presentingComplaints.value
+        : this.presentingComplaints,
+    pastHistory: pastHistory.present ? pastHistory.value : this.pastHistory,
+    hospitalCourse: hospitalCourse.present
+        ? hospitalCourse.value
+        : this.hospitalCourse,
+    examination: examination.present ? examination.value : this.examination,
+    vitals: vitals.present ? vitals.value : this.vitals,
+    dischargeCondition: dischargeCondition.present
+        ? dischargeCondition.value
+        : this.dischargeCondition,
+  );
+  DischargeDetailsRow copyWithCompanion(DischargeDetailsCompanion data) {
+    return DischargeDetailsRow(
+      documentId: data.documentId.present
+          ? data.documentId.value
+          : this.documentId,
+      admissionDate: data.admissionDate.present
+          ? data.admissionDate.value
+          : this.admissionDate,
+      dischargeDate: data.dischargeDate.present
+          ? data.dischargeDate.value
+          : this.dischargeDate,
+      ward: data.ward.present ? data.ward.value : this.ward,
+      briefHistory: data.briefHistory.present
+          ? data.briefHistory.value
+          : this.briefHistory,
+      presentingComplaints: data.presentingComplaints.present
+          ? data.presentingComplaints.value
+          : this.presentingComplaints,
+      pastHistory: data.pastHistory.present
+          ? data.pastHistory.value
+          : this.pastHistory,
+      hospitalCourse: data.hospitalCourse.present
+          ? data.hospitalCourse.value
+          : this.hospitalCourse,
+      examination: data.examination.present
+          ? data.examination.value
+          : this.examination,
+      vitals: data.vitals.present ? data.vitals.value : this.vitals,
+      dischargeCondition: data.dischargeCondition.present
+          ? data.dischargeCondition.value
+          : this.dischargeCondition,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DischargeDetailsRow(')
+          ..write('documentId: $documentId, ')
+          ..write('admissionDate: $admissionDate, ')
+          ..write('dischargeDate: $dischargeDate, ')
+          ..write('ward: $ward, ')
+          ..write('briefHistory: $briefHistory, ')
+          ..write('presentingComplaints: $presentingComplaints, ')
+          ..write('pastHistory: $pastHistory, ')
+          ..write('hospitalCourse: $hospitalCourse, ')
+          ..write('examination: $examination, ')
+          ..write('vitals: $vitals, ')
+          ..write('dischargeCondition: $dischargeCondition')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    documentId,
+    admissionDate,
+    dischargeDate,
+    ward,
+    briefHistory,
+    presentingComplaints,
+    pastHistory,
+    hospitalCourse,
+    examination,
+    vitals,
+    dischargeCondition,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DischargeDetailsRow &&
+          other.documentId == this.documentId &&
+          other.admissionDate == this.admissionDate &&
+          other.dischargeDate == this.dischargeDate &&
+          other.ward == this.ward &&
+          other.briefHistory == this.briefHistory &&
+          other.presentingComplaints == this.presentingComplaints &&
+          other.pastHistory == this.pastHistory &&
+          other.hospitalCourse == this.hospitalCourse &&
+          other.examination == this.examination &&
+          other.vitals == this.vitals &&
+          other.dischargeCondition == this.dischargeCondition);
+}
+
+class DischargeDetailsCompanion extends UpdateCompanion<DischargeDetailsRow> {
+  final Value<int> documentId;
+  final Value<DateTime?> admissionDate;
+  final Value<DateTime?> dischargeDate;
+  final Value<String?> ward;
+  final Value<String?> briefHistory;
+  final Value<String?> presentingComplaints;
+  final Value<String?> pastHistory;
+  final Value<String?> hospitalCourse;
+  final Value<String?> examination;
+  final Value<String?> vitals;
+  final Value<String?> dischargeCondition;
+  const DischargeDetailsCompanion({
+    this.documentId = const Value.absent(),
+    this.admissionDate = const Value.absent(),
+    this.dischargeDate = const Value.absent(),
+    this.ward = const Value.absent(),
+    this.briefHistory = const Value.absent(),
+    this.presentingComplaints = const Value.absent(),
+    this.pastHistory = const Value.absent(),
+    this.hospitalCourse = const Value.absent(),
+    this.examination = const Value.absent(),
+    this.vitals = const Value.absent(),
+    this.dischargeCondition = const Value.absent(),
+  });
+  DischargeDetailsCompanion.insert({
+    this.documentId = const Value.absent(),
+    this.admissionDate = const Value.absent(),
+    this.dischargeDate = const Value.absent(),
+    this.ward = const Value.absent(),
+    this.briefHistory = const Value.absent(),
+    this.presentingComplaints = const Value.absent(),
+    this.pastHistory = const Value.absent(),
+    this.hospitalCourse = const Value.absent(),
+    this.examination = const Value.absent(),
+    this.vitals = const Value.absent(),
+    this.dischargeCondition = const Value.absent(),
+  });
+  static Insertable<DischargeDetailsRow> custom({
+    Expression<int>? documentId,
+    Expression<DateTime>? admissionDate,
+    Expression<DateTime>? dischargeDate,
+    Expression<String>? ward,
+    Expression<String>? briefHistory,
+    Expression<String>? presentingComplaints,
+    Expression<String>? pastHistory,
+    Expression<String>? hospitalCourse,
+    Expression<String>? examination,
+    Expression<String>? vitals,
+    Expression<String>? dischargeCondition,
+  }) {
+    return RawValuesInsertable({
+      if (documentId != null) 'document_id': documentId,
+      if (admissionDate != null) 'admission_date': admissionDate,
+      if (dischargeDate != null) 'discharge_date': dischargeDate,
+      if (ward != null) 'ward': ward,
+      if (briefHistory != null) 'brief_history': briefHistory,
+      if (presentingComplaints != null)
+        'presenting_complaints': presentingComplaints,
+      if (pastHistory != null) 'past_history': pastHistory,
+      if (hospitalCourse != null) 'hospital_course': hospitalCourse,
+      if (examination != null) 'examination': examination,
+      if (vitals != null) 'vitals': vitals,
+      if (dischargeCondition != null) 'discharge_condition': dischargeCondition,
+    });
+  }
+
+  DischargeDetailsCompanion copyWith({
+    Value<int>? documentId,
+    Value<DateTime?>? admissionDate,
+    Value<DateTime?>? dischargeDate,
+    Value<String?>? ward,
+    Value<String?>? briefHistory,
+    Value<String?>? presentingComplaints,
+    Value<String?>? pastHistory,
+    Value<String?>? hospitalCourse,
+    Value<String?>? examination,
+    Value<String?>? vitals,
+    Value<String?>? dischargeCondition,
+  }) {
+    return DischargeDetailsCompanion(
+      documentId: documentId ?? this.documentId,
+      admissionDate: admissionDate ?? this.admissionDate,
+      dischargeDate: dischargeDate ?? this.dischargeDate,
+      ward: ward ?? this.ward,
+      briefHistory: briefHistory ?? this.briefHistory,
+      presentingComplaints: presentingComplaints ?? this.presentingComplaints,
+      pastHistory: pastHistory ?? this.pastHistory,
+      hospitalCourse: hospitalCourse ?? this.hospitalCourse,
+      examination: examination ?? this.examination,
+      vitals: vitals ?? this.vitals,
+      dischargeCondition: dischargeCondition ?? this.dischargeCondition,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (documentId.present) {
+      map['document_id'] = Variable<int>(documentId.value);
+    }
+    if (admissionDate.present) {
+      map['admission_date'] = Variable<DateTime>(admissionDate.value);
+    }
+    if (dischargeDate.present) {
+      map['discharge_date'] = Variable<DateTime>(dischargeDate.value);
+    }
+    if (ward.present) {
+      map['ward'] = Variable<String>(ward.value);
+    }
+    if (briefHistory.present) {
+      map['brief_history'] = Variable<String>(briefHistory.value);
+    }
+    if (presentingComplaints.present) {
+      map['presenting_complaints'] = Variable<String>(
+        presentingComplaints.value,
+      );
+    }
+    if (pastHistory.present) {
+      map['past_history'] = Variable<String>(pastHistory.value);
+    }
+    if (hospitalCourse.present) {
+      map['hospital_course'] = Variable<String>(hospitalCourse.value);
+    }
+    if (examination.present) {
+      map['examination'] = Variable<String>(examination.value);
+    }
+    if (vitals.present) {
+      map['vitals'] = Variable<String>(vitals.value);
+    }
+    if (dischargeCondition.present) {
+      map['discharge_condition'] = Variable<String>(dischargeCondition.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DischargeDetailsCompanion(')
+          ..write('documentId: $documentId, ')
+          ..write('admissionDate: $admissionDate, ')
+          ..write('dischargeDate: $dischargeDate, ')
+          ..write('ward: $ward, ')
+          ..write('briefHistory: $briefHistory, ')
+          ..write('presentingComplaints: $presentingComplaints, ')
+          ..write('pastHistory: $pastHistory, ')
+          ..write('hospitalCourse: $hospitalCourse, ')
+          ..write('examination: $examination, ')
+          ..write('vitals: $vitals, ')
+          ..write('dischargeCondition: $dischargeCondition')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $DischargeItemsTable extends DischargeItems
+    with TableInfo<$DischargeItemsTable, DischargeItemRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DischargeItemsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _documentIdMeta = const VerificationMeta(
+    'documentId',
+  );
+  @override
+  late final GeneratedColumn<int> documentId = GeneratedColumn<int>(
+    'document_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES documents (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _positionMeta = const VerificationMeta(
+    'position',
+  );
+  @override
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _itemTextMeta = const VerificationMeta(
+    'itemText',
+  );
+  @override
+  late final GeneratedColumn<String> itemText = GeneratedColumn<String>(
+    'item_text',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _detailMeta = const VerificationMeta('detail');
+  @override
+  late final GeneratedColumn<String> detail = GeneratedColumn<String>(
+    'detail',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _itemDateMeta = const VerificationMeta(
+    'itemDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> itemDate = GeneratedColumn<DateTime>(
+    'item_date',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _qualifierMeta = const VerificationMeta(
+    'qualifier',
+  );
+  @override
+  late final GeneratedColumn<String> qualifier = GeneratedColumn<String>(
+    'qualifier',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _pageMeta = const VerificationMeta('page');
+  @override
+  late final GeneratedColumn<int> page = GeneratedColumn<int>(
+    'page',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    documentId,
+    kind,
+    position,
+    itemText,
+    detail,
+    itemDate,
+    qualifier,
+    page,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'discharge_items';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DischargeItemRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('document_id')) {
+      context.handle(
+        _documentIdMeta,
+        documentId.isAcceptableOrUnknown(data['document_id']!, _documentIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_documentIdMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('position')) {
+      context.handle(
+        _positionMeta,
+        position.isAcceptableOrUnknown(data['position']!, _positionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_positionMeta);
+    }
+    if (data.containsKey('item_text')) {
+      context.handle(
+        _itemTextMeta,
+        itemText.isAcceptableOrUnknown(data['item_text']!, _itemTextMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_itemTextMeta);
+    }
+    if (data.containsKey('detail')) {
+      context.handle(
+        _detailMeta,
+        detail.isAcceptableOrUnknown(data['detail']!, _detailMeta),
+      );
+    }
+    if (data.containsKey('item_date')) {
+      context.handle(
+        _itemDateMeta,
+        itemDate.isAcceptableOrUnknown(data['item_date']!, _itemDateMeta),
+      );
+    }
+    if (data.containsKey('qualifier')) {
+      context.handle(
+        _qualifierMeta,
+        qualifier.isAcceptableOrUnknown(data['qualifier']!, _qualifierMeta),
+      );
+    }
+    if (data.containsKey('page')) {
+      context.handle(
+        _pageMeta,
+        page.isAcceptableOrUnknown(data['page']!, _pageMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  DischargeItemRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DischargeItemRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      documentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}document_id'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      position: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position'],
+      )!,
+      itemText: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}item_text'],
+      )!,
+      detail: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}detail'],
+      ),
+      itemDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}item_date'],
+      ),
+      qualifier: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}qualifier'],
+      ),
+      page: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}page'],
+      ),
+    );
+  }
+
+  @override
+  $DischargeItemsTable createAlias(String alias) {
+    return $DischargeItemsTable(attachedDatabase, alias);
+  }
+}
+
+class DischargeItemRow extends DataClass
+    implements Insertable<DischargeItemRow> {
+  final int id;
+  final int documentId;
+
+  /// DischargeItemKind.dbValue: diagnosis / procedure / ecg / echo /
+  /// investigation / follow_up_instruction.
+  final String kind;
+
+  /// Order within its kind, as printed.
+  final int position;
+
+  /// The item as written ("Coronary angiography", "LBBB").
+  final String itemText;
+
+  /// Findings written with it ("Minimal CAD; slow flow in LAD and RCA").
+  final String? detail;
+
+  /// Date printed with it (procedure / investigation date).
+  final DateTime? itemDate;
+
+  /// What the document calls it, when printed: a diagnosis's 'admission' /
+  /// 'provisional' / 'final'.
+  final String? qualifier;
+
+  /// Page of the original (1-based); null when unknown.
+  final int? page;
+  const DischargeItemRow({
+    required this.id,
+    required this.documentId,
+    required this.kind,
+    required this.position,
+    required this.itemText,
+    this.detail,
+    this.itemDate,
+    this.qualifier,
+    this.page,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['document_id'] = Variable<int>(documentId);
+    map['kind'] = Variable<String>(kind);
+    map['position'] = Variable<int>(position);
+    map['item_text'] = Variable<String>(itemText);
+    if (!nullToAbsent || detail != null) {
+      map['detail'] = Variable<String>(detail);
+    }
+    if (!nullToAbsent || itemDate != null) {
+      map['item_date'] = Variable<DateTime>(itemDate);
+    }
+    if (!nullToAbsent || qualifier != null) {
+      map['qualifier'] = Variable<String>(qualifier);
+    }
+    if (!nullToAbsent || page != null) {
+      map['page'] = Variable<int>(page);
+    }
+    return map;
+  }
+
+  DischargeItemsCompanion toCompanion(bool nullToAbsent) {
+    return DischargeItemsCompanion(
+      id: Value(id),
+      documentId: Value(documentId),
+      kind: Value(kind),
+      position: Value(position),
+      itemText: Value(itemText),
+      detail: detail == null && nullToAbsent
+          ? const Value.absent()
+          : Value(detail),
+      itemDate: itemDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(itemDate),
+      qualifier: qualifier == null && nullToAbsent
+          ? const Value.absent()
+          : Value(qualifier),
+      page: page == null && nullToAbsent ? const Value.absent() : Value(page),
+    );
+  }
+
+  factory DischargeItemRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DischargeItemRow(
+      id: serializer.fromJson<int>(json['id']),
+      documentId: serializer.fromJson<int>(json['documentId']),
+      kind: serializer.fromJson<String>(json['kind']),
+      position: serializer.fromJson<int>(json['position']),
+      itemText: serializer.fromJson<String>(json['itemText']),
+      detail: serializer.fromJson<String?>(json['detail']),
+      itemDate: serializer.fromJson<DateTime?>(json['itemDate']),
+      qualifier: serializer.fromJson<String?>(json['qualifier']),
+      page: serializer.fromJson<int?>(json['page']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'documentId': serializer.toJson<int>(documentId),
+      'kind': serializer.toJson<String>(kind),
+      'position': serializer.toJson<int>(position),
+      'itemText': serializer.toJson<String>(itemText),
+      'detail': serializer.toJson<String?>(detail),
+      'itemDate': serializer.toJson<DateTime?>(itemDate),
+      'qualifier': serializer.toJson<String?>(qualifier),
+      'page': serializer.toJson<int?>(page),
+    };
+  }
+
+  DischargeItemRow copyWith({
+    int? id,
+    int? documentId,
+    String? kind,
+    int? position,
+    String? itemText,
+    Value<String?> detail = const Value.absent(),
+    Value<DateTime?> itemDate = const Value.absent(),
+    Value<String?> qualifier = const Value.absent(),
+    Value<int?> page = const Value.absent(),
+  }) => DischargeItemRow(
+    id: id ?? this.id,
+    documentId: documentId ?? this.documentId,
+    kind: kind ?? this.kind,
+    position: position ?? this.position,
+    itemText: itemText ?? this.itemText,
+    detail: detail.present ? detail.value : this.detail,
+    itemDate: itemDate.present ? itemDate.value : this.itemDate,
+    qualifier: qualifier.present ? qualifier.value : this.qualifier,
+    page: page.present ? page.value : this.page,
+  );
+  DischargeItemRow copyWithCompanion(DischargeItemsCompanion data) {
+    return DischargeItemRow(
+      id: data.id.present ? data.id.value : this.id,
+      documentId: data.documentId.present
+          ? data.documentId.value
+          : this.documentId,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      position: data.position.present ? data.position.value : this.position,
+      itemText: data.itemText.present ? data.itemText.value : this.itemText,
+      detail: data.detail.present ? data.detail.value : this.detail,
+      itemDate: data.itemDate.present ? data.itemDate.value : this.itemDate,
+      qualifier: data.qualifier.present ? data.qualifier.value : this.qualifier,
+      page: data.page.present ? data.page.value : this.page,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DischargeItemRow(')
+          ..write('id: $id, ')
+          ..write('documentId: $documentId, ')
+          ..write('kind: $kind, ')
+          ..write('position: $position, ')
+          ..write('itemText: $itemText, ')
+          ..write('detail: $detail, ')
+          ..write('itemDate: $itemDate, ')
+          ..write('qualifier: $qualifier, ')
+          ..write('page: $page')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    documentId,
+    kind,
+    position,
+    itemText,
+    detail,
+    itemDate,
+    qualifier,
+    page,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DischargeItemRow &&
+          other.id == this.id &&
+          other.documentId == this.documentId &&
+          other.kind == this.kind &&
+          other.position == this.position &&
+          other.itemText == this.itemText &&
+          other.detail == this.detail &&
+          other.itemDate == this.itemDate &&
+          other.qualifier == this.qualifier &&
+          other.page == this.page);
+}
+
+class DischargeItemsCompanion extends UpdateCompanion<DischargeItemRow> {
+  final Value<int> id;
+  final Value<int> documentId;
+  final Value<String> kind;
+  final Value<int> position;
+  final Value<String> itemText;
+  final Value<String?> detail;
+  final Value<DateTime?> itemDate;
+  final Value<String?> qualifier;
+  final Value<int?> page;
+  const DischargeItemsCompanion({
+    this.id = const Value.absent(),
+    this.documentId = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.position = const Value.absent(),
+    this.itemText = const Value.absent(),
+    this.detail = const Value.absent(),
+    this.itemDate = const Value.absent(),
+    this.qualifier = const Value.absent(),
+    this.page = const Value.absent(),
+  });
+  DischargeItemsCompanion.insert({
+    this.id = const Value.absent(),
+    required int documentId,
+    required String kind,
+    required int position,
+    required String itemText,
+    this.detail = const Value.absent(),
+    this.itemDate = const Value.absent(),
+    this.qualifier = const Value.absent(),
+    this.page = const Value.absent(),
+  }) : documentId = Value(documentId),
+       kind = Value(kind),
+       position = Value(position),
+       itemText = Value(itemText);
+  static Insertable<DischargeItemRow> custom({
+    Expression<int>? id,
+    Expression<int>? documentId,
+    Expression<String>? kind,
+    Expression<int>? position,
+    Expression<String>? itemText,
+    Expression<String>? detail,
+    Expression<DateTime>? itemDate,
+    Expression<String>? qualifier,
+    Expression<int>? page,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (documentId != null) 'document_id': documentId,
+      if (kind != null) 'kind': kind,
+      if (position != null) 'position': position,
+      if (itemText != null) 'item_text': itemText,
+      if (detail != null) 'detail': detail,
+      if (itemDate != null) 'item_date': itemDate,
+      if (qualifier != null) 'qualifier': qualifier,
+      if (page != null) 'page': page,
+    });
+  }
+
+  DischargeItemsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? documentId,
+    Value<String>? kind,
+    Value<int>? position,
+    Value<String>? itemText,
+    Value<String?>? detail,
+    Value<DateTime?>? itemDate,
+    Value<String?>? qualifier,
+    Value<int?>? page,
+  }) {
+    return DischargeItemsCompanion(
+      id: id ?? this.id,
+      documentId: documentId ?? this.documentId,
+      kind: kind ?? this.kind,
+      position: position ?? this.position,
+      itemText: itemText ?? this.itemText,
+      detail: detail ?? this.detail,
+      itemDate: itemDate ?? this.itemDate,
+      qualifier: qualifier ?? this.qualifier,
+      page: page ?? this.page,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (documentId.present) {
+      map['document_id'] = Variable<int>(documentId.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (itemText.present) {
+      map['item_text'] = Variable<String>(itemText.value);
+    }
+    if (detail.present) {
+      map['detail'] = Variable<String>(detail.value);
+    }
+    if (itemDate.present) {
+      map['item_date'] = Variable<DateTime>(itemDate.value);
+    }
+    if (qualifier.present) {
+      map['qualifier'] = Variable<String>(qualifier.value);
+    }
+    if (page.present) {
+      map['page'] = Variable<int>(page.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DischargeItemsCompanion(')
+          ..write('id: $id, ')
+          ..write('documentId: $documentId, ')
+          ..write('kind: $kind, ')
+          ..write('position: $position, ')
+          ..write('itemText: $itemText, ')
+          ..write('detail: $detail, ')
+          ..write('itemDate: $itemDate, ')
+          ..write('qualifier: $qualifier, ')
+          ..write('page: $page')
           ..write(')'))
         .toString();
   }
@@ -10124,6 +11482,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ImagingReportsTable imagingReports = $ImagingReportsTable(this);
   late final $MedicalBillsTable medicalBills = $MedicalBillsTable(this);
   late final $BillItemsTable billItems = $BillItemsTable(this);
+  late final $DischargeDetailsTable dischargeDetails = $DischargeDetailsTable(
+    this,
+  );
+  late final $DischargeItemsTable dischargeItems = $DischargeItemsTable(this);
   late final $MedicationPlansTable medicationPlans = $MedicationPlansTable(
     this,
   );
@@ -10178,6 +11540,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final Index billItemsDocumentIdIdx = Index(
     'bill_items_document_id_idx',
     'CREATE INDEX bill_items_document_id_idx ON bill_items (document_id)',
+  );
+  late final Index dischargeItemsDocumentIdIdx = Index(
+    'discharge_items_document_id_idx',
+    'CREATE INDEX discharge_items_document_id_idx ON discharge_items (document_id)',
   );
   late final Index medicationPlansPersonIdIdx = Index(
     'medication_plans_person_id_idx',
@@ -10238,6 +11604,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     imagingReports,
     medicalBills,
     billItems,
+    dischargeDetails,
+    dischargeItems,
     medicationPlans,
     reminders,
     emergencyInfo,
@@ -10255,6 +11623,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     labResultsDocumentIdIdx,
     medicinesDocumentIdIdx,
     billItemsDocumentIdIdx,
+    dischargeItemsDocumentIdIdx,
     medicationPlansPersonIdIdx,
     medicationPlansDocumentIdIdx,
     remindersPersonIdIdx,
@@ -10345,6 +11714,20 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('bill_items', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'documents',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('discharge_details', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'documents',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('discharge_items', kind: UpdateKind.delete)],
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
@@ -12761,6 +14144,44 @@ final class $$DocumentsTableReferences
     );
   }
 
+  static MultiTypedResultKey<$DischargeDetailsTable, List<DischargeDetailsRow>>
+  _dischargeDetailsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.dischargeDetails,
+    aliasName: 'documents__id__discharge_details__document_id',
+  );
+
+  $$DischargeDetailsTableProcessedTableManager get dischargeDetailsRefs {
+    final manager = $$DischargeDetailsTableTableManager(
+      $_db,
+      $_db.dischargeDetails,
+    ).filter((f) => f.documentId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _dischargeDetailsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$DischargeItemsTable, List<DischargeItemRow>>
+  _dischargeItemsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.dischargeItems,
+    aliasName: 'documents__id__discharge_items__document_id',
+  );
+
+  $$DischargeItemsTableProcessedTableManager get dischargeItemsRefs {
+    final manager = $$DischargeItemsTableTableManager(
+      $_db,
+      $_db.dischargeItems,
+    ).filter((f) => f.documentId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_dischargeItemsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
   static MultiTypedResultKey<$MedicationPlansTable, List<MedicationPlanRow>>
   _medicationPlansRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.medicationPlans,
@@ -13202,6 +14623,56 @@ class $$DocumentsTableFilterComposer
           }) => $$BillItemsTableFilterComposer(
             $db: $db,
             $table: $db.billItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> dischargeDetailsRefs(
+    Expression<bool> Function($$DischargeDetailsTableFilterComposer f) f,
+  ) {
+    final $$DischargeDetailsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.dischargeDetails,
+      getReferencedColumn: (t) => t.documentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DischargeDetailsTableFilterComposer(
+            $db: $db,
+            $table: $db.dischargeDetails,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> dischargeItemsRefs(
+    Expression<bool> Function($$DischargeItemsTableFilterComposer f) f,
+  ) {
+    final $$DischargeItemsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.dischargeItems,
+      getReferencedColumn: (t) => t.documentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DischargeItemsTableFilterComposer(
+            $db: $db,
+            $table: $db.dischargeItems,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -13905,6 +15376,56 @@ class $$DocumentsTableAnnotationComposer
     return f(composer);
   }
 
+  Expression<T> dischargeDetailsRefs<T extends Object>(
+    Expression<T> Function($$DischargeDetailsTableAnnotationComposer a) f,
+  ) {
+    final $$DischargeDetailsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.dischargeDetails,
+      getReferencedColumn: (t) => t.documentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DischargeDetailsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.dischargeDetails,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> dischargeItemsRefs<T extends Object>(
+    Expression<T> Function($$DischargeItemsTableAnnotationComposer a) f,
+  ) {
+    final $$DischargeItemsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.dischargeItems,
+      getReferencedColumn: (t) => t.documentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DischargeItemsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.dischargeItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> medicationPlansRefs<T extends Object>(
     Expression<T> Function($$MedicationPlansTableAnnotationComposer a) f,
   ) {
@@ -14004,6 +15525,8 @@ class $$DocumentsTableTableManager
             bool imagingReportsRefs,
             bool medicalBillsRefs,
             bool billItemsRefs,
+            bool dischargeDetailsRefs,
+            bool dischargeItemsRefs,
             bool medicationPlansRefs,
             bool remindersRefs,
             bool appointmentsRefs,
@@ -14191,6 +15714,8 @@ class $$DocumentsTableTableManager
                 imagingReportsRefs = false,
                 medicalBillsRefs = false,
                 billItemsRefs = false,
+                dischargeDetailsRefs = false,
+                dischargeItemsRefs = false,
                 medicationPlansRefs = false,
                 remindersRefs = false,
                 appointmentsRefs = false,
@@ -14204,6 +15729,8 @@ class $$DocumentsTableTableManager
                     if (imagingReportsRefs) db.imagingReports,
                     if (medicalBillsRefs) db.medicalBills,
                     if (billItemsRefs) db.billItems,
+                    if (dischargeDetailsRefs) db.dischargeDetails,
+                    if (dischargeItemsRefs) db.dischargeItems,
                     if (medicationPlansRefs) db.medicationPlans,
                     if (remindersRefs) db.reminders,
                     if (appointmentsRefs) db.appointments,
@@ -14388,6 +15915,48 @@ class $$DocumentsTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (dischargeDetailsRefs)
+                        await $_getPrefetchedData<
+                          DocumentRow,
+                          $DocumentsTable,
+                          DischargeDetailsRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$DocumentsTableReferences
+                              ._dischargeDetailsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$DocumentsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).dischargeDetailsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.documentId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (dischargeItemsRefs)
+                        await $_getPrefetchedData<
+                          DocumentRow,
+                          $DocumentsTable,
+                          DischargeItemRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$DocumentsTableReferences
+                              ._dischargeItemsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$DocumentsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).dischargeItemsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.documentId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                       if (medicationPlansRefs)
                         await $_getPrefetchedData<
                           DocumentRow,
@@ -14481,6 +16050,8 @@ typedef $$DocumentsTableProcessedTableManager =
         bool imagingReportsRefs,
         bool medicalBillsRefs,
         bool billItemsRefs,
+        bool dischargeDetailsRefs,
+        bool dischargeItemsRefs,
         bool medicationPlansRefs,
         bool remindersRefs,
         bool appointmentsRefs,
@@ -15282,6 +16853,7 @@ typedef $$MedicinesTableCreateCompanionBuilder = MedicinesCompanion Function({
   Value<String?> duration,
   Value<String?> instructions,
   Value<int?> page,
+  Value<String?> route,
 });
 typedef $$MedicinesTableUpdateCompanionBuilder = MedicinesCompanion Function({
   Value<int> id,
@@ -15293,6 +16865,7 @@ typedef $$MedicinesTableUpdateCompanionBuilder = MedicinesCompanion Function({
   Value<String?> duration,
   Value<String?> instructions,
   Value<int?> page,
+  Value<String?> route,
 });
 
 final class $$MedicinesTableReferences
@@ -15363,6 +16936,11 @@ class $$MedicinesTableFilterComposer
 
   ColumnFilters<int> get page => $composableBuilder(
     column: $table.page,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get route => $composableBuilder(
+    column: $table.route,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -15439,6 +17017,11 @@ class $$MedicinesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get route => $composableBuilder(
+    column: $table.route,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$DocumentsTableOrderingComposer get documentId {
     final $$DocumentsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -15497,6 +17080,9 @@ class $$MedicinesTableAnnotationComposer
 
   GeneratedColumn<int> get page =>
       $composableBuilder(column: $table.page, builder: (column) => column);
+
+  GeneratedColumn<String> get route =>
+      $composableBuilder(column: $table.route, builder: (column) => column);
 
   $$DocumentsTableAnnotationComposer get documentId {
     final $$DocumentsTableAnnotationComposer composer = $composerBuilder(
@@ -15559,6 +17145,7 @@ class $$MedicinesTableTableManager
                 Value<String?> duration = const Value.absent(),
                 Value<String?> instructions = const Value.absent(),
                 Value<int?> page = const Value.absent(),
+                Value<String?> route = const Value.absent(),
               }) => MedicinesCompanion(
                 id: id,
                 documentId: documentId,
@@ -15569,6 +17156,7 @@ class $$MedicinesTableTableManager
                 duration: duration,
                 instructions: instructions,
                 page: page,
+                route: route,
               ),
           createCompanionCallback:
               ({
@@ -15581,6 +17169,7 @@ class $$MedicinesTableTableManager
                 Value<String?> duration = const Value.absent(),
                 Value<String?> instructions = const Value.absent(),
                 Value<int?> page = const Value.absent(),
+                Value<String?> route = const Value.absent(),
               }) => MedicinesCompanion.insert(
                 id: id,
                 documentId: documentId,
@@ -15591,6 +17180,7 @@ class $$MedicinesTableTableManager
                 duration: duration,
                 instructions: instructions,
                 page: page,
+                route: route,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -16557,6 +18147,850 @@ typedef $$BillItemsTableProcessedTableManager =
       $$BillItemsTableUpdateCompanionBuilder,
       (BillItemRow, $$BillItemsTableReferences),
       BillItemRow,
+      PrefetchHooks Function({bool documentId})
+    >;
+typedef $$DischargeDetailsTableCreateCompanionBuilder =
+    DischargeDetailsCompanion Function({
+      Value<int> documentId,
+      Value<DateTime?> admissionDate,
+      Value<DateTime?> dischargeDate,
+      Value<String?> ward,
+      Value<String?> briefHistory,
+      Value<String?> presentingComplaints,
+      Value<String?> pastHistory,
+      Value<String?> hospitalCourse,
+      Value<String?> examination,
+      Value<String?> vitals,
+      Value<String?> dischargeCondition,
+    });
+typedef $$DischargeDetailsTableUpdateCompanionBuilder =
+    DischargeDetailsCompanion Function({
+      Value<int> documentId,
+      Value<DateTime?> admissionDate,
+      Value<DateTime?> dischargeDate,
+      Value<String?> ward,
+      Value<String?> briefHistory,
+      Value<String?> presentingComplaints,
+      Value<String?> pastHistory,
+      Value<String?> hospitalCourse,
+      Value<String?> examination,
+      Value<String?> vitals,
+      Value<String?> dischargeCondition,
+    });
+
+final class $$DischargeDetailsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $DischargeDetailsTable,
+          DischargeDetailsRow
+        > {
+  $$DischargeDetailsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $DocumentsTable _documentIdTable(_$AppDatabase db) =>
+      db.documents.createAlias('discharge_details__document_id__documents__id');
+
+  $$DocumentsTableProcessedTableManager get documentId {
+    final $_column = $_itemColumn<int>('document_id')!;
+
+    final manager = $$DocumentsTableTableManager(
+      $_db,
+      $_db.documents,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_documentIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$DischargeDetailsTableFilterComposer
+    extends Composer<_$AppDatabase, $DischargeDetailsTable> {
+  $$DischargeDetailsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<DateTime> get admissionDate => $composableBuilder(
+    column: $table.admissionDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get dischargeDate => $composableBuilder(
+    column: $table.dischargeDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ward => $composableBuilder(
+    column: $table.ward,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get briefHistory => $composableBuilder(
+    column: $table.briefHistory,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get presentingComplaints => $composableBuilder(
+    column: $table.presentingComplaints,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get pastHistory => $composableBuilder(
+    column: $table.pastHistory,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get hospitalCourse => $composableBuilder(
+    column: $table.hospitalCourse,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get examination => $composableBuilder(
+    column: $table.examination,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get vitals => $composableBuilder(
+    column: $table.vitals,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get dischargeCondition => $composableBuilder(
+    column: $table.dischargeCondition,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$DocumentsTableFilterComposer get documentId {
+    final $$DocumentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableFilterComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DischargeDetailsTableOrderingComposer
+    extends Composer<_$AppDatabase, $DischargeDetailsTable> {
+  $$DischargeDetailsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<DateTime> get admissionDate => $composableBuilder(
+    column: $table.admissionDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get dischargeDate => $composableBuilder(
+    column: $table.dischargeDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ward => $composableBuilder(
+    column: $table.ward,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get briefHistory => $composableBuilder(
+    column: $table.briefHistory,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get presentingComplaints => $composableBuilder(
+    column: $table.presentingComplaints,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get pastHistory => $composableBuilder(
+    column: $table.pastHistory,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get hospitalCourse => $composableBuilder(
+    column: $table.hospitalCourse,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get examination => $composableBuilder(
+    column: $table.examination,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get vitals => $composableBuilder(
+    column: $table.vitals,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get dischargeCondition => $composableBuilder(
+    column: $table.dischargeCondition,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$DocumentsTableOrderingComposer get documentId {
+    final $$DocumentsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableOrderingComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DischargeDetailsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $DischargeDetailsTable> {
+  $$DischargeDetailsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<DateTime> get admissionDate => $composableBuilder(
+    column: $table.admissionDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get dischargeDate => $composableBuilder(
+    column: $table.dischargeDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get ward =>
+      $composableBuilder(column: $table.ward, builder: (column) => column);
+
+  GeneratedColumn<String> get briefHistory => $composableBuilder(
+    column: $table.briefHistory,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get presentingComplaints => $composableBuilder(
+    column: $table.presentingComplaints,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get pastHistory => $composableBuilder(
+    column: $table.pastHistory,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get hospitalCourse => $composableBuilder(
+    column: $table.hospitalCourse,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get examination => $composableBuilder(
+    column: $table.examination,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get vitals =>
+      $composableBuilder(column: $table.vitals, builder: (column) => column);
+
+  GeneratedColumn<String> get dischargeCondition => $composableBuilder(
+    column: $table.dischargeCondition,
+    builder: (column) => column,
+  );
+
+  $$DocumentsTableAnnotationComposer get documentId {
+    final $$DocumentsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DischargeDetailsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $DischargeDetailsTable,
+          DischargeDetailsRow,
+          $$DischargeDetailsTableFilterComposer,
+          $$DischargeDetailsTableOrderingComposer,
+          $$DischargeDetailsTableAnnotationComposer,
+          $$DischargeDetailsTableCreateCompanionBuilder,
+          $$DischargeDetailsTableUpdateCompanionBuilder,
+          (DischargeDetailsRow, $$DischargeDetailsTableReferences),
+          DischargeDetailsRow,
+          PrefetchHooks Function({bool documentId})
+        > {
+  $$DischargeDetailsTableTableManager(
+    _$AppDatabase db,
+    $DischargeDetailsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DischargeDetailsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DischargeDetailsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DischargeDetailsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> documentId = const Value.absent(),
+                Value<DateTime?> admissionDate = const Value.absent(),
+                Value<DateTime?> dischargeDate = const Value.absent(),
+                Value<String?> ward = const Value.absent(),
+                Value<String?> briefHistory = const Value.absent(),
+                Value<String?> presentingComplaints = const Value.absent(),
+                Value<String?> pastHistory = const Value.absent(),
+                Value<String?> hospitalCourse = const Value.absent(),
+                Value<String?> examination = const Value.absent(),
+                Value<String?> vitals = const Value.absent(),
+                Value<String?> dischargeCondition = const Value.absent(),
+              }) => DischargeDetailsCompanion(
+                documentId: documentId,
+                admissionDate: admissionDate,
+                dischargeDate: dischargeDate,
+                ward: ward,
+                briefHistory: briefHistory,
+                presentingComplaints: presentingComplaints,
+                pastHistory: pastHistory,
+                hospitalCourse: hospitalCourse,
+                examination: examination,
+                vitals: vitals,
+                dischargeCondition: dischargeCondition,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> documentId = const Value.absent(),
+                Value<DateTime?> admissionDate = const Value.absent(),
+                Value<DateTime?> dischargeDate = const Value.absent(),
+                Value<String?> ward = const Value.absent(),
+                Value<String?> briefHistory = const Value.absent(),
+                Value<String?> presentingComplaints = const Value.absent(),
+                Value<String?> pastHistory = const Value.absent(),
+                Value<String?> hospitalCourse = const Value.absent(),
+                Value<String?> examination = const Value.absent(),
+                Value<String?> vitals = const Value.absent(),
+                Value<String?> dischargeCondition = const Value.absent(),
+              }) => DischargeDetailsCompanion.insert(
+                documentId: documentId,
+                admissionDate: admissionDate,
+                dischargeDate: dischargeDate,
+                ward: ward,
+                briefHistory: briefHistory,
+                presentingComplaints: presentingComplaints,
+                pastHistory: pastHistory,
+                hospitalCourse: hospitalCourse,
+                examination: examination,
+                vitals: vitals,
+                dischargeCondition: dischargeCondition,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$DischargeDetailsTable, DischargeDetailsRow>(
+                    table,
+                  ),
+                  $$DischargeDetailsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({documentId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (documentId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.documentId,
+                        referencedTable: $$DischargeDetailsTableReferences
+                            ._documentIdTable(db),
+                        referencedColumn: $$DischargeDetailsTableReferences
+                            ._documentIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$DischargeDetailsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $DischargeDetailsTable,
+      DischargeDetailsRow,
+      $$DischargeDetailsTableFilterComposer,
+      $$DischargeDetailsTableOrderingComposer,
+      $$DischargeDetailsTableAnnotationComposer,
+      $$DischargeDetailsTableCreateCompanionBuilder,
+      $$DischargeDetailsTableUpdateCompanionBuilder,
+      (DischargeDetailsRow, $$DischargeDetailsTableReferences),
+      DischargeDetailsRow,
+      PrefetchHooks Function({bool documentId})
+    >;
+typedef $$DischargeItemsTableCreateCompanionBuilder =
+    DischargeItemsCompanion Function({
+      Value<int> id,
+      required int documentId,
+      required String kind,
+      required int position,
+      required String itemText,
+      Value<String?> detail,
+      Value<DateTime?> itemDate,
+      Value<String?> qualifier,
+      Value<int?> page,
+    });
+typedef $$DischargeItemsTableUpdateCompanionBuilder =
+    DischargeItemsCompanion Function({
+      Value<int> id,
+      Value<int> documentId,
+      Value<String> kind,
+      Value<int> position,
+      Value<String> itemText,
+      Value<String?> detail,
+      Value<DateTime?> itemDate,
+      Value<String?> qualifier,
+      Value<int?> page,
+    });
+
+final class $$DischargeItemsTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $DischargeItemsTable, DischargeItemRow> {
+  $$DischargeItemsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $DocumentsTable _documentIdTable(_$AppDatabase db) =>
+      db.documents.createAlias('discharge_items__document_id__documents__id');
+
+  $$DocumentsTableProcessedTableManager get documentId {
+    final $_column = $_itemColumn<int>('document_id')!;
+
+    final manager = $$DocumentsTableTableManager(
+      $_db,
+      $_db.documents,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_documentIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$DischargeItemsTableFilterComposer
+    extends Composer<_$AppDatabase, $DischargeItemsTable> {
+  $$DischargeItemsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get itemText => $composableBuilder(
+    column: $table.itemText,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get detail => $composableBuilder(
+    column: $table.detail,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get itemDate => $composableBuilder(
+    column: $table.itemDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get qualifier => $composableBuilder(
+    column: $table.qualifier,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get page => $composableBuilder(
+    column: $table.page,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$DocumentsTableFilterComposer get documentId {
+    final $$DocumentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableFilterComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DischargeItemsTableOrderingComposer
+    extends Composer<_$AppDatabase, $DischargeItemsTable> {
+  $$DischargeItemsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get itemText => $composableBuilder(
+    column: $table.itemText,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get detail => $composableBuilder(
+    column: $table.detail,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get itemDate => $composableBuilder(
+    column: $table.itemDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get qualifier => $composableBuilder(
+    column: $table.qualifier,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get page => $composableBuilder(
+    column: $table.page,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$DocumentsTableOrderingComposer get documentId {
+    final $$DocumentsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableOrderingComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DischargeItemsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $DischargeItemsTable> {
+  $$DischargeItemsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => column);
+
+  GeneratedColumn<String> get itemText =>
+      $composableBuilder(column: $table.itemText, builder: (column) => column);
+
+  GeneratedColumn<String> get detail =>
+      $composableBuilder(column: $table.detail, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get itemDate =>
+      $composableBuilder(column: $table.itemDate, builder: (column) => column);
+
+  GeneratedColumn<String> get qualifier =>
+      $composableBuilder(column: $table.qualifier, builder: (column) => column);
+
+  GeneratedColumn<int> get page =>
+      $composableBuilder(column: $table.page, builder: (column) => column);
+
+  $$DocumentsTableAnnotationComposer get documentId {
+    final $$DocumentsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DischargeItemsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $DischargeItemsTable,
+          DischargeItemRow,
+          $$DischargeItemsTableFilterComposer,
+          $$DischargeItemsTableOrderingComposer,
+          $$DischargeItemsTableAnnotationComposer,
+          $$DischargeItemsTableCreateCompanionBuilder,
+          $$DischargeItemsTableUpdateCompanionBuilder,
+          (DischargeItemRow, $$DischargeItemsTableReferences),
+          DischargeItemRow,
+          PrefetchHooks Function({bool documentId})
+        > {
+  $$DischargeItemsTableTableManager(
+    _$AppDatabase db,
+    $DischargeItemsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DischargeItemsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DischargeItemsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DischargeItemsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> documentId = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                Value<String> itemText = const Value.absent(),
+                Value<String?> detail = const Value.absent(),
+                Value<DateTime?> itemDate = const Value.absent(),
+                Value<String?> qualifier = const Value.absent(),
+                Value<int?> page = const Value.absent(),
+              }) => DischargeItemsCompanion(
+                id: id,
+                documentId: documentId,
+                kind: kind,
+                position: position,
+                itemText: itemText,
+                detail: detail,
+                itemDate: itemDate,
+                qualifier: qualifier,
+                page: page,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int documentId,
+                required String kind,
+                required int position,
+                required String itemText,
+                Value<String?> detail = const Value.absent(),
+                Value<DateTime?> itemDate = const Value.absent(),
+                Value<String?> qualifier = const Value.absent(),
+                Value<int?> page = const Value.absent(),
+              }) => DischargeItemsCompanion.insert(
+                id: id,
+                documentId: documentId,
+                kind: kind,
+                position: position,
+                itemText: itemText,
+                detail: detail,
+                itemDate: itemDate,
+                qualifier: qualifier,
+                page: page,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$DischargeItemsTable, DischargeItemRow>(table),
+                  $$DischargeItemsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({documentId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (documentId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.documentId,
+                        referencedTable: $$DischargeItemsTableReferences
+                            ._documentIdTable(db),
+                        referencedColumn: $$DischargeItemsTableReferences
+                            ._documentIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$DischargeItemsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $DischargeItemsTable,
+      DischargeItemRow,
+      $$DischargeItemsTableFilterComposer,
+      $$DischargeItemsTableOrderingComposer,
+      $$DischargeItemsTableAnnotationComposer,
+      $$DischargeItemsTableCreateCompanionBuilder,
+      $$DischargeItemsTableUpdateCompanionBuilder,
+      (DischargeItemRow, $$DischargeItemsTableReferences),
+      DischargeItemRow,
       PrefetchHooks Function({bool documentId})
     >;
 typedef $$MedicationPlansTableCreateCompanionBuilder =
@@ -19694,6 +22128,10 @@ class $AppDatabaseManager {
       $$MedicalBillsTableTableManager(_db, _db.medicalBills);
   $$BillItemsTableTableManager get billItems =>
       $$BillItemsTableTableManager(_db, _db.billItems);
+  $$DischargeDetailsTableTableManager get dischargeDetails =>
+      $$DischargeDetailsTableTableManager(_db, _db.dischargeDetails);
+  $$DischargeItemsTableTableManager get dischargeItems =>
+      $$DischargeItemsTableTableManager(_db, _db.dischargeItems);
   $$MedicationPlansTableTableManager get medicationPlans =>
       $$MedicationPlansTableTableManager(_db, _db.medicationPlans);
   $$RemindersTableTableManager get reminders =>

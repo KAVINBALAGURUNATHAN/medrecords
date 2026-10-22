@@ -152,7 +152,7 @@ class HybridMedicalExtractor implements MedicalInfoExtractor {
 
   static const _fieldNames = [
     'type', 'date', 'reportDate', 'doctor', 'hospital', 'facilityLocation', 'patient', 'patientAge', 'patientSex', //
-    'patientIdNumber', 'visitId', 'department', 'diagnosis', 'notes', //
+    'department', 'diagnosis', 'notes', //
     'followUpDate', 'followUpTime', 'followUpInstructions', 'testsOrdered', 'title', 'medicines', 'labResults', 'imaging', 'bill',
   ];
 
@@ -166,8 +166,6 @@ class HybridMedicalExtractor implements MedicalInfoExtractor {
     'patient' => !r.patientName.isMissing,
     'patientAge' => !r.patientAge.isMissing,
     'patientSex' => !r.patientSex.isMissing,
-    'patientIdNumber' => !r.patientIdNumber.isMissing,
-    'visitId' => !r.visitId.isMissing,
     'facilityLocation' => !r.facilityLocation.isMissing,
     'reportDate' => !r.reportDate.isMissing,
     'department' => !r.department.isMissing,
@@ -245,8 +243,6 @@ class _Merge {
       patientName: _text('patient', r.patientName, l.patientName),
       patientAge: _text('patientAge', r.patientAge, l.patientAge),
       patientSex: _text('patientSex', r.patientSex, l.patientSex),
-      patientIdNumber: _text('patientIdNumber', r.patientIdNumber, l.patientIdNumber),
-      visitId: _text('visitId', r.visitId, l.visitId),
       facilityLocation: _text('facilityLocation', r.facilityLocation, l.facilityLocation),
       reportDate: _date('reportDate', r.reportDate, l.reportDate, null),
       department: _text('department', r.department, l.department),
@@ -260,6 +256,9 @@ class _Merge {
       labResults: labs,
       imaging: _imaging(),
       bill: _bill(),
+      // The AI reply has no discharge details: the rules' reading (each
+      // value from its own printed label) is kept.
+      discharge: r.discharge,
     );
     return (record: RecordChecks.apply(record, text, context: ctx), decisions: decisions, rejected: rejected);
   }

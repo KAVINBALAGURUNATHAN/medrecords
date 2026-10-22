@@ -1,0 +1,31 @@
+SYNTHETIC TEST DATA - NOT A REAL MEDICAL RECORD - FOR APP TESTING ONLY
+FICTIONAL CITY GENERAL HOSPITAL
+Department of General Surgery
+DISCHARGE CARD
+Patient Name : Synthetic Lakshmi
+Age : 46 Years Sex : Female
+MRD No : 556677
+Date of Admission 13-Mar-2026 09:15
+Discharged On : 17/03/2026
+Admitted under Dr. Synth Kumaran (General Surgery Unit II)
+PROVISIONAL DIAGNOSIS
+Acute cholecystitis
+FINAL DIAGNOSIS
+a) Acute calculous cholecystitis
+b) Anaemia
+PROCEDURE(S) DONE
+Laparoscopic cholecystectomy on 14/03/2026 - Gall bladder with multiple calculi
+CHIEF COMPLAINTS
+Pain in right upper abdomen for 5 days
+with vomiting
+PAST HISTORY
+No significant past history
+GENERAL EXAMINATION
+Afebrile, pallor present
+INVESTIGATIONS
+USG Abdomen: Distended gall bladder with calculi
+CONDITION AT DISCHARGE
+Stable
+FOLLOW UP
+Review on 24/03/2026 in Surgery OPD
+Suture removal on day 10

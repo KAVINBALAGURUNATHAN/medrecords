@@ -166,6 +166,7 @@ abstract final class RecordChecks {
   static String get maybeReferenceTableReason => currentL10n.rvReasonMaybeReferenceTable;
   static String get rangeBelowResultReason => currentL10n.rvReasonRangeBelowResult;
   static String get checkReferenceInfoReason => currentL10n.rvReasonCheckReferenceInfo;
+  static String get referenceTableUnclearReason => currentL10n.rvReasonReferenceTableUnclear;
 
   /// Sorts lab rows against the report's sections ([SectionClassifier]),
   /// given the 1-based line each row was read from ([labLines], null when
@@ -255,9 +256,17 @@ abstract final class RecordChecks {
       final s = d.section;
       final body = s.lines.join('\n');
       if (body.trim().isEmpty || !seen.add(GroundingValidator.tight(body))) continue;
+      // A category table (G1-G5, A1-A3) not read completely into rows
+      // (a line left over, a symbol or wrapped line placed by a guess) is
+      // kept as written and marked for review, never dropped.
+      final table = parseReferenceTable(body);
       refs.add(ExtractedItem(
         ReferenceSection(title: s.heading, body: body, page: s.page, firstLine: s.firstLine),
-        uncertainReason: d.autoAccepted ? null : checkReferenceInfoReason,
+        uncertainReason: !d.autoAccepted
+            ? checkReferenceInfoReason
+            : table.hasCodes && !table.certain
+                ? referenceTableUnclearReason
+                : null,
       ));
     }
     return (labs: labs, referenceSections: refs);

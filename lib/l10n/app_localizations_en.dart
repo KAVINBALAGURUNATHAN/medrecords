@@ -1674,7 +1674,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get detMoreDetailsHint =>
-      'Record details, ID numbers and the text read from the document';
+      'Record details and the text read from the document';
 
   @override
   String get detType => 'Type';
@@ -1710,12 +1710,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get detGender => 'Gender';
-
-  @override
-  String get detPatientId => 'Hospital patient ID (UHID / MR number)';
-
-  @override
-  String get detVisitId => 'Visit ID';
 
   @override
   String get detFileType => 'File type';
@@ -1946,6 +1940,20 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get detReferenceInfoHint =>
       'Printed by the lab for comparison. These are not your results.';
+
+  @override
+  String get detRefColCategory => 'Category';
+
+  @override
+  String get detRefColDescription => 'Description';
+
+  @override
+  String get detRefColRange => 'Range';
+
+  @override
+  String detRefColRangeUnit(String unit) {
+    return 'Range ($unit)';
+  }
 
   @override
   String get navToday => 'Today';
@@ -5219,9 +5227,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rvPatientName => 'Patient name';
 
   @override
-  String get rvPatientIdShort => 'UHID / MR number';
-
-  @override
   String get rvSectionDoctor => 'Doctor & hospital';
 
   @override
@@ -5611,6 +5616,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This looks like information the lab printed for comparison. Check that these are not your results.';
 
   @override
+  String get rvReasonReferenceTableUnclear =>
+      'Some lines of this table could not be read clearly. Check it against the original.';
+
+  @override
   String rvDateKindAsPrinted(String kind) {
     return '$kind (as printed)';
   }
@@ -5621,6 +5630,146 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get rvDateKindHint =>
       'Optional. Choose what this date is, if you know.';
+
+  @override
+  String rvReasonConflictingDates(String dates) {
+    return 'Different dates are printed for this ($dates). Check which one is right.';
+  }
+
+  @override
+  String get rvReasonAbbreviationAmbiguous =>
+      'This abbreviation can mean different things. Check it against the original.';
+
+  @override
+  String get rvReasonAbbreviationUnknown =>
+      'Unknown abbreviation, kept as written. Check it against the original.';
+
+  @override
+  String get dsClinicalSummary => 'Clinical summary';
+
+  @override
+  String get dsAdmissionDate => 'Admission date';
+
+  @override
+  String get dsDischargeDate => 'Discharge date';
+
+  @override
+  String get dsWard => 'Ward';
+
+  @override
+  String get dsBriefHistory => 'Brief history';
+
+  @override
+  String get dsPresentingComplaints => 'Presenting complaints';
+
+  @override
+  String get dsPastHistory => 'Past medical history';
+
+  @override
+  String get dsHospitalCourse => 'Course in hospital';
+
+  @override
+  String get dsExamination => 'Examination findings';
+
+  @override
+  String get dsVitals => 'Vital signs';
+
+  @override
+  String get dsDischargeCondition => 'Condition at discharge';
+
+  @override
+  String get dsDiagnoses => 'Diagnoses';
+
+  @override
+  String dsDiagnosisN(int n) {
+    return 'Diagnosis $n';
+  }
+
+  @override
+  String get dsProcedures => 'Procedures';
+
+  @override
+  String dsProcedureN(int n) {
+    return 'Procedure $n';
+  }
+
+  @override
+  String get dsEcgEcho => 'ECG and ECHO';
+
+  @override
+  String dsEcgN(int n) {
+    return 'ECG $n';
+  }
+
+  @override
+  String dsEchoN(int n) {
+    return 'ECHO $n';
+  }
+
+  @override
+  String get dsInvestigations => 'Other investigations';
+
+  @override
+  String dsInvestigationN(int n) {
+    return 'Investigation $n';
+  }
+
+  @override
+  String get dsFollowUpInstructions => 'Follow-up instructions';
+
+  @override
+  String dsInstructionN(int n) {
+    return 'Instruction $n';
+  }
+
+  @override
+  String get dsMedicinesAtDischarge => 'Medicines at discharge';
+
+  @override
+  String get dsAsWritten => 'As written';
+
+  @override
+  String get dsFindings => 'Findings';
+
+  @override
+  String get dsItemDate => 'Date';
+
+  @override
+  String get dsStageAdmission => 'On admission';
+
+  @override
+  String get dsStageProvisional => 'Provisional';
+
+  @override
+  String get dsStageFinal => 'Final';
+
+  @override
+  String get dsStageLabel => 'Diagnosis kind';
+
+  @override
+  String get dsAddDiagnosis => 'Add diagnosis';
+
+  @override
+  String get dsAddProcedure => 'Add procedure';
+
+  @override
+  String get dsAddEcg => 'Add ECG';
+
+  @override
+  String get dsAddEcho => 'Add ECHO';
+
+  @override
+  String get dsAddInvestigation => 'Add investigation';
+
+  @override
+  String get dsAddInstruction => 'Add instruction';
+
+  @override
+  String get dsNoneFound =>
+      'None found in the document. Add one if it is written.';
+
+  @override
+  String get dsRoute => 'Route';
 
   @override
   String get settingsTitle => 'Settings';
@@ -6204,6 +6353,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trendsGroupVitaminsMinerals => 'Vitamins & minerals';
+
+  @override
+  String get trendsGroupBloodChemistry => 'Blood chemistry';
 
   @override
   String get trendsGroupOther => 'Other';

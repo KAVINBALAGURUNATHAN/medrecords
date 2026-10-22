@@ -92,15 +92,13 @@ void main() {
       fileRef: '1.pdf',
       fileKind: DocumentFileKind.pdf,
       createdAt: DateTime(2026, 10, 2),
-      patientIdNumber: 'UHID-TEST-1',
     );
     await pumpScreen(tester, docs: [d], home: DocumentDetailsScreen(document: d));
     expect(find.byType(MetadataRow), findsNothing);
-    expect(find.text('UHID-TEST-1'), findsNothing);
     expect(find.text('2 October 2026'), findsNothing); // import date
     await openMoreDetails(tester);
-    expect(find.text('UHID-TEST-1'), findsOneWidget);
-    expect(find.text('Hospital patient ID (UHID / MR number)'), findsOneWidget);
+    // Hospital identifiers are never stored or shown (v19).
+    expect(find.textContaining('UHID'), findsNothing);
     expect(find.text('2 October 2026'), findsOneWidget);
     // Edit is a labelled button in the app bar; Delete sits in the ⋮ menu.
     expect(find.descendant(of: find.byType(AppBar), matching: find.text('Edit')), findsOneWidget);
@@ -202,5 +200,56 @@ void main() {
       expect(metadataValue(tester, 'Date'), '27 November 2025');
       expect(find.textContaining('Date on document', findRichText: true), findsNothing);
     });
+  });
+
+  testWidgets('discharge summary: clinical summary in reading order, empty parts hidden', (tester) async {
+    await tall(tester);
+    final d = MedicalDocument(
+      id: 41,
+      type: DocumentType.dischargeSummary,
+      title: 'Synthetic discharge summary',
+      documentDate: DateTime(2026, 6, 24),
+      hospital: 'Testvale Heart Institute',
+      doctor: 'Dr. Synthia Rao',
+      patientName: 'Synthetic Kumar',
+      diagnosis: 'LBBB',
+      fileRef: '41.pdf',
+      fileKind: DocumentFileKind.pdf,
+      createdAt: DateTime(2026, 6, 25),
+      medicines: const [Medicine(name: 'Tab Synthetic 75 mg', frequency: 'OD')],
+      labResults: const [LabResult(testName: 'Haemoglobin', value: '13.2', unit: 'g/dL')],
+      discharge: DischargeSummaryDetails(
+        admissionDate: DateTime(2026, 6, 20),
+        dischargeDate: DateTime(2026, 6, 24),
+        briefHistory: 'Chest pain for 15 days',
+        pastHistory: "Parkinson's disease",
+        vitals: 'BP 130/80 mmHg',
+        items: [
+          const DischargeItem(kind: DischargeItemKind.diagnosis, text: 'LBBB', stage: DiagnosisStage.finalDiagnosis),
+          DischargeItem(kind: DischargeItemKind.procedure, text: 'CAG', detail: 'Minimal CAD', date: DateTime(2026, 6, 21)),
+          const DischargeItem(kind: DischargeItemKind.echo, text: 'ECHO', detail: 'EF 60%, no RWMA'),
+        ],
+      ),
+    );
+    await pumpScreen(tester, docs: [d], home: DocumentDetailsScreen(document: d));
+    final order = [
+      'Clinical summary', 'Admission date', 'Discharge date', 'Brief history', 'Past medical history', 'Diagnoses',
+      'Procedures', 'Examination findings', 'ECG and ECHO', 'Test results',
+    ];
+    double y(String t) {
+      expect(find.text(t), findsWidgets, reason: t);
+      return tester.getTopLeft(find.text(t).first).dy;
+    }
+    for (var i = 1; i < order.length; i++) {
+      expect(y(order[i - 1]) < y(order[i]), isTrue, reason: '${order[i - 1]} before ${order[i]}');
+    }
+    expect(find.text('Minimal CAD'), findsOneWidget);
+    expect(find.text('Final · 21 June 2026'), findsNothing);
+    expect(find.text('Final'), findsOneWidget);
+    expect(find.text('Presenting complaints'), findsNothing, reason: 'empty parts are hidden');
+    expect(find.text('Other investigations'), findsNothing);
+    expect(find.text('Diagnosis'), findsNothing, reason: 'the list replaces the single diagnosis');
+    final med = find.textContaining('Synthetic', findRichText: true).last;
+    expect(y('Test results') < tester.getTopLeft(med).dy, isTrue, reason: 'medicines at discharge after investigations');
   });
 }

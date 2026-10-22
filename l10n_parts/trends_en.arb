@@ -164,6 +164,7 @@
   "trendsGroupCholesterol": "Cholesterol (lipids)",
   "trendsGroupUrine": "Urine",
   "trendsGroupVitaminsMinerals": "Vitamins & minerals",
+  "trendsGroupBloodChemistry": "Blood chemistry",
   "trendsGroupOther": "Other",
   "trendsGroupTestCount": "{count, plural, =1{1 test} other{{count} tests}}",
   "@trendsGroupTestCount": {

@@ -183,7 +183,7 @@
   "detBillNumber": "பில் எண்",
   "detTotal": "மொத்தம்",
   "detMoreDetails": "மேலும் விவரங்கள்",
-  "detMoreDetailsHint": "பதிவு விவரங்கள், அடையாள எண்கள், ஆவணத்திலிருந்து படித்த எழுத்துகள்",
+  "detMoreDetailsHint": "பதிவு விவரங்கள், ஆவணத்திலிருந்து படித்த எழுத்துகள்",
   "detType": "வகை",
   "detDate": "தேதி",
   "detReportDate": "ரிப்போர்ட் தேதி",
@@ -195,8 +195,6 @@
   "detPatient": "நோயாளி",
   "detAge": "வயது",
   "detGender": "பாலினம்",
-  "detPatientId": "மருத்துவமனை நோயாளி எண் (UHID / MR எண்)",
-  "detVisitId": "வருகை எண்",
   "detFileType": "கோப்பு வகை",
   "detAddedOn": "இந்த ஆப்பில் சேர்த்த தேதி",
   "detHowRead": "விவரங்கள் எப்படிப் படிக்கப்பட்டன",
@@ -256,5 +254,9 @@
   "shareStop": "நிறுத்து",
   "shareFilesStay": "கோப்புகள் இந்த போனிலேயே இருக்கும்.",
   "detReferenceInfo": "இந்த ரிப்போர்ட்டில் உள்ள ஒப்பீட்டுத் தகவல் ({count})",
-  "detReferenceInfoHint": "ஒப்பிட்டுப் பார்க்க லேப் அச்சிட்டது. இவை உங்கள் முடிவுகள் அல்ல."
+  "detReferenceInfoHint": "ஒப்பிட்டுப் பார்க்க லேப் அச்சிட்டது. இவை உங்கள் முடிவுகள் அல்ல.",
+  "detRefColCategory": "வகை",
+  "detRefColDescription": "விவரம்",
+  "detRefColRange": "வரம்பு",
+  "detRefColRangeUnit": "வரம்பு ({unit})"
 }

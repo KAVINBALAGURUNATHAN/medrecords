@@ -53,9 +53,13 @@ class DriftRecordsBrowser implements RecordsBrowser {
   /// with [relevantDateFor] by test/features/records/event_date_sql_test.dart:
   /// - appointment slips: the stated appointment day, else the printed date;
   /// - lab reports and scans: the printed date, else the report date;
+  /// - discharge summaries: the discharge date (v19 discharge_details),
+  ///   else the printed date;
   /// - everything else (and unknown stored types): the printed date only.
   static const String eventDateSql = "CASE WHEN d.document_type = 'appointment' "
       'THEN COALESCE(d.follow_up_date, d.document_date) '
+      "WHEN d.document_type = 'dischargeSummary' "
+      'THEN COALESCE((SELECT x.discharge_date FROM discharge_details x WHERE x.document_id = d.id), d.document_date) '
       "WHEN d.document_type IN ('labReport', 'scan') "
       'THEN COALESCE(d.document_date, d.report_date) '
       'ELSE d.document_date END';
@@ -124,12 +128,16 @@ class DriftRecordsBrowser implements RecordsBrowser {
       'SELECT d.id, d.person_id, d.document_type, d.title, d.document_date, d.document_date_kind, d.report_date, d.follow_up_date, d.hospital, '
       'd.hospital_id, h.name AS hospital_name, h.location AS hospital_location, d.hospital_visit_id, '
       'd.extraction_source, d.extraction_engine, d.created_at, '
+      '(SELECT x.discharge_date FROM discharge_details x WHERE x.document_id = d.id) AS discharge_date, '
       '$catSql AS category, $eventDateSql AS event_date, $hasDetailsSql AS has_details '
       'FROM documents d LEFT JOIN hospitals h ON h.id = d.hospital_id '
       'WHERE ${where.join(' AND ')} '
       'ORDER BY event_date IS NULL, event_date DESC, d.id DESC',
       variables: vars,
-      readsFrom: {_db.documents, _db.hospitals, _db.medicines, _db.labResults, _db.imagingReports, _db.medicalBills, _db.billItems},
+      readsFrom: {
+        _db.documents, _db.hospitals, _db.medicines, _db.labResults, _db.imagingReports, _db.medicalBills, _db.billItems, //
+        _db.dischargeDetails,
+      },
     ).get();
     for (final r in docRows) {
       final cat = RecordCategory.values.byName(r.read<String>('category'));
@@ -149,6 +157,7 @@ class DriftRecordsBrowser implements RecordsBrowser {
           documentDateKind: DocumentDateKind.fromDb(r.readNullable<String>('document_date_kind')),
           reportDate: r.readNullable<DateTime>('report_date'),
           followUpDate: r.readNullable<DateTime>('follow_up_date'),
+          dischargeDate: r.readNullable<DateTime>('discharge_date'),
         ),
         hospitalId: r.readNullable<int>('hospital_id'),
         hospitalName: r.readNullable<String>('hospital_name'),

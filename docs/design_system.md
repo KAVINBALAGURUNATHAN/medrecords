@@ -70,7 +70,8 @@ No italics.
 - **Radius** (`AppRadius`): cards 20, sheets & dialogs 28, inputs/small
   boxes 14, buttons and chips are pills.
 - **Icon wells** (`IconWell`): 40dp soft-tinted rounded square behind a
-  card's leading icon (records, Visit Schedule, More list).
+  card's leading icon (records, Visit Schedule, More list). The icon in a
+  well is drawn at weight 500 (`IconWell.weight`).
 - **Spacing**: 8-pt scale (`AppSpacing` 4/8/12/16/24/32); screen gutters 20;
   sections 28 apart.
 - **Grouped lists** (More): one card, rows split by hairlines indented past
@@ -90,7 +91,8 @@ No italics.
 
 ## Icons
 
-**Material Symbols Rounded**, regular weight (400), outlined, via the one
+**Material Symbols Rounded** (variable font: wght, FILL axes), regular
+weight (400), outlined, via the one
 `AppIcons` class (`lib/core/theme/app_icons.dart`). Never use `Icons.*` or
 `Symbols.*` directly. Selected / finished states draw the same icon filled
 (`Icon(AppIcons.today, fill: 1)`): selected tab, Taken / Missed / Skipped
@@ -110,7 +112,18 @@ and from More.
   switched with one two-segment control (no third segment: Tamil at 1.6x
   would not fit). Search opens from both.
 - By category, for one person: the five category tiles, then one more tile
-  "All records by hospital" (every category at once). Category or All →
+  "All records by hospital" (every category at once). A tile's count line
+  ("3 records") is navy semibold after a small blue dot; "No records" stays
+  `textSecondary` and the empty tile's icon well is greyed (`hairline` well,
+  `textSecondary` icon) but still opens its empty state.
+- Lists under the "Add record" button end `AppSpacing.fabClearance` plus
+  the bottom safe area above the screen bottom, so the last card scrolls
+  fully clear of it.
+- The "Viewing: <person> ▾" pill sits on its own row under the title,
+  aligned to the end (right), on Today, Records, Reminders and Health; one
+  line, cut with "…" (full name in its tooltip and screen-reader label).
+  Not in the app-bar actions: Records already has two icons there and Tamil
+  at 1.6x on 360dp would not fit. Category or All →
   Hospital → Date → Records; a hospital with one date skips the dates list
   and a single record opens straight away. In the all-categories view the
   cards also name their category. "Hospital not known" is its own bucket,

@@ -81,6 +81,8 @@ void main() {
       // Reference range.
       'rvFieldRange': 'வரம்பு',
       'labWithinRange': 'வரம்புக்குள் உள்ளது',
+      // Health test groups.
+      'trendsGroupBloodChemistry': 'இரத்த வேதியியல்',
     };
     for (final MapEntry(:key, :value) in expected.entries) {
       expect(ta[key], value, reason: key);

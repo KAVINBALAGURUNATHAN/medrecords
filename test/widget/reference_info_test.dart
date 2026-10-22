@@ -101,6 +101,53 @@ void main() {
     });
   }
 
+  for (final locale in [null, AppLanguages.tamil]) {
+    testWidgets('the GFR table reads as Category · Description · Range at 360dp 1.6x (${locale ?? 'en'})',
+        (tester) async {
+      await _pump(tester, _doc(), locale: locale);
+      final l = lookupAppLocalizations(locale ?? AppLanguages.english);
+      await tester.ensureVisible(find.text(l.detReferenceInfo(1)));
+      await tester.tap(find.text(l.detReferenceInfo(1)));
+      await tester.pumpAndSettle();
+      final table = find.byKey(const ValueKey('reference-table'));
+      expect(table, findsOneWidget);
+      Finder inTable(String t) => find.descendant(of: table, matching: find.text(t));
+      expect(inTable(l.detRefColCategory), findsOneWidget);
+      expect(inTable(l.detRefColDescription), findsOneWidget);
+      expect(inTable(l.detRefColRangeUnit('mL/min/1.73 m²')), findsOneWidget);
+      // One row per category, values kept apart and as written.
+      for (final (code, description, range) in [
+        ('G1 & G2', 'Normal', '≥ 60'),
+        ('G3a', 'Mildly to moderately decreased', '45–59'),
+        ('G3b', 'Moderately to severely decreased', '30-44'),
+        ('G4', 'Severely decreased', '15-29'),
+        ('G5', 'Kidney failure', '< 15'),
+      ]) {
+        expect(inTable(code), findsOneWidget);
+        expect(inTable(description), findsOneWidget);
+        expect(inTable(range), findsOneWidget);
+        expect(tester.getTopLeft(inTable(code)).dy, tester.getTopLeft(inTable(range)).dy, reason: code);
+      }
+      expect(tester.getRect(table).right, lessThanOrEqualTo(360));
+      expect(find.text(l.rvReasonReferenceTableUnclear), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('a symbol read by a guess is shown as written, with a note to check', (tester) async {
+    await _pump(
+      tester,
+      _doc(refs: [
+        ReferenceSection(body: _table.body.replaceFirst('≥ 60', '2 60'), page: 3),
+      ]),
+    );
+    await tester.tap(find.text('Reference information on this report (1)'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('reference-table')), findsOneWidget);
+    expect(find.text('2 60'), findsOneWidget);
+    expect(find.text(lookupAppLocalizations(AppLanguages.english).rvReasonReferenceTableUnclear), findsOneWidget);
+  });
+
   testWidgets('no reference information: no tile', (tester) async {
     await _pump(tester, _doc(refs: const []));
     expect(find.textContaining('Reference information'), findsNothing);

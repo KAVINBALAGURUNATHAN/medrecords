@@ -116,6 +116,8 @@ DateTime? _day(DateTime? d) => d == null ? null : DateTime(d.year, d.month, d.da
 /// - bills: the bill date (the document date);
 /// - appointment slips: the appointment date the slip states (kept as its
 ///   follow-up date), else the printed date;
+/// - discharge summaries: the discharge date (v19, kept apart from the
+///   printed date), else the printed date as below;
 /// - prescriptions, doctor visits and others: the printed date, and
 ///   nothing else when there is none (never the report or follow-up date).
 /// When the kind of the document date is known (v18,
@@ -137,6 +139,7 @@ RelevantDate relevantDateOfDocument(MedicalDocument doc) => relevantDateFor(
       documentDateKind: doc.documentDateKind,
       reportDate: doc.reportDate,
       followUpDate: doc.followUpDate,
+      dischargeDate: doc.discharge?.dischargeDate,
     );
 
 /// Same rule from raw values (used by queries).
@@ -147,7 +150,12 @@ RelevantDate relevantDateFor(
   DocumentDateKind? documentDateKind,
   DateTime? reportDate,
   DateTime? followUpDate,
+  DateTime? dischargeDate,
 }) {
+  // A discharge summary is filed under its discharge date when known.
+  if (type == DocumentType.dischargeSummary && dischargeDate != null) {
+    return RelevantDate(_day(dischargeDate), DateKind.dischargeDate);
+  }
   final printed = _day(documentDate), report = _day(reportDate);
   final known = _labelled(documentDateKind);
   // Appointment slips (filed under Other records) keep their own rule.

@@ -38,6 +38,8 @@ MedicalDocument _doc(
   List<LabResult> labs = const [],
   List<Medicine> medicines = const [],
   DateTime? createdAt,
+  String? text,
+  String? hash,
 }) =>
     MedicalDocument(
       id: id,
@@ -53,7 +55,43 @@ MedicalDocument _doc(
       createdAt: createdAt ?? DateTime(2026, 9, 30),
       labResults: labs,
       medicines: medicines,
+      extractedText: text,
+      contentHash: hash,
     );
+
+const _kidneyScreenText = 'SYNTHETIC DIAGNOSTICS\nKIDNEY FUNCTION SCREEN\nTest Result Unit Reference\n'
+    'Creatinine 0.9 mg/dL 0.6 - 1.1\nProtein, Total 6.71 g/dL 6.4 - 8.3\nAlbumin 4.00 g/dL 3.5 - 5.2';
+
+/// Like the app's repository: summaries have no extracted text; the full
+/// record is loaded by [findOwned] (recorded in [loaded]).
+class _SummaryRepository extends FakeRepository {
+  _SummaryRepository(super.docs);
+
+  final loaded = <int>{};
+
+  @override
+  Stream<List<MedicalDocument>> watchSummaries({PersonFilter person = PersonFilter.all}) =>
+      super.watchSummaries(person: person).map((docs) => [
+            for (final d in docs)
+              MedicalDocument(
+                id: d.id,
+                personId: d.personId,
+                type: d.type,
+                title: d.title,
+                documentDate: d.documentDate,
+                fileRef: d.fileRef,
+                fileKind: d.fileKind,
+                createdAt: d.createdAt,
+                labResults: d.labResults,
+              ),
+          ]);
+
+  @override
+  Future<MedicalDocument?> findOwned(int id, PersonFilter owner) {
+    loaded.add(id);
+    return super.findOwned(id, owner);
+  }
+}
 
 final _docs = [
   // Collected 1 Aug, reported 3 Aug: the collection date (1 Aug) is used.
@@ -538,4 +576,116 @@ void main() {
       expect(find.textContaining('50'), findsNothing, reason: "Appa's result is not Amma's");
     });
   }
+  // A kidney screen whose title is the type label: only its printed heading
+  // names the panel. Summaries leave the extracted text out (as in the app).
+  final panelDocs = [
+    _doc(40, 'Lab report', personId: 1, documentDate: DateTime(2026, 9, 1), text: _kidneyScreenText, labs: const [
+      LabResult(testName: 'Creatinine', value: '0.9', unit: 'mg/dL', referenceRange: '0.6 - 1.1'),
+      LabResult(testName: 'Protein, Total', value: '6.71', unit: 'g/dL', referenceRange: '6.4 - 8.3'),
+      LabResult(testName: 'Albumin', value: '4.00', unit: 'g/dL', referenceRange: '3.5 - 5.2'),
+      LabResult(testName: 'Globulin', value: '2.71', unit: 'g/dL', referenceRange: '2.0 - 3.5'),
+      LabResult(testName: 'A/G Ratio', value: '1.48', referenceRange: '1.0 - 2.1'),
+    ]),
+    // Stored earlier with no panel named anywhere: listed, under Blood chemistry.
+    _doc(41, 'Lab report', personId: 1, documentDate: DateTime(2025, 3, 1), labs: const [
+      LabResult(testName: 'Globulin', value: '2.5', unit: 'mg/dL'),
+    ]),
+    // Appa's liver report: never shown for Amma.
+    _doc(42, 'LIVER FUNCTION TEST', personId: 2, documentDate: DateTime(2026, 9, 3), labs: const [
+      LabResult(testName: 'Albumin', value: '3.1', unit: 'g/dL', referenceRange: '3.5 - 5.2'),
+    ]),
+  ];
+
+  testWidgets('KIDNEY FUNCTION SCREEN: protein, albumin, globulin, A/G under Kidney, not Liver', (tester) async {
+    setTestToday(DateTime(2026, 10, 2, 9));
+    final repo = _SummaryRepository(List.of(panelDocs));
+    await _pump(tester, repository: repo);
+    expect(find.text('Liver'), findsNothing);
+    expect(find.text('Kidney'), findsOneWidget);
+    expect(find.text('5 tests'), findsOneWidget);
+    expect(find.text('Blood chemistry'), findsOneWidget, reason: 'the earlier globulin in mg/dL names no panel');
+    expect(_y(tester, 'Kidney'), lessThan(_y(tester, 'Blood chemistry')));
+    final kidneyBottom = _y(tester, 'Blood chemistry');
+    double cardY(String key) => tester.getTopLeft(find.byKey(ValueKey('test-$key'))).dy;
+    for (final k in ['creatinine||mg/dl', 'proteintotal||g/dl', 'albumin||g/dl', 'globulin||g/dl', 'agratio||']) {
+      expect(cardY(k), greaterThan(_y(tester, 'Kidney')), reason: k);
+      expect(cardY(k), lessThan(kidneyBottom), reason: k);
+    }
+    expect(cardY('globulin||mg/dl'), greaterThan(kidneyBottom));
+    expect(find.text('3.1 g/dL'), findsNothing, reason: "Appa's result is not Amma's");
+    expect(repo.loaded, {40, 41}, reason: "only Amma's reports with shared tests are loaded in full");
+
+    // Search by the new group name; the date filter still applies.
+    await tester.enterText(find.byKey(const ValueKey('testSearch')), 'blood chem');
+    await tester.pumpAndSettle();
+    expect(find.text('Globulin'), findsOneWidget);
+    expect(find.text('Kidney'), findsNothing);
+    await tester.enterText(find.byKey(const ValueKey('testSearch')), '');
+    await tester.pumpAndSettle();
+    await _tap(tester, find.text('Last 6 months'));
+    expect(find.text('Blood chemistry'), findsNothing, reason: 'March 2025 is outside the last 6 months');
+    expect(find.text('Kidney'), findsOneWidget);
+
+    // Appa: his liver report's albumin is Liver.
+    await _tap(tester, find.text('All time'));
+    await switchPerson(tester, 'Appa');
+    expect(find.text('Liver'), findsOneWidget);
+    expect(find.text('Kidney'), findsNothing);
+    expect(find.text('Creatinine'), findsNothing);
+  });
+
+  for (final locale in [null, AppLanguages.tamil]) {
+    testWidgets('Blood chemistry header at 360dp 1.6x (${locale ?? 'en'})', (tester) async {
+      await _pump(tester, docs: [panelDocs[1]], textScale: 1.6, size: const Size(360, 5000), locale: locale);
+      expect(tester.takeException(), isNull);
+      final header = find.text(locale == null ? 'Blood chemistry' : 'இரத்த வேதியியல்');
+      expect(header, findsOneWidget);
+      expect(tester.getTopRight(header).dx, lessThanOrEqualTo(360));
+      await _tap(tester, find.byKey(const ValueKey('group-bloodChemistry')));
+      await _tap(tester, find.byKey(const ValueKey('group-bloodChemistry')));
+      expect(find.text('Globulin'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  group('the same report saved twice', () {
+    // Synthetic kidney screen, saved twice from the same file (same hash).
+    const rows = [
+      LabResult(testName: 'CREATININE', value: '0.72', unit: 'mg/dL', referenceRange: '0.5-1'),
+      LabResult(testName: 'ALBUMIN', value: '4.10', unit: 'g/dL', referenceRange: '3.97-4.94'),
+      LabResult(testName: 'A/G RATIO', value: '2.40', referenceRange: '0.9-2.0'),
+    ];
+    List<MedicalDocument> copies() => [
+          _doc(50, 'Kidney screen', personId: 1, documentDate: DateTime(2026, 3, 14), labs: rows,
+              text: _kidneyScreenText, hash: 'synthetic-hash'),
+          _doc(51, 'Kidney screen', personId: 1, documentDate: DateTime(2026, 3, 14), labs: rows,
+              text: _kidneyScreenText, hash: 'synthetic-hash'),
+          _doc(52, 'Older report', personId: 1, documentDate: DateTime(2025, 9, 1), labs: const [
+            LabResult(testName: 'Albumin/Globulin Ratio', value: '1.54', referenceRange: '0.9-2.0'),
+          ]),
+        ];
+
+    testWidgets('one card per test in one group; details list each result once; nothing is written',
+        (tester) async {
+      setTestToday(DateTime(2026, 10, 2, 9));
+      final repo = FakeRepository(copies());
+      await _pump(tester, repository: repo);
+      expect(find.text('Kidney'), findsOneWidget);
+      expect(find.text('Blood chemistry'), findsNothing, reason: 'both A/G spellings are one Kidney test');
+      expect(find.byKey(const ValueKey('test-agratio||')), findsOneWidget);
+      expect(find.text('A/G Ratio (Albumin/Globulin Ratio)'), findsNWidgets(2), reason: 'card + out-of-range shortcut');
+      expect(find.text('2 results · See details'), findsOneWidget, reason: 'A/G: this report once + the older one');
+      expect(find.text('1 result · See details'), findsNWidgets(2), reason: 'creatinine and albumin counted once');
+
+      await _tap(tester, find.byKey(const ValueKey('test-agratio||')));
+      expect(find.byType(TestResultDetailScreen), findsOneWidget);
+      expect(find.text('2.40'), findsOneWidget, reason: 'the copy adds no row');
+      expect(find.text('1.54'), findsOneWidget);
+      final chart = tester.widget<TrendChart>(find.byType(TrendChart));
+      expect([for (final p in chart.trend.points) p.valueText], ['1.54', '2.40']);
+      expect(repo.docs, hasLength(3), reason: 'both copies are kept');
+      expect(repo.updates, isEmpty, reason: 'opening details never writes');
+      expect(repo.deleted, isEmpty);
+    });
+  });
 }

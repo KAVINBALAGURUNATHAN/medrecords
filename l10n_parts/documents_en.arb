@@ -609,7 +609,7 @@
   "detBillNumber": "Bill number",
   "detTotal": "Total",
   "detMoreDetails": "More details",
-  "detMoreDetailsHint": "Record details, ID numbers and the text read from the document",
+  "detMoreDetailsHint": "Record details and the text read from the document",
   "detType": "Type",
   "detDate": "Date",
   "detReportDate": "Report date",
@@ -628,8 +628,6 @@
   "detPatient": "Patient",
   "detAge": "Age",
   "detGender": "Gender",
-  "detPatientId": "Hospital patient ID (UHID / MR number)",
-  "detVisitId": "Visit ID",
   "detFileType": "File type",
   "detAddedOn": "Uploaded on",
   "detHowRead": "How the details were read",
@@ -777,5 +775,16 @@
       }
     }
   },
-  "detReferenceInfoHint": "Printed by the lab for comparison. These are not your results."
+  "detReferenceInfoHint": "Printed by the lab for comparison. These are not your results.",
+  "detRefColCategory": "Category",
+  "detRefColDescription": "Description",
+  "detRefColRange": "Range",
+  "detRefColRangeUnit": "Range ({unit})",
+  "@detRefColRangeUnit": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  }
 }

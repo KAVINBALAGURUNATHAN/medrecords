@@ -26,7 +26,7 @@ import '../../processing/domain/medicine_name_matcher.dart';
 import '../../processing/domain/multi_document_hint.dart';
 import '../../../l10n/l10n.dart';
 import '../../records/presentation/hospital_picker.dart';
-import '../../records/presentation/record_labels.dart' show documentDateKindLabel;
+import '../../records/presentation/record_labels.dart' show diagnosisStageLabel, documentDateKindLabel;
 import '../../processing/domain/source_locator.dart';
 import '../../processing/domain/grounding_validator.dart';
 import '../../processing/domain/record_checks.dart';
@@ -168,6 +168,19 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
   late _GroupState _billGroup;
   final _billItems = <_BillItemState>[];
 
+  /// Discharge summary details (v19). Kept whatever type is chosen, so a
+  /// corrected type shows them again unchanged; saved only for a
+  /// discharge summary.
+  late _DateState _admissionDate;
+  late _DateState _dischargeDate;
+  final _dItems = <_DischargeItemState>[];
+
+  /// The person chose the type, or changed the discharge items or the
+  /// medicines: a later reading (cloud AI) keeps them.
+  bool _typeChosen = false;
+  bool _dItemsTouched = false;
+  bool _medsTouched = false;
+
   /// The family member the record is saved for; null = unassigned.
   int? _personId;
 
@@ -254,8 +267,6 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
         patientName: ExtractedField.of(d.patientName),
         patientAge: ExtractedField.of(d.patientAge),
         patientSex: ExtractedField.of(d.patientSex),
-        patientIdNumber: ExtractedField.of(d.patientIdNumber),
-        visitId: ExtractedField.of(d.visitId),
         department: ExtractedField.of(d.department),
         diagnosis: ExtractedField.of(d.diagnosis),
         notes: ExtractedField.of(d.notes),
@@ -268,7 +279,41 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
         medicines: [for (final m in d.medicines) ExtractedItem(m)],
         imaging: ExtractedField.of(d.imaging),
         bill: ExtractedField.of(d.bill),
+        discharge: _dischargeFrom(d),
       );
+
+  /// A saved record's discharge details for editing. A discharge summary
+  /// saved before v19 (no listed items) lists its saved diagnosis and
+  /// follow-up instructions one per line, as the user wrote them.
+  static ExtractedDischarge _dischargeFrom(MedicalDocument d) {
+    final x = d.discharge;
+    final saved = x?.items ?? const <DischargeItem>[];
+    List<DischargeItem> lines(DischargeItemKind kind, String? text) => [
+          for (final l in (text ?? '').split('\n'))
+            if (l.trim().isNotEmpty) DischargeItem(kind: kind, text: l.trim()),
+        ];
+    final legacy = d.type == DocumentType.dischargeSummary
+        ? [
+            if (!saved.any((i) => i.kind == DischargeItemKind.diagnosis))
+              ...lines(DischargeItemKind.diagnosis, d.diagnosis),
+            if (!saved.any((i) => i.kind == DischargeItemKind.followUpInstruction))
+              ...lines(DischargeItemKind.followUpInstruction, d.followUpInstructions),
+          ]
+        : const <DischargeItem>[];
+    return ExtractedDischarge(
+      admissionDate: ExtractedField.of(x?.admissionDate),
+      dischargeDate: ExtractedField.of(x?.dischargeDate),
+      ward: ExtractedField.of(x?.ward),
+      briefHistory: ExtractedField.of(x?.briefHistory),
+      presentingComplaints: ExtractedField.of(x?.presentingComplaints),
+      pastHistory: ExtractedField.of(x?.pastHistory),
+      hospitalCourse: ExtractedField.of(x?.hospitalCourse),
+      examination: ExtractedField.of(x?.examination),
+      vitals: ExtractedField.of(x?.vitals),
+      dischargeCondition: ExtractedField.of(x?.dischargeCondition),
+      items: [for (final i in [...saved, ...legacy]) ExtractedItem(i)],
+    );
+  }
 
   @override
   void didChangeDependencies() {
@@ -305,6 +350,11 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     for (final r in _billItems) {
       r.dispose();
     }
+    for (final r in _dItems) {
+      r.dispose();
+    }
+    _admissionDate.dispose();
+    _dischargeDate.dispose();
     _peopleSub?.cancel();
     _scroll.dispose();
     _typeTarget.dispose();
@@ -413,6 +463,9 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
         for (final r in _refs) r.dispose,
         for (final r in _meds) r.dispose,
         for (final r in _billItems) r.dispose,
+        for (final r in _dItems) r.dispose,
+        _admissionDate.dispose,
+        _dischargeDate.dispose,
         _date.dispose,
         _followUpDate.dispose,
         _followUpTime.dispose,
@@ -444,6 +497,8 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     _followUpDate = _DateState(r.followUpDate);
     _followUpTime = _TimeState(r.followUpTime);
     _reportDate = _DateState(r.reportDate);
+    _admissionDate = _DateState(r.discharge.admissionDate);
+    _dischargeDate = _DateState(r.discharge.dischargeDate);
     _doctorRole = r.doctorRole;
     _doctorSourceLabel = r.doctorSourceLabel;
 
@@ -455,8 +510,6 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       _F.patient: _TextState(r.patientName),
       _F.age: _TextState(r.patientAge),
       _F.sex: _TextState(r.patientSex),
-      _F.patientId: _TextState(r.patientIdNumber),
-      _F.visitId: _TextState(r.visitId),
       _F.department: _TextState(r.department),
       _F.diagnosis: _TextState(r.diagnosis),
       _F.notes: _TextState(r.notes),
@@ -468,6 +521,14 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       _F.impression: _TextState(ExtractedField.of(r.imaging.value?.impression)),
       _F.billNumber: _TextState(ExtractedField.of(r.bill.value?.billNumber)),
       _F.billTotal: _TextState(ExtractedField.of(r.bill.value?.totalAmount)),
+      _F.ward: _TextState(r.discharge.ward),
+      _F.briefHistory: _TextState(r.discharge.briefHistory),
+      _F.complaints: _TextState(r.discharge.presentingComplaints),
+      _F.pastHistory: _TextState(r.discharge.pastHistory),
+      _F.examination: _TextState(r.discharge.examination),
+      _F.vitals: _TextState(r.discharge.vitals),
+      _F.hospitalCourse: _TextState(r.discharge.hospitalCourse),
+      _F.dischargeCondition: _TextState(r.discharge.dischargeCondition),
     };
     _imagingGroup = _GroupState(r.imaging.reason);
     _billGroup = _GroupState(r.bill.reason);
@@ -490,6 +551,9 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     _billItems
       ..clear()
       ..addAll((r.bill.value?.items ?? const []).map(_BillItemState.fromItem));
+    _dItems
+      ..clear()
+      ..addAll(r.discharge.items.map(_DischargeItemState.fromExtracted));
     _baseline = _snapshot();
   }
 
@@ -504,15 +568,22 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
   bool get _showsImaging => _type == DocumentType.scan;
   bool get _showsBill => _type == DocumentType.invoice;
 
+  /// Discharge summary sections; the single diagnosis and follow-up text
+  /// fields are then shown as lists.
+  bool get _showsDischarge => _type == DocumentType.dischargeSummary;
+
+  static const _dischargeTextFields = [
+    _F.ward, _F.briefHistory, _F.complaints, _F.pastHistory, _F.examination, _F.vitals, _F.hospitalCourse,
+    _F.dischargeCondition,
+  ];
+
   /// Report date and hospital identifiers: shown for reports, or whenever
   /// the document has them.
   bool get _showsIds =>
       _showsLabs ||
       _showsImaging ||
       _type == DocumentType.dischargeSummary ||
-      _reportDate.value != null ||
-      !_text[_F.patientId]!.isEmpty ||
-      !_text[_F.visitId]!.isEmpty;
+      _reportDate.value != null;
   bool get _showsTestsOrdered =>
       _type == DocumentType.doctorVisit || !_text[_F.testsOrdered]!.isEmpty;
 
@@ -528,8 +599,16 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     return [
       (_typeTarget, _typeNeedsReview),
       (_date.target, _date.needsReview),
-      for (final f in const [_F.patient, _F.age, _F.sex, _F.patientId, _F.visitId]) text(f),
+      for (final f in const [_F.patient, _F.age, _F.sex]) text(f),
       for (final f in const [_F.doctor, _F.hospital, _F.location, _F.department]) text(f),
+      if (_showsDischarge) ...[
+        (_admissionDate.target, _admissionDate.needsReview),
+        (_dischargeDate.target, _dischargeDate.needsReview),
+        for (final f in _dischargeTextFields) text(f),
+        for (final kind in DischargeItemKind.values)
+          for (final r in _dItems)
+            if (r.kind == kind) (r.target, r.needsReview),
+      ],
       if (_showsLabs)
         for (final r in _labs) (r.target, r.needsReview),
       if (_showsLabs)
@@ -538,11 +617,11 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
         for (final r in _meds) (r.target, r.needsReview),
       if (_showsImaging) (_imagingGroup.target, _imagingGroup.needsReview),
       if (_showsBill) (_billGroup.target, _billGroup.needsReview),
-      text(_F.diagnosis),
+      if (!_showsDischarge) text(_F.diagnosis),
       text(_F.testsOrdered),
       (_followUpDate.target, _followUpDate.needsReview),
       if (_showsVisitTime) (_followUpTime.target, _followUpTime.needsReview),
-      text(_F.followUp),
+      if (!_showsDischarge) text(_F.followUp),
       text(_F.notes),
     ];
   }
@@ -576,6 +655,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
   void _setType(DocumentType type) {
     setState(() {
       _type = type;
+      _typeChosen = true;
       _typeNeedsReview = false;
       if (!_titleEdited) _title.text = type.displayLabel;
     });
@@ -860,15 +940,15 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       patientName: t(_F.patient),
       patientAge: t(_F.age),
       patientSex: t(_F.sex),
-      patientIdNumber: t(_F.patientId),
-      visitId: t(_F.visitId),
       reportDate: _reportDate.value,
       department: t(_F.department),
-      diagnosis: t(_F.diagnosis),
+      // A discharge summary's diagnoses and instructions are its lists
+      // (one per line), kept apart from the other fields.
+      diagnosis: _showsDischarge ? _joined(DischargeItemKind.diagnosis) : t(_F.diagnosis),
       notes: t(_F.notes),
       followUpDate: _followUpDate.value,
       followUpTime: _followUpDate.value == null ? null : _followUpTime.value,
-      followUpInstructions: t(_F.followUp),
+      followUpInstructions: _showsDischarge ? _joined(DischargeItemKind.followUpInstruction) : t(_F.followUp),
       testsOrdered: _showsTestsOrdered ? t(_F.testsOrdered) : null,
       extractedText: widget.existing?.extractedText ?? outcome?.extraction?.text,
       extractionSource: widget.existing != null
@@ -901,7 +981,31 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
               items: [for (final i in _billItems) if (!i.isBlank) i.toItem()],
             )
           : null,
+      discharge: _showsDischarge
+          ? DischargeSummaryDetails(
+              admissionDate: _admissionDate.value,
+              dischargeDate: _dischargeDate.value,
+              ward: t(_F.ward),
+              briefHistory: t(_F.briefHistory),
+              presentingComplaints: t(_F.complaints),
+              pastHistory: t(_F.pastHistory),
+              hospitalCourse: t(_F.hospitalCourse),
+              examination: t(_F.examination),
+              vitals: t(_F.vitals),
+              dischargeCondition: t(_F.dischargeCondition),
+              items: [for (final r in _dItems) if (!r.isBlank) r.toItem()],
+            )
+          : null,
     );
+  }
+
+  /// The listed items of [kind], one per line; null when there are none.
+  String? _joined(DischargeItemKind kind) {
+    final lines = [
+      for (final r in _dItems)
+        if (r.kind == kind && !r.isBlank) r.text.text.trim(),
+    ];
+    return lines.isEmpty ? null : lines.join('\n');
   }
 
   static String? _blankToNull(String s) => s.trim().isEmpty ? null : s.trim();
@@ -913,7 +1017,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     final m = _buildMetadata();
     return [
       m.type, m.title, m.documentDate, m.documentDateKind, m.reportDate, m.doctor, m.hospital, m.facilityLocation,
-      m.patientName, m.patientAge, m.patientSex, m.patientIdNumber, m.visitId, m.department, m.diagnosis,
+      m.patientName, m.patientAge, m.patientSex, m.department, m.diagnosis,
       m.notes, m.followUpDate, m.followUpTime, m.followUpInstructions, m.testsOrdered, m.personId,
       for (final r in m.labResults) [r.testName, r.value, r.unit, r.referenceRange, r.flag],
       for (final r in m.referenceSections) [r.title, r.body],
@@ -921,6 +1025,11 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       m.imaging?.scanType, m.imaging?.bodyPart, m.imaging?.findings, m.imaging?.impression,
       m.bill?.billNumber, m.bill?.totalAmount,
       for (final i in m.bill?.items ?? const <BillItem>[]) [i.description, i.amount],
+      for (final r in m.medicines) r.route,
+      m.discharge?.admissionDate, m.discharge?.dischargeDate, m.discharge?.ward, m.discharge?.briefHistory,
+      m.discharge?.presentingComplaints, m.discharge?.pastHistory, m.discharge?.hospitalCourse,
+      m.discharge?.examination, m.discharge?.vitals, m.discharge?.dischargeCondition,
+      for (final i in m.discharge?.items ?? const <DischargeItem>[]) [i.kind, i.text, i.detail, i.date, i.stage],
       for (final (_, needs) in _reviewOrder) needs,
     ].join('\u0001');
   }
@@ -980,6 +1089,102 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     return helps ? input : null;
   }
 
+  /// [_seed] from a new reading of the same document, keeping everything
+  /// the person already confirmed or edited: confirmed text fields and
+  /// dates, a type they chose, and the discharge items or medicines once
+  /// they changed them. Only values they have not touched are replaced.
+  void _reseedKeepingUserValues(ExtractedRecord r) {
+    final texts = {
+      for (final MapEntry(:key, :value) in _text.entries)
+        if (value.confirmed) key: value.controller.text,
+    };
+    final dates = <String, DateTime?>{
+      for (final (name, s) in [
+        ('date', _date),
+        ('followUp', _followUpDate),
+        ('report', _reportDate),
+        ('admission', _admissionDate),
+        ('discharge', _dischargeDate),
+      ])
+        if (s.confirmed) name: s.value,
+    };
+    final dateKind = _date.confirmed ? (_dateKind, _dateKindPrinted) : null;
+    final type = _typeChosen ? _type : null;
+    // Lists the person changed are taken out before the old rows are
+    // released, and put back after.
+    // A reading without discharge details (the AI reply has none) keeps
+    // the ones read before from the printed labels.
+    final keptItems = _dItemsTouched || _dItems.any((i) => i.confirmed) || r.discharge.items.isEmpty
+        ? List.of(_dItems)
+        : null;
+    final earlier = {
+      for (final f in _dischargeTextFields)
+        if (!_text[f]!.isEmpty && !_text[f]!.confirmed) f: _text[f]!,
+    };
+    final earlierDates = (admission: _admissionDate, discharge: _dischargeDate);
+    if (keptItems != null) _dItems.clear();
+    final keptMeds = _medsTouched || _meds.any((m) => m.confirmed) ? List.of(_meds) : null;
+    if (keptMeds != null) _meds.clear();
+
+    _seed(r, typeFromRecord: true);
+
+    for (final MapEntry(:key, :value) in earlier.entries) {
+      if (_text[key]!.isEmpty) _text[key]!.controller.text = value.controller.text;
+    }
+    _admissionDate.value ??= earlierDates.admission.value;
+    _dischargeDate.value ??= earlierDates.discharge.value;
+    for (final MapEntry(:key, :value) in texts.entries) {
+      _text[key]!
+        ..controller.text = value
+        ..confirmed = true;
+    }
+    for (final MapEntry(:key, :value) in dates.entries) {
+      final s = switch (key) {
+        'date' => _date,
+        'followUp' => _followUpDate,
+        'report' => _reportDate,
+        'admission' => _admissionDate,
+        _ => _dischargeDate,
+      };
+      s
+        ..value = value
+        ..confirmed = true;
+    }
+    if (dateKind != null) {
+      _dateKind = dateKind.$1;
+      _dateKindPrinted = dateKind.$2;
+    }
+    if (type != null) {
+      _type = type;
+      _typeNeedsReview = false;
+      _typeChosen = true;
+    }
+    if (keptItems != null) {
+      final fresh = List.of(_dItems);
+      _dItems
+        ..clear()
+        ..addAll(keptItems);
+      _disposeLater(() {
+        for (final i in fresh) {
+          i.dispose();
+        }
+      });
+      _dItemsTouched = true;
+    }
+    if (keptMeds != null) {
+      final fresh = List.of(_meds);
+      _meds
+        ..clear()
+        ..addAll(keptMeds);
+      _disposeLater(() {
+        for (final m in fresh) {
+          m.dispose();
+        }
+      });
+      _medsTouched = true;
+    }
+  }
+
   /// Per-document, explicit consent, naming what is sent. Text: the
   /// consent dialog every time. Page images (photo / scanned pages,
   /// handwriting likely): the consent sheet once per document, unless the
@@ -1029,7 +1234,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       if (!mounted) return;
       setState(() {
         _outcome = updated;
-        _seed(updated.record, typeFromRecord: true);
+        _reseedKeepingUserValues(updated.record);
         _cloudBusy = false;
       });
       final omitted = updated.cloudInput == CloudInput.pages ? processing.cloudPageCount(outcome) : null;
@@ -1206,10 +1411,6 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
                 const SizedBox(width: 12),
                 Expanded(child: _textField(_F.sex, context.l10n.detGender)),
               ]),
-              if (_showsIds) ...[
-                _textField(_F.patientId, context.l10n.rvPatientIdShort),
-                _textField(_F.visitId, context.l10n.detVisitId),
-              ],
             ],
           ),
           _SectionCard(
@@ -1247,6 +1448,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
               _textField(_F.department, context.l10n.detDepartment),
             ],
           ),
+          if (_showsDischarge) ..._dischargeSections(),
           if (_showsLabs) _labSection(),
           if (_showsLabs && _refs.isNotEmpty) _referenceSection(),
           if (_showsMeds) _medSection(),
@@ -1256,11 +1458,11 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
             title: context.l10n.rvSectionNotes,
             icon: AppIcons.eventNote,
             children: [
-              _textField(_F.diagnosis, context.l10n.rvDiagnosisLabel, multiline: true),
+              if (!_showsDischarge) _textField(_F.diagnosis, context.l10n.rvDiagnosisLabel, multiline: true),
               if (_showsTestsOrdered) _textField(_F.testsOrdered, context.l10n.detTestsOrdered, multiline: true),
               _dateField(context.l10n.rvNextVisitLabel, _followUpDate, help: context.l10n.rvNextVisitHelp),
               if (_showsVisitTime) _timeField(context.l10n.rvVisitTime, _followUpTime),
-              _textField(_F.followUp, context.l10n.rvFollowUpInstructions, multiline: true),
+              if (!_showsDischarge) _textField(_F.followUp, context.l10n.rvFollowUpInstructions, multiline: true),
               _textField(_F.notes, context.l10n.detNotes, multiline: true),
             ],
           ),
@@ -1546,8 +1748,6 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     _F.patient: 'patient',
     _F.age: 'patient_age',
     _F.sex: 'patient_sex',
-    _F.patientId: 'patient_id_number',
-    _F.visitId: 'visit_id',
     _F.department: 'department',
     _F.diagnosis: 'diagnosis',
     _F.notes: 'advice',
@@ -1677,7 +1877,13 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
             ),
           ),
         ),
-      ), _evidence.fields[identical(s, _date) ? 'document_date' : identical(s, _reportDate) ? 'report_date' : 'follow_up_date'], label),
+      ), _evidence.fields[identical(s, _date)
+          ? 'document_date'
+          : identical(s, _reportDate)
+              ? 'report_date'
+              : identical(s, _followUpDate)
+                  ? 'follow_up_date'
+                  : null], label),
     );
   }
 
@@ -1911,7 +2117,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
   }
 
   Widget _medSection() => _SectionCard(
-        title: context.l10n.rvMedicines,
+        title: _showsDischarge ? context.l10n.dsMedicinesAtDischarge : context.l10n.rvMedicines,
         icon: AppIcons.medication,
         children: [
           if (_meds.isEmpty) _EmptyListHint(context.l10n.rvNoMedicinesFound),
@@ -1922,7 +2128,10 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
               uncertainReason: row.uncertainReason,
               confirmed: row.confirmed,
               onConfirm: () => setState(() => row.confirmed = true),
-              onRemove: () => setState(() => _disposeLater(_meds.removeAt(i).dispose)),
+              onRemove: () => setState(() {
+                _medsTouched = true;
+                _disposeLater(_meds.removeAt(i).dispose);
+              }),
               children: [
                 _rowField(row.name, context.l10n.rvMedicineName, required: true, onEdit: () => row.confirmed = true),
                 _medicineSuggestion(row),
@@ -1934,9 +2143,17 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
                 ]),
                 _rowField(row.frequency, context.l10n.rvFrequency, onEdit: () => row.confirmed = true),
                 _rowField(row.instructions, context.l10n.rvInstructions, onEdit: () => row.confirmed = true),
+                if (_showsDischarge || row.route.text.isNotEmpty)
+                  _rowField(row.route, context.l10n.dsRoute, onEdit: () => row.confirmed = true),
               ],
             ),
-          _AddButton(label: context.l10n.rvAddMedicine, onPressed: () => setState(() => _meds.add(_MedRowState.blank()))),
+          _AddButton(
+            label: context.l10n.rvAddMedicine,
+            onPressed: () => setState(() {
+              _medsTouched = true;
+              _meds.add(_MedRowState.blank());
+            }),
+          ),
         ],
       );
 
@@ -1982,6 +2199,165 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
         ],
       );
 
+  // ------------------------------------------------- discharge summary
+
+  /// Clinical summary, diagnoses, procedures, ECG and ECHO, other
+  /// investigations and follow-up instructions of a discharge summary.
+  /// Every part is optional: nothing here is needed to save.
+  List<Widget> _dischargeSections() {
+    final l = context.l10n;
+    return [
+      _SectionCard(
+        title: l.dsClinicalSummary,
+        icon: AppIcons.medicalInformation,
+        children: [
+          _dateField(l.dsAdmissionDate, _admissionDate, help: l.dsAdmissionDate),
+          _dateField(l.dsDischargeDate, _dischargeDate, help: l.dsDischargeDate),
+          _textField(_F.ward, l.dsWard),
+          _textField(_F.briefHistory, l.dsBriefHistory, multiline: true),
+          _textField(_F.complaints, l.dsPresentingComplaints, multiline: true),
+          _textField(_F.pastHistory, l.dsPastHistory, multiline: true),
+          _textField(_F.examination, l.dsExamination, multiline: true),
+          _textField(_F.vitals, l.dsVitals, multiline: true),
+          _textField(_F.hospitalCourse, l.dsHospitalCourse, multiline: true),
+          _textField(_F.dischargeCondition, l.dsDischargeCondition, multiline: true),
+        ],
+      ),
+      _itemsCard(l.dsDiagnoses, AppIcons.factCheck, [(DischargeItemKind.diagnosis, l.dsDiagnosisN, l.dsAddDiagnosis)]),
+      _itemsCard(l.dsProcedures, AppIcons.medicalServices, [(DischargeItemKind.procedure, l.dsProcedureN, l.dsAddProcedure)]),
+      _itemsCard(l.dsEcgEcho, AppIcons.monitorHeart, [
+        (DischargeItemKind.ecg, l.dsEcgN, l.dsAddEcg),
+        (DischargeItemKind.echo, l.dsEchoN, l.dsAddEcho),
+      ]),
+      _itemsCard(l.dsInvestigations, AppIcons.science,
+          [(DischargeItemKind.investigation, l.dsInvestigationN, l.dsAddInvestigation)]),
+      _itemsCard(l.dsFollowUpInstructions, AppIcons.eventNote,
+          [(DischargeItemKind.followUpInstruction, l.dsInstructionN, l.dsAddInstruction)]),
+    ];
+  }
+
+  /// A card listing the items of each kind in [kinds] (with its row title
+  /// and add label); rows can be added, edited, confirmed and removed.
+  Widget _itemsCard(String title, IconData icon, List<(DischargeItemKind, String Function(int), String)> kinds) {
+    final l = context.l10n;
+    final any = _dItems.any((r) => kinds.any((k) => k.$1 == r.kind));
+    return _SectionCard(
+      title: title,
+      icon: icon,
+      children: [
+        if (!any) _EmptyListHint(l.dsNoneFound),
+        for (final (kind, rowTitle, addLabel) in kinds) ...[
+          for (final (i, row) in [for (final r in _dItems) if (r.kind == kind) r].indexed)
+            _RowCard(
+              title: rowTitle(i + 1),
+              target: row.target..name = rowTitle(i + 1),
+              uncertainReason: row.uncertainReason,
+              confirmed: row.confirmed,
+              onConfirm: () => setState(() => row.confirmed = true),
+              onRemove: () => setState(() {
+                _dItemsTouched = true;
+                _dItems.remove(row);
+                _disposeLater(row.dispose);
+              }),
+              children: [
+                _rowField(row.text, l.dsAsWritten, onEdit: () => _itemEdited(row), showSource: true),
+                if (kind == DischargeItemKind.diagnosis) _stageField(row),
+                if (kind != DischargeItemKind.diagnosis && kind != DischargeItemKind.followUpInstruction) ...[
+                  _rowField(row.detail, l.dsFindings, onEdit: () => _itemEdited(row)),
+                  _itemDateField(row),
+                ],
+              ],
+            ),
+          _AddButton(
+            label: addLabel,
+            onPressed: () => setState(() {
+              _dItemsTouched = true;
+              _dItems.add(_DischargeItemState.blank(kind));
+            }),
+          ),
+        ],
+      ],
+    );
+  }
+
+  void _itemEdited(_DischargeItemState row) {
+    row.confirmed = true;
+    _dItemsTouched = true;
+  }
+
+  /// Admission / provisional / final, as printed; "Not specified" is a
+  /// valid answer.
+  Widget _stageField(_DischargeItemState row) => Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: DropdownButtonFormField<DiagnosisStage?>(
+          key: ValueKey(('stage', row, row.stage)),
+          initialValue: row.stage,
+          isExpanded: true,
+          decoration: InputDecoration(labelText: context.l10n.dsStageLabel, isDense: true),
+          items: [
+            DropdownMenuItem<DiagnosisStage?>(value: null, child: Text(context.l10n.notSpecified)),
+            for (final s in DiagnosisStage.values) DropdownMenuItem(value: s, child: Text(diagnosisStageLabel(s, context.l10n))),
+          ],
+          onChanged: _saving
+              ? null
+              : (s) => setState(() {
+                    row.stage = s;
+                    _itemEdited(row);
+                  }),
+        ),
+      );
+
+  /// The date printed with an item (procedure / investigation date).
+  Widget _itemDateField(_DischargeItemState row) {
+    final label = context.l10n.dsItemDate;
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Semantics(
+        button: true,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: _saving
+              ? null
+              : () async {
+                  final picked = await showDatePicker(
+                    context: context,
+                    initialDate: row.date ?? appNow(),
+                    firstDate: DateTime(1900),
+                    lastDate: appNow().add(const Duration(days: 3650)),
+                    helpText: label,
+                  );
+                  if (picked != null) {
+                    setState(() {
+                      row.date = picked;
+                      _itemEdited(row);
+                    });
+                  }
+                },
+          child: InputDecorator(
+            decoration: InputDecoration(
+              labelText: label,
+              isDense: true,
+              suffixIcon: row.date == null
+                  ? const Icon(AppIcons.calendarToday)
+                  : IconButton(
+                      tooltip: context.l10n.rvClearField(label),
+                      icon: const Icon(AppIcons.close),
+                      onPressed: () => setState(() {
+                        row.date = null;
+                        _itemEdited(row);
+                      }),
+                    ),
+            ),
+            child: Text(
+              row.date == null ? context.l10n.notSpecified : formatLongDate(row.date!),
+              style: TextStyle(color: row.date == null ? AppColors.textSecondary : AppColors.text, fontSize: 16),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _rowField(
     TextEditingController c,
     String label, {
@@ -2022,8 +2398,10 @@ class _Target {
 }
 
 enum _F {
-  doctor, hospital, location, patient, age, sex, patientId, visitId, department, diagnosis, notes, followUp, testsOrdered,
+  doctor, hospital, location, patient, age, sex, department, diagnosis, notes, followUp, testsOrdered,
   scanType, bodyPart, findings, impression, billNumber, billTotal,
+  // Discharge summary (v19).
+  ward, briefHistory, complaints, pastHistory, examination, vitals, hospitalCourse, dischargeCondition,
 }
 
 class _TextState {
@@ -2165,14 +2543,15 @@ class _MedRowState {
         dosage = TextEditingController(text: m.dosage ?? ''),
         frequency = TextEditingController(text: m.frequency ?? ''),
         duration = TextEditingController(text: m.duration ?? ''),
-        instructions = TextEditingController(text: m.instructions ?? '');
+        instructions = TextEditingController(text: m.instructions ?? ''),
+        route = TextEditingController(text: m.route ?? '');
 
   factory _MedRowState.fromExtracted(ExtractedItem<Medicine> i) =>
       _MedRowState(i.value, i.uncertainReason);
 
   factory _MedRowState.blank() => _MedRowState(const Medicine(name: ''), null)..confirmed = true;
 
-  final TextEditingController name, dosage, frequency, duration, instructions;
+  final TextEditingController name, dosage, frequency, duration, instructions, route;
   final int? page;
   final String? uncertainReason;
   bool confirmed = false;
@@ -2194,12 +2573,57 @@ class _MedRowState {
         duration: _orNull(duration),
         instructions: _orNull(instructions),
         page: page,
+        route: _orNull(route),
       );
 
   void dispose() {
-    for (final c in [name, dosage, frequency, duration, instructions]) {
+    for (final c in [name, dosage, frequency, duration, instructions, route]) {
       c.dispose();
     }
+    target.dispose();
+  }
+}
+
+/// One listed item of a discharge summary being reviewed.
+class _DischargeItemState {
+  _DischargeItemState(DischargeItem i, this.uncertainReason)
+      : kind = i.kind,
+        stage = i.stage,
+        date = i.date,
+        page = i.page,
+        text = TextEditingController(text: i.text),
+        detail = TextEditingController(text: i.detail ?? '');
+
+  factory _DischargeItemState.fromExtracted(ExtractedItem<DischargeItem> i) =>
+      _DischargeItemState(i.value, i.uncertainReason);
+
+  factory _DischargeItemState.blank(DischargeItemKind kind) =>
+      _DischargeItemState(DischargeItem(kind: kind, text: ''), null)..confirmed = true;
+
+  final DischargeItemKind kind;
+  final TextEditingController text, detail;
+  DiagnosisStage? stage;
+  DateTime? date;
+  final int? page;
+  final String? uncertainReason;
+  bool confirmed = false;
+  final target = _Target('discharge item');
+
+  bool get needsReview => uncertainReason != null && !confirmed;
+  bool get isBlank => text.text.trim().isEmpty;
+
+  DischargeItem toItem() => DischargeItem(
+        kind: kind,
+        text: text.text.trim(),
+        detail: _orNull(detail),
+        date: date,
+        stage: kind == DischargeItemKind.diagnosis ? stage : null,
+        page: page,
+      );
+
+  void dispose() {
+    text.dispose();
+    detail.dispose();
     target.dispose();
   }
 }

@@ -654,9 +654,7 @@ Thyroid function within normal limits.''';
       expect(r.patientSex.value, 'F');
     });
 
-    test('identifiers, location and report date', () {
-      expect(r.patientIdNumber.value, 'TST1.0000000001');
-      expect(r.visitId.value, 'TSTOPV00001');
+    test('location and report date (hospital identifiers are never read)', () {
       expect(r.facilityLocation.value, 'Sampletown,Testville');
       expect(r.date.value, DateTime(2026, 3, 14), reason: 'collection date is the document date');
       expect(r.reportDate.value, DateTime(2026, 3, 14));

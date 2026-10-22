@@ -13,6 +13,7 @@ import '../domain/document_date_kind.dart';
 import '../domain/document_repository.dart';
 import '../domain/document_type.dart';
 import '../domain/follow_up.dart';
+import '../domain/hospital_identifiers.dart';
 import '../domain/medical_details.dart';
 import '../domain/medical_document.dart';
 
@@ -195,8 +196,6 @@ class DriftDocumentRepository implements DocumentRepository {
                 documentDate: Value(_dateOnlyOrNull(metadata.documentDate)),
                 documentDateKind: Value(_dateKindOrNull(metadata)),
                 reportDate: Value(_dateOnlyOrNull(metadata.reportDate)),
-                patientIdNumber: Value(_blankToNull(metadata.patientIdNumber)),
-                visitId: Value(_blankToNull(metadata.visitId)),
                 doctor: Value(_blankToNull(metadata.doctor)),
                 doctorRole: Value(_blankToNull(metadata.doctorRole)),
                 doctorSourceLabel: Value(_blankToNull(metadata.doctorSourceLabel)),
@@ -217,7 +216,8 @@ class DriftDocumentRepository implements DocumentRepository {
                 followUpIntervalValue: Value(_followUpOf(metadata).intervalValue),
                 followUpIntervalUnit: Value(_followUpOf(metadata).intervalUnit?.dbValue),
                 testsOrdered: Value(_blankToNull(metadata.testsOrdered)),
-                extractedText: Value(_blankToNull(metadata.extractedText)),
+                // Labelled hospital identifiers are never stored (v19).
+                extractedText: Value(_redacted(metadata.extractedText)),
                 extractionSource: Value(metadata.extractionSource?.name),
                 extractionEngine: Value(metadata.extractionEngine?.name),
                 contentHash: Value(metadata.contentHash),
@@ -294,8 +294,6 @@ class DriftDocumentRepository implements DocumentRepository {
               patientName: Value(_blankToNull(metadata.patientName)),
               patientAge: Value(_blankToNull(metadata.patientAge)),
               patientSex: Value(_blankToNull(metadata.patientSex)),
-              patientIdNumber: Value(_blankToNull(metadata.patientIdNumber)),
-              visitId: Value(_blankToNull(metadata.visitId)),
               department: Value(_blankToNull(metadata.department)),
               diagnosis: Value(_blankToNull(metadata.diagnosis)),
               notes: Value(_blankToNull(metadata.notes)),
@@ -316,6 +314,8 @@ class DriftDocumentRepository implements DocumentRepository {
       await (_db.delete(_db.billItems)..where((t) => t.documentId.equals(id))).go();
       await (_db.delete(_db.imagingReports)..where((t) => t.documentId.equals(id))).go();
       await (_db.delete(_db.medicalBills)..where((t) => t.documentId.equals(id))).go();
+      await (_db.delete(_db.dischargeDetails)..where((t) => t.documentId.equals(id))).go();
+      await (_db.delete(_db.dischargeItems)..where((t) => t.documentId.equals(id))).go();
       await _insertDetails(id, metadata);
       // Moved to another person: it leaves a visit of the old one.
       await RecordOwnership.dropForeignVisitLinks(_db);
@@ -364,6 +364,7 @@ class DriftDocumentRepository implements DocumentRepository {
             duration: Value(_blankToNull(med.duration)),
             instructions: Value(_blankToNull(med.instructions)),
             page: Value(med.page),
+            route: Value(_blankToNull(med.route)),
           ));
     }
     final imaging = m.imaging;
@@ -392,6 +393,39 @@ class DriftDocumentRepository implements DocumentRepository {
               description: description,
               amount: Value(_blankToNull(item.amount)),
             ));
+      }
+    }
+    final discharge = m.discharge;
+    if (discharge != null && !discharge.isEmpty) {
+      await _db.into(_db.dischargeDetails).insert(DischargeDetailsCompanion.insert(
+            documentId: Value(id),
+            admissionDate: Value(_dateOnlyOrNull(discharge.admissionDate)),
+            dischargeDate: Value(_dateOnlyOrNull(discharge.dischargeDate)),
+            ward: Value(_blankToNull(discharge.ward)),
+            briefHistory: Value(_blankToNull(discharge.briefHistory)),
+            presentingComplaints: Value(_blankToNull(discharge.presentingComplaints)),
+            pastHistory: Value(_blankToNull(discharge.pastHistory)),
+            hospitalCourse: Value(_blankToNull(discharge.hospitalCourse)),
+            examination: Value(_blankToNull(discharge.examination)),
+            vitals: Value(_blankToNull(discharge.vitals)),
+            dischargeCondition: Value(_blankToNull(discharge.dischargeCondition)),
+          ));
+      for (final kind in DischargeItemKind.values) {
+        var position = 0;
+        for (final item in discharge.of(kind)) {
+          final text = _blankToNull(item.text);
+          if (text == null) continue;
+          await _db.into(_db.dischargeItems).insert(DischargeItemsCompanion.insert(
+                documentId: id,
+                kind: kind.dbValue,
+                position: position++,
+                itemText: text,
+                detail: Value(_blankToNull(item.detail)),
+                itemDate: Value(_dateOnlyOrNull(item.date)),
+                qualifier: Value(kind == DischargeItemKind.diagnosis ? item.stage?.dbValue : null),
+                page: Value(item.page),
+              ));
+        }
       }
     }
   }
@@ -483,6 +517,11 @@ class DriftDocumentRepository implements DocumentRepository {
           ..where((t) => forRows(t.documentId))
           ..orderBy([(t) => OrderingTerm.asc(t.position)]))
         .get();
+    final discharge = await (_db.select(_db.dischargeDetails)..where((t) => forRows(t.documentId))).get();
+    final dischargeItems = await (_db.select(_db.dischargeItems)
+          ..where((t) => forRows(t.documentId))
+          ..orderBy([(t) => OrderingTerm.asc(t.kind), (t) => OrderingTerm.asc(t.position)]))
+        .get();
 
     Map<int, List<T>> byDoc<T>(List<T> list, int Function(T) id) {
       final map = <int, List<T>>{};
@@ -498,6 +537,8 @@ class DriftDocumentRepository implements DocumentRepository {
     final itemsByDoc = byDoc(items, (r) => r.documentId);
     final imagingByDoc = {for (final r in imaging) r.documentId: r};
     final billByDoc = {for (final r in bills) r.documentId: r};
+    final dischargeByDoc = {for (final r in discharge) r.documentId: r};
+    final dischargeItemsByDoc = byDoc(dischargeItems, (r) => r.documentId);
 
     return [
       for (final row in rows)
@@ -509,6 +550,8 @@ class DriftDocumentRepository implements DocumentRepository {
           imaging: imagingByDoc[row.id],
           bill: billByDoc[row.id],
           billItems: itemsByDoc[row.id] ?? const [],
+          discharge: dischargeByDoc[row.id],
+          dischargeItems: dischargeItemsByDoc[row.id] ?? const [],
         ),
     ];
   }
@@ -525,6 +568,8 @@ class DriftDocumentRepository implements DocumentRepository {
     required ImagingReportRow? imaging,
     required MedicalBillRow? bill,
     required List<BillItemRow> billItems,
+    DischargeDetailsRow? discharge,
+    List<DischargeItemRow> dischargeItems = const [],
   }) =>
       MedicalDocument(
         id: row.id,
@@ -533,8 +578,6 @@ class DriftDocumentRepository implements DocumentRepository {
         documentDate: row.documentDate,
         documentDateKind: row.documentDate == null ? null : DocumentDateKind.fromDb(row.documentDateKind),
         reportDate: row.reportDate,
-        patientIdNumber: row.patientIdNumber,
-        visitId: row.visitId,
         doctor: row.doctor,
         doctorRole: row.doctorRole,
         doctorSourceLabel: row.doctorSourceLabel,
@@ -560,6 +603,7 @@ class DriftDocumentRepository implements DocumentRepository {
         extractionEngine: ExtractionEngine.values
             .where((e) => e.name == row.extractionEngine)
             .firstOrNull,
+        contentHash: row.contentHash,
         fileRef: row.filePath,
         fileKind: DocumentFileKind.values.byName(row.fileKind),
         createdAt: row.createdAt,
@@ -590,6 +634,7 @@ class DriftDocumentRepository implements DocumentRepository {
               duration: m.duration,
               instructions: m.instructions,
               page: m.page,
+              route: m.route,
             ),
         ],
         imaging: imaging == null
@@ -608,6 +653,32 @@ class DriftDocumentRepository implements DocumentRepository {
                 items: [
                   for (final i in billItems)
                     BillItem(description: i.description, amount: i.amount),
+                ],
+              ),
+        discharge: discharge == null && dischargeItems.isEmpty
+            ? null
+            : DischargeSummaryDetails(
+                admissionDate: discharge?.admissionDate,
+                dischargeDate: discharge?.dischargeDate,
+                ward: discharge?.ward,
+                briefHistory: discharge?.briefHistory,
+                presentingComplaints: discharge?.presentingComplaints,
+                pastHistory: discharge?.pastHistory,
+                hospitalCourse: discharge?.hospitalCourse,
+                examination: discharge?.examination,
+                vitals: discharge?.vitals,
+                dischargeCondition: discharge?.dischargeCondition,
+                items: [
+                  for (final i in dischargeItems)
+                    if (DischargeItemKind.fromDb(i.kind) case final kind?)
+                      DischargeItem(
+                        kind: kind,
+                        text: i.itemText,
+                        detail: i.detail,
+                        date: i.itemDate,
+                        stage: DiagnosisStage.fromDb(i.qualifier),
+                        page: i.page,
+                      ),
                 ],
               ),
       );
@@ -630,6 +701,11 @@ class DriftDocumentRepository implements DocumentRepository {
   /// The visit time only goes with a follow-up date.
   static String? _followUpTimeOrNull(NewDocumentMetadata m) =>
       m.followUpDate == null ? null : normalizeClockTime(m.followUpTime);
+
+  static String? _redacted(String? text) {
+    final t = _blankToNull(text);
+    return t == null ? null : redactHospitalIdentifiers(t);
+  }
 
   static String? _blankToNull(String? s) {
     final trimmed = s?.trim();

@@ -430,6 +430,60 @@ G5 Kidney failure <15
       expect(saved.referenceSections.single.body, contains('G5 Kidney failure <15'));
     });
 
+    // The layout of a real kidney report's text layer (synthetic values).
+    const gfrText = '''
+SYNTHETIC TEST DATA - NOT A REAL MEDICAL RECORD
+Laboratory Report
+Patient: Test Patient
+Date: 15 Sep 2026
+Test Name Result Unit Bio. Ref. Interval Method
+CREATININE 0.68 mg/dL 0.5-1 Jaffe
+eGFR - ESTIMATED GLOMERULAR
+FILTRATION RATE
+91.20 mL/min/1.73m² >60 CKD-EPI Formula
+Comment:
+This table shows prognosis of chronic kidney disease (CKD) by eGFR:
+GFR Category Description GFR Range (mL/min/1.73 m²)
+G1 & G2 Normal ≥ 60
+G3a Mildly to moderately decreased 45–59
+G3b Moderately to severely decreased 30-44
+G4 Severely decreased 15-29
+G5 Kidney failure < 15
+''';
+
+    testWidgets('the GFR table is shown as a table at 360dp 1.6x and saved apart from results', (tester) async {
+      final h = await _pumpReview(tester,
+          extractor: _FakeExtractor(text: gfrText), size: const Size(360, 9000), textScale: 1.6);
+      final table = find.byKey(const ValueKey('reference-table'));
+      expect(table, findsOneWidget);
+      expect(find.descendant(of: table, matching: find.text('Range (mL/min/1.73 m²)')), findsOneWidget);
+      expect(find.descendant(of: table, matching: find.text('Mildly to moderately decreased')), findsOneWidget);
+      expect(find.descendant(of: table, matching: find.text('45–59')), findsOneWidget);
+      expect(find.text('Keep as reference'), findsNothing, reason: 'read completely: nothing to check');
+      expect(tester.takeException(), isNull);
+      await _tapSave(tester);
+      final saved = h.repo.imports.single;
+      expect(saved.labResults.map((r) => r.testName), isNot(contains(startsWith('G'))));
+      final egfr = saved.labResults.singleWhere((r) => r.testName.startsWith('eGFR'));
+      expect((egfr.value, egfr.unit), ('91.20', 'mL/min/1.73m²'));
+      expect(saved.referenceSections.single.body, contains('G3a Mildly to moderately decreased 45–59'));
+    });
+
+    testWidgets('an unclear GFR table (OCR "2" for "≥") must be kept as reference before saving', (tester) async {
+      final h = await _pumpReview(tester, extractor: _FakeExtractor(text: gfrText.replaceFirst('≥ 60', '2 60')));
+      await tester.tap(find.text('Save Record'));
+      await tester.pump();
+      expect(h.repo.imports, isEmpty, reason: 'the unclear table must be checked first');
+      await tester.pumpAndSettle();
+      expect(find.text('Some lines of this table could not be read clearly. Check it against the original.'), findsWidgets);
+      final keep = find.text('Keep as reference');
+      await tester.ensureVisible(keep);
+      await tester.tap(keep);
+      await tester.pumpAndSettle();
+      await _tapSave(tester);
+      expect(h.repo.imports.single.referenceSections.single.body, contains('G1 & G2 Normal 2 60'));
+    });
+
     testWidgets('a probable table counts as pending until kept as reference', (tester) async {
       const text = '''
 SYNTHETIC TEST DATA - NOT A REAL MEDICAL RECORD
@@ -712,7 +766,10 @@ G2 60-89
       expectIn('Document', ['Type', 'Title', 'Date / Collection date', 'Report date']);
       // New records choose the family member at the top ("Who is this for?").
       expect(find.text('Who is this for?'), findsOneWidget);
-      expectIn('Patient', ['Patient name', 'Age', 'Gender', 'UHID / MR number', 'Visit ID']);
+      expectIn('Patient', ['Patient name', 'Age', 'Gender']);
+      // Hospital identifiers are never read or kept (v19).
+      expect(find.text('UHID / MR number'), findsNothing);
+      expect(find.text('Visit ID'), findsNothing);
       expectIn('Doctor & hospital', ['Doctor', 'Hospital / Clinic', 'Hospital / Lab location', 'Department']);
       expectIn('Test results', ['Haemoglobin']);
       expectIn('Notes & next visit',
@@ -1700,6 +1757,129 @@ G2 60-89
       expect(find.textContaining('சரிபார்க்க'), findsWidgets);
     });
   }
+
+  group('discharge summary (v19)', () {
+    final cardio = File('test/fixtures/synthetic_text/2024-06-24_discharge_summary_cardiology.txt').readAsStringSync();
+
+    Future<void> chooseType(WidgetTester tester, String from, String to) async {
+      await tester.ensureVisible(find.text(from).first);
+      await tester.tap(find.text(from).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(to).last);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('sections follow the type picker; entered values survive a wrong and corrected type', (tester) async {
+      final h = await _pumpReview(tester, extractor: _FakeExtractor(text: cardio));
+      expect(find.text('Clinical summary'), findsOneWidget);
+      expect(find.text('Diagnoses'), findsOneWidget);
+      expect(find.widgetWithText(TextFormField, 'LBBB'), findsOneWidget);
+      expect(find.text('Diagnosis (only if written in the document)'), findsNothing, reason: 'shown as a list');
+      await tester.enterText(find.widgetWithText(TextFormField, 'CCU'), 'CCU 2');
+      await tester.pump();
+
+      await chooseType(tester, 'Discharge Summary', 'Prescription');
+      expect(find.text('Clinical summary'), findsNothing);
+      expect(find.text('Diagnoses'), findsNothing);
+      expect(find.text('Diagnosis (only if written in the document)'), findsOneWidget);
+
+      await chooseType(tester, 'Prescription', 'Discharge Summary');
+      expect(find.text('Clinical summary'), findsOneWidget);
+      expect(find.widgetWithText(TextFormField, 'CCU 2'), findsOneWidget, reason: 'the edit is kept');
+      expect(find.widgetWithText(TextFormField, 'LBBB'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Save Record'));
+      await _tapSave(tester);
+      final m = h.repo.imports.single;
+      expect(m.type, DocumentType.dischargeSummary);
+      expect(m.discharge!.ward, 'CCU 2');
+      expect(m.discharge!.admissionDate, DateTime(2024, 6, 20));
+      expect(m.discharge!.dischargeDate, DateTime(2024, 6, 24));
+      expect([for (final i in m.discharge!.items) if (i.kind == DischargeItemKind.diagnosis) i.text],
+          ['Coronary artery disease', 'LBBB', 'Type 2 diabetes mellitus', 'Hypertension']);
+      expect(m.diagnosis, 'Coronary artery disease\nLBBB\nType 2 diabetes mellitus\nHypertension');
+      expect(m.doctor, 'Dr. Synthia Rao');
+    });
+
+    testWidgets('another type saves no discharge details', (tester) async {
+      final h = await _pumpReview(tester, extractor: _FakeExtractor(text: cardio));
+      await chooseType(tester, 'Discharge Summary', 'Other');
+      await tester.ensureVisible(find.text('Save Record'));
+      await _tapSave(tester);
+      expect(h.repo.imports.single.discharge, isNull);
+    });
+
+    testWidgets('list items can be added and removed; missing optional parts do not block saving', (tester) async {
+      final h = await _pumpReview(
+        tester,
+        extractor: _FakeExtractor(text: 'Testville Hospital\nDISCHARGE SUMMARY\nPatient Name: Synthetic Person\n'
+            'DOA: 13.02.2026\nDOD: 15.02.2026\nDiagnosis: Viral fever'),
+      );
+      expect(find.text('Clinical summary'), findsOneWidget);
+      await tester.ensureVisible(find.text('Add procedure'));
+      await tester.tap(find.text('Add procedure'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.widgetWithText(TextFormField, 'As written').last, 'Synthetic procedure');
+      await tester.ensureVisible(find.text('Add instruction'));
+      await tester.tap(find.text('Add instruction'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Remove Instruction 1'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Save Record'));
+      await _tapSave(tester);
+      final d = h.repo.imports.single.discharge!;
+      expect(d.items.map((i) => (i.kind, i.text)), [
+        (DischargeItemKind.diagnosis, 'Viral fever'),
+        (DischargeItemKind.procedure, 'Synthetic procedure'),
+      ]);
+      expect((d.ward, d.vitals), (null, null));
+    });
+
+    testWidgets('reading again with cloud AI keeps what the person edited or confirmed', (tester) async {
+      final cloud = _FakeCloudReader()
+        ..imageReply = const {
+          'document_type': {'status': 'FOUND', 'value': 'discharge_summary'},
+          'hospital': {'status': 'FOUND', 'value': 'Cloud Test Clinic', 'evidence': 'Cloud Test Clinic'},
+          'department': {'status': 'FOUND', 'value': 'Cloud Department', 'evidence': 'Cloud Department'},
+        };
+      final h = await _pumpReview(
+        tester,
+        extractor: _FakeExtractor(text: cardio, method: ExtractionMethod.ocr),
+        cloudReader: cloud,
+      );
+      await tester.enterText(find.widgetWithText(TextFormField, 'CCU'), 'CCU (edited)');
+      await tester.enterText(find.widgetWithText(TextFormField, 'Cardiology'), 'Cardiology (edited)');
+      await tester.enterText(find.widgetWithText(TextFormField, 'LBBB'), 'LBBB (edited)');
+      await tester.pump();
+
+      await tester.ensureVisible(find.text('Read handwriting with cloud AI'));
+      await tester.tap(find.text('Read handwriting with cloud AI'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Send photo'));
+      await tester.pumpAndSettle();
+      expect(cloud.images, hasLength(1));
+
+      expect(find.widgetWithText(TextFormField, 'Cardiology (edited)'), findsOneWidget, reason: 'edited: kept');
+      expect(find.widgetWithText(TextFormField, 'Cloud Department'), findsNothing);
+      expect(find.widgetWithText(TextFormField, 'CCU (edited)'), findsOneWidget);
+      expect(find.widgetWithText(TextFormField, 'LBBB (edited)'), findsOneWidget);
+      expect(find.widgetWithText(TextFormField, 'Cloud Test Clinic'), findsOneWidget, reason: 'untouched: newly read');
+      expect(h.repo.imports, isEmpty, reason: 'never saved automatically');
+    });
+
+    for (final (name, locale) in [('English', AppLanguages.english), ('Tamil', AppLanguages.tamil)]) {
+      testWidgets('$name: 360 dp wide at 1.6x text does not overflow', (tester) async {
+        await _pumpReview(
+          tester,
+          extractor: _FakeExtractor(text: cardio, method: ExtractionMethod.ocr),
+          textScale: 1.6,
+          size: const Size(360, 12000),
+          locale: locale,
+        );
+        expect(tester.takeException(), isNull);
+      });
+    }
+  });
 }
 
 /// Reading that finishes only when [gate] completes.

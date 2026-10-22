@@ -18,6 +18,7 @@ import 'package:medrecords/features/documents/domain/document_type.dart';
 import 'package:medrecords/features/documents/domain/follow_up.dart';
 import 'package:medrecords/features/documents/domain/medical_details.dart';
 import 'package:medrecords/features/documents/domain/medical_document.dart';
+import 'package:medrecords/features/trends/domain/test_summary.dart';
 
 /// Synthetic test bytes only. Never put real medical documents in tests.
 final _fakePdf = Uint8List.fromList('%PDF-1.4 fake test document'.codeUnits);
@@ -537,6 +538,44 @@ void main() {
       expect(await labRowCount(), 3);
       expect(current.labResults.map((l) => l.testName), kidney.map((l) => l.testName));
       expect(current.labResults.map((l) => l.page), [null, null, 1]);
+    });
+
+    test('re-saving with a user-edited value keeps the edit and adds no row', () async {
+      final doc = await importLab('edit.pdf');
+      final edited = [
+        for (final l in doc.labResults)
+          l.testName == 'CREATININE'
+              ? LabResult(testName: l.testName, value: '0.9', unit: l.unit, page: l.page)
+              : l,
+      ];
+      final saved = await repo.updateDocument(
+        doc,
+        NewDocumentMetadata(type: DocumentType.labReport, title: 'Edited', labResults: edited),
+      );
+      expect(await labRowCount(), 3);
+      expect(saved.labResults.map((l) => l.value), ['14', '14', '0.9']);
+    });
+
+    test('the same file saved twice: both kept, its hash read back, results counted once', () async {
+      Future<MedicalDocument> save(String name) async => repo.importDocument(
+            sourcePath: (await sourceFile(name)).path,
+            metadata: NewDocumentMetadata(
+              type: DocumentType.labReport,
+              title: 'Kidney screen',
+              documentDate: DateTime(2026, 3, 14),
+              contentHash: 'synthetic-hash',
+              labResults: kidney,
+            ),
+          );
+      final first = await save('a.pdf');
+      final second = await save('b.pdf');
+      expect(first.contentHash, 'synthetic-hash');
+      expect(await labRowCount(), 6, reason: 'nothing is deleted or merged in the database');
+      final docs = await repo.watchSummaries().first;
+      expect(docs.map((d) => d.contentHash), ['synthetic-hash', 'synthetic-hash']);
+      expect(sameReportCopyRows(docs), {second.id: {0, 2}});
+      final view = buildTestResults(docs, now: DateTime(2026, 10, 1));
+      expect({for (final t in view.tests) t.name: t.results.length}, {'BUN (Blood Urea Nitrogen)': 1, 'Creatinine': 1});
     });
 
     test('a failed re-save leaves the earlier rows (one transaction)', () async {

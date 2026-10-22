@@ -602,8 +602,6 @@ class _Grounder {
       patientAge: age(j['patient_age']),
       patientSex: sex(j['patient_sex']),
       facilityLocation: text(j['facility_location']),
-      patientIdNumber: text(j['patient_id_number']),
-      visitId: text(j['visit_id']),
       reportDate: date(j['report_date']),
       department: text(j['department']),
       diagnosis: text(j['diagnosis'], diagnosis: true),

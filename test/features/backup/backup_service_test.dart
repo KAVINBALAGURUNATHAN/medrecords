@@ -556,6 +556,82 @@ void main() {
     expect(old.documentDateKind, isNull);
   });
 
+  test('discharge details (v19) round-trip; a v18 backup restores with hospital identifiers removed', () async {
+    final src = File(p('src_discharge.pdf'));
+    await src.writeAsBytes(_fakeFile('discharge'));
+    await repo.importDocument(
+      sourcePath: src.path,
+      metadata: NewDocumentMetadata(
+        type: DocumentType.dischargeSummary,
+        title: 'Synthetic discharge',
+        documentDate: DateTime(2026, 6, 24),
+        medicines: const [Medicine(name: 'Tab Synthetic 75 mg', frequency: 'OD', route: 'PO')],
+        discharge: DischargeSummaryDetails(
+          admissionDate: DateTime(2026, 6, 20),
+          dischargeDate: DateTime(2026, 6, 24),
+          ward: 'CCU',
+          briefHistory: 'Chest pain for 15 days',
+          items: [
+            const DischargeItem(kind: DischargeItemKind.diagnosis, text: 'LBBB', stage: DiagnosisStage.finalDiagnosis),
+            DischargeItem(kind: DischargeItemKind.procedure, text: 'CAG', detail: 'Minimal CAD', date: DateTime(2026, 6, 21)),
+          ],
+        ),
+      ),
+    );
+    final backup = await service.createBackup(_password, outputDir: outDir);
+    for (final d in await repo.watchAll().first) {
+      await repo.delete(d);
+    }
+    await service.applyRestore(await service.prepareRestore(backup, _password));
+    final restored = (await repo.watchAll().first).single;
+    final ds = restored.discharge!;
+    expect((ds.admissionDate, ds.dischargeDate, ds.ward, ds.briefHistory),
+        (DateTime(2026, 6, 20), DateTime(2026, 6, 24), 'CCU', 'Chest pain for 15 days'));
+    expect(ds.items.map((i) => (i.kind, i.text, i.detail, i.date, i.stage)), [
+      (DischargeItemKind.diagnosis, 'LBBB', null, null, DiagnosisStage.finalDiagnosis),
+      (DischargeItemKind.procedure, 'CAG', 'Minimal CAD', DateTime(2026, 6, 21), null),
+    ]);
+    expect(restored.medicines.single.route, 'PO');
+
+    // A v18 backup still holds hospital identifiers: restoring it runs the
+    // v19 step, which deletes them and redacts them in the stored text.
+    final verifier = SchemaVerifier(GeneratedHelper());
+    final raw = (await verifier.schemaAt(18)).rawDatabase;
+    raw.execute(
+      "INSERT INTO documents (document_type, title, file_path, file_kind, created_at, patient_id_number, visit_id, "
+      "extracted_text, diagnosis) VALUES ('labReport', 'Old Synthetic', '${'e' * 32}.pdf', 'pdf', 1790859000, "
+      "'SYN-UHID-9', 'V-9', 'UHID: SYN-UHID-9 Hb 13.2 g/dL', 'Synthetic dx')",
+    );
+    final exportKey = Uint8List.fromList(List.filled(32, 11));
+    final exported = File(p('v18.db'));
+    raw.execute('ATTACH DATABASE ? AS enc KEY ?', [exported.path, sqlCipherKeyLiteral(exportKey)]);
+    raw.select("SELECT sqlcipher_export('enc')");
+    raw.execute('PRAGMA enc.user_version = 18');
+    raw.execute('DETACH DATABASE enc');
+    final file = File(p('v18.mrbak'));
+    final writer = await BackupWriter.create(file, _password, kdf: _testKdf);
+    await writer.addEntry(
+      'manifest.json',
+      BackupManifest(
+        appVersion: '1.0.0',
+        schemaVersion: 18,
+        createdAt: DateTime(2026, 9, 1),
+        counts: const BackupCounts(documents: 1, people: 0, files: 1),
+        databaseKey: exportKey,
+      ).toBytes(),
+    );
+    await writer.addEntry('database.sqlcipher', await exported.readAsBytes());
+    await writer.addEntry('files/${'e' * 32}.pdf', _fakeFile('old18'));
+    await writer.close();
+    await service.applyRestore(await service.prepareRestore(file, _password));
+    final old = (await repo.watchAll().first).single;
+    expect((old.title, old.diagnosis, old.discharge), ('Old Synthetic', 'Synthetic dx', null));
+    final row = await db.select(db.documents).getSingle();
+    expect((row.patientIdNumber, row.visitId), (null, null));
+    expect(row.extractedText, 'UHID: [removed] Hb 13.2 g/dL');
+    expect(await repo.readOriginal(old), _fakeFile('old18'), reason: 'the original file is not modified');
+  });
+
   test('cancelling a prepared restore leaves the records and removes staging', () async {
     await addDoc('Alpha');
     final backup = await service.createBackup(_password, outputDir: outDir);

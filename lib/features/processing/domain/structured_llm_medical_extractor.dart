@@ -44,7 +44,7 @@ Rules:
 8. Medicine rows are never lab results; lab rows are never medicines.
 9. Medicines: one entry per medicine. "strength" as written (e.g. "500", "10mg", "5 ml"); "dosage" is the amount per dose if written separately (e.g. "1 tab"); "frequency" as written (e.g. "OD", "BD", "TDS", "HS", "SOS", "1-0-1"); "duration" as written (e.g. "x 5d", "for 2 weeks"); "instructions" as written (e.g. "after food"). Each sub-value must be copied from the document; null when not written.
 10. Know common abbreviations: Tab, Cap, Syp, Inj, Rx, Pt, OD, BD, TDS, HS, SOS, C/O, O/E, Adv, Imp. Do not expand them in values.
-11. doctor_label: the label written before the doctor's name exactly as in the document (e.g. "Ref Doctor", "Consultant", "Treating doctor"); null when the name has no label. Never guess the doctor's role. patient_age: as written (e.g. "68 Y 10 M 26 D", "34"). patient_sex: only when written as sex/gender (e.g. "F", "M", "Male"); never infer it from a name or a title such as Mr/Ms. facility_location: the branch, centre location or address of the hospital/lab as written. patient_id_number: UHID / MR number as written. visit_id: visit / encounter ID as written. document_date: for lab reports the sample collection date. date_label (optional): the label printed next to document_date, copied exactly as written (e.g. "Collected on", "Visit date", "Study date", "Date"); MISSING when the date has no label. report_date: the "Reported" date when written separately.
+11. doctor_label: the label written before the doctor's name exactly as in the document (e.g. "Ref Doctor", "Consultant", "Treating doctor"); null when the name has no label. Never guess the doctor's role. patient_age: as written (e.g. "68 Y 10 M 26 D", "34"). patient_sex: only when written as sex/gender (e.g. "F", "M", "Male"); never infer it from a name or a title such as Mr/Ms. facility_location: the branch, centre location or address of the hospital/lab as written. Never copy hospital identifiers (UHID, MR / MRD, IP / OP, hospital, registration, patient, visit or order numbers) into any field. document_date: for lab reports the sample collection date. date_label (optional): the label printed next to document_date, copied exactly as written (e.g. "Collected on", "Visit date", "Study date", "Date"); MISSING when the date has no label. report_date: the "Reported" date when written separately.
 12. document_type: decide from the content even without a heading ("Rx" with medicines = prescription; test rows with units and ranges = lab_report). If the evidence is weak, status UNCERTAIN with value "other".
 Reply with ONLY one JSON object and nothing else.''';
 
@@ -52,7 +52,7 @@ Reply with ONLY one JSON object and nothing else.''';
 JSON shape (F means {"status": "FOUND"|"MISSING"|"UNCERTAIN", "value": string or null, "evidence": string or null}):
 {
  "document_type": {"status": "FOUND"|"UNCERTAIN", "value": "prescription"|"lab_report"|"doctor_visit"|"imaging"|"discharge_summary"|"appointment"|"bill"|"vaccination"|"referral"|"other"},
- "doctor": F, "doctor_label": F, "patient": F, "patient_age": F, "patient_sex": F, "patient_id_number": F, "visit_id": F, "hospital": F, "facility_location": F, "department": F, "document_date": F, "date_label": F, "report_date": F,
+ "doctor": F, "doctor_label": F, "patient": F, "patient_age": F, "patient_sex": F, "hospital": F, "facility_location": F, "department": F, "document_date": F, "date_label": F, "report_date": F,
  "follow_up_date": F, "follow_up_time": F, "follow_up_interval": F, "follow_up_kind": F, "diagnosis": F, "advice": F,
  "medicines": [{"name": string, "strength": string|null, "dosage": string|null, "frequency": string|null, "duration": string|null, "instructions": string|null, "evidence": string, "status": "FOUND"|"UNCERTAIN"}],
  "lab_results": [{"test_name": string, "value": string|null, "unit": string|null, "reference_range": string|null, "method": string|null, "evidence": string, "status": "FOUND"|"UNCERTAIN"}],
@@ -98,8 +98,6 @@ JSON shape (F means {"status": "FOUND"|"MISSING"|"UNCERTAIN", "value": string or
       'patient_age': _field(j['patient_age']),
       'patient_sex': _field(j['patient_sex']),
       'facility_location': _field(j['facility_location']),
-      'patient_id_number': _field(j['patient_id_number']),
-      'visit_id': _field(j['visit_id']),
       'department': _field(j['department']),
       'report_date': _field(j['report_date']),
       'diagnosis': _field(j['diagnosis']),

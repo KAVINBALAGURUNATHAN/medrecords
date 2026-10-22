@@ -9,6 +9,7 @@ import '../../medicines/domain/dose_log.dart';
 import '../../people/domain/person.dart';
 import '../../records/domain/record_category.dart';
 import '../../trends/domain/lab_values.dart';
+import '../../trends/domain/test_summary.dart';
 import '../../../l10n/l10n.dart';
 
 /// A value as written on one document, with that document's date (null
@@ -339,11 +340,13 @@ class DoctorSummary {
 
   static List<SummaryLabTest> _labTests(List<MedicalDocument> dated) {
     final groups = <String, List<(SummaryLabValue, String name, String? unit)>>{};
+    // The same report saved twice counts once.
+    final copies = sameReportCopyRows(dated);
     for (final doc in dated) {
       final seenInDoc = <String>{};
-      for (final r in doc.labResults) {
+      for (final (i, r) in doc.labResults.indexed) {
         final value = _text(r.value);
-        if (value == null) continue;
+        if (value == null || (copies[doc.id]?.contains(i) ?? false)) continue;
         final unit = _text(r.unit);
         final unitKey = (unit ?? '').toLowerCase().replaceAll(RegExp(r'\s+'), '');
         final key = '${normalizeTestName(r.testName)}|$unitKey';

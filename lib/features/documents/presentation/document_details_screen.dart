@@ -21,6 +21,7 @@ import '../../people/presentation/person_widgets.dart';
 import '../../trends/presentation/trends_screen.dart';
 import 'document_viewer_screen.dart';
 import 'review_document_screen.dart';
+import 'widgets/discharge_summary_section.dart';
 import 'widgets/document_card.dart';
 import 'widgets/lab_results_table.dart';
 import 'widgets/reference_info_section.dart';
@@ -170,7 +171,10 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
     final imaging = doc.imaging;
     final bill = doc.bill;
     final reminders = AppScope.of(context).medicines != null;
-    final medicinesFirst = _medicinesFirstTypes.contains(doc.type);
+    // A discharge summary with its details shows its clinical summary
+    // first; its medicines (at discharge) come after the investigations.
+    final discharge = doc.type == DocumentType.dischargeSummary ? doc.discharge : null;
+    final medicinesFirst = _medicinesFirstTypes.contains(doc.type) && discharge == null;
     // One plain white page: a summary at the top, the main content (results,
     // medicines, scan report) straight after it, a one-line follow-up, and
     // everything else folded under "More details". Sections are separated
@@ -242,7 +246,9 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
           ],
           if (doc.medicines.isNotEmpty && medicinesFirst)
             PrescriptionMedicinesSection(document: doc, showReminders: reminders),
-          if (_hasText(doc.diagnosis)) _Section(title: context.l10n.detDiagnosis, children: [_Paragraph(doc.diagnosis!), ShowInTamil(text: doc.diagnosis!, document: doc)]),
+          if (discharge != null) DischargeSummarySection(document: doc, details: discharge),
+          if (_hasText(doc.diagnosis) && (discharge == null || discharge.of(DischargeItemKind.diagnosis).isEmpty))
+            _Section(title: context.l10n.detDiagnosis, children: [_Paragraph(doc.diagnosis!), ShowInTamil(text: doc.diagnosis!, document: doc)]),
           if (doc.labResults.isNotEmpty)
             _Section(
               title: context.l10n.detTestResults,
@@ -549,9 +555,6 @@ class _MoreDetails extends StatelessWidget {
             if (_hasText(doc.patientName)) MetadataRow(label: l10n.detPatient, value: doc.patientName),
             if (_hasText(doc.patientAge)) MetadataRow(label: l10n.detAge, value: doc.patientAge),
             if (_hasText(doc.patientSex)) MetadataRow(label: l10n.detGender, value: doc.patientSex),
-            if (_hasText(doc.patientIdNumber))
-              MetadataRow(label: l10n.detPatientId, value: doc.patientIdNumber),
-            if (_hasText(doc.visitId)) MetadataRow(label: l10n.detVisitId, value: doc.visitId),
             MetadataRow(label: l10n.detFileType, value: doc.fileKind.label),
             MetadataRow(label: l10n.detAddedOn, value: formatLongDate(doc.createdAt)),
             if (source != null) MetadataRow(label: l10n.detHowRead, value: _sourceText(l10n, source, doc.extractionEngine)),

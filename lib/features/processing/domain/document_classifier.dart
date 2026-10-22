@@ -76,6 +76,9 @@ class DocumentClassifier {
       'discharge summary', 'discharged', 'date of discharge', 'admitted',
       'date of admission', 'hospital course', 'course in hospital', 'ip number',
       'in-patient', 'inpatient', 'condition at discharge',
+      'doa', 'dod', 'admission date', 'discharge date', 'discharged on', 'condition on discharge',
+      'advice on discharge', 'discharge advice', 'discharge medications', 'medicines on discharge',
+      'medications on discharge', 'treatment given', 'final diagnosis', 'bed no', 'ward',
     ],
     DocumentType.appointment: [
       'appointment', 'booking', 'booked on', 'confirmation', 'time slot',
@@ -111,7 +114,9 @@ class DocumentClassifier {
     DocumentType.scan: RegExp(
         r'^(radiology\s+report|x-?ray\s+report|ultrasound\s+report|mri\s+report|ct\s+report|imaging\s+report)(?![a-z])',
         caseSensitive: false),
-    DocumentType.dischargeSummary: RegExp(r'^(discharge\s+summary)(?![a-z])', caseSensitive: false),
+    DocumentType.dischargeSummary: RegExp(
+        r'^(discharge\s+(?:summary|card|certificate|note|report)|summary\s+of\s+discharge)(?![a-z])',
+        caseSensitive: false),
     DocumentType.invoice: RegExp(r'^(tax\s+invoice|invoice|cash\s+bill|final\s+bill|receipt)(?![a-z])',
         caseSensitive: false),
   };

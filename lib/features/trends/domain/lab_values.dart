@@ -85,7 +85,8 @@ RangePosition? rangePositionOf(LabResult result) {
 }
 
 /// Key for matching the same test across reports: case and punctuation
-/// ignored, and a trailing specimen such as ", SERUM" dropped.
+/// ignored, and a specimen such as ", SERUM" or "Serum " / "S." dropped
+/// (a urine test is told apart by [testKeyOf]).
 ///
 /// A known abbreviation and its full form ([knownTestOf]: "eGFR", "eGFR -
 /// ESTIMATED GLOMERULAR FILTRATION RATE", "Estimated Glomerular Filtration
@@ -98,7 +99,7 @@ String normalizeTestName(String name) {
 
 String _rawTestKey(String name) {
   final lower = name.toLowerCase().trim();
-  final stripped = lower.replaceFirst(_trailingSpecimen, '');
+  final stripped = lower.replaceFirst(_trailingSpecimen, '').replaceFirst(_leadingSerum, '');
   final key = stripped.replaceAll(_nonAlnum, '');
   return key.isEmpty ? lower.replaceAll(_nonAlnum, '') : key;
 }
@@ -120,12 +121,16 @@ class KnownTest {
   String get id => abbreviations.first;
 }
 
-// Only exact abbreviation / full-form pairs that name one test. Related but
-// different tests (Urea vs BUN, Haematocrit vs PCV, direct vs calculated
-// LDL, TLC vs WBC) are not merged.
+// The one alias table of test names (cards, charts, groups, repeats and the
+// AI / rules cross-check all use it). Only exact abbreviation / full-form
+// pairs that name one test. Related but different tests (Urea vs BUN,
+// Haematocrit vs PCV, direct vs calculated LDL, TLC vs WBC) are not merged.
 const knownTests = <KnownTest>[
   KnownTest('eGFR (Estimated Glomerular Filtration Rate)', ['egfr'], ['estimatedglomerularfiltrationrate']),
-  KnownTest('BUN (Blood Urea Nitrogen)', ['bun'], ['bloodureanitrogen']),
+  KnownTest('BUN (Blood Urea Nitrogen)', ['bun'], ['bloodureanitrogen', 'ureanitrogen']),
+  // "AG" alone is not taken as the ratio (also used for the anion gap).
+  KnownTest('A/G Ratio (Albumin/Globulin Ratio)', ['agratio'],
+      ['albuminglobulinratio', 'albumintoglobulinratio', 'albuminglobulinratioag']),
   KnownTest('HbA1c (Glycated Haemoglobin)', ['hba1c'],
       ['glycatedhaemoglobin', 'glycatedhemoglobin', 'glycosylatedhaemoglobin', 'glycosylatedhemoglobin']),
   KnownTest('TSH (Thyroid Stimulating Hormone)', ['tsh'], ['thyroidstimulatinghormone']),
@@ -192,6 +197,10 @@ KnownTest? _knownTestOfKey(String key) {
 KnownTest? knownTestOf(String name) => _knownTestOfKey(_rawTestKey(name));
 
 // Compiled once: these run for every lab row of every card and chart.
+// "Blood" and "urine" are not dropped in front: "Blood Sugar", "Blood Urea"
+// and "Urine Glucose" are names (urine is kept apart by [testKeyOf]).
+// "S." only before a word ("S. Creatinine"), never in "S.G.P.T".
+final _leadingSerum = RegExp(r'^(?:(?:serum|plasma)\b|s\.(?=\s*[a-z]{3}))[\s.,:\-]*');
 final _trailingSpecimen = RegExp(r'(^|[\s,(\-]+)(whole blood|serum|plasma|blood|urine)\)?\s*$');
 final _nonAlnum = RegExp(r'[^a-z0-9]+');
 final _leadingPunct = RegExp(r'^[.\-:,\s]+');

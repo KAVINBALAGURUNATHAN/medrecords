@@ -338,3 +338,16 @@ def test_text_input_never_returns_boxes(fake, client):
     fake.result = {**REPLY, "doctor": _boxed({"page": 1, "box": [100, 200, 400, 260]})}
     r = client.post("/v1/extract", json=text_body(), headers=AUTH)
     assert "evidence_box" not in r.json()["reply"]["doctor"]
+
+
+def test_hospital_identifiers_are_not_asked_for_but_still_accepted():
+    from app import schema
+
+    assert "patient_id_number" not in prompt.SCHEMA_DESCRIPTION
+    assert "visit_id" not in prompt.SCHEMA_DESCRIPTION
+    assert "Never copy hospital identifiers" in prompt.SYSTEM_PROMPT
+    required = schema.REPLY_JSON_SCHEMA["required"]
+    assert "patient_id_number" not in required and "visit_id" not in required
+    # Replies from older prompts that still carry them stay valid.
+    assert "patient_id_number" in schema.REPLY_JSON_SCHEMA["properties"]
+    assert "discharge_summary" in schema.DOCUMENT_TYPES

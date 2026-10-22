@@ -80,8 +80,6 @@ void main() {
           context: ocr);
       expect(r.labResults, hasLength(10));
       expect(r.labResults.where((i) => i.isUncertain).map((i) => i.value.testName), isEmpty);
-      expect(r.patientIdNumber.value, 'SB1O023');
-      expect(r.patientIdNumber.isFound, isTrue, reason: 'IDs mix letters and digits legitimately');
       expect(r.date.isFound, isTrue);
     });
 

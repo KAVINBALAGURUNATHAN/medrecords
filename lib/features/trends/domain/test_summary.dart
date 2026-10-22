@@ -1,5 +1,7 @@
+import '../../documents/domain/document_repository.dart';
 import '../../documents/domain/medical_details.dart';
 import '../../documents/domain/medical_document.dart';
+import '../../people/domain/person.dart';
 import '../../records/domain/record_category.dart';
 import 'lab_trends.dart';
 import 'lab_values.dart';
@@ -107,7 +109,8 @@ class TestSummary {
 
   final String key;
 
-  /// Body-area group ([testGroupOf] of the latest result's name).
+  /// Body-area group ([testGroupInReports]: the latest result's name and
+  /// the panels of all the person's reports with this test).
   final TestGroup group;
 
   /// Name as written on the most recent report, made readable.
@@ -227,12 +230,15 @@ String testKeyOf(LabResult r) {
 /// Lab results of [documents] (already narrowed to one person) by test.
 /// Exact repeats within one report count once. [now] is for the date filter.
 /// [groupName] (the group names as shown) lets the search match a group.
+/// A test's group is decided from all of [documents], whatever the filter.
 TestResultsView buildTestResults(
   List<MedicalDocument> documents, {
   TestResultsFilter filter = const TestResultsFilter(),
   required DateTime now,
   String Function(TestGroup)? groupName,
 }) {
+  final groups = _groupsByTest(documents);
+  final copies = sameReportCopyRows(documents);
   final dated = <String, List<TestResultEntry>>{};
   final undated = <TestResultEntry>[];
   var any = false;
@@ -240,10 +246,11 @@ TestResultsView buildTestResults(
     if (doc.labResults.isEmpty) continue;
     final date = relevantDateOfDocument(doc).date;
     final repeats = repeatedRowIndexes(doc.labResults);
+    final copied = copies[doc.id] ?? const <int>{};
     for (final (i, r) in doc.labResults.indexed) {
-      if (repeats[i] != null || r.testName.trim().isEmpty) continue;
+      if (repeats[i] != null || copied.contains(i) || r.testName.trim().isEmpty) continue;
       any = true;
-      if (!filter.includesDate(date, now) || !filter.matches(r.testName, testGroupOf(r.testName), groupName)) continue;
+      if (!filter.includesDate(date, now) || !filter.matches(r.testName, groups[testKeyOf(r)]!, groupName)) continue;
       final entry = TestResultEntry(key: testKeyOf(r), document: doc, result: r, index: i, date: date);
       if (date == null) {
         undated.add(entry);
@@ -269,7 +276,7 @@ TestResultsView buildTestResults(
       name: displayTestName(latest.testName),
       unit: unit == null || unit.isEmpty ? null : unit,
       specimen: key.split('|')[1].isEmpty ? null : 'urine',
-      group: testGroupOf(latest.testName),
+      group: groups[key]!,
       results: entries,
     ));
   }
@@ -290,11 +297,107 @@ TestResultsView buildTestResults(
     return byName != 0 ? byName : a.key.compareTo(b.key);
   }
 
-  final groups = [
+  final sections = [
     for (final g in TestGroup.values)
       if (tests.where((t) => t.group == g).toList()..sort(recentFirst) case final inGroup when inGroup.isNotEmpty)
         TestGroupSection(group: g, tests: inGroup),
   ];
   final outOfRange = tests.where((t) => t.latestOutOfRange != null).toList()..sort(recentFirst);
-  return TestResultsView(tests: tests, undated: undated, hasAnyResult: any, groups: groups, outOfRange: outOfRange);
+  return TestResultsView(tests: tests, undated: undated, hasAnyResult: any, groups: sections, outOfRange: outOfRange);
+}
+
+/// Rows that are another saved copy of a measurement, by document id: the
+/// row's index in that document's lab rows. Counted once (in the copy saved
+/// first, the lowest id); no document or row is ever deleted.
+///
+/// Two documents are the same report when they have the same relevant
+/// date ([relevantDateOfDocument], or both none) and either the same
+/// [MedicalDocument.contentHash] (the same file saved twice), or, both
+/// dated, the same two or more results ([isSameLabResult], one-to-one;
+/// records saved without a hash). In a copy only the rows that repeat a
+/// row of the first copy are left out: a value edited in one copy stays.
+/// Never matched by a test name or value alone: the same results on
+/// another date, or a report sharing only some of them, are separate.
+Map<int, Set<int>> sameReportCopyRows(List<MedicalDocument> documents) {
+  // Shown rows of each document with lab rows, by date; oldest id first.
+  final byDate = <DateTime?, List<(MedicalDocument, List<int>)>>{};
+  final seen = <int>{};
+  for (final doc in [...documents]..sort((a, b) => a.id.compareTo(b.id))) {
+    if (doc.labResults.isEmpty || !seen.add(doc.id)) continue;
+    final repeats = repeatedRowIndexes(doc.labResults);
+    final shown = [
+      for (final (i, r) in doc.labResults.indexed)
+        if (repeats[i] == null && r.testName.trim().isNotEmpty) i,
+    ];
+    byDate.putIfAbsent(relevantDateOfDocument(doc).date, () => []).add((doc, shown));
+  }
+
+  /// Index in [b] of each row of [aRows] repeated there, one-to-one.
+  Map<int, int> matches(MedicalDocument a, List<int> aRows, MedicalDocument b, List<int> bRows) {
+    final used = <int>{};
+    final out = <int, int>{};
+    for (final i in aRows) {
+      for (final j in bRows) {
+        if (!used.contains(j) && isSameLabResult(b.labResults[j], a.labResults[i])) {
+          used.add(j);
+          out[i] = j;
+          break;
+        }
+      }
+    }
+    return out;
+  }
+
+  final out = <int, Set<int>>{};
+  for (final MapEntry(key: date, value: docs) in byDate.entries) {
+    for (final (n, (copy, copyRows)) in docs.indexed) {
+      for (final (first, firstRows) in docs.take(n)) {
+        final sameFile = copy.contentHash != null && copy.contentHash == first.contentHash;
+        if (!sameFile && (date == null || copyRows.length < 2 || copyRows.length != firstRows.length)) continue;
+        final m = matches(copy, copyRows, first, firstRows);
+        if (!sameFile && m.length != copyRows.length) continue;
+        if (m.isNotEmpty) out[copy.id] = m.keys.toSet();
+        break;
+      }
+    }
+  }
+  return out;
+}
+
+/// [person]'s documents for Health -> Test results. Summaries leave out the
+/// extracted text, but a report with a test shared by several panels
+/// ([TestGroup.bloodChemistry]) needs its printed panel heading
+/// ([reportPanelOf]): only those reports are loaded in full, for [person].
+Stream<List<MedicalDocument>> watchTestDocuments(DocumentRepository documents, PersonFilter person) =>
+    documents.watchSummaries(person: person).asyncMap((docs) async => [
+          for (final d in docs)
+            if (d.extractedText == null && d.labResults.any((r) => testGroupOf(r.testName) == TestGroup.bloodChemistry))
+              await documents.findOwned(d.id, person) ?? d
+            else
+              d,
+        ]);
+
+/// The group of every test ([testKeyOf]) in [documents]: the name on its
+/// latest report (dated newest first, then newest added; undated last) and
+/// the panels ([reportPanelOf]) of all its reports ([testGroupInReports]).
+Map<String, TestGroup> _groupsByTest(List<MedicalDocument> documents) {
+  final latest = <String, (DateTime?, int, String)>{};
+  final panels = <String, List<ReportPanel?>>{};
+  for (final doc in documents) {
+    if (doc.labResults.isEmpty) continue;
+    final date = relevantDateOfDocument(doc).date;
+    final panel = reportPanelOf(doc);
+    for (final r in doc.labResults) {
+      final key = testKeyOf(r);
+      panels.putIfAbsent(key, () => []).add(panel);
+      final seen = latest[key];
+      final newer = seen == null ||
+          (date != null &&
+              (seen.$1 == null || date.isAfter(seen.$1!) || (date == seen.$1 && doc.id > seen.$2)));
+      if (newer) latest[key] = (date, doc.id, r.testName);
+    }
+  }
+  return {
+    for (final MapEntry(:key, value: l) in latest.entries) key: testGroupInReports(l.$3, panels[key]!),
+  };
 }

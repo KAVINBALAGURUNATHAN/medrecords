@@ -92,10 +92,12 @@ class Documents extends Table {
   /// the document/collection date in [documentDate].
   DateTimeColumn get reportDate => dateTime().nullable()();
 
-  /// Hospital patient identifier as written (UHID / MR No).
+  /// No longer used (v19): hospital identifiers are never stored. Kept
+  /// as an always-NULL column (the v19 step set every value to NULL);
+  /// dropping it would mean rebuilding `documents`.
   TextColumn get patientIdNumber => text().nullable()();
 
-  /// Visit / encounter identifier as written.
+  /// No longer used (v19); always NULL, like [patientIdNumber].
   TextColumn get visitId => text().nullable()();
 
   // ---- v5 ----
@@ -196,6 +198,9 @@ class Medicines extends Table {
   /// Page of the original document the medicine was read from (1-based);
   /// null when unknown (all rows saved before v11). (v11)
   IntColumn get page => integer().nullable()();
+
+  /// Route as printed ("Oral", "IV", "SC"); null when not printed. (v19)
+  TextColumn get route => text().nullable()();
 }
 
 /// One per imaging document.
@@ -264,4 +269,85 @@ class ReferenceSections extends Table {
 
   /// Line in the extracted text where it starts (1-based); for "show where".
   IntColumn get firstLine => integer().nullable()();
+}
+
+/// Discharge summary details that have no column on [Documents] (v19); one
+/// row per discharge summary, only when something was entered. Common
+/// metadata stays on [Documents]: the treating consultant is the
+/// document's doctor (with its printed role), the printed document date is
+/// [Documents.documentDate]. Hospital identifiers are never stored.
+@DataClassName('DischargeDetailsRow')
+class DischargeDetails extends Table {
+  IntColumn get documentId =>
+      integer().references(Documents, #id, onDelete: KeyAction.cascade)();
+
+  /// "Date of admission" / "DOA" as written (date only).
+  DateTimeColumn get admissionDate => dateTime().nullable()();
+
+  /// "Date of discharge" / "DOD" as written (date only). The record's
+  /// medical event date when set (see relevantDateFor).
+  DateTimeColumn get dischargeDate => dateTime().nullable()();
+
+  /// Ward as written ("Medical Ward B").
+  TextColumn get ward => text().nullable()();
+
+  /// The texts below are kept as written, each from its own printed
+  /// section: "Brief history" / "History of present illness".
+  TextColumn get briefHistory => text().nullable()();
+
+  /// "Presenting complaints" / "Chief complaints" / "C/O".
+  TextColumn get presentingComplaints => text().nullable()();
+
+  /// "Past history" / "Past medical history" / "H/O".
+  TextColumn get pastHistory => text().nullable()();
+
+  /// "Course in hospital" / "Treatment given".
+  TextColumn get hospitalCourse => text().nullable()();
+
+  /// "On examination" / "General examination" / "O/E".
+  TextColumn get examination => text().nullable()();
+
+  /// "Vitals" ("BP 130/80 mmHg, PR 82/min").
+  TextColumn get vitals => text().nullable()();
+
+  /// "Condition at discharge".
+  TextColumn get dischargeCondition => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {documentId};
+}
+
+/// Listed items of a discharge summary (v19): diagnoses, procedures, ECG
+/// and ECHO findings, other investigation findings written as text, and
+/// follow-up instructions, each as printed, in order. Numeric results stay
+/// in [LabResults] and discharge medicines in [Medicines].
+@DataClassName('DischargeItemRow')
+@TableIndex(name: 'discharge_items_document_id_idx', columns: {#documentId})
+class DischargeItems extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get documentId =>
+      integer().references(Documents, #id, onDelete: KeyAction.cascade)();
+
+  /// DischargeItemKind.dbValue: diagnosis / procedure / ecg / echo /
+  /// investigation / follow_up_instruction.
+  TextColumn get kind => text()();
+
+  /// Order within its kind, as printed.
+  IntColumn get position => integer()();
+
+  /// The item as written ("Coronary angiography", "LBBB").
+  TextColumn get itemText => text()();
+
+  /// Findings written with it ("Minimal CAD; slow flow in LAD and RCA").
+  TextColumn get detail => text().nullable()();
+
+  /// Date printed with it (procedure / investigation date).
+  DateTimeColumn get itemDate => dateTime().nullable()();
+
+  /// What the document calls it, when printed: a diagnosis's 'admission' /
+  /// 'provisional' / 'final'.
+  TextColumn get qualifier => text().nullable()();
+
+  /// Page of the original (1-based); null when unknown.
+  IntColumn get page => integer().nullable()();
 }

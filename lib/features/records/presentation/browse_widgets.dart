@@ -97,6 +97,9 @@ class _RecordsLoaderState<T> extends State<RecordsLoader<T>> {
 }
 
 /// A tappable soft card row: icon well, title, lines under it, chevron.
+/// With [count], a record count line comes last: navy semibold after a
+/// small blue dot when there are records; "No records" stays muted and the
+/// icon well is greyed so empty tiles step back (still tappable).
 class BrowseTile extends StatelessWidget {
   const BrowseTile({
     super.key,
@@ -108,6 +111,7 @@ class BrowseTile extends StatelessWidget {
     this.iconColor = AppColors.primary,
     this.iconBackground = AppColors.lightBlue,
     this.footer,
+    this.count,
   });
 
   final IconData icon;
@@ -121,9 +125,13 @@ class BrowseTile extends StatelessWidget {
   /// Extra content under the lines (chips, actions).
   final Widget? footer;
 
+  /// Records in this tile (shown as "3 records" / "No records").
+  final int? count;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final empty = count == 0;
     return PressScale(
       enabled: onTap != null,
       child: Card(
@@ -138,7 +146,11 @@ class BrowseTile extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  IconWell(icon: icon, color: iconColor, background: iconBackground),
+                  IconWell(
+                    icon: icon,
+                    color: empty ? AppColors.textSecondary : iconColor,
+                    background: empty ? AppColors.hairline : iconBackground,
+                  ),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: Column(
@@ -148,6 +160,10 @@ class BrowseTile extends StatelessWidget {
                         for (final line in lines) ...[
                           const SizedBox(height: 2),
                           Text(line, style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary)),
+                        ],
+                        if (count != null) ...[
+                          const SizedBox(height: 2),
+                          _CountLine(count: count!),
                         ],
                         if (footer != null) ...[const SizedBox(height: AppSpacing.sm), footer!],
                       ],
@@ -169,7 +185,46 @@ class BrowseTile extends StatelessWidget {
   }
 }
 
+/// "3 records" (navy, semibold, after a decorative blue dot) or "No
+/// records" (muted). The words differ too, so colour is never the only cue.
+class _CountLine extends StatelessWidget {
+  const _CountLine({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.bodyMedium;
+    final label = context.l10n.recCount(count);
+    if (count == 0) {
+      return Text(label, key: const ValueKey('recordCount'), style: style?.copyWith(color: AppColors.textSecondary));
+    }
+    return Row(
+      children: [
+        ExcludeSemantics(
+          child: Container(
+            key: const ValueKey('recordCountDot'),
+            width: AppSpacing.sm,
+            height: AppSpacing.sm,
+            decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+          ),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        Flexible(
+          child: Text(
+            label,
+            key: const ValueKey('recordCount'),
+            style: style?.copyWith(color: AppColors.navy, fontWeight: FontWeight.w600),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 /// A list of tiles with screen gutters and a one-time staggered entrance.
+/// The bottom padding clears the extended "Add record" button (and the
+/// safe area under it) so the last tile can scroll fully above it.
 class BrowseList extends StatelessWidget {
   const BrowseList({super.key, required this.children, this.header});
 
@@ -181,7 +236,12 @@ class BrowseList extends StatelessWidget {
     final head = header ?? const [];
     return StaggerScope(
       child: ListView.separated(
-        padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.sm, AppSpacing.screen, 96),
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.screen,
+          AppSpacing.sm,
+          AppSpacing.screen,
+          AppSpacing.fabClearance + MediaQuery.paddingOf(context).bottom,
+        ),
         itemCount: head.length + children.length,
         separatorBuilder: (_, i) => SizedBox(height: i < head.length ? AppSpacing.sm : AppSpacing.md),
         itemBuilder: (context, i) => i < head.length

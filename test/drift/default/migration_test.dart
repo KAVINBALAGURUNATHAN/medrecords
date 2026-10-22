@@ -24,6 +24,7 @@ import 'generated/schema_v15.dart' as v15;
 import 'generated/schema_v16.dart' as v16;
 import 'generated/schema_v17.dart' as v17;
 import 'generated/schema_v18.dart' as v18;
+import 'generated/schema_v19.dart' as v19;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -1028,5 +1029,71 @@ void main() {
         expect(rs.single.body, 'G1 >=90');
       },
     );
+  });
+
+  test('migration from v18 to v19 keeps every record, deletes hospital identifiers and adds empty discharge tables',
+      () async {
+    const people = [v18.PeopleData(id: 1, name: 'Synthetic Asha', createdAt: 1789000000)];
+    const docs = [
+      v18.DocumentsData(
+        id: 1, personId: 1, documentType: 'dischargeSummary', title: 'Synthetic discharge', //
+        filePath: 'medical_records/2026/06/a.pdf', fileKind: 'pdf', createdAt: 1789100000, documentDate: 1789000000,
+        documentDateKind: 'discharge', patientName: 'Synthetic Asha', patientIdNumber: 'SYN-UHID-1', visitId: 'IP-77',
+        diagnosis: 'Acute gastroenteritis', doctor: 'Dr. Synthetic',
+        extractedText: 'DISCHARGE SUMMARY\nUHID: SYN-0042 IP No: IP/24/1234\nDiagnosis: Fever\nHb 13.2 g/dL',
+      ),
+      v18.DocumentsData(
+        id: 2, documentType: 'labReport', title: 'Synthetic CBC', filePath: 'docs/2.pdf', //
+        fileKind: 'pdf', createdAt: 1789200000, patientIdNumber: 'MR-5', extractedText: 'Haemoglobin 13.2 g/dL',
+      ),
+    ];
+    const labs = [v18.LabResultsData(id: 1, documentId: 2, position: 0, testName: 'Haemoglobin', value: '13.2', unit: 'g/dL')];
+    const meds = [v18.MedicinesData(id: 1, documentId: 1, position: 0, name: 'Synthetic tablet 5 mg', dosage: '1-0-1')];
+    await verifier.testWithDataIntegrity(
+      oldVersion: 18,
+      newVersion: 19,
+      createOld: v18.DatabaseAtV18.new,
+      createNew: v19.DatabaseAtV19.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insertAll(oldDb.people, people);
+        batch.insertAll(oldDb.documents, docs);
+        batch.insertAll(oldDb.labResults, labs);
+        batch.insertAll(oldDb.medicines, meds);
+      },
+      validateItems: (newDb) async {
+        final d = await (newDb.select(newDb.documents)..orderBy([(r) => OrderingTerm(expression: r.id)])).get();
+        expect(
+          d.map((r) => (r.id, r.title, r.documentType, r.documentDate, r.documentDateKind, r.patientName, r.diagnosis,
+              r.doctor, r.personId, r.createdAt, r.filePath)),
+          [
+            for (final o in docs)
+              (o.id, o.title, o.documentType, o.documentDate, o.documentDateKind, o.patientName, o.diagnosis, o.doctor,
+                  o.personId, o.createdAt, o.filePath),
+          ],
+        );
+        expect(d.map((r) => (r.patientIdNumber, r.visitId)), everyElement((null, null)), reason: 'identifiers deleted');
+        expect(d[0].extractedText, 'DISCHARGE SUMMARY\nUHID: [removed] IP No: [removed]\nDiagnosis: Fever\nHb 13.2 g/dL');
+        expect(d[1].extractedText, 'Haemoglobin 13.2 g/dL', reason: 'text without identifiers is unchanged');
+        expect((await newDb.select(newDb.labResults).getSingle()).value, '13.2');
+        final m = await newDb.select(newDb.medicines).getSingle();
+        expect((m.name, m.dosage, m.route), ('Synthetic tablet 5 mg', '1-0-1', null));
+        expect(await newDb.select(newDb.dischargeDetails).get(), isEmpty, reason: 'nothing is backfilled');
+        expect(await newDb.select(newDb.dischargeItems).get(), isEmpty);
+      },
+    );
+  });
+
+  test('v19 discharge details and items are deleted with their record', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final doc = await db.into(db.documents).insert(DocumentsCompanion.insert(
+          documentType: 'dischargeSummary', title: 'Synthetic', filePath: 'x.pdf', fileKind: 'pdf'));
+    await db.into(db.dischargeDetails).insert(DischargeDetailsCompanion.insert(documentId: Value(doc), ward: const Value('CCU')));
+    await db.into(db.dischargeItems).insert(
+        DischargeItemsCompanion.insert(documentId: doc, kind: 'diagnosis', position: 0, itemText: 'LBBB'));
+    await (db.delete(db.documents)..where((d) => d.id.equals(doc))).go();
+    expect(await db.select(db.dischargeDetails).get(), isEmpty);
+    expect(await db.select(db.dischargeItems).get(), isEmpty);
   });
 }

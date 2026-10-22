@@ -39,9 +39,9 @@ class ReferenceInfoSection extends StatelessWidget {
   }
 }
 
-/// One reference section: title, page and its rows (as a table when every
-/// row reads as code + description + interval, otherwise the lines as
-/// written).
+/// One reference section: title, page and its rows, as a small table
+/// (Category · Description · Range) when every line was read into a row
+/// ([parseReferenceTable]), otherwise the lines as written.
 class ReferenceSectionView extends StatelessWidget {
   const ReferenceSectionView({super.key, required this.section});
 
@@ -51,8 +51,8 @@ class ReferenceSectionView extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final body = theme.textTheme.bodyLarge?.copyWith(color: AppColors.text);
-    final rows = parseReferenceRows(section.body);
-    final lines = section.lines;
+    final secondary = theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary);
+    final table = parseReferenceTable(section.body);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
       child: Column(
@@ -63,42 +63,69 @@ class ReferenceSectionView extends StatelessWidget {
           if (section.page case final p?)
             Padding(
               padding: const EdgeInsets.only(top: AppSpacing.xs),
-              child: Text(context.l10n.trendsPage(p),
-                  style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary)),
+              child: Text(context.l10n.trendsPage(p), style: secondary),
             ),
           const SizedBox(height: AppSpacing.xs),
-          if (rows == null)
-            for (final l in lines) Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(l, style: body))
+          if (!table.allRead)
+            for (final l in section.lines) Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(l, style: body))
           else ...[
-            // The header line, as written.
-            if (lines.length > rows.length)
+            _ReferenceTableView(table: table, style: body, headerStyle: secondary?.copyWith(fontWeight: FontWeight.w600)),
+            // A symbol or wrapped line was placed by a guess: say so.
+            if (!table.certain)
               Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: Text(lines.first, style: body?.copyWith(fontWeight: FontWeight.w600)),
-              ),
-            for (final r in rows)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Text.rich(
-                        TextSpan(children: [
-                          if (r.code != null) TextSpan(text: '${r.code}  ', style: const TextStyle(fontWeight: FontWeight.w600)),
-                          TextSpan(text: r.description),
-                        ]),
-                        style: body,
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Flexible(child: Text(r.interval, style: body, textAlign: TextAlign.end)),
-                  ],
-                ),
+                padding: const EdgeInsets.only(top: AppSpacing.xs),
+                child: Text(context.l10n.rvReasonReferenceTableUnclear, style: secondary),
               ),
           ],
         ],
       ),
+    );
+  }
+}
+
+/// The rows of a read reference table. Values are shown as written; the
+/// unit of the range column goes in its header.
+class _ReferenceTableView extends StatelessWidget {
+  const _ReferenceTableView({required this.table, this.style, this.headerStyle});
+
+  final ReferenceTable table;
+  final TextStyle? style;
+  final TextStyle? headerStyle;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final codes = table.rows.any((r) => r.code != null);
+    final descriptions = table.rows.any((r) => r.description.isNotEmpty);
+    final tableUnit = table.unit?.replaceAll(' ', '').toLowerCase();
+    String rangeOf(ReferenceTableRow r) =>
+        r.unit == null || r.unit!.replaceAll(' ', '').toLowerCase() == tableUnit ? r.range : '${r.range} ${r.unit}';
+    Widget cell(String text, TextStyle? s, {bool bold = false, TextAlign align = TextAlign.start}) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+          child: Text(text, style: bold ? s?.copyWith(fontWeight: FontWeight.w600) : s, textAlign: align),
+        );
+    return Table(
+      key: const ValueKey('reference-table'),
+      defaultVerticalAlignment: TableCellVerticalAlignment.top,
+      border: const TableBorder(horizontalInside: BorderSide(color: AppColors.hairline)),
+      columnWidths: {
+        if (codes) 0: const IntrinsicColumnWidth(),
+        (codes ? 1 : 0): const FlexColumnWidth(3),
+        if (descriptions) (codes ? 2 : 1): const FlexColumnWidth(2),
+      },
+      children: [
+        TableRow(children: [
+          if (codes) cell(l.detRefColCategory, headerStyle),
+          if (descriptions) cell(l.detRefColDescription, headerStyle),
+          cell(table.unit == null ? l.detRefColRange : l.detRefColRangeUnit(table.unit!), headerStyle),
+        ]),
+        for (final r in table.rows)
+          TableRow(children: [
+            if (codes) cell(r.code ?? '', style, bold: true),
+            if (descriptions) cell(r.description, style),
+            cell(rangeOf(r), style),
+          ]),
+      ],
     );
   }
 }

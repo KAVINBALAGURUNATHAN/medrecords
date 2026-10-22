@@ -206,6 +206,25 @@ void main() {
       expect(find.text('Medical Records'), findsOneWidget);
     });
 
+    for (final locale in [AppLanguages.english, AppLanguages.tamil]) {
+      testWidgets('${locale.languageCode} 360dp 1.6x: the Viewing pill is at the end (right) on every main tab',
+          (tester) async {
+        final l = lookupAppLocalizations(locale);
+        await _pump(tester, size: const Size(360, 1600), textScale: 1.6, locale: locale);
+        for (final tab in [l.navToday, l.navRecords, l.navReminders, l.navHealth]) {
+          await _tab(tester, tab);
+          final pill = find.byKey(const ValueKey('activePersonPill'));
+          expect(pill, findsOneWidget, reason: tab);
+          final rect = tester.getRect(pill);
+          expect(rect.right, moreOrLessEquals(360 - AppSpacing.screen, epsilon: 0.5), reason: tab);
+          expect(rect.height, greaterThanOrEqualTo(48), reason: tab);
+          expect(rect.top, greaterThanOrEqualTo(tester.getRect(find.byType(AppBar).hitTestable().first).bottom),
+              reason: '$tab: under the title, on its own row');
+          expect(tester.takeException(), isNull, reason: tab);
+        }
+      });
+    }
+
     testWidgets('the active person survives a restart', (tester) async {
       final store = MemorySecretStore();
       await ActivePerson(store).select(const PersonFilter.person(1));

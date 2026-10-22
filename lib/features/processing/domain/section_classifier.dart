@@ -416,7 +416,8 @@ class SectionClassifier {
   );
   static final _intervalBetween = RegExp(r'^\d+(?:\.\d+)?\s*(?:-|–|—|to)\s*\d+(?:\.\d+)?$', caseSensitive: false);
   static final _plainNumber = RegExp(r'(?<![\w./^])\d+(?:\.\d+)?(?![\w./^])');
-  static final _codeCaps = RegExp(r'^(?:G[1-5][ab]?|A[1-3])(?![\w/])');
+  // A code, or a code run into the next column ("G3aMildly", small print).
+  static final _codeCaps = RegExp(r'^(?:G[1-5][ab]?|A[1-3])(?:(?![\w/])|(?=[A-Z][a-z]))');
   static final _codeWords = RegExp(r'^(?:stage\s*[0-5ivIV]+[ab]?|grade\s*\d+|class\s*[ivIV\d]+)\b', caseSensitive: false);
   static final _bareCode = RegExp(
     r'^(?:(?:G[1-5][ab]?|A[1-3])(?:\s*(?:&|and|,)\s*(?:G[1-5][ab]?|A[1-3]))*|stage\s*[0-5IV]+[ab]?|grade\s*\d+)$',
@@ -470,8 +471,13 @@ class SectionClassifier {
       return row(RowShape.heading);
     }
 
-    final intervalMatch = _interval.firstMatch(text);
-    final withoutIntervals = text.replaceAll(_interval, ' ');
+    // A code row whose columns ran together ("decreased45–59") is read
+    // with the columns apart; [SectionRow.text] stays as written.
+    final probe = _codeCaps.hasMatch(text)
+        ? text.replaceAllMapped(RegExp(r'([A-Za-z]{3,})(?=[≥≤<>=]|\d)'), (m) => '${m[1]} ')
+        : text;
+    final intervalMatch = _interval.firstMatch(probe);
+    final withoutIntervals = probe.replaceAll(_interval, ' ');
     final numbers = _plainNumber.allMatches(withoutIntervals).toList();
     var unit = false;
     var flag = false;
@@ -485,7 +491,7 @@ class SectionClassifier {
       ?numbers.firstOrNull?.start,
       ?intervalMatch?.start,
     ].fold<int?>(null, (a, b) => a == null || b < a ? b : a);
-    final name = text.substring(0, firstNumber ?? text.length).trim();
+    final name = probe.substring(0, firstNumber ?? probe.length).trim();
     final interval = intervalMatch?.group(0)?.trim();
 
     final label = _labelValue.firstMatch(text);

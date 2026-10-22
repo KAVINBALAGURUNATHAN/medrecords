@@ -1,0 +1,39 @@
+SYNTHETIC TEST DATA - NOT A REAL MEDICAL RECORD - FOR APP TESTING ONLY
+Testvale Super Speciality Hospital (A Unit of Fictiva Health Trust), 12 Sample Salai,
+Fictional Nagar, TN - 603100, India Ph 91 44 00001111
+DEPARTMENT OF CARDIOLOGY
+DISCHARGE SUMMARY
+Dr. A Synthcard MD, DM - Consultant Cardiologist        Registrars
+Dr. B Fictiva MD, DM - Consultant Cardiologist        Dr. P Placeholder MD
+Dr. C Samplenath MD, DM - Consultant Cardiologist        Dr. Q Dummyraj MD
+Dr. D Exampleson MD, DM - Consultant Cardiologist
+NAME: MRS. SYNTHIA TESTAMMAL
+AGE/SEX:70Y/F
+HOSP NO: 0900123456
+DEPT: CARDIOLOGY
+WARD: CATH ICU
+CONSULTANT:DR. FICTIVE KANNAN
+DOA:20.06.2024
+CAG:20.06.2024
+DOD:20.06.2024
+DIAGNOSIS:
+1. CAG - Minimal Coronary Artery Disease, Slow flow in LAD & RCA (20.06.2024)
+Normal LV Systolic Function (EF-60%)/ LBBB
+2. Parkinson's Disease
+3. Hypothyroidism - S/P Thyroidectomy
+PROCEDURE DONE: Coronary Angiogram was done on 20.06.2024 which revealed Minimal
+Coronary Artery Disease, Slow flow in LAD & RCA
+BRIEF HISTORY:
+70 year old female, known case of Parkinson's disease and hypothyroidism on regular medication.
+Patient presented to outside hospital with the complaints of chest pain for 15 days.
+ECG showed LBBB. Referred here for further evaluation and management.
+ON EXAMINATION:
+O/E: Patient is conscious, oriented and afebrile.
+S/E: HR- 63bpm
+BP – 130/90 mmHg,
+CVS- S1 S2+
+RS- B/L AE +
+INVESTIGATIONS:
+ECG (20.06.2024): NSR @ 63bpm, LBBB
+ECHO (20.06.2024):No RWMA, Normal LV Systolic Function (EF-60%), Grade I Diastolic Dysfunction, Sclerotic
+Aortic Valve, Grade I AR, Grade II MR, Trivial TR with normal PAP (TRPG-20mmHg), No Clot/PE

@@ -255,7 +255,7 @@ def test_follow_up_time_is_an_optional_field_in_schema_version_1():
     assert props["follow_up_time"] == props["follow_up_date"]
     assert "follow_up_time" not in REPLY_JSON_SCHEMA["required"]
     assert set(F_FIELDS) <= set(REPLY_JSON_SCHEMA["required"])
-    assert OPTIONAL_F_FIELDS == ["follow_up_time", "follow_up_kind", "date_label"]
+    assert OPTIONAL_F_FIELDS == ["follow_up_time", "follow_up_kind", "date_label", "patient_id_number", "visit_id"]
     # Replies with and without the new field are both accepted.
     assert validate_reply(REPLY) == REPLY
     with_time = {**REPLY, "follow_up_time": {"status": "FOUND", "value": "10:30", "evidence": "10:30 AM"}}

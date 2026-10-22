@@ -89,7 +89,7 @@ int ungroundedFound(ExtractedRecord r, String text) {
   final dates = RuleBasedMedicalExtractor.datesWritten(text);
   var n = 0;
   for (final f in [
-    r.title, r.doctor, r.hospital, r.patientName, r.patientAge, r.patientSex, r.patientIdNumber, r.visitId, //
+    r.title, r.doctor, r.hospital, r.patientName, r.patientAge, r.patientSex, //
     r.facilityLocation, r.department, r.diagnosis, r.notes, r.followUpInstructions, r.testsOrdered,
   ]) {
     if (f.isFound && !v.inSource(f.value)) n++;

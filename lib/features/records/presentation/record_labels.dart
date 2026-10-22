@@ -59,6 +59,13 @@ String documentDateKindLabel(DocumentDateKind kind, AppLocalizations l) => switc
       DocumentDateKind.issue => l.recKindPrinted,
     };
 
+/// How a diagnosis is printed: on admission / provisional / final.
+String diagnosisStageLabel(DiagnosisStage stage, AppLocalizations l) => switch (stage) {
+      DiagnosisStage.admission => l.dsStageAdmission,
+      DiagnosisStage.provisional => l.dsStageProvisional,
+      DiagnosisStage.finalDiagnosis => l.dsStageFinal,
+    };
+
 /// How a document's details were read; null when nothing to say.
 String? extractionLabel(ExtractionSource? source, ExtractionEngine? engine, AppLocalizations l) {
   if (engine == ExtractionEngine.cloudAi) return l.recSourceCloud;

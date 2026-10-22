@@ -562,7 +562,8 @@ class _TimelineList extends StatelessWidget {
     // Entries fade up once, staggered, when the list first appears.
     return StaggerScope(
       child: ListView.builder(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.xs, AppSpacing.screen, AppSpacing.fabClearance),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.screen, AppSpacing.xs, AppSpacing.screen, AppSpacing.fabClearance + MediaQuery.paddingOf(context).bottom),
       itemCount: items.length,
       itemBuilder: (context, i) => StaggerItem(
         index: i,

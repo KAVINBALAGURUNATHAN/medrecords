@@ -60,6 +60,7 @@ settings screen is "அமைப்புகள்".
 | Bill / Invoice | பில் | | |
 | Scan / Imaging | ஸ்கேன் | | |
 | Discharge summary | டிஸ்சார்ஜ் சுருக்கம் | | |
+| Clinical summary (discharge) | மருத்துவச் சுருக்கம் | | admission date = மருத்துவமனையில் சேர்ந்த தேதி; discharge date = டிஸ்சார்ஜ் தேதி |
 | Doctor | டாக்டர் | மருத்துவர் | |
 | Hospital / clinic | மருத்துவமனை / கிளினிக் | | |
 | Patient | நோயாளி | | |
@@ -97,6 +98,7 @@ settings screen is "அமைப்புகள்".
 | Instructions | அறிவுரைகள் | குறிப்புகள் (for instructions) | "Notes" stays குறிப்புகள் |
 | As prescribed (by Dr X on date) | (date அன்று) (Dr X) எழுதியபடி | எழுதப்பட்டது, எழுதியது | |
 | Test (lab) / Test result | பரிசோதனை / பரிசோதனை முடிவு | | |
+| Blood chemistry (Health test group) | இரத்த வேதியியல் | | tests shared by kidney and liver reports (albumin, total protein, globulin, A/G ratio) when the report names no panel |
 | Repeat test | மீண்டும் பரிசோதனை | | |
 | Result / Unit / Method / Specimen | முடிவு / அலகு / முறை / மாதிரி | | |
 | Reference range / range on report | வரம்பு; ரிப்போர்ட்டில் உள்ள வரம்பு | சாதாரண அளவு, ரேஞ்ச், ரிப்போர்ட்டில் உள்ள அளவு | the app must not say what is "normal" |

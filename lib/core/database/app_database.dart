@@ -15,6 +15,7 @@ import '../../features/emergency/data/emergency_table.dart';
 import '../../features/medicines/data/medicines_tables.dart';
 import '../../features/records/data/hospitals_table.dart';
 import '../../features/records/domain/hospital_name.dart';
+import '../../features/documents/domain/hospital_identifiers.dart';
 import 'app_database.steps.dart';
 
 part 'app_database.g.dart';
@@ -24,6 +25,7 @@ part 'app_database.g.dart';
   // (referenced tables first) and deleted in reverse.
   tables: [
     People, Hospitals, HospitalVisits, Documents, ReferenceSections, LabResults, Medicines, ImagingReports, MedicalBills, BillItems, //
+    DischargeDetails, DischargeItems,
     MedicationPlans, Reminders, EmergencyInfo, Appointments, DoseLog,
   ],
 )
@@ -56,7 +58,7 @@ class AppDatabase extends _$AppDatabase {
   /// Bump this and add a step in [migration] for every schema change.
   /// Then run: dart run drift_dev make-migrations
   @override
-  int get schemaVersion => 18;
+  int get schemaVersion => 19;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -224,6 +226,21 @@ class AppDatabase extends _$AppDatabase {
             // NULL (unknown) and keep today's behaviour; nothing is guessed.
             await m.addColumn(schema.documents, schema.documents.documentDateKind);
           },
+          from18To19: (m, schema) async {
+            // Discharge summary details and listed items: new, empty
+            // tables; existing records are not re-read and nothing is
+            // backfilled. Medicines get an optional route (NULL for
+            // existing rows).
+            await m.createTable(schema.dischargeDetails);
+            await m.createTable(schema.dischargeItems);
+            await m.createIndex(schema.dischargeItemsDocumentIdIdx);
+            await m.addColumn(schema.medicines, schema.medicines.route);
+            // Hospital identifiers are no longer kept: the stored values
+            // are deleted and labelled values in the stored text redacted.
+            // Every other value of every row is unchanged. The encrypted
+            // original files are not modified.
+            await removeHospitalIdentifiers(m.database);
+          },
         ),
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');
@@ -358,5 +375,24 @@ Future<void> backfillHospitals(GeneratedDatabase db) async {
   }
   for (final MapEntry(:key, :value) in apptKeys.entries) {
     await db.customStatement('UPDATE appointments SET hospital_id = ? WHERE id = ?', [ids[value], key]);
+  }
+}
+
+/// v19: deletes hospital identifiers (UHID / MR / IP / visit numbers):
+/// documents.patient_id_number and visit_id become NULL for every row, and
+/// labelled identifier values in documents.extracted_text are replaced by
+/// "[removed]" ([redactHospitalIdentifiers]). Nothing else is changed.
+Future<void> removeHospitalIdentifiers(GeneratedDatabase db) async {
+  await db.customStatement(
+    'UPDATE documents SET patient_id_number = NULL, visit_id = NULL '
+    'WHERE patient_id_number IS NOT NULL OR visit_id IS NOT NULL',
+  );
+  final rows = await db.customSelect('SELECT id, extracted_text FROM documents WHERE extracted_text IS NOT NULL').get();
+  for (final r in rows) {
+    final text = r.read<String>('extracted_text');
+    final redacted = redactHospitalIdentifiers(text);
+    if (redacted != text) {
+      await db.customStatement('UPDATE documents SET extracted_text = ? WHERE id = ?', [redacted, r.read<int>('id')]);
+    }
   }
 }

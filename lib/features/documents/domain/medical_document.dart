@@ -47,8 +47,6 @@ class MedicalDocument {
     this.patientName,
     this.patientAge,
     this.patientSex,
-    this.patientIdNumber,
-    this.visitId,
     this.department,
     this.diagnosis,
     this.notes,
@@ -62,6 +60,7 @@ class MedicalDocument {
     this.extractedText,
     this.extractionSource,
     this.extractionEngine,
+    this.contentHash,
     this.personId,
     this.hospitalId,
     this.hospitalVisitId,
@@ -70,6 +69,7 @@ class MedicalDocument {
     this.medicines = const [],
     this.imaging,
     this.bill,
+    this.discharge,
   });
 
   final int id;
@@ -116,11 +116,6 @@ class MedicalDocument {
   /// Sex as written; null unless the document states it.
   final String? patientSex;
 
-  /// UHID / MR number as written.
-  final String? patientIdNumber;
-
-  /// Visit / encounter ID as written.
-  final String? visitId;
   final String? department;
   final String? diagnosis;
   final String? notes;
@@ -148,6 +143,10 @@ class MedicalDocument {
 
   /// What suggested the details (rules / on-device AI / cloud AI).
   final ExtractionEngine? extractionEngine;
+
+  /// SHA-256 of the original file; the same file saved twice has the same
+  /// hash. Null for records saved without one.
+  final String? contentHash;
   final List<LabResult> labResults;
 
   /// Reference information printed by the lab (not the patient's results). (v17)
@@ -155,6 +154,9 @@ class MedicalDocument {
   final List<Medicine> medicines;
   final ImagingReport? imaging;
   final MedicalBill? bill;
+
+  /// Discharge summary details (v19); null when none were saved.
+  final DischargeSummaryDetails? discharge;
 
   /// Opaque reference understood only by the DocumentFileStore.
   /// Not an absolute path (iOS changes the app container path between
@@ -190,8 +192,6 @@ class NewDocumentMetadata {
     this.patientName,
     this.patientAge,
     this.patientSex,
-    this.patientIdNumber,
-    this.visitId,
     this.department,
     this.diagnosis,
     this.notes,
@@ -213,6 +213,7 @@ class NewDocumentMetadata {
     this.medicines = const [],
     this.imaging,
     this.bill,
+    this.discharge,
     this.identity,
   });
 
@@ -252,11 +253,6 @@ class NewDocumentMetadata {
   /// Sex as written; null unless the document states it.
   final String? patientSex;
 
-  /// UHID / MR number as written.
-  final String? patientIdNumber;
-
-  /// Visit / encounter ID as written.
-  final String? visitId;
   final String? department;
   final String? diagnosis;
   final String? notes;
@@ -295,4 +291,7 @@ class NewDocumentMetadata {
   final List<Medicine> medicines;
   final ImagingReport? imaging;
   final MedicalBill? bill;
+
+  /// Discharge summary details (v19); saved only for discharge summaries.
+  final DischargeSummaryDetails? discharge;
 }

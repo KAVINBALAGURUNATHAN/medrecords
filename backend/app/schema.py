@@ -19,8 +19,6 @@ F_FIELDS = [
     "patient",
     "patient_age",
     "patient_sex",
-    "patient_id_number",
-    "visit_id",
     "hospital",
     "facility_location",
     "department",
@@ -38,6 +36,11 @@ OPTIONAL_F_FIELDS = [
     "follow_up_time",
     "follow_up_kind",
     "date_label",
+    # No longer asked for: hospital identifiers are never kept. Still
+    # accepted (optional) so replies from older prompts validate; the app
+    # ignores them.
+    "patient_id_number",
+    "visit_id",
 ]
 
 DOCUMENT_TYPES = [

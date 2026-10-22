@@ -93,4 +93,54 @@ void main() {
     final row = await db.customSelect('SELECT ${DriftRecordsBrowser.eventDateSql} AS e FROM documents d').getSingle();
     expect(row.readNullable<DateTime>('e'), isNull);
   });
+
+  test('discharge summaries: the discharge date wins (SQL = Dart) for every kind x printed date', () async {
+    final printed = DateTime(2026, 3, 5);
+    final discharge = DateTime(2026, 3, 12);
+    final admission = DateTime(2026, 3, 2);
+    final cases = <(int, DocumentDateKind?, DateTime?, DateTime?)>[];
+    var id = 0;
+    for (final kind in <DocumentDateKind?>[null, ...DocumentDateKind.values]) {
+      for (final doc in [null, printed]) {
+        for (final dis in [null, discharge]) {
+          cases.add((++id, kind, doc, dis));
+        }
+      }
+    }
+    await db.batch((b) {
+      for (final (id, kind, doc, dis) in cases) {
+        b.insert(
+          db.documents,
+          DocumentsCompanion.insert(
+            id: Value(id),
+            documentType: DocumentType.dischargeSummary.name,
+            title: 'Synthetic $id',
+            filePath: 'f$id.pdf',
+            fileKind: 'pdf',
+            documentDate: Value(doc),
+            documentDateKind: Value(kind?.dbValue),
+          ),
+        );
+        // Admission date only: never the event date.
+        b.insert(
+          db.dischargeDetails,
+          DischargeDetailsCompanion.insert(documentId: Value(id), admissionDate: Value(admission), dischargeDate: Value(dis)),
+        );
+      }
+    });
+    final rows = await db.customSelect('SELECT d.id, ${DriftRecordsBrowser.eventDateSql} AS e FROM documents d').get();
+    final sql = {for (final r in rows) r.read<int>('id'): r.readNullable<DateTime>('e')};
+    for (final (id, kind, doc, dis) in cases) {
+      final expected = relevantDateFor(
+        RecordCategory.forType(DocumentType.dischargeSummary, hasMedicines: false),
+        type: DocumentType.dischargeSummary,
+        documentDate: doc,
+        documentDateKind: kind,
+        dischargeDate: dis,
+      );
+      expect(sql[id], expected.date, reason: 'kind=$kind doc=$doc discharge=$dis');
+      expect(expected.date, dis ?? doc);
+      if (dis != null) expect(expected.kind, DateKind.dischargeDate);
+    }
+  });
 }

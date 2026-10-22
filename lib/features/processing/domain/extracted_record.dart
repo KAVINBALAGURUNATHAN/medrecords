@@ -73,8 +73,6 @@ class ExtractedRecord {
     this.date = const ExtractedField.missing(),
     this.dateKind,
     this.reportDate = const ExtractedField.missing(),
-    this.patientIdNumber = const ExtractedField.missing(),
-    this.visitId = const ExtractedField.missing(),
     this.doctor = const ExtractedField.missing(),
     this.doctorRole,
     this.doctorSourceLabel,
@@ -95,6 +93,7 @@ class ExtractedRecord {
     this.medicines = const [],
     this.imaging = const ExtractedField.missing(),
     this.bill = const ExtractedField.missing(),
+    this.discharge = const ExtractedDischarge(),
   });
 
   /// Marker reason of [ExtractedRecord.empty] (a const record). The review
@@ -125,11 +124,6 @@ class ExtractedRecord {
   /// "Reported" date, when written separately from the document date.
   final ExtractedField<DateTime> reportDate;
 
-  /// UHID / MR number as written.
-  final ExtractedField<String> patientIdNumber;
-
-  /// Visit / encounter ID as written.
-  final ExtractedField<String> visitId;
   final ExtractedField<String> doctor;
 
   /// The doctor's role exactly as the document states it ("Referring
@@ -172,6 +166,13 @@ class ExtractedRecord {
   final ExtractedField<ImagingReport> imaging;
   final ExtractedField<MedicalBill> bill;
 
+  /// Discharge summary details (v19), read from labelled sections of any
+  /// document; used (shown, counted and saved) only when the type is a
+  /// discharge summary, so a corrected type keeps them.
+  final ExtractedDischarge discharge;
+
+  bool get _isDischarge => type.value == DocumentType.dischargeSummary;
+
   /// The same record with the given parts replaced (used by the
   /// deterministic checks and page provenance).
   ExtractedRecord copyWith({
@@ -187,8 +188,6 @@ class ExtractedRecord {
     date: date ?? this.date,
     dateKind: dateKind,
     reportDate: reportDate ?? this.reportDate,
-    patientIdNumber: patientIdNumber,
-    visitId: visitId,
     doctor: doctor,
     doctorRole: doctorRole,
     doctorSourceLabel: doctorSourceLabel,
@@ -209,10 +208,11 @@ class ExtractedRecord {
     medicines: medicines ?? this.medicines,
     imaging: imaging,
     bill: bill,
+    discharge: discharge,
   );
 
   List<ExtractedField<Object>> get _scalarFields => [
-        title, date, reportDate, patientIdNumber, visitId, doctor, hospital, patientName, patientAge, patientSex, facilityLocation, department, diagnosis,
+        title, date, reportDate, doctor, hospital, patientName, patientAge, patientSex, facilityLocation, department, diagnosis,
         notes, followUpDate, followUpTime, followUpInstructions, testsOrdered, imaging, bill,
       ];
 
@@ -220,7 +220,8 @@ class ExtractedRecord {
   int get fieldCount =>
       _scalarFields.where((f) => !f.isMissing).length +
       labResults.length +
-      medicines.length;
+      medicines.length +
+      (_isDischarge ? discharge.fieldCount : 0);
 
   /// Fields and rows the user has to confirm before saving.
   int get uncertainCount =>
@@ -228,5 +229,52 @@ class ExtractedRecord {
       _scalarFields.where((f) => f.isUncertain).length +
       labResults.where((i) => i.isUncertain).length +
       referenceSections.where((i) => i.isUncertain).length +
-      medicines.where((i) => i.isUncertain).length;
+      medicines.where((i) => i.isUncertain).length +
+      (_isDischarge ? discharge.uncertainCount : 0);
+}
+
+/// Discharge summary details as read, BEFORE the user verified them.
+/// Every value comes from its own printed label or section heading.
+class ExtractedDischarge {
+  const ExtractedDischarge({
+    this.admissionDate = const ExtractedField.missing(),
+    this.dischargeDate = const ExtractedField.missing(),
+    this.ward = const ExtractedField.missing(),
+    this.briefHistory = const ExtractedField.missing(),
+    this.presentingComplaints = const ExtractedField.missing(),
+    this.pastHistory = const ExtractedField.missing(),
+    this.hospitalCourse = const ExtractedField.missing(),
+    this.examination = const ExtractedField.missing(),
+    this.vitals = const ExtractedField.missing(),
+    this.dischargeCondition = const ExtractedField.missing(),
+    this.items = const [],
+  });
+
+  final ExtractedField<DateTime> admissionDate;
+  final ExtractedField<DateTime> dischargeDate;
+  final ExtractedField<String> ward;
+  final ExtractedField<String> briefHistory;
+  final ExtractedField<String> presentingComplaints;
+  final ExtractedField<String> pastHistory;
+  final ExtractedField<String> hospitalCourse;
+  final ExtractedField<String> examination;
+  final ExtractedField<String> vitals;
+  final ExtractedField<String> dischargeCondition;
+
+  /// Diagnoses, procedures, ECG / ECHO and other investigation findings
+  /// and follow-up instructions, in printed order.
+  final List<ExtractedItem<DischargeItem>> items;
+
+  List<ExtractedField<Object>> get scalars => [
+        admissionDate, dischargeDate, ward, briefHistory, presentingComplaints, pastHistory, hospitalCourse,
+        examination, vitals, dischargeCondition,
+      ];
+
+  List<ExtractedItem<DischargeItem>> of(DischargeItemKind kind) => [
+        for (final i in items)
+          if (i.value.kind == kind) i,
+      ];
+
+  int get fieldCount => scalars.where((f) => !f.isMissing).length + items.length;
+  int get uncertainCount => scalars.where((f) => f.isUncertain).length + items.where((i) => i.isUncertain).length;
 }

@@ -42,6 +42,18 @@
 # no Java/Kotlin classes involved, so no keep rules are needed. Native
 # libraries are not touched by R8.
 
+# ML Kit text recognition (on-device OCR). ML Kit registers its components
+# and loads its models by reflection; without these rules R8 strips or renames
+# them and every recognizer call fails with a NullPointerException in release
+# builds only ("Text recognition failed or is not available on this device").
+-keep class com.google.mlkit.** { *; }
+-keep class com.google.android.gms.internal.mlkit_vision_text_common.** { *; }
+-keep class com.google.android.gms.internal.mlkit_vision_text_bundled_common.** { *; }
+-keep class com.google.android.gms.internal.mlkit_vision_common.** { *; }
+-keep class com.google.android.gms.internal.mlkit_common.** { *; }
+-keep class com.google_mlkit_text_recognition.** { *; }
+-keep class com.google_mlkit_commons.** { *; }
+
 # ---------------------------------------------------------------------------
 # Classes referenced but not shipped (optional features we do not use).
 # ---------------------------------------------------------------------------

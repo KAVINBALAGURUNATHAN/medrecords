@@ -95,7 +95,8 @@ class RecordsModeSwitch extends StatelessWidget {
     }
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.xs, AppSpacing.screen, AppSpacing.sm),
+      // A little more air under the switch than above it, before the cards.
+      padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.xs, AppSpacing.screen, AppSpacing.md),
       child: Semantics(
         label: l.recViewSwitchLabel,
         container: true,
@@ -259,7 +260,7 @@ class FamilyList extends StatelessWidget {
                     key: ValueKey('familyRow-${s.personId ?? 'unassigned'}'),
                     icon: s.personId == null ? AppIcons.personSearch : AppIcons.person,
                     title: name,
-                    lines: [l.recCount(s.total)],
+                    count: s.total,
                     onTap: () => onOpen(s.filter, name),
                     footer: s.total == 0
                         ? null
@@ -372,7 +373,8 @@ class _PersonCategoriesViewState extends State<PersonCategoriesView> {
                 key: ValueKey('categoryTile-${c.name}'),
                 icon: c.icon,
                 title: c.label(l),
-                lines: [c.hint(l), l.recCount(data.counts[c] ?? 0)],
+                lines: [c.hint(l)],
+                count: data.counts[c] ?? 0,
                 onTap: () => _open(c),
               ),
             // Every category at once, by hospital (not a third mode).
@@ -380,7 +382,8 @@ class _PersonCategoriesViewState extends State<PersonCategoriesView> {
               key: const ValueKey('allByHospitalTile'),
               icon: AppIcons.hospitalBuilding,
               title: l.recByHospitalTitle,
-              lines: [l.recByHospitalHint, l.recCount(total)],
+              lines: [l.recByHospitalHint],
+              count: total,
               onTap: () => _open(null),
             ),
           ],

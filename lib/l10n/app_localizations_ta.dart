@@ -1683,7 +1683,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get detMoreDetailsHint =>
-      'பதிவு விவரங்கள், அடையாள எண்கள், ஆவணத்திலிருந்து படித்த எழுத்துகள்';
+      'பதிவு விவரங்கள், ஆவணத்திலிருந்து படித்த எழுத்துகள்';
 
   @override
   String get detType => 'வகை';
@@ -1719,12 +1719,6 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get detGender => 'பாலினம்';
-
-  @override
-  String get detPatientId => 'மருத்துவமனை நோயாளி எண் (UHID / MR எண்)';
-
-  @override
-  String get detVisitId => 'வருகை எண்';
 
   @override
   String get detFileType => 'கோப்பு வகை';
@@ -1957,6 +1951,20 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get detReferenceInfoHint =>
       'ஒப்பிட்டுப் பார்க்க லேப் அச்சிட்டது. இவை உங்கள் முடிவுகள் அல்ல.';
+
+  @override
+  String get detRefColCategory => 'வகை';
+
+  @override
+  String get detRefColDescription => 'விவரம்';
+
+  @override
+  String get detRefColRange => 'வரம்பு';
+
+  @override
+  String detRefColRangeUnit(String unit) {
+    return 'வரம்பு ($unit)';
+  }
 
   @override
   String get navToday => 'இன்று';
@@ -5267,9 +5275,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get rvPatientName => 'நோயாளியின் பெயர்';
 
   @override
-  String get rvPatientIdShort => 'UHID / MR எண்';
-
-  @override
   String get rvSectionDoctor => 'டாக்டர் & மருத்துவமனை';
 
   @override
@@ -5663,6 +5668,10 @@ class AppLocalizationsTa extends AppLocalizations {
       'இது ஒப்பிட்டுப் பார்க்க லேப் அச்சிட்ட தகவல் போலத் தெரிகிறது. இவை உங்கள் முடிவுகள் அல்ல என்பதைச் சரிபாருங்கள்.';
 
   @override
+  String get rvReasonReferenceTableUnclear =>
+      'இந்த அட்டவணையின் சில வரிகள் தெளிவாகப் படிக்கப்படவில்லை. அசல் ஆவணத்துடன் ஒப்பிட்டுப் பாருங்கள்.';
+
+  @override
   String rvDateKindAsPrinted(String kind) {
     return '$kind (ஆவணத்தில் உள்ளபடி)';
   }
@@ -5673,6 +5682,146 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get rvDateKindHint =>
       'விருப்பம் இருந்தால் மட்டும். இந்தத் தேதி எதைக் குறிக்கிறது என்று தெரிந்தால் தேர்வு செய்யுங்கள்.';
+
+  @override
+  String rvReasonConflictingDates(String dates) {
+    return 'இதற்கு வெவ்வேறு தேதிகள் அச்சிடப்பட்டுள்ளன ($dates). எது சரி எனச் சரிபாருங்கள்.';
+  }
+
+  @override
+  String get rvReasonAbbreviationAmbiguous =>
+      'இந்தச் சுருக்கெழுத்துக்குப் பல பொருள்கள் இருக்கலாம். அசல் ஆவணத்துடன் ஒப்பிட்டுப் பாருங்கள்.';
+
+  @override
+  String get rvReasonAbbreviationUnknown =>
+      'தெரியாத சுருக்கெழுத்து; எழுதியபடியே வைக்கப்பட்டுள்ளது. அசல் ஆவணத்துடன் ஒப்பிட்டுப் பாருங்கள்.';
+
+  @override
+  String get dsClinicalSummary => 'மருத்துவச் சுருக்கம்';
+
+  @override
+  String get dsAdmissionDate => 'மருத்துவமனையில் சேர்ந்த தேதி';
+
+  @override
+  String get dsDischargeDate => 'டிஸ்சார்ஜ் தேதி';
+
+  @override
+  String get dsWard => 'வார்டு';
+
+  @override
+  String get dsBriefHistory => 'சுருக்கமான வரலாறு';
+
+  @override
+  String get dsPresentingComplaints => 'வந்தபோது இருந்த பிரச்சினைகள்';
+
+  @override
+  String get dsPastHistory => 'முந்தைய உடல்நல வரலாறு';
+
+  @override
+  String get dsHospitalCourse => 'மருத்துவமனையில் அளித்த சிகிச்சை';
+
+  @override
+  String get dsExamination => 'பரிசோதனையில் கண்டவை';
+
+  @override
+  String get dsVitals => 'முக்கிய உடல் அளவீடுகள் (BP, நாடி)';
+
+  @override
+  String get dsDischargeCondition => 'டிஸ்சார்ஜின்போது இருந்த நிலை';
+
+  @override
+  String get dsDiagnoses => 'நோயறிதல்கள்';
+
+  @override
+  String dsDiagnosisN(int n) {
+    return 'நோயறிதல் $n';
+  }
+
+  @override
+  String get dsProcedures => 'செய்யப்பட்ட சிகிச்சை முறைகள்';
+
+  @override
+  String dsProcedureN(int n) {
+    return 'சிகிச்சை முறை $n';
+  }
+
+  @override
+  String get dsEcgEcho => 'ECG மற்றும் ECHO';
+
+  @override
+  String dsEcgN(int n) {
+    return 'ECG $n';
+  }
+
+  @override
+  String dsEchoN(int n) {
+    return 'ECHO $n';
+  }
+
+  @override
+  String get dsInvestigations => 'பிற பரிசோதனைகள்';
+
+  @override
+  String dsInvestigationN(int n) {
+    return 'பரிசோதனை $n';
+  }
+
+  @override
+  String get dsFollowUpInstructions => 'மறு வருகை அறிவுரைகள்';
+
+  @override
+  String dsInstructionN(int n) {
+    return 'அறிவுரை $n';
+  }
+
+  @override
+  String get dsMedicinesAtDischarge => 'டிஸ்சார்ஜின்போது தந்த மருந்துகள்';
+
+  @override
+  String get dsAsWritten => 'எழுதியபடி';
+
+  @override
+  String get dsFindings => 'கண்டவை (Findings)';
+
+  @override
+  String get dsItemDate => 'தேதி';
+
+  @override
+  String get dsStageAdmission => 'சேர்ந்தபோது';
+
+  @override
+  String get dsStageProvisional => 'தற்காலிகம்';
+
+  @override
+  String get dsStageFinal => 'இறுதி';
+
+  @override
+  String get dsStageLabel => 'நோயறிதல் வகை';
+
+  @override
+  String get dsAddDiagnosis => 'நோயறிதலைச் சேர்';
+
+  @override
+  String get dsAddProcedure => 'சிகிச்சை முறையைச் சேர்';
+
+  @override
+  String get dsAddEcg => 'ECG சேர்';
+
+  @override
+  String get dsAddEcho => 'ECHO சேர்';
+
+  @override
+  String get dsAddInvestigation => 'பரிசோதனையைச் சேர்';
+
+  @override
+  String get dsAddInstruction => 'அறிவுரையைச் சேர்';
+
+  @override
+  String get dsNoneFound =>
+      'ஆவணத்தில் எதுவும் கிடைக்கவில்லை. எழுதியிருந்தால் சேருங்கள்.';
+
+  @override
+  String get dsRoute => 'எடுக்கும் வழி';
 
   @override
   String get settingsTitle => 'அமைப்புகள்';
@@ -6263,6 +6412,9 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get trendsGroupVitaminsMinerals => 'வைட்டமின்கள், தாதுக்கள்';
+
+  @override
+  String get trendsGroupBloodChemistry => 'இரத்த வேதியியல்';
 
   @override
   String get trendsGroupOther => 'மற்றவை';

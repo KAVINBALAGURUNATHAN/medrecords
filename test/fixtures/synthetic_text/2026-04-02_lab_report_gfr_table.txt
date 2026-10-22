@@ -1,0 +1,113 @@
+Test Name Result Unit Bio. Ref. Interval Method
+UREA. , SERUM 21.40 mg/dL 17-43 Calculated
+BLOOD UREA NITROGEN , SERUM 10.0 mg/dL 8.0 - 23.0 Calculated
+Test Name Result Unit Bio. Ref. Interval Method
+BUN/CREATININE RATIO , SERUM
+BLOOD UREA NITROGEN 10.0 mg/dL 8.0 - 23.0 Calculated
+CREATININE 0.68 mg/dL 0.5-1 Jaffe
+.eGFR - ESTIMATED GLOMERULAR
+FILTRATION RATE
+91.20 mL/min/1.73m² >60 CKD-EPI Formula 2021
+BUN / CREATININE RATIO 14.71 Calculated
+Test Name Result Unit Bio. Ref. Interval Method
+CREATININE , SERUM 0.68 mg/dL 0.5-1 Jaffe
+.eGFR - ESTIMATED GLOMERULAR
+FILTRATION RATE , SERUM
+91.20 mL/min/1.73m² >60 CKD-EPI Formula 2021
+Patient Name : Test Person (Synthetic)
+Age/Gender : 60 Y 0 M 0 D /F
+UHID/MR No : TST.0000000001
+Visit ID : TSTVISIT00001
+Ref Doctor : Dr.SELF
+IP/OP NO :
+Collected : 02/Apr/2026 09:10AM
+Received : 02/Apr/2026 01:20PM
+Reported : 02/Apr/2026 03:45PM
+Status : Final Report
+Client Name : TEST CLIENT
+Center location : Testville
+DEPARTMENT OF BIOCHEMISTRY
+KIDNEY FUNCTION SCREEN SIN No:TS00000001
+This test has been performed at Testville Diagnostics, Central Laboratory, Testville
+Page 1 of 4
+
+Test Name Result Unit Bio. Ref. Interval Method
+ELECTROLYTES - SERUM , SERUM
+SODIUM 139 mmol/L 136-146 ISE (Indirect)
+POTASSIUM 4.2 mmol/L 3.5-5.1 ISE (Indirect)
+CHLORIDE 103 mmol/L 98-106 ISE (Indirect)
+Patient Name : Test Person (Synthetic)
+Age/Gender : 60 Y 0 M 0 D /F
+UHID/MR No : TST.0000000001
+Visit ID : TSTVISIT00001
+Ref Doctor : Dr.SELF
+IP/OP NO :
+Collected : 02/Apr/2026 09:10AM
+Received : 02/Apr/2026 01:20PM
+Reported : 02/Apr/2026 03:45PM
+Status : Final Report
+Client Name : TEST CLIENT
+Center location : Testville
+DEPARTMENT OF BIOCHEMISTRY
+KIDNEY FUNCTION SCREEN SIN No:TS00000001
+This test has been performed at Testville Diagnostics, Central Laboratory, Testville
+Page 2 of 4
+
+Test Name Result Unit Bio. Ref. Interval Method
+ESTIMATED GLOMERULAR FILTRATION RATE (EGFR) WITH CREATININE , SERUM
+CREATININE 0.68 mg/dL 0.5-1 Jaffe
+eGFR - ESTIMATED GLOMERULAR
+FILTRATION RATE
+91.20 mL/min/1.73m² >60 CKD-EPI Formula
+Comment:
+This table shows prognosis of chronic kidney disease (CKD) by eGFR:
+GFR Category Description GFR Range (mL/min/1.73 m²)
+G1 & G2 Normal ≥ 60
+G3a Mildly to moderately decreased 45–59
+G3b Moderately to severely decreased 30-44
+G4 Severely decreased 15-29
+G5 Kidney failure < 15
+Reference:
+Kidney Disease: Improving Global Outcomes (KDIGO) Diabetes Work Group. (2022). KDIGO 2022 Clinical Practice Guideline
+for Diabetes Management in Chronic Kidney Disease. Kidney International, 102(5S), S1–S127.
+https://doi.org/10.1016/j.kint.2022.07.001
+Patient Name : Test Person (Synthetic)
+Age/Gender : 60 Y 0 M 0 D /F
+UHID/MR No : TST.0000000001
+Visit ID : TSTVISIT00001
+Ref Doctor : Dr.SELF
+IP/OP NO :
+Collected : 02/Apr/2026 09:10AM
+Received : 02/Apr/2026 01:20PM
+Reported : 02/Apr/2026 03:45PM
+Status : Final Report
+Client Name : TEST CLIENT
+Center location : Testville
+DEPARTMENT OF BIOCHEMISTRY
+KIDNEY FUNCTION SCREEN SIN No:TS00000001
+This test has been performed at Testville Diagnostics, Central Laboratory, Testville
+Page 3 of 4
+
+Test Name Result Unit Bio. Ref. Interval Method
+PROTEIN TOTAL (PROTEIN, ALBUMIN, GLOBULIN, A/G) , SERUM
+PROTEIN, TOTAL 7.10 g/dL 6.7-8.3 Biuret
+ALBUMIN 4.30 g/dL 3.80-4.40 Bromo Cresol Green
+GLOBULIN 2.80 g/dL 2.0-3.5 Calculated
+A/G RATIO 1.54 0.9-2.0 Calculated
+*** End Of Report ***
+Patient Name : Test Person (Synthetic)
+Age/Gender : 60 Y 0 M 0 D /F
+UHID/MR No : TST.0000000001
+Visit ID : TSTVISIT00001
+Ref Doctor : Dr.SELF
+IP/OP NO :
+Collected : 02/Apr/2026 09:10AM
+Received : 02/Apr/2026 01:20PM
+Reported : 02/Apr/2026 03:45PM
+Status : Final Report
+Client Name : TEST CLIENT
+Center location : Testville
+DEPARTMENT OF BIOCHEMISTRY
+KIDNEY FUNCTION SCREEN SIN No:TS00000001
+This test has been performed at Testville Diagnostics, Central Laboratory, Testville
+Page 4 of 4

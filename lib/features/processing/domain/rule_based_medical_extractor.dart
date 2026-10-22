@@ -6,8 +6,11 @@ import '../../trends/domain/test_groups.dart';
 import 'document_classifier.dart';
 import 'extracted_record.dart';
 import 'medical_info_extractor.dart';
+import 'medical_label_registry.dart';
 import 'record_checks.dart';
 import '../../../l10n/l10n.dart';
+
+part 'discharge_summary_reader.dart';
 
 /// Rule-based extraction of explicitly written information.
 ///
@@ -58,9 +61,13 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
     final hospitalPick = _hospitalPick(_hospital(fields, lines), printedHospitals(rawText, context.pageStartLines));
     final hospital = hospitalPick?.name;
     final doctor = _doctor(fields, lines);
+    // Discharge summary details: read for every document, used only when
+    // the type is (or is corrected to) a discharge summary.
+    final discharge = _DischargeReader(lines, check, rawText: rawText, fields: fields).read();
+    final isDischarge = type == DocumentType.dischargeSummary;
     final imaging = _imaging(lines, sections);
     final bill = _bill(fields, lines);
-    final ExtractedField<DateTime> dateField = date == null
+    ExtractedField<DateTime> dateField = date == null
         ? const ExtractedField.missing()
         : date.ambiguous
             ? ExtractedField.uncertain(date.value,
@@ -70,6 +77,36 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
                     reason: currentL10n.rvReasonUnlabelledDate)
                 : _twoDigitYearCheck(check.date(date.value, date.sourceLine), date.sourceLine,
                     futureAllowed: type == DocumentType.appointment);
+    var dateKind = date == null ? null : DocumentDateKind.fromPrintedLabel(date.label);
+    // A discharge summary with no printed document date: its discharge
+    // date ("DOD") is the date on it, also over a date read without a label.
+    if (isDischarge && (dateField.isMissing || date?.labelled == false) &&
+        !discharge.details.dischargeDate.isMissing) {
+      dateField = discharge.details.dischargeDate;
+      dateKind = DocumentDateKind.discharge;
+    }
+    // The treating consultant only from consultant / treating / under
+    // labels; a referring doctor keeps its own role; never a letterhead.
+    final consultant = isDischarge ? discharge.consultant : null;
+    final ExtractedField<String> doctorField;
+    final String? doctorRole, doctorSourceLabel;
+    if (consultant != null) {
+      doctorField = consultant.several
+          ? ExtractedField.uncertain(consultant.name, reason: currentL10n.rvReasonSeveralDoctors)
+          : check.name(consultant.name);
+      doctorRole = doctorRoleForLabel(consultant.label) ?? 'Treating doctor';
+      doctorSourceLabel = consultant.label;
+    } else if (doctor == null || (isDischarge && doctor.role == null)) {
+      doctorField = const ExtractedField.missing();
+      doctorRole = null;
+      doctorSourceLabel = null;
+    } else {
+      doctorField = doctor.ambiguous
+          ? ExtractedField.uncertain(doctor.name, reason: currentL10n.rvReasonSeveralDoctors)
+          : check.name(doctor.name);
+      doctorRole = doctor.role;
+      doctorSourceLabel = doctor.sourceLabel;
+    }
     var followUp = _followUp(fields, lines, sections, check);
     followUp = (field: _twoDigitYearCheck(followUp.field, followUp.source, futureAllowed: true), source: followUp.source);
     // On an appointment slip the appointment date IS the next visit. The
@@ -88,32 +125,30 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
       title: check.text(_title(lines, hospital)),
       date: dateField,
       // The kind of date, only from the label actually printed next to it.
-      dateKind: date == null ? null : DocumentDateKind.fromPrintedLabel(date.label),
-      doctor: doctor == null
-          ? const ExtractedField.missing()
-          : doctor.ambiguous
-              ? ExtractedField.uncertain(doctor.name,
-                  reason: currentL10n.rvReasonSeveralDoctors)
-              : check.name(doctor.name),
-      doctorRole: doctor?.role,
-      doctorSourceLabel: doctor?.sourceLabel,
+      dateKind: dateField.isMissing ? null : dateKind,
+      doctor: doctorField,
+      doctorRole: doctorRole,
+      doctorSourceLabel: doctorSourceLabel,
       hospital: hospitalPick != null && hospitalPick.several
           ? ExtractedField.uncertain(hospitalPick.name, reason: severalHospitalsReason)
           : check.name(hospital),
-      patientName: check.name(_patient(fields)),
-      patientAge: check.text(_ageSex(fields).age),
-      patientSex: check.text(_ageSex(fields).sex),
-      patientIdNumber: check.id(_firstField(fields, ['UHID/MR No', 'UHID / MR No', 'UHID', 'MR No', 'MR Number', 'MRN'])),
-      visitId: check.id(_firstField(fields, ['Visit ID', 'Visit No'])),
+      patientName: check.name(_patient(fields) ?? discharge.patientName),
+      patientAge: check.text(_ageSex(fields).age ?? discharge.age),
+      patientSex: check.text(_ageSex(fields).sex ?? discharge.sex),
       facilityLocation: check.text(_firstField(fields, ['Center location', 'Centre location', 'Branch', 'Location'])),
       reportDate: _reportDate(fields, check),
       department: check.text(_department(fields, lines)),
-      diagnosis: _diagnosisField(lines, sections, fields, check),
+      // A discharge summary's diagnoses are its listed items, never the
+      // text after them.
+      diagnosis: isDischarge && discharge.details.of(DischargeItemKind.diagnosis).isNotEmpty
+          ? _joinedItems(discharge.details.of(DischargeItemKind.diagnosis))
+          : _diagnosisField(lines, sections, fields, check),
       notes: check.text(_joinSections(sections, _noteHeadings)),
       followUpDate: followUp.field,
       followUpTime: _visitTime(lines, type, followUp, check),
-      followUpInstructions:
-          check.text(_firstSection(sections, _followUpHeadings) ?? _followUpInterval(lines) ?? _followUpStatement(lines)),
+      followUpInstructions: isDischarge && discharge.details.of(DischargeItemKind.followUpInstruction).isNotEmpty
+          ? _joinedItems(discharge.details.of(DischargeItemKind.followUpInstruction))
+          : check.text(_firstSection(sections, _followUpHeadings) ?? _followUpInterval(lines) ?? _followUpStatement(lines)),
       testsOrdered: check.text(_firstSection(sections, _testsOrderedHeadings)),
       labResults: [
         for (final (result, line, reason) in _labResults(lines))
@@ -121,7 +156,7 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
       ],
       medicines: [
         for (final (med, line, reason) in _medicines(lines, sections))
-          ExtractedItem(med, uncertainReason: check.lineReason(line) ?? reason),
+          ExtractedItem(_withRoute(med, line), uncertainReason: check.lineReason(line) ?? reason),
       ],
       imaging: imaging == null
           ? const ExtractedField.missing()
@@ -133,8 +168,40 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
           : check.poorScan
               ? ExtractedField.uncertain(bill, reason: _Checker.poorScanReason)
               : ExtractedField.found(bill),
+      discharge: discharge.details,
     );
     return RecordChecks.apply(record, rawText, context: context);
+  }
+
+  /// Listed items as one text, one per line; uncertain when any item is.
+  static ExtractedField<String> _joinedItems(List<ExtractedItem<DischargeItem>> items) {
+    final text = items.map((i) => i.value.text).join('\n');
+    final reason = items.map((i) => i.uncertainReason).nonNulls.firstOrNull;
+    return reason == null ? ExtractedField.found(text) : ExtractedField.uncertain(text, reason: reason);
+  }
+
+  /// Route printed on a medicine line ("Inj X 1 g IV BD", "Tab Y PO OD").
+  static final _route = RegExp(
+    r'(?<![A-Za-z])(P\.?O\.?|Per\s+oral|Oral(?:ly)?|I\.?V\.?|I\.?M\.?|S\.?C\.?|S/C|S\.?L\.?|Sublingual|Topical(?:ly)?|'
+    r'Inhal(?:ation|ed))(?![A-Za-z])',
+  );
+
+  /// [med] with the route written on its [line], when one is written
+  /// outside the medicine name; never guessed.
+  static Medicine _withRoute(Medicine med, String line) {
+    if (med.route != null) return med;
+    final rest = line.replaceFirst(med.name, ' ');
+    final m = _route.firstMatch(rest);
+    if (m == null || _route.hasMatch(med.name)) return med;
+    return Medicine(
+      name: med.name,
+      dosage: med.dosage,
+      frequency: med.frequency,
+      duration: med.duration,
+      instructions: med.instructions,
+      page: med.page,
+      route: m[1],
+    );
   }
 
   static ({ExtractedField<DateTime> field, String? source}) _followUp(
@@ -333,14 +400,57 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
 
   // ---------------------------------------------------------------- cleaning
 
-  static List<String> _clean(String text) => text
+  static List<String> _clean(String text) => _joinSplitCells(text
       .split(RegExp(r'\r?\n'))
       // "Name      Test Person": a wide column gap after a label works like a
       // colon; it is kept before spaces are collapsed.
       .map((l) => l.replaceFirstMapped(_gapLabel, (m) => '${m[1]}: '))
+      .expand(_tableCells)
       .map((l) => l.replaceAll(RegExp(r'[ \t ]+'), ' ').trim().replaceFirst(_bilingualPrefix, ''))
       .where((l) => l.isNotEmpty && !RegExp(r'^page \d+( of \d+)?$', caseSensitive: false).hasMatch(l))
-      .toList();
+      .toList());
+
+  /// Labels of the cells of a patient / admission table ("NAME: X AGE/SEX:
+  /// 70Y/F HOSP NO: Y", "DOA:20.06.2024 CAG:20.06.2024 DOD:20.06.2024"),
+  /// always followed by a colon.
+  static const _cellLabelWords =
+      r"(?:patient\s*name|name\s+of\s+(?:the\s+)?patient|name|age\s*/\s*(?:sex|gender)|age|sex|gender|"
+      r"hosp(?:ital)?\.?\s*no\.?|uhid|ip\s*no\.?|mrd?\s*no\.?|dept\.?|department|ward(?:\s*/\s*bed)?|"
+      r"consultant|d\.?\s?o\.?\s?a\.?|d\.?\s?o\.?\s?d\.?|cag|date\s+of\s+(?:admission|discharge))\s*:";
+  static final _cellAtStart = RegExp('^\\s*$_cellLabelWords', caseSensitive: false);
+  static final _cellInside = RegExp('(?<=\\s)$_cellLabelWords', caseSensitive: false);
+
+  /// A table row OCR read as one line: one line per cell, split at the next
+  /// cell label (or a wide gap before a "Label:"). Only rows that start with
+  /// a cell label are split, so prose and other layouts are untouched.
+  static Iterable<String> _tableCells(String line) {
+    final first = _cellAtStart.firstMatch(line);
+    if (first == null) return [line];
+    final cuts = <int>{
+      for (final m in _cellInside.allMatches(line, first.end)) m.start,
+      for (final m in RegExp(r"\s{2,}(?=[A-Za-z][A-Za-z ./']{0,24}:)").allMatches(line, first.end)) m.end,
+    }.toList()
+      ..sort();
+    if (cuts.isEmpty) return [line];
+    return [
+      for (final (i, at) in [0, ...cuts].indexed) line.substring(at, i < cuts.length ? cuts[i] : line.length),
+    ];
+  }
+
+  /// "DOA:" with its value alone on the next line: one line again.
+  static List<String> _joinSplitCells(List<String> lines) {
+    final out = <String>[];
+    for (var i = 0; i < lines.length; i++) {
+      final m = _cellAtStart.firstMatch(lines[i]);
+      if (m != null && m.end == lines[i].length && i + 1 < lines.length && !_cellAtStart.hasMatch(lines[i + 1]) &&
+          !lines[i + 1].endsWith(':')) {
+        out.add('${lines[i]} ${lines[++i]}');
+      } else {
+        out.add(lines[i]);
+      }
+    }
+    return out;
+  }
 
   /// "நோயாளி / Patient : X": a non-Latin label followed by its English
   /// translation. The English half is kept so the label is recognised.
@@ -534,9 +644,26 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
   }
 
   static String? _patient(Map<String, String> fields) {
-    final v = _firstField(
-        fields, ['Patient Name', 'Pt. Name', 'Pt Name', 'Patient', 'Pt', 'Name', 'பெயர்', 'Child Name', 'Child']);
-    if (v == null) return null;
+    for (final label in ['Patient Name', 'Pt. Name', 'Pt Name', 'Patient', 'Pt', 'Name', 'பெயர்', 'Child Name', 'Child']) {
+      final v = fields[label.toLowerCase()];
+      final name = v == null ? null : _patientValue(v);
+      if (name != null) return name;
+    }
+    return null;
+  }
+
+  /// Words of a sentence, never of a name ("Patient presented to ...",
+  /// "Patient is conscious").
+  static final _proseWord = RegExp(
+    r'\b(?:presented|presents|is|was|were|has|had|have|came|brought|admitted|complaints?|complaining|'
+    r'known|with|to|for|from|on|and|the)\b',
+    caseSensitive: false,
+  );
+
+  /// [v] as a patient name: the text before the next column, only when it
+  /// looks like a name (a title or capitalised words, at most five, no
+  /// sentence words); null otherwise.
+  static String? _patientValue(String v) {
     // The name is what comes before the next column: "Test Person 34/M
     // 15 Sep 2026", "Test Person F / 52", "Test Person UHID: X". A trailing
     // initial ("Test Person M") is part of the name.
@@ -547,7 +674,12 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
       cleaned = cleaned.replaceFirst(RegExp(r'\s+[^\x00-\x7F].*$'), '');
     }
     cleaned = cleaned.replaceAll(RegExp(r'[\s,;:\-/]+$'), '').trim();
-    return cleaned.isEmpty ? null : cleaned;
+    if (cleaned.isEmpty) return null;
+    if (RegExp('^[A-Za-z]').hasMatch(cleaned) &&
+        (!RegExp('^[A-Z]').hasMatch(cleaned) || cleaned.split(' ').length > 5 || _proseWord.hasMatch(cleaned))) {
+      return null;
+    }
+    return cleaned;
   }
 
   /// Where a patient-name value stops: a token starting with a digit (age,
@@ -678,7 +810,11 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
     if (labelled != null) return labelled;
     for (final line in lines) {
       final m = _departmentHeading.firstMatch(line);
-      if (m != null) return m[1];
+      // "DEPARTMENT OF CARDIOLOGY DISCHARGE SUMMARY": without the title.
+      if (m != null) {
+        return m[1]!.replaceFirst(
+            RegExp(r'\s+(?:discharge\s+(?:summary|card)|summary|report)$', caseSensitive: false), '');
+      }
     }
     return null;
   }
@@ -708,7 +844,9 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
   static String? _hospital(Map<String, String> fields, List<String> lines) {
     final labelled = _firstField(fields, ['Hospital', 'Clinic']);
     if (labelled != null) return labelled;
-    for (final line in lines.take(10)) {
+    for (final printed in lines.take(10)) {
+      if (RegExp(r'^Dr\b', caseSensitive: false).hasMatch(printed)) continue; // a doctor list, never the hospital
+      final line = _letterheadHead(printed);
       if (line.length > 70 || RegExp(r'^\d').hasMatch(line) || _notOrgLine.hasMatch(line) ||
           _performedAt.hasMatch(line)) {
         continue;
@@ -735,6 +873,23 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
       }
     }
     return null;
+  }
+
+  /// Where a letterhead's name ends and its trust, address or phone begins
+  /// ("X Super Speciality Hospital (A Unit of Y Trust), 12 Z Salai, Ph 91").
+  static final _letterheadTail =
+      RegExp(r'\s*\(|\s+A\s+Unit\s+of\b|\s*,\s*\d|\s+(?:Ph|Phone|Tel)\b|\s+\d{3,}', caseSensitive: false);
+
+  /// [line] up to [_letterheadTail] when that part names a hospital,
+  /// medical centre or institute; otherwise [line] as it is.
+  static String _letterheadHead(String line) {
+    final m = _letterheadTail.firstMatch(line);
+    if (m == null || m.start == 0) return line;
+    final head = line.substring(0, m.start).trim();
+    return RegExp(r'\b(?:Hospitals?|Medical\s+Cent(?:re|er)|Institute)\b', caseSensitive: false)
+            .hasMatch(_ocrLetters(head))
+        ? head
+        : line;
   }
 
   static final _performedAt = RegExp(r'\b(?:[Pp]erformed|[Pp]rocessed|[Tt]ested)\s+at\s+([A-Z][^,;|]*?)\s*(?:[,;|]|$)');
@@ -870,8 +1025,15 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
       caseSensitive: false);
 
   static String? _title(List<String> lines, String? hospital) {
-    for (final line in lines.take(12)) {
+    for (final printed in lines.take(12)) {
+      final line = _withoutLeadingNoise(printed);
       if (line == hospital || line.length > 70) continue;
+      // "DEPARTMENT OF CARDIOLOGY DISCHARGE SUMMARY": a heading, not a label.
+      if (RegExp(r'^(?:department|dept\.?)\s+of\s+[A-Za-z &]+\s(?:discharge\s+(?:summary|card)|summary|report)$',
+              caseSensitive: false)
+          .hasMatch(line)) {
+        return line;
+      }
       if (RegExp('synthetic|fictional', caseSensitive: false).hasMatch(line)) continue;
       final headerWords = RegExp(r'\b(Test|Result|Unit|Flag|Reference)\b').allMatches(line).length;
       if (headerWords >= 3) continue;
@@ -882,6 +1044,19 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
       if (_titleWord.hasMatch(line)) return line;
     }
     return null;
+  }
+
+  /// A heading after OCR fragments of a phone number or logo merged into
+  /// its line ("lal nA700 0011 DISCHARGE SUMMARY" -> "DISCHARGE SUMMARY"):
+  /// the words after the last token with a digit before the title word.
+  static String _withoutLeadingNoise(String line) {
+    final title = _titleWord.firstMatch(line);
+    if (title == null) return line;
+    final before = line.substring(0, title.start);
+    // Only a phone-like run of digits marks noise ("2D Echo", "HbA1c" stay).
+    if (!RegExp(r'\d{3,}').hasMatch(before)) return line;
+    final noise = RegExp(r'\S*\d\S*\s+').allMatches(before).lastOrNull;
+    return noise == null ? line : line.substring(noise.end).trim();
   }
 
   // ------------------------------------------------------------------- dates
@@ -1110,7 +1285,9 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
   static const _noteHeadings = [
     'interpretation', 'advice', 'advise', 'notes', 'remarks', 'comments', 'instructions', 'please bring',
   ];
-  static const _followUpHeadings = ['follow-up', 'follow up', 'followup'];
+  static const _followUpHeadings = [
+    'follow-up', 'follow up', 'followup', 'advice on discharge', 'discharge advice', 'advice at discharge',
+  ];
   static const _testsOrderedHeadings = [
     'tests advised', 'investigations advised', 'tests ordered', 'tests recommended',
   ];
@@ -1130,6 +1307,10 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
     'chief complaint', 'complaints', 'hospital course', 'course in hospital',
     'examination on admission', 'examination', 'on examination', 'key investigations',
     'investigations', 'results', 'test results', 'imp', 'clinical impression', 'c/o', 'o/e',
+    // Discharge summary sections (so one section does not run into the next).
+    'brief history', 'past history', 'past medical history', 'presenting complaint',
+    'vitals', 'vital signs', 'general examination', 'condition at discharge', 'condition on discharge',
+    'procedure done', 'procedures done', 'procedure(s) done', 'procedures performed', 'treatment given',
   };
 
   /// heading -> lines under it (until the next heading or signature).
@@ -2081,8 +2262,10 @@ class _Checker {
   /// them when it cannot read a character ("Dr. Aru?").
   static final _garbled = RegExp(r'[?¿|\{}\[\]~^_@#$¥§¶�]');
 
-  /// A power of ten in a unit ("10^3/uL") is printed text, not noise.
-  static bool _unclear(String s) => _garbled.hasMatch(s.replaceAll(RegExp(r'\d\^-?\d'), ''));
+  /// A power of ten in a unit ("10^3/uL") and "at a rate" ("NSR @ 63bpm")
+  /// are printed text, not noise.
+  static bool _unclear(String s) =>
+      _garbled.hasMatch(s.replaceAll(RegExp(r'\d\^-?\d'), '').replaceAll(RegExp(r'(?<=\s)@(?=\s*\d)'), ''));
 
   /// Digits inside a person or organisation name ("Ar0n", "Apo11o").
   static final _digitInName = RegExp(r'[A-Za-z]\d|\d[A-Za-z]');

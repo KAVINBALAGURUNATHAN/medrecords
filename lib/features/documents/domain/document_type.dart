@@ -44,4 +44,14 @@ enum DocumentType {
         (t) => t.name == name,
         orElse: () => DocumentType.other,
       );
+
+  /// Canonical identifier for APIs and the cloud reader schema
+  /// ("discharge_summary", "lab_report"): [name] in snake case. The stored
+  /// value stays [name] ("dischargeSummary"); nothing is rewritten.
+  String get canonicalId => name.replaceAllMapped(RegExp('[A-Z]'), (m) => '_${m[0]!.toLowerCase()}');
+
+  /// The type for a stored [name] or a [canonicalId] (both accepted);
+  /// null when it is neither.
+  static DocumentType? fromId(String id) =>
+      DocumentType.values.where((t) => t.name == id || t.canonicalId == id).firstOrNull;
 }

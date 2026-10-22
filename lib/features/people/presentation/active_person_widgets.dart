@@ -116,8 +116,13 @@ class _FilterAvatar extends StatelessWidget {
 }
 
 /// The person switcher at the top of each main tab: a pill "Viewing:
-/// Kanimozhi ▾" that opens [showActivePersonSheet]. [trailing] (e.g. the
-/// Emergency card button) wraps below on narrow screens or large text.
+/// Kanimozhi ▾" that opens [showActivePersonSheet], on its own row under
+/// the title and aligned to the end (top-right), like a header action. It
+/// is not in the app bar's actions: Records already has two icons there and
+/// Tamil at 1.6x on a 360dp phone would not fit. A long name is cut with
+/// "…" on one line; the full name is in the tooltip and semantics label.
+/// [trailing] (e.g. the Emergency card button) sits before the pill, or
+/// wraps below it on narrow screens or large text.
 class ActivePersonBar extends StatelessWidget {
   const ActivePersonBar({
     super.key,
@@ -149,42 +154,52 @@ class ActivePersonBar extends StatelessWidget {
       button: true,
       label: l.peopleViewingSemantics(name),
       excludeSemantics: true,
-      child: Material(
-        color: AppColors.lightBlue,
-        shape: const StadiumBorder(side: BorderSide(color: AppColors.border)),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          key: const ValueKey('activePersonPill'),
-          onTap: () => _open(context),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(6, 6, 12, 6),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _FilterAvatar(selected, people, size: 32),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: Text(
-                      l.peopleViewing(name),
-                      style: theme.textTheme.bodyLarge?.copyWith(color: AppColors.navy, fontWeight: FontWeight.w600),
+      child: Tooltip(
+        message: l.peopleViewing(name),
+        excludeFromSemantics: true,
+        child: Material(
+          color: AppColors.lightBlue,
+          shape: const StadiumBorder(side: BorderSide(color: AppColors.border)),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            key: const ValueKey('activePersonPill'),
+            onTap: () => _open(context),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(6, 6, 12, 6),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _FilterAvatar(selected, people, size: 32),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        l.peopleViewing(name),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodyLarge?.copyWith(color: AppColors.navy, fontWeight: FontWeight.w600),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 4),
-                  const Icon(AppIcons.expandMore, color: AppColors.primary),
-                ],
+                    const SizedBox(width: 4),
+                    const Icon(AppIcons.expandMore, color: AppColors.primary),
+                  ],
+                ),
               ),
             ),
           ),
         ),
       ),
     );
+    final ltr = Directionality.of(context) == TextDirection.ltr;
     return Padding(
       padding: padding,
       child: Align(
-        alignment: AlignmentDirectional.centerStart,
+        alignment: AlignmentDirectional.centerEnd,
+        // Laid out from the end edge: the pill is first in the top run's
+        // end corner, [trailing] before it or wrapped under it.
         child: Wrap(
+          textDirection: ltr ? TextDirection.rtl : TextDirection.ltr,
           spacing: 8,
           runSpacing: 8,
           crossAxisAlignment: WrapCrossAlignment.center,
