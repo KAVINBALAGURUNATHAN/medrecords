@@ -215,6 +215,7 @@ class NewDocumentMetadata {
     this.bill,
     this.discharge,
     this.identity,
+    this.sharedFileConfirmed = false,
   });
 
   final DocumentType type;
@@ -226,6 +227,11 @@ class NewDocumentMetadata {
   /// Required whenever the document's name does not match [personId]'s
   /// name or there is no clear name; never stored.
   final IdentityResolution? identity;
+
+  /// The user was told this exact file is already saved for another
+  /// family member (or unassigned) and chose to save it anyway. Never
+  /// covers a copy the same person already has. Never stored.
+  final bool sharedFileConfirmed;
 
   /// What kind of date [documentDate] is (v18): from its printed label, or
   /// chosen by the user. Null = unknown, as for every record saved before

@@ -64,9 +64,13 @@ bool _has(String? s) => s != null && s.trim().isNotEmpty;
 /// nothing is flagged. Wide layouts get columns; narrow screens and large
 /// text get one stacked block per test, so nothing is ever squeezed.
 class LabResultsTable extends StatelessWidget {
-  const LabResultsTable({super.key, required this.results});
+  const LabResultsTable({super.key, required this.results, this.highlightIndex});
 
   final List<LabResult> results;
+
+  /// Position in [results] of a row to mark and scroll to (one result
+  /// opened from Health), or null.
+  final int? highlightIndex;
 
   static const _wideBreakpoint = 560.0;
 
@@ -80,19 +84,23 @@ class LabResultsTable extends StatelessWidget {
         final rows = <Widget>[
           if (wide) const _HeaderRow(),
           for (final d in display)
-            MergeSemantics(
-              child: Semantics(
-                label: _semanticsFor(
-                  context.l10n,
-                  d.result,
-                  rangePositionOf(d.result),
-                  d.note,
-                  tamilEntryFor(context, d.result.testName)?.tamil,
+            _Highlight(
+              key: d.index == highlightIndex ? const ValueKey('labRowHighlight') : null,
+              on: d.index == highlightIndex,
+              child: MergeSemantics(
+                child: Semantics(
+                  label: _semanticsFor(
+                    context.l10n,
+                    d.result,
+                    rangePositionOf(d.result),
+                    d.note,
+                    tamilEntryFor(context, d.result.testName)?.tamil,
+                  ),
+                  excludeSemantics: true,
+                  child: wide
+                      ? _WideRow(result: d.result, index: d.index, note: d.note)
+                      : _StackedRow(result: d.result, index: d.index, note: d.note),
                 ),
-                excludeSemantics: true,
-                child: wide
-                    ? _WideRow(result: d.result, index: d.index, note: d.note)
-                    : _StackedRow(result: d.result, index: d.index, note: d.note),
               ),
             ),
         ];
@@ -105,6 +113,37 @@ class LabResultsTable extends StatelessWidget {
       },
     );
   }
+}
+
+/// A tinted row, scrolled into view once when it is first shown.
+class _Highlight extends StatefulWidget {
+  const _Highlight({super.key, required this.on, required this.child});
+
+  final bool on;
+  final Widget child;
+
+  @override
+  State<_Highlight> createState() => _HighlightState();
+}
+
+class _HighlightState extends State<_Highlight> {
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.on) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      Scrollable.ensureVisible(context, alignment: 0.3, duration: AppMotion.reduced(context) ? Duration.zero : AppMotion.small);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => !widget.on
+      ? widget.child
+      : DecoratedBox(
+          decoration: BoxDecoration(color: AppColors.lightBlue, borderRadius: BorderRadius.circular(8)),
+          child: widget.child,
+        );
 }
 
 const _flex = [4, 2, 2, 3, 3];

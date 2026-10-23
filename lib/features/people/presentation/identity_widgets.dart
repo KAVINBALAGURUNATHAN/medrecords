@@ -119,6 +119,8 @@ class IdentityCheckCard extends StatelessWidget {
     required this.onCancel,
     required this.onConfirmDespite,
     required this.onConfirmPerson,
+    this.candidates = const [],
+    this.onSwitchTo,
   });
 
   final IdentityStatus status;
@@ -138,12 +140,23 @@ class IdentityCheckCard extends StatelessWidget {
   final VoidCallback onConfirmDespite;
   final VoidCallback onConfirmPerson;
 
+  /// Other family members whose name is the document's name (mismatch
+  /// only). One: "This document appears to belong to X" with "Switch to
+  /// X" first. Several: each is listed and the user picks one. Never
+  /// switched by itself.
+  final List<Person> candidates;
+
+  /// Saves this record for the member instead (never changes the person
+  /// being viewed in the app).
+  final ValueChanged<Person>? onSwitchTo;
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final theme = Theme.of(context);
     final body = theme.textTheme.bodyLarge?.copyWith(fontSize: 16, color: AppColors.text);
     final p = person;
+    final switchTo = onSwitchTo == null ? const <Person>[] : [for (final c in candidates) if (c.id != p?.id) c];
     switch (status) {
       case IdentityStatus.noPerson:
         return const SizedBox.shrink();
@@ -184,15 +197,40 @@ class IdentityCheckCard extends StatelessWidget {
             const SizedBox(height: 4),
             if (resolved && p != null)
               Text(l.idConfirmedDespite(p.name), style: body?.copyWith(color: AppColors.textSecondary))
+            else if (switchTo.length == 1 && p != null)
+              Text(
+                l.idBelongsTo(switchTo.single.name, p.name),
+                key: const ValueKey('identityBelongsTo'),
+                style: body?.copyWith(fontWeight: FontWeight.w600),
+              )
+            else if (switchTo.length > 1)
+              Text(l.idSeveralMatch, key: const ValueKey('identitySeveralMatch'), style: body?.copyWith(fontWeight: FontWeight.w600))
             else
               Text(l.idMismatchBody, style: body?.copyWith(color: AppColors.textSecondary)),
             const SizedBox(height: 8),
-            PrimaryButton(
-              key: const ValueKey('identityChooseAnother'),
-              label: l.idChooseAnother,
-              icon: AppIcons.personSearch,
-              onPressed: enabled ? onChooseAnother : null,
-            ),
+            for (final c in switchTo) ...[
+              PrimaryButton(
+                key: ValueKey('identitySwitchTo-${c.id}'),
+                label: l.idSwitchTo(switchTo.length == 1 ? c.name : c.displayName),
+                icon: AppIcons.personSearch,
+                onPressed: enabled ? () => onSwitchTo!(c) : null,
+              ),
+              const SizedBox(height: 8),
+            ],
+            if (switchTo.isEmpty)
+              PrimaryButton(
+                key: const ValueKey('identityChooseAnother'),
+                label: l.idChooseAnother,
+                icon: AppIcons.personSearch,
+                onPressed: enabled ? onChooseAnother : null,
+              )
+            else
+              SecondaryButton(
+                key: const ValueKey('identityChooseAnother'),
+                label: l.idChooseAnother,
+                icon: AppIcons.personSearch,
+                onPressed: enabled ? onChooseAnother : null,
+              ),
             const SizedBox(height: 8),
             SecondaryButton(
               key: const ValueKey('identityAddMember'),

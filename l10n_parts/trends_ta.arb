@@ -54,5 +54,15 @@
   "trendsGroupOther": "மற்றவை",
   "trendsGroupTestCount": "{count, plural, =1{1 பரிசோதனை} other{{count} பரிசோதனைகள்}}",
   "trendsOutOfRangeTitle": "ரிப்போர்ட்டின் வரம்புக்கு வெளியே",
-  "trendsOutOfRangeHint": "ஒவ்வொரு பரிசோதனையின் கடைசி முடிவு, அதன் ரிப்போர்ட்டில் அச்சிட்ட வரம்புடன் ஒப்பிடப்பட்டது."
+  "trendsOutOfRangeHint": "ஒவ்வொரு பரிசோதனையின் கடைசி முடிவு, அதன் ரிப்போர்ட்டில் அச்சிட்ட வரம்புடன் ஒப்பிடப்பட்டது.",
+  "trendsOpenResult": "முடிவைத் திற",
+  "trendsViewFullReport": "முழு ரிப்போர்ட்டைப் பார்",
+  "trendsResultDate": "{kind}: {date}",
+  "trendsResultHospital": "மருத்துவமனை: {name}",
+  "trendsResultFromReport": "ரிப்போர்ட்: {title}",
+  "trendsGroupByTestName": "குழு: {group} (பரிசோதனையின் பெயரை வைத்து)",
+  "trendsGroupByPanel": "குழு: {group} (ரிப்போர்ட்டில் உள்ள பகுதித் தலைப்பை வைத்து)",
+  "trendsGroupShared": "குழு: {group} (பல பகுதிகளில் வரும் பரிசோதனை; ரிப்போர்ட்டில் பகுதி அச்சிடப்படவில்லை)",
+  "trendsGroupInferredNote": "குழுக்களை ஆப் சேர்க்கிறது. அவை ரிப்போர்ட்டில் அச்சிடப்பட்டவை அல்ல.",
+  "trendsGroupBloodChemistryHint": "பல பகுதிகளில் வரும் பரிசோதனைகள்"
 }

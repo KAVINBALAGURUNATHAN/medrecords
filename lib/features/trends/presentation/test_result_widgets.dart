@@ -2,22 +2,136 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/date_format.dart';
+import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../documents/domain/medical_document.dart';
 import '../../documents/presentation/document_details_screen.dart';
 import '../../documents/presentation/widgets/lab_results_table.dart';
 import '../../people/domain/person.dart';
+import '../../records/domain/record_category.dart';
+import '../../records/presentation/record_labels.dart' show dateKindLabel;
 import '../domain/lab_values.dart';
 import '../domain/test_groups.dart';
 import '../domain/test_summary.dart';
 import 'trend_chart.dart';
 import '../../../l10n/l10n.dart';
 
-/// Opens the source report of a result in Records (document details).
-Future<void> openSourceReport(BuildContext context, MedicalDocument summary) async {
+/// Opens the source report of a result in Records (document details);
+/// [highlightLabIndex] marks that result's row there.
+Future<void> openSourceReport(BuildContext context, MedicalDocument summary, {int? highlightLabIndex}) async {
   // Summaries leave out the extracted text: open the full record, only
   // while it belongs to the person whose results are shown.
-  await openOwnedDocument(context, summary.id, PersonFilter.forDocument(summary));
+  await openOwnedDocument(context, summary.id, PersonFilter.forDocument(summary), highlightLabIndex: highlightLabIndex);
+}
+
+/// Shows ONE result ([LabResultSheet]); "View full report" opens its
+/// source report with the row marked. Read only: nothing is saved.
+Future<void> showLabResultSheet(BuildContext context, TestResultEntry entry, {TestGroup? group}) =>
+    showModalBottomSheet<void>(
+      sheetAnimationStyle: AppMotion.sheetStyle,
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (sheet) => LabResultSheet(
+        entry: entry,
+        group: group,
+        onViewReport: () {
+          Navigator.of(sheet).pop();
+          if (context.mounted) openSourceReport(context, entry.document, highlightLabIndex: entry.index);
+        },
+      ),
+    );
+
+/// One measurement only: test, value and unit as written, High / Low
+/// from the printed range, the range, date and its kind, specimen,
+/// method, page, hospital, source report and the group the app put it
+/// in (labelled as inferred, never as printed).
+class LabResultSheet extends StatelessWidget {
+  const LabResultSheet({super.key, required this.entry, this.group, required this.onViewReport});
+
+  final TestResultEntry entry;
+
+  /// The test's group in Health, or null when not known.
+  final TestGroup? group;
+  final VoidCallback onViewReport;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l = context.l10n;
+    final muted = theme.textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary);
+    final r = entry.result;
+    final doc = entry.document;
+    final position = entry.position;
+    final out = position == RangePosition.high || position == RangePosition.low;
+    final range = r.referenceRange?.trim();
+    final kind = relevantDateOfDocument(doc).kind;
+    final date = entry.date == null ? l.recDateUnknown : l.trendsResultDate(dateKindLabel(kind, l), _date(context, entry.date));
+    final specimen = specimenOf(r.testName);
+    final method = r.method?.trim();
+    final hospital = doc.hospital?.trim();
+    final g = group;
+    final basis = g == null ? null : groupBasisOf(r.testName, g);
+    final groupText = g == null || basis == null
+        ? null
+        : switch (basis) {
+            GroupBasis.testName => l.trendsGroupByTestName(testGroupName(l, g)),
+            GroupBasis.reportPanel => l.trendsGroupByPanel(testGroupName(l, g)),
+            GroupBasis.sharedTest => l.trendsGroupShared(testGroupName(l, g)),
+          };
+    final lines = <String>[
+      if (range != null && range.isNotEmpty) l.labRangeOnReport(range),
+      date,
+      if (specimen != null) l.trendsSpecimen('${specimen[0].toUpperCase()}${specimen.substring(1)}'),
+      if (method != null && method.isNotEmpty) l.trendsMethod(method),
+      if (r.page != null) l.trendsPage(r.page!),
+      if (hospital != null && hospital.isNotEmpty) l.trendsResultHospital(hospital),
+      l.trendsResultFromReport(doc.type.displayTitle(doc.title)),
+    ];
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(AppSpacing.xl, 0, AppSpacing.xl, AppSpacing.xl),
+        child: Column(
+          key: const ValueKey('labResultSheet'),
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Semantics(
+              header: true,
+              child: Text(displayTestName(r.testName), style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600)),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  resultValueText(entry),
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: out ? AppColors.coral : AppColors.navy,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+                if (out) RangeBadge(position!),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            for (final line in lines)
+              Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(line, style: muted)),
+            if (groupText != null) ...[
+              const SizedBox(height: AppSpacing.sm),
+              Text(groupText, style: theme.textTheme.bodyLarge),
+              Text(l.trendsGroupInferredNote, style: muted),
+            ],
+            const SizedBox(height: AppSpacing.lg),
+            SecondaryButton(label: l.trendsViewFullReport, icon: AppIcons.description, onPressed: onViewReport),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 /// "0.8 mg/dL": the value as written, with its unit.
@@ -164,11 +278,14 @@ class TestSummaryCard extends StatelessWidget {
 }
 
 /// One result row: date (or test name), value, High / Low and the report
-/// it is from. Tapping opens that report.
+/// it is from. Tapping shows only this result ([showLabResultSheet]).
 class TestResultRow extends StatelessWidget {
-  const TestResultRow({super.key, required this.entry, this.showName = false});
+  const TestResultRow({super.key, required this.entry, this.showName = false, this.group});
 
   final TestResultEntry entry;
+
+  /// The test's group in Health (shown in the sheet as inferred).
+  final TestGroup? group;
 
   /// Lead with the test name instead of the date (undated list).
   final bool showName;
@@ -196,10 +313,10 @@ class TestResultRow extends StatelessWidget {
     return Semantics(
       button: true,
       label: semantics,
-      onTapHint: l.trendsOpenReport,
+      onTapHint: l.trendsOpenResult,
       excludeSemantics: true,
       child: InkWell(
-        onTap: () => openSourceReport(context, doc),
+        onTap: () => showLabResultSheet(context, entry, group: group),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 48),
           child: Padding(
@@ -251,9 +368,18 @@ class TestResultRow extends StatelessWidget {
 
 /// "N results without a date": opens to list them, each opening its report.
 class UndatedResultsCard extends StatelessWidget {
-  const UndatedResultsCard({super.key, required this.results, required this.open, required this.onToggle});
+  const UndatedResultsCard({
+    super.key,
+    required this.results,
+    required this.open,
+    required this.onToggle,
+    this.groupOf = const {},
+  });
 
   final List<TestResultEntry> results;
+
+  /// Group of each test ([TestResultsView.groupOf]).
+  final Map<String, TestGroup> groupOf;
   final bool open;
   final VoidCallback onToggle;
 
@@ -307,7 +433,7 @@ class UndatedResultsCard extends StatelessWidget {
                 children: [
                   for (final (i, r) in results.indexed) ...[
                     if (i > 0) const Divider(height: 1),
-                    TestResultRow(entry: r, showName: true),
+                    TestResultRow(entry: r, showName: true, group: groupOf[r.key]),
                   ],
                 ],
               ),
@@ -321,9 +447,12 @@ class UndatedResultsCard extends StatelessWidget {
 /// A test's chart (when there is one) and every result, each opening its
 /// report.
 class TestHistoryList extends StatelessWidget {
-  const TestHistoryList({super.key, required this.summary, required this.undated, this.title});
+  const TestHistoryList({super.key, required this.summary, required this.undated, this.title, this.group});
 
   final TestSummary? summary;
+
+  /// The test's group in Health (shown in each result's sheet as inferred).
+  final TestGroup? group;
   final List<TestResultEntry> undated;
 
   /// The test's name, shown in full (wrapped) above its results.
@@ -377,7 +506,7 @@ class TestHistoryList extends StatelessWidget {
           SectionHeader(l.trendsAllResultsOfTest),
           for (final (i, r) in s.results.indexed) ...[
             if (i > 0) const Divider(height: 1),
-            TestResultRow(entry: r),
+            TestResultRow(entry: r, group: group ?? s.group),
           ],
         ],
         if (undated.isNotEmpty) ...[
@@ -386,7 +515,7 @@ class TestHistoryList extends StatelessWidget {
           Text(l.trendsDateUnknownHint, style: muted),
           for (final (i, r) in undated.indexed) ...[
             if (i > 0) const Divider(height: 1),
-            TestResultRow(entry: r),
+            TestResultRow(entry: r, group: group ?? s?.group),
           ],
         ],
         const TrendsFootnote(),
@@ -589,7 +718,7 @@ class TestGroupView extends StatelessWidget {
           button: true,
           header: true,
           expanded: expanded,
-          label: '$name, $count',
+          label: [name, count, if (section.group == TestGroup.bloodChemistry) l.trendsGroupBloodChemistryHint].join(', '),
           excludeSemantics: true,
           child: InkWell(
             key: ValueKey('group-${section.group.name}'),
@@ -609,6 +738,12 @@ class TestGroupView extends StatelessWidget {
                         children: [
                           Text(name, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
                           Text(count, style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary)),
+                          if (section.group == TestGroup.bloodChemistry)
+                            SizedBox(
+                              width: double.infinity,
+                              child: Text(l.trendsGroupBloodChemistryHint,
+                                  style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary)),
+                            ),
                         ],
                       ),
                     ),

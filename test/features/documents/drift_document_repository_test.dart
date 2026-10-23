@@ -153,7 +153,7 @@ void main() {
   });
 
   group('schema v2 details', () {
-    NewDocumentMetadata fullMeta({DateTime? documentDate, DateTime? followUpDate}) =>
+    NewDocumentMetadata fullMeta({DateTime? documentDate, DateTime? followUpDate, String hash = 'hash-abc-123'}) =>
         NewDocumentMetadata(
           type: DocumentType.labReport,
           title: 'Synthetic Lab Report',
@@ -165,7 +165,7 @@ void main() {
           followUpDate: followUpDate,
           extractedText: 'SYNTHETIC TEST DATA',
           extractionSource: ExtractionSource.ocr,
-          contentHash: 'hash-abc-123',
+          contentHash: hash,
           labResults: const [
             LabResult(
                 testName: 'Haemoglobin',
@@ -357,7 +357,7 @@ void main() {
           metadata: fullMeta(documentDate: DateTime(2026, 1, 1)));
       final doomed = await repo.importDocument(
           sourcePath: remove.path,
-          metadata: fullMeta(documentDate: DateTime(2026, 2, 1)));
+          metadata: fullMeta(documentDate: DateTime(2026, 2, 1), hash: 'hash-remove'));
 
       Future<Map<String, int>> countsFor(int id) async => {
             'lab_results': (await (db.select(db.labResults)
@@ -557,7 +557,8 @@ void main() {
     });
 
     test('the same file saved twice: both kept, its hash read back, results counted once', () async {
-      Future<MedicalDocument> save(String name) async => repo.importDocument(
+      // Unassigned both times; the second after "Add anyway".
+      Future<MedicalDocument> save(String name, {bool confirmed = false}) async => repo.importDocument(
             sourcePath: (await sourceFile(name)).path,
             metadata: NewDocumentMetadata(
               type: DocumentType.labReport,
@@ -565,10 +566,11 @@ void main() {
               documentDate: DateTime(2026, 3, 14),
               contentHash: 'synthetic-hash',
               labResults: kidney,
+              sharedFileConfirmed: confirmed,
             ),
           );
       final first = await save('a.pdf');
-      final second = await save('b.pdf');
+      final second = await save('b.pdf', confirmed: true);
       expect(first.contentHash, 'synthetic-hash');
       expect(await labRowCount(), 6, reason: 'nothing is deleted or merged in the database');
       final docs = await repo.watchSummaries().first;
@@ -734,8 +736,8 @@ void main() {
     });
 
     test('the same content imported twice is still detected and gets two distinct files', () async {
-      NewDocumentMetadata hashed(String t) =>
-          NewDocumentMetadata(type: DocumentType.labReport, title: t, contentHash: 'synthetic-hash');
+      NewDocumentMetadata hashed(String t) => NewDocumentMetadata(
+          type: DocumentType.labReport, title: t, contentHash: 'synthetic-hash', sharedFileConfirmed: t == 'Two');
       final first = await encRepo.importDocument(sourcePath: (await sourceFile('a.pdf')).path, metadata: hashed('One'));
       expect((await encRepo.findByContentHash('synthetic-hash'))?.id, first.id);
       final second = await encRepo.importDocument(sourcePath: (await sourceFile('a.pdf')).path, metadata: hashed('Two'));

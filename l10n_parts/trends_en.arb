@@ -175,5 +175,21 @@
     }
   },
   "trendsOutOfRangeTitle": "Outside the report's range",
-  "trendsOutOfRangeHint": "Latest result of each test, compared with the range printed on its report."
+  "trendsOutOfRangeHint": "Latest result of each test, compared with the range printed on its report.",
+  "trendsOpenResult": "Open result",
+  "trendsViewFullReport": "View full report",
+  "trendsResultDate": "{kind}: {date}",
+  "@trendsResultDate": {"placeholders": {"kind": {"type": "String"}, "date": {"type": "String"}}},
+  "trendsResultHospital": "Hospital: {name}",
+  "@trendsResultHospital": {"placeholders": {"name": {"type": "String"}}},
+  "trendsResultFromReport": "From report: {title}",
+  "@trendsResultFromReport": {"placeholders": {"title": {"type": "String"}}},
+  "trendsGroupByTestName": "Group: {group} (based on the test name)",
+  "@trendsGroupByTestName": {"placeholders": {"group": {"type": "String"}}},
+  "trendsGroupByPanel": "Group: {group} (based on the report's panel heading)",
+  "@trendsGroupByPanel": {"placeholders": {"group": {"type": "String"}}},
+  "trendsGroupShared": "Group: {group} (shared test; report panel not printed)",
+  "@trendsGroupShared": {"placeholders": {"group": {"type": "String"}}},
+  "trendsGroupInferredNote": "Groups are added by the app. They are not printed on the report.",
+  "trendsGroupBloodChemistryHint": "Tests shared by several panels"
 }

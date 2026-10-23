@@ -37,8 +37,10 @@ enum DocumentType {
   }
 
   /// [title] for display: a title that only repeats the English type name
-  /// ("Lab Report", the default) is shown in the user's language.
-  String displayTitle(String title) => title.trim().toLowerCase() == label.toLowerCase() ? displayLabel : title;
+  /// ("Lab Report", the default) is shown in the user's language; a blank
+  /// title shows the type name. Never a test group or panel name.
+  String displayTitle(String title) =>
+      title.trim().isEmpty || title.trim().toLowerCase() == label.toLowerCase() ? displayLabel : title;
 
   static DocumentType fromName(String name) => DocumentType.values.firstWhere(
         (t) => t.name == name,

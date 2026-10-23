@@ -786,5 +786,56 @@
         "type": "String"
       }
     }
+  },
+  "detPrintedTitle": "Printed title",
+  "detDateLine": "{kind}: {date}",
+  "@detDateLine": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "detConfirmPatient": "Confirm patient",
+  "detPatientMismatch": "The name on this document ({docName}) is different from {name}'s profile name.",
+  "@detPatientMismatch": {
+    "placeholders": {
+      "docName": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "detInvestigations": "Investigations",
+  "detShowMore": "Show more",
+  "detShowLess": "Show less",
+  "detKindEcg": "ECG",
+  "detKindEcho": "ECHO",
+  "detExamCvs": "Heart (CVS)",
+  "detExamRs": "Lungs (RS)",
+  "detExamCns": "Nervous system (CNS)",
+  "detExamAbdomen": "Abdomen (P/A)",
+  "detVitalPulse": "Pulse",
+  "detVitalBp": "Blood pressure",
+  "detVitalTemp": "Temperature",
+  "detVitalRr": "Breathing rate",
+  "detVitalSpo2": "Oxygen (SpO2)",
+  "detVitalWeight": "Weight",
+  "detVitalHeight": "Height",
+  "detVitalSemantics": "{label}: {value}",
+  "@detVitalSemantics": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
   }
 }

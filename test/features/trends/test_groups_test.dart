@@ -334,4 +334,71 @@ void main() {
       expect(v.tests.single.group, TestGroup.urine);
     });
   });
+
+  group('one report, many tests: groups are inferred, never stored or a title', () {
+    final now = DateTime(2026, 10, 2);
+    const kidneyText = 'SYNTHETIC LAB\nKIDNEY FUNCTION TEST\nTest Result Unit Reference';
+    final report = _doc(1, DateTime(2026, 9, 1), title: 'KIDNEY FUNCTION TEST', text: kidneyText, const [
+      LabResult(testName: 'Urea', value: '48', unit: 'mg/dL', referenceRange: '15 - 40'),
+      LabResult(testName: 'Creatinine', value: '0.9', unit: 'mg/dL', referenceRange: '0.6 - 1.1'),
+      LabResult(testName: 'Albumin', value: '4.0', unit: 'g/dL'),
+      LabResult(testName: 'Hemoglobin', value: '12.1', unit: 'g/dL'),
+      LabResult(testName: 'TSH', value: '2.2', unit: 'uIU/mL'),
+      LabResult(testName: 'Synthetic Marker Q', value: '7', unit: 'U/L'),
+    ]);
+
+    test('one summary per test, each in its own group; the report is untouched', () {
+      final v = buildTestResults([report], now: now);
+      expect(v.tests, hasLength(6));
+      Map<String, TestGroup> byName() => {for (final t in v.tests) t.name: t.group};
+      expect(byName(), {
+        'Urea': TestGroup.kidney,
+        'Creatinine': TestGroup.kidney,
+        'Albumin': TestGroup.kidney,
+        'Hemoglobin': TestGroup.bloodCount,
+        'TSH (Thyroid Stimulating Hormone)': TestGroup.thyroid,
+        'Synthetic Marker Q': TestGroup.other,
+      });
+      for (final t in v.tests) {
+        expect(t.results, hasLength(1), reason: t.name);
+        expect(t.results.single.result.testName, isNot(contains('Kidney')));
+      }
+      expect({for (final t in v.tests) t.results.single.index}, {0, 1, 2, 3, 4, 5},
+          reason: 'each result is addressed by its report and position');
+      expect(report.title, 'KIDNEY FUNCTION TEST', reason: 'the printed title is never replaced');
+      expect(v.groupOf['urea||mg/dl'], TestGroup.kidney);
+    });
+
+    test('undated results have a group too', () {
+      final v = buildTestResults([_doc(2, null, const [LabResult(testName: 'Globulin', value: '2.5', unit: 'g/dL')])], now: now);
+      expect(v.undated, hasLength(1));
+      expect(v.groupOf[v.undated.single.key], TestGroup.bloodChemistry);
+    });
+
+    test('why a test is in its group', () {
+      expect(groupBasisOf('Urea', TestGroup.kidney), GroupBasis.testName);
+      expect(groupBasisOf('Albumin', TestGroup.kidney), GroupBasis.reportPanel);
+      expect(groupBasisOf('Albumin', TestGroup.bloodChemistry), GroupBasis.sharedTest);
+      expect(groupBasisOf('Synthetic Marker Q', TestGroup.other), isNull);
+    });
+
+    test('a blank title shows the type name; a printed title is kept', () {
+      expect(DocumentType.labReport.displayTitle('  '), DocumentType.labReport.displayLabel);
+      expect(DocumentType.labReport.displayTitle('Lab Report'), DocumentType.labReport.displayLabel);
+      expect(DocumentType.labReport.displayTitle('BIOCHEMISTRY REPORT'), 'BIOCHEMISTRY REPORT');
+    });
+
+    test('legitimate repeats on other dates or specimens stay separate', () {
+      final v = buildTestResults([
+        report,
+        _doc(3, DateTime(2026, 3, 1), const [LabResult(testName: 'Urea', value: '48', unit: 'mg/dL', referenceRange: '15 - 40')]),
+        _doc(4, DateTime(2026, 9, 1), const [LabResult(testName: 'Urine Albumin', value: 'Nil')]),
+      ], now: now);
+      final urea = v.tests.firstWhere((t) => t.name == 'Urea');
+      expect(urea.results, hasLength(2));
+      expect([for (final r in urea.results) r.result.referenceRange], ['15 - 40', '15 - 40'], reason: 'range kept');
+      expect(urea.trend!.points, hasLength(2));
+      expect(v.tests.where((t) => t.group == TestGroup.urine), hasLength(1));
+    });
+  });
 }

@@ -1459,6 +1459,57 @@
       }
     }
   },
+  "detPrintedTitle": "Printed title",
+  "detDateLine": "{kind}: {date}",
+  "@detDateLine": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "detConfirmPatient": "Confirm patient",
+  "detPatientMismatch": "The name on this document ({docName}) is different from {name}'s profile name.",
+  "@detPatientMismatch": {
+    "placeholders": {
+      "docName": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "detInvestigations": "Investigations",
+  "detShowMore": "Show more",
+  "detShowLess": "Show less",
+  "detKindEcg": "ECG",
+  "detKindEcho": "ECHO",
+  "detExamCvs": "Heart (CVS)",
+  "detExamRs": "Lungs (RS)",
+  "detExamCns": "Nervous system (CNS)",
+  "detExamAbdomen": "Abdomen (P/A)",
+  "detVitalPulse": "Pulse",
+  "detVitalBp": "Blood pressure",
+  "detVitalTemp": "Temperature",
+  "detVitalRr": "Breathing rate",
+  "detVitalSpo2": "Oxygen (SpO2)",
+  "detVitalWeight": "Weight",
+  "detVitalHeight": "Height",
+  "detVitalSemantics": "{label}: {value}",
+  "@detVitalSemantics": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "navToday": "Today",
   "@navToday": {
     "description": "Bottom tab. Must fit 5 tabs at 360dp: keep very short."
@@ -1577,6 +1628,57 @@
       }
     }
   },
+  "idBelongsTo": "This document appears to belong to {docPerson}, but you are viewing {person}.",
+  "@idBelongsTo": {
+    "placeholders": {
+      "docPerson": {
+        "type": "String"
+      },
+      "person": {
+        "type": "String"
+      }
+    }
+  },
+  "idSwitchTo": "Switch to {name}",
+  "@idSwitchTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "idSeveralMatch": "The name on this document matches more than one family member. Choose who it is for.",
+  "dupAlreadySavedTitle": "Already saved",
+  "dupAlreadySavedFor": "This file is already saved for {name}.",
+  "@dupAlreadySavedFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dupOpenExisting": "Open existing record",
+  "dupSavedForOther": "This exact file is already saved for {name}. Saving it for someone else could be a mistake, for example a file shared in the wrong chat.",
+  "@dupSavedForOther": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dupNearTitle": "Possible duplicate",
+  "dupNearBody": "This looks like a document you already saved on {date} ({title}).",
+  "@dupNearBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "dupSaveAnyway": "Save anyway",
   "medDoseStatusTaken": "Taken",
   "medDoseStatusSkipped": "Skipped",
   "medDoseStatusMissed": "Missed",
@@ -4540,5 +4642,60 @@
     }
   },
   "trendsOutOfRangeTitle": "Outside the report's range",
-  "trendsOutOfRangeHint": "Latest result of each test, compared with the range printed on its report."
+  "trendsOutOfRangeHint": "Latest result of each test, compared with the range printed on its report.",
+  "trendsOpenResult": "Open result",
+  "trendsViewFullReport": "View full report",
+  "trendsResultDate": "{kind}: {date}",
+  "@trendsResultDate": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "trendsResultHospital": "Hospital: {name}",
+  "@trendsResultHospital": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "trendsResultFromReport": "From report: {title}",
+  "@trendsResultFromReport": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "trendsGroupByTestName": "Group: {group} (based on the test name)",
+  "@trendsGroupByTestName": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "trendsGroupByPanel": "Group: {group} (based on the report's panel heading)",
+  "@trendsGroupByPanel": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "trendsGroupShared": "Group: {group} (shared test; report panel not printed)",
+  "@trendsGroupShared": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "trendsGroupInferredNote": "Groups are added by the app. They are not printed on the report.",
+  "trendsGroupBloodChemistryHint": "Tests shared by several panels"
 }

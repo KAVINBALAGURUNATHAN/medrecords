@@ -29,5 +29,20 @@
   "idSaveBlocked": "Check whose record this is before saving.",
   "idNameMatches": "Name matches",
   "idMoveBody": "{count, plural, =1{The name on this record is different from {name}'s profile name.} other{The names on {count} of these records are different from {name}'s profile name.}}",
-  "@idMoveBody": {"placeholders": {"count": {"type": "int"}, "name": {"type": "String"}}}
+  "@idMoveBody": {"placeholders": {"count": {"type": "int"}, "name": {"type": "String"}}},
+  "idBelongsTo": "This document appears to belong to {docPerson}, but you are viewing {person}.",
+  "@idBelongsTo": {"placeholders": {"docPerson": {"type": "String"}, "person": {"type": "String"}}},
+  "idSwitchTo": "Switch to {name}",
+  "@idSwitchTo": {"placeholders": {"name": {"type": "String"}}},
+  "idSeveralMatch": "The name on this document matches more than one family member. Choose who it is for.",
+  "dupAlreadySavedTitle": "Already saved",
+  "dupAlreadySavedFor": "This file is already saved for {name}.",
+  "@dupAlreadySavedFor": {"placeholders": {"name": {"type": "String"}}},
+  "dupOpenExisting": "Open existing record",
+  "dupSavedForOther": "This exact file is already saved for {name}. Saving it for someone else could be a mistake, for example a file shared in the wrong chat.",
+  "@dupSavedForOther": {"placeholders": {"name": {"type": "String"}}},
+  "dupNearTitle": "Possible duplicate",
+  "dupNearBody": "This looks like a document you already saved on {date} ({title}).",
+  "@dupNearBody": {"placeholders": {"date": {"type": "String"}, "title": {"type": "String"}}},
+  "dupSaveAnyway": "Save anyway"
 }

@@ -169,9 +169,16 @@ class _FakeExtractor implements DocumentTextExtractor {
 }
 
 class _CapturingRepository implements DocumentRepository {
-  _CapturingRepository({this.duplicate});
+  _CapturingRepository({this.duplicate, List<MedicalDocument>? copies}) : copies = copies ?? [?duplicate];
 
   final MedicalDocument? duplicate;
+
+  /// Saved documents with the same file ([findAllByContentHash]).
+  final List<MedicalDocument> copies;
+
+  /// What [findNearDuplicates] returns; its calls are kept.
+  List<MedicalDocument> near = const [];
+  final nearLookups = <({int? personId, DocumentType type, DateTime? date})>[];
   final imports = <NewDocumentMetadata>[];
   final updates = <NewDocumentMetadata>[];
   final hashLookups = <String>[];
@@ -208,6 +215,23 @@ class _CapturingRepository implements DocumentRepository {
   Future<MedicalDocument?> findByContentHash(String contentHash) async {
     hashLookups.add(contentHash);
     return duplicate;
+  }
+
+  @override
+  Future<List<MedicalDocument>> findAllByContentHash(String contentHash) async {
+    hashLookups.add(contentHash);
+    return List.of(copies);
+  }
+
+  @override
+  Future<List<MedicalDocument>> findNearDuplicates({
+    required int? personId,
+    required DocumentType type,
+    required DateTime? documentDate,
+    required String? text,
+  }) async {
+    nearLookups.add((personId: personId, type: type, date: documentDate));
+    return near;
   }
 
   @override

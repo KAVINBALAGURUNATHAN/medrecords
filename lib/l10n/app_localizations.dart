@@ -3230,6 +3230,132 @@ abstract class AppLocalizations {
   /// **'Range ({unit})'**
   String detRefColRangeUnit(String unit);
 
+  /// No description provided for @detPrintedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Printed title'**
+  String get detPrintedTitle;
+
+  /// No description provided for @detDateLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind}: {date}'**
+  String detDateLine(String kind, String date);
+
+  /// No description provided for @detConfirmPatient.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm patient'**
+  String get detConfirmPatient;
+
+  /// No description provided for @detPatientMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The name on this document ({docName}) is different from {name}\'s profile name.'**
+  String detPatientMismatch(String docName, String name);
+
+  /// No description provided for @detInvestigations.
+  ///
+  /// In en, this message translates to:
+  /// **'Investigations'**
+  String get detInvestigations;
+
+  /// No description provided for @detShowMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get detShowMore;
+
+  /// No description provided for @detShowLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get detShowLess;
+
+  /// No description provided for @detKindEcg.
+  ///
+  /// In en, this message translates to:
+  /// **'ECG'**
+  String get detKindEcg;
+
+  /// No description provided for @detKindEcho.
+  ///
+  /// In en, this message translates to:
+  /// **'ECHO'**
+  String get detKindEcho;
+
+  /// No description provided for @detExamCvs.
+  ///
+  /// In en, this message translates to:
+  /// **'Heart (CVS)'**
+  String get detExamCvs;
+
+  /// No description provided for @detExamRs.
+  ///
+  /// In en, this message translates to:
+  /// **'Lungs (RS)'**
+  String get detExamRs;
+
+  /// No description provided for @detExamCns.
+  ///
+  /// In en, this message translates to:
+  /// **'Nervous system (CNS)'**
+  String get detExamCns;
+
+  /// No description provided for @detExamAbdomen.
+  ///
+  /// In en, this message translates to:
+  /// **'Abdomen (P/A)'**
+  String get detExamAbdomen;
+
+  /// No description provided for @detVitalPulse.
+  ///
+  /// In en, this message translates to:
+  /// **'Pulse'**
+  String get detVitalPulse;
+
+  /// No description provided for @detVitalBp.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood pressure'**
+  String get detVitalBp;
+
+  /// No description provided for @detVitalTemp.
+  ///
+  /// In en, this message translates to:
+  /// **'Temperature'**
+  String get detVitalTemp;
+
+  /// No description provided for @detVitalRr.
+  ///
+  /// In en, this message translates to:
+  /// **'Breathing rate'**
+  String get detVitalRr;
+
+  /// No description provided for @detVitalSpo2.
+  ///
+  /// In en, this message translates to:
+  /// **'Oxygen (SpO2)'**
+  String get detVitalSpo2;
+
+  /// No description provided for @detVitalWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get detVitalWeight;
+
+  /// No description provided for @detVitalHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Height'**
+  String get detVitalHeight;
+
+  /// No description provided for @detVitalSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: {value}'**
+  String detVitalSemantics(String label, String value);
+
   /// Bottom tab. Must fit 5 tabs at 360dp: keep very short.
   ///
   /// In en, this message translates to:
@@ -3427,6 +3553,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{The name on this record is different from {name}\'s profile name.} other{The names on {count} of these records are different from {name}\'s profile name.}}'**
   String idMoveBody(int count, String name);
+
+  /// No description provided for @idBelongsTo.
+  ///
+  /// In en, this message translates to:
+  /// **'This document appears to belong to {docPerson}, but you are viewing {person}.'**
+  String idBelongsTo(String docPerson, String person);
+
+  /// No description provided for @idSwitchTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to {name}'**
+  String idSwitchTo(String name);
+
+  /// No description provided for @idSeveralMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The name on this document matches more than one family member. Choose who it is for.'**
+  String get idSeveralMatch;
+
+  /// No description provided for @dupAlreadySavedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Already saved'**
+  String get dupAlreadySavedTitle;
+
+  /// No description provided for @dupAlreadySavedFor.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is already saved for {name}.'**
+  String dupAlreadySavedFor(String name);
+
+  /// No description provided for @dupOpenExisting.
+  ///
+  /// In en, this message translates to:
+  /// **'Open existing record'**
+  String get dupOpenExisting;
+
+  /// No description provided for @dupSavedForOther.
+  ///
+  /// In en, this message translates to:
+  /// **'This exact file is already saved for {name}. Saving it for someone else could be a mistake, for example a file shared in the wrong chat.'**
+  String dupSavedForOther(String name);
+
+  /// No description provided for @dupNearTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Possible duplicate'**
+  String get dupNearTitle;
+
+  /// No description provided for @dupNearBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This looks like a document you already saved on {date} ({title}).'**
+  String dupNearBody(String date, String title);
+
+  /// No description provided for @dupSaveAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Save anyway'**
+  String get dupSaveAnyway;
 
   /// No description provided for @medDoseStatusTaken.
   ///
@@ -10045,6 +10231,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Latest result of each test, compared with the range printed on its report.'**
   String get trendsOutOfRangeHint;
+
+  /// No description provided for @trendsOpenResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Open result'**
+  String get trendsOpenResult;
+
+  /// No description provided for @trendsViewFullReport.
+  ///
+  /// In en, this message translates to:
+  /// **'View full report'**
+  String get trendsViewFullReport;
+
+  /// No description provided for @trendsResultDate.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind}: {date}'**
+  String trendsResultDate(String kind, String date);
+
+  /// No description provided for @trendsResultHospital.
+  ///
+  /// In en, this message translates to:
+  /// **'Hospital: {name}'**
+  String trendsResultHospital(String name);
+
+  /// No description provided for @trendsResultFromReport.
+  ///
+  /// In en, this message translates to:
+  /// **'From report: {title}'**
+  String trendsResultFromReport(String title);
+
+  /// No description provided for @trendsGroupByTestName.
+  ///
+  /// In en, this message translates to:
+  /// **'Group: {group} (based on the test name)'**
+  String trendsGroupByTestName(String group);
+
+  /// No description provided for @trendsGroupByPanel.
+  ///
+  /// In en, this message translates to:
+  /// **'Group: {group} (based on the report\'s panel heading)'**
+  String trendsGroupByPanel(String group);
+
+  /// No description provided for @trendsGroupShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Group: {group} (shared test; report panel not printed)'**
+  String trendsGroupShared(String group);
+
+  /// No description provided for @trendsGroupInferredNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Groups are added by the app. They are not printed on the report.'**
+  String get trendsGroupInferredNote;
+
+  /// No description provided for @trendsGroupBloodChemistryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tests shared by several panels'**
+  String get trendsGroupBloodChemistryHint;
 }
 
 class _AppLocalizationsDelegate

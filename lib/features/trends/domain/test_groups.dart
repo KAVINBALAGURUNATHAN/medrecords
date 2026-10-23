@@ -210,3 +210,25 @@ TestGroup testGroupInReports(String testName, Iterable<ReportPanel?> panels) {
   final named = panels.whereType<ReportPanel>().toSet();
   return named.length == 1 ? named.single.group : TestGroup.bloodChemistry;
 }
+
+/// Why a test is shown in its group. Groups are the app's own inference:
+/// never stored and never printed on a report as such.
+enum GroupBasis {
+  /// From the test name ([testGroupOf]).
+  testName,
+
+  /// A shared test placed by its report's printed panel heading
+  /// ([reportPanelOf]).
+  reportPanel,
+
+  /// A test shared by several panels, with no single panel printed for it.
+  sharedTest,
+}
+
+/// Why [testName] is in [group] (as decided by [testGroupInReports]); null
+/// for [TestGroup.other] (not in the table: no group is claimed).
+GroupBasis? groupBasisOf(String testName, TestGroup group) {
+  if (group == TestGroup.other) return null;
+  if (group == TestGroup.bloodChemistry) return GroupBasis.sharedTest;
+  return testGroupOf(testName) == TestGroup.bloodChemistry ? GroupBasis.reportPanel : GroupBasis.testName;
+}

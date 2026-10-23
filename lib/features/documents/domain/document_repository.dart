@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import '../../people/domain/patient_identity.dart';
 import '../../people/domain/person.dart';
+import 'document_type.dart';
 import 'medical_document.dart';
 
 class UnsupportedDocumentFormatException implements Exception {
@@ -10,6 +11,21 @@ class UnsupportedDocumentFormatException implements Exception {
 
   @override
   String toString() => 'UnsupportedDocumentFormatException($extension)';
+}
+
+/// Saving would store a file that is already saved. [samePerson]: the same
+/// family member already has this exact file (always refused). Otherwise
+/// the copy belongs to someone else or to no one, and saving needs
+/// [NewDocumentMetadata.sharedFileConfirmed].
+class DuplicateDocumentException implements Exception {
+  const DuplicateDocumentException({required this.existingId, required this.existingPersonId, required this.samePerson});
+
+  final int existingId;
+  final int? existingPersonId;
+  final bool samePerson;
+
+  @override
+  String toString() => 'DuplicateDocumentException(existing: $existingId, samePerson: $samePerson)';
 }
 
 /// The only API the UI uses for documents. Implementations hide both the
@@ -52,12 +68,33 @@ abstract interface class DocumentRepository {
   /// A document whose original file has exactly this SHA-256, if any.
   Future<MedicalDocument?> findByContentHash(String contentHash);
 
+  /// Every document whose original file has exactly this SHA-256, whoever
+  /// it belongs to, oldest first (for the duplicate prompts).
+  Future<List<MedicalDocument>> findAllByContentHash(String contentHash);
+
+  /// Saved documents of [personId] (null = unassigned) with the same
+  /// [type] and event date ([documentDate]; null = undated) whose text
+  /// looks like [text] (see `looksLikeSameDocument`), most similar first.
+  /// Only that person's, type's and date's rows are read.
+  Future<List<MedicalDocument>> findNearDuplicates({
+    required int? personId,
+    required DocumentType type,
+    required DateTime? documentDate,
+    required String? text,
+  });
+
   /// Saving for a person the document does not name, or without a clear
   /// name, throws `IdentityNotResolvedException` unless
   /// [NewDocumentMetadata.identity] covers it (see `enforceIdentity`).
   /// Applies to [importDocument], [updateDocument] (when the person or the
   /// patient name changes) and [assignPerson]. Restoring a backup does not
   /// go through this interface.
+  ///
+  /// A file with the same [NewDocumentMetadata.contentHash] as a saved one
+  /// throws [DuplicateDocumentException]: always when it is saved for the
+  /// same person, otherwise unless [NewDocumentMetadata.sharedFileConfirmed].
+  /// Both checks (whose record, duplicate) run before the file is copied
+  /// and again inside the transaction that inserts the row.
   ///
   /// Copies the file at [sourcePath] into private storage and records its
   /// metadata and structured details. The source file is never modified.

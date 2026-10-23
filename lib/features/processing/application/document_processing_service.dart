@@ -264,6 +264,9 @@ class DocumentProcessingService {
   /// An already-saved document with byte-identical content, if any.
   Future<MedicalDocument?> findDuplicate(String contentHash) => documents.findByContentHash(contentHash);
 
+  /// Every saved copy of a byte-identical file, whoever it belongs to.
+  Future<List<MedicalDocument>> findDuplicates(String contentHash) => documents.findAllByContentHash(contentHash);
+
   /// Reads the text (PDF text or OCR) and suggests details with the
   /// built-in rules. Nothing leaves the phone; cloud reading is separate
   /// ([analyzeWithCloud]).

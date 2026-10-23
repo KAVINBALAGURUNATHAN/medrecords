@@ -79,6 +79,18 @@ class FakeRepository implements DocumentRepository {
   Future<MedicalDocument?> findByContentHash(String contentHash) async => null;
 
   @override
+  Future<List<MedicalDocument>> findAllByContentHash(String contentHash) async => const [];
+
+  @override
+  Future<List<MedicalDocument>> findNearDuplicates({
+    required int? personId,
+    required DocumentType type,
+    required DateTime? documentDate,
+    required String? text,
+  }) async =>
+      const [];
+
+  @override
   Future<MedicalDocument> importDocument({
     required String sourcePath,
     required NewDocumentMetadata metadata,

@@ -36,8 +36,9 @@ import '../../translate/presentation/translation_widgets.dart';
 /// (the person it was listed for; [PersonFilter.all] in Everyone mode
 /// skips the check). When it is missing or now belongs to someone else,
 /// "Unable to open this document." is shown and nothing is opened: never
-/// a different record or another person's.
-Future<void> openOwnedDocument(BuildContext context, int id, PersonFilter owner) async {
+/// a different record or another person's. [highlightLabIndex]: a lab row
+/// (its position in the stored rows) to mark and scroll to.
+Future<void> openOwnedDocument(BuildContext context, int id, PersonFilter owner, {int? highlightLabIndex}) async {
   final messenger = ScaffoldMessenger.maybeOf(context);
   MedicalDocument? doc;
   try {
@@ -51,15 +52,19 @@ Future<void> openOwnedDocument(BuildContext context, int id, PersonFilter owner)
     return;
   }
   final found = doc;
-  await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => DocumentDetailsScreen(document: found)));
+  await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => DocumentDetailsScreen(document: found, highlightLabIndex: highlightLabIndex)));
 }
 
 /// Shows the user-verified medical information stored for one document.
 /// Empty sections are hidden; nothing is ever filled with placeholder values.
 class DocumentDetailsScreen extends StatefulWidget {
-  const DocumentDetailsScreen({super.key, required this.document});
+  const DocumentDetailsScreen({super.key, required this.document, this.highlightLabIndex});
 
   final MedicalDocument document;
+
+  /// A lab row (position in the stored rows) opened from Health: marked
+  /// and scrolled to. Display only.
+  final int? highlightLabIndex;
 
   @override
   State<DocumentDetailsScreen> createState() => _DocumentDetailsScreenState();
@@ -253,7 +258,7 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
             _Section(
               title: context.l10n.detTestResults,
               children: [
-                LabResultsTable(results: doc.labResults),
+                LabResultsTable(results: doc.labResults, highlightIndex: widget.highlightLabIndex),
                 const Divider(),
                 const MedicalDisclaimer(),
                 Wrap(

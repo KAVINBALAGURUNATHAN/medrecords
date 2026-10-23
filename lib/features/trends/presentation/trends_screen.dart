@@ -299,6 +299,7 @@ class _TrendsScreenState extends State<TrendsScreen> with ActivePersonState {
         (_) => UndatedResultsCard(
               key: const ValueKey('undatedResults'),
               results: view.undated,
+              groupOf: view.groupOf,
               open: _undatedOpen,
               onToggle: () => setState(() => _undatedOpen = !_undatedOpen),
             ),
@@ -400,7 +401,9 @@ class _TestResultDetailScreenState extends State<TestResultDetailScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     // Only this person's documents and lab results are loaded.
-    _documents ??= AppScope.of(context).documents.watchSummaries(person: widget.person);
+    // Reports with a shared test are loaded in full for their panel heading
+    // ([watchTestDocuments]), so the group matches Health.
+    _documents ??= watchTestDocuments(AppScope.of(context).documents, widget.person);
   }
 
   @override
@@ -411,11 +414,13 @@ class _TestResultDetailScreenState extends State<TestResultDetailScreen> {
       builder: (context, snapshot) {
         final all = snapshot.data;
         TestSummary? summary;
+        TestGroup? group;
         var undated = const <TestResultEntry>[];
         if (all != null) {
           final view = buildTestResults(all.where(widget.person.matches).toList(), now: appNow());
           summary = view.tests.where((t) => t.key == widget.testKey).firstOrNull;
           undated = [for (final r in view.undated) if (r.key == widget.testKey) r];
+          group = view.groupOf[widget.testKey];
         }
         final title = summary?.name ?? (undated.isEmpty ? l.trendsTestResultsTab : displayTestName(undated.first.result.testName));
         Widget body;
@@ -423,14 +428,14 @@ class _TestResultDetailScreenState extends State<TestResultDetailScreen> {
           AppLogger.error('trends_detail_load', snapshot.error!);
           body = ErrorState(
             message: l.trendsLoadError,
-            onRetry: () => setState(() => _documents = AppScope.of(context).documents.watchSummaries(person: widget.person)),
+            onRetry: () => setState(() => _documents = watchTestDocuments(AppScope.of(context).documents, widget.person)),
           );
         } else if (all == null) {
           body = const LoadingState();
         } else if (summary == null && undated.isEmpty) {
           body = EmptyState(icon: AppIcons.science, title: l.trendsEmptyTitle, message: l.trendsEmptyMessage);
         } else {
-          body = TestHistoryList(summary: summary, undated: undated, title: title);
+          body = TestHistoryList(summary: summary, undated: undated, title: title, group: group);
         }
         // A long name ("eGFR (Estimated Glomerular Filtration Rate)") would
         // be cut off in the app bar: it is shown in full, wrapped, as the

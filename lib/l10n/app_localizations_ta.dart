@@ -1967,6 +1967,75 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
+  String get detPrintedTitle => 'அச்சிடப்பட்ட தலைப்பு';
+
+  @override
+  String detDateLine(String kind, String date) {
+    return '$kind: $date';
+  }
+
+  @override
+  String get detConfirmPatient => 'நோயாளியை உறுதிசெய்';
+
+  @override
+  String detPatientMismatch(String docName, String name) {
+    return 'இந்த ஆவணத்தில் உள்ள பெயர் ($docName) $name அவர்களின் சுயவிவரப் பெயரிலிருந்து வேறுபடுகிறது.';
+  }
+
+  @override
+  String get detInvestigations => 'பரிசோதனைகள்';
+
+  @override
+  String get detShowMore => 'மேலும் காட்டு';
+
+  @override
+  String get detShowLess => 'குறைவாகக் காட்டு';
+
+  @override
+  String get detKindEcg => 'ECG';
+
+  @override
+  String get detKindEcho => 'ECHO';
+
+  @override
+  String get detExamCvs => 'இதயம் (CVS)';
+
+  @override
+  String get detExamRs => 'நுரையீரல் (RS)';
+
+  @override
+  String get detExamCns => 'நரம்பு மண்டலம் (CNS)';
+
+  @override
+  String get detExamAbdomen => 'வயிறு (P/A)';
+
+  @override
+  String get detVitalPulse => 'நாடித் துடிப்பு';
+
+  @override
+  String get detVitalBp => 'இரத்த அழுத்தம்';
+
+  @override
+  String get detVitalTemp => 'உடல் வெப்பநிலை';
+
+  @override
+  String get detVitalRr => 'சுவாச வீதம்';
+
+  @override
+  String get detVitalSpo2 => 'ஆக்சிஜன் (SpO2)';
+
+  @override
+  String get detVitalWeight => 'எடை';
+
+  @override
+  String get detVitalHeight => 'உயரம்';
+
+  @override
+  String detVitalSemantics(String label, String value) {
+    return '$label: $value';
+  }
+
+  @override
   String get navToday => 'இன்று';
 
   @override
@@ -2096,6 +2165,47 @@ class AppLocalizationsTa extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String idBelongsTo(String docPerson, String person) {
+    return 'இந்த ஆவணம் $docPerson அவர்களுடையதாகத் தெரிகிறது, ஆனால் நீங்கள் $person அவர்களின் பதிவுகளைப் பார்க்கிறீர்கள்.';
+  }
+
+  @override
+  String idSwitchTo(String name) {
+    return '$name அவர்களுக்கு மாற்று';
+  }
+
+  @override
+  String get idSeveralMatch =>
+      'இந்த ஆவணத்தில் உள்ள பெயர் ஒன்றுக்கு மேற்பட்ட குடும்ப உறுப்பினர்களுடன் பொருந்துகிறது. இது யாருடையது என்று தேர்ந்தெடுங்கள்.';
+
+  @override
+  String get dupAlreadySavedTitle => 'ஏற்கெனவே சேமிக்கப்பட்டுள்ளது';
+
+  @override
+  String dupAlreadySavedFor(String name) {
+    return 'இந்தக் கோப்பு ஏற்கெனவே $name அவர்களுக்குச் சேமிக்கப்பட்டுள்ளது.';
+  }
+
+  @override
+  String get dupOpenExisting => 'ஏற்கெனவே உள்ள பதிவைத் திற';
+
+  @override
+  String dupSavedForOther(String name) {
+    return 'இதே கோப்பு ஏற்கெனவே $name அவர்களுக்குச் சேமிக்கப்பட்டுள்ளது. இதை வேறொருவருக்குச் சேமிப்பது தவறாக இருக்கலாம் (எ.கா. தவறான உரையாடலில் பகிரப்பட்ட கோப்பு).';
+  }
+
+  @override
+  String get dupNearTitle => 'ஏற்கெனவே சேமித்த ஆவணமாக இருக்கலாம்';
+
+  @override
+  String dupNearBody(String date, String title) {
+    return 'இது $date அன்று நீங்கள் ஏற்கெனவே சேமித்த ஆவணம் ($title) போலத் தெரிகிறது.';
+  }
+
+  @override
+  String get dupSaveAnyway => 'இருந்தாலும் சேமி';
 
   @override
   String get medDoseStatusTaken => 'எடுக்கப்பட்டது';
@@ -6436,4 +6546,47 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get trendsOutOfRangeHint =>
       'ஒவ்வொரு பரிசோதனையின் கடைசி முடிவு, அதன் ரிப்போர்ட்டில் அச்சிட்ட வரம்புடன் ஒப்பிடப்பட்டது.';
+
+  @override
+  String get trendsOpenResult => 'முடிவைத் திற';
+
+  @override
+  String get trendsViewFullReport => 'முழு ரிப்போர்ட்டைப் பார்';
+
+  @override
+  String trendsResultDate(String kind, String date) {
+    return '$kind: $date';
+  }
+
+  @override
+  String trendsResultHospital(String name) {
+    return 'மருத்துவமனை: $name';
+  }
+
+  @override
+  String trendsResultFromReport(String title) {
+    return 'ரிப்போர்ட்: $title';
+  }
+
+  @override
+  String trendsGroupByTestName(String group) {
+    return 'குழு: $group (பரிசோதனையின் பெயரை வைத்து)';
+  }
+
+  @override
+  String trendsGroupByPanel(String group) {
+    return 'குழு: $group (ரிப்போர்ட்டில் உள்ள பகுதித் தலைப்பை வைத்து)';
+  }
+
+  @override
+  String trendsGroupShared(String group) {
+    return 'குழு: $group (பல பகுதிகளில் வரும் பரிசோதனை; ரிப்போர்ட்டில் பகுதி அச்சிடப்படவில்லை)';
+  }
+
+  @override
+  String get trendsGroupInferredNote =>
+      'குழுக்களை ஆப் சேர்க்கிறது. அவை ரிப்போர்ட்டில் அச்சிடப்பட்டவை அல்ல.';
+
+  @override
+  String get trendsGroupBloodChemistryHint => 'பல பகுதிகளில் வரும் பரிசோதனைகள்';
 }

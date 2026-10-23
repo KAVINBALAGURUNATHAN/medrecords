@@ -223,6 +223,7 @@ void main() {
         dischargeDate: DateTime(2026, 6, 24),
         briefHistory: 'Chest pain for 15 days',
         pastHistory: "Parkinson's disease",
+        examination: 'CVS S1 S2 heard, RS clear',
         vitals: 'BP 130/80 mmHg',
         items: [
           const DischargeItem(kind: DischargeItemKind.diagnosis, text: 'LBBB', stage: DiagnosisStage.finalDiagnosis),
@@ -234,7 +235,7 @@ void main() {
     await pumpScreen(tester, docs: [d], home: DocumentDetailsScreen(document: d));
     final order = [
       'Clinical summary', 'Admission date', 'Discharge date', 'Brief history', 'Past medical history', 'Diagnoses',
-      'Procedures', 'Examination findings', 'ECG and ECHO', 'Test results',
+      'Procedures', 'Examination findings', 'Vital signs', 'Investigations', 'Test results',
     ];
     double y(String t) {
       expect(find.text(t), findsWidgets, reason: t);

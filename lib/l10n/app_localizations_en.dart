@@ -1956,6 +1956,75 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get detPrintedTitle => 'Printed title';
+
+  @override
+  String detDateLine(String kind, String date) {
+    return '$kind: $date';
+  }
+
+  @override
+  String get detConfirmPatient => 'Confirm patient';
+
+  @override
+  String detPatientMismatch(String docName, String name) {
+    return 'The name on this document ($docName) is different from $name\'s profile name.';
+  }
+
+  @override
+  String get detInvestigations => 'Investigations';
+
+  @override
+  String get detShowMore => 'Show more';
+
+  @override
+  String get detShowLess => 'Show less';
+
+  @override
+  String get detKindEcg => 'ECG';
+
+  @override
+  String get detKindEcho => 'ECHO';
+
+  @override
+  String get detExamCvs => 'Heart (CVS)';
+
+  @override
+  String get detExamRs => 'Lungs (RS)';
+
+  @override
+  String get detExamCns => 'Nervous system (CNS)';
+
+  @override
+  String get detExamAbdomen => 'Abdomen (P/A)';
+
+  @override
+  String get detVitalPulse => 'Pulse';
+
+  @override
+  String get detVitalBp => 'Blood pressure';
+
+  @override
+  String get detVitalTemp => 'Temperature';
+
+  @override
+  String get detVitalRr => 'Breathing rate';
+
+  @override
+  String get detVitalSpo2 => 'Oxygen (SpO2)';
+
+  @override
+  String get detVitalWeight => 'Weight';
+
+  @override
+  String get detVitalHeight => 'Height';
+
+  @override
+  String detVitalSemantics(String label, String value) {
+    return '$label: $value';
+  }
+
+  @override
   String get navToday => 'Today';
 
   @override
@@ -2082,6 +2151,47 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String idBelongsTo(String docPerson, String person) {
+    return 'This document appears to belong to $docPerson, but you are viewing $person.';
+  }
+
+  @override
+  String idSwitchTo(String name) {
+    return 'Switch to $name';
+  }
+
+  @override
+  String get idSeveralMatch =>
+      'The name on this document matches more than one family member. Choose who it is for.';
+
+  @override
+  String get dupAlreadySavedTitle => 'Already saved';
+
+  @override
+  String dupAlreadySavedFor(String name) {
+    return 'This file is already saved for $name.';
+  }
+
+  @override
+  String get dupOpenExisting => 'Open existing record';
+
+  @override
+  String dupSavedForOther(String name) {
+    return 'This exact file is already saved for $name. Saving it for someone else could be a mistake, for example a file shared in the wrong chat.';
+  }
+
+  @override
+  String get dupNearTitle => 'Possible duplicate';
+
+  @override
+  String dupNearBody(String date, String title) {
+    return 'This looks like a document you already saved on $date ($title).';
+  }
+
+  @override
+  String get dupSaveAnyway => 'Save anyway';
 
   @override
   String get medDoseStatusTaken => 'Taken';
@@ -6377,4 +6487,47 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get trendsOutOfRangeHint =>
       'Latest result of each test, compared with the range printed on its report.';
+
+  @override
+  String get trendsOpenResult => 'Open result';
+
+  @override
+  String get trendsViewFullReport => 'View full report';
+
+  @override
+  String trendsResultDate(String kind, String date) {
+    return '$kind: $date';
+  }
+
+  @override
+  String trendsResultHospital(String name) {
+    return 'Hospital: $name';
+  }
+
+  @override
+  String trendsResultFromReport(String title) {
+    return 'From report: $title';
+  }
+
+  @override
+  String trendsGroupByTestName(String group) {
+    return 'Group: $group (based on the test name)';
+  }
+
+  @override
+  String trendsGroupByPanel(String group) {
+    return 'Group: $group (based on the report\'s panel heading)';
+  }
+
+  @override
+  String trendsGroupShared(String group) {
+    return 'Group: $group (shared test; report panel not printed)';
+  }
+
+  @override
+  String get trendsGroupInferredNote =>
+      'Groups are added by the app. They are not printed on the report.';
+
+  @override
+  String get trendsGroupBloodChemistryHint => 'Tests shared by several panels';
 }

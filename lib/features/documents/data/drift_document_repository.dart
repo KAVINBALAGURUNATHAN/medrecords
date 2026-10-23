@@ -11,6 +11,7 @@ import '../../records/data/drift_hospital_repository.dart';
 import '../../records/data/record_ownership.dart';
 import '../domain/document_date_kind.dart';
 import '../domain/document_repository.dart';
+import '../domain/document_similarity.dart';
 import '../domain/document_type.dart';
 import '../domain/follow_up.dart';
 import '../domain/hospital_identifiers.dart';
@@ -158,6 +159,76 @@ class DriftDocumentRepository implements DocumentRepository {
   }
 
   @override
+  Future<List<MedicalDocument>> findAllByContentHash(String contentHash) async {
+    final rows = await (_db.select(_db.documents)
+          ..where((d) => d.contentHash.equals(contentHash))
+          ..orderBy([(d) => OrderingTerm.asc(d.id)]))
+        .get();
+    return _withDetails(rows);
+  }
+
+  @override
+  Future<List<MedicalDocument>> findNearDuplicates({
+    required int? personId,
+    required DocumentType type,
+    required DateTime? documentDate,
+    required String? text,
+  }) async {
+    // Compared with the text as it would be stored (identifiers redacted).
+    final mine = _redacted(text);
+    if (mine == null) return const [];
+    final d = _db.documents;
+    final date = _dateOnlyOrNull(documentDate);
+    // Only this person's documents of this type and date (served by
+    // documents_person_id_idx); never every document.
+    final rows = await (_db.selectOnly(d)
+          ..addColumns([d.id, d.extractedText])
+          ..where((personId == null ? d.personId.isNull() : d.personId.equals(personId)) &
+              d.documentType.equals(type.name) &
+              (date == null ? d.documentDate.isNull() : d.documentDate.equals(date)) &
+              d.extractedText.isNotNull()))
+        .get();
+    final scored = <(int, double)>[
+      for (final r in rows)
+        if (documentTextSimilarity(mine, r.read(d.extractedText)!) case final s? when s >= nearDuplicateThreshold)
+          (r.read(d.id)!, s),
+    ]..sort((a, b) => b.$2.compareTo(a.$2));
+    return [
+      for (final (id, _) in scored) ?await findById(id),
+    ];
+  }
+
+  /// The checks every new row goes through ([importDocument]): whose
+  /// record ([enforceIdentity]) and the same file saved before.
+  Future<void> _checkBeforeInsert(NewDocumentMetadata metadata) async {
+    enforceIdentity(
+      person: await _person(metadata.personId),
+      savedName: metadata.patientName,
+      resolution: metadata.identity,
+    );
+    final hash = metadata.contentHash;
+    if (hash == null) return;
+    final d = _db.documents;
+    final copies = await (_db.selectOnly(d)
+          ..addColumns([d.id, d.personId])
+          ..where(d.contentHash.equals(hash))
+          ..orderBy([OrderingTerm.asc(d.id)]))
+        .get();
+    if (copies.isEmpty) return;
+    final owners = [for (final r in copies) (id: r.read(d.id)!, personId: r.read(d.personId))];
+    final mine = metadata.personId;
+    for (final c in owners) {
+      if (mine != null && c.personId == mine) {
+        throw DuplicateDocumentException(existingId: c.id, existingPersonId: c.personId, samePerson: true);
+      }
+    }
+    if (!metadata.sharedFileConfirmed) {
+      final first = owners.first;
+      throw DuplicateDocumentException(existingId: first.id, existingPersonId: first.personId, samePerson: false);
+    }
+  }
+
+  @override
   Future<MedicalDocument> importDocument({
     required String sourcePath,
     required NewDocumentMetadata metadata,
@@ -165,12 +236,9 @@ class DriftDocumentRepository implements DocumentRepository {
     final extension = _extensionOf(sourcePath);
     final kind = DocumentFileKind.fromExtension(extension);
     if (kind == null) throw UnsupportedDocumentFormatException(extension);
-    // Whose record: checked before anything is copied or written.
-    enforceIdentity(
-      person: await _person(metadata.personId),
-      savedName: metadata.patientName,
-      resolution: metadata.identity,
-    );
+    // Whose record and whether it is already saved: checked before
+    // anything is copied or written, and again inside the transaction.
+    await _checkBeforeInsert(metadata);
 
     // One timestamp for the folder (medical_records/YYYY/MM) and the row.
     final now = appNow();
@@ -181,6 +249,9 @@ class DriftDocumentRepository implements DocumentRepository {
     final int id;
     try {
       id = await _db.transaction(() async {
+        // Again, now atomically with the insert: the person may have been
+        // renamed, or the same file saved by a concurrent import, since.
+        await _checkBeforeInsert(metadata);
         // Filed under the hospital with the same name key; the printed
         // text is stored as entered.
         final hospitalId = await chosenOrMatchedHospitalId(

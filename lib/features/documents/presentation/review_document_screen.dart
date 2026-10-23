@@ -390,13 +390,18 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     _setStage(ProcessingStage.importing);
     try {
       _contentHash = await processing.fingerprint(widget.document!.path);
-      final existing = await processing.findDuplicate(_contentHash!);
-      if (existing != null && mounted) {
-        final proceed = await _askAboutDuplicate(existing);
-        if (!proceed) return;
+      final copies = await processing.findDuplicates(_contentHash!);
+      if (copies.isNotEmpty && mounted) {
+        final proceed = await _askAboutDuplicate(copies);
+        if (!proceed) {
+          // Stopped here: nothing was read or saved.
+          if (mounted && ModalRoute.of(context)?.isCurrent == true) Navigator.of(context).pop(false);
+          return;
+        }
       }
     } catch (e) {
-      // Duplicate detection is a convenience; never block the import on it.
+      // Duplicate detection is a convenience; never block the import on it
+      // (the repository checks again when saving).
       AppLogger.error('duplicate_check', e);
     }
 
@@ -414,18 +419,63 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     });
   }
 
-  /// Returns true to continue importing.
-  Future<bool> _askAboutDuplicate(MedicalDocument existing) async {
+  // ------------------------------------------------------------ duplicates
+
+  /// The user saw that this exact file is saved for someone else (or
+  /// unassigned) and chose to save it anyway.
+  bool _sharedFileConfirmed = false;
+
+  /// The user chose "Save anyway" on "This looks like a document you
+  /// already saved" for this person, type and date.
+  String? _nearDuplicateAckKey;
+
+  String get _nearDuplicateKey => '$_personId|${_type.name}|${_date.value}';
+
+  /// The name of family member [id] for the duplicate prompts.
+  Future<String> _ownerName(int? id) async {
+    final unassigned = context.l10n.peopleUnassigned;
+    if (id == null) return unassigned;
+    var people = _peopleNow;
+    if (people == null) {
+      try {
+        people = await AppScope.of(context).people?.watchAll().first;
+      } catch (_) {}
+    }
+    return people?.where((p) => p.id == id).firstOrNull?.name ?? unassigned;
+  }
+
+  /// A copy of the file already saved for the person this record is for.
+  MedicalDocument? _samePersonCopy(List<MedicalDocument> copies) =>
+      !_personAnswered || _personId == null ? null : copies.where((c) => c.personId == _personId).firstOrNull;
+
+  /// Called when the file is opened and again before saving. The same
+  /// person already has this exact file: blocked (Open existing record or
+  /// Cancel, never "Add anyway"). Someone else (or no one) has it: a
+  /// warning that needs "Add anyway". Returns true to continue.
+  Future<bool> _askAboutDuplicate(List<MedicalDocument> copies) async {
+    if (_samePersonCopy(copies) case final same?) {
+      await _showAlreadySaved(same);
+      return false;
+    }
+    if (_sharedFileConfirmed) return true;
+    final existing = copies.first;
+    final owner = existing.personId == null ? null : await _ownerName(existing.personId);
+    if (!mounted) return false;
     final choice = await showAppDialog<String>(
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
+        key: const ValueKey('duplicateOtherOwner'),
         icon: const Icon(AppIcons.contentCopy, color: AppColors.primary),
         title: Text(context.l10n.rvDuplicateTitle),
-        content: Text(
-          existing.documentDate == null
-              ? context.l10n.rvDuplicateBody(existing.type.displayTitle(existing.title))
-              : context.l10n.rvDuplicateBodyDated(existing.type.displayTitle(existing.title), formatLongDate(existing.documentDate!)),
+        content: SingleChildScrollView(
+          child: Text(
+            owner != null
+                ? context.l10n.dupSavedForOther(owner)
+                : existing.documentDate == null
+                    ? context.l10n.rvDuplicateBody(existing.type.displayTitle(existing.title))
+                    : context.l10n.rvDuplicateBodyDated(existing.type.displayTitle(existing.title), formatLongDate(existing.documentDate!)),
+          ),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, 'cancel'), child: Text(context.l10n.cancel)),
@@ -441,15 +491,103 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     if (!mounted) return false;
     switch (choice) {
       case 'import':
+        _sharedFileConfirmed = true;
         return true;
       case 'view':
-        Navigator.of(context).pushReplacement(MaterialPageRoute(
-          builder: (_) => DocumentDetailsScreen(document: existing),
-        ));
+        _openExisting(existing);
         return false;
       default:
-        Navigator.of(context).pop(false);
         return false;
+    }
+  }
+
+  /// "This file is already saved for (person)": no way to save it again.
+  Future<void> _showAlreadySaved(MedicalDocument existing) async {
+    final owner = await _ownerName(existing.personId);
+    if (!mounted) return;
+    final open = await showAppDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        key: const ValueKey('duplicateSamePerson'),
+        icon: const Icon(AppIcons.contentCopy, color: AppColors.primary),
+        title: Text(context.l10n.dupAlreadySavedTitle),
+        content: SingleChildScrollView(child: Text(context.l10n.dupAlreadySavedFor(owner))),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.l10n.cancel)),
+          FilledButton(
+            style: FilledButton.styleFrom(minimumSize: const Size(64, 48)),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(context.l10n.dupOpenExisting),
+          ),
+        ],
+      ),
+    );
+    if (open == true && mounted) _openExisting(existing);
+  }
+
+  void _openExisting(MedicalDocument existing) => Navigator.of(context).pushReplacement(MaterialPageRoute(
+        builder: (_) => DocumentDetailsScreen(document: existing),
+      ));
+
+  /// Before a new record is saved, for the person, type and date chosen
+  /// now: the exact file again ([_askAboutDuplicate]), then a document
+  /// whose text looks the same (a re-scan or another photo; a warning
+  /// only). Returns true to save.
+  Future<bool> _duplicateGateBeforeSave({bool nearDuplicates = true}) async {
+    if (_editing) return true;
+    final documents = AppScope.of(context).documents;
+    final hash = _contentHash;
+    try {
+      if (hash != null) {
+        final copies = await documents.findAllByContentHash(hash);
+        if (!mounted) return false;
+        if (copies.isNotEmpty && !await _askAboutDuplicate(copies)) return false;
+      }
+      final text = _outcome?.extraction?.text;
+      if (!nearDuplicates || text == null || _nearDuplicateAckKey == _nearDuplicateKey || !mounted) return true;
+      final similar = [
+        for (final d in await documents.findNearDuplicates(
+          personId: _personId,
+          type: _type,
+          documentDate: _date.value,
+          text: text,
+        ))
+          if (hash == null || d.contentHash != hash) d,
+      ];
+      if (similar.isEmpty || !mounted) return mounted;
+      final existing = similar.first;
+      final choice = await showAppDialog<String>(
+        context: context,
+        builder: (context) => AlertDialog(
+          key: const ValueKey('nearDuplicate'),
+          icon: const Icon(AppIcons.contentCopy, color: AppColors.primary),
+          title: Text(context.l10n.dupNearTitle),
+          content: SingleChildScrollView(
+            child: Text(context.l10n.dupNearBody(
+              formatLongDate(existing.documentDate ?? existing.createdAt),
+              existing.type.displayTitle(existing.title),
+            )),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context, 'view'), child: Text(context.l10n.dupOpenExisting)),
+            FilledButton(
+              style: FilledButton.styleFrom(minimumSize: const Size(64, 48)),
+              onPressed: () => Navigator.pop(context, 'save'),
+              child: Text(context.l10n.dupSaveAnyway),
+            ),
+          ],
+        ),
+      );
+      if (!mounted) return false;
+      if (choice == 'view') _openExisting(existing);
+      if (choice != 'save') return false;
+      _nearDuplicateAckKey = _nearDuplicateKey;
+      return true;
+    } catch (e) {
+      // The lookups are a convenience; the repository refuses an exact
+      // duplicate itself.
+      AppLogger.error('duplicate_gate', e);
+      return mounted;
     }
   }
 
@@ -820,13 +958,17 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
         onConfirmPerson: () => _ackIdentity(
           _extracted ? IdentityDecision.userConfirmedUnverified : IdentityDecision.manualEntry,
         ),
+        // Members the document's name belongs to (names only, never a
+        // hospital number); switching sets this record's person only.
+        candidates: status == IdentityStatus.mismatch ? identityCandidates(shownName, _peopleNow ?? const []) : const [],
+        onSwitchTo: (p) => _personChosen(p.id),
       ),
     );
   }
 
   // ---------------------------------------------------------------- saving
 
-  Future<void> _save() async {
+  Future<void> _save({bool retried = false}) async {
     if (!_formKey.currentState!.validate()) {
       _snack(context.l10n.rvRequiredEmpty);
       return;
@@ -840,6 +982,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       _snack(context.l10n.idSaveBlocked);
       return;
     }
+    if (!await _duplicateGateBeforeSave() || !mounted) return;
 
     setState(() => _saving = true);
     final navigator = Navigator.of(context);
@@ -861,6 +1004,12 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
         }
       }
       navigator.pop(true);
+    } on DuplicateDocumentException {
+      // Saved meanwhile (another import of the same file): ask again with
+      // what is in the database now.
+      if (!mounted) return;
+      setState(() => _saving = false);
+      if (!retried) await _save(retried: true);
     } on UnsupportedDocumentFormatException {
       if (!mounted) return;
       setState(() => _saving = false);
@@ -898,6 +1047,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       _snack(context.l10n.idSaveBlocked);
       return;
     }
+    if (!await _duplicateGateBeforeSave(nearDuplicates: false) || !mounted) return;
     setState(() => _saving = true);
     final navigator = Navigator.of(context);
     try {
@@ -911,6 +1061,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
               contentHash: _contentHash,
               personId: _personId,
               identity: _identityResolution,
+              sharedFileConfirmed: _sharedFileConfirmed,
             ),
           );
       widget.onSaved?.call(saved);
@@ -963,6 +1114,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       // Pre-selected from the saved record when editing.
       personId: _personId,
       identity: _identityResolution,
+      sharedFileConfirmed: _sharedFileConfirmed,
       labResults: _showsLabs ? [for (final r in _labs) if (!r.isBlank) r.toResult()] : const [],
       referenceSections: _showsLabs ? [for (final r in _refs) r.section] : const [],
       medicines: _showsMeds ? [for (final r in _meds) if (!r.isBlank) r.toMedicine()] : const [],

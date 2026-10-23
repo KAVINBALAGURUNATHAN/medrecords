@@ -198,6 +198,7 @@ class TestResultsView {
     required this.hasAnyResult,
     this.groups = const [],
     this.outOfRange = const [],
+    this.groupOf = const {},
   });
 
   /// One entry per test, by name.
@@ -217,6 +218,10 @@ class TestResultsView {
 
   /// Whether the documents have any lab result at all, before filtering.
   final bool hasAnyResult;
+
+  /// The group of every test ([testKeyOf]) in the documents, dated or not
+  /// (inferred by the app, never stored or printed).
+  final Map<String, TestGroup> groupOf;
 }
 
 /// The test a lab row belongs to: same normalised name, urine or not, and
@@ -303,7 +308,8 @@ TestResultsView buildTestResults(
         TestGroupSection(group: g, tests: inGroup),
   ];
   final outOfRange = tests.where((t) => t.latestOutOfRange != null).toList()..sort(recentFirst);
-  return TestResultsView(tests: tests, undated: undated, hasAnyResult: any, groups: sections, outOfRange: outOfRange);
+  return TestResultsView(
+      tests: tests, undated: undated, hasAnyResult: any, groups: sections, outOfRange: outOfRange, groupOf: groups);
 }
 
 /// Rows that are another saved copy of a measurement, by document id: the

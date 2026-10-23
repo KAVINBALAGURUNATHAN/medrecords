@@ -9,6 +9,8 @@ import 'package:medrecords/features/documents/domain/medical_document.dart';
 import 'package:medrecords/features/documents/presentation/document_details_screen.dart';
 import 'package:medrecords/features/people/domain/person.dart';
 import 'package:medrecords/features/records/domain/hospital.dart';
+import 'package:medrecords/core/widgets/buttons.dart';
+import 'package:medrecords/features/trends/presentation/test_result_widgets.dart';
 import 'package:medrecords/features/trends/presentation/trend_chart.dart';
 import 'package:medrecords/features/trends/presentation/trends_screen.dart';
 import 'package:medrecords/l10n/l10n.dart';
@@ -421,8 +423,12 @@ void main() {
     expect(_y(tester, '1 August 2026'), lessThan(_y(tester, '10 May 2026')), reason: 'newest first');
     expect(find.text('Blood test August'), findsOneWidget);
     await _tap(tester, find.text('12.5 g/dL'));
+    expect(find.byType(LabResultSheet), findsOneWidget, reason: 'one result first, not the whole report');
+    expect(find.byType(DocumentDetailsScreen), findsNothing);
+    await _tap(tester, find.text('View full report'));
     expect(find.byType(DocumentDetailsScreen), findsOneWidget);
     expect(tester.widget<DocumentDetailsScreen>(find.byType(DocumentDetailsScreen)).document.id, 11);
+    expect(tester.widget<DocumentDetailsScreen>(find.byType(DocumentDetailsScreen)).highlightLabIndex, 0);
   });
 
   testWidgets('a single result has no chart; an undated result opens its report', (tester) async {
@@ -434,6 +440,9 @@ void main() {
     await tester.pumpAndSettle();
     await _tap(tester, find.text('1 result without a date'));
     await _tap(tester, find.text('1.4 mg/dL'));
+    expect(find.byType(LabResultSheet), findsOneWidget);
+    expect(find.text('Date not known'), findsWidgets);
+    await _tap(tester, find.text('View full report'));
     expect(tester.widget<DocumentDetailsScreen>(find.byType(DocumentDetailsScreen)).document.id, 12);
   });
 
@@ -687,5 +696,117 @@ void main() {
       expect(repo.updates, isEmpty, reason: 'opening details never writes');
       expect(repo.deleted, isEmpty);
     });
+  });
+
+  group('one result, not the whole report', () {
+    // One synthetic kidney screen with many different tests, and an older
+    // urea result from another date.
+    List<MedicalDocument> manyTests() => [
+          _doc(60, 'KIDNEY FUNCTION SCREEN', personId: 1, documentDate: DateTime(2026, 9, 1), hospital: 'Synthetic Lab',
+              text: _kidneyScreenText, labs: const [
+            LabResult(testName: 'Urea', value: '48', unit: 'mg/dL', referenceRange: '15 - 40', method: 'Urease', page: 1),
+            LabResult(testName: 'Creatinine', value: '0.9', unit: 'mg/dL', referenceRange: '0.6 - 1.1', page: 1),
+            LabResult(testName: 'Albumin', value: '4.00', unit: 'g/dL', referenceRange: '3.5 - 5.2', page: 1),
+            LabResult(testName: 'Hemoglobin', value: '12.1', unit: 'g/dL', referenceRange: '12 - 15', page: 2),
+            LabResult(testName: 'TSH', value: '2.2', unit: 'uIU/mL', referenceRange: '0.4 - 4.0', page: 2),
+            LabResult(testName: 'Synthetic Marker Q', value: '7', unit: 'U/L', page: 2),
+          ]),
+          _doc(61, '', personId: 1, documentDate: DateTime(2026, 3, 1), labs: const [
+            LabResult(testName: 'Urea', value: '30', unit: 'mg/dL', referenceRange: '15 - 40'),
+          ]),
+        ];
+
+    Finder inSheet(Finder f) => find.descendant(of: find.byType(LabResultSheet), matching: f);
+
+    testWidgets('separate cards in their groups; a row opens only that result; nothing is written', (tester) async {
+      setTestToday(DateTime(2026, 10, 2, 9));
+      final repo = FakeRepository(manyTests());
+      await _pump(tester, repository: repo);
+      for (final k in ['urea||mg/dl', 'creatinine||mg/dl', 'albumin||g/dl', 'hemoglobin||g/dl', 'tsh||uiu/ml']) {
+        expect(find.byKey(ValueKey('test-$k')), findsOneWidget, reason: k);
+      }
+      expect(find.text('Kidney'), findsOneWidget);
+      expect(find.text('Blood count'), findsOneWidget);
+      expect(find.text('Thyroid'), findsOneWidget);
+      expect(find.text('Other'), findsOneWidget);
+      expect(find.text('Blood chemistry'), findsNothing, reason: 'albumin is on a printed kidney screen');
+
+      await _tap(tester, find.byKey(const ValueKey('test-urea||mg/dl')));
+      expect(find.byType(TrendChart), findsOneWidget, reason: 'charts unchanged');
+      await _tap(tester, find.text('48 mg/dL'));
+      expect(find.byType(LabResultSheet), findsOneWidget);
+      expect(find.byType(DocumentDetailsScreen), findsNothing);
+      expect(inSheet(find.text('Urea')), findsOneWidget);
+      expect(inSheet(find.text('48 mg/dL')), findsOneWidget);
+      expect(inSheet(find.text('High')), findsOneWidget, reason: 'from the valid printed range');
+      expect(inSheet(find.text('Range on report: 15 - 40')), findsOneWidget);
+      expect(inSheet(find.textContaining('1 September 2026')), findsOneWidget);
+      expect(inSheet(find.text('Method: Urease')), findsOneWidget);
+      expect(inSheet(find.text('Page 1')), findsOneWidget);
+      expect(inSheet(find.text('Hospital: Synthetic Lab')), findsOneWidget);
+      expect(inSheet(find.text('From report: KIDNEY FUNCTION SCREEN')), findsOneWidget,
+          reason: 'the printed title, never a group name');
+      expect(inSheet(find.text('Group: Kidney (based on the test name)')), findsOneWidget);
+      expect(inSheet(find.text('Groups are added by the app. They are not printed on the report.')), findsOneWidget);
+      for (final other in ['Creatinine', 'Albumin', 'Hemoglobin', '0.9 mg/dL', '12.1 g/dL', '30 mg/dL']) {
+        expect(inSheet(find.text(other)), findsNothing, reason: 'only this result: $other');
+      }
+
+      await _tap(tester, find.text('View full report'));
+      final details = tester.widget<DocumentDetailsScreen>(find.byType(DocumentDetailsScreen));
+      expect(details.document.id, 60);
+      expect(details.highlightLabIndex, 0);
+      expect(find.byKey(const ValueKey('labRowHighlight')), findsOneWidget, reason: 'the urea row is marked');
+      expect(repo.updates, isEmpty, reason: 'opening a result never writes');
+      expect(repo.deleted, isEmpty);
+      expect(repo.docs.first.labResults, hasLength(6));
+
+      // The older report has no title: its type name is shown.
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await _tap(tester, find.text('30 mg/dL'));
+      expect(inSheet(find.text('From report: Lab Report')), findsOneWidget);
+    });
+
+    testWidgets('a shared test placed by the printed panel, and an unknown test, say so', (tester) async {
+      setTestToday(DateTime(2026, 10, 2, 9));
+      await _pump(tester, repository: _SummaryRepository(manyTests()));
+      await _tap(tester, find.byKey(const ValueKey('test-albumin||g/dl')));
+      await _tap(tester, find.text('4.00 g/dL'));
+      expect(inSheet(find.text("Group: Kidney (based on the report's panel heading)")), findsOneWidget);
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await _tap(tester, find.text('Synthetic Marker Q'));
+      await _tap(tester, find.text('7 U/L'));
+      expect(find.byType(LabResultSheet), findsOneWidget);
+      expect(inSheet(find.textContaining('Group:')), findsNothing, reason: 'no group is claimed for an unknown test');
+      expect(inSheet(find.textContaining('Range on report')), findsNothing);
+    });
+
+    testWidgets('Blood chemistry: explained under its header and in the result', (tester) async {
+      await _pump(tester, docs: [panelDocs[1]]);
+      expect(find.text('Tests shared by several panels'), findsOneWidget);
+      await _tap(tester, find.text('Globulin'));
+      await _tap(tester, find.text('2.5 mg/dL'));
+      expect(inSheet(find.text('Group: Blood chemistry (shared test; report panel not printed)')), findsOneWidget);
+      expect(inSheet(find.text('From report: Lab Report')), findsOneWidget, reason: 'the default title in the app language');
+    });
+
+    for (final locale in [null, AppLanguages.tamil]) {
+      testWidgets('result sheet at 360dp 1.6x (${locale ?? 'en'})', (tester) async {
+        setTestToday(DateTime(2026, 10, 2, 9));
+        await _pump(tester, docs: manyTests(), textScale: 1.6, size: const Size(360, 5000), locale: locale);
+        await _tap(tester, find.byKey(const ValueKey('test-urea||mg/dl')));
+        await _tap(tester, find.text('48 mg/dL'));
+        expect(tester.takeException(), isNull);
+        expect(find.byType(LabResultSheet), findsOneWidget);
+        final button = find.byType(SecondaryButton);
+        expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
+        expect(tester.getTopRight(button).dx, lessThanOrEqualTo(360));
+        if (locale != null) expect(find.textContaining('குழு: சிறுநீரகம்'), findsOneWidget);
+      });
+    }
   });
 }
