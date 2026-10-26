@@ -673,5 +673,8 @@
   "odLabel": "Label",
   "odValue": "Value",
   "odAdd": "Add detail",
-  "odRemove": "Remove detail"
+  "odRemove": "Remove detail",
+  "rvChooseWhoFor": "Choose who this record is for to save it.",
+  "rvShowMe": "Show me",
+  "rvSaveStorageFailed": "The file could not be stored on this phone. Check free space and try again."
 }

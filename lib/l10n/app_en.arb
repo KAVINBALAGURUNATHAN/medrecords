@@ -1343,12 +1343,9 @@
   },
   "tlAddRecord": "Add record",
   "tlAddRecordTooltip": "Add a medical record",
-  "tlStepAdd": "Add a PDF or a photo of a report.",
-  "tlStepCheck": "Check the details found, then save.",
-  "tlStepFind": "Find it here, sorted by date.",
-  "tlFirstReport": "Add your first report",
-  "tlStayOnPhone": "Your records stay on this phone.",
-  "tlShareHint": "From WhatsApp or email: tap Share, then choose Medical Records.",
+  "tlEmptyTitle": "Your medical history",
+  "tlEmptyMessage": "Your medical reports will appear here, organized by date",
+  "tlAddReport": "Add report",
   "tlDocumentType": "Document type",
   "tlAllTypes": "All types",
   "tlRecordCount": "{count, plural, =1{1 record} other{{count} records}}",
@@ -3353,13 +3350,30 @@
   "recViewTimeline": "Timeline",
   "recViewSwitchLabel": "How to show records",
   "recCatLabTests": "Lab reports",
-  "recCatLabTestsHint": "Blood tests, scans, X-rays",
+  "recCatLabTestsHint": "Blood, urine and other test results",
+  "recCatImaging": "Imaging & scans",
+  "recCatImagingHint": "X-ray, ultrasound, CT, MRI",
   "recCatBills": "Bills & receipts",
   "recCatBillsHint": "Hospital bills, pharmacy receipts",
-  "recCatPrescriptions": "Prescriptions & medicines",
+  "recCatPrescriptions": "Prescriptions",
   "recCatPrescriptionsHint": "Medicines written by doctors",
-  "recCatOther": "Other records",
-  "recCatOtherHint": "Discharge summaries, vaccinations, referrals, appointment slips",
+  "recCatConsultations": "Consultation notes",
+  "recCatConsultationsHint": "Doctor visit notes without medicines",
+  "recCatDischarge": "Discharge summaries",
+  "recCatDischargeHint": "Summaries of a hospital stay",
+  "recCatVaccinations": "Vaccination records",
+  "recCatVaccinationsHint": "Vaccines and vaccination cards",
+  "recCatOther": "Other documents",
+  "recCatOtherHint": "Referrals, appointment slips and documents of an unknown type",
+  "recUnassignedHeader": "Viewing: Unassigned — records not yet assigned to a family member",
+  "recAssignRecord": "Assign {title} to a family member",
+  "@recAssignRecord": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "recCount": "{count, plural, =0{No records} =1{1 record} other{{count} records}}",
   "@recCount": {
     "placeholders": {
@@ -4228,6 +4242,9 @@
   "odValue": "Value",
   "odAdd": "Add detail",
   "odRemove": "Remove detail",
+  "rvChooseWhoFor": "Choose who this record is for to save it.",
+  "rvShowMe": "Show me",
+  "rvSaveStorageFailed": "The file could not be stored on this phone. Check free space and try again.",
   "settingsTitle": "Settings",
   "settingsLanguageHeader": "Language",
   "languageRowTitle": "Language / மொழி",
@@ -4265,8 +4282,8 @@
   },
   "todayLoadError": "Unable to load today’s plan.",
   "todayEveryone": "Everyone",
-  "todayMedicinesToday": "Medicines today",
-  "todayNoMedicineReminders": "No medicine reminders today.",
+  "todayMedicinesToday": "Today’s Medicine Reminders",
+  "todayNoMedicineReminders": "No medicine reminders scheduled for today.",
   "todayManageReminders": "Manage reminders",
   "@todayManageReminders": {
     "description": "Small text button under Medicines today when no doses are due; opens medicine reminder setup."
@@ -4275,7 +4292,7 @@
   "todayNotAssignedToAnyone": "Not assigned to anyone",
   "todayNotAssigned": "Not assigned",
   "todayThisWeek": "This week",
-  "todayNextAppointment": "Next visit",
+  "todayNextAppointment": "Next Appointment",
   "todayViewAll": "View all",
   "@todayViewAll": {
     "description": "Short text button next to the Today appointment heading; opens the list of all appointments."
@@ -4376,7 +4393,7 @@
     }
   },
   "todayView": "View",
-  "todayNoUpcomingAppointments": "No upcoming visits",
+  "todayNoUpcomingAppointments": "No upcoming appointments",
   "todayAddAppointmentAction": "Schedule a visit",
   "@todayAddAppointmentAction": {
     "description": "Small text button under the Today appointment heading when nothing is upcoming."
@@ -4424,6 +4441,20 @@
     }
   },
   "todayViewAllRemindersSemantics": "View all reminders",
+  "todayFamilyHint": "Choose whose records to look through.",
+  "todayAddMember": "Add member",
+  "@todayAddMember": {
+    "description": "Small pill button on the Today Family card; adds a family member."
+  },
+  "todayDosePending": "Pending",
+  "@todayDosePending": {
+    "description": "Status pill on a dose row on Today: not marked yet."
+  },
+  "todayViewDetails": "View Details",
+  "@todayViewDetails": {
+    "description": "Button on the Today Next Appointment card; opens the appointment details."
+  },
+  "todayViewAllMedicinesSemantics": "View all medicine reminders",
   "trShowInTamil": "Show in Tamil",
   "@trShowInTamil": {
     "description": "Button under free text from a document (Tamil mode only)."

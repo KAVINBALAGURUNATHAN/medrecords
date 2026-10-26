@@ -12,24 +12,36 @@ import '../domain/record_category.dart';
 /// Names, hints and icons of the browse categories.
 extension RecordCategoryLabels on RecordCategory {
   String label(AppLocalizations l) => switch (this) {
-        RecordCategory.labTests => l.recCatLabTests,
+        RecordCategory.labReports => l.recCatLabTests,
+        RecordCategory.imaging => l.recCatImaging,
+        RecordCategory.prescriptions => l.recCatPrescriptions,
+        RecordCategory.consultations => l.recCatConsultations,
+        RecordCategory.dischargeSummaries => l.recCatDischarge,
+        RecordCategory.vaccinations => l.recCatVaccinations,
         RecordCategory.billsReceipts => l.recCatBills,
-        RecordCategory.prescriptionsMedicines => l.recCatPrescriptions,
-        RecordCategory.otherRecords => l.recCatOther,
+        RecordCategory.otherDocuments => l.recCatOther,
       };
 
   String hint(AppLocalizations l) => switch (this) {
-        RecordCategory.labTests => l.recCatLabTestsHint,
+        RecordCategory.labReports => l.recCatLabTestsHint,
+        RecordCategory.imaging => l.recCatImagingHint,
+        RecordCategory.prescriptions => l.recCatPrescriptionsHint,
+        RecordCategory.consultations => l.recCatConsultationsHint,
+        RecordCategory.dischargeSummaries => l.recCatDischargeHint,
+        RecordCategory.vaccinations => l.recCatVaccinationsHint,
         RecordCategory.billsReceipts => l.recCatBillsHint,
-        RecordCategory.prescriptionsMedicines => l.recCatPrescriptionsHint,
-        RecordCategory.otherRecords => l.recCatOtherHint,
+        RecordCategory.otherDocuments => l.recCatOtherHint,
       };
 
   IconData get icon => switch (this) {
-        RecordCategory.labTests => AppIcons.science,
+        RecordCategory.labReports => AppIcons.science,
+        RecordCategory.imaging => AppIcons.documentScanner,
+        RecordCategory.prescriptions => AppIcons.medication,
+        RecordCategory.consultations => AppIcons.medicalServices,
+        RecordCategory.dischargeSummaries => AppIcons.localHospital,
+        RecordCategory.vaccinations => AppIcons.vaccines,
         RecordCategory.billsReceipts => AppIcons.receiptLong,
-        RecordCategory.prescriptionsMedicines => AppIcons.medication,
-        RecordCategory.otherRecords => AppIcons.description,
+        RecordCategory.otherDocuments => AppIcons.description,
       };
 }
 

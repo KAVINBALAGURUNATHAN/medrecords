@@ -192,7 +192,7 @@ void main() {
     test('hospital buckets carry location and latest date', () async {
       await addDoc(personId: null, hospital: 'Apollo Hospital', location: 'Synthetic Road', date: DateTime(2026, 1, 5));
       await addDoc(personId: null, hospital: 'Apollo Hospital', date: DateTime(2026, 3, 5));
-      final b = await browser.hospitalsIn(PersonFilter.unassigned, RecordCategory.labTests);
+      final b = await browser.hospitalsIn(PersonFilter.unassigned, RecordCategory.labReports);
       expect(b.single.location, 'Synthetic Road');
       expect(b.single.latestDate, DateTime(2026, 3, 5));
       final e = await browser.entries(PersonFilter.unassigned);
@@ -328,36 +328,40 @@ void main() {
 
       final me = PersonFilter.person(asha.id);
       expect(await browser.categoryCounts(me), {
-        RecordCategory.labTests: 4,
+        RecordCategory.labReports: 3,
+        RecordCategory.imaging: 1,
+        RecordCategory.prescriptions: 2,
+        RecordCategory.consultations: 1,
+        RecordCategory.dischargeSummaries: 0,
+        RecordCategory.vaccinations: 0,
         RecordCategory.billsReceipts: 1,
-        RecordCategory.prescriptionsMedicines: 2,
-        RecordCategory.otherRecords: 2,
-      }, reason: 'the appointment slip is in Other records; the scheduled visit is not counted');
+        RecordCategory.otherDocuments: 1,
+      }, reason: 'the appointment slip is in Other documents; the scheduled visit is not counted');
       expect(() => browser.categoryCounts(PersonFilter.all), throwsArgumentError);
 
-      final hosp = await browser.hospitalsIn(me, RecordCategory.labTests);
-      expect(hosp.map((h) => (h.name, h.recordCount)), [('Apollo Hospital', 3), (null, 1)]);
+      final hosp = await browser.hospitalsIn(me, RecordCategory.labReports);
+      expect(hosp.map((h) => (h.name, h.recordCount)), [('Apollo Hospital', 2), (null, 1)]);
       expect(hosp.last.isUnknown, isTrue);
       final apollo = HospitalRef.hospital(aLab.hospitalId!);
 
-      final dates = await browser.dateGroups(me, RecordCategory.labTests, apollo);
-      expect(dates.map((d) => (d.date, d.recordCount)), [(day, 1), (DateTime(2026, 8, 3), 1), (null, 1)]);
+      final dates = await browser.dateGroups(me, RecordCategory.labReports, apollo);
+      expect(dates.map((d) => (d.date, d.recordCount)), [(day, 1), (DateTime(2026, 8, 3), 1)]);
 
-      final onDay = await browser.records(me, RecordCategory.labTests, apollo, day);
+      final onDay = await browser.records(me, RecordCategory.labReports, apollo, day);
       expect(onDay.map((e) => e.id), [aLab.id], reason: "Ravi's record on the same hospital and day is not mixed in");
       expect(onDay.single.relevantDate.kind, DateKind.printedOnDocument);
-      final reported = await browser.records(me, RecordCategory.labTests, apollo, DateTime(2026, 8, 3));
+      final reported = await browser.records(me, RecordCategory.labReports, apollo, DateTime(2026, 8, 3));
       expect(reported.single.id, aLab2.id);
       expect(reported.single.relevantDate.kind, DateKind.reportDate);
-      final undated = await browser.records(me, RecordCategory.labTests, apollo, null);
+      final undated = await browser.records(me, RecordCategory.imaging, apollo, null);
       expect(undated.single.id, aUndated.id, reason: 'no printed date: date unknown, not the upload date');
-      final unknownHosp = await browser.records(me, RecordCategory.labTests, const HospitalRef.unknown(), day);
+      final unknownHosp = await browser.records(me, RecordCategory.labReports, const HospitalRef.unknown(), day);
       expect(unknownHosp.single.id, aNoHosp.id);
 
-      final ravis = await browser.records(PersonFilter.person(ravi.id), RecordCategory.labTests, apollo, day);
+      final ravis = await browser.records(PersonFilter.person(ravi.id), RecordCategory.labReports, apollo, day);
       expect(ravis.map((e) => e.id), [rLab.id]);
 
-      final others = await browser.entries(me, category: RecordCategory.otherRecords);
+      final others = await browser.entries(me, category: RecordCategory.otherDocuments);
       expect(others.map((e) => e.source), everyElement(RecordSource.document));
       expect(others.map((e) => e.id), contains(aSlip.id));
       final slipEntry = others.firstWhere((e) => e.id == aSlip.id);
@@ -373,13 +377,14 @@ void main() {
       }
 
       final unassigned = await browser.categoryCounts(PersonFilter.unassigned);
-      expect(unassigned[RecordCategory.labTests], 1);
+      expect(unassigned[RecordCategory.labReports], 1);
       expect(unassigned.values.reduce((a, b) => a + b), 1);
 
       final everyone = await browser.everyoneSummary();
       expect(everyone.map((p) => (p.personId, p.total)), [(asha.id, 9), (ravi.id, 1), (null, 1)],
           reason: 'scheduled visits are not counted');
-      expect(everyone.first.counts[RecordCategory.otherRecords], 2);
+      expect(everyone.first.counts[RecordCategory.otherDocuments], 1);
+      expect(everyone.first.counts[RecordCategory.consultations], 1);
     });
 
     test('entries carry extraction source and the linked visit', () async {

@@ -76,7 +76,7 @@ void main() {
     testWidgets('"Hospital not known" filter keeps only records without a hospital', (tester) async {
       await pumpRecords(tester, const CategoryHospitalsScreen(filter: _k, category: null, personName: 'Kanimozhi'));
       await _tap(tester, find.byKey(const ValueKey('drillFilters')));
-      expect(find.byKey(const ValueKey('filterCategory-labTests')), findsOneWidget, reason: 'not locked here');
+      expect(find.byKey(const ValueKey('filterCategory-labReports')), findsOneWidget, reason: 'not locked here');
       expect(find.text('Viewing: Kanimozhi'), findsOneWidget);
       await _tap(tester, find.byKey(const ValueKey('filterHospital-unknown')));
       await _tap(tester, find.text('Show results'));
@@ -90,11 +90,11 @@ void main() {
     testWidgets('category screen: category section locked, Date not known AND-ed, Clear all', (tester) async {
       await pumpRecords(
         tester,
-        const CategoryHospitalsScreen(filter: _k, category: RecordCategory.labTests, personName: 'Kanimozhi'),
+        const CategoryHospitalsScreen(filter: _k, category: RecordCategory.labReports, personName: 'Kanimozhi'),
       );
       expect(find.byKey(const ValueKey('hospitalTile-1')), findsOneWidget);
       await _tap(tester, find.byKey(const ValueKey('drillFilters')));
-      expect(find.byKey(const ValueKey('filterCategory-labTests')), findsNothing, reason: 'fixed by the screen');
+      expect(find.byKey(const ValueKey('filterCategory-labReports')), findsNothing, reason: 'fixed by the screen');
       expect(find.byKey(const ValueKey('filterHospital-1')), findsOneWidget);
       expect(find.byKey(const ValueKey('filterDate-unknown')), findsOneWidget);
       await _tap(tester, find.byKey(const ValueKey('filterDate-unknown')));

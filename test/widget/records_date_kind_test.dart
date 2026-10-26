@@ -55,9 +55,13 @@ Future<void> _tap(WidgetTester tester, Finder f) async {
   await settleRecords(tester);
 }
 
-Future<void> _openCityLab(WidgetTester tester, String category) async {
-  await pumpRecords(tester, const RecordsTab(), env: recordsWorld(extra: _extra), person: const PersonFilter.person(1));
-  await _tap(tester, find.byKey(ValueKey('categoryTile-$category')));
+/// City Lab in "All records by hospital": each category alone has one
+/// record there (which opens straight away), so the dates list is checked
+/// across every category.
+Future<void> _openCityLab(WidgetTester tester, {bool tamil = false}) async {
+  await pumpRecords(tester, const RecordsTab(),
+      env: recordsWorld(extra: _extra), person: const PersonFilter.person(1), tamil: tamil);
+  await _tap(tester, find.byKey(const ValueKey('allByHospitalTile')));
   await _tap(tester, find.byKey(const ValueKey('hospitalTile-2')));
   expect(find.byType(HospitalDatesScreen), findsOneWidget);
 }
@@ -65,22 +69,31 @@ Future<void> _openCityLab(WidgetTester tester, String category) async {
 void main() {
   setUpAll(initAppDateFormatting);
 
-  testWidgets('lab tests: Collection date and Study date on the date list', (tester) async {
-    await _openCityLab(tester, 'labTests');
-    expect(find.text('Collection date'), findsOneWidget);
-    expect(find.text('Study date'), findsOneWidget);
+  testWidgets('the date list names each kind of date', (tester) async {
+    await _openCityLab(tester);
+    for (final kind in [
+      'Collection date',
+      'Study date',
+      'Consultation date',
+      'Prescription date',
+      'Discharge date',
+      'Date on document',
+    ]) {
+      expect(find.text(kind, skipOffstage: false), findsWidgets, reason: kind);
+    }
   });
 
-  testWidgets('prescriptions: Consultation date and Prescription date on the date list', (tester) async {
-    await _openCityLab(tester, 'prescriptionsMedicines');
-    expect(find.text('Consultation date'), findsOneWidget);
-    expect(find.text('Prescription date'), findsOneWidget);
-  });
-
-  testWidgets('other records: Discharge date and Date on document on the date list', (tester) async {
-    await _openCityLab(tester, 'otherRecords');
-    expect(find.text('Discharge date'), findsOneWidget);
-    expect(find.text('Date on document'), findsOneWidget);
+  testWidgets('each category holds its own City Lab record', (tester) async {
+    final env = recordsWorld(extra: _extra);
+    Future<List<String>> titles(RecordCategory c) async => [
+          for (final e in await env.world.browser.entries(const PersonFilter.person(1), category: c))
+            if (e.hospitalId == 2) e.title,
+        ];
+    expect(await titles(RecordCategory.labReports), contains('Synthetic CBC'));
+    expect(await titles(RecordCategory.imaging), ['Synthetic chest X-ray']);
+    expect(await titles(RecordCategory.prescriptions), containsAll(['Synthetic OPD Rx', 'Synthetic refill Rx']));
+    expect(await titles(RecordCategory.dischargeSummaries), ['Synthetic discharge']);
+    expect(await titles(RecordCategory.otherDocuments), contains('Synthetic referral'));
   });
 
   testWidgets('record cards outside a date show "<date> · <kind>"', (tester) async {
@@ -109,11 +122,8 @@ void main() {
   });
 
   testWidgets('Tamil: the new kinds are translated', (tester) async {
-    await pumpRecords(tester, const RecordsTab(),
-        env: recordsWorld(extra: _extra), person: const PersonFilter.person(1), tamil: true);
-    await _tap(tester, find.byKey(const ValueKey('categoryTile-labTests')));
-    await _tap(tester, find.byKey(const ValueKey('hospitalTile-2')));
-    expect(find.text('ஸ்கேன் எடுத்த தேதி'), findsOneWidget);
-    expect(find.text('Study date'), findsNothing);
+    await _openCityLab(tester, tamil: true);
+    expect(find.text('ஸ்கேன் எடுத்த தேதி', skipOffstage: false), findsOneWidget);
+    expect(find.text('Study date', skipOffstage: false), findsNothing);
   });
 }

@@ -45,7 +45,7 @@ class _TimelineScreenState extends State<TimelineScreen> with ActivePersonState 
   /// Whose documents [_documents] loads (filtered in SQL).
   PersonFilter? _documentsFor;
 
-  /// Whether anyone has records (first-run guide vs "no records for X").
+  /// Whether anyone has records ("your medical history" vs "no records for X").
   Stream<bool>? _hasAny;
   Stream<List<Person>>? _people;
   Stream<Map<int, EmergencyDetails>>? _emergency;
@@ -222,12 +222,19 @@ class _TimelineScreenState extends State<TimelineScreen> with ActivePersonState 
     } else if (all == null || anyone == null) {
       body = const CardListSkeleton();
     } else if (!anyone) {
-      final guide = _FirstRunGuide(onAdd: _addRecord, canReceiveShares: AppScope.of(context).shares != null);
+      // No records yet: a short note and one button (no Add record FAB).
+      final empty = EmptyState(
+        compact: true,
+        icon: AppIcons.eventNote,
+        title: context.l10n.tlEmptyTitle,
+        message: context.l10n.tlEmptyMessage,
+        action: PrimaryButton(label: context.l10n.tlAddReport, icon: AppIcons.add, onPressed: _addRecord),
+      );
       body = widget.header == null
-          ? guide
+          ? empty
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [widget.header!, Expanded(child: guide)],
+              children: [widget.header!, Expanded(child: empty)],
             );
     } else {
       final (:forPerson, :visible, :types) = _filter(all).lists;
@@ -241,6 +248,7 @@ class _TimelineScreenState extends State<TimelineScreen> with ActivePersonState 
               onSelected: (p) => _person = p,
               trailing: showEmergencyChip ? _EmergencyChip(onPressed: _openEmergency) : null,
             ),
+          if (people != null && _person.isUnassigned) const UnassignedViewingNote(),
           if (people != null && _person.isAll && !_unassignedBannerClosed)
             if (all.where((d) => d.personId == null).length case final n when n > 0)
               UnassignedRecordsBanner(
@@ -268,13 +276,14 @@ class _TimelineScreenState extends State<TimelineScreen> with ActivePersonState 
                 ? _timelineList(visible, people ?? const [])
                 : forPerson.isEmpty
                 ? EmptyState(
-                    icon: AppIcons.personSearch,
+                    // Same compact note as with no records at all; the
+                    // floating Add record button is shown here.
+                    compact: true,
+                    icon: AppIcons.eventNote,
                     title: _person.isUnassigned
                         ? context.l10n.tlNoUnassigned
                         : context.l10n.tlNoRecordsFor(personFilterLabel(_person, people ?? const [])),
-                    message:
-                        context.l10n.tlAssignHint,
-                    // The floating Add record button is shown whenever there are records.
+                    message: _person.isUnassigned ? context.l10n.tlAssignHint : context.l10n.tlEmptyMessage,
                   )
                 : EmptyState(
                     icon: AppIcons.filterListOff,
@@ -362,121 +371,6 @@ class _TimelineScreenState extends State<TimelineScreen> with ActivePersonState 
             )
           : null,
       body: body,
-    );
-  }
-}
-
-/// First run: what the app does in three short steps, and one button.
-class _FirstRunGuide extends StatelessWidget {
-  const _FirstRunGuide({required this.onAdd, required this.canReceiveShares});
-
-  final VoidCallback onAdd;
-
-  /// Shows how to import straight from WhatsApp or email.
-  final bool canReceiveShares;
-
-  static List<(IconData, String)> _steps(AppLocalizations l) => [
-    (AppIcons.uploadFile, l.tlStepAdd),
-    (AppIcons.factCheck, l.tlStepCheck),
-    (AppIcons.timeline, l.tlStepFind),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 420),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ExcludeSemantics(
-                child: Center(
-                  child: Container(
-                    padding: const EdgeInsets.all(20),
-                    decoration: const BoxDecoration(color: AppColors.lightBlue, shape: BoxShape.circle),
-                    child: const Icon(AppIcons.description, size: 44, color: AppColors.primary),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
-              Semantics(
-                header: true,
-                child: Text(
-                  context.l10n.tlFirstReport,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                context.l10n.tlStayOnPhone,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary),
-              ),
-              const SizedBox(height: 24),
-              Card(
-                elevation: 0,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  child: Column(
-                    children: [
-                      for (final (i, (icon, text)) in _steps(context.l10n).indexed)
-                        MergeSemantics(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 8),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                CircleAvatar(
-                                  radius: 14,
-                                  backgroundColor: AppColors.lightBlue,
-                                  child: Text(
-                                    '${i + 1}',
-                                    style: theme.textTheme.labelLarge?.copyWith(
-                                      color: AppColors.primary,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                ExcludeSemantics(child: Icon(icon, color: AppColors.primary)),
-                                const SizedBox(width: 12),
-                                Expanded(child: Text(text, style: theme.textTheme.bodyLarge)),
-                              ],
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 24),
-              PrimaryButton(label: context.l10n.tlAddRecord, icon: AppIcons.add, onPressed: onAdd),
-              if (canReceiveShares) ...[
-                const SizedBox(height: 16),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const ExcludeSemantics(child: Icon(AppIcons.shareNetwork, size: 18, color: AppColors.textSecondary)),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Text(
-                        context.l10n.tlShareHint,
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
     );
   }
 }
@@ -570,8 +464,7 @@ class _TimelineList extends StatelessWidget {
         child: switch (items[i]) {
         final DateTime month => _MonthHeader(label: formatMonthYear(month), first: i == 0),
         UndatedSection() => _MonthHeader(label: context.l10n.recDateUnknown, first: i == 0),
-        final MedicalDocument doc => Padding(
-          padding: const EdgeInsets.only(bottom: AppSpacing.md),
+        final MedicalDocument doc => _RailEntry(
           child: DocumentCard(document: doc, personName: names[doc.personId], onTap: () => onOpen(doc)),
         ),
         _ => const SizedBox.shrink(),
@@ -600,6 +493,48 @@ class _MonthHeader extends StatelessWidget {
           style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.primary, fontWeight: FontWeight.w700),
         ),
       ),
+    );
+  }
+}
+
+/// One timeline entry: a thin vertical line with a small dot beside the card.
+class _RailEntry extends StatelessWidget {
+  const _RailEntry({required this.child});
+
+  static const double _rail = 20;
+  static const double _dot = 10;
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Stack(
+      children: [
+        // Decoration only: the line runs through the gap to the next entry.
+        Positioned(
+          left: (_rail - 2) / 2,
+          top: 0,
+          bottom: 0,
+          child: ColoredBox(color: scheme.outlineVariant, child: const SizedBox(width: 2)),
+        ),
+        Positioned(
+          left: (_rail - _dot) / 2,
+          top: AppSpacing.lg + 6,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: scheme.primary,
+              shape: BoxShape.circle,
+              border: Border.all(color: Theme.of(context).scaffoldBackgroundColor, width: 2),
+            ),
+            child: const SizedBox.square(dimension: _dot),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(left: _rail + AppSpacing.xs, bottom: AppSpacing.md),
+          child: child,
+        ),
+      ],
     );
   }
 }

@@ -7,6 +7,7 @@ import '../../records/presentation/records_browse_screens.dart';
 import '../../today/presentation/today_screen.dart';
 import '../../trends/presentation/trends_screen.dart';
 import 'app_navigation_bar.dart';
+import 'home_tabs.dart';
 import 'more_screen.dart';
 import '../../../l10n/l10n.dart';
 import '../../../core/theme/app_theme.dart';
@@ -41,6 +42,9 @@ class _HomeShellState extends State<HomeShell> {
   int _index = 0;
   final _built = <String, Widget>{};
 
+  /// Bumped when a section is rebuilt afresh, so it gets a new state.
+  final _generation = <String, int>{};
+
   DoseActionHandler? _actions;
 
   @override
@@ -68,6 +72,19 @@ class _HomeShellState extends State<HomeShell> {
     setState(() => _index = 0);
   }
 
+  /// Today's "View all" medicine reminders: the Reminders tab, opened
+  /// afresh so it shows its Medicines sub-tab.
+  void _openReminders() {
+    if (!mounted) return;
+    final i = _sections(AppScope.of(context), context.l10n).indexWhere((s) => s.id == 'reminders');
+    if (i < 0) return;
+    setState(() {
+      _built.remove('reminders');
+      _generation.update('reminders', (g) => g + 1, ifAbsent: () => 1);
+      _index = i;
+    });
+  }
+
   static bool _hasToday(AppScope scope) => scope.medicines != null && scope.doseLog != null;
 
   List<_Section> _sections(AppScope scope, AppLocalizations l) => [
@@ -88,27 +105,32 @@ class _HomeShellState extends State<HomeShell> {
     if (_index >= sections.length) _index = 0;
     final current = sections[_index];
     _built.putIfAbsent(current.id, () => current.build(context));
-    return Scaffold(
-      body: Stack(
-        children: [
-          for (final (i, s) in sections.indexed)
-            if (_built[s.id] case final page?)
-              Offstage(
-                offstage: i != _index,
-                child: TickerMode(
-                  enabled: i == _index,
-                  // Only the visible section's buttons take part in page transitions.
-                  child: HeroMode(enabled: i == _index, child: page),
+    return HomeTabs(
+      openReminders: _openReminders,
+      child: Scaffold(
+        body: Stack(
+          children: [
+            for (final (i, s) in sections.indexed)
+              if (_built[s.id] case final page?)
+                Offstage(
+                  // A page built afresh (see [_openReminders]) gets a new state.
+                  key: ValueKey((s.id, _generation[s.id] ?? 0)),
+                  offstage: i != _index,
+                  child: TickerMode(
+                    enabled: i == _index,
+                    // Only the visible section's buttons take part in page transitions.
+                    child: HeroMode(enabled: i == _index, child: page),
+                  ),
                 ),
-              ),
-        ],
-      ),
-      bottomNavigationBar: AppNavigationBar(
-        selectedIndex: _index,
-        onSelected: (i) => setState(() => _index = i),
-        destinations: [
-          for (final s in sections) AppNavDestination(icon: s.icon, label: s.label),
-        ],
+          ],
+        ),
+        bottomNavigationBar: AppNavigationBar(
+          selectedIndex: _index,
+          onSelected: (i) => setState(() => _index = i),
+          destinations: [
+            for (final s in sections) AppNavDestination(icon: s.icon, label: s.label),
+          ],
+        ),
       ),
     );
   }

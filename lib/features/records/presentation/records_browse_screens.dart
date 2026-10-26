@@ -220,6 +220,7 @@ class _RecordsByCategoryScreenState extends State<RecordsByCategoryScreen> with 
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (people != null) ActivePersonBar(people: people, selected: activePerson, onSelected: selectPerson),
+              if (people != null && filter.isUnassigned) const UnassignedViewingNote(),
               const RecordsModeSwitch(),
               Expanded(child: content),
             ],

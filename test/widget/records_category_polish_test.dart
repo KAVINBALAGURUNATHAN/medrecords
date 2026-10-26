@@ -31,26 +31,26 @@ void main() {
       // Test Ravi has one lab test and nothing else.
       await pumpRecords(tester, const RecordsTab(), person: const PersonFilter.person(2));
 
-      final full = _countText(tester, 'categoryTile-labTests');
+      final full = _countText(tester, 'categoryTile-labReports');
       expect(full.data, '1 record');
       expect(full.style!.color, AppColors.navy);
       expect(full.style!.fontWeight, FontWeight.w600);
-      expect(_inTile('categoryTile-labTests', find.byKey(const ValueKey('recordCountDot'))), findsOneWidget);
-      final fullWell = tester.widget<IconWell>(_inTile('categoryTile-labTests', find.byType(IconWell)));
+      expect(_inTile('categoryTile-labReports', find.byKey(const ValueKey('recordCountDot'))), findsOneWidget);
+      final fullWell = tester.widget<IconWell>(_inTile('categoryTile-labReports', find.byType(IconWell)));
       expect(fullWell.color, AppColors.primary);
       expect(fullWell.background, AppColors.lightBlue);
 
-      final empty = _countText(tester, 'categoryTile-otherRecords');
+      final empty = _countText(tester, 'categoryTile-otherDocuments');
       expect(empty.data, 'No records');
       expect(empty.style!.color, AppColors.textSecondary);
       expect(empty.style!.fontWeight, isNot(FontWeight.w600));
-      expect(_inTile('categoryTile-otherRecords', find.byKey(const ValueKey('recordCountDot'))), findsNothing);
-      final emptyWell = tester.widget<IconWell>(_inTile('categoryTile-otherRecords', find.byType(IconWell)));
+      expect(_inTile('categoryTile-otherDocuments', find.byKey(const ValueKey('recordCountDot'))), findsNothing);
+      final emptyWell = tester.widget<IconWell>(_inTile('categoryTile-otherDocuments', find.byType(IconWell)));
       expect(emptyWell.color, AppColors.textSecondary);
       expect(emptyWell.background, AppColors.hairline);
 
       // The title keeps full contrast on an empty tile.
-      final title = tester.widget<Text>(_inTile('categoryTile-otherRecords', find.text('Other records')));
+      final title = tester.widget<Text>(_inTile('categoryTile-otherDocuments', find.text('Other documents')));
       expect(contrastRatio(title.style!.color!, AppColors.card), greaterThanOrEqualTo(4.5));
 
       // The dot is decorative: the words carry the meaning for screen readers.
@@ -64,7 +64,7 @@ void main() {
 
     testWidgets('an empty category still opens its empty state', (tester) async {
       await pumpRecords(tester, const RecordsTab(), person: const PersonFilter.person(2));
-      final tile = find.byKey(const ValueKey('categoryTile-otherRecords'));
+      final tile = find.byKey(const ValueKey('categoryTile-otherDocuments'));
       await tester.ensureVisible(tile);
       await tester.tap(tile);
       await settleRecords(tester);
@@ -146,7 +146,7 @@ void main() {
           size: const Size(360, 2400),
         );
         final segment = tester.getRect(find.byKey(const ValueKey('recordsView-byCategory')));
-        final first = tester.getRect(find.byKey(const ValueKey('categoryTile-labTests')));
+        final first = tester.getRect(find.byKey(const ValueKey('categoryTile-labReports')));
         // Switch frame (4 + 1) + its bottom margin (12) + list top padding (8).
         expect(first.top - segment.bottom, greaterThanOrEqualTo(AppSpacing.xl));
       });

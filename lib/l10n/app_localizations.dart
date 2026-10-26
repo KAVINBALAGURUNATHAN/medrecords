@@ -2972,41 +2972,23 @@ abstract class AppLocalizations {
   /// **'Add a medical record'**
   String get tlAddRecordTooltip;
 
-  /// No description provided for @tlStepAdd.
+  /// No description provided for @tlEmptyTitle.
   ///
   /// In en, this message translates to:
-  /// **'Add a PDF or a photo of a report.'**
-  String get tlStepAdd;
+  /// **'Your medical history'**
+  String get tlEmptyTitle;
 
-  /// No description provided for @tlStepCheck.
+  /// No description provided for @tlEmptyMessage.
   ///
   /// In en, this message translates to:
-  /// **'Check the details found, then save.'**
-  String get tlStepCheck;
+  /// **'Your medical reports will appear here, organized by date'**
+  String get tlEmptyMessage;
 
-  /// No description provided for @tlStepFind.
+  /// No description provided for @tlAddReport.
   ///
   /// In en, this message translates to:
-  /// **'Find it here, sorted by date.'**
-  String get tlStepFind;
-
-  /// No description provided for @tlFirstReport.
-  ///
-  /// In en, this message translates to:
-  /// **'Add your first report'**
-  String get tlFirstReport;
-
-  /// No description provided for @tlStayOnPhone.
-  ///
-  /// In en, this message translates to:
-  /// **'Your records stay on this phone.'**
-  String get tlStayOnPhone;
-
-  /// No description provided for @tlShareHint.
-  ///
-  /// In en, this message translates to:
-  /// **'From WhatsApp or email: tap Share, then choose Medical Records.'**
-  String get tlShareHint;
+  /// **'Add report'**
+  String get tlAddReport;
 
   /// No description provided for @tlDocumentType.
   ///
@@ -6851,8 +6833,20 @@ abstract class AppLocalizations {
   /// No description provided for @recCatLabTestsHint.
   ///
   /// In en, this message translates to:
-  /// **'Blood tests, scans, X-rays'**
+  /// **'Blood, urine and other test results'**
   String get recCatLabTestsHint;
+
+  /// No description provided for @recCatImaging.
+  ///
+  /// In en, this message translates to:
+  /// **'Imaging & scans'**
+  String get recCatImaging;
+
+  /// No description provided for @recCatImagingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'X-ray, ultrasound, CT, MRI'**
+  String get recCatImagingHint;
 
   /// No description provided for @recCatBills.
   ///
@@ -6869,7 +6863,7 @@ abstract class AppLocalizations {
   /// No description provided for @recCatPrescriptions.
   ///
   /// In en, this message translates to:
-  /// **'Prescriptions & medicines'**
+  /// **'Prescriptions'**
   String get recCatPrescriptions;
 
   /// No description provided for @recCatPrescriptionsHint.
@@ -6878,17 +6872,65 @@ abstract class AppLocalizations {
   /// **'Medicines written by doctors'**
   String get recCatPrescriptionsHint;
 
+  /// No description provided for @recCatConsultations.
+  ///
+  /// In en, this message translates to:
+  /// **'Consultation notes'**
+  String get recCatConsultations;
+
+  /// No description provided for @recCatConsultationsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Doctor visit notes without medicines'**
+  String get recCatConsultationsHint;
+
+  /// No description provided for @recCatDischarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Discharge summaries'**
+  String get recCatDischarge;
+
+  /// No description provided for @recCatDischargeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Summaries of a hospital stay'**
+  String get recCatDischargeHint;
+
+  /// No description provided for @recCatVaccinations.
+  ///
+  /// In en, this message translates to:
+  /// **'Vaccination records'**
+  String get recCatVaccinations;
+
+  /// No description provided for @recCatVaccinationsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Vaccines and vaccination cards'**
+  String get recCatVaccinationsHint;
+
   /// No description provided for @recCatOther.
   ///
   /// In en, this message translates to:
-  /// **'Other records'**
+  /// **'Other documents'**
   String get recCatOther;
 
   /// No description provided for @recCatOtherHint.
   ///
   /// In en, this message translates to:
-  /// **'Discharge summaries, vaccinations, referrals, appointment slips'**
+  /// **'Referrals, appointment slips and documents of an unknown type'**
   String get recCatOtherHint;
+
+  /// No description provided for @recUnassignedHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewing: Unassigned — records not yet assigned to a family member'**
+  String get recUnassignedHeader;
+
+  /// No description provided for @recAssignRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign {title} to a family member'**
+  String recAssignRecord(String title);
 
   /// No description provided for @recCount.
   ///
@@ -9332,6 +9374,24 @@ abstract class AppLocalizations {
   /// **'Remove detail'**
   String get odRemove;
 
+  /// No description provided for @rvChooseWhoFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose who this record is for to save it.'**
+  String get rvChooseWhoFor;
+
+  /// No description provided for @rvShowMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Show me'**
+  String get rvShowMe;
+
+  /// No description provided for @rvSaveStorageFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be stored on this phone. Check free space and try again.'**
+  String get rvSaveStorageFailed;
+
   /// No description provided for @settingsTitle.
   ///
   /// In en, this message translates to:
@@ -9497,13 +9557,13 @@ abstract class AppLocalizations {
   /// No description provided for @todayMedicinesToday.
   ///
   /// In en, this message translates to:
-  /// **'Medicines today'**
+  /// **'Today’s Medicine Reminders'**
   String get todayMedicinesToday;
 
   /// No description provided for @todayNoMedicineReminders.
   ///
   /// In en, this message translates to:
-  /// **'No medicine reminders today.'**
+  /// **'No medicine reminders scheduled for today.'**
   String get todayNoMedicineReminders;
 
   /// Small text button under Medicines today when no doses are due; opens medicine reminder setup.
@@ -9539,7 +9599,7 @@ abstract class AppLocalizations {
   /// No description provided for @todayNextAppointment.
   ///
   /// In en, this message translates to:
-  /// **'Next visit'**
+  /// **'Next Appointment'**
   String get todayNextAppointment;
 
   /// Short text button next to the Today appointment heading; opens the list of all appointments.
@@ -9659,7 +9719,7 @@ abstract class AppLocalizations {
   /// No description provided for @todayNoUpcomingAppointments.
   ///
   /// In en, this message translates to:
-  /// **'No upcoming visits'**
+  /// **'No upcoming appointments'**
   String get todayNoUpcomingAppointments;
 
   /// Small text button under the Today appointment heading when nothing is upcoming.
@@ -9745,6 +9805,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'View all reminders'**
   String get todayViewAllRemindersSemantics;
+
+  /// No description provided for @todayFamilyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose whose records to look through.'**
+  String get todayFamilyHint;
+
+  /// Small pill button on the Today Family card; adds a family member.
+  ///
+  /// In en, this message translates to:
+  /// **'Add member'**
+  String get todayAddMember;
+
+  /// Status pill on a dose row on Today: not marked yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get todayDosePending;
+
+  /// Button on the Today Next Appointment card; opens the appointment details.
+  ///
+  /// In en, this message translates to:
+  /// **'View Details'**
+  String get todayViewDetails;
+
+  /// No description provided for @todayViewAllMedicinesSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'View all medicine reminders'**
+  String get todayViewAllMedicinesSemantics;
 
   /// Button under free text from a document (Tamil mode only).
   ///

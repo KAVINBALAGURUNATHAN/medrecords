@@ -155,19 +155,19 @@ void main() {
 
     test('lab without a collection date is filed by its report date', () {
       expect(
-        relevantDateFor(RecordCategory.labTests, type: DocumentType.labReport, reportDate: DateTime(2025, 11, 28)),
+        relevantDateFor(RecordCategory.labReports, type: DocumentType.labReport, reportDate: DateTime(2025, 11, 28)),
         RelevantDate(DateTime(2025, 11, 28), DateKind.reportDate),
       );
     });
 
     test('discharge without DOD or printed date is filed by its admission date, never left undated', () {
       expect(
-        relevantDateFor(RecordCategory.otherRecords, type: DocumentType.dischargeSummary, admissionDate: DateTime(2024, 6, 18)),
+        relevantDateFor(RecordCategory.otherDocuments, type: DocumentType.dischargeSummary, admissionDate: DateTime(2024, 6, 18)),
         RelevantDate(DateTime(2024, 6, 18), DateKind.admissionDate),
       );
       // DOD wins over both; a printed date over the admission date.
       expect(
-        relevantDateFor(RecordCategory.otherRecords,
+        relevantDateFor(RecordCategory.otherDocuments,
             type: DocumentType.dischargeSummary,
             documentDate: DateTime(2024, 6, 19),
             admissionDate: DateTime(2024, 6, 18)).date,

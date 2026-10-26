@@ -1784,23 +1784,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tlAddRecordTooltip => 'Add a medical record';
 
   @override
-  String get tlStepAdd => 'Add a PDF or a photo of a report.';
+  String get tlEmptyTitle => 'Your medical history';
 
   @override
-  String get tlStepCheck => 'Check the details found, then save.';
+  String get tlEmptyMessage =>
+      'Your medical reports will appear here, organized by date';
 
   @override
-  String get tlStepFind => 'Find it here, sorted by date.';
-
-  @override
-  String get tlFirstReport => 'Add your first report';
-
-  @override
-  String get tlStayOnPhone => 'Your records stay on this phone.';
-
-  @override
-  String get tlShareHint =>
-      'From WhatsApp or email: tap Share, then choose Medical Records.';
+  String get tlAddReport => 'Add report';
 
   @override
   String get tlDocumentType => 'Document type';
@@ -4379,7 +4370,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recCatLabTests => 'Lab reports';
 
   @override
-  String get recCatLabTestsHint => 'Blood tests, scans, X-rays';
+  String get recCatLabTestsHint => 'Blood, urine and other test results';
+
+  @override
+  String get recCatImaging => 'Imaging & scans';
+
+  @override
+  String get recCatImagingHint => 'X-ray, ultrasound, CT, MRI';
 
   @override
   String get recCatBills => 'Bills & receipts';
@@ -4388,17 +4385,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recCatBillsHint => 'Hospital bills, pharmacy receipts';
 
   @override
-  String get recCatPrescriptions => 'Prescriptions & medicines';
+  String get recCatPrescriptions => 'Prescriptions';
 
   @override
   String get recCatPrescriptionsHint => 'Medicines written by doctors';
 
   @override
-  String get recCatOther => 'Other records';
+  String get recCatConsultations => 'Consultation notes';
+
+  @override
+  String get recCatConsultationsHint => 'Doctor visit notes without medicines';
+
+  @override
+  String get recCatDischarge => 'Discharge summaries';
+
+  @override
+  String get recCatDischargeHint => 'Summaries of a hospital stay';
+
+  @override
+  String get recCatVaccinations => 'Vaccination records';
+
+  @override
+  String get recCatVaccinationsHint => 'Vaccines and vaccination cards';
+
+  @override
+  String get recCatOther => 'Other documents';
 
   @override
   String get recCatOtherHint =>
-      'Discharge summaries, vaccinations, referrals, appointment slips';
+      'Referrals, appointment slips and documents of an unknown type';
+
+  @override
+  String get recUnassignedHeader =>
+      'Viewing: Unassigned — records not yet assigned to a family member';
+
+  @override
+  String recAssignRecord(String title) {
+    return 'Assign $title to a family member';
+  }
 
   @override
   String recCount(int count) {
@@ -5905,6 +5929,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get odRemove => 'Remove detail';
 
   @override
+  String get rvChooseWhoFor => 'Choose who this record is for to save it.';
+
+  @override
+  String get rvShowMe => 'Show me';
+
+  @override
+  String get rvSaveStorageFailed =>
+      'The file could not be stored on this phone. Check free space and try again.';
+
+  @override
   String get settingsTitle => 'Settings';
 
   @override
@@ -5999,10 +6033,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get todayEveryone => 'Everyone';
 
   @override
-  String get todayMedicinesToday => 'Medicines today';
+  String get todayMedicinesToday => 'Today’s Medicine Reminders';
 
   @override
-  String get todayNoMedicineReminders => 'No medicine reminders today.';
+  String get todayNoMedicineReminders =>
+      'No medicine reminders scheduled for today.';
 
   @override
   String get todayManageReminders => 'Manage reminders';
@@ -6020,7 +6055,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get todayThisWeek => 'This week';
 
   @override
-  String get todayNextAppointment => 'Next visit';
+  String get todayNextAppointment => 'Next Appointment';
 
   @override
   String get todayViewAll => 'View all';
@@ -6098,7 +6133,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get todayView => 'View';
 
   @override
-  String get todayNoUpcomingAppointments => 'No upcoming visits';
+  String get todayNoUpcomingAppointments => 'No upcoming appointments';
 
   @override
   String get todayAddAppointmentAction => 'Schedule a visit';
@@ -6149,6 +6184,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get todayViewAllRemindersSemantics => 'View all reminders';
+
+  @override
+  String get todayFamilyHint => 'Choose whose records to look through.';
+
+  @override
+  String get todayAddMember => 'Add member';
+
+  @override
+  String get todayDosePending => 'Pending';
+
+  @override
+  String get todayViewDetails => 'View Details';
+
+  @override
+  String get todayViewAllMedicinesSemantics => 'View all medicine reminders';
 
   @override
   String get trShowInTamil => 'Show in Tamil';

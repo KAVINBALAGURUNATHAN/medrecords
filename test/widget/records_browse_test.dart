@@ -240,19 +240,22 @@ void main() {
       await pumpRecords(tester, const RecordsTab(), person: const PersonFilter.person(1));
       expect(find.text('By category'), findsOneWidget);
       expect(find.text('Timeline'), findsOneWidget);
-      // Four category tiles with counts and hints; no Appointments.
+      // Eight category tiles with counts and hints; no Appointments.
       expect(find.text('Lab reports'), findsOneWidget);
       expect(find.text('Lab tests'), findsNothing);
       expect(find.text('Appointments'), findsNothing);
       expect(find.byKey(const ValueKey('categoryTile-appointments')), findsNothing);
       expect(find.text('Dr. Synthetic Meena'), findsNothing);
-      expect(find.text('Blood tests, scans, X-rays'), findsOneWidget);
+      expect(find.text('Blood, urine and other test results'), findsOneWidget);
+      for (final c in RecordCategory.values) {
+        expect(find.byKey(ValueKey('categoryTile-${c.name}'), skipOffstage: false), findsOneWidget, reason: c.name);
+      }
       expect(find.text('3 records'), findsOneWidget, reason: 'K has 3 lab tests (incl. one without hospital/date)');
       expect(find.text('Bills & receipts'), findsOneWidget);
-      expect(find.text('Prescriptions & medicines'), findsOneWidget);
-      expect(find.text('Other records'), findsOneWidget);
+      expect(find.text('Prescriptions'), findsOneWidget);
+      expect(find.text('Other documents'), findsOneWidget);
 
-      await _tap(tester, find.byKey(const ValueKey('categoryTile-labTests')));
+      await _tap(tester, find.byKey(const ValueKey('categoryTile-labReports')));
       expect(find.text('Kanimozhi · Lab reports'), findsOneWidget);
       expect(find.text('Apollo Hospital'), findsOneWidget);
       expect(find.text('Chennai'), findsOneWidget);
@@ -296,7 +299,7 @@ void main() {
       tester,
     ) async {
       await pumpRecords(tester, const RecordsTab(), person: const PersonFilter.person(2));
-      await _tap(tester, find.byKey(const ValueKey('categoryTile-labTests')));
+      await _tap(tester, find.byKey(const ValueKey('categoryTile-labReports')));
       expect(find.text('Hospital not known'), findsNothing);
       await _tap(tester, find.byKey(const ValueKey('hospitalTile-1')));
       expect(find.byType(DocumentDetailsScreen), findsOneWidget);
@@ -312,7 +315,7 @@ void main() {
 
     testWidgets('unknown hospital with one undated record opens it directly', (tester) async {
       await pumpRecords(tester, const RecordsTab(), person: const PersonFilter.person(1));
-      await _tap(tester, find.byKey(const ValueKey('categoryTile-labTests')));
+      await _tap(tester, find.byKey(const ValueKey('categoryTile-labReports')));
       await _tap(tester, find.byKey(const ValueKey('hospitalTile-unknown')));
       expect(find.byType(DocumentDetailsScreen), findsOneWidget);
       expect(find.text('Old scan K'), findsWidgets);
@@ -328,7 +331,7 @@ void main() {
         env: recordsWorld(extra: moreDates()),
         person: const PersonFilter.person(1),
       );
-      await _tap(tester, find.byKey(const ValueKey('categoryTile-labTests')));
+      await _tap(tester, find.byKey(const ValueKey('categoryTile-labReports')));
       expect(find.text('Latest: 20 Oct 2026'), findsOneWidget, reason: 'Apollo: 2 dates');
       expect(find.text('Latest: 1 Jul 2026'), findsOneWidget, reason: 'not known: a date and no date');
       expect(find.text('3 records'), findsOneWidget);
@@ -368,7 +371,7 @@ void main() {
         tester,
         const HospitalDatesScreen(
           filter: PersonFilter.person(1),
-          category: RecordCategory.labTests,
+          category: RecordCategory.labReports,
           hospital: HospitalRef.hospital(1),
           hospitalName: 'Apollo Hospital',
           personName: 'Kanimozhi',
@@ -394,7 +397,7 @@ void main() {
         env: recordsWorld(extra: moreDates()),
         person: const PersonFilter.person(1),
       );
-      await _tap(tester, find.byKey(const ValueKey('categoryTile-labTests')));
+      await _tap(tester, find.byKey(const ValueKey('categoryTile-labReports')));
       await _tap(tester, find.byKey(const ValueKey('hospitalTile-unknown')));
       expect(find.byType(HospitalDatesScreen), findsOneWidget);
       expect(find.text('Date not known'), findsOneWidget);
@@ -418,7 +421,7 @@ void main() {
       Navigator.of(tester.element(find.byType(DocumentDetailsScreen))).popUntil((r) => r.isFirst);
       await settleRecords(tester);
       // The slip is under Other records; the scheduled visit is nowhere.
-      await _tap(tester, find.byKey(const ValueKey('categoryTile-otherRecords')));
+      await _tap(tester, find.byKey(const ValueKey('categoryTile-otherDocuments')));
       await _tap(tester, find.byKey(const ValueKey('hospitalTile-1')));
       expect(find.byType(DocumentDetailsScreen), findsOneWidget, reason: 'the slip opens directly');
       expect(find.byType(AppointmentDetailsScreen), findsNothing);
@@ -471,13 +474,13 @@ void main() {
       Navigator.of(tester.element(find.byType(PersonRecordsScreen))).pop();
       await settleRecords(tester);
       await _tap(tester, find.byKey(const ValueKey('familyRow-unassigned')));
-      await _tap(tester, find.byKey(const ValueKey('categoryTile-prescriptionsMedicines')));
+      await _tap(tester, find.byKey(const ValueKey('categoryTile-prescriptions')));
       expect(find.text('City Lab'), findsOneWidget);
     });
 
     testWidgets('empty category shows its empty state', (tester) async {
       await pumpRecords(tester, const RecordsTab(), person: const PersonFilter.person(2));
-      await _tap(tester, find.byKey(const ValueKey('categoryTile-otherRecords')));
+      await _tap(tester, find.byKey(const ValueKey('categoryTile-otherDocuments')));
       expect(find.text('Nothing in this category yet'), findsOneWidget);
     });
 
@@ -534,7 +537,7 @@ void main() {
 
     testWidgets('"Create visit from these records" on the records of a single-date hospital', (tester) async {
       final env = await pumpRecords(tester, const RecordsTab(), person: const PersonFilter.person(1));
-      await _tap(tester, find.byKey(const ValueKey('categoryTile-labTests')));
+      await _tap(tester, find.byKey(const ValueKey('categoryTile-labReports')));
       await _tap(tester, find.byKey(const ValueKey('hospitalTile-1')));
       expect(find.byType(DateRecordsScreen), findsOneWidget, reason: 'one date: the Dates screen is skipped');
       await _tap(tester, find.byKey(ValueKey('createVisit-${recordsDay.toIso8601String()}')));
@@ -802,7 +805,7 @@ void main() {
   group('filters', () {
     test('category and hospital filters match documents', () {
       final w = recordsWorld().world;
-      const labs = DocumentQuery(category: RecordCategory.labTests);
+      const labs = DocumentQuery(category: RecordCategory.labReports);
       expect(w.docs.where(labs.matches).map((d) => d.id), [1, 2, 4, 5]);
       const apollo = DocumentQuery(hospitalId: 1);
       expect(w.docs.where(apollo.matches).map((d) => d.id), [1, 2, 3, 5]);
@@ -820,9 +823,9 @@ void main() {
       expect(find.text('Category'), findsOneWidget);
       expect(find.text('Hospital or clinic'), findsOneWidget);
       expect(find.byKey(const ValueKey('filterCategory-appointments')), findsNothing);
-      expect(find.byKey(const ValueKey('filterCategory-otherRecords')), findsOneWidget);
+      expect(find.byKey(const ValueKey('filterCategory-otherDocuments')), findsOneWidget);
       expect(find.byKey(const ValueKey('filterHospital-2')), findsNothing, reason: 'only hospitals of this person');
-      await _tap(tester, find.byKey(const ValueKey('filterCategory-labTests')));
+      await _tap(tester, find.byKey(const ValueKey('filterCategory-labReports')));
       await _tap(tester, find.byKey(const ValueKey('filterHospital-1')));
       await _tap(tester, find.text('Show results'));
       expect(find.text('Blood count K'), findsOneWidget);

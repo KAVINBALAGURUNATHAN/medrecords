@@ -139,7 +139,11 @@ class _TrendsScreenState extends State<TrendsScreen> with ActivePersonState {
     final exists = _selected.isUnassigned ||
         people.any((p) => _selected.personId == p.id);
     if (!_selected.isAll && exists) return _selected;
-    return people.isNotEmpty ? PersonFilter.person(people.first.id) : PersonFilter.unassigned;
+    // Results of different people are never mixed: Everyone shows the
+    // first family member. With no family members every record is
+    // unassigned, so Everyone is shown as Everyone (as on every other tab),
+    // not as "Unassigned".
+    return people.isNotEmpty ? PersonFilter.person(people.first.id) : PersonFilter.all;
   }
 
   void _setFilter(TestResultsFilter f) => setState(() {

@@ -161,7 +161,7 @@ void main() {
       expect(
         await entryIds(
           p1,
-          category: RecordCategory.labTests,
+          category: RecordCategory.labReports,
           hospital: HospitalRef.hospital(h1),
           from: DateTime(2026, 5, 1),
           to: DateTime(2026, 6, 1),
@@ -197,12 +197,12 @@ void main() {
     });
 
     test('dateGroups and records use the hospital and date in SQL', () async {
-      final groups = await browser.dateGroups(p1, RecordCategory.labTests, HospitalRef.hospital(h1));
+      final groups = await browser.dateGroups(p1, RecordCategory.labReports, HospitalRef.hospital(h1));
       expect(groups.map((g) => g.date), [DateTime(2026, 5, 10), DateTime(2026, 5, 1), DateTime(2026, 4, 30)]);
       expect(
         (await browser.records(
           p1,
-          RecordCategory.labTests,
+          RecordCategory.labReports,
           HospitalRef.hospital(h1),
           DateTime(2026, 5, 10),
         )).map((e) => e.id),
@@ -211,7 +211,7 @@ void main() {
       expect(
         (await browser.records(
           p1,
-          RecordCategory.otherRecords,
+          RecordCategory.otherDocuments,
           HospitalRef.hospital(h1),
           DateTime(2026, 5, 31),
         )).map((e) => e.id),
@@ -220,14 +220,14 @@ void main() {
       expect(
         (await browser.records(
           p1,
-          RecordCategory.prescriptionsMedicines,
+          RecordCategory.prescriptions,
           const HospitalRef.unknown(),
           null,
         )).map((e) => e.id),
         [ids['undated']],
       );
       expect(
-        await browser.records(p2, RecordCategory.labTests, HospitalRef.hospital(h1), DateTime(2026, 5, 10)),
+        await browser.records(p2, RecordCategory.labReports, HospitalRef.hospital(h1), DateTime(2026, 5, 10)),
         isEmpty,
       );
     });
@@ -331,7 +331,7 @@ void main() {
     await documents.findOwned(ids['start']!, p1);
     await browser.entries(
       p1,
-      category: RecordCategory.labTests,
+      category: RecordCategory.labReports,
       hospital: HospitalRef.hospital(h1),
       from: DateTime(2026, 5, 1),
       toExclusive: DateTime(2026, 6, 1),

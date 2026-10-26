@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' show DateFormat;
@@ -16,20 +17,22 @@ import '../../appointments/domain/appointment.dart';
 import '../../appointments/domain/appointment_repository.dart';
 import '../../appointments/presentation/appointment_flows.dart';
 import '../../appointments/presentation/appointments_screen.dart';
-import '../../documents/presentation/add_record_flow.dart';
 import '../../medicines/domain/dose_log.dart';
 import '../../medicines/domain/dose_trends.dart';
 import '../../medicines/domain/medication_plan.dart';
 import '../../medicines/domain/reminder.dart';
 import '../../medicines/presentation/dose_trend_widgets.dart';
 import '../../medicines/presentation/dose_widgets.dart';
+import '../../home/presentation/home_tabs.dart';
 import '../../medicines/presentation/medicines_screen.dart';
+import '../../medicines/presentation/medicines_tab.dart' show planInstructionsText;
 import '../../medicines/presentation/missed_doses_screen.dart';
 import '../../medicines/presentation/reminder_flows.dart';
 import '../../medicines/presentation/reminder_form_screen.dart' show reminderKindIcon;
 import '../../medicines/presentation/reminder_widgets.dart' show formatDueAt;
 import '../../people/domain/person.dart';
-import '../../people/presentation/active_person_widgets.dart';
+import '../../people/presentation/active_person_widgets.dart' show ActivePersonState;
+import '../../people/presentation/person_widgets.dart' show addPersonFlow;
 import '../../../l10n/l10n.dart';
 
 /// "Friday, 2 October 2026" (Tamil day and month names in Tamil).
@@ -44,10 +47,10 @@ const adherenceDays = 7;
 /// Repeat tests due within this many days are shown under "Due soon".
 const dueSoonDays = 14;
 
-/// The first screen: today's medicines with Taken / Skip, the next
-/// appointment, repeat tests due soon and a plain count of the last 7
-/// days, for one family member or everyone. New users also see a small
-/// "Getting started" card above the sections until they close it.
+/// The first screen (Home): a Family card to choose whose items to show,
+/// today's medicine reminders (tap a dose for Taken / Skip / Undo), the
+/// next appointment, then reminders due today, repeat tests due soon and
+/// the last 7 days, for one family member or everyone.
 class TodayScreen extends StatefulWidget {
   const TodayScreen({super.key, this.initialPerson});
 
@@ -70,15 +73,10 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver, 
   Object? _error;
 
   List<Person>? _people;
-  /// Whether any record exists (only used to tell a new user; no
-  /// records are loaded for it).
-  bool? _hasDocuments;
   List<MedicationPlan>? _plans;
   List<Reminder>? _reminders;
   List<Appointment>? _appointments;
   List<DoseEntry>? _doses;
-  /// The "Getting started" card was closed (also saved when a store exists).
-  bool _tipDismissed = false;
 
   @override
   void initState() {
@@ -109,7 +107,6 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver, 
     }
 
     listen(scope.people?.watchAll(), (v) => _people = v, 'today_people');
-    listen(scope.documents.watchHasAny(), (v) => _hasDocuments = v, 'today_documents');
     listen(scope.medicines?.watchPlans(), (v) => _plans = v, 'today_plans');
     listen(scope.medicines?.watchReminders(), (v) => _reminders = v, 'today_reminders');
     listen(scope.appointments?.watchAll(), (v) => _appointments = v, 'today_appointments');
@@ -179,8 +176,7 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver, 
   Widget _body(BuildContext context, AppScope scope) {
     final l = context.l10n;
     if (_error != null) return ErrorState(message: l.todayLoadError);
-    final loading = _hasDocuments == null ||
-        (scope.medicines != null && (_plans == null || _reminders == null)) ||
+    final loading = (scope.medicines != null && (_plans == null || _reminders == null)) ||
         (scope.appointments != null && _appointments == null) ||
         (scope.doseLog != null && _doses == null);
     if (loading) return const LoadingState();
@@ -191,29 +187,28 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver, 
     final now = appNow();
     final plans = _plans ?? const <MedicationPlan>[];
     final appointments = _appointments ?? const <Appointment>[];
-    final isNew = !_hasDocuments! && plans.isEmpty && appointments.isEmpty;
-
     final children = <Widget>[
       Padding(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
         child: Text(todayDateLine(now, locale: l.localeName), style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
       ),
-      if (people != null && people.isNotEmpty)
+      // Whose items every section shows (the app-wide active person).
+      if (people != null)
         Padding(
-          padding: const EdgeInsets.only(top: 4, bottom: 4),
-          child: ActivePersonBar(people: people, selected: _person, onSelected: (p) => _person = p),
+          padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.sm, AppSpacing.screen, 0),
+          child: FamilyCard(
+            people: people,
+            selected: _person,
+            onSelected: (p) => _person = p,
+            onAdd: () => _addMember(scope),
+          ),
         ),
-      if (isNew && !_tipDismissed && !(scope.onboarding?.todayTipDismissed ?? false))
-        _GettingStartedCard(onDismiss: () {
-          setState(() => _tipDismissed = true);
-          unawaited(scope.onboarding?.dismissTodayTip());
-        }),
     ];
     // Every section shows only the selected person's items; empty ones show
     // a short line with an action instead of disappearing.
     final mine = plans.where((p) => _person.matchesPersonId(p.personId)).toList();
-    // What needs attention today first (doses, an appointment today), then
-    // the next appointment, then repeat tests due soon, then the week.
+    // Today's doses first, then the next appointment, then reminders due
+    // today, repeat tests due soon and the week.
     final sections = <List<Widget>>[
       if (scope.medicines != null) _medicineSection(context, scope, mine, people ?? const [], now),
       if (scope.appointments != null) _appointmentSection(context, appointments, people, now),
@@ -233,6 +228,26 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver, 
     );
   }
 
+  /// "Add member": the usual add-family-member dialog; the new person is
+  /// chosen at once (as in the person switcher).
+  Future<void> _addMember(AppScope scope) async {
+    final repository = scope.people;
+    if (repository == null) return;
+    final person = await addPersonFlow(context, repository);
+    if (person != null && mounted) _person = PersonFilter.person(person.id);
+  }
+
+  /// "View all" medicine reminders: the Reminders tab (Medicines), or the
+  /// Reminders screen pushed when Today is shown on its own.
+  void _openMedicineReminders(BuildContext context) {
+    final tabs = HomeTabs.maybeOf(context);
+    if (tabs != null) {
+      tabs.openReminders();
+    } else {
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const MedicinesScreen()));
+    }
+  }
+
   List<Widget> _medicineSection(
     BuildContext context,
     AppScope scope,
@@ -244,14 +259,13 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver, 
     final l = context.l10n;
     final entries = _doses ?? const <DoseEntry>[];
     final doses = DoseSchedule.today(plans, entries, now);
-    final out = <Widget>[
-      Padding(padding: const EdgeInsets.fromLTRB(20, AppSpacing.section, 20, 0), child: SectionHeader(l.todayMedicinesToday)),
-    ];
+    final body = <Widget>[];
     if (doses.isEmpty) {
-      out.add(_CompactEmpty(
+      body.add(_CompactEmpty(
         message: l.todayNoMedicineReminders,
         action: l.todayManageReminders,
         onAction: () => addMedicineByHand(context, personId: _person.personId),
+        padding: EdgeInsets.zero,
       ));
     } else {
       // Everyone: one group per family member (in the order they were added).
@@ -269,39 +283,20 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver, 
       }
       for (final (name, list) in groups) {
         if (name != null) {
-          out.add(Padding(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+          body.add(Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xs),
             child: Semantics(
               header: true,
               child: Text(name, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: AppColors.primary)),
             ),
           ));
         }
-        for (final part in DayPart.values) {
-          final inPart = list.where((d) => d.dayPart == part).toList();
-          if (inPart.isEmpty) continue;
-          out.add(Padding(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
-            child: Semantics(
-              header: true,
-              child: Text(part.labelIn(l),
-                  style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: AppColors.navy)),
-            ),
-          ));
-          // One surface per part of the day; doses divided by lines.
-          out.add(Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
-            child: Card(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final (i, d) in inPart.indexed) ...[
-                    if (i > 0) const Divider(indent: 16, endIndent: 16),
-                    DoseCard(dose: d, now: now),
-                  ],
-                ],
-              ),
-            ),
+        for (final (i, d) in list.indexed) {
+          if (i > 0) body.add(const Divider(height: 1));
+          body.add(TodayDoseRow(
+            key: ValueKey('todayDose-${d.plan.id}-${d.scheduledAt.hour}-${d.scheduledAt.minute}'),
+            dose: d,
+            now: now,
           ));
         }
       }
@@ -310,8 +305,8 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver, 
     if (scope.doseLog != null) {
       final counts = DoseSchedule.countsOf(DoseSchedule.history(plans, entries, now, days: adherenceDays), now);
       if (!counts.isEmpty) {
-        out.add(Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+        body.add(Padding(
+          padding: const EdgeInsets.only(top: AppSpacing.sm),
           child: Row(
             children: [
               const ExcludeSemantics(child: Icon(AppIcons.insights, color: AppColors.primary)),
@@ -322,7 +317,21 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver, 
         ));
       }
     }
-    return out;
+    return [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.lg, AppSpacing.screen, 0),
+        child: DashboardCard(
+          icon: AppIcons.medication,
+          title: l.todayMedicinesToday,
+          action: _ViewAllButton(
+            key: const ValueKey('todayMedicinesViewAll'),
+            semanticsLabel: l.todayViewAllMedicinesSemantics,
+            onPressed: () => _openMedicineReminders(context),
+          ),
+          children: body,
+        ),
+      ),
+    ];
   }
 
   /// "This week": a 7-day strip per person with an active plan, and how
@@ -379,40 +388,39 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver, 
         .toList()
       ..sort(compareAppointments);
     final next = upcoming.firstOrNull;
-    // An appointment today is called out ("Appointment today"), not just
-    // listed as the next one.
-    final isToday = next != null && dateOnly(next.date) == dateOnly(now);
+    final l = context.l10n;
     return [
       Padding(
-        padding: const EdgeInsets.fromLTRB(20, AppSpacing.section, 20, 0),
-        child: SectionHeader(
-          isToday ? context.l10n.todayAppointmentToday : context.l10n.todayNextAppointment,
+        padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.lg, AppSpacing.screen, 0),
+        child: DashboardCard(
+          icon: AppIcons.calendarToday,
+          title: l.todayNextAppointment,
           // Also when nothing is upcoming, so past appointments stay reachable.
-          trailing: TextButton(
-            style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+          action: _ViewAllButton(
+            key: const ValueKey('todayAppointmentsViewAll'),
+            semanticsLabel: l.todayViewAllAppointmentsSemantics,
             onPressed: () =>
                 Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AppointmentsScreen())),
-            child: Text(context.l10n.todayViewAll, semanticsLabel: context.l10n.todayViewAllAppointmentsSemantics),
           ),
+          children: [
+            if (next == null)
+              _CompactEmpty(
+                message: l.todayNoUpcomingAppointments,
+                action: l.todayAddAppointmentAction,
+                onAction: () => createManualAppointment(context, personId: _person.personId),
+                padding: EdgeInsets.zero,
+              )
+            else
+              _NextAppointmentPanel(
+                appointment: next,
+                now: now,
+                personName: _person.isAll && next.personId != null
+                    ? people?.where((p) => p.id == next.personId).firstOrNull?.name
+                    : null,
+              ),
+          ],
         ),
       ),
-      if (next == null)
-        _CompactEmpty(
-          message: context.l10n.todayNoUpcomingAppointments,
-          action: context.l10n.todayAddAppointmentAction,
-          onAction: () => createManualAppointment(context, personId: _person.personId),
-        )
-      else
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
-          child: _NextAppointmentCard(
-            appointment: next,
-            now: now,
-            personName: _person.isAll && next.personId != null
-                ? people?.where((p) => p.id == next.personId).firstOrNull?.name
-                : null,
-          ),
-        ),
     ];
   }
 
@@ -682,10 +690,13 @@ class TodayReminderRow extends StatelessWidget {
 
 /// One planned dose with big Taken / Skip buttons, or Undo once marked.
 class DoseCard extends StatefulWidget {
-  const DoseCard({super.key, required this.dose, required this.now});
+  const DoseCard({super.key, required this.dose, required this.now, this.onChanged});
 
   final PlannedDose dose;
   final DateTime now;
+
+  /// Called once a change is saved (e.g. to close the sheet it is in).
+  final VoidCallback? onChanged;
 
   @override
   State<DoseCard> createState() => _DoseCardState();
@@ -700,6 +711,7 @@ class _DoseCardState extends State<DoseCard> {
     final messenger = ScaffoldMessenger.of(context);
     try {
       await action();
+      widget.onChanged?.call();
     } catch (e) {
       AppLogger.error('dose_mark', e);
       messenger.showSnackBar(SnackBar(content: Text(failure)));
@@ -830,8 +842,546 @@ class _DoseCardState extends State<DoseCard> {
   }
 }
 
-class _NextAppointmentCard extends StatelessWidget {
-  const _NextAppointmentCard({required this.appointment, required this.now, this.personName});
+/// A white dashboard card: a light-blue icon well, a title with an optional
+/// compact "View all" action on the same row, level with the title's first
+/// line, then [children]. The title wraps beside the action (never cut);
+/// when it would need more than [_maxTitleLines] lines there, or a word
+/// would not fit (large text, Tamil), it takes the full width and the
+/// action moves under it, aligned to the end (never under the icon).
+/// A thin outline instead of a heavy shadow.
+class DashboardCard extends StatelessWidget {
+  const DashboardCard({super.key, required this.icon, required this.title, this.action, required this.children});
+
+  final IconData icon;
+  final String title;
+  final Widget? action;
+  final List<Widget> children;
+
+  /// Height of the header row: the action's 48dp touch target.
+  static const _rowHeight = 48.0;
+
+  /// Most lines the title may take beside the action.
+  static const _maxTitleLines = 3;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scaler = MediaQuery.textScalerOf(context);
+    final style = theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: AppColors.navy);
+    // Centre the title's first line on the 48dp row (and the action).
+    final lineHeight = scaler.scale(style?.fontSize ?? 18) * (style?.height ?? 1.3);
+    final titleTop = math.max(0.0, (_rowHeight - lineHeight) / 2);
+    final heading = Padding(
+      padding: EdgeInsets.only(top: titleTop),
+      child: Semantics(header: true, child: Text(title, style: style)),
+    );
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: (_rowHeight - _IconWell.size) / 2),
+                  child: _IconWell(icon: icon),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: action == null
+                      ? heading
+                      : LayoutBuilder(builder: (context, constraints) {
+                          final actionWidth = _ViewAllButton.estimatedWidth(context);
+                          final titleWidth = constraints.maxWidth - actionWidth - AppSpacing.xs;
+                          bool fits(String text, int maxLines) {
+                            final painter = TextPainter(
+                              text: TextSpan(text: text, style: style),
+                              textDirection: Directionality.of(context),
+                              textScaler: scaler,
+                              maxLines: maxLines,
+                            )..layout(maxWidth: math.max(0.0, titleWidth));
+                            final ok = !painter.didExceedMaxLines && painter.width <= titleWidth;
+                            painter.dispose();
+                            return ok;
+                          }
+
+                          final besideAction = titleWidth > 0 &&
+                              fits(title, _maxTitleLines) &&
+                              // No word broken in the middle.
+                              title.split(RegExp(r'\s+')).every((w) => w.isEmpty || fits(w, 1));
+                          if (besideAction) {
+                            return Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(child: heading),
+                                const SizedBox(width: AppSpacing.xs),
+                                action!,
+                              ],
+                            );
+                          }
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              heading,
+                              Align(alignment: AlignmentDirectional.centerEnd, child: action),
+                            ],
+                          );
+                        }),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.md),
+            ...children,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A 40dp light-blue circle with a primary icon.
+class _IconWell extends StatelessWidget {
+  const _IconWell({required this.icon});
+
+  final IconData icon;
+  static const size = 40.0;
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: Container(
+        width: size,
+        height: size,
+        decoration: const BoxDecoration(color: AppColors.lightBlue, shape: BoxShape.circle),
+        child: Icon(icon, color: AppColors.primary, size: size * 0.55),
+      ),
+    );
+  }
+}
+
+/// "View all >": a small 48dp text button.
+class _ViewAllButton extends StatelessWidget {
+  const _ViewAllButton({super.key, required this.semanticsLabel, required this.onPressed});
+
+  final String semanticsLabel;
+  final VoidCallback onPressed;
+
+  static const _padding = 8.0;
+  static const _iconSize = 20.0;
+
+  /// Width the button takes (label + chevron + padding, at least 48dp), so
+  /// [DashboardCard] can tell whether its title fits beside it.
+  static double estimatedWidth(BuildContext context) {
+    final painter = TextPainter(
+      text: TextSpan(text: context.l10n.todayViewAll, style: Theme.of(context).textTheme.labelLarge),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final width = painter.width;
+    painter.dispose();
+    return math.max(48.0, width.ceilToDouble() + _iconSize + 2 * _padding + 1);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton(
+      style: TextButton.styleFrom(minimumSize: const Size(48, 48), padding: const EdgeInsets.symmetric(horizontal: _padding)),
+      onPressed: onPressed,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(child: Text(context.l10n.todayViewAll, semanticsLabel: semanticsLabel)),
+          const ExcludeSemantics(child: Icon(AppIcons.chevronRight, size: _iconSize)),
+        ],
+      ),
+    );
+  }
+}
+
+/// Soft background + strong foreground for a family member's avatar,
+/// from the app palette, so each person keeps the same colour.
+(Color, Color) personAvatarColors(int personId) => const [
+      (AppColors.lightBlue, AppColors.primary),
+      (AppColors.successSoft, AppColors.success),
+      (AppColors.amberSoft, AppColors.amber),
+      (AppColors.coralSoft, AppColors.coral),
+    ][personId.abs() % 4];
+
+/// "Family": whose items Today (and every tab) shows, as a row of chips
+/// that scrolls sideways: Everyone, each family member (initial, name,
+/// relation) and Unassigned, as in the person switcher. "Add member" opens
+/// the add-family-member dialog.
+class FamilyCard extends StatelessWidget {
+  const FamilyCard({
+    super.key = const ValueKey('todayFamily'),
+    required this.people,
+    required this.selected,
+    required this.onSelected,
+    required this.onAdd,
+  });
+
+  final List<Person> people;
+  final PersonFilter selected;
+  final ValueChanged<PersonFilter> onSelected;
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l = context.l10n;
+    String? relationOf(Person p) => switch (p.relation?.trim()) {
+          final r? when r.isNotEmpty && r.toLowerCase() != p.name.toLowerCase() => p.isMe ? l.relationMe : r,
+          _ => null,
+        };
+    Widget chip(PersonFilter value, Widget avatar, String name, String? subtitle, String key) => Padding(
+          padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
+          child: _FamilyChip(
+            key: ValueKey('familyChip-$key'),
+            avatar: avatar,
+            name: name,
+            subtitle: subtitle,
+            selected: value == selected,
+            onTap: () => onSelected(value),
+          ),
+        );
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: AppSpacing.sm,
+                children: [
+                  Semantics(
+                    header: true,
+                    child: Text(l.recFamilyTitle, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: AppColors.navy)),
+                  ),
+                  OutlinedButton.icon(
+                    key: const ValueKey('todayAddMember'),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      shape: const StadiumBorder(),
+                      side: const BorderSide(color: AppColors.border),
+                      backgroundColor: AppColors.lightBlue,
+                    ),
+                    onPressed: onAdd,
+                    icon: const Icon(AppIcons.personAdd, size: 20),
+                    label: Text(l.todayAddMember, semanticsLabel: l.peopleAddTitle),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 2, AppSpacing.lg, AppSpacing.md),
+              child: Text(l.todayFamilyHint, style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary)),
+            ),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  chip(PersonFilter.all, const _SymbolAvatar(AppIcons.groups), l.peopleEveryone, null, 'all'),
+                  for (final p in people)
+                    chip(PersonFilter.person(p.id), _InitialAvatar(person: p), p.name, relationOf(p), '${p.id}'),
+                  chip(PersonFilter.unassigned, const _SymbolAvatar(AppIcons.help), l.peopleUnassigned, null, 'unassigned'),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _InitialAvatar extends StatelessWidget {
+  const _InitialAvatar({required this.person});
+
+  final Person person;
+
+  @override
+  Widget build(BuildContext context) {
+    final trimmed = person.name.trim();
+    final initial = trimmed.isEmpty ? '?' : String.fromCharCode(trimmed.runes.first).toUpperCase();
+    final (soft, strong) = personAvatarColors(person.id);
+    return Container(
+      width: 40,
+      height: 40,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(color: soft, shape: BoxShape.circle),
+      child: Text(
+        initial,
+        style: TextStyle(color: strong, fontWeight: FontWeight.w700, fontSize: 18, height: 1.1),
+        textScaler: TextScaler.noScaling,
+      ),
+    );
+  }
+}
+
+class _SymbolAvatar extends StatelessWidget {
+  const _SymbolAvatar(this.icon);
+
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 40,
+      height: 40,
+      decoration: const BoxDecoration(color: AppColors.lightBlue, shape: BoxShape.circle),
+      child: Icon(icon, color: AppColors.primary, size: 22),
+    );
+  }
+}
+
+/// One family member: avatar, name, relation; selected = blue outline,
+/// light-blue fill and a check.
+class _FamilyChip extends StatelessWidget {
+  const _FamilyChip({
+    super.key,
+    required this.avatar,
+    required this.name,
+    required this.subtitle,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final Widget avatar;
+  final String name;
+  final String? subtitle;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l = context.l10n;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: [name, ?subtitle, if (selected) l.peopleSelected].join(', '),
+      onTap: onTap,
+      excludeSemantics: true,
+      child: Material(
+        color: selected ? AppColors.lightBlue : AppColors.card,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: selected ? AppColors.primary : AppColors.border, width: selected ? 2 : 1),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 56, maxWidth: 220),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(8, 8, 12, 8),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ExcludeSemantics(child: avatar),
+                  const SizedBox(width: 10),
+                  Flexible(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w700, color: AppColors.navy),
+                        ),
+                        if (subtitle != null)
+                          Text(
+                            subtitle!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
+                          ),
+                      ],
+                    ),
+                  ),
+                  if (selected) ...[
+                    const SizedBox(width: 6),
+                    const Icon(AppIcons.checkCircle, color: AppColors.primary, size: 20, fill: 1),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One of today's doses: medicine and strength, amount and instructions,
+/// the time and a status pill (Taken / Pending / Missed / Skipped).
+/// Tapping it opens [showDoseActions] (Taken / Skip / Undo).
+class TodayDoseRow extends StatelessWidget {
+  const TodayDoseRow({super.key, required this.dose, required this.now});
+
+  final PlannedDose dose;
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l = context.l10n;
+    final state = dose.stateAt(now);
+    final name = readablePlanName(dose.plan);
+    final time = formatTimeOf(context, dose.scheduledAt);
+    final details = [
+      if (dose.plan.dosage?.trim() case final d? when d.isNotEmpty) d,
+      ?planInstructionsText(dose.plan.instructions, l),
+    ].join(' • ');
+    final pill = DoseStatusPill(state: state);
+    final timeText = Text(
+      time,
+      style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w700, color: AppColors.navy, fontFeatures: appNumberFeatures),
+    );
+    return Semantics(
+      button: true,
+      label: [name, if (details.isNotEmpty) details, time, doseStatusLabel(state, l)].join(', '),
+      onTap: () => showDoseActions(context, dose: dose, now: now),
+      excludeSemantics: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () => showDoseActions(context, dose: dose, now: now),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 56),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            child: LayoutBuilder(builder: (context, constraints) {
+              final texts = Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(name, style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w700, color: AppColors.navy)),
+                  if (details.isNotEmpty)
+                    Text(details, style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary)),
+                ],
+              );
+              // Side by side when there is room; with large text the time
+              // and the pill go under the name.
+              final stacked = constraints.maxWidth < MediaQuery.textScalerOf(context).scale(240);
+              if (stacked) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    texts,
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: AppSpacing.md,
+                      runSpacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [timeText, pill],
+                    ),
+                  ],
+                );
+              }
+              return Row(
+                children: [
+                  Expanded(child: texts),
+                  const SizedBox(width: AppSpacing.md),
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: constraints.maxWidth * 0.45),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [timeText, const SizedBox(height: 4), pill],
+                    ),
+                  ),
+                ],
+              );
+            }),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "Taken", "Pending", "Missed", "Skipped" for a dose's status pill.
+String doseStatusLabel(DoseState state, AppLocalizations l) => switch (state) {
+      DoseState.taken => l.medDoseStatusTaken,
+      DoseState.skipped => l.medDoseStatusSkipped,
+      DoseState.missed => l.medDoseStatusMissed,
+      DoseState.due => l.todayDosePending,
+    };
+
+/// A tinted pill with an icon and the status in words: Taken green,
+/// Pending amber, Missed coral, Skipped grey.
+class DoseStatusPill extends StatelessWidget {
+  const DoseStatusPill({super.key, required this.state});
+
+  final DoseState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final (soft, strong, icon) = switch (state) {
+      DoseState.taken => (AppColors.successSoft, AppColors.success, AppIcons.checkCircle),
+      DoseState.due => (AppColors.amberSoft, AppColors.amber, AppIcons.schedule),
+      DoseState.missed => (AppColors.coralSoft, AppColors.coral, AppIcons.schedule),
+      DoseState.skipped => (AppColors.hairline, AppColors.textSecondary, AppIcons.skipCircle),
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: ShapeDecoration(color: soft, shape: const StadiumBorder()),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ExcludeSemantics(child: Icon(icon, size: 16, color: strong, fill: state == DoseState.taken ? 1 : 0)),
+          const SizedBox(width: AppSpacing.xs),
+          Flexible(
+            child: Text(
+              doseStatusLabel(state, context.l10n),
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(color: strong, fontWeight: FontWeight.w700),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The dose's Taken / Skip / Undo actions ([DoseCard]) in a bottom sheet,
+/// closed once the change is saved.
+Future<void> showDoseActions(BuildContext context, {required PlannedDose dose, required DateTime now}) {
+  return showModalBottomSheet<void>(
+    sheetAnimationStyle: AppMotion.sheetStyle,
+    context: context,
+    isScrollControlled: true,
+    builder: (sheetContext) => SafeArea(
+      child: SingleChildScrollView(
+        child: DoseCard(dose: dose, now: now, onChanged: () => Navigator.pop(sheetContext)),
+      ),
+    ),
+  );
+}
+
+/// The next appointment in a light-blue panel: doctor, hospital, date and
+/// time (when set), who it is for, where it came from, and View Details.
+class _NextAppointmentPanel extends StatelessWidget {
+  const _NextAppointmentPanel({required this.appointment, required this.now, this.personName});
 
   final Appointment appointment;
   final DateTime now;
@@ -843,70 +1393,94 @@ class _NextAppointmentCard extends StatelessWidget {
     final a = appointment;
     final l = context.l10n;
     final isToday = dateOnly(a.date) == dateOnly(now);
-    final rel = isToday ? null : relativeFutureDay(a.date, now: now, l10n: l);
-    final long = formatLongDate(a.date, locale: l.localeName);
-    final date = rel == null ? long : '$rel, $long';
+    final date = DateFormat('EEE, d MMM y', l.localeName).format(a.date);
     final time = normalizeClockTime(a.time);
     final doctor = a.doctor?.trim();
     final hospital = a.hospital?.trim();
-    final sourceLines = appointmentSourceLines(a, l10n: l);
-    return Card(
-      elevation: 0,
-      // Today: a primary outline so it stands out from other cards.
-      shape: isToday
-          ? RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppRadius.card),
-              side: const BorderSide(color: AppColors.primary, width: 2),
-            )
-          : null,
+    final hasDoctor = doctor != null && doctor.isNotEmpty;
+    final hasHospital = hospital != null && hospital.isNotEmpty;
+    final secondary = theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary);
+    Widget iconLine(IconData icon, String text, {TextStyle? style}) => Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ExcludeSemantics(child: Icon(icon, size: 18, color: AppColors.primary)),
+            const SizedBox(width: 6),
+            Flexible(child: Text(text, style: style ?? theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600))),
+          ],
+        );
+    return DecoratedBox(
+      decoration: BoxDecoration(color: AppColors.lightBlue, borderRadius: BorderRadius.circular(AppRadius.inner)),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpacing.md),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             MergeSemantics(
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (isToday) ...[
-                    _TodayBadge(label: l.relToday),
+                    Align(alignment: AlignmentDirectional.centerStart, child: _TodayBadge(label: l.relToday)),
                     const SizedBox(height: AppSpacing.sm),
                   ],
-                  Text(date, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 2),
-                  Text(
-                    time == null
-                        ? (isToday ? l.todayTodayTimeNotSet : l.todayTimeNotSet)
-                        : isToday
-                            ? '${l.relToday}, ${formatClockTime12(time, l10n: l)}'
-                            : formatClockTime12(time, l10n: l),
-                    style: time == null
-                        ? theme.textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary)
-                        : theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+                  // Doctor on the left, date and time on the right; the
+                  // date moves under the doctor when both do not fit.
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    spacing: AppSpacing.md,
+                    runSpacing: AppSpacing.sm,
+                    children: [
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            width: 44,
+                            height: 44,
+                            decoration: const BoxDecoration(color: AppColors.card, shape: BoxShape.circle),
+                            child: const ExcludeSemantics(child: Icon(AppIcons.medicalServices, color: AppColors.primary)),
+                          ),
+                          const SizedBox(width: AppSpacing.md),
+                          Flexible(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  hasDoctor ? doctor : (hasHospital ? hospital : l.apptSingle),
+                                  style: AppTheme.fieldValue.copyWith(fontWeight: FontWeight.w700, color: AppColors.navy),
+                                ),
+                                if (hasDoctor && hasHospital) Text(hospital, style: secondary),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          iconLine(AppIcons.calendarToday, date),
+                          if (time != null) ...[
+                            const SizedBox(height: 4),
+                            iconLine(AppIcons.schedule, formatClockTime12(time, l10n: l)),
+                          ],
+                        ],
+                      ),
+                    ],
                   ),
-                  if (doctor != null && doctor.isNotEmpty) ...[
-                    const SizedBox(height: 4),
-                    Text(doctor, style: AppTheme.fieldValue),
+                  if (personName != null) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(l.todayForPerson(personName!), style: secondary),
                   ],
-                  if (hospital != null && hospital.isNotEmpty)
-                    Text(hospital, style: theme.textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary)),
-                  if (personName != null)
-                    Text(l.todayForPerson(personName!),
-                        style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary)),
-                  for (final line in sourceLines)
-                    Text(line, style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary)),
+                  for (final line in appointmentSourceLines(a, l10n: l)) Text(line, style: secondary),
                 ],
               ),
             ),
-            const SizedBox(height: 8),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(minimumSize: const Size(120, 56)),
-                icon: const Icon(AppIcons.openInNew),
-                label: Text(l.todayView),
-                onPressed: () => openAppointment(context, a.id),
-              ),
+            const SizedBox(height: AppSpacing.md),
+            FilledButton(
+              style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
+              onPressed: () => openAppointment(context, a.id),
+              child: Text(l.todayViewDetails),
             ),
           ],
         ),
@@ -946,16 +1520,22 @@ class _TodayBadge extends StatelessWidget {
 /// A section with nothing to show: one short line and one small text
 /// action (48dp target) instead of a large empty card.
 class _CompactEmpty extends StatelessWidget {
-  const _CompactEmpty({required this.message, required this.action, required this.onAction});
+  const _CompactEmpty({
+    required this.message,
+    required this.action,
+    required this.onAction,
+    this.padding = const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
+  });
 
   final String message;
   final String action;
   final VoidCallback onAction;
+  final EdgeInsetsGeometry padding;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
+      padding: padding,
       // Message and action share a line when they fit; else the action wraps below.
       child: Wrap(
         crossAxisAlignment: WrapCrossAlignment.center,
@@ -973,66 +1553,3 @@ class _CompactEmpty extends StatelessWidget {
   }
 }
 
-/// First run: one short card above the (empty) sections with "Add a
-/// report" and a close button. Medicines and visits have their own actions
-/// in their sections, so they are not repeated here.
-class _GettingStartedCard extends StatelessWidget {
-  const _GettingStartedCard({required this.onDismiss});
-
-  final VoidCallback onDismiss;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final l = context.l10n;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.screen, 12, AppSpacing.screen, 0),
-      child: Card(
-        key: const ValueKey('today-getting-started'),
-        elevation: 0,
-        margin: EdgeInsets.zero,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 4, 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Semantics(
-                      header: true,
-                      child: Text(l.todayWelcome, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: l.close,
-                    constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                    icon: const Icon(AppIcons.close),
-                    onPressed: onDismiss,
-                  ),
-                ],
-              ),
-              Padding(
-                padding: const EdgeInsets.only(right: 12),
-                child: Text(l.todayAddReportText, style: theme.textTheme.bodyLarge),
-              ),
-              const SizedBox(height: 12),
-              Padding(
-                padding: const EdgeInsets.only(right: 12),
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: FilledButton.icon(
-                    style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
-                    onPressed: () => startAddRecordFlow(context),
-                    icon: const Icon(AppIcons.description),
-                    label: Text(l.todayAddReport),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}

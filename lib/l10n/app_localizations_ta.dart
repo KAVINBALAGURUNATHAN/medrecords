@@ -1794,23 +1794,14 @@ class AppLocalizationsTa extends AppLocalizations {
   String get tlAddRecordTooltip => 'மருத்துவப் பதிவைச் சேர்';
 
   @override
-  String get tlStepAdd => 'ரிப்போர்ட்டின் PDF அல்லது புகைப்படத்தைச் சேருங்கள்.';
+  String get tlEmptyTitle => 'உங்கள் மருத்துவ வரலாறு';
 
   @override
-  String get tlStepCheck => 'கண்டறிந்த விவரங்களைச் சரிபார்த்து, சேமியுங்கள்.';
+  String get tlEmptyMessage =>
+      'உங்கள் மருத்துவ ரிப்போர்ட்டுகள் தேதி வாரியாக இங்கே காட்டப்படும்';
 
   @override
-  String get tlStepFind => 'தேதி வரிசையில் இங்கே பார்க்கலாம்.';
-
-  @override
-  String get tlFirstReport => 'உங்கள் முதல் ரிப்போர்ட்டைச் சேருங்கள்';
-
-  @override
-  String get tlStayOnPhone => 'உங்கள் பதிவுகள் இந்த போனிலேயே இருக்கும்.';
-
-  @override
-  String get tlShareHint =>
-      'WhatsApp அல்லது ஈமெயிலிலிருந்து: Share-ஐத் தட்டி, Medical Records-ஐத் தேர்ந்தெடுங்கள்.';
+  String get tlAddReport => 'ரிப்போர்ட்டைச் சேர்';
 
   @override
   String get tlDocumentType => 'ஆவண வகை';
@@ -4411,7 +4402,14 @@ class AppLocalizationsTa extends AppLocalizations {
   String get recCatLabTests => 'லேப் ரிப்போர்ட்டுகள்';
 
   @override
-  String get recCatLabTestsHint => 'இரத்தப் பரிசோதனை, ஸ்கேன், எக்ஸ்-ரே';
+  String get recCatLabTestsHint =>
+      'இரத்தம், சிறுநீர் மற்றும் பிற பரிசோதனை முடிவுகள்';
+
+  @override
+  String get recCatImaging => 'ஸ்கேன் & எக்ஸ்-ரே';
+
+  @override
+  String get recCatImagingHint => 'எக்ஸ்-ரே, அல்ட்ராசவுண்ட், CT, MRI';
 
   @override
   String get recCatBills => 'பில் & ரசீதுகள்';
@@ -4420,17 +4418,45 @@ class AppLocalizationsTa extends AppLocalizations {
   String get recCatBillsHint => 'மருத்துவமனை பில், மருந்தகம் ரசீது';
 
   @override
-  String get recCatPrescriptions => 'மருந்துச் சீட்டு & மருந்துகள்';
+  String get recCatPrescriptions => 'மருந்துச் சீட்டுகள்';
 
   @override
   String get recCatPrescriptionsHint => 'டாக்டர் எழுதிய மருந்துகள்';
 
   @override
-  String get recCatOther => 'மற்ற பதிவுகள்';
+  String get recCatConsultations => 'டாக்டர் ஆலோசனைக் குறிப்புகள்';
+
+  @override
+  String get recCatConsultationsHint =>
+      'மருந்துகள் இல்லாத டாக்டர் வருகைக் குறிப்புகள்';
+
+  @override
+  String get recCatDischarge => 'டிஸ்சார்ஜ் சுருக்கங்கள்';
+
+  @override
+  String get recCatDischargeHint => 'மருத்துவமனையில் தங்கியதன் சுருக்கம்';
+
+  @override
+  String get recCatVaccinations => 'தடுப்பூசிப் பதிவுகள்';
+
+  @override
+  String get recCatVaccinationsHint => 'தடுப்பூசிகள், தடுப்பூசி அட்டைகள்';
+
+  @override
+  String get recCatOther => 'மற்ற ஆவணங்கள்';
 
   @override
   String get recCatOtherHint =>
-      'டிஸ்சார்ஜ் சுருக்கம், தடுப்பூசி, பரிந்துரைக் கடிதம், சந்திப்புச் சீட்டு';
+      'பரிந்துரைக் கடிதம், சந்திப்புச் சீட்டு, வகை தெரியாத ஆவணங்கள்';
+
+  @override
+  String get recUnassignedHeader =>
+      'பார்ப்பது: ஒதுக்கப்படாதவை — இன்னும் எந்தக் குடும்ப உறுப்பினருக்கும் ஒதுக்கப்படாத பதிவுகள்';
+
+  @override
+  String recAssignRecord(String title) {
+    return '$title பதிவைக் குடும்ப உறுப்பினருக்கு ஒதுக்கு';
+  }
 
   @override
   String recCount(int count) {
@@ -5957,6 +5983,17 @@ class AppLocalizationsTa extends AppLocalizations {
   String get odRemove => 'விவரத்தை நீக்கு';
 
   @override
+  String get rvChooseWhoFor =>
+      'சேமிக்க, இந்தப் பதிவு யாருக்கு என்று தேர்ந்தெடுங்கள்.';
+
+  @override
+  String get rvShowMe => 'காட்டு';
+
+  @override
+  String get rvSaveStorageFailed =>
+      'கோப்பை இந்த போனில் சேமிக்க முடியவில்லை. இடம் உள்ளதா எனப் பார்த்து மீண்டும் முயற்சி செய்யுங்கள்.';
+
+  @override
   String get settingsTitle => 'அமைப்புகள்';
 
   @override
@@ -6051,10 +6088,11 @@ class AppLocalizationsTa extends AppLocalizations {
   String get todayEveryone => 'அனைவரும்';
 
   @override
-  String get todayMedicinesToday => 'இன்றைய மருந்துகள்';
+  String get todayMedicinesToday => 'இன்றைய மருந்து நினைவூட்டல்கள்';
 
   @override
-  String get todayNoMedicineReminders => 'இன்று மருந்து நினைவூட்டல்கள் இல்லை.';
+  String get todayNoMedicineReminders =>
+      'இன்றைக்கு மருந்து நினைவூட்டல்கள் எதுவும் அமைக்கப்படவில்லை.';
 
   @override
   String get todayManageReminders => 'நினைவூட்டல்களை அமை';
@@ -6203,6 +6241,23 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get todayViewAllRemindersSemantics => 'எல்லா நினைவூட்டல்களையும் பார்';
+
+  @override
+  String get todayFamilyHint =>
+      'யாருடைய பதிவுகளைப் பார்க்க வேண்டும் என்று தேர்ந்தெடுங்கள்.';
+
+  @override
+  String get todayAddMember => 'உறுப்பினரைச் சேர்';
+
+  @override
+  String get todayDosePending => 'எடுக்க வேண்டியது';
+
+  @override
+  String get todayViewDetails => 'விவரங்களைப் பார்';
+
+  @override
+  String get todayViewAllMedicinesSemantics =>
+      'எல்லா மருந்து நினைவூட்டல்களையும் பார்';
 
   @override
   String get trShowInTamil => 'தமிழில் காட்டு';

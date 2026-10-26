@@ -11,8 +11,8 @@
   },
   "todayLoadError": "Unable to load today’s plan.",
   "todayEveryone": "Everyone",
-  "todayMedicinesToday": "Medicines today",
-  "todayNoMedicineReminders": "No medicine reminders today.",
+  "todayMedicinesToday": "Today’s Medicine Reminders",
+  "todayNoMedicineReminders": "No medicine reminders scheduled for today.",
   "todayManageReminders": "Manage reminders",
   "@todayManageReminders": {
     "description": "Small text button under Medicines today when no doses are due; opens medicine reminder setup."
@@ -21,7 +21,7 @@
   "todayNotAssignedToAnyone": "Not assigned to anyone",
   "todayNotAssigned": "Not assigned",
   "todayThisWeek": "This week",
-  "todayNextAppointment": "Next visit",
+  "todayNextAppointment": "Next Appointment",
   "todayViewAll": "View all",
   "@todayViewAll": {
     "description": "Short text button next to the Today appointment heading; opens the list of all appointments."
@@ -122,7 +122,7 @@
     }
   },
   "todayView": "View",
-  "todayNoUpcomingAppointments": "No upcoming visits",
+  "todayNoUpcomingAppointments": "No upcoming appointments",
   "todayAddAppointmentAction": "Schedule a visit",
   "@todayAddAppointmentAction": {
     "description": "Small text button under the Today appointment heading when nothing is upcoming."
@@ -169,5 +169,19 @@
       }
     }
   },
-  "todayViewAllRemindersSemantics": "View all reminders"
+  "todayViewAllRemindersSemantics": "View all reminders",
+  "todayFamilyHint": "Choose whose records to look through.",
+  "todayAddMember": "Add member",
+  "@todayAddMember": {
+    "description": "Small pill button on the Today Family card; adds a family member."
+  },
+  "todayDosePending": "Pending",
+  "@todayDosePending": {
+    "description": "Status pill on a dose row on Today: not marked yet."
+  },
+  "todayViewDetails": "View Details",
+  "@todayViewDetails": {
+    "description": "Button on the Today Next Appointment card; opens the appointment details."
+  },
+  "todayViewAllMedicinesSemantics": "View all medicine reminders"
 }

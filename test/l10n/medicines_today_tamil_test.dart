@@ -95,15 +95,23 @@ void main() {
         expect(tester.takeException(), isNull);
         expect(find.text('இன்று'), findsWidgets);
         expect(find.text('வெள்ளி, 2 அக்டோபர் 2026'), findsOneWidget);
-        expect(find.text('இன்றைய மருந்துகள்'), findsOneWidget);
+        expect(find.text('இன்றைய மருந்து நினைவூட்டல்கள்'), findsOneWidget);
+        expect(find.text('குடும்பம்'), findsOneWidget);
         expect(find.text('இந்த வாரம்'), findsOneWidget);
         expect(find.text('இந்த வாரம் 3 டோஸ் தவறின'), findsOneWidget);
-        expect(find.text('மாலை'), findsOneWidget);
-        expect(find.text('எடுத்தேன்'), findsWidgets);
-        expect(find.text('தவிர்'), findsWidgets);
+        expect(find.text('எடுக்க வேண்டியது'), findsNWidgets(2));
         // Data is not translated.
         expect(find.textContaining('Synthetol 500 mg'), findsWidgets);
-        for (final english in ['Medicines today', 'This week', 'Taken', 'Skip', 'Evening', 'Due soon']) {
+        for (final english in ['Today’s Medicine Reminders', 'Family', 'This week', 'Pending', 'Due soon']) {
+          expect(find.text(english), findsNothing, reason: english);
+        }
+        // Taken / Skip in the dose's sheet.
+        await tester.tap(find.byType(TodayDoseRow).first);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(find.text('எடுத்தேன்'), findsOneWidget);
+        expect(find.text('தவிர்'), findsOneWidget);
+        for (final english in ['Taken', 'Skip']) {
           expect(find.text(english), findsNothing, reason: english);
         }
       });

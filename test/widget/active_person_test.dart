@@ -178,6 +178,105 @@ void main() {
     });
   });
 
+  group('stale stored person: one rule for every tab', () {
+    test('resolve: a missing member -> Everyone; Unassigned with no family -> Everyone only at start', () {
+      final family = _family();
+      expect(ActivePerson.resolve(const PersonFilter.person(9), family), PersonFilter.all);
+      expect(ActivePerson.resolve(const PersonFilter.person(9), const []), PersonFilter.all);
+      expect(ActivePerson.resolve(const PersonFilter.person(1), family), const PersonFilter.person(1));
+      expect(ActivePerson.resolve(PersonFilter.unassigned, family, atStart: true), PersonFilter.unassigned);
+      expect(ActivePerson.resolve(PersonFilter.unassigned, const [], atStart: true), PersonFilter.all);
+      expect(ActivePerson.resolve(PersonFilter.unassigned, const []), PersonFilter.unassigned,
+          reason: 'chosen during the session, Unassigned stays');
+      expect(ActivePerson.resolve(PersonFilter.all, const [], atStart: true), PersonFilter.all);
+    });
+
+    test('a stored person missing from the database is reset once at start (and saved)', () async {
+      // The database was emptied (reinstall) but the OS kept the preference.
+      final store = MemorySecretStore()..values[ActivePerson.key] = 'person:9';
+      final active = ActivePerson(store);
+      await active.load();
+      expect(active.value, const PersonFilter.person(9), reason: 'the family is not known yet');
+      active.reconcile(const []);
+      expect(active.value, PersonFilter.all);
+      expect(store.values[ActivePerson.key], 'all');
+    });
+
+    test('the family list arriving before the preference is applied when it loads', () async {
+      final store = MemorySecretStore()..values[ActivePerson.key] = 'person:9';
+      final active = ActivePerson(store);
+      active.reconcile(_family());
+      await active.load();
+      expect(active.value, PersonFilter.all);
+      expect(store.values[ActivePerson.key], 'all');
+    });
+
+    test('a stored Unassigned with an empty family opens on Everyone; with a family it is kept', () async {
+      final store = MemorySecretStore()..values[ActivePerson.key] = 'unassigned';
+      final fresh = ActivePerson(store);
+      await fresh.load();
+      fresh.reconcile(const []);
+      expect(fresh.value, PersonFilter.all);
+
+      final store2 = MemorySecretStore()..values[ActivePerson.key] = 'unassigned';
+      final kept = ActivePerson(store2);
+      await kept.load();
+      kept.reconcile(_family());
+      expect(kept.value, PersonFilter.unassigned);
+      // Chosen again later in the session: stays, even with no family.
+      kept.reconcile(const []);
+      expect(kept.value, PersonFilter.unassigned);
+    });
+
+    Future<void> expectEveryoneEverywhere(WidgetTester tester) async {
+      await _tab(tester, 'Today');
+      expect(
+        tester.getSemantics(find.byKey(const ValueKey('familyChip-all'))),
+        matchesSemantics(
+            label: 'Everyone, Selected', isButton: true, isSelected: true, hasSelectedState: true, hasTapAction: true),
+      );
+      expect(find.text('Viewing: Unassigned'), findsNothing);
+      await _tab(tester, 'Records');
+      expect(find.text('Viewing: Everyone'), findsOneWidget);
+      expect(find.text('Viewing: Unassigned'), findsNothing);
+      expect(find.text('Viewing: Unknown'), findsNothing);
+      await _tab(tester, 'Health');
+      // Health never mixes people's results: with a family it opens on the
+      // first member; it never claims Unassigned for Everyone.
+      expect(find.textContaining('Viewing: Unassigned'), findsNothing);
+      expect(find.textContaining('Viewing: Unknown'), findsNothing);
+    }
+
+    testWidgets('stored person no longer exists: Today, Records and Health all show Everyone', (tester) async {
+      final store = MemorySecretStore()..values[ActivePerson.key] = 'person:9';
+      final active = ActivePerson(store);
+      await active.load();
+      // As main.dart: the family list reconciles the active person centrally.
+      final people = FakePersonRepository([]);
+      active.reconcile(const []);
+      await _pump(tester, active: active, people: people, docs: [doc(1, 'Synthetic lab', DateTime(2026, 9, 1))]);
+      await expectEveryoneEverywhere(tester);
+      expect(store.values[ActivePerson.key], 'all');
+    });
+
+    testWidgets('stored Unassigned on an empty database: every tab shows Everyone', (tester) async {
+      final store = MemorySecretStore()..values[ActivePerson.key] = 'unassigned';
+      final active = ActivePerson(store);
+      await active.load();
+      active.reconcile(const []);
+      await _pump(tester, active: active, people: FakePersonRepository([]), docs: [doc(1, 'Synthetic lab', DateTime(2026, 9, 1))]);
+      await expectEveryoneEverywhere(tester);
+    });
+
+    testWidgets('a stale person caught by a screen (no central list yet) is Everyone on every tab', (tester) async {
+      final store = MemorySecretStore()..values[ActivePerson.key] = 'person:9';
+      final active = ActivePerson(store);
+      await active.load();
+      await _pump(tester, active: active);
+      await expectEveryoneEverywhere(tester);
+    });
+  });
+
   group('one person for every tab', () {
     testWidgets('choosing a person on Records changes Today, Medicines and Health', (tester) async {
       final store = MemorySecretStore();
@@ -207,11 +306,19 @@ void main() {
     });
 
     for (final locale in [AppLanguages.english, AppLanguages.tamil]) {
-      testWidgets('${locale.languageCode} 360dp 1.6x: the Viewing pill is at the end (right) on every main tab',
+      testWidgets('${locale.languageCode} 360dp 1.6x: the Viewing pill is at the end (right) on every main tab but Today',
           (tester) async {
         final l = lookupAppLocalizations(locale);
         await _pump(tester, size: const Size(360, 1600), textScale: 1.6, locale: locale);
-        for (final tab in [l.navToday, l.navRecords, l.navReminders, l.navHealth]) {
+        // Today chooses the person on its Family card instead of the pill.
+        await _tab(tester, l.navToday);
+        expect(find.byKey(const ValueKey('activePersonPill')), findsNothing);
+        final add = find.byKey(const ValueKey('todayAddMember'));
+        expect(tester.getRect(add).right, lessThanOrEqualTo(360 - AppSpacing.screen));
+        expect(tester.getSize(add).height, greaterThanOrEqualTo(48));
+        expect(find.byKey(const ValueKey('familyChip-all')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        for (final tab in [l.navRecords, l.navReminders, l.navHealth]) {
           await _tab(tester, tab);
           final pill = find.byKey(const ValueKey('activePersonPill'));
           expect(pill, findsOneWidget, reason: tab);

@@ -71,6 +71,42 @@ class UnassignedRecordsBanner extends StatelessWidget {
   }
 }
 
+/// "Assign" on one unassigned record: choose the family member (members
+/// matching the name on the record are suggested), then the same identity
+/// checks as everywhere else (a record naming someone else needs the
+/// warning and an explicit confirmation). True when it was assigned.
+Future<bool> assignRecordFlow(BuildContext context, int documentId) async {
+  final scope = AppScope.of(context);
+  final repo = scope.people;
+  if (repo == null) return false;
+  final messenger = ScaffoldMessenger.of(context);
+  final l = context.l10n;
+  final doc = await scope.documents.findById(documentId);
+  if (doc == null || !context.mounted) return false;
+  final choice = await showPersonPicker(
+    context,
+    repository: repo,
+    current: PersonFilter.forDocument(doc),
+    documentName: doc.patientName,
+  );
+  final id = choice?.personId;
+  if (id == null || id == doc.personId || !context.mounted) return false;
+  final people = await repo.watchAll().first;
+  if (!context.mounted) return false;
+  final person = people.where((p) => p.id == id).firstOrNull;
+  final identity = await resolveReassignment(context, patientNames: [doc.patientName], person: person);
+  if (identity == null || !context.mounted) return false;
+  try {
+    await scope.documents.assignPerson(doc.id, id, identity: identity);
+    messenger.showSnackBar(SnackBar(content: Text(l.peopleAssigned(1, person?.name ?? l.peopleUnknown))));
+    return true;
+  } catch (e) {
+    AppLogger.error('assign_record', e);
+    messenger.showSnackBar(SnackBar(content: Text(l.peopleAssignFailed)));
+    return false;
+  }
+}
+
 /// Quick assign: tick records that are not assigned to anyone, then choose
 /// whose they are.
 class AssignRecordsScreen extends StatefulWidget {

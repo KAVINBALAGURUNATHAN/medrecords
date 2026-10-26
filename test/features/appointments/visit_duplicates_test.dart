@@ -252,7 +252,7 @@ void main() {
 
       // The letter itself stays in Records under Other records and opens;
       // the scheduled visit is not a record.
-      final entries = await DriftRecordsBrowser(db).entries(PersonFilter.person(asha.id), category: RecordCategory.otherRecords);
+      final entries = await DriftRecordsBrowser(db).entries(PersonFilter.person(asha.id), category: RecordCategory.otherDocuments);
       expect(entries.where((e) => e.source == RecordSource.appointment), isEmpty);
       final docEntry = entries.where((e) => e.source == RecordSource.document).single;
       expect(docEntry.id, doc.id);

@@ -183,12 +183,13 @@ void main() {
       testWidgets('Today "View all" opens every appointment; a 48dp target', (tester) async {
         await _pump(tester, const TodayScreen(), tamil: tamil);
         final l = tamil ? lookupAppLocalizations(AppLanguages.tamil) : englishL10n;
-        final viewAll = find.widgetWithText(TextButton, l.todayViewAll);
+        final viewAll = find.byKey(const ValueKey('todayAppointmentsViewAll'));
         final list = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down);
         await tester.scrollUntilVisible(viewAll, 200, scrollable: list.first);
         await tester.ensureVisible(viewAll);
         await tester.pump(const Duration(milliseconds: 300));
         expect(tester.takeException(), isNull);
+        expect(find.descendant(of: viewAll, matching: find.text(l.todayViewAll)), findsOneWidget);
         final size = tester.getSize(viewAll);
         expect(size.height, greaterThanOrEqualTo(48));
         expect(size.width, greaterThanOrEqualTo(48));

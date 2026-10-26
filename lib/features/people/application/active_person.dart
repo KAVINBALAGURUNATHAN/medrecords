@@ -33,6 +33,14 @@ class ActivePerson extends ChangeNotifier {
       AppLogger.error('active_person_load', e);
       _value = PersonFilter.all;
     }
+    // The stored choice is checked against the family once it is known
+    // (now, if the list already arrived; else on the first [reconcile]).
+    _startPending = true;
+    final known = _known;
+    if (known != null) {
+      _apply(resolve(_value, known, atStart: true));
+      _startPending = false;
+    }
     notifyListeners();
   }
 
@@ -44,16 +52,49 @@ class ActivePerson extends ChangeNotifier {
     await _save();
   }
 
-  /// Back to everyone when the active person was removed. Safe to call
+  /// The family as last seen by [reconcile] (null until then).
+  List<Person>? _known;
+
+  /// True from [load] until the stored choice was checked against the
+  /// family (the first [reconcile] after it).
+  bool _startPending = false;
+
+  /// The one rule every tab follows for a stored or current choice:
+  /// - a family member who no longer exists (removed, or the database was
+  ///   reset, e.g. after reinstalling while the OS kept the preference)
+  ///   becomes Everyone;
+  /// - at start only ([atStart]): Unassigned with nobody in the family
+  ///   becomes Everyone too (with no family members the two show the same
+  ///   records, and a fresh install should open on Everyone, as Today's
+  ///   Family card does). Chosen during the session, Unassigned stays.
+  static PersonFilter resolve(PersonFilter value, List<Person> people, {bool atStart = false}) {
+    final id = value.personId;
+    if (id != null && !people.any((p) => p.id == id)) return PersonFilter.all;
+    if (atStart && value.isUnassigned && people.isEmpty) return PersonFilter.all;
+    return value;
+  }
+
+  /// Applies [resolve] with the current family: back to everyone when the
+  /// active person was removed. Called centrally whenever the family list
+  /// changes (main.dart) and by screens as a safety net. Safe to call
   /// while building: the value changes at once, listeners hear it after.
   void reconcile(Iterable<Person> people) {
-    final id = _value.personId;
-    if (id == null || people.any((p) => p.id == id)) return;
-    _value = PersonFilter.all;
+    final list = people.toList(growable: false);
+    _known = list;
+    final atStart = _startPending;
+    _startPending = false;
+    if (!_apply(resolve(_value, list, atStart: atStart))) return;
     scheduleMicrotask(() {
       if (!_disposed) notifyListeners();
     });
+  }
+
+  /// Sets and saves [next]; false when nothing changed.
+  bool _apply(PersonFilter next) {
+    if (next == _value) return false;
+    _value = next;
     unawaited(_save());
+    return true;
   }
 
   bool _disposed = false;

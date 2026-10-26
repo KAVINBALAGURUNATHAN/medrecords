@@ -97,7 +97,7 @@ void main() {
     await tester.tap(find.text('Skip'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
-    expect(find.text('Add your first report'), findsOneWidget);
+    expect(find.text('Your medical history'), findsOneWidget);
   });
 
   testWidgets('walks through every page; Get started finishes it', (tester) async {

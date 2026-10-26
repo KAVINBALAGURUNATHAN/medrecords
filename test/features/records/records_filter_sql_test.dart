@@ -109,7 +109,7 @@ void main() {
   group('combined filters in SQL', () {
     test('person + hospital + category + custom range, start and end inclusive days', () async {
       final q = DocumentQuery(
-        category: RecordCategory.labTests,
+        category: RecordCategory.labReports,
         hospitalId: h1,
         dateFilter: DateFilter.custom,
         customStart: DateTime(2026, 5, 1),
@@ -127,7 +127,7 @@ void main() {
     });
 
     test('Hospital not known only; never merged with a named hospital', () async {
-      const q = DocumentQuery(unknownHospital: true, category: RecordCategory.labTests);
+      const q = DocumentQuery(unknownHospital: true, category: RecordCategory.labReports);
       expect(await sql(q), [ids['noHospital'], ids['manualLab']]);
       expect(await sql(q), await dart(q));
     });
@@ -140,7 +140,7 @@ void main() {
         const DocumentQuery(dateFilter: DateFilter.last3Months),
         const DocumentQuery(dateFilter: DateFilter.thisYear),
         DocumentQuery(hospitalId: h1, dateFilter: DateFilter.unknown),
-        const DocumentQuery(category: RecordCategory.prescriptionsMedicines, unknownHospital: true),
+        const DocumentQuery(category: RecordCategory.prescriptions, unknownHospital: true),
       ];
       for (final q in queries) {
         expect(await sql(q), await dart(q), reason: '$q');
@@ -151,7 +151,7 @@ void main() {
     test('a locked category / hospital replaces the query\'s own', () async {
       const q = DocumentQuery(category: RecordCategory.billsReceipts, unknownHospital: true);
       expect(
-        await sql(q, category: RecordCategory.labTests, hospital: HospitalRef.hospital(h1)),
+        await sql(q, category: RecordCategory.labReports, hospital: HospitalRef.hospital(h1)),
         [ids['reportOnly'], ids['start'], ids['before']],
       );
     });

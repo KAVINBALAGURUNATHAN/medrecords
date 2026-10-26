@@ -115,8 +115,7 @@ void main() {
     final shares = _FakeShares();
     await _pump(tester, shares, picker);
     await _settle(tester);
-    // The empty timeline explains sharing when it is available.
-    expect(find.text('From WhatsApp or email: tap Share, then choose Medical Records.'), findsOneWidget);
+    expect(find.text('Your medical history'), findsOneWidget);
 
     final docs = [_pdf('1'), _photo('2'), _pdf('3')];
     shares.controller.add(IncomingShare(documents: docs));

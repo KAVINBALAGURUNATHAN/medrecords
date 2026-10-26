@@ -15,6 +15,7 @@ import '../../appointments/presentation/appointment_flows.dart';
 import '../../documents/presentation/document_details_screen.dart';
 import '../../documents/presentation/widgets/document_card.dart';
 import '../../people/domain/person.dart';
+import '../../people/presentation/assign_records_screen.dart';
 import '../domain/record_browse.dart';
 import 'record_labels.dart';
 
@@ -321,6 +322,8 @@ class RecordEntryCard extends StatelessWidget {
       title: title,
       lines: [
         if (!isDoc) l.apptTitle,
+        // The document type, unless the title already is just the type.
+        if (isDoc && title != e.documentType!.displayLabel) e.documentType!.displayLabel,
         if (showCategory) e.category.label(l),
         if (!inHospitalDateContext) ...[hospital, entryDateLine(e, l)],
         if (inHospitalDateContext && e.appointmentTime != null) e.appointmentTime!,
@@ -335,6 +338,21 @@ class RecordEntryCard extends StatelessWidget {
           if (source != null) InfoTag(icon: AppIcons.findInPage, label: source),
           // Only when there were details to check (not "Save file only").
           if (isDoc && e.hasDetails) InfoTag(icon: AppIcons.checkCircle, label: l.recCheckedByYou, color: AppColors.success),
+          // Not assigned to anyone yet: assign it from here (the usual
+          // person picker and identity checks).
+          if (isDoc && e.personId == null && AppScope.of(context).people != null)
+            Semantics(
+              button: true,
+              label: l.recAssignRecord(title),
+              excludeSemantics: true,
+              child: TextButton.icon(
+                key: ValueKey('assignRecord-${e.id}'),
+                style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+                icon: const Icon(AppIcons.personAdd),
+                label: Text(l.peopleAssign),
+                onPressed: () => assignRecordFlow(context, e.id),
+              ),
+            ),
           if (visitName != null)
             ActionChip(
               avatar: const Icon(AppIcons.localHospital, size: 18),

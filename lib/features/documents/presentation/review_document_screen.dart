@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show FileSystemException;
 
 import 'package:flutter/material.dart';
 import 'package:pdfrx/pdfrx.dart';
@@ -220,11 +221,21 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
   /// The item "Next" last moved to.
   _Target? _lastVisited;
 
+  /// A save is under way (from the first tap, before [_saving] is shown):
+  /// a second tap does nothing.
+  bool _saveInFlight = false;
+
+  /// The preselected (active) person still has to be found in the family
+  /// list. One that no longer exists (removed, or data lost) is never kept:
+  /// "Who is this for?" asks instead.
+  bool _checkInitialPerson = false;
+
   @override
   void initState() {
     super.initState();
     _personId = widget.existing?.personId ?? widget.initialPerson?.personId;
     _personAnswered = widget.existing != null || _personId != null;
+    _checkInitialPerson = widget.existing == null && _personId != null;
     if (widget.existing case final doc?) {
       _seed(_recordFrom(doc), typeFromRecord: true);
       _dateKindPrinted = false; // saved value: may have been chosen by the user
@@ -330,7 +341,17 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     _processing = scope.processing;
     _people ??= scope.people?.watchAll();
     _peopleSub ??= scope.people?.watchAll().listen((p) {
-      if (mounted) setState(() => _peopleNow = p);
+      if (!mounted) return;
+      setState(() {
+        _peopleNow = p;
+        if (_checkInitialPerson) {
+          _checkInitialPerson = false;
+          if (_identityAck == null && !p.any((x) => x.id == _personId)) {
+            _personId = null;
+            _personAnswered = false;
+          }
+        }
+      });
     });
     _loadMatcher();
     if (!_started) {
@@ -992,7 +1013,38 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
 
   // ---------------------------------------------------------------- saving
 
-  Future<void> _save({bool retried = false}) async {
+  /// Why Save cannot go ahead yet: whose record this is still has to be
+  /// chosen or checked. Null when nothing about the person blocks it.
+  String? get _identityBlockReason {
+    if (!_identityBlocksSave) return null;
+    return !_personAnswered ? context.l10n.rvChooseWhoFor : context.l10n.idSaveBlocked;
+  }
+
+  /// Takes the user to "Who is this for?" / the identity card (top of the
+  /// form).
+  Future<void> _goToIdentity() async {
+    if (!_scroll.hasClients) return;
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
+    if (reduceMotion) {
+      _scroll.jumpTo(0);
+    } else {
+      await _scroll.animateTo(0, duration: AppMotion.page, curve: AppMotion.exit);
+    }
+  }
+
+  /// One save at a time: a second tap while the first is still checking or
+  /// saving does nothing.
+  Future<void> _save() async {
+    if (_saveInFlight || _saving) return;
+    _saveInFlight = true;
+    try {
+      await _saveNow();
+    } finally {
+      _saveInFlight = false;
+    }
+  }
+
+  Future<void> _saveNow({bool retried = false}) async {
     if (!_formKey.currentState!.validate()) {
       _snack(context.l10n.rvRequiredEmpty);
       return;
@@ -1000,10 +1052,12 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     final pending = _pending;
     if (pending > 0) {
       _snack(context.l10n.rvPendingBeforeSave(pending));
+      unawaited(_goToNext());
       return;
     }
-    if (_identityBlocksSave) {
-      _snack(context.l10n.idSaveBlocked);
+    if (_identityBlockReason case final reason?) {
+      _snack(reason);
+      unawaited(_goToIdentity());
       return;
     }
     if (!await _duplicateGateBeforeSave() || !mounted) return;
@@ -1018,6 +1072,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       } else {
         saved = await documents.importDocument(sourcePath: widget.document!.path, metadata: _buildMetadata());
       }
+      _saved = true;
       widget.onSaved?.call(saved);
       // The record is saved; reminders are offered on top (never block).
       if (mounted) {
@@ -1028,13 +1083,14 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
         }
       }
       navigator.pop(true);
+      return;
     } on DuplicateDocumentException {
       // Saved meanwhile (another import of the same file): ask again with
       // what is in the database now.
       if (!mounted) return;
       setState(() => _saving = false);
       if (!retried) {
-        await _save(retried: true);
+        await _saveNow(retried: true);
         return;
       }
       // Refused again: say so instead of doing nothing.
@@ -1053,6 +1109,14 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
         message: context.l10n.addRecordUnsupportedFormat,
         canRetry: false,
       );
+    } on IdentityNotResolvedException catch (e) {
+      // The repository's own check refused it: whose record this is has to
+      // be settled on the form.
+      AppLogger.error('document_save_identity', e);
+      if (!mounted) return;
+      setState(() => _saving = false);
+      _snack(context.l10n.idSaveBlocked);
+      unawaited(_goToIdentity());
     } catch (e) {
       AppLogger.error('document_save', e);
       if (!mounted) return;
@@ -1060,16 +1124,33 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       final retry = await showErrorDialog(
         context,
         title: context.l10n.addRecordImportFailed,
-        message: context.l10n.rvNotSavedTryAgain,
+        message: e is FileSystemException ? context.l10n.rvSaveStorageFailed : context.l10n.rvNotSavedTryAgain,
       );
-      if (retry && mounted) await _save();
+      if (retry && mounted) await _saveNow();
+    } finally {
+      // Never left showing "Saving…" after a failure.
+      if (mounted && _saving && !_saved) setState(() => _saving = false);
     }
   }
+
+  /// The record was saved and the screen is closing.
+  bool _saved = false;
 
   /// Saves only the original file (plus its text, for search) without
   /// reviewing details. Nothing unconfirmed is stored; details can be added
   /// later with Edit.
   Future<void> _saveFileOnly() async {
+    if (_saveInFlight || _saving) return;
+    _saveInFlight = true;
+    try {
+      await _saveFileOnlyNow();
+    } finally {
+      _saveInFlight = false;
+      if (mounted && _saving && !_saved) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _saveFileOnlyNow() async {
     final ok = await showConfirmationDialog(
       context,
       title: context.l10n.rvSaveWithoutDetailsTitle,
@@ -1077,8 +1158,9 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       confirmLabel: context.l10n.rvSaveFileOnly,
     );
     if (!ok || !mounted) return;
-    if (_identityBlocksSave) {
-      _snack(context.l10n.idSaveBlocked);
+    if (_identityBlockReason case final reason?) {
+      _snack(reason);
+      unawaited(_goToIdentity());
       return;
     }
     if (!await _duplicateGateBeforeSave(nearDuplicates: false) || !mounted) return;
@@ -1098,6 +1180,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
               sharedFileConfirmed: _sharedFileConfirmed,
             ),
           );
+      _saved = true;
       widget.onSaved?.call(saved);
       navigator.pop(true);
     } catch (e) {
@@ -1479,6 +1562,9 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
   Widget build(BuildContext context) {
     final busy = _saving || _phase == _Phase.processing;
     final pending = _phase == _Phase.review ? _pending : 0;
+    // Shown above Save while it is held back, so a greyed-out button is
+    // never left unexplained; tapping it goes to what needs a decision.
+    final blockedBy = _phase == _Phase.review && !_saving ? _identityBlockReason : null;
     return PopScope(
       // Back asks first when something would be lost (see [_cancel]).
       canPop: false,
@@ -1507,7 +1593,15 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (pending > 0) _PendingBar(count: pending, onNext: _goToNext),
+                if (blockedBy != null)
+                  _PendingBar(
+                    key: const ValueKey('saveBlockedReason'),
+                    text: blockedBy,
+                    onNext: _goToIdentity,
+                    actionLabel: context.l10n.rvShowMe,
+                    icon: AppIcons.arrowUpward,
+                  ),
+                if (pending > 0) _PendingBar(text: context.l10n.rvItemsToCheck(pending), onNext: _goToNext),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
                   child: Row(
@@ -1594,6 +1688,10 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
                 controller: _title,
                 enabled: !_saving,
                 maxLength: 200,
+                // Long printed titles wrap instead of being cut off.
+                minLines: 1,
+                maxLines: null,
+                keyboardType: TextInputType.text,
                 textCapitalization: TextCapitalization.sentences,
                 decoration: InputDecoration(labelText: context.l10n.rvTitleLabel),
                 onChanged: (_) => _titleEdited = true,
@@ -1914,9 +2012,14 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     );
   }
 
+  /// Fields that hold a short value (age, sex, amounts) stay on one line;
+  /// every other text value grows to show all of it.
+  static const _shortFields = {_F.age, _F.sex, _F.billNumber, _F.billTotal};
+
   Widget _textField(_F f, String label, {String? addLabel, bool multiline = false}) {
     final s = _text[f]!;
     s.target.name = label;
+    final short = _shortFields.contains(f);
     return _StatusFrame(
       label: label,
       target: s.target,
@@ -1925,18 +2028,21 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       confirmed: s.confirmed,
       onConfirm: () => setState(() => s.confirmed = true),
       child: _withEvidence(
-        TextFormField(
-          controller: s.controller,
-          enabled: !_saving,
-          minLines: 1,
-          maxLines: multiline ? 5 : 1,
-          textCapitalization: TextCapitalization.sentences,
-          decoration: InputDecoration(
-            labelText: label,
-            hintText: context.l10n.notSpecified,
-            suffixIcon: _sourceButton(label, s.controller),
+        _withSourceButton(
+          TextFormField(
+            controller: s.controller,
+            enabled: !_saving,
+            minLines: 1,
+            maxLines: short ? 1 : null,
+            keyboardType: multiline ? TextInputType.multiline : TextInputType.text,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: InputDecoration(
+              labelText: label,
+              hintText: context.l10n.notSpecified,
+            ),
+            onChanged: (_) => setState(() => s.confirmed = true),
           ),
-          onChanged: (_) => setState(() => s.confirmed = true),
+          _sourceButton(label, s.controller),
         ),
         _evidence.fields[_replyKeys[f]],
         label,
@@ -2029,6 +2135,19 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       tooltip: context.l10n.rvShowWhere(label),
       icon: const Icon(AppIcons.findInPage, color: AppColors.primary),
       onPressed: () => _showSource(label, c.text.trim(), text),
+    );
+  }
+
+  /// [field] with its "Where is this?" [button] beside it, pinned to the
+  /// first line so it never covers or centres on wrapped text.
+  Widget _withSourceButton(Widget field, Widget? button) {
+    if (button == null) return field;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(child: field),
+        Padding(padding: const EdgeInsets.only(top: 4), child: button),
+      ],
     );
   }
 
@@ -2222,9 +2341,9 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
                   context.l10n.rvTestN(i + 1),
                 ),
                 Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Expanded(child: _rowField(row.value, context.l10n.labColResult, required: true, onEdit: () => row.confirmed = true)),
+                  Expanded(child: _rowField(row.value, context.l10n.labColResult, required: true, short: true, onEdit: () => row.confirmed = true)),
                   const SizedBox(width: 8),
-                  Expanded(child: _rowField(row.unit, context.l10n.labColUnit, onEdit: () => row.confirmed = true)),
+                  Expanded(child: _rowField(row.unit, context.l10n.labColUnit, short: true, onEdit: () => row.confirmed = true)),
                 ]),
                 _rowField(row.range, context.l10n.labColRange, onEdit: () => row.confirmed = true),
                 _rowField(row.method, context.l10n.labColMethod, onEdit: () => row.confirmed = true),
@@ -2343,9 +2462,9 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
                 _medicineSuggestion(row),
                 if (row.box case final box?) _withEvidence(const SizedBox.shrink(), box, context.l10n.rvMedicineN(i + 1)),
                 Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Expanded(child: _rowField(row.dosage, context.l10n.rvDosage, onEdit: () => row.confirmed = true)),
+                  Expanded(child: _rowField(row.dosage, context.l10n.rvDosage, short: true, onEdit: () => row.confirmed = true)),
                   const SizedBox(width: 8),
-                  Expanded(child: _rowField(row.duration, context.l10n.rvDuration, onEdit: () => row.confirmed = true)),
+                  Expanded(child: _rowField(row.duration, context.l10n.rvDuration, short: true, onEdit: () => row.confirmed = true)),
                 ]),
                 _rowField(row.frequency, context.l10n.rvFrequency, onEdit: () => row.confirmed = true),
                 _rowField(row.instructions, context.l10n.rvInstructions, onEdit: () => row.confirmed = true),
@@ -2395,7 +2514,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
                   onRemove: () => setState(() => _disposeLater(_billItems.removeAt(i).dispose)),
                   children: [
                     _rowField(item.description, context.l10n.rvDescription, required: true),
-                    _rowField(item.amount, context.l10n.rvAmount),
+                    _rowField(item.amount, context.l10n.rvAmount, short: true),
                   ],
                 ),
               _AddButton(label: context.l10n.rvAddItem, onPressed: () => setState(() => _billItems.add(_BillItemState.blank()))),
@@ -2618,19 +2737,27 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     bool required = false,
     VoidCallback? onEdit,
     bool showSource = false,
+    bool short = false,
   }) {
     return Padding(
       padding: const EdgeInsets.only(top: 8),
-      child: TextFormField(
-        controller: c,
-        enabled: !_saving,
-        decoration: InputDecoration(
-          labelText: required ? '$label *' : label,
-          isDense: true,
-          suffixIcon: showSource ? _sourceButton(label, c) : null,
+      child: _withSourceButton(
+        TextFormField(
+          controller: c,
+          enabled: !_saving,
+          // Names, findings and instructions wrap; [short] values (result,
+          // unit, dose, amount) stay on one line.
+          minLines: 1,
+          maxLines: short ? 1 : null,
+          keyboardType: TextInputType.text,
+          decoration: InputDecoration(
+            labelText: required ? '$label *' : label,
+            isDense: true,
+          ),
+          onChanged: (_) => setState(() => onEdit?.call()),
+          validator: required ? (v) => (v == null || v.trim().isEmpty) ? context.l10n.rvRequired : null : null,
         ),
-        onChanged: (_) => setState(() => onEdit?.call()),
-        validator: required ? (v) => (v == null || v.trim().isEmpty) ? context.l10n.rvRequired : null : null,
+        showSource ? _sourceButton(label, c) : null,
       ),
     );
   }
@@ -3336,14 +3463,17 @@ class _RowCard extends StatelessWidget {
 /// Sticky summary above Save: how many items still need checking, and a
 /// button that takes the user to the next one.
 class _PendingBar extends StatelessWidget {
-  const _PendingBar({required this.count, required this.onNext});
+  const _PendingBar({super.key, required this.text, required this.onNext, this.actionLabel, this.icon});
 
-  final int count;
+  final String text;
   final VoidCallback onNext;
+
+  /// Defaults to "Next" (next item to check).
+  final String? actionLabel;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
-    final text = context.l10n.rvItemsToCheck(count);
     return Container(
       color: _uncertainBg,
       padding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
@@ -3365,8 +3495,10 @@ class _PendingBar extends StatelessWidget {
           ),
           TextButton.icon(
             onPressed: onNext,
-            icon: const Icon(AppIcons.arrowDownward),
-            label: Text(context.l10n.next, semanticsLabel: context.l10n.rvGoToNext),
+            icon: Icon(icon ?? AppIcons.arrowDownward),
+            label: actionLabel != null
+                ? Text(actionLabel!)
+                : Text(context.l10n.next, semanticsLabel: context.l10n.rvGoToNext),
           ),
         ],
       ),

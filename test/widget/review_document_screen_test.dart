@@ -184,6 +184,12 @@ class _CapturingRepository implements DocumentRepository {
 
   /// Every import is refused as a duplicate (saved meanwhile elsewhere).
   bool refuseAsDuplicate = false;
+
+  /// Thrown by every import (a failing save).
+  Object? importError;
+
+  /// Imports wait for this (a slow save).
+  Completer<void>? importGate;
   final hashLookups = <String>[];
 
   @override
@@ -239,6 +245,8 @@ class _CapturingRepository implements DocumentRepository {
 
   @override
   Future<MedicalDocument> importDocument({required String sourcePath, required NewDocumentMetadata metadata}) async {
+    if (importGate case final gate?) await gate.future;
+    if (importError case final error?) throw error;
     if (refuseAsDuplicate) {
       throw const DuplicateDocumentException(existingId: 7, existingPersonId: null, samePerson: false);
     }
@@ -1056,6 +1064,216 @@ G2 60-89
       await tester.tap(find.text('Save changes'));
       await tester.pumpAndSettle();
       expect(repo.updates.single.personId, isNull);
+    });
+  });
+
+  group('when Save can be pressed', () {
+    PrimaryButton saveButton(WidgetTester tester) =>
+        tester.widget<PrimaryButton>(find.widgetWithText(PrimaryButton, 'Save Record'));
+    const reasonBar = ValueKey('saveBlockedReason');
+
+    testWidgets('all required values valid: saves', (tester) async {
+      final h = await _pumpReview(tester, extractor: _FakeExtractor(text: _labText));
+      expect(find.byKey(reasonBar), findsNothing);
+      expect(saveButton(tester).onPressed, isNotNull);
+      await _tapSave(tester);
+      expect(h.repo.imports.single.doctor, 'Dr. Test Name');
+      expect(h.popResult, isTrue);
+    });
+
+    testWidgets('optional values "Not found in document" never hold Save back', (tester) async {
+      final h = await _pumpReview(tester, extractor: _FakeExtractor(text: _labText));
+      expect(find.text('Not found in document'), findsWidgets);
+      await _tapSave(tester);
+      final saved = h.repo.imports.single;
+      expect(saved.diagnosis, isNull);
+      expect(saved.notes, isNull);
+      expect(saved.followUpDate, isNull);
+      expect(saved.followUpInstructions, isNull);
+    });
+
+    testWidgets('no family members + a printed name: the reason is shown; saved Unassigned only when chosen',
+        (tester) async {
+      final h = await _pumpReview(
+        tester,
+        extractor: _FakeExtractor(text: _labTextFor('Sample Printed Name')),
+        people: FakePersonRepository([]),
+      );
+      expect(find.text('Who is this for?'), findsOneWidget);
+      expect(saveButton(tester).onPressed, isNull, reason: 'never assigned (or unassigned) silently');
+      expect(find.byKey(reasonBar), findsOneWidget);
+      expect(find.text('Choose who this record is for to save it.'), findsOneWidget);
+      expect(find.text('Add family member'), findsOneWidget);
+
+      await tester.tap(find.text('Not sure — decide later'));
+      await tester.pumpAndSettle();
+      expect(find.text('For: Unassigned'), findsOneWidget);
+      expect(find.byKey(reasonBar), findsNothing);
+      await _tapSave(tester);
+      final saved = h.repo.imports.single;
+      expect(saved.personId, isNull);
+      expect(saved.identity?.decision, IdentityDecision.userChoseOtherPerson);
+      expect(saved.patientName, 'Sample Printed Name');
+    });
+
+    testWidgets('no family members: a member can be added and chosen', (tester) async {
+      final people = FakePersonRepository([]);
+      final h = await _pumpReview(
+        tester,
+        extractor: _FakeExtractor(text: _labTextFor('Sample Printed Name')),
+        people: people,
+      );
+      await tester.tap(find.text('Add family member'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Sample Printed Name');
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(find.text('For: Sample Printed Name'), findsOneWidget);
+      await _tapSave(tester);
+      expect(h.repo.imports.single.personId, people.people.single.id);
+    });
+
+    testWidgets('an active person that no longer exists is not kept: "Who is this for?" asks', (tester) async {
+      final h = await _pumpReview(
+        tester,
+        extractor: _FakeExtractor(text: _labTextFor('Sample Printed Name')),
+        people: FakePersonRepository([]),
+        initialPerson: const PersonFilter.person(41),
+      );
+      expect(find.text('Who is this for?'), findsOneWidget);
+      expect(find.text('Choose who this record is for to save it.'), findsOneWidget);
+      await tester.tap(find.text('Not sure — decide later'));
+      await tester.pumpAndSettle();
+      await _tapSave(tester);
+      expect(h.repo.imports.single.personId, isNull);
+    });
+
+    testWidgets('unresolved identity: "Show me" goes back to the choice', (tester) async {
+      await _pumpReview(
+        tester,
+        extractor: _FakeExtractor(text: _labText),
+        people: FakePersonRepository([]),
+        size: const Size(900, 900),
+      );
+      final scroll = tester.widget<SingleChildScrollView>(find.byType(SingleChildScrollView).first).controller!;
+      scroll.jumpTo(scroll.position.maxScrollExtent);
+      await tester.pumpAndSettle();
+      expect(scroll.offset, greaterThan(0));
+      await tester.tap(find.descendant(of: find.byKey(reasonBar), matching: find.text('Show me')));
+      await tester.pumpAndSettle();
+      expect(scroll.offset, 0);
+      expect(find.text('Who is this for?'), findsOneWidget);
+    });
+
+    testWidgets('uncertain items: the reason says how many to confirm; nothing saved', (tester) async {
+      final h = await _pumpReview(tester, extractor: _FakeExtractor(text: _ocrUnclearDoctorText));
+      expect(find.text('1 item to check'), findsOneWidget);
+      await tester.tap(find.text('Save Record'));
+      await tester.pump();
+      expect(find.text('Please confirm or correct the highlighted item before saving.'), findsOneWidget);
+      await tester.pumpAndSettle();
+      expect(h.repo.imports, isEmpty);
+    });
+
+    testWidgets('the repository fails: an error is shown and Save works again', (tester) async {
+      final h = await _pumpReview(tester, extractor: _FakeExtractor(text: _labText));
+      h.repo.importError = Exception('synthetic database failure');
+      await _tapSave(tester);
+      expect(find.text('Unable to import this file.'), findsOneWidget);
+      expect(find.text('The record was not saved. Please try again.'), findsOneWidget);
+      await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Cancel')));
+      await tester.pumpAndSettle();
+      expect(saveButton(tester).onPressed, isNotNull);
+      expect(saveButton(tester).loading, isFalse);
+
+      h.repo.importError = const FileSystemException('synthetic disk full');
+      await _tapSave(tester);
+      expect(find.textContaining('Check free space'), findsOneWidget);
+      await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Cancel')));
+      await tester.pumpAndSettle();
+
+      h.repo.importError = null;
+      await _tapSave(tester);
+      expect(h.repo.imports, hasLength(1));
+      expect(h.popResult, isTrue);
+    });
+
+    testWidgets('the repository refuses on identity: the reason is shown, Save usable again', (tester) async {
+      final h = await _pumpReview(tester, extractor: _FakeExtractor(text: _labText));
+      h.repo.importError = const IdentityNotResolvedException(IdentityStatus.unverified);
+      await tester.tap(find.text('Save Record'));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Check whose record this is before saving.'), findsOneWidget);
+      await tester.pumpAndSettle();
+      expect(saveButton(tester).onPressed, isNotNull);
+      expect(h.popResult, #notPopped);
+    });
+
+    testWidgets('a double tap saves once', (tester) async {
+      final h = await _pumpReview(tester, extractor: _FakeExtractor(text: _labText));
+      final gate = Completer<void>();
+      h.repo.importGate = gate;
+      await tester.tap(find.text('Save Record'));
+      await tester.tap(find.text('Save Record'), warnIfMissed: false);
+      await tester.pump();
+      await tester.tap(find.byType(PrimaryButton), warnIfMissed: false);
+      await tester.pump();
+      gate.complete();
+      await tester.pumpAndSettle();
+      expect(h.repo.imports, hasLength(1));
+    });
+
+    testWidgets('reopening a saved record shows its values', (tester) async {
+      tester.view.physicalSize = const Size(900, 4000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final repo = _CapturingRepository();
+      final saved = MedicalDocument(
+        id: 12,
+        type: DocumentType.doctorVisit,
+        title: 'Synthetic visit',
+        documentDate: DateTime(2026, 9, 1),
+        doctor: 'Dr. Sample Doctor',
+        diagnosis: 'Synthetic diagnosis text',
+        notes: 'Synthetic note text',
+        followUpInstructions: 'Synthetic follow-up text',
+        fileRef: 'saved.pdf',
+        fileKind: DocumentFileKind.pdf,
+        createdAt: DateTime(2026, 9, 1),
+      );
+      await tester.pumpWidget(AppScope(
+        documents: repo,
+        search: LocalDocumentSearch(repo),
+        picker: const _NoDiscardPicker(),
+        child: MaterialApp(theme: AppTheme.light(), home: ReviewDocumentScreen.edit(existing: saved)),
+      ));
+      await tester.pumpAndSettle();
+      for (final v in ['Dr. Sample Doctor', 'Synthetic diagnosis text', 'Synthetic note text', 'Synthetic follow-up text']) {
+        expect(find.text(v), findsOneWidget, reason: v);
+      }
+      await tester.tap(find.text('Save changes'));
+      await tester.pumpAndSettle();
+      final m = repo.updates.single;
+      expect(m.diagnosis, 'Synthetic diagnosis text');
+      expect(m.notes, 'Synthetic note text');
+      expect(m.followUpInstructions, 'Synthetic follow-up text');
+    });
+
+    testWidgets('Tamil and English at 360dp, 1.6x text: the reason line fits', (tester) async {
+      for (final locale in [AppLanguages.english, const Locale('ta')]) {
+        await _pumpReview(
+          tester,
+          extractor: _FakeExtractor(text: _ocrUnclearDoctorText),
+          people: FakePersonRepository([]),
+          size: const Size(360, 6000),
+          textScale: 1.6,
+          locale: locale,
+        );
+        expect(find.byKey(reasonBar), findsOneWidget);
+        expect(tester.takeException(), isNull, reason: '$locale');
+        await tester.pumpWidget(const SizedBox());
+      }
     });
   });
 

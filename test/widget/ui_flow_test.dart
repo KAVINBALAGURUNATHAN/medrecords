@@ -279,11 +279,13 @@ Future<FakeRepository> pumpApp(
 }
 
 void main() {
-  testWidgets('empty state offers import and hides the FAB', (tester) async {
+  testWidgets('empty state is a short note with Add report; no FAB, no steps', (tester) async {
     await pumpApp(tester, []);
-    expect(find.text('Add your first report'), findsOneWidget);
-    expect(find.text('Add a PDF or a photo of a report.'), findsOneWidget);
-    expect(find.text('Add record'), findsOneWidget);
+    expect(find.text('Your medical history'), findsOneWidget);
+    expect(find.text('Your medical reports will appear here, organized by date'), findsOneWidget);
+    expect(find.text('Add report'), findsOneWidget);
+    expect(find.text('Add your first report'), findsNothing);
+    expect(find.text('Add a PDF or a photo of a report.'), findsNothing);
     expect(find.byType(FloatingActionButton), findsNothing);
   });
 

@@ -66,6 +66,35 @@ mixin ActivePersonState<T extends StatefulWidget> on State<T> {
 String activePersonName(PersonFilter filter, List<Person> people, AppLocalizations l) =>
     personFilterLabel(filter, people, allLabel: l.peopleEveryone, l10n: l);
 
+/// Under the "Viewing" pill while Unassigned is shown: says plainly what
+/// the list is ("Viewing: Unassigned — records not yet assigned to a family
+/// member"), so it is never mistaken for a person or for a category.
+class UnassignedViewingNote extends StatelessWidget {
+  const UnassignedViewingNote({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      key: const ValueKey('unassignedViewingNote'),
+      padding: const EdgeInsets.fromLTRB(AppSpacing.screen, 0, AppSpacing.screen, AppSpacing.xs),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const ExcludeSemantics(child: Icon(AppIcons.info, size: 20, color: AppColors.primary)),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Text(
+              context.l10n.recUnassignedHeader,
+              style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.navy),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// A round badge with the first letter of the name.
 class PersonAvatar extends StatelessWidget {
   const PersonAvatar({super.key, required this.name, this.size = 36});

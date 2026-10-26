@@ -277,7 +277,7 @@ Total Amount 500.00
 
     test('an appointment slip still files under its stated appointment day', () {
       final rd = relevantDateFor(
-        RecordCategory.otherRecords,
+        RecordCategory.otherDocuments,
         type: DocumentType.appointment,
         documentDate: d,
         documentDateKind: DocumentDateKind.issue,
@@ -492,17 +492,17 @@ Total Amount 500.00
     final d = DateTime(2026, 9, 1);
     test('scan with a study kind -> Study date; discharge summary with a discharge kind -> Discharge date', () {
       expect(
-        relevantDateFor(RecordCategory.labTests,
+        relevantDateFor(RecordCategory.labReports,
             type: DocumentType.scan, documentDate: d, documentDateKind: DocumentDateKind.study),
         RelevantDate(d, DateKind.studyDate),
       );
       expect(
-        relevantDateFor(RecordCategory.otherRecords,
+        relevantDateFor(RecordCategory.otherDocuments,
             type: DocumentType.dischargeSummary, documentDate: d, documentDateKind: DocumentDateKind.discharge),
         RelevantDate(d, DateKind.dischargeDate),
       );
       expect(
-        relevantDateFor(RecordCategory.otherRecords, type: DocumentType.dischargeSummary, documentDate: d),
+        relevantDateFor(RecordCategory.otherDocuments, type: DocumentType.dischargeSummary, documentDate: d),
         RelevantDate(d, DateKind.printedOnDocument),
         reason: 'never inferred from the type',
       );

@@ -45,19 +45,38 @@ void main() {
   group('categories', () {
     test('every document type maps to one category', () {
       RecordCategory c(DocumentType t, {bool meds = false}) => RecordCategory.forType(t, hasMedicines: meds);
-      expect(c(DocumentType.labReport), RecordCategory.labTests);
-      expect(c(DocumentType.scan), RecordCategory.labTests);
+      expect(c(DocumentType.labReport), RecordCategory.labReports);
+      expect(c(DocumentType.scan), RecordCategory.imaging);
+      expect(c(DocumentType.prescription), RecordCategory.prescriptions);
+      expect(c(DocumentType.doctorVisit, meds: true), RecordCategory.prescriptions,
+          reason: 'a doctor visit that lists medicines is a prescription in practice');
+      expect(c(DocumentType.doctorVisit), RecordCategory.consultations);
+      expect(c(DocumentType.dischargeSummary), RecordCategory.dischargeSummaries);
+      expect(c(DocumentType.vaccination), RecordCategory.vaccinations);
       expect(c(DocumentType.invoice), RecordCategory.billsReceipts);
-      expect(c(DocumentType.appointment), RecordCategory.otherRecords);
-      // Scheduled visits are not records: there is no Appointments category.
-      expect(RecordCategory.values.map((c) => c.name),
-          ['labTests', 'billsReceipts', 'prescriptionsMedicines', 'otherRecords']);
-      expect(c(DocumentType.prescription), RecordCategory.prescriptionsMedicines);
-      expect(c(DocumentType.doctorVisit, meds: true), RecordCategory.prescriptionsMedicines);
-      expect(c(DocumentType.doctorVisit), RecordCategory.otherRecords);
-      for (final t in [DocumentType.dischargeSummary, DocumentType.vaccination, DocumentType.referral, DocumentType.other]) {
-        expect(c(t), RecordCategory.otherRecords, reason: t.name);
+      // Scheduled visits are not records: there is no Appointments category;
+      // appointment slips, referrals and unknown types are Other documents.
+      for (final t in [DocumentType.appointment, DocumentType.referral, DocumentType.other]) {
+        expect(c(t), RecordCategory.otherDocuments, reason: t.name);
+        expect(c(t, meds: true), RecordCategory.otherDocuments, reason: t.name);
       }
+      expect(RecordCategory.values.map((c) => c.name), [
+        'labReports',
+        'imaging',
+        'prescriptions',
+        'consultations',
+        'dischargeSummaries',
+        'vaccinations',
+        'billsReceipts',
+        'otherDocuments',
+      ]);
+      // Every category is reachable from some document type.
+      expect(
+        {for (final t in DocumentType.values) for (final m in [true, false]) c(t, meds: m)},
+        RecordCategory.values.toSet(),
+      );
+      // An unknown stored type loads as Other, so it is in Other documents.
+      expect(c(DocumentType.fromName('medicalCertificate')), RecordCategory.otherDocuments);
     });
 
     MedicalDocument doc(DocumentType type, {DateTime? date, DateTime? report, DateTime? followUp, bool meds = false}) =>
@@ -100,7 +119,7 @@ void main() {
           RelevantDate(DateTime(2026, 9, 2), DateKind.billDate));
       expect(relevantDateOfDocument(doc(DocumentType.doctorVisit, date: DateTime(2026, 9, 4), meds: true)),
           RelevantDate(DateTime(2026, 9, 4), DateKind.printedOnDocument));
-      expect(RecordCategory.of(doc(DocumentType.doctorVisit, meds: true)), RecordCategory.prescriptionsMedicines);
+      expect(RecordCategory.of(doc(DocumentType.doctorVisit, meds: true)), RecordCategory.prescriptions);
       for (final t in DocumentType.values) {
         final r = relevantDateOfDocument(doc(t));
         expect(r.isUnknown, isTrue, reason: '${t.name}: no printed date -> date unknown, not the upload date');

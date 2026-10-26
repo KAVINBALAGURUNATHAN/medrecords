@@ -61,12 +61,16 @@ class EmptyState extends StatelessWidget {
     required this.title,
     required this.message,
     this.action,
+    this.compact = false,
   });
 
   final IconData icon;
   final String title;
   final String message;
   final Widget? action;
+
+  /// A smaller icon and tighter spacing, for an empty list inside a screen.
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -81,15 +85,15 @@ class EmptyState extends StatelessWidget {
             children: [
               ExcludeSemantics(
                 child: Container(
-                  padding: const EdgeInsets.all(24),
+                  padding: EdgeInsets.all(compact ? 14 : 24),
                   decoration: BoxDecoration(
                     color: theme.colorScheme.primaryContainer,
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(icon, size: 48, color: theme.colorScheme.primary),
+                  child: Icon(icon, size: compact ? 28 : 48, color: theme.colorScheme.primary),
                 ),
               ),
-              const SizedBox(height: 24),
+              SizedBox(height: compact ? 16 : 24),
               Semantics(
                 header: true,
                 child: Text(
@@ -108,7 +112,7 @@ class EmptyState extends StatelessWidget {
                 ),
               ),
               if (action != null) ...[
-                const SizedBox(height: 24),
+                SizedBox(height: compact ? 20 : 24),
                 action!,
               ],
             ],

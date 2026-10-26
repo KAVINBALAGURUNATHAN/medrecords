@@ -68,7 +68,7 @@ void main() {
           tester,
           const CategoryHospitalsScreen(
             filter: PersonFilter.person(1),
-            category: RecordCategory.labTests,
+            category: RecordCategory.labReports,
             personName: 'Kanimozhi',
           ),
         );
@@ -80,7 +80,7 @@ void main() {
       testWidgets('hospital list: "Latest" for several dates', (tester) async {
         const screen = CategoryHospitalsScreen(
           filter: PersonFilter.person(1),
-          category: RecordCategory.labTests,
+          category: RecordCategory.labReports,
           personName: 'Kanimozhi',
         );
         await pump(tester, screen, severalDates: true);
@@ -92,7 +92,7 @@ void main() {
       testWidgets('hospital list: one date shown plainly; tapping opens its records', (tester) async {
         const screen = CategoryHospitalsScreen(
           filter: PersonFilter.person(1),
-          category: RecordCategory.labTests,
+          category: RecordCategory.labReports,
           personName: 'Kanimozhi',
         );
         await pump(tester, screen);
@@ -112,7 +112,7 @@ void main() {
           tester,
           const HospitalDatesScreen(
             filter: PersonFilter.person(1),
-            category: RecordCategory.labTests,
+            category: RecordCategory.labReports,
             hospital: HospitalRef.hospital(1),
             hospitalName: 'Apollo Hospital',
             personName: 'Kanimozhi',
@@ -130,7 +130,7 @@ void main() {
           tester,
           const HospitalDatesScreen(
             filter: PersonFilter.person(1),
-            category: RecordCategory.labTests,
+            category: RecordCategory.labReports,
             hospital: HospitalRef.hospital(1),
             hospitalName: 'Apollo Hospital',
             personName: 'Kanimozhi',
@@ -146,7 +146,7 @@ void main() {
           tester,
           DateRecordsScreen(
             filter: const PersonFilter.person(1),
-            category: RecordCategory.labTests,
+            category: RecordCategory.labReports,
             hospital: const HospitalRef.hospital(1),
             date: recordsDay,
             title: 'Kanimozhi · Lab reports · Apollo Hospital · 20 Oct 2026',

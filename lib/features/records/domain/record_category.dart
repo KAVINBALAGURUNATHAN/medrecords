@@ -3,42 +3,54 @@ import '../../documents/domain/document_type.dart';
 import '../../documents/domain/medical_document.dart';
 
 /// How records are grouped for browsing: Patient -> Category ->
-/// Hospital/Clinic -> Date -> Records. Worked out from the record (no
-/// table); persisted nowhere, so values can be renamed freely.
-/// Scheduled visits (the appointments table) are not records: they live in
-/// Visit Schedule / Today, never in Records browse or the Timeline.
+/// Hospital/Clinic -> Date -> Records. Always worked out from the record's
+/// document type (and, for doctor visits, whether it lists medicines);
+/// never stored, so every existing record gets a category automatically
+/// and values can be renamed freely. A record with an unknown or
+/// low-confidence type is saved as [DocumentType.other] and so lands in
+/// [otherDocuments]. Scheduled visits (the appointments table) are not
+/// records: they live in Visit Schedule / Today, never in Records browse
+/// or the Timeline.
 enum RecordCategory {
-  /// Lab reports and scans / imaging.
-  labTests,
+  /// Lab reports.
+  labReports,
+
+  /// Scans and imaging reports (X-ray, ultrasound, CT, MRI ...).
+  imaging,
+
+  /// Prescriptions, and doctor visits that list medicines.
+  prescriptions,
+
+  /// Doctor visits / consultation notes without medicines.
+  consultations,
+
+  /// Discharge summaries.
+  dischargeSummaries,
+
+  /// Vaccination records.
+  vaccinations,
 
   /// Bills, invoices and receipts.
   billsReceipts,
 
-  /// Prescriptions, and doctor visits that list medicines.
-  prescriptionsMedicines,
-
-  /// Everything else: discharge summaries, vaccinations, referrals,
-  /// appointment slips, doctor visits without medicines, other.
-  otherRecords;
+  /// Everything else: appointment slips, referrals, other and unknown.
+  otherDocuments;
 
   /// The category of a document of [type].
   ///
   /// Decision for doctor visits: a doctor-visit record that lists at least
   /// one medicine is a prescription in practice (the doctor wrote
-  /// medicines) and goes to [prescriptionsMedicines]; one without
-  /// medicines (notes, a referral letter, a visit summary) goes to
-  /// [otherRecords].
+  /// medicines) and goes to [prescriptions]; one without medicines (notes,
+  /// a visit summary) is a consultation note.
   static RecordCategory forType(DocumentType type, {required bool hasMedicines}) => switch (type) {
-        DocumentType.labReport || DocumentType.scan => labTests,
+        DocumentType.labReport => labReports,
+        DocumentType.scan => imaging,
+        DocumentType.prescription => prescriptions,
+        DocumentType.doctorVisit => hasMedicines ? prescriptions : consultations,
+        DocumentType.dischargeSummary => dischargeSummaries,
+        DocumentType.vaccination => vaccinations,
         DocumentType.invoice => billsReceipts,
-        DocumentType.prescription => prescriptionsMedicines,
-        DocumentType.doctorVisit => hasMedicines ? prescriptionsMedicines : otherRecords,
-        DocumentType.dischargeSummary ||
-        DocumentType.vaccination ||
-        DocumentType.referral ||
-        DocumentType.appointment ||
-        DocumentType.other =>
-          otherRecords,
+        DocumentType.referral || DocumentType.appointment || DocumentType.other => otherDocuments,
       };
 
   static RecordCategory of(MedicalDocument doc) => forType(doc.type, hasMedicines: doc.medicines.isNotEmpty);
@@ -168,7 +180,7 @@ RelevantDate relevantDateFor(
   }
   final printed = _day(documentDate), report = _day(reportDate);
   final known = _labelled(documentDateKind);
-  // Appointment slips (filed under Other records) keep their own rule.
+  // Appointment slips (filed under Other documents) keep their own rule.
   final slip = type == DocumentType.appointment;
   // A known kind labels the printed date; which date is filed is the same
   // as for an unknown kind. An appointment slip's stated appointment day
@@ -182,7 +194,7 @@ RelevantDate relevantDateFor(
         : RelevantDate(printed, DateKind.printedOnDocument);
   }
   return switch (category) {
-    RecordCategory.labTests => printed == null
+    RecordCategory.labReports || RecordCategory.imaging => printed == null
         ? RelevantDate(report, DateKind.reportDate)
         : printed == report
             ? RelevantDate(printed, DateKind.reportDate)
@@ -193,8 +205,11 @@ RelevantDate relevantDateFor(
                     : DateKind.printedOnDocument,
               ),
     RecordCategory.billsReceipts => RelevantDate(printed, DateKind.billDate),
-    RecordCategory.prescriptionsMedicines ||
-    RecordCategory.otherRecords =>
+    RecordCategory.prescriptions ||
+    RecordCategory.consultations ||
+    RecordCategory.dischargeSummaries ||
+    RecordCategory.vaccinations ||
+    RecordCategory.otherDocuments =>
       RelevantDate(printed, DateKind.printedOnDocument),
   };
 }
