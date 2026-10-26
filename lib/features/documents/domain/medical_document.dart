@@ -70,6 +70,7 @@ class MedicalDocument {
     this.imaging,
     this.bill,
     this.discharge,
+    this.otherDetails = const [],
   });
 
   final int id;
@@ -158,6 +159,9 @@ class MedicalDocument {
   /// Discharge summary details (v19); null when none were saved.
   final DischargeSummaryDetails? discharge;
 
+  /// "Other details found": printed labelled values no field holds.
+  final List<OtherDetail> otherDetails;
+
   /// Opaque reference understood only by the DocumentFileStore.
   /// Not an absolute path (iOS changes the app container path between
   /// installs/updates, and a future encrypted store may not use paths at all).
@@ -214,6 +218,7 @@ class NewDocumentMetadata {
     this.imaging,
     this.bill,
     this.discharge,
+    this.otherDetails = const [],
     this.identity,
     this.sharedFileConfirmed = false,
   });
@@ -300,4 +305,7 @@ class NewDocumentMetadata {
 
   /// Discharge summary details (v19); saved only for discharge summaries.
   final DischargeSummaryDetails? discharge;
+
+  /// "Other details found" as the user kept them, for any document type.
+  final List<OtherDetail> otherDetails;
 }

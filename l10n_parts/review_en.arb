@@ -666,5 +666,12 @@
   "dsAddInvestigation": "Add investigation",
   "dsAddInstruction": "Add instruction",
   "dsNoneFound": "None found in the document. Add one if it is written.",
-  "dsRoute": "Route"
+  "dsRoute": "Route",
+  "rvReasonOtherDetailUnrecognised": "Read from a label the app does not know. Check it, or remove it.",
+  "odOtherDetails": "Other details found",
+  "odOtherDetailsHelp": "Labelled details from the document that have no field of their own. Edit or remove any you do not want to keep.",
+  "odLabel": "Label",
+  "odValue": "Value",
+  "odAdd": "Add detail",
+  "odRemove": "Remove detail"
 }

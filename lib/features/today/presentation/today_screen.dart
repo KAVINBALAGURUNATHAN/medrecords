@@ -46,7 +46,8 @@ const dueSoonDays = 14;
 
 /// The first screen: today's medicines with Taken / Skip, the next
 /// appointment, repeat tests due soon and a plain count of the last 7
-/// days, for one family member or everyone. New users see a 3-step guide.
+/// days, for one family member or everyone. New users also see a small
+/// "Getting started" card above the sections until they close it.
 class TodayScreen extends StatefulWidget {
   const TodayScreen({super.key, this.initialPerson});
 
@@ -76,6 +77,8 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver, 
   List<Reminder>? _reminders;
   List<Appointment>? _appointments;
   List<DoseEntry>? _doses;
+  /// The "Getting started" card was closed (also saved when a store exists).
+  bool _tipDismissed = false;
 
   @override
   void initState() {
@@ -195,29 +198,31 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver, 
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
         child: Text(todayDateLine(now, locale: l.localeName), style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
       ),
-      if (people != null && people.isNotEmpty && !isNew)
+      if (people != null && people.isNotEmpty)
         Padding(
           padding: const EdgeInsets.only(top: 4, bottom: 4),
           child: ActivePersonBar(people: people, selected: _person, onSelected: (p) => _person = p),
         ),
+      if (isNew && !_tipDismissed && !(scope.onboarding?.todayTipDismissed ?? false))
+        _GettingStartedCard(onDismiss: () {
+          setState(() => _tipDismissed = true);
+          unawaited(scope.onboarding?.dismissTodayTip());
+        }),
     ];
-    if (isNew) {
-      children.add(_GettingStarted(scope: scope, personId: _person.personId));
-    } else {
-      // Every section shows only the selected person's items.
-      final mine = plans.where((p) => _person.matchesPersonId(p.personId)).toList();
-      // What needs attention today first (doses, an appointment today), then
-      // the next appointment, then repeat tests due soon, then the week.
-      final sections = <List<Widget>>[
-        if (scope.medicines != null) _medicineSection(context, scope, mine, people ?? const [], now),
-        if (scope.appointments != null) _appointmentSection(context, appointments, people, now),
-        if (scope.medicines != null) _remindersTodaySection(context, people ?? const [], now),
-        if (scope.medicines != null) _dueSoonSection(context, now),
-        if (scope.medicines != null && scope.doseLog != null) _weekSection(context, mine, people ?? const [], now),
-      ];
-      for (final s in sections) {
-        children.addAll(s);
-      }
+    // Every section shows only the selected person's items; empty ones show
+    // a short line with an action instead of disappearing.
+    final mine = plans.where((p) => _person.matchesPersonId(p.personId)).toList();
+    // What needs attention today first (doses, an appointment today), then
+    // the next appointment, then repeat tests due soon, then the week.
+    final sections = <List<Widget>>[
+      if (scope.medicines != null) _medicineSection(context, scope, mine, people ?? const [], now),
+      if (scope.appointments != null) _appointmentSection(context, appointments, people, now),
+      if (scope.medicines != null) _remindersTodaySection(context, people ?? const [], now),
+      if (scope.medicines != null) _dueSoonSection(context, now),
+      if (scope.medicines != null && scope.doseLog != null) _weekSection(context, mine, people ?? const [], now),
+    ];
+    for (final s in sections) {
+      children.addAll(s);
     }
     // Sections fade up once, staggered, when Today first appears.
     return StaggerScope(
@@ -968,96 +973,65 @@ class _CompactEmpty extends StatelessWidget {
   }
 }
 
-/// First run: three friendly steps, each with its button.
-class _GettingStarted extends StatelessWidget {
-  const _GettingStarted({required this.scope, this.personId});
+/// First run: one short card above the (empty) sections with "Add a
+/// report" and a close button. Medicines and visits have their own actions
+/// in their sections, so they are not repeated here.
+class _GettingStartedCard extends StatelessWidget {
+  const _GettingStartedCard({required this.onDismiss});
 
-  final AppScope scope;
-  final int? personId;
+  final VoidCallback onDismiss;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l = context.l10n;
-    final steps = <(IconData, String, String, String, VoidCallback)>[
-      (
-        AppIcons.description,
-        l.todayAddReport,
-        l.todayAddReportText,
-        l.todayAddReport,
-        () => startAddRecordFlow(context),
-      ),
-      if (scope.medicines != null)
-        (
-          AppIcons.alarmAdd,
-          l.todaySetMedicineReminders,
-          l.todaySetRemindersText,
-          l.todaySetMedicineReminders,
-          () => addMedicineByHand(context, personId: personId),
-        ),
-      if (scope.appointments != null)
-        (
-          AppIcons.event,
-          l.todayAddAppointment,
-          l.todayAddAppointmentText,
-          l.todayAddAppointment,
-          () => createManualAppointment(context, personId: personId),
-        ),
-    ];
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(l.todayWelcome, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
-          const SizedBox(height: 4),
-          Text(l.todayThreeSteps, style: theme.textTheme.bodyLarge),
-          const SizedBox(height: 12),
-          for (final (i, (icon, title, text, button, onPressed)) in steps.indexed)
-            Card(
-              elevation: 0,
-              margin: const EdgeInsets.only(bottom: 12),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    MergeSemantics(
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          ExcludeSemantics(
-                            child: CircleAvatar(
-                              backgroundColor: AppColors.lightBlue,
-                              foregroundColor: AppColors.primary,
-                              child: Icon(icon),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(l.todayStep(i + 1, title),
-                                    style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-                                Text(text, style: theme.textTheme.bodyLarge),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
+      padding: const EdgeInsets.fromLTRB(AppSpacing.screen, 12, AppSpacing.screen, 0),
+      child: Card(
+        key: const ValueKey('today-getting-started'),
+        elevation: 0,
+        margin: EdgeInsets.zero,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 4, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      child: Text(l.todayWelcome, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
                     ),
-                    const SizedBox(height: 8),
-                    FilledButton(
-                      style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
-                      onPressed: onPressed,
-                      child: Text(button),
-                    ),
-                  ],
+                  ),
+                  IconButton(
+                    tooltip: l.close,
+                    constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                    icon: const Icon(AppIcons.close),
+                    onPressed: onDismiss,
+                  ),
+                ],
+              ),
+              Padding(
+                padding: const EdgeInsets.only(right: 12),
+                child: Text(l.todayAddReportText, style: theme.textTheme.bodyLarge),
+              ),
+              const SizedBox(height: 12),
+              Padding(
+                padding: const EdgeInsets.only(right: 12),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: FilledButton.icon(
+                    style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
+                    onPressed: () => startAddRecordFlow(context),
+                    icon: const Icon(AppIcons.description),
+                    label: Text(l.todayAddReport),
+                  ),
                 ),
               ),
-            ),
-        ],
+            ],
+          ),
+        ),
       ),
     );
   }

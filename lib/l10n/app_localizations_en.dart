@@ -5882,6 +5882,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dsRoute => 'Route';
 
   @override
+  String get rvReasonOtherDetailUnrecognised =>
+      'Read from a label the app does not know. Check it, or remove it.';
+
+  @override
+  String get odOtherDetails => 'Other details found';
+
+  @override
+  String get odOtherDetailsHelp =>
+      'Labelled details from the document that have no field of their own. Edit or remove any you do not want to keep.';
+
+  @override
+  String get odLabel => 'Label';
+
+  @override
+  String get odValue => 'Value';
+
+  @override
+  String get odAdd => 'Add detail';
+
+  @override
+  String get odRemove => 'Remove detail';
+
+  @override
   String get settingsTitle => 'Settings';
 
   @override

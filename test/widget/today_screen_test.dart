@@ -20,6 +20,7 @@ import 'package:medrecords/features/medicines/presentation/dose_history_screen.d
 import 'package:medrecords/features/medicines/presentation/medicines_screen.dart';
 import 'package:medrecords/features/medicines/presentation/reminder_form_screen.dart';
 import 'package:medrecords/features/medicines/presentation/reminders_tab.dart';
+import 'package:medrecords/features/onboarding/application/onboarding_settings.dart';
 import 'package:medrecords/features/people/domain/person.dart';
 import 'package:medrecords/features/timeline/presentation/timeline_screen.dart';
 import 'package:medrecords/features/today/presentation/today_screen.dart';
@@ -67,6 +68,7 @@ Future<_Env> _pump(
   double textScale = 1,
   Size size = const Size(1080, 6000),
   DoseActionHandler? actions,
+  OnboardingSettings? onboarding,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = size.width > 500 ? 2 : 1;
@@ -86,6 +88,7 @@ Future<_Env> _pump(
     doseLog: env.doses,
     doseActions: actions,
     reminderScheduler: FakeReminderScheduler(),
+    onboarding: onboarding,
     child: MaterialApp(
       theme: AppTheme.light(),
       builder: (context, child) => MediaQuery(
@@ -173,20 +176,181 @@ void main() {
     });
   }
 
-  testWidgets('new user: a friendly 3-step guide with buttons', (tester) async {
-    await _pump(tester);
-    expect(find.text('Today'), findsOneWidget);
-    expect(find.text('Friday, 2 October 2026'), findsOneWidget);
-    expect(find.text('Welcome! Let’s get started'), findsOneWidget);
-    expect(find.text('Step 1: Add a report'), findsOneWidget);
-    expect(find.text('Step 2: Set medicine reminders'), findsOneWidget);
-    expect(find.text('Step 3: Schedule a visit'), findsOneWidget);
-    for (final label in ['Add a report', 'Set medicine reminders', 'Schedule a visit']) {
-      final button = find.widgetWithText(FilledButton, label);
-      expect(button, findsOneWidget);
-      expect(tester.getSize(button).height, greaterThanOrEqualTo(56));
+  group('new user', () {
+    const welcome = 'Welcome! Let’s get started';
+    final banner = find.byKey(const ValueKey('today-getting-started'));
+
+    testWidgets('empty app: the dashboard with empty states, plus a small "Getting started" card', (tester) async {
+      await _pump(tester);
+      expect(find.text('Today'), findsOneWidget);
+      expect(find.text('Friday, 2 October 2026'), findsOneWidget);
+      // The normal dashboard, not a checklist in its place.
+      expect(find.text('Viewing: Everyone'), findsOneWidget);
+      expect(find.text('Medicines today'), findsOneWidget);
+      expect(find.text('No medicine reminders today.'), findsOneWidget);
+      expect(find.widgetWithText(TextButton, 'Manage reminders'), findsOneWidget);
+      expect(find.text('No upcoming visits'), findsOneWidget);
+      expect(find.widgetWithText(TextButton, 'Schedule a visit'), findsOneWidget);
+      expect(find.textContaining('Step '), findsNothing);
+      // The card: one line, "Add a report" and a close button; medicine and
+      // visit actions are not repeated.
+      expect(banner, findsOneWidget);
+      expect(find.text(welcome), findsOneWidget);
+      final add = find.widgetWithText(FilledButton, 'Add a report');
+      expect(add, findsOneWidget);
+      expect(tester.getSize(add).height, greaterThanOrEqualTo(48));
+      expect(find.widgetWithText(FilledButton, 'Set medicine reminders'), findsNothing);
+      expect(find.widgetWithText(FilledButton, 'Schedule a visit'), findsNothing);
+      final close = find.descendant(of: banner, matching: find.byTooltip('Close'));
+      expect(close, findsOneWidget);
+      expect(tester.getSize(close).height, greaterThanOrEqualTo(48));
+      expect(tester.getSize(close).width, greaterThanOrEqualTo(48));
+      // Above the sections.
+      expect(tester.getTopLeft(banner).dy, lessThan(tester.getTopLeft(find.text('Medicines today')).dy));
+    });
+
+    testWidgets('closing the card hides it and remembers it on this device', (tester) async {
+      final store = MemorySecretStore();
+      final settings = OnboardingSettings(store);
+      await settings.load();
+      await _pump(tester, onboarding: settings);
+      expect(banner, findsOneWidget);
+      await tester.tap(find.descendant(of: banner, matching: find.byTooltip('Close')));
+      await tester.pumpAndSettle();
+      expect(banner, findsNothing);
+      expect(find.text(welcome), findsNothing);
+      expect(find.text('No medicine reminders today.'), findsOneWidget, reason: 'the sections stay');
+      expect(store.values[OnboardingSettings.todayTipKey], 'true');
+
+      // A new launch reads it back.
+      final again = OnboardingSettings(store);
+      await again.load();
+      await tester.pumpWidget(const SizedBox());
+      await _pump(tester, onboarding: again);
+      expect(banner, findsNothing);
+      expect(find.text('Medicines today'), findsOneWidget);
+    });
+
+    testWidgets('without a settings store the close still works for the session', (tester) async {
+      await _pump(tester);
+      await tester.tap(find.descendant(of: banner, matching: find.byTooltip('Close')));
+      await tester.pumpAndSettle();
+      expect(banner, findsNothing);
+    });
+
+    testWidgets("no card once there is data; today's doses and the next visit show with times and status",
+        (tester) async {
+      await _pump(
+        tester,
+        plans: [_plan(1, 'Synthetol 500 mg', const [DoseTime(8, 0), DoseTime(21, 0)], personId: 1)],
+        entries: [
+          // Yesterday: must not show as today's.
+          DoseEntry(
+            id: 1,
+            planId: 1,
+            scheduledAt: DateTime(2026, 10, 1, 21),
+            status: DoseStatus.skipped,
+            actedAt: DateTime(2026, 10, 1, 21, 5),
+          ),
+          DoseEntry(
+            id: 2,
+            planId: 1,
+            scheduledAt: DateTime(2026, 10, 2, 8),
+            status: DoseStatus.taken,
+            actedAt: DateTime(2026, 10, 2, 8, 10),
+          ),
+        ],
+        appointments: [
+          Appointment(
+            id: 1,
+            date: DateTime(2026, 9, 30),
+            time: '11:00',
+            doctor: 'Dr Past',
+            personId: 1,
+            createdAt: DateTime(2026, 9, 1),
+            updatedAt: DateTime(2026, 9, 1),
+          ),
+          Appointment(
+            id: 2,
+            date: DateTime(2026, 10, 5),
+            time: '10:30',
+            doctor: 'Dr Synthetic',
+            personId: 1,
+            createdAt: DateTime(2026, 9, 1),
+            updatedAt: DateTime(2026, 9, 1),
+          ),
+        ],
+      );
+      expect(banner, findsNothing);
+      expect(find.text(welcome), findsNothing);
+      // Two doses today: 8:00 taken, 9:00 PM still to come.
+      expect(find.text('Taken 8:10 AM'), findsOneWidget);
+      expect(find.text('Due at 9:00 PM'), findsOneWidget);
+      expect(find.text('Skipped'), findsNothing, reason: "yesterday's dose is not today's");
+      expect(find.widgetWithText(FilledButton, 'Taken'), findsOneWidget);
+      expect(find.text('No medicine reminders today.'), findsNothing);
+      // The next visit is the future one, not the past one.
+      expect(find.text('Next visit'), findsOneWidget);
+      expect(find.text('In 3 days, 5 October 2026'), findsOneWidget);
+      expect(find.text('10:30 AM'), findsOneWidget);
+      expect(find.text('Dr Synthetic'), findsOneWidget);
+      expect(find.text('Dr Past'), findsNothing);
+      expect(find.text('No upcoming visits'), findsNothing);
+    });
+
+    testWidgets('no card when only records exist', (tester) async {
+      await _pump(tester, docs: sample);
+      expect(banner, findsNothing);
+      expect(find.text('No medicine reminders today.'), findsOneWidget);
+    });
+
+    for (final tamil in [false, true]) {
+      testWidgets('empty app at 360dp, 1.6x, ${tamil ? 'Tamil' : 'English'}: card + sections, no overflow',
+          (tester) async {
+        if (tamil) {
+          setCurrentLocale(AppLanguages.tamil);
+          addTearDown(() => setCurrentLocale(AppLanguages.english));
+        }
+        tester.view.physicalSize = const Size(1080, 9000);
+        tester.view.devicePixelRatio = 3;
+        addTearDown(tester.view.reset);
+        final repo = FakeRepository([]);
+        await tester.pumpWidget(AppScope(
+          documents: repo,
+          search: LocalDocumentSearch(repo),
+          people: FakePersonRepository(List.of(_people)),
+          medicines: FakeMedicinesRepository(),
+          appointments: FakeAppointmentRepository(),
+          doseLog: FakeDoseLogRepository(),
+          reminderScheduler: FakeReminderScheduler(),
+          child: MaterialApp(
+            theme: AppTheme.light(),
+            locale: tamil ? AppLanguages.tamil : AppLanguages.english,
+            supportedLocales: AppLanguages.supported,
+            localizationsDelegates: appLocalizationsDelegates,
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1.6)),
+              child: child!,
+            ),
+            home: const TodayScreen(),
+          ),
+        ));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        final l = lookupAppLocalizations(tamil ? AppLanguages.tamil : AppLanguages.english);
+        expect(banner, findsOneWidget);
+        expect(find.text(l.todayWelcome), findsOneWidget);
+        expect(find.text(l.todayNoMedicineReminders), findsOneWidget);
+        expect(find.text(l.todayNoUpcomingAppointments), findsOneWidget);
+        final add = find.widgetWithText(FilledButton, l.todayAddReport);
+        expect(add, findsOneWidget);
+        expect(tester.getTopRight(add).dx, lessThanOrEqualTo(360));
+        final close = find.descendant(of: banner, matching: find.byTooltip(l.close));
+        expect(tester.getSize(close).height, greaterThanOrEqualTo(48));
+        expect(tester.getTopRight(close).dx, lessThanOrEqualTo(360));
+        if (tamil) expect(find.text('Add a report'), findsNothing);
+      });
     }
-    expect(find.text('Medicines today'), findsNothing);
   });
 
   testWidgets('doses grouped by person, then morning / afternoon / evening / night', (tester) async {

@@ -181,6 +181,9 @@ class _CapturingRepository implements DocumentRepository {
   final nearLookups = <({int? personId, DocumentType type, DateTime? date})>[];
   final imports = <NewDocumentMetadata>[];
   final updates = <NewDocumentMetadata>[];
+
+  /// Every import is refused as a duplicate (saved meanwhile elsewhere).
+  bool refuseAsDuplicate = false;
   final hashLookups = <String>[];
 
   @override
@@ -236,6 +239,9 @@ class _CapturingRepository implements DocumentRepository {
 
   @override
   Future<MedicalDocument> importDocument({required String sourcePath, required NewDocumentMetadata metadata}) async {
+    if (refuseAsDuplicate) {
+      throw const DuplicateDocumentException(existingId: 7, existingPersonId: null, samePerson: false);
+    }
     imports.add(metadata);
     return MedicalDocument(
       id: imports.length,
@@ -1362,11 +1368,31 @@ G2 60-89
       expect(extractor.calls, 0, reason: 'no processing after cancelling');
     });
 
+    testWidgets('an unassigned copy counts as the same person: saving another unassigned copy is blocked',
+        (tester) async {
+      final h = await _pumpReview(tester, extractor: _FakeExtractor(text: _labText), duplicate: existing);
+      await tester.tap(find.text('Add anyway'));
+      await tester.pumpAndSettle();
+      await _tapSave(tester);
+      expect(find.text('Already saved'), findsOneWidget);
+      expect(h.repo.imports, isEmpty);
+    });
+
     testWidgets('Import Anyway continues to review and saves', (tester) async {
+      // Saved for someone else (not unassigned like this new copy).
       final h = await _pumpReview(
         tester,
         extractor: _FakeExtractor(text: _labText),
-        duplicate: existing,
+        duplicate: MedicalDocument(
+          id: 7,
+          type: DocumentType.labReport,
+          title: 'Synthetic Earlier Report',
+          documentDate: DateTime(2026, 9, 1),
+          fileRef: 'existing.jpg',
+          fileKind: DocumentFileKind.image,
+          createdAt: DateTime(2026, 9, 1),
+          personId: 3,
+        ),
       );
 
       await tester.tap(find.text('Add anyway'));
@@ -1376,6 +1402,15 @@ G2 60-89
       await _tapSave(tester);
       expect(h.repo.imports, hasLength(1));
       expect(h.repo.imports.single.contentHash, _hash);
+    });
+
+    testWidgets('refused again as a duplicate on retry: a message, never a silent no-op', (tester) async {
+      final h = await _pumpReview(tester, extractor: _FakeExtractor(text: _labText));
+      h.repo.refuseAsDuplicate = true;
+      await _tapSave(tester);
+      expect(find.text('The record was not saved. Please try again.'), findsOneWidget);
+      expect(h.repo.imports, isEmpty);
+      expect(h.popResult, #notPopped);
     });
   });
 
@@ -1903,6 +1938,80 @@ G2 60-89
         expect(tester.takeException(), isNull);
       });
     }
+  });
+
+  group('other details found', () {
+    const text = 'SYNTHETIC TEST DATA\nTestvale Chest Hospital Empowering Every Breath\n'
+        '12 Sample Salai, Fictional Nagar, TN - 603100 Ph: 044 2222 3333\nPRESCRIPTION Caring for Life\n'
+        'Patient Name: Synthetic Person\nDate: 25/03/2026\nHOSP NO: 0900123456\nUHID: SYN-UHID-1\n'
+        'Blood Group: B+\nAllergies: NKDA\nRx\nTab Paracetamol 500 mg 1-0-1 x 3 days\n';
+
+    for (final (name, locale) in [('English', AppLanguages.english), ('Tamil', AppLanguages.tamil)]) {
+      testWidgets('$name at 360dp, 1.6x: shown and saved; excluded values never shown', (tester) async {
+        final h = await _pumpReview(
+          tester,
+          extractor: _FakeExtractor(text: text),
+          textScale: 1.6,
+          size: const Size(360, 9000),
+          locale: locale,
+        );
+        expect(tester.takeException(), isNull);
+        final l = currentL10n;
+        expect(find.text(l.odOtherDetails), findsWidgets);
+        expect(find.widgetWithText(TextFormField, 'B+'), findsOneWidget);
+        expect(find.widgetWithText(TextFormField, 'NKDA'), findsOneWidget);
+        for (final hidden in ['0900123456', 'SYN-UHID-1', 'Empowering', 'Caring for Life', '2222']) {
+          expect(find.textContaining(hidden), findsNothing, reason: hidden);
+        }
+        expect(find.widgetWithText(TextFormField, 'Testvale Chest Hospital'), findsOneWidget);
+        final add = find.text(l.odAdd);
+        await tester.ensureVisible(add);
+        expect(tester.getSize(find.ancestor(of: add, matching: find.bySubtype<ButtonStyleButton>()).first).height,
+            greaterThanOrEqualTo(48));
+        await tester.ensureVisible(find.text(l.rvSaveRecord));
+        await tester.tap(find.text(l.rvSaveRecord));
+        await tester.pumpAndSettle();
+        final m = h.repo.imports.single;
+        expect(m.otherDetails.map((o) => (o.label, o.value)), [('Blood Group', 'B+'), ('Allergies', 'NKDA')]);
+        expect(m.title, isNot(contains('Caring')));
+        expect(m.hospital, 'Testvale Chest Hospital');
+      });
+    }
+
+    testWidgets('a detail can be removed before saving', (tester) async {
+      final h = await _pumpReview(tester, extractor: _FakeExtractor(text: text));
+      await tester.ensureVisible(find.byTooltip('Remove Blood Group'));
+      await tester.tap(find.byTooltip('Remove Blood Group'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Save Record'));
+      await _tapSave(tester);
+      expect(h.repo.imports.single.otherDetails.map((o) => o.label), ['Allergies']);
+    });
+
+    testWidgets('reading again with cloud AI keeps the edited other details', (tester) async {
+      final cloud = _FakeCloudReader()
+        ..imageReply = const {
+          'document_type': {'status': 'FOUND', 'value': 'prescription'},
+          'hospital': {'status': 'FOUND', 'value': 'Cloud Test Clinic', 'evidence': 'Cloud Test Clinic'},
+        };
+      final h = await _pumpReview(
+        tester,
+        extractor: _FakeExtractor(text: text, method: ExtractionMethod.ocr),
+        cloudReader: cloud,
+      );
+      await tester.enterText(find.widgetWithText(TextFormField, 'NKDA'), 'Penicillin');
+      await tester.pump();
+      await tester.ensureVisible(find.text('Read handwriting with cloud AI'));
+      await tester.tap(find.text('Read handwriting with cloud AI'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Send photo'));
+      await tester.pumpAndSettle();
+      expect(cloud.images, hasLength(1));
+      expect(find.widgetWithText(TextFormField, 'Penicillin'), findsOneWidget);
+      expect(find.widgetWithText(TextFormField, 'B+'), findsOneWidget);
+      expect(find.textContaining('0900123456'), findsNothing);
+      expect(h.repo.imports, isEmpty);
+    });
   });
 }
 

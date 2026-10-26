@@ -5,6 +5,7 @@ import '../../documents/domain/medical_details.dart';
 import '../../trends/domain/test_groups.dart';
 import 'document_classifier.dart';
 import 'extracted_record.dart';
+import 'field_relevance.dart';
 import 'medical_info_extractor.dart';
 import 'medical_label_registry.dart';
 import 'record_checks.dart';
@@ -67,6 +68,11 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
     final isDischarge = type == DocumentType.dischargeSummary;
     final imaging = _imaging(lines, sections);
     final bill = _bill(fields, lines);
+    final labRows = _labResults(lines);
+    final medRows = _medicines(lines, sections);
+    final others = type == DocumentType.invoice
+        ? const <(OtherDetail, String, RelevanceDecision)>[]
+        : _otherDetails(lines, {for (final r in labRows) r.$2, for (final m in medRows) m.$2});
     ExtractedField<DateTime> dateField = date == null
         ? const ExtractedField.missing()
         : date.ambiguous
@@ -151,11 +157,11 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
           : check.text(_firstSection(sections, _followUpHeadings) ?? _followUpInterval(lines) ?? _followUpStatement(lines)),
       testsOrdered: check.text(_firstSection(sections, _testsOrderedHeadings)),
       labResults: [
-        for (final (result, line, reason) in _labResults(lines))
+        for (final (result, line, reason) in labRows)
           ExtractedItem(result, uncertainReason: reason ?? check.lineReason(line)),
       ],
       medicines: [
-        for (final (med, line, reason) in _medicines(lines, sections))
+        for (final (med, line, reason) in medRows)
           ExtractedItem(_withRoute(med, line), uncertainReason: check.lineReason(line) ?? reason),
       ],
       imaging: imaging == null
@@ -169,6 +175,12 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
               ? ExtractedField.uncertain(bill, reason: _Checker.poorScanReason)
               : ExtractedField.found(bill),
       discharge: discharge.details,
+      otherDetails: [
+        for (final (detail, line, decision) in others)
+          ExtractedItem(detail,
+              uncertainReason: check.lineReason(line) ??
+                  (decision.reason == RelevanceReason.unrecognised ? currentL10n.rvReasonOtherDetailUnrecognised : null)),
+      ],
     );
     return RecordChecks.apply(record, rawText, context: context);
   }
@@ -413,12 +425,24 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
   /// Labels of the cells of a patient / admission table ("NAME: X AGE/SEX:
   /// 70Y/F HOSP NO: Y", "DOA:20.06.2024 CAG:20.06.2024 DOD:20.06.2024"),
   /// always followed by a colon.
-  static const _cellLabelWords =
+  static const _cellLabelCore =
       r"(?:patient\s*name|name\s+of\s+(?:the\s+)?patient|name|age\s*/\s*(?:sex|gender)|age|sex|gender|"
       r"hosp(?:ital)?\.?\s*no\.?|uhid|ip\s*no\.?|mrd?\s*no\.?|dept\.?|department|ward(?:\s*/\s*bed)?|"
-      r"consultant|d\.?\s?o\.?\s?a\.?|d\.?\s?o\.?\s?d\.?|cag|date\s+of\s+(?:admission|discharge))\s*:";
+      r"consultant|d\.?\s?o\.?\s?a\.?|d\.?\s?o\.?\s?d\.?|cag|date\s+of\s+(?:admission|discharge))";
+  static const _cellLabelWords = '$_cellLabelCore${r'\s*:'}';
   static final _cellAtStart = RegExp('^\\s*$_cellLabelWords', caseSensitive: false);
   static final _cellInside = RegExp('(?<=\\s)$_cellLabelWords', caseSensitive: false);
+
+  /// A table cell label alone on its line, with or without its colon
+  /// ("DOA", "AGE/SEX:").
+  static final _bareCell = RegExp('^\\s*$_cellLabelCore${r'\s*:?\s*$'}', caseSensitive: false);
+
+  /// Cell labels of dates: their value must hold a date to be paired.
+  static final _dateCell = RegExp(
+      r'^\s*(?:d\.?\s?o\.?\s?a|d\.?\s?o\.?\s?d|cag|date\s+of\s+(?:admission|discharge))\b',
+      caseSensitive: false);
+  static final _anyDate = RegExp(
+      r'\b\d{1,2}\s*[./\-]\s*\d{1,2}\s*[./\-]\s*\d{2,4}\b|\b\d{1,2}[\s\-./]+[A-Za-z]{3,9}\.?[\s\-./,]+\d{2,4}\b');
 
   /// A table row OCR read as one line: one line per cell, split at the next
   /// cell label (or a wide gap before a "Label:"). Only rows that start with
@@ -438,9 +462,37 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
   }
 
   /// "DOA:" with its value alone on the next line: one line again.
+  ///
+  /// A table OCR read column by column (all its labels, then all its
+  /// values: "NAME:", "AGE/SEX:", "DOA:", "MRS X", "70Y/F", "20.06.2024"):
+  /// paired in order only when the block is unambiguous: as many values as
+  /// labels, the values followed by a label, a heading or the end, and
+  /// every date label getting a date. Otherwise nothing is paired (the
+  /// values stay unread rather than guessed).
   static List<String> _joinSplitCells(List<String> lines) {
     final out = <String>[];
     for (var i = 0; i < lines.length; i++) {
+      var k = 0;
+      while (i + k < lines.length && _bareCell.hasMatch(lines[i + k])) {
+        k++;
+      }
+      if (k >= 2) {
+        final pairs = _pairColumns(lines, i, k);
+        if (pairs != null) {
+          out.addAll(pairs);
+          i += 2 * k - 1;
+        } else {
+          out.addAll(lines.sublist(i, i + k));
+          i += k - 1;
+        }
+        continue;
+      }
+      // "DOA" (no colon) with its date alone on the next line.
+      if (k == 1 && !lines[i].trimRight().endsWith(':') && _dateCell.hasMatch(lines[i]) &&
+          i + 1 < lines.length && RegExp(r'^\s*\d').hasMatch(lines[i + 1]) && _anyDate.hasMatch(lines[i + 1])) {
+        out.add('${lines[i].trim()}: ${lines[++i].trim()}');
+        continue;
+      }
       final m = _cellAtStart.firstMatch(lines[i]);
       if (m != null && m.end == lines[i].length && i + 1 < lines.length && !_cellAtStart.hasMatch(lines[i + 1]) &&
           !lines[i + 1].endsWith(':')) {
@@ -448,6 +500,28 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
       } else {
         out.add(lines[i]);
       }
+    }
+    return out;
+  }
+
+  /// The [k] labels at [start] paired with the [k] lines after them, or
+  /// null when the block is ambiguous (see [_joinSplitCells]).
+  static List<String>? _pairColumns(List<String> lines, int start, int k) {
+    final valuesEnd = start + 2 * k;
+    if (valuesEnd > lines.length) return null;
+    bool isLabel(String l) =>
+        _bareCell.hasMatch(l) || _cellAtStart.hasMatch(l) || l.trimRight().endsWith(':') ||
+        MedicalLabelRegistry.atLineStart(l) != null;
+    for (var j = start + k; j < valuesEnd; j++) {
+      if (isLabel(lines[j])) return null;
+    }
+    if (valuesEnd < lines.length && !isLabel(lines[valuesEnd])) return null;
+    final out = <String>[];
+    for (var n = 0; n < k; n++) {
+      final label = lines[start + n].trim().replaceFirst(RegExp(r'\s*:$'), '');
+      final value = lines[start + k + n].trim();
+      if (_dateCell.hasMatch(label) && !_anyDate.hasMatch(value)) return null;
+      out.add('$label: $value');
     }
     return out;
   }
@@ -592,6 +666,94 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
       }
     }
     return fields;
+  }
+
+  // ------------------------------------------------------- other details
+
+  /// Labels of [_lineStartLabels] that no record field holds: they are
+  /// judged like any unknown label.
+  static const _unmappedLabels = {'blood group', 'payer', 'modality', 'purpose', 'accession', 'sample id', 'patient id'};
+
+  /// Every label some record field reads (lower case).
+  static final Set<String> _mappedLabels = {
+    for (final l in [..._lineStartLabels, ..._midLineLabels, ..._midLineDateLabels, ..._followUpLabels,
+      ..._doctorLabels.keys])
+      if (!_unmappedLabels.contains(l.toLowerCase())) l.toLowerCase(),
+    ..._allHeadings,
+  };
+
+  /// "Label: value", the label short (at most four words, no digits).
+  static final _genericField = RegExp(r"^([A-Za-z][A-Za-z'’./()&\- ]{0,34}?)\s*:\s*(\S.*)$");
+
+  /// Where a second "Label: value" column starts on a line ("B+
+  /// Allergies: NKDA").
+  static final _nextGenericColumn = RegExp(r"\s+(?=[A-Z][A-Za-z'’./ ]{1,24}:\s)");
+
+  /// "Blood Group: B+", "Allergies: NKDA": a patient attribute on its own
+  /// line, an other detail even inside a section (which goes on after it).
+  static bool isStandaloneAttributeLine(String line) {
+    final m = _genericField.firstMatch(line);
+    return m != null && FieldRelevanceClassifier.isStandaloneAttribute(m[1]!);
+  }
+
+  static bool _isMappedLabel(String label) {
+    final l = label.toLowerCase().replaceAll(RegExp(r'\s+'), ' ').trim();
+    if (_mappedLabels.contains(l)) return true;
+    final known = MedicalLabelRegistry.atLineStart('$label:'); // l10n-ignore: technical label lookup
+    return known != null && known.value.isEmpty;
+  }
+
+  /// "Other details found": printed "Label: value" lines no record field
+  /// reads ("Blood Group: B+", "Allergies: NKDA", "Smoker: No"), with
+  /// their source line and relevance. Lines inside a section belong to
+  /// it, unless they are a stand-alone patient attribute; lab and
+  /// medicine rows ([consumed]) are never read here; EXCLUDE items
+  /// (identifiers, contact details, signatures...) are dropped.
+  static List<(OtherDetail, String, RelevanceDecision)> _otherDetails(List<String> lines, Set<String> consumed) {
+    final out = <(OtherDetail, String, RelevanceDecision)>[];
+    final seen = <String>{};
+    var inSection = false;
+    for (final line in lines) {
+      if (consumed.contains(line)) continue;
+      final lower = line.toLowerCase();
+      final bare = lower.replaceFirst(RegExp(r'\s*:\s*$'), '').trim();
+      if (_allHeadings.contains(bare) || _allHeadings.any((h) => lower.startsWith('$h:'))) {
+        inSection = true;
+        continue;
+      }
+      final known = MedicalLabelRegistry.atLineStart(line);
+      if (known != null) {
+        inSection = !MedicalLabelRegistry.columnLabels.contains(known.label);
+        continue;
+      }
+      if (_genericField.firstMatch(line) == null) continue; // prose: the section goes on
+      // Further columns start only in the value part (after the first ":").
+      final colon = line.indexOf(':');
+      final valuePart = line.substring(colon + 1).split(_nextGenericColumn);
+      final columns = ['${line.substring(0, colon + 1)}${valuePart.first}', ...valuePart.skip(1)];
+      for (final column in columns) {
+        final m = _genericField.firstMatch(column);
+        if (m == null) continue;
+        final label = m[1]!.trim();
+        final value = m[2]!.trim();
+        // A short value, not a sentence of prose.
+        if (label.split(RegExp(r'\s+')).length > 4 || value.length > 100 || value.split(RegExp(r'\s+')).length > 14) {
+          continue;
+        }
+        if (_isMappedLabel(label)) {
+          inSection = false;
+          continue;
+        }
+        final standalone = FieldRelevanceClassifier.isStandaloneAttribute(label);
+        if (inSection && !standalone) continue;
+        final decision = FieldRelevanceClassifier.field(label, value);
+        if (decision.excluded) continue;
+        final key = '${FieldRelevanceClassifier.normalizeLabel(label)}|${value.toLowerCase()}';
+        if (!seen.add(key)) continue;
+        out.add((OtherDetail(label: label, value: value), line, decision));
+      }
+    }
+    return out;
   }
 
   static String? _firstField(Map<String, String> fields, List<String> labels) {
@@ -1336,6 +1498,8 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
         current = null; // signature block ends the section
       } else if (_lineStartLabels.any((l) => RegExp('^${RegExp.escape(l)}\\s*:', caseSensitive: false).hasMatch(line))) {
         current = null; // a labelled field is not section prose
+      } else if (isStandaloneAttributeLine(line)) {
+        // "Weight: 62 kg" is an other detail, not prose; the section goes on.
       } else {
         current?.add(line);
       }

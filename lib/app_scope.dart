@@ -10,6 +10,7 @@ import 'features/medicines/application/reminder_scheduler.dart';
 import 'features/medicines/application/reminder_settings.dart';
 import 'features/medicines/domain/dose_log_repository.dart';
 import 'features/medicines/domain/medicines_repository.dart';
+import 'features/onboarding/application/onboarding_settings.dart';
 import 'features/people/application/active_person.dart';
 import 'features/people/domain/person_repository.dart';
 import 'features/records/application/records_filter.dart';
@@ -45,6 +46,7 @@ class AppScope extends InheritedWidget {
     this.hospitals,
     this.hospitalVisits,
     this.recordsBrowser,
+    this.onboarding,
     this.picker = const DocumentPicker(),
     this._activePerson,
     this._recordsView,
@@ -111,6 +113,10 @@ class AppScope extends InheritedWidget {
   /// Patient -> Category -> Hospital -> Date browsing (v15).
   final RecordsBrowser? recordsBrowser;
 
+  /// First-run hints (Today's "Getting started" card). Null: the card can
+  /// only be closed for the current screen.
+  final OnboardingSettings? onboarding;
+
   final ActivePerson? _activePerson;
   final RecordsViewMode? _recordsView;
 
@@ -147,6 +153,7 @@ class AppScope extends InheritedWidget {
       hospitals != oldWidget.hospitals ||
       hospitalVisits != oldWidget.hospitalVisits ||
       recordsBrowser != oldWidget.recordsBrowser ||
+      onboarding != oldWidget.onboarding ||
       processing != oldWidget.processing ||
       shares != oldWidget.shares ||
       medicines != oldWidget.medicines ||

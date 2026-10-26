@@ -141,6 +141,25 @@ void main() {
       expect(storedFiles(), 1, reason: 'nothing copied or encrypted for a refused duplicate');
     });
 
+    test('two unassigned copies count as the same person: refused even when "confirmed"', () async {
+      NewDocumentMetadata unassigned({bool confirmed = false}) => NewDocumentMetadata(
+            type: DocumentType.labReport,
+            title: 'Synthetic panel',
+            contentHash: 'synthetic-hash-u',
+            sharedFileConfirmed: confirmed,
+          );
+      final first = await documents.importDocument(sourcePath: source(), metadata: unassigned());
+      for (final confirmed in [false, true]) {
+        await expectLater(
+          documents.importDocument(sourcePath: source(), metadata: unassigned(confirmed: confirmed)),
+          throwsA(isA<DuplicateDocumentException>()
+              .having((e) => e.samePerson, 'samePerson', isTrue)
+              .having((e) => e.existingId, 'existingId', first.id)),
+        );
+      }
+      expect(await rows(), 1);
+    });
+
     test('the same file for another person needs the confirmation', () async {
       final lalitha = await people.add(name: 'Lalitha');
       final kani = await people.add(name: 'Kanimozhi');

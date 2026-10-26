@@ -218,7 +218,8 @@ class DriftDocumentRepository implements DocumentRepository {
     final owners = [for (final r in copies) (id: r.read(d.id)!, personId: r.read(d.personId))];
     final mine = metadata.personId;
     for (final c in owners) {
-      if (mine != null && c.personId == mine) {
+      // Two unassigned copies count as the same person.
+      if (c.personId == mine) {
         throw DuplicateDocumentException(existingId: c.id, existingPersonId: c.personId, samePerson: true);
       }
     }
@@ -499,6 +500,22 @@ class DriftDocumentRepository implements DocumentRepository {
         }
       }
     }
+    // "Other details found", for any type. A hospital identifier is never
+    // stored, whatever label the user wrote.
+    var position = 0;
+    for (final o in m.otherDetails) {
+      final label = _blankToNull(o.label);
+      final value = _blankToNull(stripHospitalIdentifiers(o.value));
+      if (label == null || value == null || isHospitalIdentifierLabel(label)) continue;
+      await _db.into(_db.dischargeItems).insert(DischargeItemsCompanion.insert(
+            documentId: id,
+            kind: OtherDetail.dbKind,
+            position: position++,
+            itemText: label,
+            detail: Value(value),
+            page: Value(o.page),
+          ));
+    }
   }
 
   @override
@@ -726,7 +743,7 @@ class DriftDocumentRepository implements DocumentRepository {
                     BillItem(description: i.description, amount: i.amount),
                 ],
               ),
-        discharge: discharge == null && dischargeItems.isEmpty
+        discharge: discharge == null && dischargeItems.every((i) => i.kind == OtherDetail.dbKind)
             ? null
             : DischargeSummaryDetails(
                 admissionDate: discharge?.admissionDate,
@@ -752,6 +769,10 @@ class DriftDocumentRepository implements DocumentRepository {
                       ),
                 ],
               ),
+        otherDetails: [
+          for (final i in dischargeItems)
+            if (i.kind == OtherDetail.dbKind) OtherDetail(label: i.itemText, value: i.detail ?? '', page: i.page),
+        ],
       );
 
   static String _extensionOf(String path) {

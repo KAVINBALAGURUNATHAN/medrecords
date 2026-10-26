@@ -259,6 +259,9 @@ class _Merge {
       // The AI reply has no discharge details: the rules' reading (each
       // value from its own printed label) is kept.
       discharge: r.discharge,
+      // Other details only from the rules' reading of printed labels; the
+      // AI reply never adds any.
+      otherDetails: r.otherDetails,
     );
     return (record: RecordChecks.apply(record, text, context: ctx), decisions: decisions, rejected: rejected);
   }

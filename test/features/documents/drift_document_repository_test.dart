@@ -557,8 +557,10 @@ void main() {
     });
 
     test('the same file saved twice: both kept, its hash read back, results counted once', () async {
-      // Unassigned both times; the second after "Add anyway".
-      Future<MedicalDocument> save(String name, {bool confirmed = false}) async => repo.importDocument(
+      // Unassigned first; the second for someone, after "Add anyway" (two
+      // unassigned copies count as the same person and are refused).
+      final someone = await db.into(db.people).insert(PeopleCompanion.insert(name: 'Synthetic C'));
+      Future<MedicalDocument> save(String name, {bool confirmed = false, int? personId}) async => repo.importDocument(
             sourcePath: (await sourceFile(name)).path,
             metadata: NewDocumentMetadata(
               type: DocumentType.labReport,
@@ -567,10 +569,12 @@ void main() {
               contentHash: 'synthetic-hash',
               labResults: kidney,
               sharedFileConfirmed: confirmed,
+              personId: personId,
+              identity: chosenBy(personId),
             ),
           );
       final first = await save('a.pdf');
-      final second = await save('b.pdf', confirmed: true);
+      final second = await save('b.pdf', confirmed: true, personId: someone);
       expect(first.contentHash, 'synthetic-hash');
       expect(await labRowCount(), 6, reason: 'nothing is deleted or merged in the database');
       final docs = await repo.watchSummaries().first;
@@ -736,8 +740,15 @@ void main() {
     });
 
     test('the same content imported twice is still detected and gets two distinct files', () async {
+      // The second copy is for someone (two unassigned copies are refused).
+      final someone = await db.into(db.people).insert(PeopleCompanion.insert(name: 'Synthetic C'));
       NewDocumentMetadata hashed(String t) => NewDocumentMetadata(
-          type: DocumentType.labReport, title: t, contentHash: 'synthetic-hash', sharedFileConfirmed: t == 'Two');
+          type: DocumentType.labReport,
+          title: t,
+          contentHash: 'synthetic-hash',
+          sharedFileConfirmed: t == 'Two',
+          personId: t == 'Two' ? someone : null,
+          identity: chosenBy(t == 'Two' ? someone : null));
       final first = await encRepo.importDocument(sourcePath: (await sourceFile('a.pdf')).path, metadata: hashed('One'));
       expect((await encRepo.findByContentHash('synthetic-hash'))?.id, first.id);
       final second = await encRepo.importDocument(sourcePath: (await sourceFile('a.pdf')).path, metadata: hashed('Two'));

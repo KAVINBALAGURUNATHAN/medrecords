@@ -94,6 +94,7 @@ class ExtractedRecord {
     this.imaging = const ExtractedField.missing(),
     this.bill = const ExtractedField.missing(),
     this.discharge = const ExtractedDischarge(),
+    this.otherDetails = const [],
   });
 
   /// Marker reason of [ExtractedRecord.empty] (a const record). The review
@@ -171,44 +172,63 @@ class ExtractedRecord {
   /// discharge summary, so a corrected type keeps them.
   final ExtractedDischarge discharge;
 
+  /// "Other details found": printed "Label: value" lines no field holds,
+  /// judged relevant (KEEP / OPTIONAL) by FieldRelevanceClassifier; never
+  /// an EXCLUDE item. Uncertain when the label is not recognised or the
+  /// line was read unclearly. For any document type.
+  final List<ExtractedItem<OtherDetail>> otherDetails;
+
   bool get _isDischarge => type.value == DocumentType.dischargeSummary;
 
   /// The same record with the given parts replaced (used by the
   /// deterministic checks and page provenance).
   ExtractedRecord copyWith({
+    ExtractedField<String>? title,
     ExtractedField<DateTime>? date,
     ExtractedField<DateTime>? reportDate,
+    ExtractedField<String>? doctor,
+    ExtractedField<String>? hospital,
+    ExtractedField<String>? patientName,
+    ExtractedField<String>? facilityLocation,
+    ExtractedField<String>? department,
+    ExtractedField<String>? diagnosis,
+    ExtractedField<String>? notes,
     ExtractedField<DateTime>? followUpDate,
+    ExtractedField<String>? followUpInstructions,
+    ExtractedField<String>? testsOrdered,
     List<ExtractedItem<LabResult>>? labResults,
     List<ExtractedItem<ReferenceSection>>? referenceSections,
     List<ExtractedItem<Medicine>>? medicines,
+    ExtractedDischarge? discharge,
+    List<ExtractedItem<OtherDetail>>? otherDetails,
   }) => ExtractedRecord(
     type: type,
-    title: title,
+    title: title ?? this.title,
     date: date ?? this.date,
     dateKind: dateKind,
     reportDate: reportDate ?? this.reportDate,
-    doctor: doctor,
+    doctor: doctor ?? this.doctor,
     doctorRole: doctorRole,
     doctorSourceLabel: doctorSourceLabel,
-    hospital: hospital,
-    patientName: patientName,
+    hospital: hospital ?? this.hospital,
+    patientName: patientName ?? this.patientName,
     patientAge: patientAge,
     patientSex: patientSex,
-    facilityLocation: facilityLocation,
-    department: department,
-    diagnosis: diagnosis,
-    notes: notes,
+    facilityLocation: facilityLocation ?? this.facilityLocation,
+    department: department ?? this.department,
+    diagnosis: diagnosis ?? this.diagnosis,
+    notes: notes ?? this.notes,
     followUpDate: followUpDate ?? this.followUpDate,
     followUpTime: followUpTime,
-    followUpInstructions: followUpInstructions,
-    testsOrdered: testsOrdered,
+    followUpInstructions: followUpInstructions ?? this.followUpInstructions,
+    testsOrdered: testsOrdered ?? this.testsOrdered,
     labResults: labResults ?? this.labResults,
     referenceSections: referenceSections ?? this.referenceSections,
     medicines: medicines ?? this.medicines,
     imaging: imaging,
     bill: bill,
-    discharge: discharge,
+    discharge: discharge ?? this.discharge,
+    otherDetails: otherDetails ?? this.otherDetails,
   );
 
   List<ExtractedField<Object>> get _scalarFields => [
@@ -230,6 +250,7 @@ class ExtractedRecord {
       labResults.where((i) => i.isUncertain).length +
       referenceSections.where((i) => i.isUncertain).length +
       medicines.where((i) => i.isUncertain).length +
+      otherDetails.where((i) => i.isUncertain).length +
       (_isDischarge ? discharge.uncertainCount : 0);
 }
 
@@ -264,6 +285,26 @@ class ExtractedDischarge {
   /// Diagnoses, procedures, ECG / ECHO and other investigation findings
   /// and follow-up instructions, in printed order.
   final List<ExtractedItem<DischargeItem>> items;
+
+  /// The same details with each text value passed through [text] and the
+  /// items replaced by [items] (used by the relevance filter).
+  ExtractedDischarge mapText(
+    ExtractedField<String> Function(ExtractedField<String>) text, {
+    List<ExtractedItem<DischargeItem>>? items,
+  }) =>
+      ExtractedDischarge(
+        admissionDate: admissionDate,
+        dischargeDate: dischargeDate,
+        ward: text(ward),
+        briefHistory: text(briefHistory),
+        presentingComplaints: text(presentingComplaints),
+        pastHistory: text(pastHistory),
+        hospitalCourse: text(hospitalCourse),
+        examination: text(examination),
+        vitals: text(vitals),
+        dischargeCondition: text(dischargeCondition),
+        items: items ?? this.items,
+      );
 
   List<ExtractedField<Object>> get scalars => [
         admissionDate, dischargeDate, ward, briefHistory, presentingComplaints, pastHistory, hospitalCourse,

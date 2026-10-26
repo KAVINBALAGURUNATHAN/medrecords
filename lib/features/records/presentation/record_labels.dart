@@ -44,6 +44,7 @@ String dateKindLabel(DateKind kind, AppLocalizations l) => switch (kind) {
       DateKind.prescriptionDate => l.recKindPrescription,
       DateKind.studyDate => l.recKindStudy,
       DateKind.dischargeDate => l.recKindDischarge,
+      DateKind.admissionDate => l.dsAdmissionDate,
     };
 
 /// "Collection date", "Consultation date", "Date on document" (issue).

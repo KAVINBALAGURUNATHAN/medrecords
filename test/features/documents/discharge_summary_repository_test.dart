@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:medrecords/core/database/app_database.dart';
 import 'package:medrecords/core/storage/local_document_file_store.dart';
 import 'package:medrecords/features/documents/data/drift_document_repository.dart';
+import 'package:medrecords/features/documents/domain/document_query.dart';
 import 'package:medrecords/features/documents/domain/document_type.dart';
 import 'package:medrecords/features/documents/domain/medical_details.dart';
 import 'package:medrecords/features/documents/domain/medical_document.dart';
@@ -215,5 +216,39 @@ void main() {
     expect(back.extractedText, 'DISCHARGE SUMMARY\nUHID: [removed] IP No: [removed]\nDiagnosis: LBBB');
     final row = await db.select(db.documents).getSingle();
     expect((row.patientIdNumber, row.visitId), (null, null));
+  });
+  test('other details: saved for any type, replaced on edit, identifiers never stored or searchable', () async {
+    final doc = await repo.importDocument(
+      sourcePath: await file(),
+      metadata: const NewDocumentMetadata(
+        type: DocumentType.labReport,
+        title: 'Synthetic lab report',
+        extractedText: 'HOSP NO: 0900123456\nHosp.No. SYN-77\nU.H.I.D: SYN-88\nLab ID: LB-5501\nBarcode: 889900112233\n'
+            'MRD No.: 77703\nSpecimen: Serum',
+        otherDetails: [
+          OtherDetail(label: 'Specimen', value: 'Serum'),
+          OtherDetail(label: 'Blood Group', value: 'B+ (MRN 445566)'),
+          OtherDetail(label: 'Lab ID', value: 'LB-5501'),
+        ],
+      ),
+    );
+    final back = (await repo.findById(doc.id))!;
+    expect(back.otherDetails.map((o) => (o.label, o.value)), [('Specimen', 'Serum'), ('Blood Group', 'B+')]);
+    expect(back.discharge, isNull);
+    final row = await db.select(db.documents).getSingle();
+    for (final id in ['0900123456', 'SYN-77', 'SYN-88', 'LB-5501', '889900112233', '77703', '445566']) {
+      expect(row.extractedText, isNot(contains(id)), reason: id);
+      expect(DocumentQuery.searchableTextOf(back), isNot(contains(id.toLowerCase())), reason: id);
+    }
+    final edited = await repo.updateDocument(
+      back,
+      const NewDocumentMetadata(
+        type: DocumentType.labReport,
+        title: 'Synthetic lab report',
+        otherDetails: [OtherDetail(label: 'Specimen', value: 'Plasma')],
+      ),
+    );
+    expect(edited.otherDetails.map((o) => o.value), ['Plasma'], reason: 'the edited list is the truth');
+    expect((await repo.watchSummaries().first).single.otherDetails.single.label, 'Specimen');
   });
 }

@@ -32,6 +32,7 @@ import 'package:medrecords/features/medicines/domain/medication_plan.dart';
 import 'package:medrecords/features/medicines/domain/reminder.dart';
 import 'package:medrecords/features/people/data/drift_person_repository.dart';
 import 'package:medrecords/features/records/data/drift_hospital_repository.dart';
+import 'package:medrecords/features/records/domain/record_category.dart';
 import 'package:medrecords/features/records/data/drift_hospital_visit_repository.dart';
 
 import '../../drift/default/generated/schema.dart';
@@ -632,6 +633,38 @@ void main() {
     expect(await repo.readOriginal(old), _fakeFile('old18'), reason: 'the original file is not modified');
   });
 
+  test('other details round-trip for any type; identifiers are never in the backup', () async {
+    final src = File(p('src_other.pdf'));
+    await src.writeAsBytes(_fakeFile('other'));
+    await repo.importDocument(
+      sourcePath: src.path,
+      metadata: const NewDocumentMetadata(
+        type: DocumentType.prescription,
+        title: 'Synthetic prescription',
+        extractedText: 'HOSP NO: 0900123456\nHosp.No. SYN-77\nLab ID: LB-5501\nAllergies: NKDA',
+        otherDetails: [
+          OtherDetail(label: 'Blood Group', value: 'B+'),
+          OtherDetail(label: 'Allergies', value: 'NKDA'),
+          OtherDetail(label: 'UHID', value: 'SYN-UHID-1'),
+        ],
+      ),
+    );
+    final backup = await service.createBackup(_password, outputDir: outDir);
+    for (final d in await repo.watchAll().first) {
+      await repo.delete(d);
+    }
+    await service.applyRestore(await service.prepareRestore(backup, _password));
+    final restored = (await repo.watchAll().first).single;
+    expect(restored.otherDetails.map((o) => (o.label, o.value)), [('Blood Group', 'B+'), ('Allergies', 'NKDA')]);
+    expect(restored.discharge, isNull, reason: 'other details alone are not discharge details');
+    final row = await db.select(db.documents).getSingle();
+    for (final id in ['0900123456', 'SYN-77', 'LB-5501']) {
+      expect(row.extractedText, isNot(contains(id)));
+    }
+    final items = await db.select(db.dischargeItems).get();
+    expect(items.map((i) => '${i.itemText} ${i.detail}').join(' '), isNot(contains('SYN-UHID-1')));
+  });
+
   test('cancelling a prepared restore leaves the records and removes staging', () async {
     await addDoc('Alpha');
     final backup = await service.createBackup(_password, outputDir: outDir);
@@ -849,5 +882,37 @@ void main() {
       expect(await titles(), ['Current']);
       expect(workDir.listSync(), isEmpty);
     });
+  });
+
+  test('event dates and timeline order survive backup and restore', () async {
+    Future<void> save(String title, DocumentType type, DateTime? date, {DischargeSummaryDetails? discharge}) async {
+      final src = File(p('src_$title.pdf'));
+      await src.writeAsBytes(_fakeFile(title));
+      await repo.importDocument(
+        sourcePath: src.path,
+        metadata: NewDocumentMetadata(
+            type: type, title: title, documentDate: date, identity: chosenBy(null), discharge: discharge),
+      );
+    }
+
+    await save('Discharge', DocumentType.dischargeSummary, DateTime(2024, 6, 18),
+        discharge: DischargeSummaryDetails(admissionDate: DateTime(2024, 6, 18), dischargeDate: DateTime(2024, 6, 20)));
+    await save('Lab', DocumentType.labReport, DateTime(2025, 11, 27));
+    await save('June 1st', DocumentType.labReport, DateTime(2024, 6, 1));
+    await save('Undated', DocumentType.labReport, null);
+    List<Object> layout(List<MedicalDocument> docs) => [
+          for (final e in timelineEntries(docs)) e is MedicalDocument ? e.title : e,
+        ];
+    final before = layout(await repo.watchSummaries().first);
+    expect(before, [
+      DateTime(2025, 11), 'Lab', DateTime(2024, 6), 'Discharge', 'June 1st', const UndatedSection(), 'Undated',
+    ]);
+
+    final backup = await service.createBackup(_password, outputDir: outDir);
+    for (final d in await repo.watchAll().first) {
+      await repo.delete(d);
+    }
+    await service.applyRestore(await service.prepareRestore(backup, _password));
+    expect(layout(await repo.watchSummaries().first), before);
   });
 }

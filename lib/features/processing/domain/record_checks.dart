@@ -4,6 +4,7 @@ import '../../documents/domain/document_type.dart';
 import '../../documents/domain/medical_details.dart';
 import '../../trends/domain/lab_values.dart';
 import 'extracted_record.dart';
+import 'field_relevance.dart';
 import 'grounding_validator.dart';
 import 'medical_info_extractor.dart';
 import 'multi_document_hint.dart';
@@ -153,13 +154,82 @@ abstract final class RecordChecks {
       for (final (i, item) in r.medicines.indexed)
         ExtractedItem(item.value.withPage(medPages[i]), uncertainReason: item.uncertainReason),
     ];
-    return r.copyWith(
+    return withoutExcluded(r.copyWith(
       date: date,
       reportDate: report,
       followUpDate: followUp,
       labResults: labs,
       referenceSections: sections.referenceSections,
       medicines: meds,
+    ));
+  }
+
+  /// [r] without anything [FieldRelevanceClassifier] excludes, whichever
+  /// engine read it (rules, cloud reply, fallbacks): hospital identifiers,
+  /// phone / e-mail / web and page markers are cut out of every text
+  /// value (clinical prose loses nothing else); names, places and other
+  /// details also lose slogans, letterhead branding, addresses and
+  /// signatures; a title or hospital keeps no tagline, address or phone;
+  /// other details that
+  /// are excluded are dropped. A value with nothing left becomes missing.
+  /// Idempotent.
+  static ExtractedRecord withoutExcluded(ExtractedRecord r) {
+    ExtractedField<String> clean(ExtractedField<String> f, String? Function(String) by) {
+      final v = f.value;
+      if (v == null) return f;
+      final c = by(v);
+      if (c == v) return f;
+      if (c == null) return const ExtractedField.missing();
+      return f.isUncertain
+          ? ExtractedField.uncertain(c, reason: f.reason!, confidence: f.confidence)
+          : ExtractedField.found(c, confidence: f.confidence);
+    }
+
+    // Clinical prose: only identifiers, contact details and page markers
+    // are cut out, never a whole line of clinical text.
+    String? text(String v) => FieldRelevanceClassifier.scrub(v);
+    // Names, places and other-detail values: branding, address and
+    // letterhead lines are dropped too.
+    String? candidate(String v) => FieldRelevanceClassifier.scrubCandidate(v);
+    // A name is dropped whole when the line is branding or contact details.
+    String? name(String v) => FieldRelevanceClassifier.line(v, footer: false).excluded ? null : candidate(v);
+    return r.copyWith(
+      title: clean(r.title, FieldRelevanceClassifier.cleanTitle),
+      hospital: clean(r.hospital, FieldRelevanceClassifier.cleanHospital),
+      doctor: clean(r.doctor, name),
+      patientName: clean(r.patientName, name),
+      facilityLocation:
+          clean(r.facilityLocation, (v) => FieldRelevanceClassifier.scrubCandidate(v, keepAddress: true)),
+      department: clean(r.department, candidate),
+      diagnosis: clean(r.diagnosis, text),
+      notes: clean(r.notes, text),
+      followUpInstructions: clean(r.followUpInstructions, text),
+      testsOrdered: clean(r.testsOrdered, text),
+      discharge: r.discharge.mapText(
+        (f) => clean(f, text),
+        items: [
+          for (final i in r.discharge.items)
+            if (text(i.value.text) case final t?)
+              ExtractedItem(
+                DischargeItem(
+                  kind: i.value.kind,
+                  text: t,
+                  detail: i.value.detail == null ? null : text(i.value.detail!),
+                  date: i.value.date,
+                  stage: i.value.stage,
+                  page: i.value.page,
+                ),
+                uncertainReason: i.uncertainReason,
+              ),
+        ],
+      ),
+      otherDetails: [
+        for (final o in r.otherDetails)
+          if (!FieldRelevanceClassifier.field(o.value.label, o.value.value).excluded)
+            if (candidate(o.value.value) case final v?)
+              ExtractedItem(OtherDetail(label: o.value.label, value: v, page: o.value.page),
+                  uncertainReason: o.uncertainReason),
+      ],
     );
   }
 

@@ -75,6 +75,10 @@ enum DateKind {
   /// The discharge date ("Date of discharge") of a discharge summary.
   /// Only from a printed label.
   dischargeDate,
+
+  /// The admission date ("DOA") of a discharge summary with neither a
+  /// discharge date nor a printed date.
+  admissionDate,
 }
 
 /// The date a record is filed under, and what kind of date it is. [date]
@@ -140,6 +144,7 @@ RelevantDate relevantDateOfDocument(MedicalDocument doc) => relevantDateFor(
       reportDate: doc.reportDate,
       followUpDate: doc.followUpDate,
       dischargeDate: doc.discharge?.dischargeDate,
+      admissionDate: doc.discharge?.admissionDate,
     );
 
 /// Same rule from raw values (used by queries).
@@ -151,10 +156,15 @@ RelevantDate relevantDateFor(
   DateTime? reportDate,
   DateTime? followUpDate,
   DateTime? dischargeDate,
+  DateTime? admissionDate,
 }) {
-  // A discharge summary is filed under its discharge date when known.
-  if (type == DocumentType.dischargeSummary && dischargeDate != null) {
-    return RelevantDate(_day(dischargeDate), DateKind.dischargeDate);
+  // A discharge summary is filed under its discharge date when known; with
+  // neither that nor a printed date, under its admission date (DOA).
+  if (type == DocumentType.dischargeSummary) {
+    if (dischargeDate != null) return RelevantDate(_day(dischargeDate), DateKind.dischargeDate);
+    if (documentDate == null && admissionDate != null) {
+      return RelevantDate(_day(admissionDate), DateKind.admissionDate);
+    }
   }
   final printed = _day(documentDate), report = _day(reportDate);
   final known = _labelled(documentDateKind);

@@ -121,7 +121,8 @@ void main() {
             documentDateKind: Value(kind?.dbValue),
           ),
         );
-        // Admission date only: never the event date.
+        // The admission date files the record only without a discharge or
+        // printed date.
         b.insert(
           db.dischargeDetails,
           DischargeDetailsCompanion.insert(documentId: Value(id), admissionDate: Value(admission), dischargeDate: Value(dis)),
@@ -137,9 +138,10 @@ void main() {
         documentDate: doc,
         documentDateKind: kind,
         dischargeDate: dis,
+        admissionDate: admission,
       );
       expect(sql[id], expected.date, reason: 'kind=$kind doc=$doc discharge=$dis');
-      expect(expected.date, dis ?? doc);
+      expect(expected.date, dis ?? doc ?? admission);
       if (dis != null) expect(expected.kind, DateKind.dischargeDate);
     }
   });

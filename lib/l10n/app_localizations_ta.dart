@@ -5934,6 +5934,29 @@ class AppLocalizationsTa extends AppLocalizations {
   String get dsRoute => 'எடுக்கும் வழி';
 
   @override
+  String get rvReasonOtherDetailUnrecognised =>
+      'செயலிக்குத் தெரியாத தலைப்பிலிருந்து படிக்கப்பட்டது. சரிபாருங்கள் அல்லது நீக்குங்கள்.';
+
+  @override
+  String get odOtherDetails => 'கண்டறிந்த பிற விவரங்கள்';
+
+  @override
+  String get odOtherDetailsHelp =>
+      'ஆவணத்தில் உள்ள, தனிப் புலம் இல்லாத விவரங்கள். வைத்திருக்க வேண்டாதவற்றைத் திருத்துங்கள் அல்லது நீக்குங்கள்.';
+
+  @override
+  String get odLabel => 'தலைப்பு';
+
+  @override
+  String get odValue => 'மதிப்பு';
+
+  @override
+  String get odAdd => 'விவரத்தைச் சேர்';
+
+  @override
+  String get odRemove => 'விவரத்தை நீக்கு';
+
+  @override
   String get settingsTitle => 'அமைப்புகள்';
 
   @override

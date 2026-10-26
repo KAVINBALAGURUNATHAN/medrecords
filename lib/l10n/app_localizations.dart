@@ -9290,6 +9290,48 @@ abstract class AppLocalizations {
   /// **'Route'**
   String get dsRoute;
 
+  /// No description provided for @rvReasonOtherDetailUnrecognised.
+  ///
+  /// In en, this message translates to:
+  /// **'Read from a label the app does not know. Check it, or remove it.'**
+  String get rvReasonOtherDetailUnrecognised;
+
+  /// No description provided for @odOtherDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Other details found'**
+  String get odOtherDetails;
+
+  /// No description provided for @odOtherDetailsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Labelled details from the document that have no field of their own. Edit or remove any you do not want to keep.'**
+  String get odOtherDetailsHelp;
+
+  /// No description provided for @odLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Label'**
+  String get odLabel;
+
+  /// No description provided for @odValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get odValue;
+
+  /// No description provided for @odAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add detail'**
+  String get odAdd;
+
+  /// No description provided for @odRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove detail'**
+  String get odRemove;
+
   /// No description provided for @settingsTitle.
   ///
   /// In en, this message translates to:

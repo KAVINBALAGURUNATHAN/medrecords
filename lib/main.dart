@@ -208,6 +208,7 @@ Future<void> main() async {
     hospitals: DriftHospitalRepository(database),
     hospitalVisits: DriftHospitalVisitRepository(database, repository, appointments),
     recordsBrowser: DriftRecordsBrowser(database),
+    onboarding: onboarding,
     doseLog: doseLog,
     doseActions: doseActions,
     language: language,

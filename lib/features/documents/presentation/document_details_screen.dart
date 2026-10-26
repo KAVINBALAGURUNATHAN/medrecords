@@ -301,6 +301,11 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
           if (bill != null && !bill.isEmpty) _Section(title: context.l10n.detBill, children: _billRows(context.l10n, bill)),
           if (_hasText(doc.testsOrdered)) _Section(title: context.l10n.detTestsOrdered, children: [_Paragraph(doc.testsOrdered!)]),
           if (_hasText(doc.notes)) _Section(title: context.l10n.detNotes, children: [_Paragraph(doc.notes!), ShowInTamil(text: doc.notes!, document: doc)]),
+          // Printed labelled details no field holds, as written.
+          if (doc.otherDetails.isNotEmpty)
+            _Section(title: context.l10n.odOtherDetails, children: [
+              for (final o in doc.otherDetails) _LabelledParagraph(label: o.label, text: o.value),
+            ]),
           // Always shown, as one compact block: what the document says about
           // the next visit, and Schedule (never changes the record).
           const SizedBox(height: AppSpacing.xl),

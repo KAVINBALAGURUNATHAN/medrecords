@@ -329,7 +329,8 @@ class DischargeItems extends Table {
       integer().references(Documents, #id, onDelete: KeyAction.cascade)();
 
   /// DischargeItemKind.dbValue: diagnosis / procedure / ecg / echo /
-  /// investigation / follow_up_instruction.
+  /// investigation / follow_up_instruction / other_detail ("Other details
+  /// found": the label in [itemText], the value in [detail]).
   TextColumn get kind => text()();
 
   /// Order within its kind, as printed.

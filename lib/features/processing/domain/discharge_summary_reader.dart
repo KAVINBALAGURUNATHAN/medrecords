@@ -102,6 +102,9 @@ class _DischargeReader {
       final line = _datedLabel(printed);
       final m = MedicalLabelRegistry.atLineStart(line);
       if (m == null) {
+        // "Allergies: NKDA" on its own line: an other detail, never part
+        // of the section; the section goes on after it.
+        if (RuleBasedMedicalExtractor.isStandaloneAttributeLine(line)) continue;
         if (_signature.hasMatch(line) &&
             (section != null && (sections[section]?.isNotEmpty ?? false) || findingLines.isNotEmpty)) {
           section = null;

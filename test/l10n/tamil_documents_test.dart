@@ -151,4 +151,35 @@ void main() {
       expect(RecordChecks.futureDateReason, startsWith('இந்தத் தேதி'));
     });
   });
+  group('other details found', () {
+    final withOthers = MedicalDocument(
+      id: 9,
+      type: DocumentType.dischargeSummary,
+      title: 'DISCHARGE SUMMARY',
+      fileRef: 'synthetic.pdf',
+      fileKind: DocumentFileKind.pdf,
+      createdAt: DateTime(2026, 9, 1),
+      otherDetails: const [
+        OtherDetail(label: 'Blood Group', value: 'B+'),
+        OtherDetail(label: 'Allergies', value: 'No known drug allergies, mild dust allergy since childhood'),
+      ],
+    );
+    for (final scale in [1.0, 1.6]) {
+      testWidgets('Tamil details at 360dp, ${scale}x: shown as written, no overflow', (tester) async {
+        await _pumpTamil(tester, withOthers, scale);
+        await _scrollAll(tester);
+        expect(tester.takeException(), isNull);
+        await tester.dragUntilVisible(
+            find.text('கண்டறிந்த பிற விவரங்கள்'), find.byType(Scrollable).first, const Offset(0, 200));
+        expect(find.text('கண்டறிந்த பிற விவரங்கள்'), findsOneWidget);
+        expect(find.text('B+'), findsOneWidget);
+        expect(find.text('Blood Group'), findsOneWidget);
+      });
+    }
+    testWidgets('a record without other details shows no such section', (tester) async {
+      await _pumpTamil(tester, _lab, 1.6);
+      await _scrollAll(tester);
+      expect(find.text('கண்டறிந்த பிற விவரங்கள்'), findsNothing);
+    });
+  });
 }

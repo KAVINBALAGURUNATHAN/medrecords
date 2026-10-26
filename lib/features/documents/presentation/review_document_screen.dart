@@ -175,6 +175,12 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
   late _DateState _dischargeDate;
   final _dItems = <_DischargeItemState>[];
 
+  /// "Other details found": printed labelled values no field holds, for
+  /// any type. [_othersTouched] once the person added, edited or removed
+  /// one: a later reading keeps them.
+  final _others = <_OtherDetailState>[];
+  bool _othersTouched = false;
+
   /// The person chose the type, or changed the discharge items or the
   /// medicines: a later reading (cloud AI) keeps them.
   bool _typeChosen = false;
@@ -280,6 +286,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
         imaging: ExtractedField.of(d.imaging),
         bill: ExtractedField.of(d.bill),
         discharge: _dischargeFrom(d),
+        otherDetails: [for (final o in d.otherDetails) ExtractedItem(o)],
       );
 
   /// A saved record's discharge details for editing. A discharge summary
@@ -351,6 +358,9 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       r.dispose();
     }
     for (final r in _dItems) {
+      r.dispose();
+    }
+    for (final r in _others) {
       r.dispose();
     }
     _admissionDate.dispose();
@@ -445,15 +455,18 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
   }
 
   /// A copy of the file already saved for the person this record is for.
-  MedicalDocument? _samePersonCopy(List<MedicalDocument> copies) =>
-      !_personAnswered || _personId == null ? null : copies.where((c) => c.personId == _personId).firstOrNull;
+  /// Two unassigned copies (no person on either) count as the same person.
+  /// Before saving ([saving]) the record goes to [_personId] even when no
+  /// one was chosen.
+  MedicalDocument? _samePersonCopy(List<MedicalDocument> copies, {bool saving = false}) =>
+      !_personAnswered && !saving ? null : copies.where((c) => c.personId == _personId).firstOrNull;
 
   /// Called when the file is opened and again before saving. The same
   /// person already has this exact file: blocked (Open existing record or
   /// Cancel, never "Add anyway"). Someone else (or no one) has it: a
   /// warning that needs "Add anyway". Returns true to continue.
-  Future<bool> _askAboutDuplicate(List<MedicalDocument> copies) async {
-    if (_samePersonCopy(copies) case final same?) {
+  Future<bool> _askAboutDuplicate(List<MedicalDocument> copies, {bool saving = false}) async {
+    if (_samePersonCopy(copies, saving: saving) case final same?) {
       await _showAlreadySaved(same);
       return false;
     }
@@ -511,7 +524,13 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
         key: const ValueKey('duplicateSamePerson'),
         icon: const Icon(AppIcons.contentCopy, color: AppColors.primary),
         title: Text(context.l10n.dupAlreadySavedTitle),
-        content: SingleChildScrollView(child: Text(context.l10n.dupAlreadySavedFor(owner))),
+        // One PDF may hold several documents: saving pages separately is
+        // the way to keep them apart.
+        content: SingleChildScrollView(
+          child: Text(widget.document?.kind == DocumentFileKind.pdf
+              ? '${context.l10n.dupAlreadySavedFor(owner)}\n\n${context.l10n.rvSeveralDocumentsHint}'
+              : context.l10n.dupAlreadySavedFor(owner)),
+        ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.l10n.cancel)),
           FilledButton(
@@ -541,7 +560,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       if (hash != null) {
         final copies = await documents.findAllByContentHash(hash);
         if (!mounted) return false;
-        if (copies.isNotEmpty && !await _askAboutDuplicate(copies)) return false;
+        if (copies.isNotEmpty && !await _askAboutDuplicate(copies, saving: true)) return false;
       }
       final text = _outcome?.extraction?.text;
       if (!nearDuplicates || text == null || _nearDuplicateAckKey == _nearDuplicateKey || !mounted) return true;
@@ -602,6 +621,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
         for (final r in _meds) r.dispose,
         for (final r in _billItems) r.dispose,
         for (final r in _dItems) r.dispose,
+        for (final r in _others) r.dispose,
         _admissionDate.dispose,
         _dischargeDate.dispose,
         _date.dispose,
@@ -692,6 +712,9 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     _dItems
       ..clear()
       ..addAll(r.discharge.items.map(_DischargeItemState.fromExtracted));
+    _others
+      ..clear()
+      ..addAll(r.otherDetails.map(_OtherDetailState.fromExtracted));
     _baseline = _snapshot();
   }
 
@@ -761,6 +784,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       if (_showsVisitTime) (_followUpTime.target, _followUpTime.needsReview),
       if (!_showsDischarge) text(_F.followUp),
       text(_F.notes),
+      for (final r in _others) (r.target, r.needsReview),
     ];
   }
 
@@ -1009,7 +1033,17 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       // what is in the database now.
       if (!mounted) return;
       setState(() => _saving = false);
-      if (!retried) await _save(retried: true);
+      if (!retried) {
+        await _save(retried: true);
+        return;
+      }
+      // Refused again: say so instead of doing nothing.
+      await showErrorDialog(
+        context,
+        title: context.l10n.rvDuplicateTitle,
+        message: context.l10n.rvNotSavedTryAgain,
+        canRetry: false,
+      );
     } on UnsupportedDocumentFormatException {
       if (!mounted) return;
       setState(() => _saving = false);
@@ -1148,6 +1182,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
               items: [for (final r in _dItems) if (!r.isBlank) r.toItem()],
             )
           : null,
+      otherDetails: [for (final r in _others) if (!r.isBlank) r.toDetail()],
     );
   }
 
@@ -1182,6 +1217,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       m.discharge?.presentingComplaints, m.discharge?.pastHistory, m.discharge?.hospitalCourse,
       m.discharge?.examination, m.discharge?.vitals, m.discharge?.dischargeCondition,
       for (final i in m.discharge?.items ?? const <DischargeItem>[]) [i.kind, i.text, i.detail, i.date, i.stage],
+      for (final o in m.otherDetails) [o.label, o.value],
       for (final (_, needs) in _reviewOrder) needs,
     ].join('\u0001');
   }
@@ -1277,6 +1313,11 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     if (keptItems != null) _dItems.clear();
     final keptMeds = _medsTouched || _meds.any((m) => m.confirmed) ? List.of(_meds) : null;
     if (keptMeds != null) _meds.clear();
+    // Other details come only from the printed labels: a reading without
+    // them (the AI reply) or the person's changes keep the ones shown.
+    final keptOthers =
+        _othersTouched || _others.any((o) => o.confirmed) || r.otherDetails.isEmpty ? List.of(_others) : null;
+    if (keptOthers != null) _others.clear();
 
     _seed(r, typeFromRecord: true);
 
@@ -1322,6 +1363,18 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
         }
       });
       _dItemsTouched = true;
+    }
+    if (keptOthers != null) {
+      final fresh = List.of(_others);
+      _others
+        ..clear()
+        ..addAll(keptOthers);
+      _disposeLater(() {
+        for (final o in fresh) {
+          o.dispose();
+        }
+      });
+      _othersTouched = _othersTouched || keptOthers.isNotEmpty;
     }
     if (keptMeds != null) {
       final fresh = List.of(_meds);
@@ -1618,6 +1671,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
               _textField(_F.notes, context.l10n.detNotes, multiline: true),
             ],
           ),
+          if (_others.isNotEmpty) _otherDetailsSection(),
         ],
       ),
     );
@@ -2432,6 +2486,54 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     );
   }
 
+  /// "Other details found": shown only when the document has some.
+  /// Each row is editable and removable; an unrecognised label waits for
+  /// the person to confirm it.
+  Widget _otherDetailsSection() {
+    final l = context.l10n;
+    void touched() => _othersTouched = true;
+    return _SectionCard(
+      title: l.odOtherDetails,
+      icon: AppIcons.notes,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(bottom: 4),
+          child: Text(l.odOtherDetailsHelp, style: Theme.of(context).textTheme.bodyMedium),
+        ),
+        for (final row in _others)
+          _RowCard(
+            title: row.label.text.trim().isEmpty ? l.odOtherDetails : row.label.text.trim(),
+            target: row.target,
+            uncertainReason: row.uncertainReason,
+            confirmed: row.confirmed,
+            onConfirm: () => setState(() => row.confirmed = true),
+            onRemove: () => setState(() {
+              touched();
+              _others.remove(row);
+              _disposeLater(row.dispose);
+            }),
+            children: [
+              _rowField(row.label, l.odLabel, onEdit: () {
+                row.confirmed = true;
+                touched();
+              }),
+              _rowField(row.value, l.odValue, onEdit: () {
+                row.confirmed = true;
+                touched();
+              }, showSource: true),
+            ],
+          ),
+        _AddButton(
+          label: l.odAdd,
+          onPressed: () => setState(() {
+            touched();
+            _others.add(_OtherDetailState.blank());
+          }),
+        ),
+      ],
+    );
+  }
+
   void _itemEdited(_DischargeItemState row) {
     row.confirmed = true;
     _dItemsTouched = true;
@@ -2776,6 +2878,41 @@ class _DischargeItemState {
   void dispose() {
     text.dispose();
     detail.dispose();
+    target.dispose();
+  }
+}
+
+/// One "Other details found" row being reviewed.
+class _OtherDetailState {
+  _OtherDetailState(OtherDetail o, this.uncertainReason)
+      : page = o.page,
+        label = TextEditingController(text: o.label),
+        value = TextEditingController(text: o.value) {
+    // The check's name follows the label as it is edited.
+    target.name = o.label;
+    label.addListener(() => target.name = label.text);
+  }
+
+  factory _OtherDetailState.fromExtracted(ExtractedItem<OtherDetail> i) =>
+      _OtherDetailState(i.value, i.uncertainReason);
+
+  factory _OtherDetailState.blank() =>
+      _OtherDetailState(const OtherDetail(label: '', value: ''), null)..confirmed = true;
+
+  final TextEditingController label, value;
+  final int? page;
+  final String? uncertainReason;
+  bool confirmed = false;
+  final target = _Target('other detail');
+
+  bool get needsReview => uncertainReason != null && !confirmed;
+  bool get isBlank => label.text.trim().isEmpty || value.text.trim().isEmpty;
+
+  OtherDetail toDetail() => OtherDetail(label: label.text.trim(), value: value.text.trim(), page: page);
+
+  void dispose() {
+    label.dispose();
+    value.dispose();
     target.dispose();
   }
 }

@@ -623,3 +623,28 @@ class DischargeSummaryDetails {
           .every((s) => s == null || s.trim().isEmpty) &&
       items.every((i) => i.text.trim().isEmpty);
 }
+
+/// A "Label: value" line printed on a document that no record field holds
+/// ("Blood Group: B+", "Allergies: NKDA", "Diet: Low salt"), kept as
+/// written under "Other details found". Never a hospital identifier,
+/// contact detail, address, signature or boilerplate (see
+/// FieldRelevanceClassifier). Stored as a discharge_items row of kind
+/// [dbKind] (label in item_text, value in detail), for any document type.
+class OtherDetail {
+  const OtherDetail({required this.label, required this.value, this.page});
+
+  /// discharge_items.kind of these rows. Not a [DischargeItemKind]: the
+  /// discharge details never read them.
+  static const dbKind = 'other_detail';
+
+  /// The label as printed ("Blood Group").
+  final String label;
+
+  /// The value as printed ("B+").
+  final String value;
+
+  /// Page of the original (1-based), when known.
+  final int? page;
+
+  bool get isEmpty => label.trim().isEmpty && value.trim().isEmpty;
+}

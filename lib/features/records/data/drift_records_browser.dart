@@ -54,12 +54,13 @@ class DriftRecordsBrowser implements RecordsBrowser {
   /// - appointment slips: the stated appointment day, else the printed date;
   /// - lab reports and scans: the printed date, else the report date;
   /// - discharge summaries: the discharge date (v19 discharge_details),
-  ///   else the printed date;
+  ///   else the printed date, else the admission date;
   /// - everything else (and unknown stored types): the printed date only.
   static const String eventDateSql = "CASE WHEN d.document_type = 'appointment' "
       'THEN COALESCE(d.follow_up_date, d.document_date) '
       "WHEN d.document_type = 'dischargeSummary' "
-      'THEN COALESCE((SELECT x.discharge_date FROM discharge_details x WHERE x.document_id = d.id), d.document_date) '
+      'THEN COALESCE((SELECT x.discharge_date FROM discharge_details x WHERE x.document_id = d.id), d.document_date, '
+      '(SELECT x.admission_date FROM discharge_details x WHERE x.document_id = d.id)) '
       "WHEN d.document_type IN ('labReport', 'scan') "
       'THEN COALESCE(d.document_date, d.report_date) '
       'ELSE d.document_date END';
@@ -129,6 +130,7 @@ class DriftRecordsBrowser implements RecordsBrowser {
       'd.hospital_id, h.name AS hospital_name, h.location AS hospital_location, d.hospital_visit_id, '
       'd.extraction_source, d.extraction_engine, d.created_at, '
       '(SELECT x.discharge_date FROM discharge_details x WHERE x.document_id = d.id) AS discharge_date, '
+      '(SELECT x.admission_date FROM discharge_details x WHERE x.document_id = d.id) AS admission_date, '
       '$catSql AS category, $eventDateSql AS event_date, $hasDetailsSql AS has_details '
       'FROM documents d LEFT JOIN hospitals h ON h.id = d.hospital_id '
       'WHERE ${where.join(' AND ')} '
@@ -158,6 +160,7 @@ class DriftRecordsBrowser implements RecordsBrowser {
           reportDate: r.readNullable<DateTime>('report_date'),
           followUpDate: r.readNullable<DateTime>('follow_up_date'),
           dischargeDate: r.readNullable<DateTime>('discharge_date'),
+          admissionDate: r.readNullable<DateTime>('admission_date'),
         ),
         hospitalId: r.readNullable<int>('hospital_id'),
         hospitalName: r.readNullable<String>('hospital_name'),
