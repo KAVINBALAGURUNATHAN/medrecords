@@ -39,6 +39,12 @@ enum IdentityDecision {
   /// Nothing was read from the document (details typed by hand) and the
   /// user confirmed whose it is. Only covers a document with no name.
   manualEntry,
+
+  /// Set by the app, not the user: the document's name matched no single
+  /// family member (or none was read clearly), so the record is saved
+  /// Unassigned and the patient is not confirmed. Covers no person at all
+  /// (only [IdentityStatus.noPerson]); assigning it later is checked as usual.
+  autoUnassigned,
 }
 
 /// The user's decision for one save, with what it was checked against.
@@ -167,9 +173,21 @@ IdentityStatus checkIdentityAll(Iterable<String?> names, {bool uncertain = false
 }
 
 /// Family members whose name matches the document's name (same rule as a
-/// match), in the order given. Suggestions only, never assigned by itself.
+/// match), in the order given. Exactly one candidate for a name read
+/// clearly is the owner a new import is assigned to ([autoOwner]).
 List<Person> identityCandidates(String? extractedName, Iterable<Person> people) =>
     [for (final p in people) if (personNamesMatch(extractedName, p.name)) p];
+
+/// Whose a newly read document is, from its printed patient name alone:
+/// the one family member whose name matches ([identityCandidates]), or null
+/// (Unassigned, not confirmed) when the name is missing, read with doubt
+/// ([uncertain]), or matches nobody or several members. The app's active
+/// person is never evidence.
+Person? autoOwner(String? extractedName, Iterable<Person> people, {bool uncertain = false}) {
+  if (uncertain || normalizePersonName(extractedName).isEmpty) return null;
+  final matches = identityCandidates(extractedName, people);
+  return matches.length == 1 ? matches.single : null;
+}
 
 /// Whether [decision] settles [status]. A mismatch needs the explicit
 /// confirmation; a missing or unclear name needs the user to have chosen or
@@ -184,7 +202,7 @@ bool decisionCovers(IdentityDecision decision, IdentityStatus status, {required 
           IdentityDecision.userConfirmedUnverified ||
           IdentityDecision.userConfirmedDespiteMismatch => true,
           IdentityDecision.manualEntry => !documentHasName,
-          IdentityDecision.verifiedMatch => false,
+          IdentityDecision.verifiedMatch || IdentityDecision.autoUnassigned => false,
         },
     };
 
@@ -198,6 +216,10 @@ IdentityStatus enforceIdentity({
   required IdentityResolution? resolution,
   String? storedName,
 }) {
+  // "Unassigned, not confirmed" is set by the app only for no person.
+  if (resolution?.decision == IdentityDecision.autoUnassigned && (person != null || resolution!.personId != null)) {
+    throw const IdentityNotResolvedException(IdentityStatus.unverified, reason: 'autoUnassigned is only for no person');
+  }
   final names = [resolution?.documentName, savedName, storedName];
   final status = checkIdentityAll(names, uncertain: resolution?.nameUncertain ?? false, person: person);
   if (status == IdentityStatus.match || status == IdentityStatus.noPerson) return status;

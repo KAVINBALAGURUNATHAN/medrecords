@@ -198,13 +198,24 @@ class DocumentCardContent {
 /// One record in a list (timeline or search results). Shows only metadata
 /// that actually exists: no placeholder doctor or hospital.
 class DocumentCard extends StatelessWidget {
-  const DocumentCard({super.key, required this.document, required this.onTap, this.personName});
+  const DocumentCard({
+    super.key,
+    required this.document,
+    required this.onTap,
+    this.personName,
+    this.showUnconfirmed = false,
+  });
 
   final MedicalDocument document;
   final VoidCallback onTap;
 
   /// Name of the family member the record belongs to, when assigned.
   final String? personName;
+
+  /// Lists that know the family: an unassigned record (no person, as saved
+  /// when the document's name matched no single member) is tagged
+  /// "Patient not confirmed".
+  final bool showUnconfirmed;
 
   static final _shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radius));
 
@@ -236,7 +247,11 @@ class DocumentCard extends StatelessWidget {
       child: Card(
       child: Semantics(
         button: true,
-        label: personName == null ? content.semanticLabel : context.l10n.docCardSemanticsPerson(content.semanticLabel, personName),
+        label: personName != null
+            ? context.l10n.docCardSemanticsPerson(content.semanticLabel, personName)
+            : showUnconfirmed && document.personId == null
+                ? '${content.semanticLabel}, ${context.l10n.idPatientNotConfirmed}'
+                : content.semanticLabel,
         hint: context.l10n.docCardHint,
         excludeSemantics: true,
         child: InkWell(
@@ -316,6 +331,9 @@ class DocumentCard extends StatelessWidget {
                 if (personName != null) ...[
                   const SizedBox(height: AppSpacing.sm),
                   _Tag(personName, icon: AppIcons.person),
+                ] else if (showUnconfirmed && document.personId == null) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  _Tag(context.l10n.idPatientNotConfirmed, icon: AppIcons.help),
                 ],
                 const SizedBox(height: AppSpacing.xs),
                 Text(content.uploaded, maxLines: 2, overflow: TextOverflow.ellipsis, style: muted),

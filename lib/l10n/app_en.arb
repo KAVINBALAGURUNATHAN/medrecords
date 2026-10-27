@@ -1676,6 +1676,28 @@
     }
   },
   "dupSaveAnyway": "Save anyway",
+  "idAutoAssigned": "Assigned to {name} — name on document: {docName}",
+  "@idAutoAssigned": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "docName": {
+        "type": "String"
+      }
+    }
+  },
+  "idAutoUnassigned": "Saved as Unassigned — patient not confirmed (name on document: {docName})",
+  "@idAutoUnassigned": {
+    "placeholders": {
+      "docName": {
+        "type": "String"
+      }
+    }
+  },
+  "idAutoUnassignedNoName": "Saved as Unassigned — patient not confirmed (no name found)",
+  "idChoosePerson": "Choose person",
+  "idPatientNotConfirmed": "Patient not confirmed",
   "medDoseStatusTaken": "Taken",
   "medDoseStatusSkipped": "Skipped",
   "medDoseStatusMissed": "Missed",

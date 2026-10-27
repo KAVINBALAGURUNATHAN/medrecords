@@ -230,6 +230,12 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
   /// "Who is this for?" asks instead.
   bool _checkInitialPerson = false;
 
+  /// The owner was set by the app from the printed patient name
+  /// ([autoOwner]), not chosen by the user: the matching member, or
+  /// Unassigned ("patient not confirmed"). Cleared when the user chooses.
+  bool _autoOwner = false;
+  bool _autoOwnerDone = false;
+
   @override
   void initState() {
     super.initState();
@@ -351,6 +357,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
             _personAnswered = false;
           }
         }
+        _applyAutoOwner();
       });
     });
     _loadMatcher();
@@ -447,6 +454,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       _outcome = outcome;
       _seed(outcome.record, typeFromRecord: true);
       _phase = _Phase.review;
+      _applyAutoOwner();
     });
   }
 
@@ -928,6 +936,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       case IdentityStatus.match:
         return r(IdentityDecision.verifiedMatch);
       case IdentityStatus.noPerson:
+        if (_autoOwner) return r(IdentityDecision.autoUnassigned);
         return _personAnswered ? r(acked ?? IdentityDecision.userChoseOtherPerson) : null;
       case IdentityStatus.unverified:
         if (_personId != null && _selectedPerson == null) return null;
@@ -942,11 +951,28 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
 
   bool get _identityBlocksSave => _identityResolution == null;
 
+  /// Once the document has been read and the family is known: whose record
+  /// this is follows the printed name alone (never the app's active person,
+  /// which stays as it is). One matching member is preselected; otherwise
+  /// the record is Unassigned and the patient not confirmed (Save allowed).
+  void _applyAutoOwner() {
+    if (_editing || _autoOwnerDone || _outcome == null || _people == null) return;
+    final people = _peopleNow;
+    if (people == null) return;
+    _autoOwnerDone = true;
+    _checkInitialPerson = false;
+    _personId = autoOwner(_docName, people, uncertain: !_docNameFound)?.id;
+    _personAnswered = true;
+    _autoOwner = true;
+    _identityAck = null;
+  }
+
   /// The user chose [id] themself (picker or "Who is this for?").
   /// Changes only this record, never the app's active person.
   void _personChosen(int? id) => setState(() {
         _personId = id;
         _personAnswered = true;
+        _autoOwner = false;
         _identityAck = (personId: id, names: _namesKey, decision: IdentityDecision.userChoseOtherPerson);
       });
 
@@ -983,6 +1009,8 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     final person = _selectedPerson;
     if (status == null || status == IdentityStatus.noPerson) return const SizedBox.shrink();
     if (_personId != null && person == null) return const SizedBox.shrink();
+    // The automatic-assignment note already shows the name on the document.
+    if (_autoOwner && status == IdentityStatus.match) return const SizedBox.shrink();
     final shownName = status == IdentityStatus.mismatch && person != null
         ? _mismatchedName(person)
         : _fieldName ?? _checkedDocName;
@@ -1641,6 +1669,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (!_editing && _people != null) ...[
+            if (_autoOwner) _autoOwnerNote(),
             _forPersonSection(),
             const SizedBox(height: 12),
           ],
@@ -1890,11 +1919,64 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     _personChosen(choice.personId);
   }
 
+  /// Top of a new record's form after the app chose the owner from the
+  /// printed name: "Assigned to X — name on document: Y · Change", or
+  /// "Saved as Unassigned — patient not confirmed (...)" with "Choose
+  /// person" / "Add family member".
+  Widget _autoOwnerNote() {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    final person = _selectedPerson;
+    final docName = _blankToNull(_docName ?? '');
+    final text = person != null
+        ? l.idAutoAssigned(person.name, docName ?? '')
+        : docName != null
+            ? l.idAutoUnassigned(docName)
+            : l.idAutoUnassignedNoName;
+    Widget action(String label, VoidCallback onTap) => TextButton(
+          style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+          onPressed: _saving ? null : onTap,
+          child: Text(label),
+        );
+    return Padding(
+      key: const ValueKey('autoOwnerNote'),
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ExcludeSemantics(
+                child: Icon(person != null ? AppIcons.info : AppIcons.help, size: 20, color: AppColors.primary),
+              ),
+              const SizedBox(width: 8),
+              Expanded(child: Text(text, style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.navy))),
+            ],
+          ),
+          Wrap(
+            spacing: 4,
+            children: [
+              if (person != null)
+                action(l.change, _choosePerson)
+              else ...[
+                action(l.idChoosePerson, _choosePerson),
+                action(l.peopleAddTitle, _addMemberForIdentity),
+              ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   /// Top of a new record's form: "For: Kanimozhi · Change" once it is
   /// settled, otherwise "Who is this for?" with every family member,
   /// "Add family member" and "Not sure — decide later" (unassigned).
   Widget _forPersonSection() {
     return StreamBuilder<List<Person>>(
+      // Keyed: it keeps its one subscription when the note above comes or goes.
+      key: const ValueKey('forPersonSection'),
       stream: _people,
       builder: (context, snapshot) {
         final people = snapshot.data ?? const <Person>[];

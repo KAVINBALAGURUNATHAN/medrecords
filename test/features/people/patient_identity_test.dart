@@ -88,6 +88,20 @@ void main() {
       expect(identityCandidates('Mrs. K. Testa', people).map((p) => p.id), [2, 3]);
       expect(identityCandidates(null, people), isEmpty);
     });
+
+    test('autoOwner: the one matching member, else nobody (Unassigned)', () {
+      final lalitha = _p(2, 'Lalitha');
+      final people = [mother, lalitha];
+      for (final printed in ['LALITHA', 'Mrs. LALITHA', 'K. Lalitha', 'Smt. K. LALITHA', 'Lalitha W/o Ravi']) {
+        expect(autoOwner(printed, people)?.id, 2, reason: printed);
+      }
+      expect(autoOwner('MRS TESTA', people), isNull, reason: 'no member matches');
+      expect(autoOwner(null, people), isNull, reason: 'no name');
+      expect(autoOwner('Mrs.', people), isNull, reason: 'a title alone is no name');
+      expect(autoOwner('Lalitha', people, uncertain: true), isNull, reason: 'read with doubt');
+      expect(autoOwner('Lalitha', [...people, _p(3, 'Lalitha')]), isNull, reason: 'several members match');
+      expect(autoOwner('Lalitha', const []), isNull);
+    });
   });
 
   group('enforceIdentity', () {
@@ -139,6 +153,26 @@ void main() {
         ),
         throwsA(isA<IdentityNotResolvedException>()),
       );
+    });
+
+    test('autoUnassigned: accepted for no person whatever the name; never covers a person', () {
+      const auto = IdentityResolution(IdentityDecision.autoUnassigned, personId: null, documentName: 'MRS TESTA');
+      expect(enforceIdentity(person: null, savedName: 'MRS TESTA', resolution: auto), IdentityStatus.noPerson);
+      expect(enforceIdentity(person: null, savedName: null, resolution: auto), IdentityStatus.noPerson);
+      expect(
+        enforceIdentity(
+          person: null,
+          savedName: 'Testa',
+          resolution: const IdentityResolution(IdentityDecision.autoUnassigned, personId: null, nameUncertain: true),
+        ),
+        IdentityStatus.noPerson,
+      );
+      for (final name in ['MRS TESTA', null, 'Sample Mother']) {
+        expect(() => enforceIdentity(person: mother, savedName: name, resolution: r(IdentityDecision.autoUnassigned)),
+            throwsA(isA<IdentityNotResolvedException>()), reason: '$name');
+      }
+      expect(decisionCovers(IdentityDecision.autoUnassigned, IdentityStatus.mismatch, documentHasName: true), isFalse);
+      expect(decisionCovers(IdentityDecision.autoUnassigned, IdentityStatus.unverified, documentHasName: false), isFalse);
     });
 
     test('a match and no person need nothing', () {
@@ -252,6 +286,36 @@ void main() {
       final match = await documents.importDocument(
           sourcePath: source(), metadata: meta(name: 'Smt. Sample Mother', personId: mother.id, hash: 'h4'));
       expect(match.personId, mother.id);
+    });
+
+    test('autoUnassigned imports are saved with no person; a silent mismatch is still refused', () async {
+      final mother = await people.add(name: 'Sample Mother');
+      const auto = IdentityResolution(IdentityDecision.autoUnassigned, personId: null, documentName: 'MRS TESTA');
+      final doc = await documents.importDocument(sourcePath: source(), metadata: meta(name: 'MRS TESTA', identity: auto));
+      expect(doc.personId, isNull);
+      final noName = await documents.importDocument(
+        sourcePath: source(),
+        metadata: meta(hash: 'h2', identity: const IdentityResolution(IdentityDecision.autoUnassigned, personId: null)),
+      );
+      expect(noName.personId, isNull);
+      // Never a way to put it under someone the document does not name.
+      await expectLater(
+        documents.importDocument(
+          sourcePath: source(),
+          metadata: meta(
+            name: 'MRS TESTA',
+            personId: mother.id,
+            hash: 'h3',
+            identity: IdentityResolution(IdentityDecision.autoUnassigned, personId: mother.id),
+          ),
+        ),
+        throwsA(isA<IdentityNotResolvedException>()),
+      );
+      // Assigning it later runs the usual check.
+      await expectLater(documents.assignPerson(doc.id, mother.id), throwsA(isA<IdentityNotResolvedException>()));
+      final testa = await people.add(name: 'Testa');
+      await documents.assignPerson(doc.id, testa.id);
+      expect((await documents.findById(doc.id))!.personId, testa.id);
     });
 
     test('assigning (Assign records, the record\'s "For") goes through the same check', () async {

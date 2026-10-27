@@ -85,6 +85,20 @@ void main() {
       expect(find.text('Amma'), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp('Family member: Amma')), findsOneWidget);
     });
+
+    testWidgets('an unassigned record in a family list is tagged "Patient not confirmed"', (tester) async {
+      await tester.pumpWidget(MaterialApp(
+        theme: AppTheme.light(),
+        home: Scaffold(
+          body: ListView(children: [
+            DocumentCard(document: _lab(hospital: 'Apollo Hospital'), showUnconfirmed: true, onTap: () {}),
+            DocumentCard(document: _lab(hospital: 'Apollo Hospital'), onTap: () {}),
+          ]),
+        ),
+      ));
+      expect(find.text('Patient not confirmed'), findsOneWidget, reason: 'only where the list knows the family');
+      expect(find.bySemanticsLabel(RegExp('Patient not confirmed')), findsOneWidget);
+    });
   });
 
   testWidgets('at 1.6x text the card shows the full date on its own line, no overflow', (tester) async {

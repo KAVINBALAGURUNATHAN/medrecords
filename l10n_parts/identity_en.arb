@@ -44,5 +44,12 @@
   "dupNearTitle": "Possible duplicate",
   "dupNearBody": "This looks like a document you already saved on {date} ({title}).",
   "@dupNearBody": {"placeholders": {"date": {"type": "String"}, "title": {"type": "String"}}},
-  "dupSaveAnyway": "Save anyway"
+  "dupSaveAnyway": "Save anyway",
+  "idAutoAssigned": "Assigned to {name} — name on document: {docName}",
+  "@idAutoAssigned": {"placeholders": {"name": {"type": "String"}, "docName": {"type": "String"}}},
+  "idAutoUnassigned": "Saved as Unassigned — patient not confirmed (name on document: {docName})",
+  "@idAutoUnassigned": {"placeholders": {"docName": {"type": "String"}}},
+  "idAutoUnassignedNoName": "Saved as Unassigned — patient not confirmed (no name found)",
+  "idChoosePerson": "Choose person",
+  "idPatientNotConfirmed": "Patient not confirmed"
 }

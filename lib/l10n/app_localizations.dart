@@ -3596,6 +3596,36 @@ abstract class AppLocalizations {
   /// **'Save anyway'**
   String get dupSaveAnyway;
 
+  /// No description provided for @idAutoAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned to {name} — name on document: {docName}'**
+  String idAutoAssigned(String name, String docName);
+
+  /// No description provided for @idAutoUnassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved as Unassigned — patient not confirmed (name on document: {docName})'**
+  String idAutoUnassigned(String docName);
+
+  /// No description provided for @idAutoUnassignedNoName.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved as Unassigned — patient not confirmed (no name found)'**
+  String get idAutoUnassignedNoName;
+
+  /// No description provided for @idChoosePerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose person'**
+  String get idChoosePerson;
+
+  /// No description provided for @idPatientNotConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Patient not confirmed'**
+  String get idPatientNotConfirmed;
+
   /// No description provided for @medDoseStatusTaken.
   ///
   /// In en, this message translates to:

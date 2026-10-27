@@ -2185,6 +2185,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dupSaveAnyway => 'Save anyway';
 
   @override
+  String idAutoAssigned(String name, String docName) {
+    return 'Assigned to $name — name on document: $docName';
+  }
+
+  @override
+  String idAutoUnassigned(String docName) {
+    return 'Saved as Unassigned — patient not confirmed (name on document: $docName)';
+  }
+
+  @override
+  String get idAutoUnassignedNoName =>
+      'Saved as Unassigned — patient not confirmed (no name found)';
+
+  @override
+  String get idChoosePerson => 'Choose person';
+
+  @override
+  String get idPatientNotConfirmed => 'Patient not confirmed';
+
+  @override
   String get medDoseStatusTaken => 'Taken';
 
   @override

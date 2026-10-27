@@ -465,7 +465,12 @@ class _TimelineList extends StatelessWidget {
         final DateTime month => _MonthHeader(label: formatMonthYear(month), first: i == 0),
         UndatedSection() => _MonthHeader(label: context.l10n.recDateUnknown, first: i == 0),
         final MedicalDocument doc => _RailEntry(
-          child: DocumentCard(document: doc, personName: names[doc.personId], onTap: () => onOpen(doc)),
+          child: DocumentCard(
+            document: doc,
+            personName: names[doc.personId],
+            showUnconfirmed: people.isNotEmpty,
+            onTap: () => onOpen(doc),
+          ),
         ),
         _ => const SizedBox.shrink(),
       },

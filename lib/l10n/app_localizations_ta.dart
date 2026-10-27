@@ -2199,6 +2199,26 @@ class AppLocalizationsTa extends AppLocalizations {
   String get dupSaveAnyway => 'இருந்தாலும் சேமி';
 
   @override
+  String idAutoAssigned(String name, String docName) {
+    return '$name அவர்களுக்குச் சேர்க்கப்பட்டது — ஆவணத்தில் உள்ள பெயர்: $docName';
+  }
+
+  @override
+  String idAutoUnassigned(String docName) {
+    return 'ஒதுக்கப்படாதவையில் சேமிக்கப்படுகிறது — நோயாளி உறுதிசெய்யப்படவில்லை (ஆவணத்தில் உள்ள பெயர்: $docName)';
+  }
+
+  @override
+  String get idAutoUnassignedNoName =>
+      'ஒதுக்கப்படாதவையில் சேமிக்கப்படுகிறது — நோயாளி உறுதிசெய்யப்படவில்லை (பெயர் கிடைக்கவில்லை)';
+
+  @override
+  String get idChoosePerson => 'நபரைத் தேர்ந்தெடு';
+
+  @override
+  String get idPatientNotConfirmed => 'நோயாளி உறுதிசெய்யப்படவில்லை';
+
+  @override
   String get medDoseStatusTaken => 'எடுக்கப்பட்டது';
 
   @override
