@@ -454,12 +454,15 @@ class _DischargeReader {
   /// different dates, a day/month that could be swapped, or an unclear
   /// scan -> UNCERTAIN.
   ExtractedField<DateTime> _date(List<(String, String)> values) {
-    final read = <DateTime, (bool, String)>{};
+    final read = <DateTime, (bool, String, bool)>{}; // ambiguous, line, OCR split
     for (final (v, line) in values) {
+      // "20.06.2 024": joined, but never certain.
+      final split = RuleBasedMedicalExtractor._repairedDate(v);
       final t = _dateText.firstMatch(v);
-      final d = RuleBasedMedicalExtractor._parseDate((t?[0] ?? v).replaceAll(RegExp(r'\s+'), ' ').replaceAllMapped(
-          RegExp(r'(\d)\s*([./\-])\s*(?=\d)'), (m) => '${m[1]}${m[2]}'));
-      if (d != null) read.putIfAbsent(d.$1, () => (d.$2, line));
+      final d = split ??
+          RuleBasedMedicalExtractor._parseDate((t?[0] ?? v).replaceAll(RegExp(r'\s+'), ' ').replaceAllMapped(
+              RegExp(r'(\d)\s*([./\-])\s*(?=\d)'), (m) => '${m[1]}${m[2]}'));
+      if (d != null) read.putIfAbsent(d.$1, () => (d.$2, line, split != null));
     }
     if (read.isEmpty) return const ExtractedField.missing();
     final first = read.entries.first;
@@ -468,7 +471,10 @@ class _DischargeReader {
           reason: currentL10n.rvReasonConflictingDates(read.keys.map(_ymd).join(', ')));
     }
     if (first.value.$1) return ExtractedField.uncertain(first.key, reason: currentL10n.rvReasonDaySwap);
-    return check.date(first.key, first.value.$2);
+    final checked = check.date(first.key, first.value.$2);
+    return first.value.$3 && !checked.isUncertain
+        ? ExtractedField.uncertain(first.key, reason: RuleBasedMedicalExtractor.splitDateReason)
+        : checked;
   }
 
   static String _ymd(DateTime d) =>
@@ -606,7 +612,7 @@ class _DischargeReader {
     var source = '';
     for (final (v, line) in cag) {
       source = line;
-      final dm = _dateText.firstMatch(v);
+      final dm = RuleBasedMedicalExtractor._splitDateMatch(v) ?? _dateText.firstMatch(v);
       if (dm != null) {
         dateValues.add((dm[0]!, line));
         final rest = v.replaceRange(dm.start, dm.end, ' ').replaceAll(RegExp(r'\s+'), ' ').trim();

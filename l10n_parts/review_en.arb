@@ -73,6 +73,7 @@
     }
   },
   "rvReasonDaySwap": "Day and month could be swapped. Check the date.",
+  "rvReasonOcrSplitDate": "OCR split the date; check it",
   "rvReasonDatesDifferAi": "The built-in rules and the AI found different dates. The AI read {date}. Check the date.",
   "@rvReasonDatesDifferAi": {
     "placeholders": {

@@ -3657,6 +3657,7 @@
     }
   },
   "rvReasonDaySwap": "Day and month could be swapped. Check the date.",
+  "rvReasonOcrSplitDate": "OCR split the date; check it",
   "rvReasonDatesDifferAi": "The built-in rules and the AI found different dates. The AI read {date}. Check the date.",
   "@rvReasonDatesDifferAi": {
     "placeholders": {
@@ -4293,6 +4294,63 @@
   "cloudAiSent": "What is sent: only the text read from the document on this phone, or, when that text is unusable or the document looks handwritten or scanned, the photo or pictures of its pages (up to 6). It goes to this app’s cloud AI service, which passes it to an AI provider chosen by the app owner. The app does not store it.",
   "cloudAiAskTitle": "Ask before sending handwriting",
   "cloudAiAskSubtitle": "Show what will be sent and to whom before page pictures leave this phone (recommended).",
+  "devModeOn": "Developer options on",
+  "devModeOff": "Developer options off",
+  "devShowReadText": "Show read text",
+  "devReadTextTitle": "Read text",
+  "devReadTextWarning": "Developer view — contains medical text. It stays on this phone; nothing is sent.",
+  "@devReadTextWarning": {
+    "description": "Developer-only viewer banner."
+  },
+  "devReadTextStoredNote": "Text saved with the record (hospital ID numbers removed).",
+  "devReadTextMethodPdf": "Method: PDF text",
+  "devReadTextMethodOcr": "Method: OCR",
+  "devReadTextQuality": "Text quality: {percent}%",
+  "@devReadTextQuality": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "devReadTextPages": "Pages: {read} of {total}",
+  "@devReadTextPages": {
+    "placeholders": {
+      "read": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "devReadTextLines": "Lines: {count}",
+  "@devReadTextLines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "devReadTextLowConfidence": "Highlighted: OCR was unsure ({count} lines)",
+  "@devReadTextLowConfidence": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "devReadTextPage": "Page {page}",
+  "@devReadTextPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "devReadTextEmpty": "No text was read from this document.",
+  "devCopyAll": "Copy all",
+  "devTextCopied": "Text copied to the clipboard",
   "todayTitle": "Today",
   "todayTitleFor": "Today — {name}",
   "@todayTitleFor": {

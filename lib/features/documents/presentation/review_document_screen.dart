@@ -45,6 +45,7 @@ import '../../trends/domain/lab_values.dart';
 import 'document_details_screen.dart';
 import 'document_viewer_screen.dart';
 import 'evidence_thumbnail.dart';
+import 'read_text_screen.dart';
 import 'widgets/reference_info_section.dart';
 import '../../../core/widgets/motion.dart';
 
@@ -3842,6 +3843,7 @@ class _VerifyBannerState extends State<_VerifyBanner> {
     final problem = _problemText;
     final details = problem ?? _sourceText;
     final failed = outcome?.problem != null;
+    final extraction = outcome?.extraction;
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
       decoration: BoxDecoration(
@@ -3888,6 +3890,18 @@ class _VerifyBannerState extends State<_VerifyBanner> {
             Padding(
               padding: const EdgeInsets.fromLTRB(32, 0, 8, 8),
               child: Text(details, style: theme.textTheme.bodyMedium),
+            ),
+          // Hidden developer options only: the raw text that was read.
+          if (_open && extraction != null && (AppScope.of(context).developer?.enabled ?? false))
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 8, 8),
+              child: TextButton.icon(
+                key: const ValueKey('devShowReadText'),
+                onPressed: () => Navigator.of(context)
+                    .push(MaterialPageRoute<void>(builder: (_) => ReadTextScreen.fromExtraction(extraction))),
+                icon: const Icon(AppIcons.developerMode),
+                label: Text(context.l10n.devShowReadText),
+              ),
             ),
         ],
       ),

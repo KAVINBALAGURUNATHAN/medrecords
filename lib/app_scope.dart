@@ -17,6 +17,7 @@ import 'features/records/application/records_filter.dart';
 import 'features/records/application/records_view_mode.dart';
 import 'features/records/domain/hospital.dart';
 import 'features/records/domain/record_browse.dart';
+import 'features/settings/application/developer_settings.dart';
 import 'features/settings/application/language_settings.dart';
 import 'features/processing/application/document_processing_service.dart';
 import 'features/share_in/application/incoming_share_service.dart';
@@ -47,6 +48,7 @@ class AppScope extends InheritedWidget {
     this.hospitalVisits,
     this.recordsBrowser,
     this.onboarding,
+    this.developer,
     this.picker = const DocumentPicker(),
     this._activePerson,
     this._recordsView,
@@ -117,6 +119,9 @@ class AppScope extends InheritedWidget {
   /// only be closed for the current screen.
   final OnboardingSettings? onboarding;
 
+  /// Hidden developer options ("Show read text"). Null: never shown.
+  final DeveloperSettings? developer;
+
   final ActivePerson? _activePerson;
   final RecordsViewMode? _recordsView;
 
@@ -154,6 +159,7 @@ class AppScope extends InheritedWidget {
       hospitalVisits != oldWidget.hospitalVisits ||
       recordsBrowser != oldWidget.recordsBrowser ||
       onboarding != oldWidget.onboarding ||
+      developer != oldWidget.developer ||
       processing != oldWidget.processing ||
       shares != oldWidget.shares ||
       medicines != oldWidget.medicines ||

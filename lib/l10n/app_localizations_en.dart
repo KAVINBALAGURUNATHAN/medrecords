@@ -4904,6 +4904,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Day and month could be swapped. Check the date.';
 
   @override
+  String get rvReasonOcrSplitDate => 'OCR split the date; check it';
+
+  @override
   String rvReasonDatesDifferAi(String date) {
     return 'The built-in rules and the AI found different dates. The AI read $date. Check the date.';
   }
@@ -6037,6 +6040,66 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get cloudAiAskSubtitle =>
       'Show what will be sent and to whom before page pictures leave this phone (recommended).';
+
+  @override
+  String get devModeOn => 'Developer options on';
+
+  @override
+  String get devModeOff => 'Developer options off';
+
+  @override
+  String get devShowReadText => 'Show read text';
+
+  @override
+  String get devReadTextTitle => 'Read text';
+
+  @override
+  String get devReadTextWarning =>
+      'Developer view — contains medical text. It stays on this phone; nothing is sent.';
+
+  @override
+  String get devReadTextStoredNote =>
+      'Text saved with the record (hospital ID numbers removed).';
+
+  @override
+  String get devReadTextMethodPdf => 'Method: PDF text';
+
+  @override
+  String get devReadTextMethodOcr => 'Method: OCR';
+
+  @override
+  String devReadTextQuality(int percent) {
+    return 'Text quality: $percent%';
+  }
+
+  @override
+  String devReadTextPages(int read, int total) {
+    return 'Pages: $read of $total';
+  }
+
+  @override
+  String devReadTextLines(int count) {
+    return 'Lines: $count';
+  }
+
+  @override
+  String devReadTextLowConfidence(int count) {
+    return 'Highlighted: OCR was unsure ($count lines)';
+  }
+
+  @override
+  String devReadTextPage(int page) {
+    return 'Page $page';
+  }
+
+  @override
+  String get devReadTextEmpty => 'No text was read from this document.';
+
+  @override
+  String get devCopyAll => 'Copy all';
+
+  @override
+  String get devTextCopied => 'Text copied to the clipboard';
 
   @override
   String get todayTitle => 'Today';

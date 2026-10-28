@@ -6,6 +6,7 @@ import 'package:medrecords/features/documents/domain/document_type.dart';
 import 'package:medrecords/features/documents/domain/medical_details.dart';
 import 'package:medrecords/features/processing/domain/document_classifier.dart';
 import 'package:medrecords/features/processing/domain/extracted_record.dart';
+import 'package:medrecords/features/processing/domain/field_relevance.dart';
 import 'package:medrecords/features/processing/domain/medical_info_extractor.dart';
 
 /// A SYNTHETIC cardiology discharge summary laid out like a real one read
@@ -165,6 +166,111 @@ void main() {
     test('title without OCR noise from a merged phone number', () {
       expect(run('Testville Hospital\nlal nA700 0011 DISCHARGE SUMMARY\nDOD: 05.02.2026\nDiagnosis: Fever').title.value,
           'DISCHARGE SUMMARY');
+    });
+  });
+
+  group('OCR from a phone scan: split dates and a torn letterhead', () {
+    final r = run(fixture('2024-06-20_discharge_cardiology_table_e_ocr_split_dates'));
+    final d = r.discharge;
+    final june20 = DateTime(2024, 6, 20);
+    const splitReason = 'OCR split the date; check it';
+
+    test('hospital from the clean letterhead line, not the trust fragment or the noisy line', () {
+      expect(r.hospital.value, 'Testvale Super Speciality Hospital');
+      expect(r.hospital.isUncertain, isFalse);
+      expect(r.title.value, 'DISCHARGE SUMMARY');
+      expect(r.department.value, 'CARDIOLOGY');
+    });
+
+    test('DOA "20.06.2 024" repaired but UNCERTAIN; clean DOD found and is the document date', () {
+      expect(d.admissionDate.value, june20);
+      expect(d.admissionDate.isUncertain, isTrue);
+      expect(d.admissionDate.reason, splitReason);
+      expect(d.dischargeDate.value, june20);
+      expect(d.dischargeDate.isFound, isTrue);
+      expect(r.date.value, june20);
+    });
+
+    test('the split CAG date merges with the Coronary Angiogram procedure', () {
+      final p = items(r, DischargeItemKind.procedure);
+      expect(p, hasLength(1));
+      expect(p.single.text, 'Coronary Angiogram');
+      expect(p.single.date, june20);
+      expect(p.single.detail, startsWith('Minimal Coronary Artery Disease'));
+    });
+
+    test('patient, consultant, diagnoses and vitals; "0/E" read as O/E', () {
+      expect(r.patientName.value, 'MRS. SYNTHIA');
+      expect((r.patientAge.value, r.patientSex.value), ('70Y', 'F'));
+      expect(r.doctor.value, 'DR. TESTER');
+      expect(d.ward.value, 'CATH ICU');
+      expect(items(r, DischargeItemKind.diagnosis), hasLength(3));
+      expect(d.vitals.value, 'HR 63 bpm, BP 130/90 mmHg');
+      expect(d.examination.value, startsWith('Patient is conscious, oriented and afebrile.'));
+      expect(d.examination.value, isNot(contains('0/E')));
+    });
+
+    test('the hospital number is never read', () {
+      final all = [
+        r.title.value, r.hospital.value, r.patientName.value, r.patientAge.value, r.notes.value,
+        r.department.value, d.ward.value, for (final i in d.items) '${i.value.text} ${i.value.detail}',
+      ].join(' ');
+      expect(all, isNot(contains('09000000000')));
+    });
+  });
+
+  group('split dates', () {
+    DateTime? doa(String line) => run(summary(line)).discharge.admissionDate.value;
+
+    test('one space inside the year or beside a separator is joined, UNCERTAIN', () {
+      for (final line in [
+        'DOA: 20.06.2 024', 'DOA: 20.06.20 24', 'DOA: 20.06.202 4', 'DOA: 20 .06.2024', 'DOA: 20. 06. 2024',
+      ]) {
+        final f = run(summary(line)).discharge.admissionDate;
+        expect((f.value, f.isUncertain, f.reason), (DateTime(2024, 6, 20), true, 'OCR split the date; check it'),
+            reason: line);
+      }
+    });
+
+    test('a split year never joins across labels', () {
+      final d = run(summary('DOA: 2 024 DOD: 21.06.2024')).discharge;
+      expect(d.admissionDate.isMissing, isTrue);
+      expect((d.dischargeDate.value, d.dischargeDate.isFound), (DateTime(2024, 6, 21), true));
+      final split = run(summary('CAG: 20.06.2 024 DOD: 21.06.2024')).discharge;
+      expect(split.dischargeDate.value, DateTime(2024, 6, 21));
+      expect(split.dischargeDate.isFound, isTrue);
+    });
+
+    test('a bare "2 024" or a lab value is not a date', () {
+      expect(doa('DOA: 2 024'), isNull);
+      expect(RuleBasedMedicalExtractor.datesWritten('Hb 12 .5 g/dL\n2 024'), isEmpty);
+      expect(RuleBasedMedicalExtractor.parseFirstDate('Hb 12 .5'), isNull);
+      expect(doa('DOA: 20.06.2 0245'), isNull, reason: 'five digits are not a year');
+    });
+
+    test('a clean date is unchanged', () {
+      final f = run(summary('DOA: 20.06.2024')).discharge.admissionDate;
+      expect((f.value, f.isFound), (DateTime(2024, 6, 20), true));
+    });
+  });
+
+  group('letterhead hospital with a torn trust fragment', () {
+    test('the name before a trust / owner fragment', () {
+      expect(FieldRelevanceClassifier.cleanHospital('Testvale Super Speciality Hospital ettiar Charitable and Educatianal Trust),'),
+          'Testvale Super Speciality Hospital');
+      expect(FieldRelevanceClassifier.hospitalBeforeTrust('Sample Nursing Home Fictiva Foundation'), 'Sample Nursing Home');
+      expect(FieldRelevanceClassifier.hospitalBeforeTrust('Testvale Hospitals Pvt Ltd'), isNull, reason: 'a legal name');
+      expect(FieldRelevanceClassifier.hospitalBeforeTrust('Hospital Trust)'), isNull, reason: 'one word');
+      expect(FieldRelevanceClassifier.hospitalBeforeTrust('Ward 12 Hospital Trust'), isNull, reason: 'digits');
+    });
+
+    test('only a noisy letterhead line: no garbage name', () {
+      final r = run('A tloit ofE Fake Nagar, Testpattu Dis)EPARTMENT OF CARDIOLOGY Super Speciality Hospital\n'
+          'DISCHARGE SUMMARY\nDOD: 20.06.2024\nDiagnosis: Fever');
+      expect(r.hospital.value, anyOf(isNull, isNot(contains(')'))));
+      if (r.hospital.value != null) expect(r.hospital.isUncertain, isTrue);
+      expect(RuleBasedMedicalExtractor.hospitalNameOnLine('Testpattu Dis)EPARTMENT OF CARDIOLOGY Super Speciality Hospital'),
+          isNull);
     });
   });
 }

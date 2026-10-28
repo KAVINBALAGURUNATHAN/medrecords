@@ -27,10 +27,13 @@ import 'package:medrecords/features/processing/domain/llm_client.dart';
 import 'package:medrecords/features/processing/domain/medical_info_extractor.dart';
 import 'package:medrecords/features/processing/domain/medicine_name_matcher.dart';
 import 'package:medrecords/features/processing/domain/text_extraction.dart';
+import 'package:medrecords/features/settings/application/developer_settings.dart';
+import 'package:medrecords/features/documents/presentation/read_text_screen.dart';
 
 import 'package:medrecords/l10n/l10n.dart';
 
 import '../fixtures/multi_document_scan.dart';
+import '../helpers/memory_secret_store.dart';
 import 'ui_flow_test.dart' show FakePersonRepository;
 
 // Synthetic test data only. Never put real patient information in tests.
@@ -340,6 +343,7 @@ Future<_Harness> _pumpReview(
   Locale? locale,
   PersonFilter? initialPerson,
   ActivePerson? activePerson,
+  DeveloperSettings? developer,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -372,6 +376,7 @@ Future<_Harness> _pumpReview(
       picker: const _NoDiscardPicker(),
       people: people,
       activePerson: activePerson,
+      developer: developer,
       child: MaterialApp(
         theme: AppTheme.light(),
         locale: locale,
@@ -2389,6 +2394,40 @@ G2 60-89
       expect(find.widgetWithText(TextFormField, 'B+'), findsOneWidget);
       expect(find.textContaining('0900123456'), findsNothing);
       expect(h.repo.imports, isEmpty);
+    });
+  });
+
+  group('developer options: Show read text', () {
+    Future<DeveloperSettings> developer({required bool on}) async {
+      final store = MemorySecretStore();
+      if (on) store.values[DeveloperSettings.key] = 'true';
+      final settings = DeveloperSettings(store);
+      await settings.load();
+      return settings;
+    }
+
+    testWidgets('off: the Details expander has no "Show read text"', (tester) async {
+      await _pumpReview(tester, extractor: _FakeExtractor(text: _labText), developer: await developer(on: false));
+      await _openDetails(tester);
+      expect(find.text('Show read text'), findsNothing);
+    });
+
+    testWidgets('on: Details opens the raw text exactly as the extractor read it', (tester) async {
+      await _pumpReview(
+        tester,
+        extractor: _FakeExtractor(pages: [_labText, 'Page two line'], method: ExtractionMethod.ocr),
+        developer: await developer(on: true),
+      );
+      await _openDetails(tester);
+      await tester.tap(find.text('Show read text'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ReadTextScreen), findsOneWidget);
+      expect(find.textContaining('Developer view'), findsOneWidget);
+      expect(find.text('Method: OCR'), findsOneWidget);
+      expect(find.text('Doctor: Dr. Test Name'), findsOneWidget);
+      expect(find.text('Page two line'), findsOneWidget);
+      expect(find.text('Page 1'), findsOneWidget);
+      expect(find.text('Page 2'), findsOneWidget);
     });
   });
 }

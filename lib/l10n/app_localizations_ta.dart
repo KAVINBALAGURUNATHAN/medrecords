@@ -4947,6 +4947,10 @@ class AppLocalizationsTa extends AppLocalizations {
       'நாளும் மாதமும் இடம் மாறியிருக்கலாம். தேதியைச் சரிபாருங்கள்.';
 
   @override
+  String get rvReasonOcrSplitDate =>
+      'ஸ்கேனில் தேதி பிரிந்து படிக்கப்பட்டது; சரிபாருங்கள்.';
+
+  @override
   String rvReasonDatesDifferAi(String date) {
     return 'ஆப்பின் சொந்த முறையும் AI-யும் வேறு வேறு தேதிகளைக் கண்டன. AI $date எனப் படித்தது. தேதியைச் சரிபாருங்கள்.';
   }
@@ -6092,6 +6096,67 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get cloudAiAskSubtitle =>
       'பக்கப் படங்கள் இந்த போனை விட்டுச் செல்லும் முன், என்ன அனுப்பப்படும், யாருக்கு என்று காட்டு (பரிந்துரைக்கப்படுகிறது).';
+
+  @override
+  String get devModeOn => 'டெவலப்பர் விருப்பங்கள் இயக்கப்பட்டன';
+
+  @override
+  String get devModeOff => 'டெவலப்பர் விருப்பங்கள் நிறுத்தப்பட்டன';
+
+  @override
+  String get devShowReadText => 'படித்த எழுத்தைக் காட்டு';
+
+  @override
+  String get devReadTextTitle => 'படித்த எழுத்து';
+
+  @override
+  String get devReadTextWarning =>
+      'டெவலப்பர் பார்வை — மருத்துவ விவரங்கள் உள்ளன. இது இந்த போனிலேயே இருக்கும்; எதுவும் அனுப்பப்படாது.';
+
+  @override
+  String get devReadTextStoredNote =>
+      'பதிவுடன் சேமித்த எழுத்து (மருத்துவமனை அடையாள எண்கள் நீக்கப்பட்டன).';
+
+  @override
+  String get devReadTextMethodPdf => 'முறை: PDF எழுத்து';
+
+  @override
+  String get devReadTextMethodOcr => 'முறை: OCR';
+
+  @override
+  String devReadTextQuality(int percent) {
+    return 'எழுத்துத் தரம்: $percent%';
+  }
+
+  @override
+  String devReadTextPages(int read, int total) {
+    return 'பக்கங்கள்: $total-இல் $read';
+  }
+
+  @override
+  String devReadTextLines(int count) {
+    return 'வரிகள்: $count';
+  }
+
+  @override
+  String devReadTextLowConfidence(int count) {
+    return 'குறியிட்டவை: OCR உறுதியாக இல்லாத வரிகள் ($count)';
+  }
+
+  @override
+  String devReadTextPage(int page) {
+    return 'பக்கம் $page';
+  }
+
+  @override
+  String get devReadTextEmpty =>
+      'இந்த ஆவணத்திலிருந்து எழுத்து எதுவும் படிக்கப்படவில்லை.';
+
+  @override
+  String get devCopyAll => 'எல்லாவற்றையும் நகலெடு';
+
+  @override
+  String get devTextCopied => 'எழுத்து நகலெடுக்கப்பட்டது';
 
   @override
   String get todayTitle => 'இன்று';

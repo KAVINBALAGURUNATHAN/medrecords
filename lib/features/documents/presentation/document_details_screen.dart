@@ -20,6 +20,8 @@ import '../../people/presentation/identity_widgets.dart';
 import '../../people/presentation/person_widgets.dart';
 import '../../trends/presentation/trends_screen.dart';
 import 'document_viewer_screen.dart';
+import 'read_text_screen.dart';
+import '../../processing/domain/text_extraction.dart';
 import 'review_document_screen.dart';
 import 'widgets/discharge_summary_section.dart';
 import 'widgets/document_card.dart';
@@ -170,6 +172,25 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
     }
   }
 
+  /// Developer view of [MedicalDocument.extractedText] (identifiers
+  /// already removed when it was saved).
+  void _showReadText() {
+    final doc = _doc;
+    final text = doc.extractedText ?? '';
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => ReadTextScreen(
+        text: text,
+        stored: true,
+        method: switch (doc.extractionSource) {
+          ExtractionSource.pdfText => ExtractionMethod.pdfText,
+          ExtractionSource.ocr => ExtractionMethod.ocr,
+          ExtractionSource.manual || null => null,
+        },
+        quality: text.trim().isEmpty ? null : textQuality(text),
+      ),
+    ));
+  }
+
   @override
   Widget build(BuildContext context) {
     final doc = _doc;
@@ -209,8 +230,20 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
             PopupMenuButton<String>(
               tooltip: context.l10n.detMoreOptions,
               icon: const Icon(AppIcons.moreVert, color: AppColors.primary),
-              onSelected: (_) => _confirmDelete(),
+              onSelected: (value) => value == 'readText' ? _showReadText() : _confirmDelete(),
               itemBuilder: (context) => [
+                // Hidden developer options only: the text saved with the record.
+                if (AppScope.of(context).developer?.enabled ?? false)
+                  PopupMenuItem<String>(
+                    value: 'readText',
+                    child: Row(
+                      children: [
+                        const Icon(AppIcons.developerMode, color: AppColors.primary),
+                        const SizedBox(width: AppSpacing.md),
+                        Flexible(child: Text(context.l10n.devShowReadText)),
+                      ],
+                    ),
+                  ),
                 PopupMenuItem<String>(
                   value: 'delete',
                   child: Row(

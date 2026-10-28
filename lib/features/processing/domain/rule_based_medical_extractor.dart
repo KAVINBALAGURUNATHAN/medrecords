@@ -81,8 +81,10 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
             : !date.labelled
                 ? ExtractedField.uncertain(date.value,
                     reason: currentL10n.rvReasonUnlabelledDate)
-                : _twoDigitYearCheck(check.date(date.value, date.sourceLine), date.sourceLine,
-                    futureAllowed: type == DocumentType.appointment);
+                : _splitDateCheck(
+                    _twoDigitYearCheck(check.date(date.value, date.sourceLine), date.sourceLine,
+                        futureAllowed: type == DocumentType.appointment),
+                    date.sourceLine);
     var dateKind = date == null ? null : DocumentDateKind.fromPrintedLabel(date.label);
     // A discharge summary with no printed document date: its discharge
     // date ("DOD") is the date on it, also over a date read without a label.
@@ -234,7 +236,7 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
           source: v,
         );
       }
-      return (field: check.date(d.$1, v), source: v);
+      return (field: _splitDateCheck(check.date(d.$1, v), v), source: v);
     }
     return (field: const ExtractedField.missing(), source: null);
   }
@@ -802,7 +804,7 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
     final d = v == null ? null : _parseDate(v);
     if (d == null) return const ExtractedField.missing();
     if (d.$2) return ExtractedField.uncertain(d.$1, reason: currentL10n.rvReasonDaySwap);
-    return _twoDigitYearCheck(check.date(d.$1, v!), v, futureAllowed: false);
+    return _splitDateCheck(_twoDigitYearCheck(check.date(d.$1, v!), v, futureAllowed: false), v);
   }
 
   static String? _patient(Map<String, String> fields) {
@@ -1019,6 +1021,8 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
         final name = part.split(RegExp(r'\s+Dr\b')).first.trim();
         if (name.length <= 60 &&
             _orgWord.hasMatch(_ocrLetters(name)) &&
+            // A bracket torn from its pair ("Dis)EPARTMENT"): OCR noise.
+            !_strayCloseBracket.hasMatch(name) &&
             // "Lab No", "Lab Technician" are fields, not the organisation.
             !RegExp(r'\b(No|ID|Number|Technician|Incharge)\b', caseSensitive: false).hasMatch(name)) {
           return name;
@@ -1046,13 +1050,17 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
   /// medical centre or institute; otherwise [line] as it is.
   static String _letterheadHead(String line) {
     final m = _letterheadTail.firstMatch(line);
-    if (m == null || m.start == 0) return line;
+    // "X Hospital ettiar Charitable Trust)," (the "(A Unit of" lost).
+    if (m == null || m.start == 0) return FieldRelevanceClassifier.hospitalBeforeTrust(line) ?? line;
     final head = line.substring(0, m.start).trim();
     return RegExp(r'\b(?:Hospitals?|Medical\s+Cent(?:re|er)|Institute)\b', caseSensitive: false)
             .hasMatch(_ocrLetters(head))
         ? head
         : line;
   }
+
+  /// A ")" with no "(" before it: OCR tore the bracket from its pair.
+  static final _strayCloseBracket = RegExp(r'^[^(]*\)');
 
   static final _performedAt = RegExp(r'\b(?:[Pp]erformed|[Pp]rocessed|[Tt]ested)\s+at\s+([A-Z][^,;|]*?)\s*(?:[,;|]|$)');
   static final _companyWord = RegExp(r'\b(?:Ltd|Limited|Pvt|Private|LLP|LLC|Inc)\b\.?', caseSensitive: false);
@@ -1113,7 +1121,10 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
   static String? hospitalNameOnLine(String line) {
     var t = line.replaceAll(RegExp(r'\s+'), ' ').trim().replaceFirst(_leadingTitle, '');
     t = t.replaceFirst(RegExp(r'^[^A-Za-z0-9(]+'), '').replaceFirst(RegExp(r'[^A-Za-z0-9.)]+$'), '');
+    t = FieldRelevanceClassifier.hospitalBeforeTrust(t) ?? t;
     if (t.isEmpty || t.length > 70 || RegExp(r'^\d').hasMatch(t)) return null;
+    // A bracket OCR tore from its pair ("Dis)EPARTMENT"): noise, not a name.
+    if (_strayCloseBracket.hasMatch(t)) return null;
     if (!_hospitalWord.hasMatch(_ocrLetters(t))) return null;
     if (_notHospitalLine.hasMatch(t)) return null;
     final words = t.split(' ');
@@ -1346,6 +1357,8 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
           }
         }
       }
+      // "20.06.2 024": OCR split it, so never certain.
+      if (_repairedDate(line) case final d?) add(d.$1, true);
     }
     return out;
   }
@@ -1353,7 +1366,46 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
   /// [parseFirstDate], also reading an OCR date with look-alike letters
   /// ("l5/09/2O26"). The source line keeps the letters, so the checker
   /// makes such a date UNCERTAIN; one that still does not parse gives null.
-  static (DateTime, bool)? _parseDate(String s) => parseFirstDate(s) ?? parseFirstDate(_Lookalike.digits(s));
+  /// A date OCR split ([_repairedDate]) comes first, so "20.06.20 24" is
+  /// never read as 20.06.2020.
+  static (DateTime, bool)? _parseDate(String s) =>
+      _repairedDate(s) ?? parseFirstDate(s) ?? parseFirstDate(_Lookalike.digits(s));
+
+  /// A numeric date OCR split with one space inside its 4-digit year
+  /// ("20.06.2 024", "20.06.20 24", "20.06.202 4") or beside a separator
+  /// ("20 .06.2024", "20. 06. 2024"). Only digits, one separator and single
+  /// spaces are joined, so a label or value next to it ("2 024 DOD:") is
+  /// never taken in; a time after it ("20.06.20 15:30") is not a year.
+  static final _splitDate = RegExp(
+      r'(?<![\d./\-])(\d{1,2}) ?([./\-]) ?(\d{1,2}) ?\2 ?(\d \d{3}|\d{2} \d{2}|\d{3} \d|\d{4})(?![\d:]|[./\-]\d)');
+
+  /// The first [_splitDate] in [s] that has a space to repair and reads as a
+  /// real date with a 4-digit year, when no clean date is written before it.
+  static RegExpMatch? _splitDateMatch(String s) {
+    for (final m in _splitDate.allMatches(s)) {
+      if (!m[0]!.contains(' ')) continue;
+      final clean = _firstDate(s);
+      if (clean != null && clean.start < m.start) return null;
+      if (parseFirstDate(m[0]!.replaceAll(' ', '')) != null) return m;
+    }
+    return null;
+  }
+
+  /// The date [_splitDateMatch] reads, with its ambiguity flag.
+  static (DateTime, bool)? _repairedDate(String s) {
+    final m = _splitDateMatch(s);
+    return m == null ? null : parseFirstDate(m[0]!.replaceAll(' ', ''));
+  }
+
+  static String get splitDateReason => currentL10n.rvReasonOcrSplitDate;
+
+  /// [field] (read from [source]) made UNCERTAIN when its date is one OCR
+  /// split ("20.06.2 024"): the repair may be wrong.
+  static ExtractedField<DateTime> _splitDateCheck(ExtractedField<DateTime> field, String? source) {
+    final d = field.value;
+    if (d == null || field.isUncertain || source == null) return field;
+    return _repairedDate(source)?.$1 == d ? ExtractedField.uncertain(d, reason: splitDateReason) : field;
+  }
 
   /// "DOB: 12/03/1980", "Date of Birth 12 Mar 1980": a birth date is never
   /// the document date, so it is blanked out before looking for dates.

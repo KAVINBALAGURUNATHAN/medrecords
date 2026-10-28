@@ -449,9 +449,41 @@ class FieldRelevanceClassifier {
           ?.start,
     ].where((c) => c > 0);
     if (cuts.isNotEmpty) t = t.substring(0, cuts.reduce((a, b) => a < b ? a : b));
+    t = hospitalBeforeTrust(t) ?? t;
     t = t.replaceAll(RegExp(r'[\s,;|\-–:(]+$'), '').trim();
     if (t.isEmpty || !RegExp('[A-Za-z]{3}').hasMatch(t)) return null;
     if (isBranding(t)) return null;
     return t;
+  }
+
+  /// Words that end a hospital's name.
+  static final _hospitalNameEnd = RegExp(
+    r'\b(?:Hospitals?|Clinic|Medical\s+Cent(?:re|er)|Institute|Nursing\s+Home|Healthcare)\b',
+    caseSensitive: false,
+  );
+
+  /// A trust / owner fragment after the name, or a stray ")" left when OCR
+  /// lost the "(" of "(A Unit of ... Trust)".
+  static final _trustFragment = RegExp(
+    r'\b(?:Trust|Charitable|Educational|Unit\s+of|Society|Foundation|Ltd|Pvt)\b|\)',
+    caseSensitive: false,
+  );
+
+  /// The hospital name when [line] goes on into a trust / owner fragment
+  /// ("X Super Speciality Hospital ettiar Charitable and Educatianal
+  /// Trust)," -> "X Super Speciality Hospital"): the shortest prefix ending
+  /// with a hospital word, only when it has two words or more and no digits
+  /// or brackets. A legal name ending in "Pvt Ltd" is kept whole (null).
+  static String? hospitalBeforeTrust(String line) {
+    final end = _hospitalNameEnd.firstMatch(line);
+    if (end == null) return null;
+    final tail = line.substring(end.end).trim();
+    if (!_trustFragment.hasMatch(tail) ||
+        RegExp(r'^(?:\(?\s*P\s*\)|Pvt\.?|Private)?\s*(?:Ltd|Limited)\.?$', caseSensitive: false).hasMatch(tail)) {
+      return null;
+    }
+    final name = line.substring(0, end.end).trim();
+    if (RegExp(r'[\d()]').hasMatch(name) || name.split(RegExp(r'\s+')).length < 2) return null;
+    return name;
   }
 }

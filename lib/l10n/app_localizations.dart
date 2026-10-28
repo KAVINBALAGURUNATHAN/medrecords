@@ -7718,6 +7718,12 @@ abstract class AppLocalizations {
   /// **'Day and month could be swapped. Check the date.'**
   String get rvReasonDaySwap;
 
+  /// No description provided for @rvReasonOcrSplitDate.
+  ///
+  /// In en, this message translates to:
+  /// **'OCR split the date; check it'**
+  String get rvReasonOcrSplitDate;
+
   /// No description provided for @rvReasonDatesDifferAi.
   ///
   /// In en, this message translates to:
@@ -9559,6 +9565,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show what will be sent and to whom before page pictures leave this phone (recommended).'**
   String get cloudAiAskSubtitle;
+
+  /// No description provided for @devModeOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer options on'**
+  String get devModeOn;
+
+  /// No description provided for @devModeOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer options off'**
+  String get devModeOff;
+
+  /// No description provided for @devShowReadText.
+  ///
+  /// In en, this message translates to:
+  /// **'Show read text'**
+  String get devShowReadText;
+
+  /// No description provided for @devReadTextTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Read text'**
+  String get devReadTextTitle;
+
+  /// Developer-only viewer banner.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer view — contains medical text. It stays on this phone; nothing is sent.'**
+  String get devReadTextWarning;
+
+  /// No description provided for @devReadTextStoredNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Text saved with the record (hospital ID numbers removed).'**
+  String get devReadTextStoredNote;
+
+  /// No description provided for @devReadTextMethodPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Method: PDF text'**
+  String get devReadTextMethodPdf;
+
+  /// No description provided for @devReadTextMethodOcr.
+  ///
+  /// In en, this message translates to:
+  /// **'Method: OCR'**
+  String get devReadTextMethodOcr;
+
+  /// No description provided for @devReadTextQuality.
+  ///
+  /// In en, this message translates to:
+  /// **'Text quality: {percent}%'**
+  String devReadTextQuality(int percent);
+
+  /// No description provided for @devReadTextPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages: {read} of {total}'**
+  String devReadTextPages(int read, int total);
+
+  /// No description provided for @devReadTextLines.
+  ///
+  /// In en, this message translates to:
+  /// **'Lines: {count}'**
+  String devReadTextLines(int count);
+
+  /// No description provided for @devReadTextLowConfidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlighted: OCR was unsure ({count} lines)'**
+  String devReadTextLowConfidence(int count);
+
+  /// No description provided for @devReadTextPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page}'**
+  String devReadTextPage(int page);
+
+  /// No description provided for @devReadTextEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No text was read from this document.'**
+  String get devReadTextEmpty;
+
+  /// No description provided for @devCopyAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy all'**
+  String get devCopyAll;
+
+  /// No description provided for @devTextCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Text copied to the clipboard'**
+  String get devTextCopied;
 
   /// No description provided for @todayTitle.
   ///
