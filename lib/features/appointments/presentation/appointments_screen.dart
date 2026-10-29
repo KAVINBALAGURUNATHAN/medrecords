@@ -69,7 +69,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> with ActivePers
             body = const LoadingState();
           } else {
             final people = _people == null ? null : (peopleSnap.data ?? const <Person>[]);
-            if (people != null && _person.personId != null && peopleSnap.hasData && !people.any((p) => p.id == _person.personId)) {
+            if (people != null && peopleSnap.hasData && needsReconcile(people)) {
               reconcilePeople(people);
             }
             final names = {for (final p in people ?? const <Person>[]) p.id: p.displayName};

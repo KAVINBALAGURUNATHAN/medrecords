@@ -123,3 +123,35 @@ abstract interface class DocumentRepository {
   /// Removes the record, its structured details and its stored file.
   Future<void> delete(MedicalDocument document);
 }
+
+/// An Unassigned record whose printed patient name matches exactly one
+/// family member (see `autoOwner`).
+class OwnerSuggestion {
+  const OwnerSuggestion({required this.documentId, required this.person, required this.documentName});
+
+  final int documentId;
+  final Person person;
+
+  /// The patient name stored on the record (as printed / confirmed).
+  final String documentName;
+
+  @override
+  String toString() => 'OwnerSuggestion(doc $documentId -> person ${person.id})';
+}
+
+/// Links records saved Unassigned (for example imported before the family
+/// member was added) to the one family member their printed patient name
+/// matches. Only the stored patient name is evidence, never the selected
+/// person; records that already have a person are never touched.
+abstract interface class UnassignedOwnerMatcher {
+  /// Unassigned records with a stored patient name that matches exactly one
+  /// current family member. Ambiguous names (several members) and names
+  /// matching nobody are left out. Nothing is changed.
+  Future<List<OwnerSuggestion>> suggestOwnersForUnassigned();
+
+  /// Assigns every record of [suggestOwnersForUnassigned] to its member
+  /// (identity-checked as a verified match, in one transaction; a record
+  /// that got a person in the meantime is skipped). Returns the records
+  /// linked; running it again links nothing new.
+  Future<List<OwnerSuggestion>> linkUnassignedByPrintedName();
+}

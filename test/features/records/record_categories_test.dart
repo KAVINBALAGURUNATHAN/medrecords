@@ -60,12 +60,11 @@ void main() {
     expect(db.documents.$columns.map((c) => c.name), isNot(contains('category')));
   });
 
-  test('empty database: every category is zero, no family summary rows', () async {
+  test('empty database: every category is zero', () async {
     await db.delete(db.people).go();
     final counts = await browser.categoryCounts(PersonFilter.unassigned);
     expect(counts.keys, RecordCategory.values);
     expect(counts.values, everyElement(0));
-    expect(await browser.everyoneSummary(), isEmpty);
     expect(await browser.entries(PersonFilter.unassigned), isEmpty);
   });
 
@@ -148,8 +147,8 @@ void main() {
     expect(unassigned[RecordCategory.vaccinations], 1);
     expect(unassigned[RecordCategory.otherDocuments], 1, reason: 'no person is not the same as no category');
 
-    final everyone = await browser.everyoneSummary();
-    expect(everyone.map((s) => (s.personId, s.total)), [(1, 4), (2, 1), (null, 2)]);
+    int total(Map<RecordCategory, int> c) => c.values.fold(0, (a, b) => a + b);
+    expect([for (final f in [p1, p2, PersonFilter.unassigned]) total(await browser.categoryCounts(f))], [4, 1, 2]);
   });
 
   test('assigning a record moves its count to the person; the category stays', () async {

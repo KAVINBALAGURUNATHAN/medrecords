@@ -4,12 +4,13 @@ import '../../../app_scope.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../l10n/l10n.dart';
+import '../../documents/domain/document_repository.dart';
 import '../application/active_person.dart';
 import '../domain/person.dart';
 import '../domain/person_repository.dart';
 import 'person_widgets.dart';
 
-/// For screens that show one person's (or everyone's) items: whose items to
+/// For screens that show one person's (or the unassigned) items: whose items to
 /// show comes from the app-wide [ActivePerson], so every tab follows the
 /// same choice. A screen opened for a particular person (e.g. Trends from a
 /// record) starts with [overridePerson] until the user picks someone else.
@@ -33,11 +34,16 @@ mixin ActivePersonState<T extends StatefulWidget> on State<T> {
     notifier?.select(filter);
   }
 
-  /// Falls back to everyone when the shown person was removed. Call only
-  /// with the loaded list (not an empty placeholder).
+  /// Whether the shown person must be settled again with [people] (see
+  /// [ActivePerson.resolve]): removed, or not chosen yet.
+  bool needsReconcile(List<Person> people) => ActivePerson.resolve(activePerson, people) != activePerson;
+
+  /// Falls back to the default person ([ActivePerson.resolve]) when the
+  /// shown person was removed or none is chosen yet. Call only with the
+  /// loaded list (not an empty placeholder).
   void reconcilePeople(List<Person> people) {
-    final id = _override?.personId;
-    if (id != null && !people.any((p) => p.id == id)) _override = PersonFilter.all;
+    final override = _override;
+    if (override != null && ActivePerson.resolve(override, people) != override) _override = null;
     _activeNotifier?.reconcile(people);
   }
 
@@ -62,9 +68,48 @@ mixin ActivePersonState<T extends StatefulWidget> on State<T> {
   }
 }
 
-/// "Viewing: Everyone" / "Viewing: Kanimozhi" for a filter.
+/// "Viewing: Kanimozhi" / "Viewing: Unassigned" for a filter.
 String activePersonName(PersonFilter filter, List<Person> people, AppLocalizations l) =>
-    personFilterLabel(filter, people, allLabel: l.peopleEveryone, l10n: l);
+    personFilterLabel(filter, people, l10n: l);
+
+/// Whether the Unassigned choice is offered: while records without a
+/// person exist, when there are no family members, or while it is chosen.
+bool offerUnassigned({required List<Person> people, required bool hasUnassigned, required PersonFilter selected}) =>
+    people.isEmpty || hasUnassigned || selected.isUnassigned;
+
+/// Builds with whether any record is saved Unassigned (updates by itself).
+class UnassignedRecordsBuilder extends StatefulWidget {
+  const UnassignedRecordsBuilder({super.key, required this.builder});
+
+  final Widget Function(BuildContext context, bool hasUnassigned) builder;
+
+  @override
+  State<UnassignedRecordsBuilder> createState() => _UnassignedRecordsBuilderState();
+}
+
+class _UnassignedRecordsBuilderState extends State<UnassignedRecordsBuilder> {
+  DocumentRepository? _documents;
+  Stream<bool>? _stream;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final documents = AppScope.of(context).documents;
+    if (!identical(documents, _documents)) {
+      _documents = documents;
+      _stream = documents
+          .watchSummaries(person: PersonFilter.unassigned)
+          .map((d) => d.isNotEmpty)
+          .distinct();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => StreamBuilder<bool>(
+        stream: _stream,
+        builder: (context, snap) => widget.builder(context, snap.data ?? false),
+      );
+}
 
 /// Under the "Viewing" pill while Unassigned is shown: says plainly what
 /// the list is ("Viewing: Unassigned — records not yet assigned to a family
@@ -138,7 +183,7 @@ class _FilterAvatar extends StatelessWidget {
         width: size,
         height: size,
         decoration: const BoxDecoration(color: AppColors.lightBlue, shape: BoxShape.circle),
-        child: Icon(filter.isAll ? AppIcons.groups : AppIcons.help, color: AppColors.primary, size: size * 0.6),
+        child: Icon(AppIcons.help, color: AppColors.primary, size: size * 0.6),
       ),
     );
   }
@@ -239,9 +284,9 @@ class ActivePersonBar extends StatelessWidget {
   }
 }
 
-/// Everyone, each family member (initial, name, relation), Unassigned,
-/// "Add family member" and "Edit people". Resolves to the choice, or null
-/// when dismissed. A person added here is chosen at once.
+/// Each family member (initial, name, relation), Unassigned (see
+/// [offerUnassigned]), "Add family member" and "Edit people". Resolves to
+/// the choice, or null when dismissed. A person added here is chosen at once.
 Future<PersonFilter?> showActivePersonSheet(
   BuildContext context, {
   required List<Person> people,
@@ -252,7 +297,8 @@ Future<PersonFilter?> showActivePersonSheet(
     sheetAnimationStyle: AppMotion.sheetStyle,
     context: context,
     isScrollControlled: true,
-    builder: (sheetContext) => StreamBuilder<List<Person>>(
+    builder: (sheetContext) => UnassignedRecordsBuilder(
+      builder: (context, hasUnassigned) => StreamBuilder<List<Person>>(
       stream: repository?.watchAll(),
       initialData: people,
       builder: (context, snapshot) {
@@ -288,7 +334,6 @@ Future<PersonFilter?> showActivePersonSheet(
                   style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
                 ),
               ),
-              option(PersonFilter.all, l.peopleEveryone, l.peopleEveryoneHint),
               for (final p in list)
                 option(
                   PersonFilter.person(p.id),
@@ -299,7 +344,8 @@ Future<PersonFilter?> showActivePersonSheet(
                     _ => null,
                   },
                 ),
-              option(PersonFilter.unassigned, l.peopleUnassigned, l.peopleUnassignedHint),
+              if (offerUnassigned(people: list, hasUnassigned: hasUnassigned, selected: selected))
+                option(PersonFilter.unassigned, l.peopleUnassigned, l.peopleUnassignedHint),
               if (repository != null) ...[
                 const Divider(height: 8),
                 ListTile(
@@ -329,6 +375,7 @@ Future<PersonFilter?> showActivePersonSheet(
           ),
         );
       },
+    ),
     ),
   );
 }

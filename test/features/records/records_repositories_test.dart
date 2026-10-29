@@ -380,11 +380,12 @@ void main() {
       expect(unassigned[RecordCategory.labReports], 1);
       expect(unassigned.values.reduce((a, b) => a + b), 1);
 
-      final everyone = await browser.everyoneSummary();
-      expect(everyone.map((p) => (p.personId, p.total)), [(asha.id, 9), (ravi.id, 1), (null, 1)],
+      int total(Map<RecordCategory, int> c) => c.values.fold(0, (a, b) => a + b);
+      final ashaCounts = await browser.categoryCounts(PersonFilter.person(asha.id));
+      expect([total(ashaCounts), total(await browser.categoryCounts(PersonFilter.person(ravi.id))), total(unassigned)], [9, 1, 1],
           reason: 'scheduled visits are not counted');
-      expect(everyone.first.counts[RecordCategory.otherDocuments], 1);
-      expect(everyone.first.counts[RecordCategory.consultations], 1);
+      expect(ashaCounts[RecordCategory.otherDocuments], 1);
+      expect(ashaCounts[RecordCategory.consultations], 1);
     });
 
     test('entries carry extraction source and the linked visit', () async {

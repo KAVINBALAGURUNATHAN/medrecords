@@ -178,18 +178,6 @@ class FakeRecordsBrowser implements RecordsBrowser {
   }
 
   @override
-  Future<List<PersonCategorySummary>> everyoneSummary() async {
-    final ids = <int?>{...w.personIds, for (final d in w.docs) d.personId, for (final a in w.appointments) a.personId};
-    final sorted = ids.whereType<int>().toList()..sort();
-    return [
-      for (final id in sorted)
-        PersonCategorySummary(personId: id, counts: await categoryCounts(PersonFilter.person(id))),
-      if (ids.contains(null))
-        PersonCategorySummary(personId: null, counts: await categoryCounts(PersonFilter.unassigned)),
-    ];
-  }
-
-  @override
   Future<List<HospitalBucket>> hospitalsIn(PersonFilter filter, RecordCategory category) async =>
       hospitalBucketsOf(w.entries(filter, category: category));
 

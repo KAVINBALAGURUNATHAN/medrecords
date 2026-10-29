@@ -358,9 +358,11 @@ void main() {
       expect(find.text('No reminder'), findsNWidgets(2));
       expect(find.text('Time not set'), findsOneWidget);
       expect(find.text('View'), findsNWidgets(3));
-      // Everyone belongs to Asha here; Unassigned shows none.
-      await switchPerson(tester, 'Unassigned');
-      expect(find.textContaining('Dr. '), findsNothing);
+      // Everything belongs to Asha: neither Everyone nor Unassigned is offered.
+      await tester.tap(activePersonPill);
+      await tester.pumpAndSettle();
+      expect(find.descendant(of: find.byType(BottomSheet), matching: find.text('Unassigned')), findsNothing);
+      expect(find.text('Everyone'), findsNothing);
     });
 
     testWidgets('detail view: edit an appointment', (tester) async {

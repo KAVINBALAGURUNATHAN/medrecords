@@ -209,7 +209,7 @@ void main() {
 
     testWidgets('empty app: the dashboard with empty states and no welcome card', (tester) async {
       await _pump(tester);
-      expect(find.text('Today'), findsOneWidget);
+      expect(find.text('Today — Amma'), findsOneWidget, reason: 'opens on the first family member');
       expect(find.text('Friday, 2 October 2026'), findsOneWidget);
       expect(banner, findsNothing);
       expect(find.text(welcome), findsNothing);
@@ -227,12 +227,15 @@ void main() {
       final labels = ['Family', 'Today’s Medicine Reminders', 'Next Appointment'];
       final ys = [for (final l in labels) tester.getTopLeft(find.text(l)).dy];
       expect(ys, orderedEquals([...ys]..sort()));
-      // Everyone is chosen; the person switcher pill is replaced by the card.
+      // The first member is chosen; the person switcher pill is replaced by
+      // the card. No Everyone; no Unassigned without unassigned records.
       expect(find.byKey(const ValueKey('activePersonPill')), findsNothing);
+      expect(find.byKey(const ValueKey('familyChip-all')), findsNothing);
+      expect(find.byKey(const ValueKey('familyChip-unassigned')), findsNothing);
       expect(
-          tester.getSemantics(find.byKey(const ValueKey('familyChip-all'))),
+          tester.getSemantics(find.byKey(const ValueKey('familyChip-1'))),
           matchesSemantics(
-              label: 'Everyone, Selected', isButton: true, isSelected: true, hasSelectedState: true, hasTapAction: true));
+              label: 'Amma, Mother, Selected', isButton: true, isSelected: true, hasSelectedState: true, hasTapAction: true));
     });
 
     testWidgets('no welcome card when only records exist', (tester) async {
@@ -343,27 +346,23 @@ void main() {
     expect(find.text('No upcoming appointments'), findsNothing);
   });
 
-  testWidgets('Everyone: doses grouped by person; tapping a family chip shows only theirs', (tester) async {
+  testWidgets('one person at a time (no Everyone): the first member by default; a family chip switches', (tester) async {
     await _pump(tester, docs: sample, plans: [
       _plan(1, 'Synthetol 500 mg', const [DoseTime(8, 0), DoseTime(21, 30)], personId: 1),
       _plan(2, 'Testamine 10 mg', const [DoseTime(13, 0), DoseTime(18, 0)], personId: 1, dosage: '2 tablets'),
       _plan(3, 'Placebin 5 mg', const [DoseTime(8, 0)], personId: 2),
     ]);
-    // Order on screen: Amma (Mother) group, then Appa (Father).
-    final ammaY = tester.getTopLeft(find.text('Amma (Mother)')).dy;
-    final appaY = tester.getTopLeft(find.text('Appa (Father)')).dy;
-    expect(ammaY, lessThan(appaY));
-    expect(tester.getTopLeft(_doseRow(3, 8)).dy, greaterThan(appaY));
+    expect(find.text('Today — Amma'), findsOneWidget);
+    expect(find.byType(TodayDoseRow), findsNWidgets(4), reason: "Amma's doses only");
+    expect(find.textContaining('Placebin'), findsNothing);
+    expect(find.text('Amma (Mother)'), findsNothing, reason: 'no person groups');
     expect(find.text('2 tablets'), findsNWidgets(2));
-    expect(find.byType(TodayDoseRow), findsNWidgets(5));
 
-    // Family chips: Everyone, Amma, Appa, Unassigned; Amma's relation shown.
+    // Family chips: Amma, Appa, Unassigned (the sample records have no person).
+    expect(find.byKey(const ValueKey('familyChip-all')), findsNothing);
+    expect(find.byKey(const ValueKey('familyChip-unassigned')), findsOneWidget);
     expect(find.descendant(of: find.byKey(const ValueKey('familyChip-1')), matching: find.text('Mother')),
         findsOneWidget);
-    await switchPerson(tester, 'Amma');
-    expect(find.text('Today — Amma'), findsOneWidget);
-    expect(find.textContaining('Placebin'), findsNothing);
-    expect(find.text('Amma (Mother)'), findsNothing, reason: 'no person groups for one person');
     final chip = find.byKey(const ValueKey('familyChip-1'));
     expect(find.descendant(of: chip, matching: find.byIcon(AppIcons.checkCircle)), findsOneWidget);
     expect(tester.getSemantics(chip), matchesSemantics(label: 'Amma, Mother, Selected', isButton: true, isSelected: true,
@@ -468,7 +467,7 @@ void main() {
 
   testWidgets('a dose not marked within 2 hours shows a Missed pill (words + icon)', (tester) async {
     setTestToday(DateTime(2026, 10, 2, 10, 30));
-    await _pump(tester, docs: sample, plans: [_plan(1, 'Synthetol 500 mg', const [DoseTime(8, 0)])]);
+    await _pump(tester, docs: sample, plans: [_plan(1, 'Synthetol 500 mg', const [DoseTime(8, 0)], personId: 1)]);
     expect(_inRow(1, 8, 'Missed'), findsOneWidget);
     expect(find.descendant(of: _doseRow(1, 8), matching: find.byIcon(AppIcons.schedule)), findsOneWidget);
     // It can still be marked.
@@ -482,7 +481,7 @@ void main() {
         DoseEntry(id: day, planId: 1, scheduledAt: DateTime(2026, 9, day, 8), status: DoseStatus.taken),
       DoseEntry(id: 40, planId: 1, scheduledAt: DateTime(2026, 10, 1, 8), status: DoseStatus.skipped),
     ];
-    await _pump(tester, docs: sample, plans: [_plan(1, 'Synthetol 500 mg', const [DoseTime(8, 0)])], entries: entries);
+    await _pump(tester, docs: sample, plans: [_plan(1, 'Synthetol 500 mg', const [DoseTime(8, 0)], personId: 1)], entries: entries);
     expect(find.text('5 of 6 doses taken in the last 7 days'), findsOneWidget);
   });
 
@@ -518,7 +517,7 @@ void main() {
     expect(find.text('Mon, 5 Oct 2026'), findsOneWidget);
     expect(find.text('10:30 AM'), findsOneWidget);
     expect(find.text('Dr Synthetic'), findsOneWidget);
-    expect(find.text('For Amma'), findsOneWidget);
+    expect(find.text('For Amma'), findsNothing, reason: 'one person is shown: no "For" label');
     final details = find.widgetWithText(FilledButton, 'View Details');
     expect(details, findsOneWidget);
     expect(tester.getSize(details).height, greaterThanOrEqualTo(48));
@@ -606,6 +605,7 @@ void main() {
           kind: ReminderKind.repeatTest,
           title: 'Repeat: Synthetic blood test',
           dueAt: DateTime(2026, 10, 10, 9),
+          personId: 1,
           createdAt: DateTime(2026, 9, 1),
         ),
       ]);
@@ -691,6 +691,7 @@ void main() {
         kind: ReminderKind.repeatTest,
         title: 'Repeat: Synthetic blood test',
         dueAt: DateTime(2026, 10, 10, 9),
+        personId: 1,
         createdAt: DateTime(2026, 9, 1),
       ),
       Reminder(
@@ -698,6 +699,7 @@ void main() {
         kind: ReminderKind.repeatTest,
         title: 'Repeat: Far away test',
         dueAt: DateTime(2026, 11, 30, 9),
+        personId: 1,
         createdAt: DateTime(2026, 9, 1),
       ),
       Reminder(
@@ -705,6 +707,7 @@ void main() {
         kind: ReminderKind.custom,
         title: 'Something else',
         dueAt: DateTime(2026, 10, 4, 9),
+        personId: 1,
         createdAt: DateTime(2026, 9, 1),
       ),
     ]);
@@ -780,7 +783,7 @@ void main() {
           plans: [
             _plan(1, 'Synthetol 500 mg with a rather long medicine name', const [DoseTime(8, 0), DoseTime(20, 0)],
                 personId: 1, dosage: '1 tablet after food'),
-            _plan(2, 'Placebin 5 mg', const [DoseTime(6, 0)], personId: 2),
+            _plan(2, 'Placebin 5 mg', const [DoseTime(6, 0)], personId: 1),
           ],
           appointments: [
             Appointment(
@@ -807,7 +810,7 @@ void main() {
           expect(r.height, greaterThanOrEqualTo(48));
           expect(r.right, lessThanOrEqualTo(width));
         }
-        for (final key in ['todayAddMember', 'todayMedicinesViewAll', 'todayAppointmentsViewAll', 'familyChip-all']) {
+        for (final key in ['todayAddMember', 'todayMedicinesViewAll', 'todayAppointmentsViewAll', 'familyChip-1']) {
           final f = find.byKey(ValueKey(key));
           expect(tester.getSize(f).height, greaterThanOrEqualTo(48), reason: key);
           expect(tester.getTopRight(f).dx, lessThanOrEqualTo(width), reason: key);

@@ -56,9 +56,10 @@ void main() {
         expect(tester.takeException(), isNull);
       });
 
-      testWidgets('family list', (tester) async {
+      testWidgets('default person (no Everyone family list)', (tester) async {
         await pump(tester, const RecordsTab());
-        expect(find.byKey(const ValueKey('familyRow-1')), findsOneWidget);
+        expect(find.byKey(const ValueKey('familyRow-1')), findsNothing);
+        expect(find.byType(RecordsModeSwitch), findsOneWidget, reason: 'the categories of the first member');
         await scrollAll(tester);
         expect(tester.takeException(), isNull);
       });

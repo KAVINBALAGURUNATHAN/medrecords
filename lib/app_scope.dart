@@ -12,6 +12,7 @@ import 'features/medicines/domain/dose_log_repository.dart';
 import 'features/medicines/domain/medicines_repository.dart';
 import 'features/onboarding/application/onboarding_settings.dart';
 import 'features/people/application/active_person.dart';
+import 'features/people/application/owner_backfill.dart';
 import 'features/people/domain/person_repository.dart';
 import 'features/records/application/records_filter.dart';
 import 'features/records/application/records_view_mode.dart';
@@ -49,6 +50,7 @@ class AppScope extends InheritedWidget {
     this.recordsBrowser,
     this.onboarding,
     this.developer,
+    this.ownerBackfill,
     this.picker = const DocumentPicker(),
     this._activePerson,
     this._recordsView,
@@ -122,6 +124,10 @@ class AppScope extends InheritedWidget {
   /// Hidden developer options ("Show read text"). Null: never shown.
   final DeveloperSettings? developer;
 
+  /// Links Unassigned records to a newly added family member by the
+  /// printed patient name; its notice is shown once on the home screen.
+  final OwnerBackfill? ownerBackfill;
+
   final ActivePerson? _activePerson;
   final RecordsViewMode? _recordsView;
 
@@ -160,6 +166,7 @@ class AppScope extends InheritedWidget {
       recordsBrowser != oldWidget.recordsBrowser ||
       onboarding != oldWidget.onboarding ||
       developer != oldWidget.developer ||
+      ownerBackfill != oldWidget.ownerBackfill ||
       processing != oldWidget.processing ||
       shares != oldWidget.shares ||
       medicines != oldWidget.medicines ||

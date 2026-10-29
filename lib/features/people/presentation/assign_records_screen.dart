@@ -12,65 +12,6 @@ import '../domain/person.dart';
 import 'identity_widgets.dart';
 import 'person_widgets.dart';
 
-/// A gentle note on Records (everyone shown): "3 records are not assigned
-/// to anyone · Assign". Closable.
-class UnassignedRecordsBanner extends StatelessWidget {
-  const UnassignedRecordsBanner({super.key, required this.count, required this.onAssign, required this.onClose});
-
-  final int count;
-  final VoidCallback onAssign;
-  final VoidCallback onClose;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.screen, 4, AppSpacing.screen, 4),
-      child: Container(
-        key: const ValueKey('unassignedBanner'),
-        decoration: BoxDecoration(
-          color: AppColors.lightBlue,
-          borderRadius: BorderRadius.circular(AppTheme.radius),
-          border: Border.all(color: AppColors.border),
-        ),
-        padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                const ExcludeSemantics(child: Icon(AppIcons.info, color: AppColors.primary)),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    l.peopleUnassignedBanner(count),
-                    style: theme.textTheme.bodyLarge?.copyWith(color: AppColors.navy),
-                  ),
-                ),
-                IconButton(
-                  tooltip: l.close,
-                  icon: const Icon(AppIcons.close, color: AppColors.textSecondary),
-                  onPressed: onClose,
-                ),
-              ],
-            ),
-            Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: TextButton.icon(
-                style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-                icon: const Icon(AppIcons.personAdd),
-                label: Text(l.peopleAssign),
-                onPressed: onAssign,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 /// "Assign" on one unassigned record: choose the family member (members
 /// matching the name on the record are suggested), then the same identity
 /// checks as everywhere else (a record naming someone else needs the

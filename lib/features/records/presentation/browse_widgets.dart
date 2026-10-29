@@ -328,6 +328,9 @@ class RecordEntryCard extends StatelessWidget {
         if (!inHospitalDateContext) ...[hospital, entryDateLine(e, l)],
         if (inHospitalDateContext && e.appointmentTime != null) e.appointmentTime!,
         if (e.addedAt != null) l.recAddedOn(formatShortDate(e.addedAt!)),
+        // Unassigned: whose name is printed on it, to help choose the person.
+        if (isDoc && e.personId == null && (e.patientName?.trim().isNotEmpty ?? false))
+          l.recNameOnDocument(e.patientName!.trim()),
       ],
       onTap: () => openRecordEntry(context, e),
       footer: Wrap(

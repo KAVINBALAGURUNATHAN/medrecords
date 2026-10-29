@@ -105,14 +105,15 @@ void main() {
     tall(tester);
     await pumpScreen(tester, plans: [_plan()]);
 
-    expect(find.text('Current medicines'), findsOneWidget);
-    expect(find.text('Self capsule 10 mg'), findsOneWidget);
+    // Opens on the first family member (Test Parent): her prescriptions only.
+    expect(find.text('Self capsule 10 mg'), findsNothing);
     expect(find.text('Recently prescribed'), findsOneWidget);
     expect(find.text('Test tablet 500 mg'), findsOneWidget);
     expect(find.text('Pain gel'), findsOneWidget);
     expect(find.textContaining('As prescribed by Dr. Example on'), findsWidgets);
 
     await switchPerson(tester, 'Test Self');
+    expect(find.text('Current medicines'), findsOneWidget);
     expect(find.text('Self capsule 10 mg'), findsOneWidget);
     expect(find.text('Test tablet 500 mg'), findsNothing);
 
@@ -181,6 +182,7 @@ void main() {
   testWidgets('plan actions: pause, resume, course finished, delete', (tester) async {
     tall(tester);
     final (medicines, _) = await pumpScreen(tester, plans: [_plan()]);
+    await switchPerson(tester, 'Test Self');
 
     await tapVisible(tester, find.byTooltip('Options for Self capsule 10 mg'));
     await tapVisible(tester, find.text('Pause reminders'));
@@ -208,7 +210,7 @@ void main() {
     final soon = DateTime(_today.year, _today.month, _today.day + 3, 9);
     final (medicines, _) = await pumpScreen(tester, reminders: [
       Reminder(id: 1, kind: ReminderKind.followUp, title: 'Follow-up visit with Dr. Example', dueAt: soon, personId: 1, createdAt: _today),
-      Reminder(id: 2, kind: ReminderKind.repeatTest, title: 'Repeat: Kidney panel', dueAt: soon.add(const Duration(days: 30)), createdAt: _today),
+      Reminder(id: 2, kind: ReminderKind.repeatTest, title: 'Repeat: Kidney panel', dueAt: soon.add(const Duration(days: 30)), personId: 1, createdAt: _today),
     ]);
     await tapVisible(tester, find.text('General'));
     expect(find.text('Upcoming'), findsOneWidget);

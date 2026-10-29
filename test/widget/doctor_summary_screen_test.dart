@@ -183,11 +183,12 @@ void main() {
       expect(find.text('Health summary — Test Parent (Mother)'), findsOneWidget);
     });
 
-    testWidgets('with All selected, nobody is preselected; choosing another person works',
+    testWidgets('with no person chosen yet, the first member is preselected; choosing another person works',
         (tester) async {
       await pumpApp(tester, _docs, people: FakePersonRepository(List.of(_people)));
       await openShare(tester);
-      for (final label in ['Test Parent (Mother)', 'Test Self (Me)', 'Unassigned records']) {
+      expect(tester.widget<ListTile>(find.widgetWithText(ListTile, 'Test Parent (Mother)')).selected, isTrue);
+      for (final label in ['Test Self (Me)', 'Unassigned records']) {
         expect(tester.widget<ListTile>(find.widgetWithText(ListTile, label)).selected, isFalse);
       }
       await tester.tap(find.text('Test Self (Me)'));

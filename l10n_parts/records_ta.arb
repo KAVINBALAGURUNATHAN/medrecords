@@ -46,7 +46,6 @@
   "recEmptyHere": "இங்கே பதிவுகள் இல்லை",
   "recEmptyHereHint": "அவை மாற்றப்பட்டிருக்கலாம் அல்லது நீக்கப்பட்டிருக்கலாம்.",
   "recFamilyTitle": "குடும்பம்",
-  "recFamilyHint": "யாருடைய பதிவுகளைப் பார்க்க வேண்டும் என்று தேர்ந்தெடுங்கள்.",
   "recSuggestVisit": "{date} அன்று {hospital}-இல் உள்ள {count} பதிவுகள் ஒரே வருகை போலத் தெரிகின்றன",
   "recLink": "இணை",
   "recLinkConfirmTitle": "இந்தப் பதிவுகளை ஒரே வருகையாக இணைக்கவா?",
@@ -117,5 +116,6 @@
   "recKindConsultation": "டாக்டரைப் பார்த்த தேதி",
   "recKindPrescription": "மருந்துச் சீட்டுத் தேதி",
   "recKindStudy": "ஸ்கேன் எடுத்த தேதி",
-  "recKindDischarge": "டிஸ்சார்ஜ் தேதி"
+  "recKindDischarge": "டிஸ்சார்ஜ் தேதி",
+  "recNameOnDocument": "ஆவணத்தில் உள்ள பெயர்: {name}"
 }

@@ -11,6 +11,7 @@ import '../../documents/domain/document_query.dart';
 import '../../documents/domain/medical_document.dart';
 import '../../documents/presentation/document_details_screen.dart';
 import '../../documents/presentation/widgets/document_card.dart';
+import '../../people/application/active_person.dart';
 import '../../people/domain/person.dart';
 import '../../timeline/presentation/filter_sheet.dart';
 import '../../people/presentation/active_person_widgets.dart';
@@ -150,16 +151,21 @@ class _SearchScreenState extends State<SearchScreen> {
               builder: (context, snapshot) {
                 final people = snapshot.data;
                 _peopleNow = people;
+                // Never everyone's records: settle a not-yet-chosen person.
+                if (people != null && _person.isAll) _chosen = ActivePerson.resolve(_person, people);
                 if (people == null || people.isEmpty) return const SizedBox.shrink();
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 8),
-                  child: PersonSwitcher(
-                    people: people,
-                    selected: _person,
-                    onSelected: (p) {
-                      setState(() => _person = p);
-                      if (_results != null) _run(_controller.text.trim());
-                    },
+                  child: UnassignedRecordsBuilder(
+                    builder: (context, hasUnassigned) => PersonSwitcher(
+                      people: people,
+                      selected: _person,
+                      showUnassigned: offerUnassigned(people: people, hasUnassigned: hasUnassigned, selected: _person),
+                      onSelected: (p) {
+                        setState(() => _person = p);
+                        if (_results != null) _run(_controller.text.trim());
+                      },
+                    ),
                   ),
                 );
               },

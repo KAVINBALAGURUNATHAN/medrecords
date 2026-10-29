@@ -31,7 +31,7 @@ import '../../medicines/presentation/reminder_flows.dart';
 import '../../medicines/presentation/reminder_form_screen.dart' show reminderKindIcon;
 import '../../medicines/presentation/reminder_widgets.dart' show formatDueAt;
 import '../../people/domain/person.dart';
-import '../../people/presentation/active_person_widgets.dart' show ActivePersonState;
+import '../../people/presentation/active_person_widgets.dart' show ActivePersonState, UnassignedRecordsBuilder, offerUnassigned;
 import '../../people/presentation/person_widgets.dart' show addPersonFlow;
 import '../../../l10n/l10n.dart';
 
@@ -181,7 +181,7 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver, 
         (scope.doseLog != null && _doses == null);
     if (loading) return const LoadingState();
     final people = scope.people == null ? null : (_people ?? const <Person>[]);
-    if (people != null && _person.personId != null && _people != null && !people.any((p) => p.id == _person.personId)) {
+    if (people != null && _people != null && needsReconcile(people)) {
       reconcilePeople(people);
     }
     final now = appNow();
@@ -268,19 +268,8 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver, 
         padding: EdgeInsets.zero,
       ));
     } else {
-      // Everyone: one group per family member (in the order they were added).
-      final byPerson = _person.isAll && people.isNotEmpty;
-      final groups = <(String?, List<PlannedDose>)>[];
-      if (byPerson) {
-        for (final p in people) {
-          final list = doses.where((d) => d.plan.personId == p.id).toList();
-          if (list.isNotEmpty) groups.add((p.displayName, list));
-        }
-        final rest = doses.where((d) => !people.any((p) => p.id == d.plan.personId)).toList();
-        if (rest.isNotEmpty) groups.add((l.todayNotAssignedToAnyone, rest));
-      } else {
-        groups.add((null, doses));
-      }
+      // One person (or Unassigned) at a time: a single group.
+      final groups = <(String?, List<PlannedDose>)>[(null, doses)];
       for (final (name, list) in groups) {
         if (name != null) {
           body.add(Padding(
@@ -341,17 +330,7 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver, 
     if (active.isEmpty) return const [];
     final l = context.l10n;
     final entries = _doses ?? const <DoseEntry>[];
-    final groups = <(String?, PersonFilter, List<MedicationPlan>)>[];
-    if (_person.isAll && people.isNotEmpty) {
-      for (final p in people) {
-        final list = plans.where((x) => x.personId == p.id).toList();
-        if (list.any((x) => x.remindsOn(now))) groups.add((p.name, PersonFilter.person(p.id), list));
-      }
-      final rest = plans.where((x) => !people.any((p) => p.id == x.personId)).toList();
-      if (rest.any((x) => x.remindsOn(now))) groups.add((l.todayNotAssigned, PersonFilter.unassigned, rest));
-    } else {
-      groups.add((null, _person, plans));
-    }
+    final groups = <(String?, PersonFilter, List<MedicationPlan>)>[(null, _person, plans)];
     return [
       Padding(padding: const EdgeInsets.fromLTRB(20, AppSpacing.section, 20, 0), child: SectionHeader(l.todayThisWeek)),
       Padding(
@@ -414,9 +393,6 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver, 
               _NextAppointmentPanel(
                 appointment: next,
                 now: now,
-                personName: _person.isAll && next.personId != null
-                    ? people?.where((p) => p.id == next.personId).firstOrNull?.name
-                    : null,
               ),
           ],
         ),
@@ -443,7 +419,6 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver, 
       });
     if (due.isEmpty) return const [];
     final l = context.l10n;
-    final names = {for (final p in people) p.id: p.name};
     return [
       Padding(
         padding: const EdgeInsets.fromLTRB(20, AppSpacing.section, 20, 0),
@@ -470,7 +445,6 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver, 
                   key: ValueKey('todayReminder-${r.id}'),
                   reminder: r,
                   now: now,
-                  personName: _person.isAll ? names[r.personId] : null,
                 ),
               ],
             ],
@@ -1016,8 +990,8 @@ class _ViewAllButton extends StatelessWidget {
     ][personId.abs() % 4];
 
 /// "Family": whose items Today (and every tab) shows, as a row of chips
-/// that scrolls sideways: Everyone, each family member (initial, name,
-/// relation) and Unassigned, as in the person switcher. "Add member" opens
+/// that scrolls sideways: each family member (initial, name, relation) and
+/// Unassigned (see [offerUnassigned]), as in the person switcher. "Add member" opens
 /// the add-family-member dialog.
 class FamilyCard extends StatelessWidget {
   const FamilyCard({
@@ -1094,17 +1068,19 @@ class FamilyCard extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 2, AppSpacing.lg, AppSpacing.md),
               child: Text(l.todayFamilyHint, style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary)),
             ),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  chip(PersonFilter.all, const _SymbolAvatar(AppIcons.groups), l.peopleEveryone, null, 'all'),
-                  for (final p in people)
-                    chip(PersonFilter.person(p.id), _InitialAvatar(person: p), p.name, relationOf(p), '${p.id}'),
-                  chip(PersonFilter.unassigned, const _SymbolAvatar(AppIcons.help), l.peopleUnassigned, null, 'unassigned'),
-                ],
+            UnassignedRecordsBuilder(
+              builder: (context, hasUnassigned) => SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final p in people)
+                      chip(PersonFilter.person(p.id), _InitialAvatar(person: p), p.name, relationOf(p), '${p.id}'),
+                    if (offerUnassigned(people: people, hasUnassigned: hasUnassigned, selected: selected))
+                      chip(PersonFilter.unassigned, const _SymbolAvatar(AppIcons.help), l.peopleUnassigned, null, 'unassigned'),
+                  ],
+                ),
               ),
             ),
           ],
@@ -1379,13 +1355,12 @@ Future<void> showDoseActions(BuildContext context, {required PlannedDose dose, r
 }
 
 /// The next appointment in a light-blue panel: doctor, hospital, date and
-/// time (when set), who it is for, where it came from, and View Details.
+/// time (when set), where it came from, and View Details.
 class _NextAppointmentPanel extends StatelessWidget {
-  const _NextAppointmentPanel({required this.appointment, required this.now, this.personName});
+  const _NextAppointmentPanel({required this.appointment, required this.now});
 
   final Appointment appointment;
   final DateTime now;
-  final String? personName;
 
   @override
   Widget build(BuildContext context) {
@@ -1468,10 +1443,6 @@ class _NextAppointmentPanel extends StatelessWidget {
                       ),
                     ],
                   ),
-                  if (personName != null) ...[
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(l.todayForPerson(personName!), style: secondary),
-                  ],
                   for (final line in appointmentSourceLines(a, l10n: l)) Text(line, style: secondary),
                 ],
               ),

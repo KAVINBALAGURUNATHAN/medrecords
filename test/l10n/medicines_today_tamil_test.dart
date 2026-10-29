@@ -93,7 +93,7 @@ void main() {
       testWidgets('Today', (tester) async {
         await _pumpTamil(tester, const TodayScreen(), textScale: scale);
         expect(tester.takeException(), isNull);
-        expect(find.text('இன்று'), findsWidgets);
+        expect(find.textContaining('இன்று'), findsWidgets);
         expect(find.text('வெள்ளி, 2 அக்டோபர் 2026'), findsOneWidget);
         expect(find.text('இன்றைய மருந்து நினைவூட்டல்கள்'), findsOneWidget);
         expect(find.text('குடும்பம்'), findsOneWidget);

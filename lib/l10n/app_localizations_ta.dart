@@ -3069,9 +3069,6 @@ class AppLocalizationsTa extends AppLocalizations {
       'மருந்து நினைவூட்டல்களில் குறித்த டோஸ் இங்கே தோன்றும்.';
 
   @override
-  String get medEveryone => 'அனைவரும்';
-
-  @override
   String medOnlyPlan(String name) {
     return '$name மட்டும்';
   }
@@ -4308,12 +4305,6 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get peopleEveryone => 'அனைவரும்';
-
-  @override
-  String get peopleEveryoneHint => 'எல்லாக் குடும்ப உறுப்பினர்களும்';
-
-  @override
   String get peopleUnassignedHint => 'இன்னும் யாருக்கும் ஒதுக்கப்படாத பதிவுகள்';
 
   @override
@@ -4351,17 +4342,6 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get peopleSavedUnassigned =>
       'சேமிக்கப்பட்டது · இன்னும் யாருக்கும் ஒதுக்கப்படவில்லை';
-
-  @override
-  String peopleUnassignedBanner(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count பதிவுகள் யாருக்கும் ஒதுக்கப்படவில்லை',
-      one: '1 பதிவு யாருக்கும் ஒதுக்கப்படவில்லை',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get peopleAssign => 'ஒதுக்கு';
@@ -4408,6 +4388,17 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get peopleNothingToAssign =>
       'எல்லாப் பதிவுகளும் யாருக்காவது ஒதுக்கப்பட்டுள்ளன.';
+
+  @override
+  String peopleAutoLinked(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count பதிவுகள் $name அவர்களுடன் இணைக்கப்பட்டன',
+      one: '1 பதிவு $name அவர்களுடன் இணைக்கப்பட்டது',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get recViewByCategory => 'வகைப்படி';
@@ -4573,10 +4564,6 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get recFamilyTitle => 'குடும்பம்';
-
-  @override
-  String get recFamilyHint =>
-      'யாருடைய பதிவுகளைப் பார்க்க வேண்டும் என்று தேர்ந்தெடுங்கள்.';
 
   @override
   String recSuggestVisit(int count, String hospital, String date) {
@@ -4828,6 +4815,11 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get recKindDischarge => 'டிஸ்சார்ஜ் தேதி';
+
+  @override
+  String recNameOnDocument(String name) {
+    return 'ஆவணத்தில் உள்ள பெயர்: $name';
+  }
 
   @override
   String get rvReasonFutureDate =>
@@ -6170,9 +6162,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get todayLoadError => 'இன்றைய திட்டத்தைக் காட்ட முடியவில்லை.';
 
   @override
-  String get todayEveryone => 'அனைவரும்';
-
-  @override
   String get todayMedicinesToday => 'இன்றைய மருந்து நினைவூட்டல்கள்';
 
   @override
@@ -6184,12 +6173,6 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get todaySetMedicineReminders => 'மருந்து நினைவூட்டல் அமை';
-
-  @override
-  String get todayNotAssignedToAnyone => 'யாருக்கும் ஒதுக்கப்படவில்லை';
-
-  @override
-  String get todayNotAssigned => 'ஒதுக்கப்படவில்லை';
 
   @override
   String get todayThisWeek => 'இந்த வாரம்';
@@ -6265,11 +6248,6 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get todayTimeNotSet => 'நேரம் அமைக்கவில்லை';
-
-  @override
-  String todayForPerson(String name) {
-    return '$name-க்கு';
-  }
 
   @override
   String get todayView => 'பார்';
@@ -6536,19 +6514,11 @@ class AppLocalizationsTa extends AppLocalizations {
   String get trendsDoseHistoryLoadError => 'டோஸ் வரலாற்றைக் காட்ட முடியவில்லை.';
 
   @override
-  String get trendsEveryone => 'அனைவரும்';
-
-  @override
   String get trendsNoDosesTitle => 'காட்ட இன்னும் டோஸ் இல்லை';
 
   @override
   String get trendsNoDosesMessage =>
       'நினைவூட்டல் நேரம் உள்ள ஒவ்வொரு மருந்தும், ஒவ்வொரு வாரமும் எத்தனை டோஸ் எடுத்தீர்கள் என்பதுடன் இங்கே தோன்றும்.';
-
-  @override
-  String trendsForPerson(String name) {
-    return '$name-க்கு';
-  }
 
   @override
   String get trendsDosesEachWeek =>

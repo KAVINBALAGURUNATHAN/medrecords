@@ -28,6 +28,7 @@ class RecordEntry {
     this.hospitalLocation,
     this.addedAt,
     this.hasDetails = true,
+    this.patientName,
   });
 
   final RecordSource source;
@@ -48,6 +49,9 @@ class RecordEntry {
 
   /// Documents only.
   final DocumentType? documentType;
+
+  /// Documents only: the patient name printed on it (as saved), if any.
+  final String? patientName;
 
   /// The matched hospital; null = unknown hospital.
   final int? hospitalId;
@@ -140,22 +144,9 @@ class DateGroup {
   bool get isUnknown => date == null;
 }
 
-/// Category counts of one person (or [personId] null = unassigned), for
-/// the "Everyone" overview.
-class PersonCategorySummary {
-  const PersonCategorySummary({required this.personId, required this.counts});
-  final int? personId;
-  final Map<RecordCategory, int> counts;
-
-  int get total => counts.values.fold(0, (a, b) => a + b);
-
-  PersonFilter get filter => personId == null ? PersonFilter.unassigned : PersonFilter.person(personId!);
-}
-
 /// Browsing records Patient -> Category -> Hospital -> Date -> Records.
 /// Every query is for ONE person or the unassigned records (filtered in
-/// SQL); [PersonFilter.all] is rejected (ArgumentError) — use
-/// [everyoneSummary] for the Everyone view.
+/// SQL); [PersonFilter.all] is rejected (ArgumentError).
 abstract interface class RecordsBrowser {
   /// Emits whenever documents, appointments, hospitals or visits change,
   /// so screens can re-run their query.
@@ -164,9 +155,6 @@ abstract interface class RecordsBrowser {
   /// Count per category (every category present, 0 when empty).
   Future<Map<RecordCategory, int>> categoryCounts(PersonFilter filter);
 
-  /// Per person (and unassigned, personId null, when it has records),
-  /// counts per category. People without records are included with 0.
-  Future<List<PersonCategorySummary>> everyoneSummary();
 
   /// Hospitals with records in [category], by name; the unknown-hospital
   /// bucket last when it has records.

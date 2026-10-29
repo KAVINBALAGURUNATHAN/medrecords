@@ -68,7 +68,7 @@ class _MedicinesTakenViewState extends State<MedicinesTakenView> with ActivePers
               return const LoadingState();
             }
             final people = _people == null ? null : peopleSnap.data!;
-            if (people != null && _person.personId != null && !people.any((p) => p.id == _person.personId)) {
+            if (people != null && needsReconcile(people)) {
               reconcilePeople(people);
             }
             final now = appNow();
@@ -78,7 +78,6 @@ class _MedicinesTakenViewState extends State<MedicinesTakenView> with ActivePers
                   if (DoseTrends.weeks([p], entries, now, weeks: medicineTrendWeeks) case final w when w.isNotEmpty)
                     (p, w),
             ];
-            final names = {for (final p in people ?? const <Person>[]) p.id: p.name};
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -109,8 +108,6 @@ class _MedicinesTakenViewState extends State<MedicinesTakenView> with ActivePers
                                         header: true,
                                         child: Text(readablePlanName(plan), style: AppTheme.fieldValue),
                                       ),
-                                      if (_person.isAll && names[plan.personId] != null)
-                                        Text(context.l10n.trendsForPerson(names[plan.personId]!), style: AppTheme.fieldLabel),
                                       const SizedBox(height: 4),
                                       Text(context.l10n.trendsDosesEachWeek, style: AppTheme.fieldLabel),
                                       WeeklyTakenList(weeks: weeks),

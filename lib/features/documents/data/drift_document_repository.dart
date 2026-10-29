@@ -18,7 +18,7 @@ import '../domain/hospital_identifiers.dart';
 import '../domain/medical_details.dart';
 import '../domain/medical_document.dart';
 
-class DriftDocumentRepository implements DocumentRepository {
+class DriftDocumentRepository implements DocumentRepository, UnassignedOwnerMatcher {
   DriftDocumentRepository(this._db, this._files);
 
   final AppDatabase _db;
@@ -520,17 +520,66 @@ class DriftDocumentRepository implements DocumentRepository {
 
   @override
   Future<void> assignPerson(int documentId, int? personId, {IdentityResolution? identity}) async {
-    await _db.transaction(() async {
-      final stored = await (_db.select(_db.documents)..where((d) => d.id.equals(documentId))).getSingleOrNull();
-      if (stored != null && stored.personId != personId) {
-        enforceIdentity(person: await _person(personId), savedName: stored.patientName, resolution: identity);
-      }
-      await (_db.update(_db.documents)..where((d) => d.id.equals(documentId)))
-          .write(DocumentsCompanion(personId: Value(personId)));
-      // A record never stays in another person's visit.
-      await RecordOwnership.dropForeignVisitLinks(_db);
-    });
+    await _assign(documentId, personId, identity: identity);
     AppLogger.event('document_person_assigned');
+  }
+
+  /// The one write path for a record's person: identity check, update,
+  /// visit links. With [onlyIfUnassigned], a record that has a person (or
+  /// no longer exists) is left alone and false is returned.
+  Future<bool> _assign(int documentId, int? personId, {IdentityResolution? identity, bool onlyIfUnassigned = false}) =>
+      _db.transaction(() async {
+        final stored = await (_db.select(_db.documents)..where((d) => d.id.equals(documentId))).getSingleOrNull();
+        if (onlyIfUnassigned && (stored == null || stored.personId != null)) return false;
+        if (stored != null && stored.personId != personId) {
+          enforceIdentity(person: await _person(personId), savedName: stored.patientName, resolution: identity);
+        }
+        await (_db.update(_db.documents)..where((d) => d.id.equals(documentId)))
+            .write(DocumentsCompanion(personId: Value(personId)));
+        // A record never stays in another person's visit.
+        await RecordOwnership.dropForeignVisitLinks(_db);
+        return true;
+      });
+
+  @override
+  Future<List<OwnerSuggestion>> suggestOwnersForUnassigned() async {
+    final people = [
+      for (final r in await _db.select(_db.people).get())
+        Person(id: r.id, name: r.name, relation: r.relation, createdAt: r.createdAt),
+    ];
+    if (people.isEmpty) return const [];
+    final rows = await (_db.selectOnly(_db.documents)
+          ..addColumns([_db.documents.id, _db.documents.patientName])
+          ..where(_db.documents.personId.isNull() & _db.documents.patientName.isNotNull())
+          ..orderBy([OrderingTerm.asc(_db.documents.id)]))
+        .get();
+    return [
+      for (final r in rows)
+        if ((r.read(_db.documents.patientName), r.read(_db.documents.id)!) case (final String name, final int id))
+          // The stored name was confirmed on the review screen; whether it was
+          // read with doubt is not stored, so only a clear, exact match of one
+          // member counts (same rule as a new import).
+          if (autoOwner(name, people) case final owner?)
+            OwnerSuggestion(documentId: id, person: owner, documentName: name),
+    ];
+  }
+
+  @override
+  Future<List<OwnerSuggestion>> linkUnassignedByPrintedName() async {
+    final linked = await _db.transaction(() async {
+      final done = <OwnerSuggestion>[];
+      for (final s in await suggestOwnersForUnassigned()) {
+        final identity = IdentityResolution(
+          IdentityDecision.verifiedMatch,
+          personId: s.person.id,
+          documentName: s.documentName,
+        );
+        if (await _assign(s.documentId, s.person.id, identity: identity, onlyIfUnassigned: true)) done.add(s);
+      }
+      return done;
+    });
+    if (linked.isNotEmpty) AppLogger.event('documents_auto_linked');
+    return linked;
   }
 
   /// The family member [id] as stored now (the name the check compares).

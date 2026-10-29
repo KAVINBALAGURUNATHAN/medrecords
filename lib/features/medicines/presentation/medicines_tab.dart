@@ -300,7 +300,7 @@ class PlanCard extends StatelessWidget {
                       excludeSemantics: true,
                       child: InkWell(
                         borderRadius: BorderRadius.circular(8),
-                        onTap: () => openMissedDoses(context, person: PersonFilter.all, planId: plan.id),
+                        onTap: () => openMissedDoses(context, person: PersonFilter.ofOwner(plan.personId), planId: plan.id),
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(minHeight: 48),
                           child: Row(

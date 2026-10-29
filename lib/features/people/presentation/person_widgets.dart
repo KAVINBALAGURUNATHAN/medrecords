@@ -19,8 +19,8 @@ String personFilterLabel(PersonFilter filter, List<Person> people, {String? allL
   return people.where((p) => p.id == filter.personId).firstOrNull?.name ?? l.peopleUnknown;
 }
 
-/// A horizontally scrolling row of chips: All, each person, Unassigned,
-/// and "Add person". Chips keep their natural height, so large text never
+/// A horizontally scrolling row of chips: each person, Unassigned (when
+/// [showUnassigned]) and "Add person". Chips keep their natural height, so large text never
 /// clips them.
 class PersonSwitcher extends StatelessWidget {
   const PersonSwitcher({
@@ -30,9 +30,8 @@ class PersonSwitcher extends StatelessWidget {
     required this.onSelected,
     this.onAdd,
     this.onManage,
-    this.includeAll = true,
+    this.showUnassigned = true,
     this.leading,
-    this.allLabel,
   });
 
   final List<Person> people;
@@ -40,10 +39,7 @@ class PersonSwitcher extends StatelessWidget {
   final ValueChanged<PersonFilter> onSelected;
   final VoidCallback? onAdd;
   final VoidCallback? onManage;
-  final bool includeAll;
-
-  /// Label of the "everyone" chip ("All" when null).
-  final String? allLabel;
+  final bool showUnassigned;
 
   /// Shown first in the row (e.g. the Emergency card button).
   final Widget? leading;
@@ -52,9 +48,8 @@ class PersonSwitcher extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final options = [
-      if (includeAll) PersonFilter.all,
       for (final p in people) PersonFilter.person(p.id),
-      PersonFilter.unassigned,
+      if (showUnassigned) PersonFilter.unassigned,
     ];
     return Semantics(
       container: true,
@@ -69,12 +64,8 @@ class PersonSwitcher extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(right: 8),
                 child: OptionChip(
-                  label: personFilterLabel(option, people, allLabel: allLabel, l10n: l),
-                  icon: option.isAll
-                      ? AppIcons.groups
-                      : option.isUnassigned
-                      ? AppIcons.help
-                      : AppIcons.person,
+                  label: personFilterLabel(option, people, l10n: l),
+                  icon: option.isUnassigned ? AppIcons.help : AppIcons.person,
                   selected: option == selected,
                   onSelected: () => onSelected(option),
                 ),

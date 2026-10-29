@@ -4850,12 +4850,6 @@ abstract class AppLocalizations {
   /// **'Doses marked in medicine reminders appear here.'**
   String get medNoDoseHistoryMessage;
 
-  /// No description provided for @medEveryone.
-  ///
-  /// In en, this message translates to:
-  /// **'Everyone'**
-  String get medEveryone;
-
   /// No description provided for @medOnlyPlan.
   ///
   /// In en, this message translates to:
@@ -6704,18 +6698,6 @@ abstract class AppLocalizations {
   /// **'Viewing: {name}. Tap to change'**
   String peopleViewingSemantics(String name);
 
-  /// No description provided for @peopleEveryone.
-  ///
-  /// In en, this message translates to:
-  /// **'Everyone'**
-  String get peopleEveryone;
-
-  /// No description provided for @peopleEveryoneHint.
-  ///
-  /// In en, this message translates to:
-  /// **'All family members'**
-  String get peopleEveryoneHint;
-
   /// No description provided for @peopleUnassignedHint.
   ///
   /// In en, this message translates to:
@@ -6776,12 +6758,6 @@ abstract class AppLocalizations {
   /// **'Saved · not assigned to anyone yet'**
   String get peopleSavedUnassigned;
 
-  /// No description provided for @peopleUnassignedBanner.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 record is not assigned to anyone} other{{count} records are not assigned to anyone}}'**
-  String peopleUnassignedBanner(int count);
-
   /// No description provided for @peopleAssign.
   ///
   /// In en, this message translates to:
@@ -6835,6 +6811,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Every record is assigned to someone.'**
   String get peopleNothingToAssign;
+
+  /// No description provided for @peopleAutoLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 record linked to {name}} other{{count} records linked to {name}}}'**
+  String peopleAutoLinked(int count, String name);
 
   /// No description provided for @recViewByCategory.
   ///
@@ -7117,12 +7099,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Family'**
   String get recFamilyTitle;
-
-  /// No description provided for @recFamilyHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose whose records to look through.'**
-  String get recFamilyHint;
 
   /// No description provided for @recSuggestVisit.
   ///
@@ -7549,6 +7525,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Discharge date'**
   String get recKindDischarge;
+
+  /// No description provided for @recNameOnDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Name on document: {name}'**
+  String recNameOnDocument(String name);
 
   /// No description provided for @rvReasonFutureDate.
   ///
@@ -9680,12 +9662,6 @@ abstract class AppLocalizations {
   /// **'Unable to load today’s plan.'**
   String get todayLoadError;
 
-  /// No description provided for @todayEveryone.
-  ///
-  /// In en, this message translates to:
-  /// **'Everyone'**
-  String get todayEveryone;
-
   /// No description provided for @todayMedicinesToday.
   ///
   /// In en, this message translates to:
@@ -9709,18 +9685,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Set medicine reminders'**
   String get todaySetMedicineReminders;
-
-  /// No description provided for @todayNotAssignedToAnyone.
-  ///
-  /// In en, this message translates to:
-  /// **'Not assigned to anyone'**
-  String get todayNotAssignedToAnyone;
-
-  /// No description provided for @todayNotAssigned.
-  ///
-  /// In en, this message translates to:
-  /// **'Not assigned'**
-  String get todayNotAssigned;
 
   /// No description provided for @todayThisWeek.
   ///
@@ -9835,12 +9799,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Time not set'**
   String get todayTimeNotSet;
-
-  /// No description provided for @todayForPerson.
-  ///
-  /// In en, this message translates to:
-  /// **'For {name}'**
-  String todayForPerson(String name);
 
   /// No description provided for @todayView.
   ///
@@ -10262,12 +10220,6 @@ abstract class AppLocalizations {
   /// **'Unable to load the dose history.'**
   String get trendsDoseHistoryLoadError;
 
-  /// No description provided for @trendsEveryone.
-  ///
-  /// In en, this message translates to:
-  /// **'Everyone'**
-  String get trendsEveryone;
-
   /// No description provided for @trendsNoDosesTitle.
   ///
   /// In en, this message translates to:
@@ -10279,12 +10231,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Each medicine with reminder times shows here, with how many doses were taken each week.'**
   String get trendsNoDosesMessage;
-
-  /// No description provided for @trendsForPerson.
-  ///
-  /// In en, this message translates to:
-  /// **'For {name}'**
-  String trendsForPerson(String name);
 
   /// No description provided for @trendsDosesEachWeek.
   ///

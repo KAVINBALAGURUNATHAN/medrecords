@@ -153,7 +153,7 @@ void main() {
       expect(again.value, PersonFilter.unassigned);
     });
 
-    test('unknown or unreadable values fall back to everyone', () async {
+    test('unknown or unreadable values are not settled until the family is known', () async {
       expect(ActivePerson.decode('person:x'), PersonFilter.all);
       expect(ActivePerson.decode(null), PersonFilter.all);
       final store = MemorySecretStore()..failReads = true;
@@ -162,7 +162,7 @@ void main() {
       expect(active.value, PersonFilter.all);
     });
 
-    test('a removed person resets to everyone (and is saved)', () async {
+    test('a removed person resets to the first family member (and is saved)', () async {
       final store = MemorySecretStore();
       final active = ActivePerson(store);
       await active.select(const PersonFilter.person(2));
@@ -171,24 +171,34 @@ void main() {
       active.reconcile(_family());
       expect(active.value, const PersonFilter.person(2));
       active.reconcile(_family().where((p) => p.id != 2));
-      expect(active.value, PersonFilter.all);
+      expect(active.value, const PersonFilter.person(1));
       await Future<void>.delayed(Duration.zero);
       expect(heard, 1);
-      expect(store.values[ActivePerson.key], 'all');
+      expect(store.values[ActivePerson.key], 'person:1');
     });
   });
 
   group('stale stored person: one rule for every tab', () {
-    test('resolve: a missing member -> Everyone; Unassigned with no family -> Everyone only at start', () {
+    test('resolve: stored member if it exists, else the first member, else Unassigned; never Everyone', () {
       final family = _family();
-      expect(ActivePerson.resolve(const PersonFilter.person(9), family), PersonFilter.all);
-      expect(ActivePerson.resolve(const PersonFilter.person(9), const []), PersonFilter.all);
-      expect(ActivePerson.resolve(const PersonFilter.person(1), family), const PersonFilter.person(1));
-      expect(ActivePerson.resolve(PersonFilter.unassigned, family, atStart: true), PersonFilter.unassigned);
-      expect(ActivePerson.resolve(PersonFilter.unassigned, const [], atStart: true), PersonFilter.all);
-      expect(ActivePerson.resolve(PersonFilter.unassigned, const []), PersonFilter.unassigned,
-          reason: 'chosen during the session, Unassigned stays');
-      expect(ActivePerson.resolve(PersonFilter.all, const [], atStart: true), PersonFilter.all);
+      expect(ActivePerson.resolve(const PersonFilter.person(9), family), const PersonFilter.person(1));
+      expect(ActivePerson.resolve(const PersonFilter.person(9), const []), PersonFilter.unassigned);
+      expect(ActivePerson.resolve(const PersonFilter.person(2), family), const PersonFilter.person(2));
+      expect(ActivePerson.resolve(PersonFilter.unassigned, family), PersonFilter.unassigned, reason: 'chosen by the user');
+      expect(ActivePerson.resolve(PersonFilter.unassigned, const []), PersonFilter.unassigned);
+      expect(ActivePerson.resolve(PersonFilter.all, family), const PersonFilter.person(1), reason: 'old "Everyone" value');
+      expect(ActivePerson.resolve(PersonFilter.all, const []), PersonFilter.unassigned);
+    });
+
+    test('a stored legacy "Everyone" migrates to the default and is saved', () async {
+      final store = MemorySecretStore()..values[ActivePerson.key] = 'all';
+      final active = ActivePerson(store);
+      await active.load();
+      active.reconcile(_family());
+      expect(active.value, const PersonFilter.person(1));
+      expect(store.values[ActivePerson.key], 'person:1');
+      await active.select(PersonFilter.all);
+      expect(active.value, const PersonFilter.person(1), reason: 'Everyone can never be chosen');
     });
 
     test('a stored person missing from the database is reset once at start (and saved)', () async {
@@ -198,8 +208,8 @@ void main() {
       await active.load();
       expect(active.value, const PersonFilter.person(9), reason: 'the family is not known yet');
       active.reconcile(const []);
-      expect(active.value, PersonFilter.all);
-      expect(store.values[ActivePerson.key], 'all');
+      expect(active.value, PersonFilter.unassigned);
+      expect(store.values[ActivePerson.key], 'unassigned');
     });
 
     test('the family list arriving before the preference is applied when it loads', () async {
@@ -207,47 +217,38 @@ void main() {
       final active = ActivePerson(store);
       active.reconcile(_family());
       await active.load();
-      expect(active.value, PersonFilter.all);
-      expect(store.values[ActivePerson.key], 'all');
+      expect(active.value, const PersonFilter.person(1));
+      expect(store.values[ActivePerson.key], 'person:1');
     });
 
-    test('a stored Unassigned with an empty family opens on Everyone; with a family it is kept', () async {
+    test('a stored Unassigned is kept, with or without a family', () async {
       final store = MemorySecretStore()..values[ActivePerson.key] = 'unassigned';
       final fresh = ActivePerson(store);
       await fresh.load();
       fresh.reconcile(const []);
-      expect(fresh.value, PersonFilter.all);
+      expect(fresh.value, PersonFilter.unassigned);
 
       final store2 = MemorySecretStore()..values[ActivePerson.key] = 'unassigned';
       final kept = ActivePerson(store2);
       await kept.load();
       kept.reconcile(_family());
       expect(kept.value, PersonFilter.unassigned);
-      // Chosen again later in the session: stays, even with no family.
-      kept.reconcile(const []);
-      expect(kept.value, PersonFilter.unassigned);
     });
 
-    Future<void> expectEveryoneEverywhere(WidgetTester tester) async {
+    Future<void> expectEverywhere(WidgetTester tester, String name) async {
       await _tab(tester, 'Today');
-      expect(
-        tester.getSemantics(find.byKey(const ValueKey('familyChip-all'))),
-        matchesSemantics(
-            label: 'Everyone, Selected', isButton: true, isSelected: true, hasSelectedState: true, hasTapAction: true),
-      );
-      expect(find.text('Viewing: Unassigned'), findsNothing);
+      expect(find.byKey(const ValueKey('familyChip-all')), findsNothing);
+      expect(find.text('Everyone'), findsNothing);
       await _tab(tester, 'Records');
-      expect(find.text('Viewing: Everyone'), findsOneWidget);
-      expect(find.text('Viewing: Unassigned'), findsNothing);
+      expect(find.text('Viewing: $name'), findsOneWidget);
+      expect(find.text('Viewing: Everyone'), findsNothing);
       expect(find.text('Viewing: Unknown'), findsNothing);
       await _tab(tester, 'Health');
-      // Health never mixes people's results: with a family it opens on the
-      // first member; it never claims Unassigned for Everyone.
-      expect(find.textContaining('Viewing: Unassigned'), findsNothing);
+      expect(find.textContaining('Viewing: Everyone'), findsNothing);
       expect(find.textContaining('Viewing: Unknown'), findsNothing);
     }
 
-    testWidgets('stored person no longer exists: Today, Records and Health all show Everyone', (tester) async {
+    testWidgets('stored person no longer exists and no family: every tab shows Unassigned', (tester) async {
       final store = MemorySecretStore()..values[ActivePerson.key] = 'person:9';
       final active = ActivePerson(store);
       await active.load();
@@ -255,26 +256,53 @@ void main() {
       final people = FakePersonRepository([]);
       active.reconcile(const []);
       await _pump(tester, active: active, people: people, docs: [doc(1, 'Synthetic lab', DateTime(2026, 9, 1))]);
-      await expectEveryoneEverywhere(tester);
-      expect(store.values[ActivePerson.key], 'all');
+      await expectEverywhere(tester, 'Unassigned');
+      expect(store.values[ActivePerson.key], 'unassigned');
+      await _tab(tester, 'Today');
+      expect(find.byKey(const ValueKey('familyChip-unassigned')), findsOneWidget,
+          reason: 'with no family members Unassigned is offered');
     });
 
-    testWidgets('stored Unassigned on an empty database: every tab shows Everyone', (tester) async {
-      final store = MemorySecretStore()..values[ActivePerson.key] = 'unassigned';
-      final active = ActivePerson(store);
-      await active.load();
-      active.reconcile(const []);
-      await _pump(tester, active: active, people: FakePersonRepository([]), docs: [doc(1, 'Synthetic lab', DateTime(2026, 9, 1))]);
-      await expectEveryoneEverywhere(tester);
-    });
-
-    testWidgets('a stale person caught by a screen (no central list yet) is Everyone on every tab', (tester) async {
+    testWidgets('a stale person caught by a screen (no central list yet) is the first member on every tab',
+        (tester) async {
       final store = MemorySecretStore()..values[ActivePerson.key] = 'person:9';
       final active = ActivePerson(store);
       await active.load();
       await _pump(tester, active: active);
-      await expectEveryoneEverywhere(tester);
+      await expectEverywhere(tester, 'Kanimozhi');
+      expect(store.values[ActivePerson.key], 'person:1');
     });
+  });
+
+  group('Everyone is never offered', () {
+    for (final locale in [AppLanguages.english, AppLanguages.tamil]) {
+      testWidgets('${locale.languageCode}: no Everyone on any main tab or person selector', (tester) async {
+        final l = lookupAppLocalizations(locale);
+        final everyone = locale == AppLanguages.english ? 'Everyone' : 'அனைவரும்';
+        await _pump(tester, locale: locale, docs: [
+          doc(1, 'Synthetic lab', DateTime(2026, 9, 1), personId: 1),
+          doc(2, 'Loose report', DateTime(2026, 9, 2)),
+        ]);
+        for (final tab in [l.navToday, l.navRecords, l.navReminders, l.navHealth]) {
+          await _tab(tester, tab);
+          expect(find.textContaining(everyone), findsNothing, reason: tab);
+          if (activePersonPill.evaluate().isNotEmpty) {
+            await tester.tap(activePersonPill.first);
+            await tester.pumpAndSettle();
+            final sheet = find.byType(BottomSheet);
+            expect(find.descendant(of: sheet, matching: find.textContaining(everyone)), findsNothing, reason: tab);
+            expect(find.descendant(of: sheet, matching: find.text(l.peopleUnassigned)), findsOneWidget,
+                reason: '$tab: an unassigned record exists');
+            Navigator.of(tester.element(sheet)).pop();
+            await tester.pumpAndSettle();
+          }
+        }
+        // Today's Family chips: members and Unassigned only.
+        await _tab(tester, l.navToday);
+        expect(find.byKey(const ValueKey('familyChip-all')), findsNothing);
+        expect(find.byKey(const ValueKey('familyChip-unassigned')), findsOneWidget);
+      });
+    }
   });
 
   group('one person for every tab', () {
@@ -285,24 +313,24 @@ void main() {
       expect(find.text('Today'), findsWidgets);
 
       await _tab(tester, 'Records');
-      expect(find.text('Viewing: Everyone'), findsOneWidget);
-      await switchPerson(tester, 'Kanimozhi');
-      expect(find.text('Records — Kanimozhi'), findsOneWidget);
-      expect(find.text('Viewing: Kanimozhi'), findsOneWidget);
-      expect(store.values[ActivePerson.key], 'person:1');
+      expect(find.text('Viewing: Kanimozhi'), findsOneWidget, reason: 'default: the first family member');
+      await switchPerson(tester, 'Test Son');
+      expect(find.text('Records — Test Son'), findsOneWidget);
+      expect(find.text('Viewing: Test Son'), findsOneWidget);
+      expect(store.values[ActivePerson.key], 'person:2');
 
       await _tab(tester, 'Today');
-      expect(find.text('Today — Kanimozhi'), findsOneWidget);
+      expect(find.text('Today — Test Son'), findsOneWidget);
       await _tab(tester, 'Reminders');
-      expect(find.text('Viewing: Kanimozhi'), findsOneWidget);
+      expect(find.text('Viewing: Test Son'), findsOneWidget);
       await _tab(tester, 'Health');
-      expect(find.text('Viewing: Kanimozhi'), findsOneWidget);
+      expect(find.text('Viewing: Test Son'), findsOneWidget);
 
-      // Back to everyone from another tab: Records follows.
-      await switchPerson(tester, 'Everyone');
+      // Back to Kanimozhi from another tab: Records follows.
+      await switchPerson(tester, 'Kanimozhi');
       await _tab(tester, 'Records');
-      expect(find.text('Viewing: Everyone'), findsOneWidget);
-      expect(find.text('Medical Records'), findsOneWidget);
+      expect(find.text('Viewing: Kanimozhi'), findsOneWidget);
+      expect(find.text('Records — Kanimozhi'), findsOneWidget);
     });
 
     for (final locale in [AppLanguages.english, AppLanguages.tamil]) {
@@ -316,7 +344,8 @@ void main() {
         final add = find.byKey(const ValueKey('todayAddMember'));
         expect(tester.getRect(add).right, lessThanOrEqualTo(360 - AppSpacing.screen));
         expect(tester.getSize(add).height, greaterThanOrEqualTo(48));
-        expect(find.byKey(const ValueKey('familyChip-all')), findsOneWidget);
+        expect(find.byKey(const ValueKey('familyChip-all')), findsNothing);
+        expect(find.byKey(const ValueKey('familyChip-1')), findsOneWidget);
         expect(tester.takeException(), isNull);
         for (final tab in [l.navRecords, l.navReminders, l.navHealth]) {
           await _tab(tester, tab);
@@ -341,7 +370,7 @@ void main() {
       expect(find.text('Today — Kanimozhi'), findsOneWidget);
     });
 
-    testWidgets('removing the active person goes back to everyone', (tester) async {
+    testWidgets('removing the active person goes to the first family member', (tester) async {
       final active = ActivePerson.inMemory();
       await active.select(const PersonFilter.person(2));
       final env = await _pump(tester, active: active, home: const TimelineScreen());
@@ -349,20 +378,33 @@ void main() {
 
       await env.people.delete(2);
       await _settle(tester);
-      expect(active.value, PersonFilter.all);
-      expect(find.text('Viewing: Everyone'), findsOneWidget);
+      expect(active.value, const PersonFilter.person(1));
+      expect(find.text('Viewing: Kanimozhi'), findsOneWidget);
     });
 
-    testWidgets('the switcher sheet lists everyone, people with relation, unassigned and add', (tester) async {
+    testWidgets('the switcher sheet lists people with relation, Unassigned only when needed, and add', (tester) async {
+      Finder inSheet(String t) => find.descendant(of: find.byType(BottomSheet), matching: find.text(t));
+      // Every record has a person: no Unassigned choice.
       await _pump(tester, home: const TimelineScreen());
       await tester.tap(activePersonPill);
       await _settle(tester);
+      expect(inSheet('Unassigned'), findsNothing);
+      expect(inSheet('Everyone'), findsNothing);
+      await tester.tap(find.text('Cancel'));
+      await _settle(tester);
+      await tester.pumpWidget(const SizedBox()); // a fresh screen for the new repositories
+
+      await _pump(tester, home: const TimelineScreen(), docs: [
+        doc(1, 'Synthetic lab', DateTime(2026, 9, 1), personId: 1),
+        doc(2, 'Loose report', DateTime(2026, 9, 2)),
+      ]);
+      await tester.tap(activePersonPill);
+      await _settle(tester);
       expect(find.text('Whose records to show?'), findsOneWidget);
-      Finder inSheet(String t) => find.descendant(of: find.byType(BottomSheet), matching: find.text(t));
-      expect(inSheet('Everyone'), findsOneWidget);
+      expect(inSheet('Everyone'), findsNothing);
       expect(inSheet('Kanimozhi'), findsOneWidget);
       expect(inSheet('Daughter'), findsOneWidget);
-      expect(inSheet('Unassigned'), findsOneWidget);
+      expect(inSheet('Unassigned'), findsOneWidget, reason: 'an unassigned record exists');
       await tester.tap(find.text('Add family member'));
       await _settle(tester);
       await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Test Mother');
@@ -411,9 +453,11 @@ void main() {
       expect(active.value, const PersonFilter.person(1));
     });
 
-    testWidgets('Everyone active: asks "Who is this for?"; the choice is saved', (tester) async {
+    testWidgets('Unassigned active: asks "Who is this for?"; the choice is saved', (tester) async {
       final picker = FakePicker();
-      final env = await _pump(tester, home: const TimelineScreen(), picker: picker);
+      final active = ActivePerson.inMemory();
+      await active.select(PersonFilter.unassigned);
+      final env = await _pump(tester, home: const TimelineScreen(), picker: picker, active: active);
 
       await _addRecordFor(tester, picker);
       expect(find.text('Who is this for?'), findsOneWidget);
@@ -429,7 +473,9 @@ void main() {
 
     testWidgets('"Not sure — decide later" saves it unassigned, and says so', (tester) async {
       final picker = FakePicker();
-      final env = await _pump(tester, home: const TimelineScreen(), picker: picker);
+      final active = ActivePerson.inMemory();
+      await active.select(PersonFilter.unassigned);
+      final env = await _pump(tester, home: const TimelineScreen(), picker: picker, active: active);
 
       await _addRecordFor(tester, picker);
       await tester.tap(find.text('Not sure — decide later'));
@@ -513,13 +559,16 @@ void main() {
           doc(4, 'Loose report C', DateTime(2026, 9, 4)),
         ];
 
-    testWidgets('Everyone shows a closable banner; Assign moves selected records', (tester) async {
-      final env = await _pump(tester, home: const TimelineScreen(), docs: docs());
-      expect(find.text('3 records are not assigned to anyone'), findsOneWidget);
+    testWidgets('Unassigned shows only the loose records; Assign moves selected records', (tester) async {
+      final active = ActivePerson.inMemory();
+      await active.select(PersonFilter.unassigned);
+      await _pump(tester, home: const TimelineScreen(), docs: docs(), active: active);
+      expect(find.text('Viewing: Unassigned'), findsOneWidget);
+      expect(find.text('Synthetic lab'), findsNothing, reason: "Kanimozhi's record is not unassigned");
+      expect(find.text('Loose report A'), findsOneWidget);
+      expect(find.byKey(const ValueKey('unassignedBanner')), findsNothing, reason: 'no Everyone banner any more');
 
-      await tester.tap(find.text('Assign'));
-      await tester.pumpAndSettle();
-      expect(find.byType(AssignRecordsScreen), findsOneWidget);
+      final env = await _pump(tester, home: const AssignRecordsScreen(), docs: docs());
       expect(find.text('Assign 0 records'), findsOneWidget);
       await tester.tap(find.text('Loose report A'));
       await tester.tap(find.text('Loose report C'));
@@ -528,17 +577,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Kanimozhi (Daughter)'));
       await tester.pumpAndSettle();
-
       expect(env.docs.assignments, [(2, 1), (4, 1)]);
       expect(find.text('2 records assigned to Kanimozhi'), findsOneWidget);
       expect(find.text('Loose report B'), findsOneWidget);
-
-      await tester.pageBack();
-      await tester.pumpAndSettle();
-      expect(find.text('1 record is not assigned to anyone'), findsOneWidget);
-      await tester.tap(find.byTooltip('Close'));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('unassignedBanner')), findsNothing);
     });
 
     testWidgets('Assign: a record naming someone else needs the warning and an explicit confirmation',
@@ -581,17 +622,11 @@ void main() {
       expect(env.docs.assignments, [(5, 1)]);
     });
 
-    testWidgets('no banner while one person is shown', (tester) async {
-      final active = ActivePerson.inMemory();
-      await active.select(const PersonFilter.person(1));
-      await _pump(tester, home: const TimelineScreen(), docs: docs(), active: active);
-      expect(find.byKey(const ValueKey('unassignedBanner')), findsNothing);
-    });
   });
 
   group('Tamil, large text, 360 dp', () {
     for (final scale in [1.0, 1.6]) {
-      testWidgets('switcher, sheet and unassigned banner fit at ${scale}x', (tester) async {
+      testWidgets('switcher and sheet fit at ${scale}x', (tester) async {
         final active = ActivePerson.inMemory();
         await _pump(
           tester,
@@ -606,23 +641,27 @@ void main() {
           locale: AppLanguages.tamil,
         );
         expect(tester.takeException(), isNull);
-        expect(find.text('பார்ப்பது: அனைவரும்'), findsOneWidget);
-        expect(find.byKey(const ValueKey('unassignedBanner')), findsOneWidget);
+        expect(find.text('பார்ப்பது: கனிமொழி செல்வராஜ்'), findsOneWidget);
+        expect(find.textContaining('அனைவரும்'), findsNothing);
         await tester.tap(activePersonPill);
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
-        await tester.tap(find.text('கனிமொழி செல்வராஜ்'));
+        expect(find.textContaining('அனைவரும்'), findsNothing);
+        await tester.tap(find.text('ஒதுக்கப்படாதவை').last);
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
-        expect(find.text('பார்ப்பது: கனிமொழி செல்வராஜ்'), findsOneWidget);
+        expect(find.text('பார்ப்பது: ஒதுக்கப்படாதவை'), findsOneWidget);
       });
 
       testWidgets('review "For" row and "Who is this for?" fit at ${scale}x', (tester) async {
         final picker = FakePicker();
+        final active = ActivePerson.inMemory();
+        await active.select(PersonFilter.unassigned);
         await _pump(
           tester,
           home: const TimelineScreen(),
           picker: picker,
+          active: active,
           people: FakePersonRepository([
             Person(id: 1, name: 'கனிமொழி செல்வராஜ்', relation: 'மகள்', createdAt: DateTime(2026, 1, 1)),
           ]),

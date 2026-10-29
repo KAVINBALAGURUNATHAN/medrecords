@@ -68,12 +68,10 @@ class _RemindersTabState extends State<RemindersTab> {
     final reminders = widget.reminders;
     final upcoming = reminders.where((r) => !r.done).toList();
     final done = reminders.where((r) => r.done).toList().reversed.toList();
-    final names = {for (final p in widget.people) p.id: p.name};
     final person = widget.person;
     final l = context.l10n;
     ReminderTile tile(Reminder r) => ReminderTile(
           reminder: r,
-          personName: person.isAll ? names[r.personId] : null,
           hospitalName: hospitals[r.hospitalId],
           clock: widget.clock,
         );

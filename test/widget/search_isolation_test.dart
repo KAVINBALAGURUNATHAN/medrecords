@@ -59,10 +59,10 @@ void main() {
     expect(find.text('Synthetic lab Ravi'), findsNothing);
   });
 
-  testWidgets('search under Everyone shows all records', (tester) async {
+  testWidgets('no Everyone: a not-yet-chosen person searches the first member only', (tester) async {
     await pumpSearch(tester, PersonFilter.all);
     expect(find.text('Synthetic lab Asha'), findsOneWidget);
-    expect(find.text('Synthetic lab Ravi'), findsOneWidget);
-    expect(find.text('Synthetic lab nobody'), findsOneWidget);
+    expect(find.text('Synthetic lab Ravi'), findsNothing);
+    expect(find.text('Synthetic lab nobody'), findsNothing);
   });
 }

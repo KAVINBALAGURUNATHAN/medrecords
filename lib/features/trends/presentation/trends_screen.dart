@@ -11,6 +11,7 @@ import '../../../core/widgets/option_chip.dart';
 import '../../../core/widgets/states.dart';
 import '../../documents/domain/medical_document.dart';
 import '../../documents/presentation/add_record_flow.dart';
+import '../../people/application/active_person.dart';
 import '../../people/domain/person.dart';
 import '../../people/presentation/active_person_widgets.dart';
 import '../domain/lab_values.dart';
@@ -136,14 +137,9 @@ class _TrendsScreenState extends State<TrendsScreen> with ActivePersonState {
   /// The person actually shown.
   PersonFilter _effective(List<Person>? people) {
     if (people == null) return PersonFilter.all; // no family members feature
-    final exists = _selected.isUnassigned ||
-        people.any((p) => _selected.personId == p.id);
-    if (!_selected.isAll && exists) return _selected;
-    // Results of different people are never mixed: Everyone shows the
-    // first family member. With no family members every record is
-    // unassigned, so Everyone is shown as Everyone (as on every other tab),
-    // not as "Unassigned".
-    return people.isNotEmpty ? PersonFilter.person(people.first.id) : PersonFilter.all;
+    // Results of different people are never mixed: the same default as
+    // every tab (first family member, or Unassigned with none).
+    return ActivePerson.resolve(_selected, people);
   }
 
   void _setFilter(TestResultsFilter f) => setState(() {

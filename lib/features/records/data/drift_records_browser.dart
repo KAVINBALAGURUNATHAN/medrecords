@@ -41,7 +41,7 @@ class DriftRecordsBrowser implements RecordsBrowser {
   /// `<column> = ?` / `IS NULL` for one person or the unassigned records.
   static (String, List<Variable>) personClause(PersonFilter filter, String column) {
     if (filter.isAll) {
-      throw ArgumentError.value(filter, 'filter', 'browse one person or the unassigned records; use everyoneSummary');
+      throw ArgumentError.value(filter, 'filter', 'browse one person or the unassigned records');
     }
     if (filter.isUnassigned) return ('$column IS NULL', const []);
     return ('$column = ?', [Variable.withInt(filter.personId!)]);
@@ -128,7 +128,7 @@ class DriftRecordsBrowser implements RecordsBrowser {
     final docRows = await _db.customSelect(
       'SELECT d.id, d.person_id, d.document_type, d.title, d.document_date, d.document_date_kind, d.report_date, d.follow_up_date, d.hospital, '
       'd.hospital_id, h.name AS hospital_name, h.location AS hospital_location, d.hospital_visit_id, '
-      'd.extraction_source, d.extraction_engine, d.created_at, '
+      'd.extraction_source, d.extraction_engine, d.created_at, d.patient_name, '
       '(SELECT x.discharge_date FROM discharge_details x WHERE x.document_id = d.id) AS discharge_date, '
       '(SELECT x.admission_date FROM discharge_details x WHERE x.document_id = d.id) AS admission_date, '
       '$catSql AS category, $eventDateSql AS event_date, $hasDetailsSql AS has_details '
@@ -171,6 +171,7 @@ class DriftRecordsBrowser implements RecordsBrowser {
         hospitalLocation: r.readNullable<String>('hospital_location'),
         addedAt: r.readNullable<DateTime>('created_at'),
         hasDetails: r.read<bool>('has_details'),
+        patientName: r.readNullable<String>('patient_name'),
       ));
     }
     // Already in compareEntries order (event date desc, undated last, id
@@ -200,31 +201,6 @@ class DriftRecordsBrowser implements RecordsBrowser {
       counts[e.category] = counts[e.category]! + 1;
     }
     return counts;
-  }
-
-  @override
-  Future<List<PersonCategorySummary>> everyoneSummary() async {
-    final rows = await _db.customSelect(
-      'SELECT person_id, category, count(*) AS n FROM ('
-      'SELECT d.person_id AS person_id, $documentCategorySql AS category FROM documents d'
-      ') GROUP BY person_id, category',
-      readsFrom: {_db.documents, _db.medicines},
-    ).get();
-    final byPerson = <int?, Map<RecordCategory, int>>{};
-    Map<RecordCategory, int> empty() => {for (final c in RecordCategory.values) c: 0};
-    final people = await (_db.select(_db.people)..orderBy([(p) => OrderingTerm.asc(p.id)])).get();
-    for (final p in people) {
-      byPerson[p.id] = empty();
-    }
-    for (final r in rows) {
-      final person = r.readNullable<int>('person_id');
-      final counts = byPerson.putIfAbsent(person, empty);
-      counts[RecordCategory.values.byName(r.read<String>('category'))] = r.read<int>('n');
-    }
-    return [
-      for (final p in people) PersonCategorySummary(personId: p.id, counts: byPerson[p.id]!),
-      if (byPerson[null] case final unassigned?) PersonCategorySummary(personId: null, counts: unassigned),
-    ];
   }
 
   @override

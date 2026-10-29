@@ -53,15 +53,17 @@ void main() {
     tall(tester);
     await pumpApp(tester, _docs, people: FakePersonRepository(List.of(_people)));
 
-    expect(find.text('Viewing: Everyone'), findsOneWidget);
-    expect(find.text('Parent kidney panel'), findsOneWidget);
-    expect(find.text('Self prescription'), findsOneWidget);
-
-    await switchPerson(tester, 'Test Parent');
+    // No Everyone: opens on the first family member.
+    expect(find.text('Viewing: Test Parent'), findsOneWidget);
+    expect(find.text('Viewing: Everyone'), findsNothing);
     expect(find.text('Parent kidney panel'), findsOneWidget);
     expect(find.text('Parent older panel'), findsOneWidget);
     expect(find.text('Self prescription'), findsNothing);
     expect(find.text('Old unassigned note'), findsNothing);
+
+    await switchPerson(tester, 'Test Self');
+    expect(find.text('Self prescription'), findsOneWidget);
+    expect(find.text('Parent kidney panel'), findsNothing);
 
     await switchPerson(tester, 'Unassigned');
     expect(find.text('Old unassigned note'), findsOneWidget);
@@ -70,10 +72,14 @@ void main() {
 
   testWidgets('type chips filter the timeline', (tester) async {
     tall(tester);
-    await pumpApp(tester, _docs, people: FakePersonRepository(List.of(_people)));
+    await pumpApp(tester, [
+      ..._docs,
+      doc(5, 'Parent prescription', DateTime(2026, 7, 1), personId: 1, type: DocumentType.prescription),
+    ], people: FakePersonRepository(List.of(_people)));
     await tapVisible(tester, find.widgetWithText(ChoiceChip, 'Prescription'));
     await tester.pumpAndSettle();
-    expect(find.text('Self prescription'), findsOneWidget);
+    expect(find.text('Parent prescription'), findsOneWidget);
+    expect(find.text('Self prescription'), findsNothing, reason: "another person's record");
     expect(find.text('Parent kidney panel'), findsNothing);
     expect(find.text('1 record'), findsOneWidget);
   });
@@ -112,11 +118,12 @@ void main() {
     await pumpApp(tester, _docs, people: FakePersonRepository(List.of(_people)));
     expect(find.text('Creatinine'), findsWidgets); // on each kidney report card
     expect(find.text('0.66 mg/dL'), findsWidgets);
-    expect(find.text('2 medicines: Test tablet, Test tablet'), findsOneWidget);
-    expect(find.textContaining('Dr. Example'), findsOneWidget);
-    // Person tag on assigned cards only.
+    // Person tag on assigned cards.
     expect(find.text('Test Parent'), findsNWidgets(2)); // 2 cards
     expect(find.text('Not specified'), findsNothing);
+    await switchPerson(tester, 'Test Self');
+    expect(find.text('2 medicines: Test tablet, Test tablet'), findsOneWidget);
+    expect(find.textContaining('Dr. Example'), findsOneWidget);
   });
 
   testWidgets('details: High/Low only for numeric values with parseable ranges', (tester) async {
@@ -149,6 +156,7 @@ void main() {
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
     final repo = await pumpApp(tester, _docs, people: FakePersonRepository(List.of(_people)));
+    await switchPerson(tester, 'Unassigned');
     await tester.tap(find.text('Old unassigned note'));
     await tester.pumpAndSettle();
     // Unassigned: a small chip asks who the record is for.

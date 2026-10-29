@@ -80,11 +80,11 @@ void main() {
     expect(docs.summaryRequests.toSet(), {const PersonFilter.person(1)});
   });
 
-  testWidgets('Timeline in Everyone mode still shows everyone', (tester) async {
+  testWidgets('no Everyone mode: a not-yet-chosen person settles on the first member', (tester) async {
     final docs = await pump(tester, const TimelineScreen(), active: PersonFilter.all);
     expect(find.text('Synthetic lab Asha'), findsOneWidget);
-    expect(find.text('Synthetic lab Ravi'), findsOneWidget);
-    expect(docs.summaryRequests.toSet(), {PersonFilter.all});
+    expect(find.text('Synthetic lab Ravi'), findsNothing);
+    expect(docs.summaryRequests.last, const PersonFilter.person(1));
   });
 
   testWidgets('Health asks only for the shown person\'s results', (tester) async {
@@ -101,7 +101,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Synthetic lab Asha'), findsOneWidget);
     expect(find.text('Synthetic lab Ravi'), findsNothing);
-    expect(docs.summaryRequests.toSet(), {const PersonFilter.person(1)});
+    // Besides the chosen person, only whether Unassigned records exist (for
+    // the Unassigned chip) is asked; never another member or everyone.
+    expect(docs.summaryRequests.toSet(), {const PersonFilter.person(1), PersonFilter.unassigned});
   });
 
   testWidgets('opening another person\'s record shows an error, never the record', (tester) async {

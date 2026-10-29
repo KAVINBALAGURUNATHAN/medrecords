@@ -130,11 +130,13 @@ void main() {
       expect(find.bySemanticsLabel('Last 7 days: 9 taken, 3 missed, 1 skipped.'), findsOneWidget, reason: 'only Amma');
     });
 
-    testWidgets('Everyone: one compact strip per person; no strip without active plans', (tester) async {
+    testWidgets('one strip for the person shown (no Everyone grouping)', (tester) async {
       await _pump(tester, const TodayScreen(), plans: [_amma, _appa], entries: _ammaEntries);
-      expect(find.text('3 doses missed this week'), findsOneWidget);
+      expect(find.text('3 doses missed this week'), findsOneWidget, reason: 'opens on Amma, the first member');
+      expect(find.text('6 doses missed this week'), findsNothing);
+      await switchPerson(tester, 'Appa');
       expect(find.text('6 doses missed this week'), findsOneWidget);
-      expect(find.bySemanticsLabel('Appa: 6 doses missed this week. Open missed doses'), findsOneWidget);
+      expect(find.text('3 doses missed this week'), findsNothing);
       await _tap(tester, find.text('6 doses missed this week'));
       expect(find.byType(MissedDosesScreen), findsOneWidget);
       expect(find.bySemanticsLabel('Last 7 days: 0 taken, 6 missed, 0 skipped.'), findsOneWidget);
@@ -146,7 +148,7 @@ void main() {
     });
 
     testWidgets('nothing missed: "No doses missed this week"', (tester) async {
-      final fresh = _plan(3, 'Testamine 10 mg', const [DoseTime(8, 0)], createdAt: DateTime(2026, 10, 2, 7));
+      final fresh = _plan(3, 'Testamine 10 mg', const [DoseTime(8, 0)], personId: 1, createdAt: DateTime(2026, 10, 2, 7));
       await _pump(tester, const TodayScreen(), plans: [fresh]);
       expect(find.text('No doses missed this week'), findsOneWidget);
     });
@@ -191,7 +193,7 @@ void main() {
     });
 
     testWidgets('empty state when nothing was missed', (tester) async {
-      final fresh = _plan(3, 'Testamine 10 mg', const [DoseTime(8, 0)], createdAt: DateTime(2026, 10, 2, 7));
+      final fresh = _plan(3, 'Testamine 10 mg', const [DoseTime(8, 0)], personId: 1, createdAt: DateTime(2026, 10, 2, 7));
       await _pump(tester, const MissedDosesScreen(), plans: [fresh], entries: [
         DoseEntry(id: 1, planId: 3, scheduledAt: DateTime(2026, 10, 2, 8), status: DoseStatus.taken),
       ]);
@@ -333,8 +335,8 @@ void main() {
         (tester) async {
       await _pump(tester, const MedicinesScreen(), plans: [_amma, _appa], entries: _ammaEntries);
       expect(find.text('3 missed in the last 7 days'), findsOneWidget);
-      expect(find.text('6 missed in the last 7 days'), findsOneWidget);
-      expect(find.text('Dose history'), findsNWidgets(2), reason: 'kept');
+      expect(find.text('6 missed in the last 7 days'), findsNothing, reason: "Appa's medicine; Amma is shown");
+      expect(find.text('Dose history'), findsNWidgets(1), reason: 'kept');
       expect(find.widgetWithText(TextButton, 'Missed doses'), findsOneWidget, reason: 'header link');
 
       await _tap(tester, find.text('3 missed in the last 7 days'));
@@ -358,7 +360,7 @@ void main() {
       expect(find.textContaining('Synthetol'), findsWidgets);
       expect(find.text('Week of 28 Sep: 6 of 9'), findsOneWidget);
       expect(find.text('Week of 21 Sep: 3 of 14'), findsOneWidget);
-      expect(find.text('For Amma'), findsOneWidget);
+      expect(find.text('For Amma'), findsNothing, reason: 'one person is shown: no "For" label');
       expect(tester.getTopLeft(find.text('Week of 28 Sep: 6 of 9')).dy,
           lessThan(tester.getTopLeft(find.text('Week of 21 Sep: 3 of 14')).dy), reason: 'newest first');
     });

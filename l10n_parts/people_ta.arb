@@ -2,8 +2,6 @@
   "recordsTitleFor": "பதிவுகள் — {name}",
   "peopleViewing": "பார்ப்பது: {name}",
   "peopleViewingSemantics": "பார்ப்பது: {name}. மாற்ற தட்டுங்கள்",
-  "peopleEveryone": "அனைவரும்",
-  "peopleEveryoneHint": "எல்லாக் குடும்ப உறுப்பினர்களும்",
   "peopleUnassignedHint": "இன்னும் யாருக்கும் ஒதுக்கப்படாத பதிவுகள்",
   "peopleSwitchTitle": "யாருடைய பதிவுகளைக் காட்ட வேண்டும்?",
   "peopleSwitchHint": "நீங்கள் சேர்ப்பவை அனைத்தும் இங்கே தேர்ந்தெடுத்தவருக்குச் சேமிக்கப்படும்.",
@@ -14,7 +12,6 @@
   "peopleDecideLater": "தெரியவில்லை — பிறகு சொல்கிறேன்",
   "peopleSavedTo": "{name} அவர்களின் பதிவுகளில் சேமிக்கப்பட்டது",
   "peopleSavedUnassigned": "சேமிக்கப்பட்டது · இன்னும் யாருக்கும் ஒதுக்கப்படவில்லை",
-  "peopleUnassignedBanner": "{count, plural, =1{1 பதிவு யாருக்கும் ஒதுக்கப்படவில்லை} other{{count} பதிவுகள் யாருக்கும் ஒதுக்கப்படவில்லை}}",
   "peopleAssign": "ஒதுக்கு",
   "peopleAssignTitle": "பதிவுகளை ஒதுக்கு",
   "peopleAssignHint": "பதிவுகளைத் தேர்ந்தெடுங்கள், பிறகு அவை யாருடையவை என்று தேர்ந்தெடுங்கள்.",
@@ -23,5 +20,6 @@
   "peopleAssignWho": "யாருக்கு ஒதுக்க வேண்டும்?",
   "peopleAssigned": "{count, plural, =1{1 பதிவு {name} அவர்களுக்கு ஒதுக்கப்பட்டது} other{{count} பதிவுகள் {name} அவர்களுக்கு ஒதுக்கப்பட்டன}}",
   "peopleAssignFailed": "பதிவுகளை ஒதுக்க முடியவில்லை. மீண்டும் முயற்சி செய்யுங்கள்.",
-  "peopleNothingToAssign": "எல்லாப் பதிவுகளும் யாருக்காவது ஒதுக்கப்பட்டுள்ளன."
+  "peopleNothingToAssign": "எல்லாப் பதிவுகளும் யாருக்காவது ஒதுக்கப்பட்டுள்ளன.",
+  "peopleAutoLinked": "{count, plural, =1{1 பதிவு {name} அவர்களுடன் இணைக்கப்பட்டது} other{{count} பதிவுகள் {name} அவர்களுடன் இணைக்கப்பட்டன}}"
 }

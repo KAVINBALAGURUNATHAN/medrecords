@@ -31,6 +31,7 @@ import 'features/medicines/data/drift_dose_log_repository.dart';
 import 'features/medicines/data/drift_medicines_repository.dart';
 import 'features/medicines/data/local_notifications_gateway.dart';
 import 'features/people/application/active_person.dart';
+import 'features/people/application/owner_backfill.dart';
 import 'features/people/data/drift_person_repository.dart';
 import 'features/records/application/records_filter.dart';
 import 'features/records/application/records_view_mode.dart';
@@ -198,6 +199,10 @@ Future<void> main() async {
   final people = DriftPersonRepository(database);
   // A removed family member stops being the active person.
   people.watchAll().listen(activePerson.reconcile, onError: (Object e) => AppLogger.error('active_person_watch', e));
+  // Records saved Unassigned (e.g. before the person was added) are linked
+  // to the one member their printed name matches: at start and whenever a
+  // member is added or renamed.
+  final ownerBackfill = OwnerBackfill(matcher: repository, people: people)..start();
 
   Widget app = AppScope(
     documents: repository,
@@ -214,6 +219,7 @@ Future<void> main() async {
     recordsBrowser: DriftRecordsBrowser(database),
     onboarding: onboarding,
     developer: developer,
+    ownerBackfill: ownerBackfill,
     doseLog: doseLog,
     doseActions: doseActions,
     language: language,

@@ -114,10 +114,7 @@ class _MedicinesScreenState extends State<MedicinesScreen> with ActivePersonStat
                   final reminders = remindersSnap.data;
                   if (docs == null || plans == null || reminders == null) return const LoadingState();
                   final people = _people == null ? null : (peopleSnap.data ?? const <Person>[]);
-                  if (people != null &&
-                      _person.personId != null &&
-                      peopleSnap.hasData &&
-                      !people.any((p) => p.id == _person.personId)) {
+                  if (people != null && peopleSnap.hasData && needsReconcile(people)) {
                     reconcilePeople(people);
                   }
                   return StreamBuilder<List<DoseEntry>>(

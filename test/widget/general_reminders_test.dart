@@ -6,6 +6,7 @@ import 'package:medrecords/core/utils/app_clock.dart';
 import 'package:medrecords/features/documents/data/local_document_search.dart';
 import 'package:medrecords/features/home/presentation/app_navigation_bar.dart';
 import 'package:medrecords/features/home/presentation/home_shell.dart';
+import 'package:medrecords/features/documents/domain/medical_document.dart';
 import 'package:medrecords/features/medicines/application/reminder_settings.dart';
 import 'package:medrecords/features/medicines/domain/dose_time.dart';
 import 'package:medrecords/features/medicines/domain/medication_plan.dart';
@@ -21,7 +22,7 @@ import '../helpers/fake_records.dart';
 import '../helpers/memory_secret_store.dart';
 import '../helpers/person_switcher.dart';
 import '../helpers/time_picker.dart';
-import 'ui_flow_test.dart' show FakePersonRepository, FakeRepository;
+import 'ui_flow_test.dart' show FakePersonRepository, FakeRepository, doc;
 
 /// General reminders on the Reminders tab. Synthetic data only. "Today" is
 /// 2 October 2026, 9:00 (test clock).
@@ -89,6 +90,7 @@ Future<_Env> _pump(
   Widget? home,
   double textScale = 1,
   bool tamil = false,
+  List<MedicalDocument> docs = const [],
 }) async {
   // Tamil: 360dp wide, tall enough that long lists are built in full.
   tester.view.physicalSize = Size(1080, tamil ? 18000 : 6000);
@@ -98,7 +100,7 @@ Future<_Env> _pump(
     setCurrentLocale(AppLanguages.tamil);
     addTearDown(() => setCurrentLocale(AppLanguages.english));
   }
-  final repo = FakeRepository([]);
+  final repo = FakeRepository(List.of(docs));
   final medicines = FakeMedicinesRepository(reminders: List.of(reminders), plans: List.of(plans));
   final scheduler = FakeReminderScheduler();
   final settings = ReminderSettings(MemorySecretStore());
@@ -209,7 +211,7 @@ void main() {
       _reminder(id: 1, personId: 1, title: 'Parent lab test'),
       _reminder(id: 2, personId: 2, title: 'Self document'),
       _reminder(id: 3, personId: null, title: 'Unassigned other'),
-    ]);
+    ], docs: [doc(1, 'Synthetic unassigned record', DateTime(2026, 9, 1))]); // so Unassigned is offered
     await switchPerson(tester, 'Test Parent');
     expect(find.text('Parent lab test'), findsOneWidget);
     expect(find.text('Self document'), findsNothing);

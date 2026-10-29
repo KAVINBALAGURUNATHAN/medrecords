@@ -204,7 +204,6 @@
   "medCountOfTotal": "{total}-இல் {count}",
   "medNoDoseHistory": "டோஸ் வரலாறு இல்லை",
   "medNoDoseHistoryMessage": "மருந்து நினைவூட்டல்களில் குறித்த டோஸ் இங்கே தோன்றும்.",
-  "medEveryone": "அனைவரும்",
   "medOnlyPlan": "{name} மட்டும்",
   "medDaysCount": "{days} நாட்கள்",
   "medTakenAndMissedLastDays": "எடுத்தவை, தவறியவை — கடந்த {days} நாட்கள்",

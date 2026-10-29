@@ -3052,9 +3052,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Doses marked in medicine reminders appear here.';
 
   @override
-  String get medEveryone => 'Everyone';
-
-  @override
   String medOnlyPlan(String name) {
     return 'Only $name';
   }
@@ -4278,12 +4275,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get peopleEveryone => 'Everyone';
-
-  @override
-  String get peopleEveryoneHint => 'All family members';
-
-  @override
   String get peopleUnassignedHint => 'Records not assigned to anyone yet';
 
   @override
@@ -4320,17 +4311,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get peopleSavedUnassigned => 'Saved · not assigned to anyone yet';
-
-  @override
-  String peopleUnassignedBanner(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count records are not assigned to anyone',
-      one: '1 record is not assigned to anyone',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get peopleAssign => 'Assign';
@@ -4376,6 +4356,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get peopleNothingToAssign => 'Every record is assigned to someone.';
+
+  @override
+  String peopleAutoLinked(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count records linked to $name',
+      one: '1 record linked to $name',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get recViewByCategory => 'By category';
@@ -4537,9 +4528,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recFamilyTitle => 'Family';
-
-  @override
-  String get recFamilyHint => 'Choose whose records to look through.';
 
   @override
   String recSuggestVisit(int count, String hospital, String date) {
@@ -4786,6 +4774,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recKindDischarge => 'Discharge date';
+
+  @override
+  String recNameOnDocument(String name) {
+    return 'Name on document: $name';
+  }
 
   @override
   String get rvReasonFutureDate =>
@@ -6113,9 +6106,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get todayLoadError => 'Unable to load today’s plan.';
 
   @override
-  String get todayEveryone => 'Everyone';
-
-  @override
   String get todayMedicinesToday => 'Today’s Medicine Reminders';
 
   @override
@@ -6127,12 +6117,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get todaySetMedicineReminders => 'Set medicine reminders';
-
-  @override
-  String get todayNotAssignedToAnyone => 'Not assigned to anyone';
-
-  @override
-  String get todayNotAssigned => 'Not assigned';
 
   @override
   String get todayThisWeek => 'This week';
@@ -6206,11 +6190,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get todayTimeNotSet => 'Time not set';
-
-  @override
-  String todayForPerson(String name) {
-    return 'For $name';
-  }
 
   @override
   String get todayView => 'View';
@@ -6472,19 +6451,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trendsDoseHistoryLoadError => 'Unable to load the dose history.';
 
   @override
-  String get trendsEveryone => 'Everyone';
-
-  @override
   String get trendsNoDosesTitle => 'No doses to show yet';
 
   @override
   String get trendsNoDosesMessage =>
       'Each medicine with reminder times shows here, with how many doses were taken each week.';
-
-  @override
-  String trendsForPerson(String name) {
-    return 'For $name';
-  }
 
   @override
   String get trendsDosesEachWeek => 'Doses taken each week (Monday to Sunday)';

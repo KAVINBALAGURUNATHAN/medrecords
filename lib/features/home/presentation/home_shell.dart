@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../app_scope.dart';
 import '../../medicines/presentation/medicines_screen.dart';
 import '../../medicines/application/dose_actions.dart';
+import '../../people/application/owner_backfill.dart';
 import '../../records/presentation/records_browse_screens.dart';
 import '../../today/presentation/today_screen.dart';
 import '../../trends/presentation/trends_screen.dart';
@@ -46,6 +47,7 @@ class _HomeShellState extends State<HomeShell> {
   final _generation = <String, int>{};
 
   DoseActionHandler? _actions;
+  OwnerBackfill? _backfill;
 
   @override
   void didChangeDependencies() {
@@ -56,12 +58,39 @@ class _HomeShellState extends State<HomeShell> {
       _actions = actions;
       actions?.openTodayRequests.addListener(_openToday);
     }
+    final backfill = AppScope.of(context).ownerBackfill;
+    if (backfill != _backfill) {
+      _backfill?.notice.removeListener(_showLinked);
+      _backfill = backfill;
+      backfill?.notice.addListener(_showLinked);
+      // Linked before this screen was shown (at start).
+      WidgetsBinding.instance.addPostFrameCallback((_) => _showLinked());
+    }
   }
 
   @override
   void dispose() {
     _actions?.openTodayRequests.removeListener(_openToday);
+    _backfill?.notice.removeListener(_showLinked);
     super.dispose();
+  }
+
+  /// "1 record linked to Name" once, for records an earlier save of a
+  /// family member linked by their printed name.
+  void _showLinked() {
+    final notice = _backfill?.notice;
+    if (!mounted || notice == null || notice.value.isEmpty) return;
+    final linked = notice.value;
+    notice.value = const [];
+    final byPerson = <int, (String, int)>{};
+    for (final s in linked) {
+      final (name, n) = byPerson[s.person.id] ?? (s.person.name, 0);
+      byPerson[s.person.id] = (name, n + 1);
+    }
+    final l = context.l10n;
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
+      content: Text([for (final (name, n) in byPerson.values) l.peopleAutoLinked(n, name)].join(' · ')),
+    ));
   }
 
   void _openToday() {

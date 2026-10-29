@@ -10,7 +10,6 @@ import '../../documents/domain/document_query.dart';
 import '../../documents/presentation/add_record_flow.dart';
 import '../../people/domain/person.dart';
 import '../../people/presentation/active_person_widgets.dart';
-import '../../people/presentation/person_widgets.dart';
 import '../../search/presentation/search_screen.dart';
 import '../../settings/presentation/settings_screen.dart';
 import '../../timeline/presentation/filter_sheet.dart';
@@ -153,20 +152,16 @@ class _RecordsByCategoryScreenState extends State<RecordsByCategoryScreen> with 
       stream: _people,
       builder: (context, snap) {
         final people = _people == null ? null : snap.data;
-        if (people != null && activePerson.personId != null && !people.any((p) => p.id == activePerson.personId)) {
+        if (people != null && needsReconcile(people)) {
           reconcilePeople(people);
         }
         final hasFamily = _people != null;
         final filter = hasFamily ? activePerson : PersonFilter.unassigned;
         final name = hasFamily && people != null && !filter.isAll ? activePersonName(filter, people, l) : null;
         final Widget content;
-        if (hasFamily && people == null) {
+        // PersonFilter.all only until the person is settled (see reconcile).
+        if (hasFamily && (people == null || filter.isAll)) {
           content = const CardListSkeleton();
-        } else if (filter.isAll) {
-          content = FamilyList(
-            people: people ?? const [],
-            onOpen: (f, personName) => _push(PersonRecordsScreen(filter: f, personName: personName)),
-          );
         } else {
           content = PersonCategoriesView(key: ValueKey(filter), filter: filter, personName: name);
         }
@@ -229,76 +224,6 @@ class _RecordsByCategoryScreenState extends State<RecordsByCategoryScreen> with 
       },
     );
   }
-}
-
-/// Everyone: each person with their total and per-category counts, and
-/// "Unassigned" when such records exist.
-class FamilyList extends StatelessWidget {
-  const FamilyList({super.key, required this.people, required this.onOpen});
-
-  final List<Person> people;
-  final void Function(PersonFilter filter, String name) onOpen;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final browser = AppScope.of(context).recordsBrowser!;
-    return RecordsLoader<List<PersonCategorySummary>>(
-      load: browser.everyoneSummary,
-      builder: (context, summaries) {
-        final theme = Theme.of(context);
-        return BrowseList(
-          header: [
-            Semantics(header: true, child: Text(l.recFamilyTitle, style: AppTheme.sectionTitle)),
-            Text(l.recFamilyHint, style: theme.textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary)),
-          ],
-          children: [
-            for (final s in summaries)
-              if (s.personId != null || s.total > 0)
-                Builder(builder: (context) {
-                  final name = personFilterLabel(s.filter, people, l10n: l);
-                  return BrowseTile(
-                    key: ValueKey('familyRow-${s.personId ?? 'unassigned'}'),
-                    icon: s.personId == null ? AppIcons.personSearch : AppIcons.person,
-                    title: name,
-                    count: s.total,
-                    onTap: () => onOpen(s.filter, name),
-                    footer: s.total == 0
-                        ? null
-                        : Wrap(
-                            spacing: AppSpacing.md,
-                            runSpacing: AppSpacing.xs,
-                            children: [
-                              for (final c in RecordCategory.values)
-                                if ((s.counts[c] ?? 0) > 0)
-                                  Semantics(
-                                    label: '${c.label(l)}: ${s.counts[c]}',
-                                    excludeSemantics: true,
-                                    child: InfoTag(icon: c.icon, label: '${s.counts[c]}', color: AppColors.navy),
-                                  ),
-                            ],
-                          ),
-                  );
-                }),
-          ],
-        );
-      },
-    );
-  }
-}
-
-/// A family member's (or Unassigned) categories, opened from Everyone.
-class PersonRecordsScreen extends StatelessWidget {
-  const PersonRecordsScreen({super.key, required this.filter, required this.personName});
-
-  final PersonFilter filter;
-  final String personName;
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(personName, maxLines: 1, overflow: TextOverflow.ellipsis)),
-        body: PersonCategoriesView(filter: filter, personName: personName),
-      );
 }
 
 class _CategoriesData {

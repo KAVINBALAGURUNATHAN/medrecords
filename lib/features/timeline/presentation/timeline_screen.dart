@@ -19,7 +19,6 @@ import '../../emergency/domain/emergency_details.dart';
 import '../../emergency/presentation/emergency_card_screen.dart';
 import '../../people/domain/person.dart';
 import '../../people/presentation/active_person_widgets.dart';
-import '../../people/presentation/assign_records_screen.dart';
 import '../../people/presentation/person_widgets.dart';
 import '../../search/presentation/search_screen.dart';
 import '../../settings/presentation/settings_screen.dart';
@@ -57,9 +56,6 @@ class _TimelineScreenState extends State<TimelineScreen> with ActivePersonState 
   /// Whose records are shown: the app-wide active person.
   PersonFilter get _person => activePerson;
   set _person(PersonFilter value) => selectPerson(value);
-
-  /// "N records are not assigned" was closed (until the app restarts).
-  bool _unassignedBannerClosed = false;
 
   // Filtered lists and the list widget, reused while their inputs are
   // unchanged, so a people or emergency-card update does not filter and
@@ -176,10 +172,7 @@ class _TimelineScreenState extends State<TimelineScreen> with ActivePersonState 
       builder: (context, peopleSnap) {
         final people = _people == null ? null : (peopleSnap.data ?? const <Person>[]);
         // A removed person falls back to everyone.
-        if (people != null &&
-            _person.personId != null &&
-            peopleSnap.hasData &&
-            !people.any((p) => p.id == _person.personId)) {
+        if (people != null && peopleSnap.hasData && needsReconcile(people)) {
           reconcilePeople(people);
         }
         return StreamBuilder<Map<int, EmergencyDetails>>(
@@ -249,13 +242,6 @@ class _TimelineScreenState extends State<TimelineScreen> with ActivePersonState 
               trailing: showEmergencyChip ? _EmergencyChip(onPressed: _openEmergency) : null,
             ),
           if (people != null && _person.isUnassigned) const UnassignedViewingNote(),
-          if (people != null && _person.isAll && !_unassignedBannerClosed)
-            if (all.where((d) => d.personId == null).length case final n when n > 0)
-              UnassignedRecordsBanner(
-                count: n,
-                onAssign: () => _push(const AssignRecordsScreen()),
-                onClose: () => setState(() => _unassignedBannerClosed = true),
-              ),
           ?widget.header,
           if (types.length > 1 || _filters.type != null)
             _TypeChips(

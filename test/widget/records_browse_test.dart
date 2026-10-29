@@ -455,25 +455,17 @@ void main() {
       expect(inCard('ctx', find.text('Checked by you')), findsOneWidget);
     });
 
-    testWidgets('Everyone shows the Family list; a person opens their categories without changing Viewing', (
-      tester,
-    ) async {
+    testWidgets('no Everyone: opens on the first family member; Unassigned stays reachable', (tester) async {
       final env = await pumpRecords(tester, const RecordsTab());
-      expect(find.text('Family'), findsOneWidget);
-      expect(find.byKey(const ValueKey('familyRow-1')), findsOneWidget);
-      expect(find.byKey(const ValueKey('familyRow-2')), findsOneWidget);
-      expect(find.byKey(const ValueKey('familyRow-unassigned')), findsOneWidget);
-      expect(find.text('4 records'), findsOneWidget, reason: 'K: 4 documents; the scheduled visit is not a record');
-      expect(find.bySemanticsLabel(RegExp('Lab reports: 3')), findsOneWidget);
+      expect(env.active.value, const PersonFilter.person(1), reason: 'not chosen yet -> first family member');
+      expect(find.byKey(const ValueKey('familyRow-1')), findsNothing, reason: 'no Everyone family list');
+      expect(find.text('Everyone'), findsNothing);
+      expect(find.text('3 records'), findsOneWidget, reason: "K's lab reports, not everyone's");
 
-      await _tap(tester, find.byKey(const ValueKey('familyRow-2')));
-      expect(find.byType(PersonRecordsScreen), findsOneWidget);
-      expect(find.text('1 record'), findsNWidgets(2), reason: 'its one category and "All records by hospital"');
-      expect(env.active.value, PersonFilter.all, reason: 'app-wide Viewing stays Everyone');
-
-      Navigator.of(tester.element(find.byType(PersonRecordsScreen))).pop();
-      await settleRecords(tester);
-      await _tap(tester, find.byKey(const ValueKey('familyRow-unassigned')));
+      await _tap(tester, find.byKey(const ValueKey('activePersonPill')));
+      expect(find.text('Everyone'), findsNothing);
+      await _tap(tester, find.text('Unassigned').last);
+      expect(env.active.value, PersonFilter.unassigned);
       await _tap(tester, find.byKey(const ValueKey('categoryTile-prescriptions')));
       expect(find.text('City Lab'), findsOneWidget);
     });

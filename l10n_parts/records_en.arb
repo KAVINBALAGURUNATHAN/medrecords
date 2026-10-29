@@ -51,7 +51,6 @@
   "recEmptyHere": "No records here",
   "recEmptyHereHint": "They may have been moved or deleted.",
   "recFamilyTitle": "Family",
-  "recFamilyHint": "Choose whose records to look through.",
   "recSuggestVisit": "{count} records from {hospital} on {date} look like one visit",
   "@recSuggestVisit": {"placeholders": {"count": {"type": "int"}, "hospital": {"type": "String"}, "date": {"type": "String"}}},
   "recLink": "Link",
@@ -130,5 +129,7 @@
   "recKindConsultation": "Consultation date",
   "recKindPrescription": "Prescription date",
   "recKindStudy": "Study date",
-  "recKindDischarge": "Discharge date"
+  "recKindDischarge": "Discharge date",
+  "recNameOnDocument": "Name on document: {name}",
+  "@recNameOnDocument": {"placeholders": {"name": {"type": "String"}}}
 }

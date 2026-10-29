@@ -107,7 +107,7 @@ class _MissedDosesScreenState extends State<MissedDosesScreen> with ActivePerson
                 return const LoadingState();
               }
               final people = _people == null ? null : peopleSnap.data!;
-              if (people != null && _person.personId != null && !people.any((p) => p.id == _person.personId)) {
+              if (people != null && needsReconcile(people)) {
                 reconcilePeople(people);
               }
               final onlyPlan = _planId == null ? null : plans.where((p) => p.id == _planId).firstOrNull;
