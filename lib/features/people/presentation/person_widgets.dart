@@ -4,6 +4,7 @@ import '../../../core/security/app_logger.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/confirmation_dialog.dart';
+import '../../../core/widgets/field_gap.dart';
 import '../../../core/widgets/option_chip.dart';
 import '../domain/patient_identity.dart';
 import '../domain/person.dart';
@@ -149,7 +150,7 @@ class _PersonDialogState extends State<_PersonDialog> {
       title: Text(widget.existing == null ? l.peopleAddTitle : l.peopleEditTitle),
       content: SingleChildScrollView(
         // Room above the first field so its floating label is not cut off.
-        padding: const EdgeInsets.only(top: 8),
+        padding: EdgeInsets.only(top: outlinedLabelClearance(context)),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -164,7 +165,7 @@ class _PersonDialogState extends State<_PersonDialog> {
                 if (_showError) setState(() => _showError = false);
               },
             ),
-            const SizedBox(height: 8),
+            const FieldGap(),
             TextField(
               controller: _relation,
               textCapitalization: TextCapitalization.words,

@@ -8,6 +8,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../core/widgets/buttons.dart';
+import '../../../core/widgets/field_gap.dart';
 import '../../../core/widgets/option_chip.dart';
 import '../../../l10n/l10n.dart';
 import '../../people/domain/person.dart';
@@ -225,7 +226,7 @@ class _ReminderFormScreenState extends State<ReminderFormScreen> {
               errorMaxLines: 3,
             ),
           ),
-          const SizedBox(height: 8),
+          const FieldGap(),
           TextField(
             key: const ValueKey('reminderDescription'),
             controller: _description,

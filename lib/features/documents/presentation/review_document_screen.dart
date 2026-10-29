@@ -12,6 +12,7 @@ import '../../../core/utils/clock_time.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/confirmation_dialog.dart';
+import '../../../core/widgets/field_gap.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../medicines/presentation/document_reminders_sheet.dart' show offerRemindersAfterSave;
 import '../../people/domain/patient_identity.dart';
@@ -2824,7 +2825,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
   /// Admission / provisional / final, as printed; "Not specified" is a
   /// valid answer.
   Widget _stageField(_DischargeItemState row) => Padding(
-        padding: const EdgeInsets.only(top: 8),
+        padding: EdgeInsets.only(top: outlinedLabelClearance(context)),
         child: DropdownButtonFormField<DiagnosisStage?>(
           key: ValueKey(('stage', row, row.stage)),
           initialValue: row.stage,
@@ -2847,7 +2848,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
   Widget _itemDateField(_DischargeItemState row) {
     final label = context.l10n.dsItemDate;
     return Padding(
-      padding: const EdgeInsets.only(top: 8),
+      padding: EdgeInsets.only(top: outlinedLabelClearance(context)),
       child: Semantics(
         button: true,
         child: InkWell(
@@ -2903,7 +2904,9 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     bool short = false,
   }) {
     return Padding(
-      padding: const EdgeInsets.only(top: 8),
+      // Room for the floating label, which sits on the top border and grows
+      // with the text size.
+      padding: EdgeInsets.only(top: outlinedLabelClearance(context)),
       child: _withSourceButton(
         TextFormField(
           controller: c,
