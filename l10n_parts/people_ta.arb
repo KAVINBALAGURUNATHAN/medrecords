@@ -4,7 +4,7 @@
   "peopleViewingSemantics": "பார்ப்பது: {name}. மாற்ற தட்டுங்கள்",
   "peopleUnassignedHint": "இன்னும் யாருக்கும் ஒதுக்கப்படாத பதிவுகள்",
   "peopleSwitchTitle": "யாருடைய பதிவுகளைக் காட்ட வேண்டும்?",
-  "peopleSwitchHint": "நீங்கள் சேர்ப்பவை அனைத்தும் இங்கே தேர்ந்தெடுத்தவருக்குச் சேமிக்கப்படும்.",
+  "peopleSwitchHint": "யாருடைய பதிவுகளைப் பார்க்க வேண்டும் என்று தேர்ந்தெடுங்கள்.",
   "peopleForPerson": "யாருக்கு: {name}",
   "peopleForSemantics": "இந்தப் பதிவு {name} அவர்களுக்கு. மாற்ற தட்டுங்கள்",
   "peopleWhoIsThisFor": "இது யாருக்கு?",

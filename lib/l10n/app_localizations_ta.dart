@@ -4312,7 +4312,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get peopleSwitchHint =>
-      'நீங்கள் சேர்ப்பவை அனைத்தும் இங்கே தேர்ந்தெடுத்தவருக்குச் சேமிக்கப்படும்.';
+      'யாருடைய பதிவுகளைப் பார்க்க வேண்டும் என்று தேர்ந்தெடுங்கள்.';
 
   @override
   String peopleForPerson(String name) {

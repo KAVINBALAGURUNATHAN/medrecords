@@ -7,7 +7,7 @@
   "@peopleViewingSemantics": {"placeholders": {"name": {"type": "String"}}},
   "peopleUnassignedHint": "Records not assigned to anyone yet",
   "peopleSwitchTitle": "Whose records to show?",
-  "peopleSwitchHint": "Everything you add is saved for the person chosen here.",
+  "peopleSwitchHint": "Choose whose records to look through.",
   "peopleForPerson": "For: {name}",
   "@peopleForPerson": {"placeholders": {"name": {"type": "String"}}},
   "peopleForSemantics": "This record is for {name}. Tap to change",

@@ -6713,7 +6713,7 @@ abstract class AppLocalizations {
   /// No description provided for @peopleSwitchHint.
   ///
   /// In en, this message translates to:
-  /// **'Everything you add is saved for the person chosen here.'**
+  /// **'Choose whose records to look through.'**
   String get peopleSwitchHint;
 
   /// No description provided for @peopleForPerson.

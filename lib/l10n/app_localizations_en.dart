@@ -4281,8 +4281,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get peopleSwitchTitle => 'Whose records to show?';
 
   @override
-  String get peopleSwitchHint =>
-      'Everything you add is saved for the person chosen here.';
+  String get peopleSwitchHint => 'Choose whose records to look through.';
 
   @override
   String peopleForPerson(String name) {

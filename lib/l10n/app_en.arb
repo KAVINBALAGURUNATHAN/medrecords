@@ -3302,7 +3302,7 @@
   },
   "peopleUnassignedHint": "Records not assigned to anyone yet",
   "peopleSwitchTitle": "Whose records to show?",
-  "peopleSwitchHint": "Everything you add is saved for the person chosen here.",
+  "peopleSwitchHint": "Choose whose records to look through.",
   "peopleForPerson": "For: {name}",
   "@peopleForPerson": {
     "placeholders": {
