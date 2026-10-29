@@ -549,7 +549,7 @@ class DriftDocumentRepository implements DocumentRepository, UnassignedOwnerMatc
     ];
     if (people.isEmpty) return const [];
     final rows = await (_db.selectOnly(_db.documents)
-          ..addColumns([_db.documents.id, _db.documents.patientName])
+          ..addColumns([_db.documents.id, _db.documents.patientName, _db.documents.title, _db.documents.documentDate])
           ..where(_db.documents.personId.isNull() & _db.documents.patientName.isNotNull())
           ..orderBy([OrderingTerm.asc(_db.documents.id)]))
         .get();
@@ -560,26 +560,26 @@ class DriftDocumentRepository implements DocumentRepository, UnassignedOwnerMatc
           // read with doubt is not stored, so only a clear, exact match of one
           // member counts (same rule as a new import).
           if (autoOwner(name, people) case final owner?)
-            OwnerSuggestion(documentId: id, person: owner, documentName: name),
+            OwnerSuggestion(
+              documentId: id,
+              person: owner,
+              documentName: name,
+              title: r.read(_db.documents.title),
+              date: r.read(_db.documents.documentDate),
+            ),
     ];
   }
 
   @override
-  Future<List<OwnerSuggestion>> linkUnassignedByPrintedName() async {
-    final linked = await _db.transaction(() async {
-      final done = <OwnerSuggestion>[];
-      for (final s in await suggestOwnersForUnassigned()) {
-        final identity = IdentityResolution(
-          IdentityDecision.verifiedMatch,
-          personId: s.person.id,
-          documentName: s.documentName,
-        );
-        if (await _assign(s.documentId, s.person.id, identity: identity, onlyIfUnassigned: true)) done.add(s);
-      }
-      return done;
-    });
-    if (linked.isNotEmpty) AppLogger.event('documents_auto_linked');
-    return linked;
+  Future<bool> confirmSuggestion(OwnerSuggestion suggestion) async {
+    final identity = IdentityResolution(
+      IdentityDecision.verifiedMatch,
+      personId: suggestion.person.id,
+      documentName: suggestion.documentName,
+    );
+    final done = await _assign(suggestion.documentId, suggestion.person.id, identity: identity, onlyIfUnassigned: true);
+    if (done) AppLogger.event('document_owner_suggestion_confirmed');
+    return done;
   }
 
   /// The family member [id] as stored now (the name the check compares).

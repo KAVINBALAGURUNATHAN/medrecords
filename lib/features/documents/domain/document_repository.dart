@@ -127,7 +127,13 @@ abstract interface class DocumentRepository {
 /// An Unassigned record whose printed patient name matches exactly one
 /// family member (see `autoOwner`).
 class OwnerSuggestion {
-  const OwnerSuggestion({required this.documentId, required this.person, required this.documentName});
+  const OwnerSuggestion({
+    required this.documentId,
+    required this.person,
+    required this.documentName,
+    this.title,
+    this.date,
+  });
 
   final int documentId;
   final Person person;
@@ -135,23 +141,31 @@ class OwnerSuggestion {
   /// The patient name stored on the record (as printed / confirmed).
   final String documentName;
 
+  /// The record's title and date, for the list the user checks.
+  final String? title;
+  final DateTime? date;
+
+  /// Identifies this suggestion (a record for one member); a rename that
+  /// makes the record match someone else is a new suggestion.
+  String get key => '$documentId:${person.id}';
+
   @override
   String toString() => 'OwnerSuggestion(doc $documentId -> person ${person.id})';
 }
 
-/// Links records saved Unassigned (for example imported before the family
-/// member was added) to the one family member their printed patient name
-/// matches. Only the stored patient name is evidence, never the selected
-/// person; records that already have a person are never touched.
+/// Suggests an owner for records saved Unassigned (for example imported
+/// before the family member was added): the one family member their printed
+/// patient name matches. Only the stored patient name is evidence, never the
+/// selected person. Nothing is ever linked without the user confirming each
+/// record ([confirmSuggestion]); records that have a person are never touched.
 abstract interface class UnassignedOwnerMatcher {
   /// Unassigned records with a stored patient name that matches exactly one
   /// current family member. Ambiguous names (several members) and names
   /// matching nobody are left out. Nothing is changed.
   Future<List<OwnerSuggestion>> suggestOwnersForUnassigned();
 
-  /// Assigns every record of [suggestOwnersForUnassigned] to its member
-  /// (identity-checked as a verified match, in one transaction; a record
-  /// that got a person in the meantime is skipped). Returns the records
-  /// linked; running it again links nothing new.
-  Future<List<OwnerSuggestion>> linkUnassignedByPrintedName();
+  /// The user confirmed [suggestion]: assigns that one record to its member
+  /// through the usual identity check (a verified match). False when the
+  /// record got a person in the meantime or no longer exists.
+  Future<bool> confirmSuggestion(OwnerSuggestion suggestion);
 }

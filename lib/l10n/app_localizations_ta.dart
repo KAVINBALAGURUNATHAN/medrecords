@@ -2219,6 +2219,23 @@ class AppLocalizationsTa extends AppLocalizations {
   String get idPatientNotConfirmed => 'நோயாளி உறுதிசெய்யப்படவில்லை';
 
   @override
+  String idOwnerConfirmQuestion(String docName, String member) {
+    return 'இந்த ரிப்போர்ட் $docName அவர்களுக்கானது. இதை $member அவர்களின் பதிவுகளில் சேமிக்கவா?';
+  }
+
+  @override
+  String idOwnerConfirmYes(String name) {
+    return 'ஆம், $name';
+  }
+
+  @override
+  String get idOwnerChooseAnother => 'வேறு நபரைத் தேர்ந்தெடு';
+
+  @override
+  String get idOwnerConfirmNeeded =>
+      'இந்தப் பதிவு யாருக்கானது என்று உறுதிசெய்யுங்கள்';
+
+  @override
   String get medDoseStatusTaken => 'எடுக்கப்பட்டது';
 
   @override
@@ -4390,15 +4407,37 @@ class AppLocalizationsTa extends AppLocalizations {
       'எல்லாப் பதிவுகளும் யாருக்காவது ஒதுக்கப்பட்டுள்ளன.';
 
   @override
-  String peopleAutoLinked(int count, String name) {
+  String peopleSuggestCard(int count, String name) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count பதிவுகள் $name அவர்களுடன் இணைக்கப்பட்டன',
-      one: '1 பதிவு $name அவர்களுடன் இணைக்கப்பட்டது',
+      other: '$count பதிவுகள் $name அவர்களுடையதாக இருக்கலாம்',
+      one: '1 பதிவு $name அவர்களுடையதாக இருக்கலாம்',
     );
     return '$_temp0';
   }
+
+  @override
+  String get peopleSuggestReview => 'சரிபார்';
+
+  @override
+  String peopleSuggestTitle(String name) {
+    return '$name அவர்களின் பதிவுகளா?';
+  }
+
+  @override
+  String peopleSuggestHint(String name) {
+    return 'இந்தப் பதிவுகளில் உள்ள பெயர் $name அவர்களின் பெயருடன் பொருந்துகிறது. ஒவ்வொன்றையும் நீங்கள் உறுதிசெய்யும் வரை எதுவும் மாற்றப்படாது.';
+  }
+
+  @override
+  String get peopleSuggestKeep => 'ஒதுக்காமல் வை';
+
+  @override
+  String get peopleSuggestDone => 'சரிபார்க்க எதுவும் இல்லை.';
+
+  @override
+  String get peopleSuggestNoDate => 'தேதி இல்லை';
 
   @override
   String get recViewByCategory => 'வகைப்படி';

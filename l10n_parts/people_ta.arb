@@ -21,5 +21,11 @@
   "peopleAssigned": "{count, plural, =1{1 பதிவு {name} அவர்களுக்கு ஒதுக்கப்பட்டது} other{{count} பதிவுகள் {name} அவர்களுக்கு ஒதுக்கப்பட்டன}}",
   "peopleAssignFailed": "பதிவுகளை ஒதுக்க முடியவில்லை. மீண்டும் முயற்சி செய்யுங்கள்.",
   "peopleNothingToAssign": "எல்லாப் பதிவுகளும் யாருக்காவது ஒதுக்கப்பட்டுள்ளன.",
-  "peopleAutoLinked": "{count, plural, =1{1 பதிவு {name} அவர்களுடன் இணைக்கப்பட்டது} other{{count} பதிவுகள் {name} அவர்களுடன் இணைக்கப்பட்டன}}"
+  "peopleSuggestCard": "{count, plural, =1{1 பதிவு {name} அவர்களுடையதாக இருக்கலாம்} other{{count} பதிவுகள் {name} அவர்களுடையதாக இருக்கலாம்}}",
+  "peopleSuggestReview": "சரிபார்",
+  "peopleSuggestTitle": "{name} அவர்களின் பதிவுகளா?",
+  "peopleSuggestHint": "இந்தப் பதிவுகளில் உள்ள பெயர் {name} அவர்களின் பெயருடன் பொருந்துகிறது. ஒவ்வொன்றையும் நீங்கள் உறுதிசெய்யும் வரை எதுவும் மாற்றப்படாது.",
+  "peopleSuggestKeep": "ஒதுக்காமல் வை",
+  "peopleSuggestDone": "சரிபார்க்க எதுவும் இல்லை.",
+  "peopleSuggestNoDate": "தேதி இல்லை"
 }

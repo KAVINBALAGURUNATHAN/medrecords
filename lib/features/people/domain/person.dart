@@ -21,7 +21,11 @@ class Person {
   final int id;
   final String name;
 
-  /// As typed by the user; null when not given.
+  /// As typed (or tapped as a chip) by the user; null when not given. Never
+  /// inferred: not from a document ("W/o", "S/o", age, sex, titles), not
+  /// from the name, and the add-member dialog always starts empty. The only
+  /// value the app writes itself is "Me" in onboarding, where the user
+  /// is creating their own profile.
   final String? relation;
   final DateTime createdAt;
 

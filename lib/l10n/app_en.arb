@@ -1698,6 +1698,27 @@
   "idAutoUnassignedNoName": "Saved as Unassigned — patient not confirmed (no name found)",
   "idChoosePerson": "Choose person",
   "idPatientNotConfirmed": "Patient not confirmed",
+  "idOwnerConfirmQuestion": "This report is for {docName}. Save it under {member}?",
+  "@idOwnerConfirmQuestion": {
+    "placeholders": {
+      "docName": {
+        "type": "String"
+      },
+      "member": {
+        "type": "String"
+      }
+    }
+  },
+  "idOwnerConfirmYes": "Yes, {name}",
+  "@idOwnerConfirmYes": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "idOwnerChooseAnother": "Choose another person",
+  "idOwnerConfirmNeeded": "Confirm who this record is for",
   "medDoseStatusTaken": "Taken",
   "medDoseStatusSkipped": "Skipped",
   "medDoseStatusMissed": "Missed",
@@ -3357,8 +3378,8 @@
   },
   "peopleAssignFailed": "Unable to assign the records. Please try again.",
   "peopleNothingToAssign": "Every record is assigned to someone.",
-  "peopleAutoLinked": "{count, plural, =1{1 record linked to {name}} other{{count} records linked to {name}}}",
-  "@peopleAutoLinked": {
+  "peopleSuggestCard": "{count, plural, =1{1 record may belong to {name}} other{{count} records may belong to {name}}}",
+  "@peopleSuggestCard": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -3368,6 +3389,26 @@
       }
     }
   },
+  "peopleSuggestReview": "Review",
+  "peopleSuggestTitle": "Records for {name}?",
+  "@peopleSuggestTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "peopleSuggestHint": "The name on these records matches {name}. Nothing is moved until you confirm each one.",
+  "@peopleSuggestHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "peopleSuggestKeep": "Keep unassigned",
+  "peopleSuggestDone": "Nothing left to check.",
+  "peopleSuggestNoDate": "No date",
   "recViewByCategory": "By category",
   "recViewTimeline": "Timeline",
   "recViewSwitchLabel": "How to show records",

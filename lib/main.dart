@@ -199,10 +199,10 @@ Future<void> main() async {
   final people = DriftPersonRepository(database);
   // A removed family member stops being the active person.
   people.watchAll().listen(activePerson.reconcile, onError: (Object e) => AppLogger.error('active_person_watch', e));
-  // Records saved Unassigned (e.g. before the person was added) are linked
-  // to the one member their printed name matches: at start and whenever a
-  // member is added or renamed.
-  final ownerBackfill = OwnerBackfill(matcher: repository, people: people)..start();
+  // Records saved Unassigned (e.g. before the person was added) whose printed
+  // name matches one member are suggested on Records (never linked until the
+  // user confirms each): at start and whenever a member is added or renamed.
+  final ownerBackfill = OwnerBackfill(matcher: repository, people: people, store: OsSecretStore())..start();
 
   Widget app = AppScope(
     documents: repository,

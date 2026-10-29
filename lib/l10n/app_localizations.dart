@@ -3626,6 +3626,30 @@ abstract class AppLocalizations {
   /// **'Patient not confirmed'**
   String get idPatientNotConfirmed;
 
+  /// No description provided for @idOwnerConfirmQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'This report is for {docName}. Save it under {member}?'**
+  String idOwnerConfirmQuestion(String docName, String member);
+
+  /// No description provided for @idOwnerConfirmYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, {name}'**
+  String idOwnerConfirmYes(String name);
+
+  /// No description provided for @idOwnerChooseAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another person'**
+  String get idOwnerChooseAnother;
+
+  /// No description provided for @idOwnerConfirmNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm who this record is for'**
+  String get idOwnerConfirmNeeded;
+
   /// No description provided for @medDoseStatusTaken.
   ///
   /// In en, this message translates to:
@@ -6812,11 +6836,47 @@ abstract class AppLocalizations {
   /// **'Every record is assigned to someone.'**
   String get peopleNothingToAssign;
 
-  /// No description provided for @peopleAutoLinked.
+  /// No description provided for @peopleSuggestCard.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 record linked to {name}} other{{count} records linked to {name}}}'**
-  String peopleAutoLinked(int count, String name);
+  /// **'{count, plural, =1{1 record may belong to {name}} other{{count} records may belong to {name}}}'**
+  String peopleSuggestCard(int count, String name);
+
+  /// No description provided for @peopleSuggestReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get peopleSuggestReview;
+
+  /// No description provided for @peopleSuggestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Records for {name}?'**
+  String peopleSuggestTitle(String name);
+
+  /// No description provided for @peopleSuggestHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The name on these records matches {name}. Nothing is moved until you confirm each one.'**
+  String peopleSuggestHint(String name);
+
+  /// No description provided for @peopleSuggestKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep unassigned'**
+  String get peopleSuggestKeep;
+
+  /// No description provided for @peopleSuggestDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing left to check.'**
+  String get peopleSuggestDone;
+
+  /// No description provided for @peopleSuggestNoDate.
+  ///
+  /// In en, this message translates to:
+  /// **'No date'**
+  String get peopleSuggestNoDate;
 
   /// No description provided for @recViewByCategory.
   ///

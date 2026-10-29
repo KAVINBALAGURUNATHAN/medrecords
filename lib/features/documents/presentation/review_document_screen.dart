@@ -237,6 +237,11 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
   bool _autoOwner = false;
   bool _autoOwnerDone = false;
 
+  /// The one family member the printed name matches, proposed but not yet
+  /// assigned: the record stays unassigned and Save waits until the user
+  /// answers "Yes, (member)" or chooses someone in the picker.
+  Person? _proposedOwner;
+
   @override
   void initState() {
     super.initState();
@@ -357,6 +362,12 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
             _personId = null;
             _personAnswered = false;
           }
+        }
+        // A proposed member who was removed, or renamed so the name on the
+        // document no longer matches, is no longer proposed (Unassigned).
+        if (_proposedOwner case final o?) {
+          final now = p.where((x) => x.id == o.id).firstOrNull;
+          _proposedOwner = now != null && personNamesMatch(_docName, now.name) ? now : null;
         }
         _applyAutoOwner();
       });
@@ -922,6 +933,8 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
   /// What the save carries for the repository's check, or null while the
   /// user still has to settle whose record this is.
   IdentityResolution? get _identityResolution {
+    // A matching member is proposed: nothing is settled until the user answers.
+    if (_proposedOwner != null) return null;
     final status = _identity;
     IdentityResolution r(IdentityDecision d) => IdentityResolution(
           d,
@@ -954,15 +967,17 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
 
   /// Once the document has been read and the family is known: whose record
   /// this is follows the printed name alone (never the app's active person,
-  /// which stays as it is). One matching member is preselected; otherwise
-  /// the record is Unassigned and the patient not confirmed (Save allowed).
+  /// which stays as it is). One matching member is only proposed (the user
+  /// confirms it before Save, see [_proposedOwner]); otherwise the record is
+  /// Unassigned and the patient not confirmed (Save allowed).
   void _applyAutoOwner() {
     if (_editing || _autoOwnerDone || _outcome == null || _people == null) return;
     final people = _peopleNow;
     if (people == null) return;
     _autoOwnerDone = true;
     _checkInitialPerson = false;
-    _personId = autoOwner(_docName, people, uncertain: !_docNameFound)?.id;
+    _proposedOwner = autoOwner(_docName, people, uncertain: !_docNameFound);
+    _personId = null;
     _personAnswered = true;
     _autoOwner = true;
     _identityAck = null;
@@ -971,10 +986,21 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
   /// The user chose [id] themself (picker or "Who is this for?").
   /// Changes only this record, never the app's active person.
   void _personChosen(int? id) => setState(() {
+        _proposedOwner = null;
         _personId = id;
         _personAnswered = true;
         _autoOwner = false;
         _identityAck = (personId: id, names: _namesKey, decision: IdentityDecision.userChoseOtherPerson);
+      });
+
+  /// "Yes, (member)" on the proposal: saved for them as a verified match
+  /// (the names are checked again on save).
+  void _acceptProposedOwner(Person person) => setState(() {
+        _proposedOwner = null;
+        _personId = person.id;
+        _personAnswered = true;
+        _autoOwner = true;
+        _identityAck = null;
       });
 
   void _ackIdentity(IdentityDecision decision) =>
@@ -1046,6 +1072,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
   /// chosen or checked. Null when nothing about the person blocks it.
   String? get _identityBlockReason {
     if (!_identityBlocksSave) return null;
+    if (_proposedOwner != null) return context.l10n.idOwnerConfirmNeeded;
     return !_personAnswered ? context.l10n.rvChooseWhoFor : context.l10n.idSaveBlocked;
   }
 
@@ -1670,8 +1697,17 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (!_editing && _people != null) ...[
-            if (_autoOwner) _autoOwnerNote(),
-            _forPersonSection(),
+            if (_proposedOwner case final proposed?)
+              _ownerConfirmCard(proposed)
+            else if (_autoOwner)
+              _autoOwnerNote(),
+            // Kept in the tree (its one subscription) while the proposal asks.
+            Visibility(
+              key: const ValueKey('forPersonVisibility'),
+              visible: _proposedOwner == null,
+              maintainState: true,
+              child: _forPersonSection(),
+            ),
             const SizedBox(height: 12),
           ],
           if (_personAnswered) _identitySection(),
@@ -1918,6 +1954,50 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     );
     if (choice == null || !mounted) return;
     _personChosen(choice.personId);
+  }
+
+  /// Top of a new record's form when one member's name matches the printed
+  /// name: "This report is for X. Save it under Y (relation)?" with "Yes, Y"
+  /// and "Choose another person". Nothing is assigned until answered.
+  Widget _ownerConfirmCard(Person person) {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    final docName = _blankToNull(_docName ?? '') ?? person.name;
+    return Container(
+      key: const ValueKey('ownerConfirmCard'),
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.lightBlue,
+        borderRadius: BorderRadius.circular(AppTheme.radius),
+        border: Border.all(color: AppColors.primary, width: 1.5),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const ExcludeSemantics(child: Icon(AppIcons.help, color: AppColors.primary)),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  l.idOwnerConfirmQuestion(docName, person.displayName),
+                  style: theme.textTheme.titleMedium?.copyWith(color: AppColors.navy),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          PrimaryButton(
+            label: l.idOwnerConfirmYes(person.name),
+            onPressed: _saving ? null : () => _acceptProposedOwner(person),
+          ),
+          const SizedBox(height: 8),
+          SecondaryButton(label: l.idOwnerChooseAnother, onPressed: _saving ? null : _choosePerson),
+        ],
+      ),
+    );
   }
 
   /// Top of a new record's form after the app chose the owner from the

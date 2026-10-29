@@ -428,6 +428,14 @@ Future<void> _openDetails(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// "Yes, (name)" on the card that asks before a matching member is used.
+Future<void> _confirmOwner(WidgetTester tester, String name) async {
+  expect(find.byKey(const ValueKey('ownerConfirmCard')), findsOneWidget);
+  await tester.tap(find.text('Yes, $name'));
+  await tester.pumpAndSettle();
+  expect(find.byKey(const ValueKey('ownerConfirmCard')), findsNothing);
+}
+
 Future<void> _tapSave(WidgetTester tester) async {
   await tester.tap(find.text('Save Record'));
   await tester.pumpAndSettle();
@@ -949,15 +957,19 @@ G2 60-89
       Person(id: 2, name: 'Test Self', relation: 'Me', createdAt: DateTime(2026, 1, 2)),
     ];
 
-    testWidgets('import with everyone shown: assigned from the printed name; "Change" opens the picker',
-        (tester) async {
+    // Changed: the matching member used to be assigned silently; now the
+    // card asks first and "Yes" assigns.
+    testWidgets('import with everyone shown: asked first, then "Change" opens the picker', (tester) async {
       final h = await _pumpReview(
         tester,
         extractor: _FakeExtractor(text: _labTextFor('Test Parent')),
         people: FakePersonRepository(List.of(people)),
       );
-      expect(find.text('Who is this for?'), findsNothing, reason: 'set from the printed name');
+      expect(find.text('Who is this for?'), findsNothing, reason: 'the card asks instead');
       expect(find.text('Family member'), findsNothing, reason: 'shown at the top, not in Patient');
+      expect(find.text('This report is for Test Parent. Save it under Test Parent (Mother)?'), findsOneWidget);
+      expect(find.text('For: Test Parent'), findsNothing, reason: 'not assigned until answered');
+      await _confirmOwner(tester, 'Test Parent');
       expect(find.text('For: Test Parent'), findsOneWidget);
       expect(find.text('Assigned to Test Parent — name on document: Test Parent'), findsOneWidget);
 
@@ -980,6 +992,8 @@ G2 60-89
         people: FakePersonRepository(List.of(people)),
         initialPerson: const PersonFilter.person(2),
       );
+      // The printed name matches: asked first (the active person is no evidence).
+      await _confirmOwner(tester, 'Test Self');
       expect(find.text('For: Test Self'), findsOneWidget);
       expect(find.text('Who is this for?'), findsNothing);
       await _tapSave(tester);
@@ -990,9 +1004,13 @@ G2 60-89
       final repo = FakePersonRepository(List.of(people));
       final h = await _pumpReview(tester, extractor: _FakeExtractor(text: _labTextFor('Test Child')), people: repo);
       expect(find.text('For: Unassigned'), findsOneWidget);
+      expect(find.byKey(const ValueKey('ownerConfirmCard')), findsNothing, reason: 'no member matches');
 
       await tester.tap(find.text('Add family member'));
       await tester.pumpAndSettle();
+      // Never prefilled: neither the name from the document nor a relation.
+      expect(tester.widget<TextField>(find.widgetWithText(TextField, 'Name')).controller!.text, isEmpty);
+      expect(tester.widget<TextField>(find.widgetWithText(TextField, 'Relation (optional)')).controller!.text, isEmpty);
       await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Test Child');
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
@@ -1309,7 +1327,12 @@ G2 60-89
         textScale: textScale,
         locale: locale,
       );
-      await tester.tap(find.byKey(const ValueKey('reviewForPerson')));
+      // Testa is proposed: "Choose another person" opens the picker (without
+      // Testa in the family nobody is proposed: the "For" row opens it).
+      final card = find.byKey(const ValueKey('ownerConfirmCard'));
+      await tester.tap(card.evaluate().isEmpty
+          ? find.byKey(const ValueKey('reviewForPerson'))
+          : find.descendant(of: card, matching: find.byType(SecondaryButton)));
       await tester.pumpAndSettle();
       await tester.tap(find.descendant(of: find.byType(BottomSheet), matching: find.text('Sample Mother (Mother)')));
       await tester.pumpAndSettle();
@@ -1431,13 +1454,16 @@ G2 60-89
       expect(h.repo.imports, isEmpty);
     });
 
-    testWidgets('match: assigned automatically; the note shows the name on the document', (tester) async {
+    // Changed: was "assigned automatically"; now assigned after "Yes".
+    testWidgets('match: assigned after "Yes"; the note shows the name on the document', (tester) async {
       final h = await _pumpReview(
         tester,
         extractor: _FakeExtractor(text: _labTextFor('Smt. Testa')),
         people: FakePersonRepository(family()),
         initialPerson: const PersonFilter.person(3),
       );
+      expect(find.text('This report is for Smt. Testa. Save it under Testa?'), findsOneWidget);
+      await _confirmOwner(tester, 'Testa');
       expect(find.text('Assigned to Testa — name on document: Smt. Testa'), findsOneWidget);
       expect(find.byKey(const ValueKey('identityMatch')), findsNothing, reason: 'the note already says it');
       await _tapSave(tester);
@@ -1485,7 +1511,8 @@ G2 60-89
             Person(id: 2, name: 'Lalitha', relation: 'Mother', createdAt: DateTime(2026, 1, 2)),
           ];
 
-      testWidgets('one member matches (active person is someone else): assigned to them; active unchanged',
+      // Changed: was assigned silently; now after "Yes, Lalitha".
+      testWidgets('one member matches (active person is someone else): "Yes" assigns them; active unchanged',
           (tester) async {
         final active = ActivePerson.inMemory();
         await active.select(const PersonFilter.person(1));
@@ -1496,6 +1523,7 @@ G2 60-89
           initialPerson: const PersonFilter.person(1),
           activePerson: active,
         );
+        await _confirmOwner(tester, 'Lalitha');
         expect(find.text('For: Lalitha'), findsOneWidget);
         expect(find.text('Assigned to Lalitha — name on document: LALITHA'), findsOneWidget);
         expect(find.byKey(const ValueKey('identityMismatch')), findsNothing);
@@ -1515,6 +1543,7 @@ G2 60-89
             extractor: _FakeExtractor(text: _labTextFor(printed)),
             people: FakePersonRepository(lalithaFamily()),
           );
+          await _confirmOwner(tester, 'Lalitha');
           expect(find.text('For: Lalitha'), findsOneWidget);
           await _tapSave(tester);
           expect(h.repo.imports.single.personId, 2);
@@ -1543,6 +1572,59 @@ G2 60-89
         expect(h.repo.imports.single.identity?.decision, IdentityDecision.autoUnassigned);
       });
 
+      testWidgets('one member matches: confirm card; Save and Save file only held back until "Yes"', (tester) async {
+        final h = await _pumpReview(
+          tester,
+          extractor: _FakeExtractor(text: _labTextFor('Mrs. LALITHA')),
+          people: FakePersonRepository(lalithaFamily()),
+        );
+        expect(find.text('This report is for Mrs. LALITHA. Save it under Lalitha (Mother)?'), findsOneWidget);
+        expect(find.text('Choose another person'), findsOneWidget);
+        expect(find.byKey(const ValueKey('autoOwnerNote')), findsNothing);
+        expect(saveButton(tester).onPressed, isNull);
+        final fileOnly = find.widgetWithText(TextButton, 'Save file only (add details later)');
+        if (fileOnly.evaluate().isNotEmpty) expect(tester.widget<TextButton>(fileOnly).onPressed, isNull);
+        final bar = find.byKey(const ValueKey('saveBlockedReason'));
+        expect(find.descendant(of: bar, matching: find.text('Confirm who this record is for')), findsOneWidget);
+        expect(find.descendant(of: bar, matching: find.text('Show me')), findsOneWidget);
+        expect(h.repo.imports, isEmpty);
+
+        await _confirmOwner(tester, 'Lalitha');
+        expect(find.byKey(const ValueKey('saveBlockedReason')), findsNothing);
+        expect(saveButton(tester).onPressed, isNotNull);
+        await _tapSave(tester);
+        final saved = h.repo.imports.single;
+        expect(saved.personId, 2);
+        expect(saved.identity?.decision, IdentityDecision.verifiedMatch);
+      });
+
+      testWidgets('"Choose another person": the picker decides (here Unassigned); cancelling keeps asking',
+          (tester) async {
+        final h = await _pumpReview(
+          tester,
+          extractor: _FakeExtractor(text: _labTextFor('Lalitha')),
+          people: FakePersonRepository(lalithaFamily()),
+        );
+        await tester.tap(find.text('Choose another person'));
+        await tester.pumpAndSettle();
+        final tiles = find.descendant(of: find.byType(BottomSheet), matching: find.byType(ListTile));
+        expect(find.descendant(of: tiles.at(0), matching: find.text('Lalitha (Mother)')), findsOneWidget);
+        await tester.tap(find.descendant(of: find.byType(BottomSheet), matching: find.text('Cancel')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('ownerConfirmCard')), findsOneWidget, reason: 'still unanswered');
+        expect(saveButton(tester).onPressed, isNull);
+
+        await tester.tap(find.text('Choose another person'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.descendant(of: find.byType(BottomSheet), matching: find.text('Unassigned')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('ownerConfirmCard')), findsNothing);
+        expect(find.text('For: Unassigned'), findsOneWidget);
+        await _tapSave(tester);
+        expect(h.repo.imports.single.personId, isNull);
+        expect(h.repo.imports.single.identity?.decision, IdentityDecision.userChoseOtherPerson);
+      });
+
       testWidgets('two members with the same name: Unassigned; both offered first in the picker', (tester) async {
         final h = await _pumpReview(
           tester,
@@ -1553,6 +1635,7 @@ G2 60-89
           ]),
         );
         expect(find.text('For: Unassigned'), findsOneWidget);
+        expect(find.byKey(const ValueKey('ownerConfirmCard')), findsNothing, reason: 'ambiguous: nobody proposed');
         expect(find.text('Saved as Unassigned — patient not confirmed (name on document: Lalitha)'), findsOneWidget);
         expect(saveButton(tester).onPressed, isNotNull);
 
@@ -1576,7 +1659,7 @@ G2 60-89
           extractor: _FakeExtractor(text: _labTextFor('Mrs. LALITHA')),
           people: FakePersonRepository(lalithaFamily()),
         );
-        await tester.tap(find.descendant(of: find.byKey(const ValueKey('autoOwnerNote')), matching: find.text('Change')));
+        await tester.tap(find.text('Choose another person'));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Sample Son (Son)'));
         await tester.pumpAndSettle();
@@ -1591,7 +1674,7 @@ G2 60-89
         expect(h.repo.imports.single.identity?.decision, IdentityDecision.userConfirmedDespiteMismatch);
       });
 
-      testWidgets('Tamil and English at 360dp, 1.6x text: the note fits', (tester) async {
+      testWidgets('Tamil and English at 360dp, 1.6x text: the confirm card, reason line and note fit', (tester) async {
         for (final locale in [AppLanguages.english, const Locale('ta')]) {
           for (final name in ['Lalitha', 'Unknown Sample']) {
             await _pumpReview(
@@ -1602,6 +1685,13 @@ G2 60-89
               textScale: 1.6,
               locale: locale,
             );
+            if (name == 'Lalitha') {
+              expect(find.byKey(const ValueKey('ownerConfirmCard')), findsOneWidget);
+              expect(find.byKey(const ValueKey('saveBlockedReason')), findsOneWidget);
+              expect(tester.takeException(), isNull, reason: '$locale card');
+              await tester.tap(find.text(locale == AppLanguages.english ? 'Yes, Lalitha' : 'ஆம், Lalitha'));
+              await tester.pumpAndSettle();
+            }
             expect(find.byKey(const ValueKey('autoOwnerNote')), findsOneWidget);
             expect(tester.takeException(), isNull, reason: '$locale $name');
             await tester.pumpWidget(const SizedBox());

@@ -29,6 +29,14 @@
   "@peopleAssigned": {"placeholders": {"count": {"type": "int"}, "name": {"type": "String"}}},
   "peopleAssignFailed": "Unable to assign the records. Please try again.",
   "peopleNothingToAssign": "Every record is assigned to someone.",
-  "peopleAutoLinked": "{count, plural, =1{1 record linked to {name}} other{{count} records linked to {name}}}",
-  "@peopleAutoLinked": {"placeholders": {"count": {"type": "int"}, "name": {"type": "String"}}}
+  "peopleSuggestCard": "{count, plural, =1{1 record may belong to {name}} other{{count} records may belong to {name}}}",
+  "@peopleSuggestCard": {"placeholders": {"count": {"type": "int"}, "name": {"type": "String"}}},
+  "peopleSuggestReview": "Review",
+  "peopleSuggestTitle": "Records for {name}?",
+  "@peopleSuggestTitle": {"placeholders": {"name": {"type": "String"}}},
+  "peopleSuggestHint": "The name on these records matches {name}. Nothing is moved until you confirm each one.",
+  "@peopleSuggestHint": {"placeholders": {"name": {"type": "String"}}},
+  "peopleSuggestKeep": "Keep unassigned",
+  "peopleSuggestDone": "Nothing left to check.",
+  "peopleSuggestNoDate": "No date"
 }

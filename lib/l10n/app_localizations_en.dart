@@ -2205,6 +2205,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get idPatientNotConfirmed => 'Patient not confirmed';
 
   @override
+  String idOwnerConfirmQuestion(String docName, String member) {
+    return 'This report is for $docName. Save it under $member?';
+  }
+
+  @override
+  String idOwnerConfirmYes(String name) {
+    return 'Yes, $name';
+  }
+
+  @override
+  String get idOwnerChooseAnother => 'Choose another person';
+
+  @override
+  String get idOwnerConfirmNeeded => 'Confirm who this record is for';
+
+  @override
   String get medDoseStatusTaken => 'Taken';
 
   @override
@@ -4357,15 +4373,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get peopleNothingToAssign => 'Every record is assigned to someone.';
 
   @override
-  String peopleAutoLinked(int count, String name) {
+  String peopleSuggestCard(int count, String name) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count records linked to $name',
-      one: '1 record linked to $name',
+      other: '$count records may belong to $name',
+      one: '1 record may belong to $name',
     );
     return '$_temp0';
   }
+
+  @override
+  String get peopleSuggestReview => 'Review';
+
+  @override
+  String peopleSuggestTitle(String name) {
+    return 'Records for $name?';
+  }
+
+  @override
+  String peopleSuggestHint(String name) {
+    return 'The name on these records matches $name. Nothing is moved until you confirm each one.';
+  }
+
+  @override
+  String get peopleSuggestKeep => 'Keep unassigned';
+
+  @override
+  String get peopleSuggestDone => 'Nothing left to check.';
+
+  @override
+  String get peopleSuggestNoDate => 'No date';
 
   @override
   String get recViewByCategory => 'By category';

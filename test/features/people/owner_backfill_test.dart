@@ -14,6 +14,8 @@ import 'package:medrecords/features/people/domain/patient_identity.dart';
 import 'package:medrecords/features/people/domain/person.dart';
 import 'package:medrecords/features/records/data/drift_records_browser.dart';
 
+import '../../helpers/memory_secret_store.dart';
+
 // Synthetic names only. "Testa" stands in for a family member's first name.
 
 Person _p(int id, String name) => Person(id: id, name: name, createdAt: DateTime(2026, 1, id));
@@ -93,7 +95,9 @@ void main() {
       expect(doc.personId, testa.id);
     });
 
-    test('links only the unambiguous record; leaves the rest; idempotent; keeps the record', () async {
+    // Changed: records are no longer linked in bulk. Each suggestion is
+    // assigned only when the user confirms it (confirmSuggestion).
+    test('suggests only the unambiguous record; confirming one assigns it and keeps the record', () async {
       final early = await save('Ms. Mrs Testa'); // imported before the member existed
       final noName = await save(null);
       final stranger = await save('Mr. Sample Stranger');
@@ -110,8 +114,8 @@ void main() {
       expect([for (final s in suggestions) (s.documentId, s.person.id)], [(early.id, testa.id)]);
       expect(await owner(early.id), isNull, reason: 'suggesting changes nothing');
 
-      final linked = await documents.linkUnassignedByPrintedName();
-      expect([for (final s in linked) s.documentId], [early.id]);
+      expect(suggestions.single.title, 'Synthetic panel');
+      expect(await documents.confirmSuggestion(suggestions.single), isTrue);
       expect(await owner(early.id), testa.id);
       expect(await owner(noName.id), isNull);
       expect(await owner(stranger.id), isNull, reason: 'no member matches');
@@ -124,62 +128,78 @@ void main() {
       expect(after.patientName, before.patientName);
       expect((await documents.watchAll().first).length, 5, reason: 'nothing duplicated or deleted');
 
-      expect(await documents.linkUnassignedByPrintedName(), isEmpty, reason: 'idempotent');
+      expect(await documents.confirmSuggestion(suggestions.single), isFalse, reason: 'already assigned');
+      expect(await documents.suggestOwnersForUnassigned(), isEmpty);
       expect(await owner(early.id), testa.id);
     });
 
-    test('adding (or renaming) a member triggers the backfill; counts update; no leakage', () async {
+    // Changed: adding or renaming a member used to link the record at once
+    // (and show "1 record linked"). Now it only suggests; person_id stays
+    // null until the user confirms.
+    test('adding (or renaming) a member suggests, never changes person_id; confirm assigns; counts update',
+        () async {
       final browser = DriftRecordsBrowser(db);
       final kavin = await people.add(name: 'Sample Kavi');
       await save('Sample Kavi', personId: kavin.id);
       final early = await save('Ms. Mrs Testa');
       await save('Mr. Sample Stranger');
 
-      final backfill = OwnerBackfill(matcher: documents, people: people)..start();
+      final backfill = OwnerBackfill(matcher: documents, people: people, store: MemorySecretStore())..start();
       addTearDown(backfill.dispose);
       await pumpEventQueue();
       await backfill.idle;
-      expect(await owner(early.id), isNull, reason: 'no matching member yet');
+      expect(backfill.suggestions.value, isEmpty, reason: 'no matching member yet');
 
       Future<int> total(PersonFilter f) async => (await browser.categoryCounts(f)).values.fold<int>(0, (a, b) => a + b);
       Future<Map<int?, int>> totals() async => {
             for (final p in await people.watchAll().first) p.id: await total(PersonFilter.person(p.id)),
             null: await total(PersonFilter.unassigned),
           };
-      expect(await totals(), {kavin.id: 1, null: 2});
-
-      final unassignedWatch = documents.watchSummaries(person: PersonFilter.unassigned);
-      final unassignedCounts = <int>[];
-      final sub = unassignedWatch.listen((d) => unassignedCounts.add(d.length));
-      addTearDown(sub.cancel);
-      await pumpEventQueue();
 
       final testa = await people.add(name: 'Sample Testi');
       await pumpEventQueue();
       await backfill.idle;
-      expect(await owner(early.id), isNull, reason: 'a different name');
+      expect(backfill.suggestions.value, isEmpty, reason: 'a different name');
 
       await people.rename(testa.id, name: 'Testa');
       await pumpEventQueue();
       await backfill.idle;
-      expect(await owner(early.id), testa.id);
-      expect([for (final s in backfill.notice.value) s.documentId], [early.id]);
+      expect([for (final s in backfill.suggestions.value) (s.documentId, s.person.id)], [(early.id, testa.id)]);
+      expect(await owner(early.id), isNull, reason: 'suggested only: never linked by itself');
+      expect(await totals(), {kavin.id: 1, testa.id: 0, null: 2});
 
-      await pumpEventQueue();
-      expect(unassignedCounts.last, 1, reason: 'the Unassigned list refreshes by itself');
+      expect(await backfill.confirm(backfill.suggestions.value.single), isTrue);
+      expect(backfill.suggestions.value, isEmpty);
+      expect(await owner(early.id), testa.id);
       expect(await totals(), {kavin.id: 1, testa.id: 1, null: 1});
-      final everyone = await documents.watchSummaries().first;
-      expect(everyone.length, 3, reason: 'Everyone counts each record once');
       final kavinDocs = await documents.watchSummaries(person: PersonFilter.person(kavin.id)).first;
       expect(kavinDocs.map((d) => d.personId).toSet(), {kavin.id});
-      final testaDocs = await documents.watchSummaries(person: PersonFilter.person(testa.id)).first;
-      expect(testaDocs.map((d) => d.id), [early.id]);
 
       // A second member with the same name later: nothing is moved again.
       await people.add(name: 'Testa');
       await pumpEventQueue();
       await backfill.idle;
       expect(await owner(early.id), testa.id);
+    });
+
+    test('keep unassigned: hidden, remembered in the secure store, record unchanged', () async {
+      final early = await save('Ms. Mrs Testa');
+      final store = MemorySecretStore();
+      final backfill = OwnerBackfill(matcher: documents, people: people, store: store)..start();
+      addTearDown(backfill.dispose);
+      await people.add(name: 'Testa');
+      await pumpEventQueue();
+      await backfill.idle;
+      final s = backfill.suggestions.value.single;
+      await backfill.dismiss(s);
+      expect(backfill.suggestions.value, isEmpty);
+      expect(await owner(early.id), isNull);
+      expect(store.values[OwnerBackfill.dismissedKey], s.key);
+
+      // A later session (same store) does not offer it again.
+      final again = OwnerBackfill(matcher: documents, people: people, store: store);
+      addTearDown(again.dispose);
+      expect(await again.run(), isEmpty);
     });
   });
 }

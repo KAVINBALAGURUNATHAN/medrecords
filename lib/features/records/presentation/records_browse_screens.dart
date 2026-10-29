@@ -10,6 +10,7 @@ import '../../documents/domain/document_query.dart';
 import '../../documents/presentation/add_record_flow.dart';
 import '../../people/domain/person.dart';
 import '../../people/presentation/active_person_widgets.dart';
+import '../../people/presentation/owner_suggestions.dart';
 import '../../search/presentation/search_screen.dart';
 import '../../settings/presentation/settings_screen.dart';
 import '../../timeline/presentation/filter_sheet.dart';
@@ -35,7 +36,12 @@ class RecordsTab extends StatelessWidget {
     return ListenableBuilder(
       listenable: scope.recordsView,
       builder: (context, _) => scope.recordsView.value == RecordsView.timeline
-          ? const TimelineScreen(header: RecordsModeSwitch())
+          ? const TimelineScreen(
+              header: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [OwnerSuggestionsBanner(), RecordsModeSwitch()],
+              ),
+            )
           : const RecordsByCategoryScreen(),
     );
   }
@@ -216,6 +222,8 @@ class _RecordsByCategoryScreenState extends State<RecordsByCategoryScreen> with 
             children: [
               if (people != null) ActivePersonBar(people: people, selected: activePerson, onSelected: selectPerson),
               if (people != null && filter.isUnassigned) const UnassignedViewingNote(),
+              // "N records may belong to …": confirmed one by one, never auto-linked.
+              const OwnerSuggestionsBanner(),
               const RecordsModeSwitch(),
               Expanded(child: content),
             ],

@@ -34,5 +34,9 @@
   "idAutoUnassigned": "ஒதுக்கப்படாதவையில் சேமிக்கப்படுகிறது — நோயாளி உறுதிசெய்யப்படவில்லை (ஆவணத்தில் உள்ள பெயர்: {docName})",
   "idAutoUnassignedNoName": "ஒதுக்கப்படாதவையில் சேமிக்கப்படுகிறது — நோயாளி உறுதிசெய்யப்படவில்லை (பெயர் கிடைக்கவில்லை)",
   "idChoosePerson": "நபரைத் தேர்ந்தெடு",
-  "idPatientNotConfirmed": "நோயாளி உறுதிசெய்யப்படவில்லை"
+  "idPatientNotConfirmed": "நோயாளி உறுதிசெய்யப்படவில்லை",
+  "idOwnerConfirmQuestion": "இந்த ரிப்போர்ட் {docName} அவர்களுக்கானது. இதை {member} அவர்களின் பதிவுகளில் சேமிக்கவா?",
+  "idOwnerConfirmYes": "ஆம், {name}",
+  "idOwnerChooseAnother": "வேறு நபரைத் தேர்ந்தெடு",
+  "idOwnerConfirmNeeded": "இந்தப் பதிவு யாருக்கானது என்று உறுதிசெய்யுங்கள்"
 }
