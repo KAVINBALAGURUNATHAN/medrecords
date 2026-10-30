@@ -7,6 +7,7 @@ import 'package:medrecords/features/trends/presentation/trend_chart.dart';
 
 import '../helpers/person_switcher.dart';
 import 'ui_flow_test.dart' show FakePersonRepository, doc, pumpApp;
+import '../helpers/field_finders.dart';
 
 /// Synthetic names and values only.
 final _people = [
@@ -89,7 +90,7 @@ void main() {
     final people = FakePersonRepository(List.of(_people));
     await pumpApp(tester, _docs, people: people);
     await _openAddPerson(tester);
-    await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Test Child');
+    await tester.enterText(fieldLabelled('Name'), 'Test Child');
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 
@@ -103,7 +104,7 @@ void main() {
     await pumpApp(tester, _docs, people: people);
     await _openAddPerson(tester);
     expect(find.text('Grandfather'), findsOneWidget);
-    await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Test Elder');
+    await tester.enterText(fieldLabelled('Name'), 'Test Elder');
     await tester.tap(find.text('Grandmother'));
     await tester.pump();
     await tester.tap(find.text('Save'));
@@ -187,7 +188,7 @@ void main() {
 
     await tester.tap(find.byTooltip('Edit record'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Family member'));
+    await tester.tap(fieldLabelled('Family member', type: InputDecorator));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Test Self (Me)'));
     await tester.pumpAndSettle();

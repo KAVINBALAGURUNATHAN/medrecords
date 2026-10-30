@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../app_scope.dart';
 import '../../../core/security/app_logger.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/label_above.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/icon_well.dart';
 import '../../../l10n/l10n.dart';
@@ -178,23 +179,31 @@ class _HospitalPickerSheetState extends State<HospitalPickerSheet> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              TextField(
-                key: const ValueKey('newHospitalName'),
-                controller: _newName,
-                autofocus: true,
-                enabled: !_saving,
-                textCapitalization: TextCapitalization.words,
-                decoration:
-                    InputDecoration(labelText: l.recHospitalName, errorText: _nameMissing ? l.recNameRequired : null),
-                onChanged: _onNewName,
+              LabelAbove(
+                top: 0,
+                label: l.recHospitalName,
+                child: TextField(
+                  key: const ValueKey('newHospitalName'),
+                  controller: _newName,
+                  autofocus: true,
+                  enabled: !_saving,
+                  textCapitalization: TextCapitalization.words,
+                  decoration:
+                      InputDecoration(errorText: _nameMissing ? l.recNameRequired : null),
+                  onChanged: _onNewName,
+                ),
               ),
               const SizedBox(height: AppSpacing.lg),
-              TextField(
-                key: const ValueKey('newHospitalLocation'),
-                controller: _newLocation,
-                enabled: !_saving,
-                textCapitalization: TextCapitalization.words,
-                decoration: InputDecoration(labelText: l.recHospitalLocation),
+              LabelAbove(
+                top: 0,
+                label: l.recHospitalLocation,
+                child: TextField(
+                  key: const ValueKey('newHospitalLocation'),
+                  controller: _newLocation,
+                  enabled: !_saving,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: const InputDecoration(),
+                ),
               ),
               const SizedBox(height: AppSpacing.xl),
               PrimaryButton(label: l.save, icon: AppIcons.save, loading: _saving, onPressed: _saveNew),

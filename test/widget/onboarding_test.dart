@@ -15,6 +15,7 @@ import 'package:medrecords/features/security/presentation/security_scope.dart';
 import '../helpers/fake_security.dart';
 import '../helpers/memory_secret_store.dart';
 import 'ui_flow_test.dart' show FakePersonRepository, FakeRepository, doc;
+import '../helpers/field_finders.dart';
 
 const _home = 'HOME SCREEN';
 
@@ -147,7 +148,7 @@ void main() {
     final people = FakePersonRepository();
     await pumpGate(tester, store: MemorySecretStore(), people: people);
     await toSetupPage(tester);
-    await tester.enterText(find.widgetWithText(TextField, 'Your name (optional)'), 'Test Self');
+    await tester.enterText(fieldLabelled('Your name (optional)'), 'Test Self');
     await tester.tap(find.text('Add me'));
     await tester.pump();
     expect(people.people, hasLength(1));
@@ -172,7 +173,7 @@ void main() {
     final people = FakePersonRepository();
     await pumpGate(tester, store: MemorySecretStore(), people: people);
     await toSetupPage(tester);
-    await tester.enterText(find.widgetWithText(TextField, 'Your name (optional)'), 'Test Self');
+    await tester.enterText(fieldLabelled('Your name (optional)'), 'Test Self');
     await tester.tap(find.text('Get started'));
     await tester.pump();
     expect(people.people.single.relation, 'Me');

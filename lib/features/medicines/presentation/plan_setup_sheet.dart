@@ -4,6 +4,7 @@ import '../../../app_scope.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/date_format.dart';
+import '../../../core/widgets/label_above.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/option_chip.dart';
 import '../../documents/domain/medicine_readable.dart';
@@ -458,14 +459,18 @@ class _PlanSetupSheetState extends State<PlanSetupSheet> {
             ),
             const SizedBox(height: 12),
           ],
-          TextField(
-            controller: _name,
-            textCapitalization: TextCapitalization.sentences,
-            maxLength: 200,
-            decoration: InputDecoration(labelText: l.medMedicineField, errorText: _nameError ? l.medMedicineNameMissing : null),
-            onChanged: (_) {
-              if (_nameError) setState(() => _nameError = false);
-            },
+          LabelAbove(
+            top: 0,
+            label: l.medMedicineField,
+            child: TextField(
+              controller: _name,
+              textCapitalization: TextCapitalization.sentences,
+              maxLength: 200,
+              decoration: InputDecoration(errorText: _nameError ? l.medMedicineNameMissing : null),
+              onChanged: (_) {
+                if (_nameError) setState(() => _nameError = false);
+              },
+            ),
           ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
@@ -491,10 +496,13 @@ class _PlanSetupSheetState extends State<PlanSetupSheet> {
                 ),
             ],
           ),
-          TextField(
-            controller: _dosage,
-            decoration: InputDecoration(labelText: l.medDoseOptional, hintText: l.medDoseHint),
-            onChanged: (_) => setState(() {}),
+          LabelAbove(
+            label: l.medDoseOptional,
+            child: TextField(
+              controller: _dosage,
+              decoration: InputDecoration(hintText: l.medDoseHint),
+              onChanged: (_) => setState(() {}),
+            ),
           ),
           const SizedBox(height: 16),
           Text(l.medFoodQuestion, style: theme.textTheme.titleSmall),
@@ -511,10 +519,13 @@ class _PlanSetupSheetState extends State<PlanSetupSheet> {
               ),
             ],
           ),
-          TextField(
-            controller: _instructions,
-            decoration: InputDecoration(labelText: l.medInstructionsOptional, hintText: l.medInstructionsHint),
-            onChanged: (_) => setState(() {}),
+          LabelAbove(
+            label: l.medInstructionsOptional,
+            child: TextField(
+              controller: _instructions,
+              decoration: InputDecoration(hintText: l.medInstructionsHint),
+              onChanged: (_) => setState(() {}),
+            ),
           ),
           const SizedBox(height: 8),
           DateRow(label: l.medStartDate, value: formatLongDate(_start, locale: l.localeName), onTap: () => _pickDate(start: true)),

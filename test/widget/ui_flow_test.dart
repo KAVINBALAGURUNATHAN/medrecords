@@ -17,6 +17,7 @@ import 'package:medrecords/features/people/domain/patient_identity.dart';
 import 'package:medrecords/features/people/domain/person.dart';
 import 'package:medrecords/features/people/domain/person_repository.dart';
 import 'package:medrecords/features/timeline/presentation/timeline_screen.dart';
+import '../helpers/field_finders.dart';
 
 /// In-memory repository so UI tests need no database or files.
 /// Synthetic data only.
@@ -548,7 +549,7 @@ void main() {
     expect(find.text('Edit Medical Record'), findsOneWidget);
     expect(find.text('Found in document'), findsNothing, reason: 'saved values are not re-labelled as extracted');
 
-    await tester.enterText(find.widgetWithText(TextFormField, 'Hospital / Clinic'), 'Testville Diagnostics');
+    await tester.enterText(fieldLabelled('Hospital / Clinic', type: TextFormField), 'Testville Diagnostics');
     await tester.tap(find.text('Save changes'));
     await tester.pumpAndSettle();
 

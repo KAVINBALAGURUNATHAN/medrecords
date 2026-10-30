@@ -18,6 +18,7 @@ import 'package:medrecords/features/people/application/active_person.dart';
 import 'package:medrecords/features/people/domain/person.dart';
 
 import 'ui_flow_test.dart' show FakePersonRepository, FakeRepository, doc;
+import '../helpers/field_finders.dart';
 
 /// Keeps imports (the shared fake throws on import).
 class _ImportingRepository extends FakeRepository {
@@ -188,7 +189,7 @@ void main() {
       expect(find.text('For: Kanimozhi'), findsOneWidget);
       await tester.tap(find.text('This is for Kanimozhi'));
       await _settle(tester);
-      await tester.enterText(find.widgetWithText(TextFormField, 'Title'), 'Shared report');
+      await tester.enterText(fieldLabelled('Title', type: TextFormField), 'Shared report');
       await tester.tap(find.text('Save Record'));
       await _settle(tester);
       expect(repo.imports.single.personId, 1);
@@ -203,7 +204,7 @@ void main() {
       expect(find.text('Who is this for?'), findsOneWidget);
       await tester.tap(find.text('Test Son (Son)'));
       await _settle(tester);
-      await tester.enterText(find.widgetWithText(TextFormField, 'Title'), 'Shared report');
+      await tester.enterText(fieldLabelled('Title', type: TextFormField), 'Shared report');
       await tester.tap(find.text('Save Record'));
       await _settle(tester);
       expect(repo.imports.single.personId, 2);

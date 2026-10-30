@@ -33,6 +33,7 @@ import '../helpers/memory_secret_store.dart';
 import '../helpers/test_clock.dart';
 import '../helpers/person_switcher.dart';
 import 'ui_flow_test.dart' show FakePersonRepository, FakeRepository, sample;
+import '../helpers/field_finders.dart';
 
 /// Synthetic data only. "Today" is Friday 2 October 2026, 09:00.
 class _Env {
@@ -406,7 +407,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(AlertDialog), findsOneWidget);
     expect(find.text('Add family member'), findsOneWidget);
-    await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Paati');
+    await tester.enterText(fieldLabelled('Name'), 'Paati');
     await tester.tap(find.widgetWithText(FilledButton, 'Save'));
     await tester.pumpAndSettle();
     final chip = find.byKey(const ValueKey('familyChip-3'));

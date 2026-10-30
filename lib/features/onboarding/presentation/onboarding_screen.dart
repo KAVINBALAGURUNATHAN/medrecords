@@ -4,6 +4,7 @@ import '../../../app_scope.dart';
 import '../../../core/config/app_features.dart';
 import '../../../core/config/app_info.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/label_above.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../people/domain/person.dart';
 import '../../security/application/app_lock_controller.dart';
@@ -321,12 +322,16 @@ class _SetupPage extends StatelessWidget {
         if (me != null)
           _Done(text: l.onboardingAdded(me.displayName))
         else if (offerMe) ...[
-          TextField(
-            controller: name,
-            textCapitalization: TextCapitalization.words,
-            textInputAction: TextInputAction.done,
-            decoration: InputDecoration(labelText: l.onboardingNameLabel, hintText: l.onboardingNameHint),
-            onSubmitted: (_) => onAddMe(),
+          LabelAbove(
+            top: 0,
+            label: l.onboardingNameLabel,
+            child: TextField(
+              controller: name,
+              textCapitalization: TextCapitalization.words,
+              textInputAction: TextInputAction.done,
+              decoration: InputDecoration(hintText: l.onboardingNameHint),
+              onSubmitted: (_) => onAddMe(),
+            ),
           ),
           const SizedBox(height: 12),
           SecondaryButton(

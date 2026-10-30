@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:medrecords/app_scope.dart';
 import 'package:medrecords/core/theme/app_theme.dart';
 import 'package:medrecords/core/widgets/buttons.dart';
+import 'package:medrecords/core/widgets/label_above.dart';
 import 'package:medrecords/features/documents/data/document_picker.dart';
 import 'package:medrecords/features/documents/data/local_document_search.dart';
 import 'package:medrecords/features/documents/domain/document_date_kind.dart';
@@ -33,6 +34,7 @@ import 'package:medrecords/features/documents/presentation/read_text_screen.dart
 import 'package:medrecords/l10n/l10n.dart';
 
 import '../fixtures/multi_document_scan.dart';
+import '../helpers/field_finders.dart';
 import '../helpers/memory_secret_store.dart';
 import 'ui_flow_test.dart' show FakePersonRepository;
 
@@ -413,8 +415,9 @@ Future<_Harness> _pumpReview(
 }
 
 /// The column/frame wrapping the field labelled [label] (with its status note).
-Finder _frameOf(String label) =>
-    find.ancestor(of: find.widgetWithText(TextFormField, label), matching: find.byType(Column)).first;
+Finder _frameOf(String label) => find
+    .ancestor(of: find.ancestor(of: fieldLabelled(label, type: TextFormField), matching: find.byType(LabelAbove)).first, matching: find.byType(Column))
+    .first;
 
 /// The section card whose heading is [title].
 Finder _section(String title) => find.ancestor(
@@ -688,6 +691,18 @@ G2 60-89
     expect(m.doctorSourceLabel, 'Ref Doctor');
   });
 
+  testWidgets('a status chip sits with its own field, well clear of the next label', (tester) async {
+    await _pumpReview(tester, extractor: _FakeExtractor(text: _labText));
+    final frame = _frameOf('Hospital / Clinic');
+    final box = tester.getRect(find.descendant(of: frame, matching: find.byType(InputDecorator)).first);
+    final chip = tester.getRect(find.descendant(of: frame, matching: find.text('Not found in document')));
+    final next = tester.getRect(find.text('Hospital / Lab location'));
+    final toOwnBox = chip.top - box.bottom;
+    final toNextLabel = next.top - chip.bottom;
+    expect(toOwnBox, greaterThanOrEqualTo(0));
+    expect(toNextLabel, greaterThanOrEqualTo(toOwnBox * 2), reason: 'chip groups with its own box, not the next field');
+  });
+
   testWidgets('found and missing values: missing hospital is saved as NULL', (tester) async {
     final h = await _pumpReview(tester, extractor: _FakeExtractor(text: _labText));
 
@@ -772,7 +787,7 @@ G2 60-89
     // confirmed (or changed) by the user like any other uncertain value.
     expect(find.text('1 item to check'), findsOneWidget);
 
-    await tester.enterText(find.widgetWithText(TextFormField, 'Title'), 'Test Clinic Visit');
+    await tester.enterText(fieldLabelled('Title', type: TextFormField), 'Test Clinic Visit');
     await tester.pumpAndSettle();
     await _tapSave(tester);
     expect(find.text('Please confirm or correct the highlighted item before saving.'), findsOneWidget);
@@ -1009,9 +1024,9 @@ G2 60-89
       await tester.tap(find.text('Add family member'));
       await tester.pumpAndSettle();
       // Never prefilled: neither the name from the document nor a relation.
-      expect(tester.widget<TextField>(find.widgetWithText(TextField, 'Name')).controller!.text, isEmpty);
-      expect(tester.widget<TextField>(find.widgetWithText(TextField, 'Relation (optional)')).controller!.text, isEmpty);
-      await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Test Child');
+      expect(tester.widget<TextField>(fieldLabelled('Name')).controller!.text, isEmpty);
+      expect(tester.widget<TextField>(fieldLabelled('Relation (optional)')).controller!.text, isEmpty);
+      await tester.enterText(fieldLabelled('Name'), 'Test Child');
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
       // Then the user chooses them (the new member is listed first).
@@ -1076,7 +1091,7 @@ G2 60-89
 
     testWidgets('edit: the person can be changed to unassigned', (tester) async {
       final repo = await pumpEdit(tester, saved);
-      await tester.tap(find.text('Family member'));
+      await tester.tap(fieldLabelled('Family member', type: InputDecorator));
       await tester.pumpAndSettle();
       await tester.tap(find.descendant(of: find.byType(ListTile), matching: find.text('Unassigned')));
       await tester.pumpAndSettle();
@@ -1142,7 +1157,7 @@ G2 60-89
       );
       await tester.tap(find.text('Add family member'));
       await tester.pumpAndSettle();
-      await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Sample Printed Name');
+      await tester.enterText(fieldLabelled('Name'), 'Sample Printed Name');
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
       await tester.tap(find.descendant(of: find.byType(BottomSheet), matching: find.text('Sample Printed Name')));
@@ -1397,7 +1412,7 @@ G2 60-89
       final h = await pumpMismatch(tester, people: people);
       await tester.tap(find.text('Add family member'));
       await tester.pumpAndSettle();
-      final name = find.widgetWithText(TextField, 'Name');
+      final name = fieldLabelled('Name');
       expect(tester.widget<TextField>(name).controller!.text, isEmpty, reason: 'never prefilled from the document');
       await tester.enterText(name, 'Testa');
       await tester.tap(find.text('Save'));
@@ -1447,7 +1462,7 @@ G2 60-89
 
     testWidgets('editing the name field to the profile name does not clear the mismatch', (tester) async {
       final h = await pumpMismatch(tester);
-      await tester.enterText(find.widgetWithText(TextFormField, 'Patient name'), 'Sample Mother');
+      await tester.enterText(fieldLabelled('Patient name', type: TextFormField), 'Sample Mother');
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('identityMismatch')), findsOneWidget);
       expect(saveButton(tester).onPressed, isNull);
@@ -1734,7 +1749,7 @@ G2 60-89
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('identityMismatch')), findsNothing, reason: 'nothing changed yet');
 
-      await tester.tap(find.text('Family member'));
+      await tester.tap(fieldLabelled('Family member', type: InputDecorator));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Sample Mother (Mother)'));
       await tester.pumpAndSettle();
@@ -2168,7 +2183,7 @@ G2 60-89
 
     testWidgets('a value typed into an empty form is protected', (tester) async {
       final h = await _pumpReview(tester, extractor: _FakeExtractor(text: ''));
-      await tester.enterText(find.widgetWithText(TextFormField, 'Doctor'), 'Dr. Test Name');
+      await tester.enterText(fieldLabelled('Doctor', type: TextFormField), 'Dr. Test Name');
       await tester.pumpAndSettle();
       await systemBack(tester);
       expect(find.text(discardTitle), findsOneWidget);
@@ -2235,7 +2250,7 @@ G2 60-89
 
     testWidgets('edit: a changed field asks first; Discard keeps the saved record unchanged', (tester) async {
       final h = await pumpEdit(tester);
-      await tester.enterText(find.widgetWithText(TextFormField, 'Doctor'), 'Dr. Test Name');
+      await tester.enterText(fieldLabelled('Doctor', type: TextFormField), 'Dr. Test Name');
       await tester.pumpAndSettle();
       await tapClose(tester);
       expect(find.text(discardTitle), findsOneWidget);

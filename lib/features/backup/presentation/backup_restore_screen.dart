@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../core/security/app_logger.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/date_format.dart';
+import '../../../core/widgets/label_above.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/section_header.dart';
 import '../application/backup_actions.dart';
@@ -401,34 +402,41 @@ class _BackupPasswordDialogState extends State<BackupPasswordDialog> {
                 ),
               ),
               const SizedBox(height: 16),
-              TextFormField(
-                key: const Key('backup_password'),
-                controller: _password,
-                obscureText: _obscure,
-                autocorrect: false,
-                enableSuggestions: false,
-                decoration: InputDecoration(
-                  labelText: l.bkPasswordLabel,
-                  suffixIcon: IconButton(
-                    tooltip: _obscure ? l.bkShowPassword : l.bkHidePassword,
-                    icon: Icon(_obscure ? AppIcons.visibility : AppIcons.visibilityOff),
-                    onPressed: () => setState(() => _obscure = !_obscure),
+              LabelAbove(
+                top: 0,
+                label: l.bkPasswordLabel,
+                child: TextFormField(
+                  key: const Key('backup_password'),
+                  controller: _password,
+                  obscureText: _obscure,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  decoration: InputDecoration(
+                    suffixIcon: IconButton(
+                      tooltip: _obscure ? l.bkShowPassword : l.bkHidePassword,
+                      icon: Icon(_obscure ? AppIcons.visibility : AppIcons.visibilityOff),
+                      onPressed: () => setState(() => _obscure = !_obscure),
+                    ),
                   ),
+                  validator: (v) => (v ?? '').length < BackupFormat.minPasswordLength
+                      ? l.bkPasswordTooShort(BackupFormat.minPasswordLength)
+                      : null,
                 ),
-                validator: (v) => (v ?? '').length < BackupFormat.minPasswordLength
-                    ? l.bkPasswordTooShort(BackupFormat.minPasswordLength)
-                    : null,
               ),
               const SizedBox(height: 12),
-              TextFormField(
-                key: const Key('backup_password_repeat'),
-                controller: _repeat,
-                obscureText: _obscure,
-                autocorrect: false,
-                enableSuggestions: false,
-                decoration: InputDecoration(labelText: l.bkPasswordRepeat),
-                validator: (v) => v != _password.text ? l.bkPasswordMismatch : null,
-                onFieldSubmitted: (_) => _submit(),
+              LabelAbove(
+                top: 0,
+                label: l.bkPasswordRepeat,
+                child: TextFormField(
+                  key: const Key('backup_password_repeat'),
+                  controller: _repeat,
+                  obscureText: _obscure,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  decoration: const InputDecoration(),
+                  validator: (v) => v != _password.text ? l.bkPasswordMismatch : null,
+                  onFieldSubmitted: (_) => _submit(),
+                ),
               ),
             ],
           ),
@@ -467,15 +475,19 @@ class _RestorePasswordDialogState extends State<RestorePasswordDialog> {
     final l = context.l10n;
     return AlertDialog(
       title: Text(l.bkPasswordTitle),
-      content: TextField(
-        key: const Key('restore_password'),
-        controller: _password,
-        obscureText: true,
-        autocorrect: false,
-        enableSuggestions: false,
-        autofocus: true,
-        decoration: InputDecoration(labelText: l.bkPasswordUsed),
-        onSubmitted: (_) => _submit(),
+      content: LabelAbove(
+        top: 0,
+        label: l.bkPasswordUsed,
+        child: TextField(
+          key: const Key('restore_password'),
+          controller: _password,
+          obscureText: true,
+          autocorrect: false,
+          enableSuggestions: false,
+          autofocus: true,
+          decoration: const InputDecoration(),
+          onSubmitted: (_) => _submit(),
+        ),
       ),
       actions: [
         TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.cancel)),

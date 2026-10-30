@@ -23,6 +23,7 @@ import '../helpers/memory_secret_store.dart';
 import '../helpers/person_switcher.dart';
 import '../helpers/time_picker.dart';
 import 'ui_flow_test.dart' show FakePersonRepository, FakeRepository, doc;
+import '../helpers/field_finders.dart';
 
 /// General reminders on the Reminders tab. Synthetic data only. "Today" is
 /// 2 October 2026, 9:00 (test clock).
@@ -164,7 +165,7 @@ void main() {
     await switchPerson(tester, 'Test Self');
     expect(find.text('Self capsule 10 mg'), findsOneWidget);
     await _tap(tester, find.text('Add a medicine').first);
-    await tester.enterText(find.widgetWithText(TextField, 'Medicine'), 'Synthetic tablet');
+    await tester.enterText(fieldLabelled('Medicine'), 'Synthetic tablet');
     await _tap(tester, find.text('Morning').last);
     await pickTimeInPicker(tester, 7, 15);
     await _tap(tester, find.text('Save'));
@@ -173,7 +174,7 @@ void main() {
     expect(added.times, const [DoseTime(7, 15)]);
     await _tap(tester, find.byTooltip('Options for Synthetic tablet'));
     await _tap(tester, find.text('Edit').last);
-    await tester.enterText(find.widgetWithText(TextField, 'Medicine'), 'Synthetic tablet 20 mg');
+    await tester.enterText(fieldLabelled('Medicine'), 'Synthetic tablet 20 mg');
     await _tap(tester, find.text('Save'));
     expect(env.medicines.plans.map((p) => p.medicineName), contains('Synthetic tablet 20 mg'));
     await switchPerson(tester, 'Test Parent');

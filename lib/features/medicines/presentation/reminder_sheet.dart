@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/date_format.dart';
+import '../../../core/widgets/label_above.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/option_chip.dart';
 import '../domain/dose_time.dart';
@@ -132,13 +133,16 @@ class _ReminderSheetState extends State<ReminderSheet> {
             SuggestionNote(text: note),
             const SizedBox(height: 12),
           ],
-          TextField(
-            controller: _title,
-            maxLength: 200,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(
-              labelText: l.medReminderField,
-              helperText: l.medReminderFieldHelp,
+          LabelAbove(
+            top: 0,
+            label: l.medReminderField,
+            child: TextField(
+              controller: _title,
+              maxLength: 200,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(
+                helperText: l.medReminderFieldHelp,
+              ),
             ),
           ),
           if (widget.quickPicks.isNotEmpty) ...[

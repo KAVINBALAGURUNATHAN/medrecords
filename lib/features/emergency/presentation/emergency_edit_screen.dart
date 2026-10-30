@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/security/app_logger.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/label_above.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/confirmation_dialog.dart';
 import '../../../core/widgets/medical_disclaimer.dart';
@@ -118,13 +119,17 @@ class _EmergencyEditScreenState extends State<EmergencyEditScreen> {
 
   Widget _field(_F f, String label, {String? hint, bool phone = false, bool multiline = false}) => Padding(
         padding: const EdgeInsets.only(top: 12),
-        child: TextField(
-          controller: _c[f],
-          keyboardType: phone ? TextInputType.phone : (multiline ? TextInputType.multiline : TextInputType.text),
-          textCapitalization: phone ? TextCapitalization.none : TextCapitalization.sentences,
-          minLines: 1,
-          maxLines: multiline ? 5 : 1,
-          decoration: InputDecoration(labelText: label, hintText: hint),
+        child: LabelAbove(
+          top: 0,
+          label: label,
+          child: TextField(
+            controller: _c[f],
+            keyboardType: phone ? TextInputType.phone : (multiline ? TextInputType.multiline : TextInputType.text),
+            textCapitalization: phone ? TextCapitalization.none : TextCapitalization.sentences,
+            minLines: 1,
+            maxLines: multiline ? 5 : 1,
+            decoration: InputDecoration(hintText: hint),
+          ),
         ),
       );
 

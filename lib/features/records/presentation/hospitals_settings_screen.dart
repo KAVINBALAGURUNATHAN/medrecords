@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../app_scope.dart';
 import '../../../core/security/app_logger.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/label_above.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/confirmation_dialog.dart';
 import '../../../core/widgets/icon_well.dart';
@@ -262,18 +263,26 @@ class _EditHospitalDialogState extends State<_EditHospitalDialog> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            TextField(
-              key: const ValueKey('editHospitalName'),
-              controller: _name,
-              textCapitalization: TextCapitalization.words,
-              decoration: InputDecoration(labelText: l.recHospitalName, errorText: _missing ? l.recNameRequired : null),
+            LabelAbove(
+              top: 0,
+              label: l.recHospitalName,
+              child: TextField(
+                key: const ValueKey('editHospitalName'),
+                controller: _name,
+                textCapitalization: TextCapitalization.words,
+                decoration: InputDecoration(errorText: _missing ? l.recNameRequired : null),
+              ),
             ),
             const SizedBox(height: AppSpacing.lg),
-            TextField(
-              key: const ValueKey('editHospitalLocation'),
-              controller: _location,
-              textCapitalization: TextCapitalization.words,
-              decoration: InputDecoration(labelText: l.recHospitalLocation),
+            LabelAbove(
+              top: 0,
+              label: l.recHospitalLocation,
+              child: TextField(
+                key: const ValueKey('editHospitalLocation'),
+                controller: _location,
+                textCapitalization: TextCapitalization.words,
+                decoration: const InputDecoration(),
+              ),
             ),
           ],
         ),

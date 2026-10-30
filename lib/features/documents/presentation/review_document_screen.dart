@@ -12,6 +12,7 @@ import '../../../core/utils/clock_time.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/confirmation_dialog.dart';
+import '../../../core/widgets/label_above.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../medicines/presentation/document_reminders_sheet.dart' show offerRemindersAfterSave;
 import '../../people/domain/patient_identity.dart';
@@ -1740,28 +1741,34 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
                 uncertainTitle: _type == DocumentType.other ? context.l10n.rvOtherNeedsReview : context.l10n.rvCheckType,
                 onConfirm: () => setState(() => _typeNeedsReview = false),
                 confirmLabel: context.l10n.rvKeepAs(_type.displayLabel),
-                child: DropdownButtonFormField<DocumentType>(
-                  initialValue: _type,
-                  isExpanded: true,
-                  decoration: InputDecoration(labelText: context.l10n.detType),
-                  items: [
-                    for (final t in DocumentType.values) DropdownMenuItem(value: t, child: Text(t.displayLabel)),
-                  ],
-                  onChanged: _saving ? null : (t) => _setType(t!),
+                child: LabelAbove(
+                  top: 0,
+                  label: context.l10n.detType,
+                  child: DropdownButtonFormField<DocumentType>(
+                    initialValue: _type,
+                    isExpanded: true,
+                    items: [
+                      for (final t in DocumentType.values) DropdownMenuItem(value: t, child: Text(t.displayLabel)),
+                    ],
+                    onChanged: _saving ? null : (t) => _setType(t!),
+                  ),
                 ),
               ),
-              TextFormField(
-                controller: _title,
-                enabled: !_saving,
-                maxLength: 200,
-                // Long printed titles wrap instead of being cut off.
-                minLines: 1,
-                maxLines: null,
-                keyboardType: TextInputType.text,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: InputDecoration(labelText: context.l10n.rvTitleLabel),
-                onChanged: (_) => _titleEdited = true,
-                validator: (v) => (v == null || v.trim().isEmpty) ? context.l10n.rvEnterTitle : null,
+              LabelAbove(
+                top: 0,
+                label: context.l10n.rvTitleLabel,
+                child: TextFormField(
+                  controller: _title,
+                  enabled: !_saving,
+                  maxLength: 200,
+                  // Long printed titles wrap instead of being cut off.
+                  minLines: 1,
+                  maxLines: null,
+                  keyboardType: TextInputType.text,
+                  textCapitalization: TextCapitalization.sentences,
+                  onChanged: (_) => _titleEdited = true,
+                  validator: (v) => (v == null || v.trim().isEmpty) ? context.l10n.rvEnterTitle : null,
+                ),
               ),
               _dateField(_showsLabs ? context.l10n.rvDateCollection : context.l10n.detDate, _date, help: context.l10n.rvDocumentDate),
               if (_date.value != null) _dateKindField(),
@@ -1773,7 +1780,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
             icon: AppIcons.person,
             children: [
               // New records: chosen at the top ("For: ...").
-              if (_people != null && _editing) _familyMemberField(),
+              if (_people != null && _editing) LabelAbove(top: 0, label: context.l10n.rvFamilyMember, child: _familyMemberField()),
               _textField(_F.patient, context.l10n.rvPatientName),
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Expanded(child: _textField(_F.age, context.l10n.detAge)),
@@ -1924,10 +1931,9 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
             onTap: _saving ? null : _choosePerson,
             borderRadius: BorderRadius.circular(12),
             child: InputDecorator(
-              decoration: InputDecoration(
-                labelText: context.l10n.rvFamilyMember,
-                prefixIcon: const Icon(AppIcons.familyRestroom),
-                suffixIcon: const Icon(AppIcons.expandMore),
+              decoration: const InputDecoration(
+                prefixIcon: Icon(AppIcons.familyRestroom),
+                suffixIcon: Icon(AppIcons.expandMore),
               ),
               child: Text(
                 value,
@@ -2185,6 +2191,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     final short = _shortFields.contains(f);
     return _StatusFrame(
       label: label,
+      fieldLabel: label,
       target: s.target,
       status: _extracted ? s.status : null,
       reason: s.reason,
@@ -2199,10 +2206,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
             maxLines: short ? 1 : null,
             keyboardType: multiline ? TextInputType.multiline : TextInputType.text,
             textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(
-              labelText: label,
-              hintText: context.l10n.notSpecified,
-            ),
+            decoration: InputDecoration(hintText: context.l10n.notSpecified),
             onChanged: (_) => setState(() => s.confirmed = true),
           ),
           _sourceButton(label, s.controller),
@@ -2328,6 +2332,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     s.target.name = label;
     return _StatusFrame(
       label: label,
+      fieldLabel: label,
       target: s.target,
       status: _extracted ? s.status : null,
       reason: s.reason,
@@ -2340,7 +2345,6 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
           borderRadius: BorderRadius.circular(12),
           child: InputDecorator(
             decoration: InputDecoration(
-              labelText: label,
               suffixIcon: s.value == null
                   ? const Icon(AppIcons.calendarToday)
                   : IconButton(
@@ -2377,12 +2381,17 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
 
   /// Optional: what kind of date the document date is. Unknown is a
   /// valid answer ("Not specified"); nothing is guessed from the type.
-  Widget _dateKindField() => DropdownButtonFormField<DocumentDateKind?>(
+  Widget _dateKindField() => LabelAbove(
+        top: 0,
+        label: context.l10n.rvDateKindLabel,
+        child: _dateKindDropdown(),
+      );
+
+  Widget _dateKindDropdown() => DropdownButtonFormField<DocumentDateKind?>(
         key: ValueKey(('date-kind', _dateKind)),
         initialValue: _dateKind,
         isExpanded: true,
         decoration: InputDecoration(
-          labelText: context.l10n.rvDateKindLabel,
           helperText: context.l10n.rvDateKindHint,
           helperMaxLines: 2,
         ),
@@ -2438,6 +2447,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     s.target.name = label;
     return _StatusFrame(
       label: label,
+      fieldLabel: label,
       target: s.target,
       status: _extracted ? s.status : null,
       reason: s.reason,
@@ -2450,7 +2460,6 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
           borderRadius: BorderRadius.circular(12),
           child: InputDecorator(
             decoration: InputDecoration(
-              labelText: label,
               suffixIcon: s.value == null
                   ? const Icon(AppIcons.schedule)
                   : IconButton(
@@ -2823,9 +2832,9 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
 
   /// Admission / provisional / final, as printed; "Not specified" is a
   /// valid answer.
-  Widget _stageField(_DischargeItemState row) => _labelAbove(
-        context.l10n.dsStageLabel,
-        DropdownButtonFormField<DiagnosisStage?>(
+  Widget _stageField(_DischargeItemState row) => LabelAbove(
+        label: context.l10n.dsStageLabel,
+        child: DropdownButtonFormField<DiagnosisStage?>(
           key: ValueKey(('stage', row, row.stage)),
           initialValue: row.stage,
           isExpanded: true,
@@ -2846,9 +2855,9 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
   /// The date printed with an item (procedure / investigation date).
   Widget _itemDateField(_DischargeItemState row) {
     final label = context.l10n.dsItemDate;
-    return _labelAbove(
-      label,
-      Semantics(
+    return LabelAbove(
+      label: label,
+      child: Semantics(
         button: true,
         child: InkWell(
           borderRadius: BorderRadius.circular(12),
@@ -2893,21 +2902,6 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     );
   }
 
-  /// A field with its label on its own line above the box, clear of the
-  /// border (a floating label cut into the border looked cramped between
-  /// stacked fields).
-  Widget _labelAbove(String label, Widget field) => Padding(
-        padding: const EdgeInsets.only(top: 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(label, style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600, fontSize: 14)),
-            const SizedBox(height: 6),
-            field,
-          ],
-        ),
-      );
-
   Widget _rowField(
     TextEditingController c,
     String label, {
@@ -2916,9 +2910,9 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     bool showSource = false,
     bool short = false,
   }) {
-    return _labelAbove(
-      required ? '$label *' : label,
-      _withSourceButton(
+    return LabelAbove(
+      label: required ? '$label *' : label,
+      child: _withSourceButton(
         TextFormField(
           controller: c,
           enabled: !_saving,
@@ -3449,9 +3443,14 @@ class _StatusFrame extends StatelessWidget {
     this.confirmed = false,
     this.uncertainTitle,
     this.confirmLabel,
+    this.fieldLabel,
   });
 
   final String label;
+
+  /// Shown above the field's box ([LabelAbove]); null when [child] already
+  /// carries its own label.
+  final String? fieldLabel;
   final ExtractionStatus? status;
   final String? reason;
   final bool confirmed;
@@ -3488,10 +3487,13 @@ class _StatusFrame extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
             )
           : null,
+      // The chip sits close under its own box, with a wider gap below it, so
+      // it reads as part of this field and not the next one.
+      margin: note == null ? null : const EdgeInsets.only(bottom: AppSpacing.sm),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          child,
+          if (fieldLabel != null) LabelAbove(top: 0, label: fieldLabel!, child: child) else child,
           if (note != null)
             Padding(
               padding: EdgeInsets.only(top: needsReview ? 4 : 6),

@@ -74,6 +74,11 @@ No italics.
   well is drawn at weight 500 (`IconWell.weight`).
 - **Spacing**: 8-pt scale (`AppSpacing` 4/8/12/16/24/32); screen gutters 20;
   sections 28 apart.
+- **Form fields**: the label sits on its own line above the white box
+  (`LabelAbove`: primary, 14sp w600, 6dp gap), never as a floating label
+  cut into the border; no `labelText` on inputs. A status chip goes 6dp
+  under its own box, with 8dp extra below it, so it never reads as part of
+  the next field.
 - **Grouped lists** (More): one card, rows split by hairlines indented past
   the icon well.
 

@@ -8,7 +8,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../core/widgets/buttons.dart';
-import '../../../core/widgets/field_gap.dart';
+import '../../../core/widgets/label_above.dart';
 import '../../../core/widgets/option_chip.dart';
 import '../../../l10n/l10n.dart';
 import '../../people/domain/person.dart';
@@ -212,33 +212,37 @@ class _ReminderFormScreenState extends State<ReminderFormScreen> {
       body: ListView(
         padding: EdgeInsets.fromLTRB(16, 8, 16, 24 + MediaQuery.viewPaddingOf(context).bottom),
         children: [
-          TextField(
-            key: const ValueKey('reminderTitle'),
-            controller: _title,
-            maxLength: ReminderLimits.title,
-            textCapitalization: TextCapitalization.sentences,
-            onChanged: (_) => _revalidate(),
-            decoration: InputDecoration(
-              labelText: l.medReminderTitleField,
-              helperText: l.medReminderFieldHelp,
-              helperMaxLines: 3,
-              errorText: _errors.title,
-              errorMaxLines: 3,
+          LabelAbove(
+            top: 0,
+            label: l.medReminderTitleField,
+            child: TextField(
+              key: const ValueKey('reminderTitle'),
+              controller: _title,
+              maxLength: ReminderLimits.title,
+              textCapitalization: TextCapitalization.sentences,
+              onChanged: (_) => _revalidate(),
+              decoration: InputDecoration(
+                helperText: l.medReminderFieldHelp,
+                helperMaxLines: 3,
+                errorText: _errors.title,
+                errorMaxLines: 3,
+              ),
             ),
           ),
-          const FieldGap(),
-          TextField(
-            key: const ValueKey('reminderDescription'),
-            controller: _description,
-            maxLength: ReminderLimits.description,
-            minLines: 2,
-            maxLines: 5,
-            textCapitalization: TextCapitalization.sentences,
-            onChanged: (_) => _revalidate(),
-            decoration: InputDecoration(
-              labelText: l.medReminderDescriptionField,
-              errorText: _errors.description,
-              errorMaxLines: 3,
+          LabelAbove(
+            label: l.medReminderDescriptionField,
+            child: TextField(
+              key: const ValueKey('reminderDescription'),
+              controller: _description,
+              maxLength: ReminderLimits.description,
+              minLines: 2,
+              maxLines: 5,
+              textCapitalization: TextCapitalization.sentences,
+              onChanged: (_) => _revalidate(),
+              decoration: InputDecoration(
+                errorText: _errors.description,
+                errorMaxLines: 3,
+              ),
             ),
           ),
           const SizedBox(height: 8),

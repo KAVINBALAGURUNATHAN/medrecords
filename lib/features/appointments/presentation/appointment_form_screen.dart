@@ -6,6 +6,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/clock_time.dart';
 import '../../../core/utils/date_format.dart';
+import '../../../core/widgets/label_above.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/confirmation_dialog.dart';
 import '../../documents/domain/medical_document.dart';
@@ -357,16 +358,24 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
                 : TextButton(onPressed: () => setState(() => _time = null), child: Text(l.apptClear)),
           ),
           const SizedBox(height: 12),
-          TextField(
-            controller: _doctor,
-            textCapitalization: TextCapitalization.words,
-            decoration: InputDecoration(labelText: l.apptDoctor, hintText: l.notSpecified),
+          LabelAbove(
+            top: 0,
+            label: l.apptDoctor,
+            child: TextField(
+              controller: _doctor,
+              textCapitalization: TextCapitalization.words,
+              decoration: InputDecoration(hintText: l.notSpecified),
+            ),
           ),
           const SizedBox(height: 12),
-          TextField(
-            controller: _hospital,
-            textCapitalization: TextCapitalization.words,
-            decoration: InputDecoration(labelText: l.apptHospital, hintText: l.notSpecified),
+          LabelAbove(
+            top: 0,
+            label: l.apptHospital,
+            child: TextField(
+              controller: _hospital,
+              textCapitalization: TextCapitalization.words,
+              decoration: InputDecoration(hintText: l.notSpecified),
+            ),
           ),
           if (AppScope.of(context).hospitals != null)
             HospitalPickerField(
@@ -394,12 +403,16 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
             ),
           ],
           const SizedBox(height: 12),
-          TextField(
-            controller: _notes,
-            minLines: 2,
-            maxLines: 5,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(labelText: l.apptNotes, hintText: l.notSpecified),
+          LabelAbove(
+            top: 0,
+            label: l.apptNotes,
+            child: TextField(
+              controller: _notes,
+              minLines: 2,
+              maxLines: 5,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(hintText: l.notSpecified),
+            ),
           ),
           if (_sourceLabel != null || _sourceId != null) ...[
             const SizedBox(height: 16),

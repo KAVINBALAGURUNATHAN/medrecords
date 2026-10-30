@@ -4,7 +4,7 @@ import '../../../core/security/app_logger.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/confirmation_dialog.dart';
-import '../../../core/widgets/field_gap.dart';
+import '../../../core/widgets/label_above.dart';
 import '../../../core/widgets/option_chip.dart';
 import '../domain/patient_identity.dart';
 import '../domain/person.dart';
@@ -149,28 +149,33 @@ class _PersonDialogState extends State<_PersonDialog> {
     return AlertDialog(
       title: Text(widget.existing == null ? l.peopleAddTitle : l.peopleEditTitle),
       content: SingleChildScrollView(
-        // Room above the first field so its floating label is not cut off.
-        padding: EdgeInsets.only(top: outlinedLabelClearance(context)),
+        padding: const EdgeInsets.only(top: AppSpacing.sm),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            TextField(
-              controller: _name,
-              autofocus: true,
-              maxLength: 100,
-              textCapitalization: TextCapitalization.words,
-              decoration: InputDecoration(labelText: l.peopleName, errorText: _showError ? l.peopleEnterName : null),
-              onChanged: (_) {
-                if (_showError) setState(() => _showError = false);
-              },
+            LabelAbove(
+              top: 0,
+              label: l.peopleName,
+              child: TextField(
+                controller: _name,
+                autofocus: true,
+                maxLength: 100,
+                textCapitalization: TextCapitalization.words,
+                decoration: InputDecoration(errorText: _showError ? l.peopleEnterName : null),
+                onChanged: (_) {
+                  if (_showError) setState(() => _showError = false);
+                },
+              ),
             ),
-            const FieldGap(),
-            TextField(
-              controller: _relation,
-              textCapitalization: TextCapitalization.words,
-              decoration: InputDecoration(labelText: l.peopleRelationOptional, hintText: l.peopleRelationHint),
-              onSubmitted: (_) => _submit(),
+            LabelAbove(
+              label: l.peopleRelationOptional,
+              child: TextField(
+                controller: _relation,
+                textCapitalization: TextCapitalization.words,
+                decoration: InputDecoration(hintText: l.peopleRelationHint),
+                onSubmitted: (_) => _submit(),
+              ),
             ),
             const SizedBox(height: 8),
             Wrap(

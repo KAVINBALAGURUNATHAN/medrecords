@@ -25,6 +25,7 @@ import '../helpers/memory_secret_store.dart';
 import '../helpers/person_switcher.dart';
 import '../helpers/time_picker.dart';
 import 'ui_flow_test.dart' show FakePersonRepository, FakePicker, FakeRepository, doc;
+import '../helpers/field_finders.dart';
 
 /// Synthetic names only.
 List<Person> _family() => [
@@ -129,7 +130,7 @@ Future<void> _addRecordFor(WidgetTester tester, FakePicker picker) async {
 }
 
 Future<void> _saveRecord(WidgetTester tester) async {
-  await tester.enterText(find.widgetWithText(TextFormField, 'Title'), 'Synthetic report');
+  await tester.enterText(fieldLabelled('Title', type: TextFormField), 'Synthetic report');
   await tester.tap(find.text('Save Record'));
   await _settle(tester);
 }
@@ -407,7 +408,7 @@ void main() {
       expect(inSheet('Unassigned'), findsOneWidget, reason: 'an unassigned record exists');
       await tester.tap(find.text('Add family member'));
       await _settle(tester);
-      await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Test Mother');
+      await tester.enterText(fieldLabelled('Name'), 'Test Mother');
       await tester.tap(find.text('Save'));
       await _settle(tester);
       expect(find.text('Viewing: Test Mother'), findsOneWidget);
@@ -519,7 +520,7 @@ void main() {
       expect(find.text('Viewing: Test Son'), findsOneWidget);
 
       await tapVisible(tester, find.text('Add a medicine').first);
-      await tester.enterText(find.widgetWithText(TextField, 'Medicine'), 'Synthetic tablet');
+      await tester.enterText(fieldLabelled('Medicine'), 'Synthetic tablet');
       // The Morning tile asks for the exact time.
       await tapVisible(tester, find.text('Morning').last);
       await pickTimeInPicker(tester, 7, 15);

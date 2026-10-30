@@ -17,6 +17,7 @@ import '../helpers/fake_emergency.dart';
 import '../helpers/fake_medicines.dart';
 import '../helpers/person_switcher.dart';
 import 'ui_flow_test.dart' show FakePersonRepository, FakeRepository, doc;
+import '../helpers/field_finders.dart';
 
 /// Synthetic names, numbers and values only.
 final _parent = Person(id: 2, name: 'Test Parent', relation: 'Mother', createdAt: DateTime(2026, 1, 1));
@@ -243,8 +244,8 @@ void main() {
 
     await _tap(tester, find.text('Fill in emergency card'));
     await _tap(tester, find.widgetWithText(ChoiceChip, 'AB-'));
-    await tester.enterText(find.widgetWithText(TextField, 'Allergies'), '  Synthetic dust  ');
-    await tester.enterText(find.widgetWithText(TextField, 'Notes'), 'Synthetic note');
+    await tester.enterText(fieldLabelled('Allergies'), '  Synthetic dust  ');
+    await tester.enterText(fieldLabelled('Notes'), 'Synthetic note');
     await _tap(tester, find.widgetWithText(FilledButton, 'Save'));
 
     expect(h.emergency.cards[1]!.bloodGroup, BloodGroup.abNeg);
@@ -253,7 +254,7 @@ void main() {
     expect(find.text('AB-'), findsOneWidget);
 
     await _tap(tester, find.text('Edit card'));
-    await tester.enterText(find.widgetWithText(TextField, 'Notes'), '');
+    await tester.enterText(fieldLabelled('Notes'), '');
     await _tap(tester, find.widgetWithText(ChoiceChip, 'Not set'));
     await _tap(tester, find.widgetWithText(FilledButton, 'Save'));
     expect(h.emergency.cards[1]!.notes, isNull);

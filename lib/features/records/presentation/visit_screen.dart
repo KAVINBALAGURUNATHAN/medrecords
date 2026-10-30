@@ -5,6 +5,7 @@ import '../../../core/security/app_logger.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/date_format.dart';
+import '../../../core/widgets/label_above.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/confirmation_dialog.dart';
 import '../../../core/widgets/section_header.dart';
@@ -341,13 +342,17 @@ class _EditVisitSheetState extends State<_EditVisitSheet> {
             child: TextButton(onPressed: _saving ? null : _pickDate, child: Text(l.recChooseDate)),
           ),
           const SizedBox(height: AppSpacing.sm),
-          TextField(
-            controller: _notes,
-            enabled: !_saving,
-            minLines: 1,
-            maxLines: 4,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(labelText: l.detNotes),
+          LabelAbove(
+            top: 0,
+            label: l.detNotes,
+            child: TextField(
+              controller: _notes,
+              enabled: !_saving,
+              minLines: 1,
+              maxLines: 4,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: const InputDecoration(),
+            ),
           ),
           const SizedBox(height: AppSpacing.xl),
           PrimaryButton(label: l.save, icon: AppIcons.save, loading: _saving, onPressed: _save),
