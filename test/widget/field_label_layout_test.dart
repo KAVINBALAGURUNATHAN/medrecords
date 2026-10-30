@@ -151,8 +151,8 @@ void main() {
           }
         }
         // Each label clears the field above it.
-        expect(findings.label.top, greaterThanOrEqualTo(asWritten.box.bottom), reason: 'Findings label vs As written');
-        expect(date.label.top, greaterThanOrEqualTo(findings.box.bottom), reason: 'Date label vs Findings');
+        expect(findings.label.top, greaterThanOrEqualTo(asWritten.box.bottom + 8), reason: 'Findings label: 8dp clear of As written');
+        expect(date.label.top, greaterThanOrEqualTo(findings.box.bottom + 8), reason: 'Date label: 8dp clear of Findings');
 
         // The whole of Findings is laid out: the editable is as tall as its text.
         final editable = tester.renderObject<RenderEditable>(

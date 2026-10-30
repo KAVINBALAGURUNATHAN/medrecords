@@ -10,8 +10,8 @@ import 'package:flutter/material.dart';
 /// not part of its size. A fixed gap (8dp) is enough at normal text size, but
 /// the label grows with the system text size (and Tamil glyphs are taller), so
 /// at large text the label ran into the field or text above it. This returns
-/// [min], or more when the label's overhang needs it.
-double outlinedLabelClearance(BuildContext context, {double min = 8}) {
+/// the label's overhang plus [breathing] room, and never less than [min].
+double outlinedLabelClearance(BuildContext context, {double min = 16, double breathing = 8}) {
   final theme = Theme.of(context);
   final floating = theme.inputDecorationTheme.floatingLabelStyle;
   // The style InputDecorator lays the floating label out with (Material 3):
@@ -29,13 +29,14 @@ double outlinedLabelClearance(BuildContext context, {double min = 8}) {
   // The label is drawn at 3/4 size, centred on the border line.
   final overhang = painter.height * 0.75 / 2;
   painter.dispose();
-  return math.max(min, (overhang + 0.5).ceilToDouble());
+  return math.max(min, (overhang + breathing).ceilToDouble());
 }
 
-/// A vertical gap between stacked outlined fields: [min] high, taller when
-/// large text makes the next field's floating label stick out further.
+/// A vertical gap between stacked outlined fields: at least [min] high,
+/// taller when large text makes the next field's floating label stick out
+/// further.
 class FieldGap extends StatelessWidget {
-  const FieldGap({super.key, this.min = 8});
+  const FieldGap({super.key, this.min = 16});
 
   final double min;
 
