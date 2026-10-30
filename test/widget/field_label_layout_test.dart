@@ -88,24 +88,25 @@ Future<void> _pump(WidgetTester tester, {required bool tamil, required double sc
 Finder _editable(String value) =>
     find.byWidgetPredicate((w) => w is EditableText && w.controller.text == value, description: 'field "$value"');
 
-/// One labelled field: its decorator (border box), floating label and
-/// content (editable text or the date text).
+/// One labelled field: its decorator (border box), the label above it and
+/// its content (editable text or the date text).
 class _Field {
   _Field(this.name, this.box, this.label, this.content);
   final String name;
   final Rect box;
   final Rect label;
   final Rect content;
-
-  /// Everything the field paints: the label floats over the top border.
-  Rect get painted => box.expandToInclude(label);
 }
 
 _Field _measure(WidgetTester tester, String name, Finder content, String label) {
-  final decorator = find.ancestor(of: content, matching: find.byType(InputDecorator)).first;
-  final labelFinder = find.descendant(of: decorator, matching: find.text(label));
-  expect(labelFinder, findsOneWidget, reason: '$name label');
-  return _Field(name, tester.getRect(decorator), tester.getRect(labelFinder), tester.getRect(content));
+  final box = tester.getRect(find.ancestor(of: content, matching: find.byType(InputDecorator)).first);
+  // The label belonging to this box: the nearest one with that text above it.
+  final above = [
+    for (final e in find.text(label).evaluate()) tester.getRect(find.byWidget(e.widget)),
+  ].where((r) => r.bottom <= box.top + 0.5).toList()
+    ..sort((x, y) => y.bottom.compareTo(x.bottom));
+  expect(above, isNotEmpty, reason: '$name: label above its box');
+  return _Field(name, box, above.first, tester.getRect(content));
 }
 
 void main() {
@@ -116,7 +117,7 @@ void main() {
 
   for (final tamil in [false, true]) {
     for (final scale in [1.0, 1.6]) {
-      testWidgets('procedure card, ${tamil ? 'Tamil' : 'English'} 360dp ${scale}x: labels sit in the border, nothing overlaps',
+      testWidgets('procedure card, ${tamil ? 'Tamil' : 'English'} 360dp ${scale}x: labels sit above the boxes, nothing overlaps',
           (tester) async {
         await _pump(tester, tamil: tamil, scale: scale);
         expect(tester.takeException(), isNull);
@@ -129,28 +130,15 @@ void main() {
         final fields = [asWritten, findings, date];
 
         for (final f in fields) {
-          // The floating label is centred on the top border line: it lies in
-          // the band around the border's top edge, not in the content.
-          final band = f.label.height / 2 + 1;
-          expect(f.label.center.dy, closeTo(f.box.top, 2), reason: '${f.name}: label on the top border');
-          expect(f.label.top, greaterThanOrEqualTo(f.box.top - band), reason: f.name);
-          expect(f.label.bottom, lessThanOrEqualTo(f.box.top + band), reason: f.name);
-          expect(f.label.left, greaterThanOrEqualTo(f.box.left), reason: f.name);
-          expect(f.label.right, lessThanOrEqualTo(f.box.right), reason: f.name);
-          // The value starts below the label.
-          expect(f.content.top, greaterThanOrEqualTo(f.label.bottom - 0.5), reason: '${f.name}: text below the label');
+          // The label sits on its own line, wholly above the box: clear of
+          // the border and of the text.
+          expect(f.label.bottom, lessThanOrEqualTo(f.box.top - 4), reason: '${f.name}: label clear above the box');
+          expect(f.label.top, greaterThanOrEqualTo(f.box.top - f.label.height - 12), reason: '${f.name}: label close to its box');
+          expect(f.label.left, greaterThanOrEqualTo(f.box.left - 0.5), reason: f.name);
           expect(f.content.overlaps(f.label), isFalse, reason: '${f.name}: label clear of the text');
           expect(f.content.bottom, lessThanOrEqualTo(f.box.bottom), reason: '${f.name}: text inside the border');
         }
-
-        // Fields (with their floating labels) never overlap one another.
-        for (var i = 0; i < fields.length; i++) {
-          for (var j = i + 1; j < fields.length; j++) {
-            expect(fields[i].painted.overlaps(fields[j].painted), isFalse,
-                reason: '${fields[i].name} / ${fields[j].name} overlap');
-          }
-        }
-        // Each label clears the field above it.
+        // Each label has clear space below the box above it.
         expect(findings.label.top, greaterThanOrEqualTo(asWritten.box.bottom + 8), reason: 'Findings label: 8dp clear of As written');
         expect(date.label.top, greaterThanOrEqualTo(findings.box.bottom + 8), reason: 'Date label: 8dp clear of Findings');
 
@@ -177,10 +165,8 @@ void main() {
         expect(whereRect.top, greaterThanOrEqualTo(asWritten.box.top - 0.5), reason: 'button not above the border');
         expect(whereRect.top, lessThan(asWritten.content.top), reason: 'button level with the first line');
 
-        // Date and As written: labels at the same offset from their borders,
-        // and both values start the same distance below the label.
-        expect(date.label.top - date.box.top, closeTo(asWritten.label.top - asWritten.box.top, 0.5));
-        expect(date.content.top - date.box.top, closeTo(asWritten.content.top - asWritten.box.top, 1.5));
+        // Date and As written: labels at the same distance above their boxes.
+        expect(date.box.top - date.label.bottom, closeTo(asWritten.box.top - asWritten.label.bottom, 0.5));
       });
     }
   }

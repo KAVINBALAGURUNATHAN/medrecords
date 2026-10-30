@@ -12,7 +12,6 @@ import '../../../core/utils/clock_time.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/confirmation_dialog.dart';
-import '../../../core/widgets/field_gap.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../medicines/presentation/document_reminders_sheet.dart' show offerRemindersAfterSave;
 import '../../people/domain/patient_identity.dart';
@@ -2824,13 +2823,13 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
 
   /// Admission / provisional / final, as printed; "Not specified" is a
   /// valid answer.
-  Widget _stageField(_DischargeItemState row) => Padding(
-        padding: EdgeInsets.only(top: outlinedLabelClearance(context)),
-        child: DropdownButtonFormField<DiagnosisStage?>(
+  Widget _stageField(_DischargeItemState row) => _labelAbove(
+        context.l10n.dsStageLabel,
+        DropdownButtonFormField<DiagnosisStage?>(
           key: ValueKey(('stage', row, row.stage)),
           initialValue: row.stage,
           isExpanded: true,
-          decoration: InputDecoration(labelText: context.l10n.dsStageLabel, isDense: true),
+          decoration: const InputDecoration(isDense: true),
           items: [
             DropdownMenuItem<DiagnosisStage?>(value: null, child: Text(context.l10n.notSpecified)),
             for (final s in DiagnosisStage.values) DropdownMenuItem(value: s, child: Text(diagnosisStageLabel(s, context.l10n))),
@@ -2847,9 +2846,9 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
   /// The date printed with an item (procedure / investigation date).
   Widget _itemDateField(_DischargeItemState row) {
     final label = context.l10n.dsItemDate;
-    return Padding(
-      padding: EdgeInsets.only(top: outlinedLabelClearance(context)),
-      child: Semantics(
+    return _labelAbove(
+      label,
+      Semantics(
         button: true,
         child: InkWell(
           borderRadius: BorderRadius.circular(12),
@@ -2872,7 +2871,6 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
                 },
           child: InputDecorator(
             decoration: InputDecoration(
-              labelText: label,
               isDense: true,
               suffixIcon: row.date == null
                   ? const Icon(AppIcons.calendarToday)
@@ -2895,6 +2893,21 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     );
   }
 
+  /// A field with its label on its own line above the box, clear of the
+  /// border (a floating label cut into the border looked cramped between
+  /// stacked fields).
+  Widget _labelAbove(String label, Widget field) => Padding(
+        padding: const EdgeInsets.only(top: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(label, style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600, fontSize: 14)),
+            const SizedBox(height: 6),
+            field,
+          ],
+        ),
+      );
+
   Widget _rowField(
     TextEditingController c,
     String label, {
@@ -2903,11 +2916,9 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     bool showSource = false,
     bool short = false,
   }) {
-    return Padding(
-      // Room for the floating label, which sits on the top border and grows
-      // with the text size.
-      padding: EdgeInsets.only(top: outlinedLabelClearance(context)),
-      child: _withSourceButton(
+    return _labelAbove(
+      required ? '$label *' : label,
+      _withSourceButton(
         TextFormField(
           controller: c,
           enabled: !_saving,
@@ -2916,10 +2927,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
           minLines: 1,
           maxLines: short ? 1 : null,
           keyboardType: TextInputType.text,
-          decoration: InputDecoration(
-            labelText: required ? '$label *' : label,
-            isDense: true,
-          ),
+          decoration: const InputDecoration(isDense: true),
           onChanged: (_) => setState(() => onEdit?.call()),
           validator: required ? (v) => (v == null || v.trim().isEmpty) ? context.l10n.rvRequired : null : null,
         ),

@@ -2351,7 +2351,12 @@ G2 60-89
       await tester.ensureVisible(find.text('Add procedure'));
       await tester.tap(find.text('Add procedure'));
       await tester.pumpAndSettle();
-      await tester.enterText(find.widgetWithText(TextFormField, 'As written').last, 'Synthetic procedure');
+      // The label sits above its box: the field in the same column.
+      await tester.enterText(
+          find.descendant(
+              of: find.ancestor(of: find.text('As written').last, matching: find.byType(Column)).first,
+              matching: find.byType(TextFormField)),
+          'Synthetic procedure');
       await tester.ensureVisible(find.text('Add instruction'));
       await tester.tap(find.text('Add instruction'));
       await tester.pumpAndSettle();
