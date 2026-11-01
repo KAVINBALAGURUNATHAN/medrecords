@@ -43,6 +43,10 @@ abstract final class AppColors {
   /// Separators between rows: about 6% navy on white.
   static const hairline = Color(0xFFEBEFF3);
 
+  /// Slate line of the timeline rail: visible on [background], quieter than
+  /// text.
+  static const rail = Color(0xFFC3CEDA);
+
   /// Body text.
   static const text = Color(0xFF263746);
 

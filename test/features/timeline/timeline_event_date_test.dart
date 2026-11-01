@@ -108,6 +108,11 @@ Future<void> _pump(
   }
 }
 
+Rect _rectOf(Element e) {
+  final box = e.renderObject! as RenderBox;
+  return box.localToGlobal(Offset.zero) & box.size;
+}
+
 void main() {
   setUpAll(initAppDateFormatting);
 
@@ -272,6 +277,64 @@ void main() {
         final l = lookupAppLocalizations(tamil ? AppLanguages.tamil : AppLanguages.english);
         expect(find.textContaining(l.recKindConsultation), findsOneWidget);
         expect(find.textContaining(l.recKindPrescription), findsOneWidget);
+      });
+    }
+  });
+
+  group('timeline rail layout', () {
+    for (final scale in const [1.0, 1.6]) {
+      testWidgets('one line per month, under its heading to the last dot; dots centred on it (${scale}x)', (tester) async {
+        await _pump(
+          tester,
+          [
+            _doc(1, 'Nov A', date: DateTime(2025, 11, 27), hospital: 'Synthetic Hospital with a long name that wraps'),
+            _doc(2, 'Nov B', date: DateTime(2025, 11, 3)),
+            _doc(3, 'Jun only', date: DateTime(2024, 6, 20)),
+          ],
+          textScale: scale,
+        );
+        expect(tester.takeException(), isNull);
+        final lines = [
+          for (final e in find.byWidgetPredicate((w) => w is ColoredBox && w.color == AppColors.rail).evaluate())
+            _rectOf(e),
+        ]..sort((a, b) => a.top.compareTo(b.top));
+        final dots = [
+          for (final e in find.byWidgetPredicate((w) =>
+                  w is DecoratedBox && w.decoration is BoxDecoration && (w.decoration as BoxDecoration).shape == BoxShape.circle &&
+                  (w.decoration as BoxDecoration).color == AppColors.primary)
+              .evaluate())
+            _rectOf(e),
+        ]..sort((a, b) => a.top.compareTo(b.top));
+        expect(lines, hasLength(3));
+        expect(dots, hasLength(3));
+
+        // One rail position, set in from the screen edge; dots centred on it.
+        final x = lines.first.center.dx;
+        for (final r in [...lines, ...dots]) {
+          expect(r.center.dx, closeTo(x, 0.5));
+        }
+        expect(lines.first.left, greaterThanOrEqualTo(24));
+        expect(lines.first.width, inInclusiveRange(1.5, 2));
+        expect(dots.first.width, inInclusiveRange(8, 10));
+
+        // Cards sit to the right of the rail.
+        for (final t in ['Nov A', 'Nov B', 'Jun only']) {
+          expect(tester.getRect(find.text(t)).left, greaterThan(dots.first.right + 8));
+        }
+
+        final nov = tester.getRect(find.text('November 2025'));
+        final jun = tester.getRect(find.text('June 2024'));
+        // November: starts under its heading, continuous through the gap to
+        // the next card, ends at the last dot.
+        expect(lines[0].top, greaterThanOrEqualTo(nov.bottom));
+        expect(lines[0].top - nov.bottom, lessThan(16));
+        expect(lines[1].top, closeTo(lines[0].bottom, 0.5));
+        expect(lines[1].bottom, closeTo(dots[1].center.dy, 0.5));
+        expect(lines[0].bottom, greaterThan(dots[0].bottom));
+        // Nothing crosses the space between months; June starts below its heading.
+        expect(jun.top, greaterThan(lines[1].bottom + 16));
+        expect(lines[2].top, greaterThanOrEqualTo(jun.bottom));
+        expect(lines[2].bottom, closeTo(dots[2].center.dy, 0.5));
       });
     }
   });

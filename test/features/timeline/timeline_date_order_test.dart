@@ -231,5 +231,40 @@ void main() {
       final undated = await browser.entries(PersonFilter.unassigned, undatedOnly: true);
       expect([for (final e in undated) e.title], ['No date']);
     });
-  });
+      test('same-day records: newest saved first; upload dates never change the order', () async {
+      // Saved (uploaded) oldest-event-last: the upload order is the reverse
+      // of the event order, so a sort by upload date would show C, B, A.
+      await save(lab('A Jun 20', DateTime(2024, 6, 20)));
+      await save(lab('B Jun 20 later', DateTime(2024, 6, 20)));
+      await save(lab('C Mar 2023', DateTime(2023, 3, 1)));
+      expect(_layout(await repo.watchSummaries().first),
+          ['# June 2024', 'B Jun 20 later', 'A Jun 20', '# March 2023', 'C Mar 2023']);
+    });
+
+    test('the order updates at once after a record is added, edited or deleted', () async {
+      final updates = <List<String>>[];
+      final sub = repo.watchSummaries().listen((docs) => updates.add(_layout(docs)));
+      addTearDown(sub.cancel);
+      Future<void> settle() => pumpEventQueue();
+
+      final old = await save(lab('Old', DateTime(2024, 1, 5)));
+      await save(lab('New', DateTime(2025, 2, 1)));
+      await settle();
+      expect(updates.last, ['# February 2025', 'New', '# January 2024', 'Old']);
+
+      // Editing the date moves the record; the other record's date is untouched.
+      await repo.updateDocument(old, lab('Old', DateTime(2025, 3, 9)));
+      await settle();
+      expect(updates.last, ['# March 2025', 'Old', '# February 2025', 'New']);
+
+      // Removing the date sends it to the undated section at the end.
+      await repo.updateDocument((await repo.findById(old.id))!, lab('Old', null));
+      await settle();
+      expect(updates.last, ['# February 2025', 'New', '# Date not known', 'Old']);
+
+      await repo.delete((await repo.findById(old.id))!);
+      await settle();
+      expect(updates.last, ['# February 2025', 'New']);
+    });
+});
 }

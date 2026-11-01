@@ -451,6 +451,9 @@ class _TimelineList extends StatelessWidget {
         final DateTime month => _MonthHeader(label: formatMonthYear(month), first: i == 0),
         UndatedSection() => _MonthHeader(label: context.l10n.recDateUnknown, first: i == 0),
         final MedicalDocument doc => _RailEntry(
+          // The month's line starts under its heading and ends at the dot
+          // of its last record.
+          last: i + 1 == items.length || items[i + 1] is! MedicalDocument,
           child: DocumentCard(
             document: doc,
             personName: names[doc.personId],
@@ -476,7 +479,7 @@ class _MonthHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: EdgeInsets.fromLTRB(4, first ? 8 : 20, 4, 8),
+      padding: EdgeInsets.fromLTRB(4, first ? 8 : AppSpacing.xl, 4, AppSpacing.sm),
       child: Semantics(
         header: true,
         child: Text(
@@ -488,33 +491,42 @@ class _MonthHeader extends StatelessWidget {
   }
 }
 
-/// One timeline entry: a thin vertical line with a small dot beside the card.
+/// One timeline entry: the month's rail with a dot centred on it, the card
+/// to its right. The line fills the entry's full height (so it follows the
+/// card however tall it grows) and, for the month's [last] entry, stops at
+/// the dot, never running past the last record.
 class _RailEntry extends StatelessWidget {
-  const _RailEntry({required this.child});
+  const _RailEntry({required this.child, required this.last});
 
-  static const double _rail = 20;
+  /// Width of the rail column; the line and dot are centred in it.
+  static const double _rail = 28;
+  static const double _line = 2;
   static const double _dot = 10;
 
+  /// Centre of the dot from the top of the card: level with its title line.
+  static const double _dotCentre = AppSpacing.lg + 11;
+
   final Widget child;
+  final bool last;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     return Stack(
       children: [
-        // Decoration only: the line runs through the gap to the next entry.
+        // Decoration only.
         Positioned(
-          left: (_rail - 2) / 2,
+          left: (_rail - _line) / 2,
           top: 0,
-          bottom: 0,
-          child: ColoredBox(color: scheme.outlineVariant, child: const SizedBox(width: 2)),
+          bottom: last ? null : 0,
+          height: last ? _dotCentre : null,
+          child: const ColoredBox(color: AppColors.rail, child: SizedBox(width: _line)),
         ),
         Positioned(
           left: (_rail - _dot) / 2,
-          top: AppSpacing.lg + 6,
+          top: _dotCentre - _dot / 2,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: scheme.primary,
+              color: AppColors.primary,
               shape: BoxShape.circle,
               border: Border.all(color: Theme.of(context).scaffoldBackgroundColor, width: 2),
             ),
@@ -522,7 +534,9 @@ class _RailEntry extends StatelessWidget {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.only(left: _rail + AppSpacing.xs, bottom: AppSpacing.md),
+          // The gap between cards stays inside the entry, so the line runs
+          // on through it to the next card of the month.
+          padding: EdgeInsets.only(left: _rail + AppSpacing.sm, bottom: last ? 0 : AppSpacing.md),
           child: child,
         ),
       ],
