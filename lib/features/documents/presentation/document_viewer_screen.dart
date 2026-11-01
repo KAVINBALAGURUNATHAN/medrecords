@@ -9,6 +9,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/states.dart';
 import '../domain/medical_document.dart';
 import '../../../l10n/l10n.dart';
+import 'pages_viewer.dart';
 
 // Error text: context.l10n.viewerOpenError.
 
@@ -50,7 +51,8 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _bytes ??= _load();
+    // A record of several pages is shown by [PagesViewer] instead.
+    if (widget.document.pageCount < 2) _bytes ??= _load();
   }
 
   @override
@@ -143,6 +145,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.document.pageCount > 1) return PagesViewer(document: widget.document);
     return Scaffold(
       appBar: AppBar(title: Text(widget.document.title, overflow: TextOverflow.ellipsis)),
       body: FutureBuilder<Uint8List>(

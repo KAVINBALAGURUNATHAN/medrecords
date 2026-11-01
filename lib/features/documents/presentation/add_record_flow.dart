@@ -9,6 +9,7 @@ import '../../people/presentation/active_person_widgets.dart';
 import '../domain/document_repository.dart';
 import '../domain/medical_document.dart';
 import '../../../l10n/l10n.dart';
+import 'pages_screen.dart';
 import 'review_document_screen.dart';
 
 /// Add Medical Record: choose a source, pick the file, review, save.
@@ -28,10 +29,14 @@ Future<bool> startAddRecordFlow(BuildContext context) async {
 
   while (true) {
     if (!context.mounted) return false;
-    final PickedDocument? picked;
+    final List<PickedDocument> picked;
     final loading = _showPreparingOverlay(context);
     try {
-      picked = await picker.pick(source);
+      // Photos: one or several from the gallery; camera: the first page
+      // (more are added on the pages screen).
+      picked = source == DocumentSource.image
+          ? await picker.pickImages()
+          : [?await picker.pick(source)];
     } on UnsupportedDocumentFormatException {
       loading.remove();
       if (!context.mounted) return false;
@@ -60,15 +65,28 @@ Future<bool> startAddRecordFlow(BuildContext context) async {
       loading.remove();
     }
 
-    if (picked == null || !context.mounted) return false;
+    if (picked.isEmpty || !context.mounted) return false;
+    var pages = picked;
+    // Several photos, or a camera scan (which can add pages): the pages
+    // screen to order them and "Combine into one document" first.
+    if (pages.length > 1 || source == DocumentSource.camera) {
+      final combined = await Navigator.of(context).push<List<PickedDocument>>(
+        MaterialPageRoute(fullscreenDialog: true, builder: (_) => PagesScreen(initial: pages, picker: picker)),
+      );
+      if (combined == null || combined.isEmpty || !context.mounted) return false;
+      pages = combined;
+    }
+    List<PickedDocument>? separate;
     MedicalDocument? record;
     final saved = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         fullscreenDialog: true,
         builder: (_) => ReviewDocumentScreen(
-          document: picked!,
+          document: pages.first,
+          morePages: pages.sublist(1),
           initialPerson: scope.activePerson.value,
           onSaved: (d) => record = d,
+          onSaveSeparately: (p) => separate = p,
         ),
       ),
     );
@@ -77,8 +95,45 @@ Future<bool> startAddRecordFlow(BuildContext context) async {
       final message = await savedToMessageFor(scope, record?.personId, l);
       messenger.showSnackBar(SnackBar(content: Text(message)));
     }
+    if (separate case final list? when context.mounted) return _reviewSeparately(context, list);
     return saved ?? false;
   }
+}
+
+/// "Save as separate documents": each page is reviewed and saved as its
+/// own record, in order. The picked files are cleaned up once all are done.
+Future<bool> _reviewSeparately(BuildContext context, List<PickedDocument> pages) async {
+  final scope = AppScope.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  var any = false;
+  try {
+    for (final (i, page) in pages.indexed) {
+      if (!context.mounted) break;
+      messenger.showSnackBar(SnackBar(content: Text(context.l10n.pagesSeparateProgress(i + 1, pages.length))));
+      MedicalDocument? record;
+      final saved = await Navigator.of(context).push<bool>(
+        MaterialPageRoute(
+          fullscreenDialog: true,
+          builder: (_) => ReviewDocumentScreen(
+            document: page,
+            initialPerson: scope.activePerson.value,
+            onSaved: (d) => record = d,
+            discardOnClose: false,
+          ),
+        ),
+      );
+      if (saved == true) {
+        any = true;
+        final message = await savedToMessageFor(scope, record?.personId, currentL10n);
+        messenger.showSnackBar(SnackBar(content: Text(message)));
+      }
+    }
+  } finally {
+    for (final p in pages) {
+      await scope.picker.discard(p);
+    }
+  }
+  return any;
 }
 
 /// Blocks input and shows progress while the picker copies the file or the

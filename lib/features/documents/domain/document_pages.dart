@@ -34,6 +34,10 @@ abstract interface class DocumentPagesRepository {
   /// remains.
   Future<MedicalDocument> importPages({required List<NewPage> pages, required NewDocumentMetadata metadata});
 
+  /// The decrypted bytes of page 1 of [documentId] when it is a photo
+  /// (for list thumbnails); null for a PDF or a missing record.
+  Future<Uint8List?> firstPageImage(int documentId);
+
   /// The decrypted bytes of one page.
   Future<Uint8List> readPage(DocumentPage page);
 

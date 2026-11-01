@@ -19,6 +19,7 @@ import '../../people/domain/person.dart';
 import '../../people/presentation/identity_widgets.dart';
 import '../../people/presentation/person_widgets.dart';
 import '../../trends/presentation/trends_screen.dart';
+import 'combine_records_flow.dart';
 import 'document_viewer_screen.dart';
 import 'read_text_screen.dart';
 import '../../processing/domain/text_extraction.dart';
@@ -147,6 +148,22 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
     }
   }
 
+  /// Appends another record's pages to this one, after the user confirms.
+  Future<void> _combine() async {
+    await _fullRecord;
+    if (!mounted) return;
+    final combined = await combineRecordsFlow(context, _doc);
+    if (combined != null && mounted) setState(() => _doc = combined);
+  }
+
+  /// Opens the original; pages may be rotated or reordered there.
+  Future<void> _viewOriginal() async {
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => DocumentViewerScreen(document: _doc)));
+    if (!mounted || _doc.pageCount < 2) return;
+    final updated = await AppScope.of(context).documents.findById(_doc.id);
+    if (updated != null && mounted) setState(() => _doc = updated);
+  }
+
   Future<void> _confirmDelete() async {
     final confirmed = await showConfirmationDialog(
       context,
@@ -230,7 +247,11 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
             PopupMenuButton<String>(
               tooltip: context.l10n.detMoreOptions,
               icon: const Icon(AppIcons.moreVert, color: AppColors.primary),
-              onSelected: (value) => value == 'readText' ? _showReadText() : _confirmDelete(),
+              onSelected: (value) => switch (value) {
+                'readText' => _showReadText(),
+                'combine' => _combine(),
+                _ => _confirmDelete(),
+              },
               itemBuilder: (context) => [
                 // Hidden developer options only: the text saved with the record.
                 if (AppScope.of(context).developer?.enabled ?? false)
@@ -241,6 +262,17 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
                         const Icon(AppIcons.developerMode, color: AppColors.primary),
                         const SizedBox(width: AppSpacing.md),
                         Flexible(child: Text(context.l10n.devShowReadText)),
+                      ],
+                    ),
+                  ),
+                if (canCombineRecords(context))
+                  PopupMenuItem<String>(
+                    value: 'combine',
+                    child: Row(
+                      children: [
+                        const Icon(AppIcons.callMerge, color: AppColors.primary),
+                        const SizedBox(width: AppSpacing.md),
+                        Flexible(child: Text(context.l10n.combineAction)),
                       ],
                     ),
                   ),
@@ -362,10 +394,7 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
           child: PrimaryButton(
             label: context.l10n.detViewOriginal,
             icon: AppIcons.openInNew,
-            onPressed: _deleting
-                ? null
-                : () => Navigator.of(context)
-                    .push(MaterialPageRoute(builder: (_) => DocumentViewerScreen(document: doc))),
+            onPressed: _deleting ? null : _viewOriginal,
           ),
         ),
       ),

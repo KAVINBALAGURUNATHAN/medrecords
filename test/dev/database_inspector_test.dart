@@ -52,7 +52,7 @@ void main() {
 
     final tables = await inspector.tables();
     expect(tables.map((t) => t.name), [
-      'appointments', 'bill_items', 'discharge_details', 'discharge_items', 'documents', 'dose_log', 'emergency_info', 'hospital_visits', 'hospitals', //
+      'appointments', 'bill_items', 'discharge_details', 'discharge_items', 'document_pages', 'documents', 'dose_log', 'emergency_info', 'hospital_visits', 'hospitals', //
       'imaging_reports', 'lab_results', 'medical_bills', 'medication_plans', 'medicines', 'people', //
       'reference_sections', 'reminders',
     ]);
@@ -149,6 +149,7 @@ void main() {
     expect(indexes, {
       'documents.documents_timeline_idx',
       'documents.documents_content_hash_idx',
+      'document_pages.document_pages_document_id_idx',
       'documents.documents_person_id_idx',
       'lab_results.lab_results_document_id_idx',
       'medicines.medicines_document_id_idx',

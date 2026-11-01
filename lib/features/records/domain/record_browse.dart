@@ -29,7 +29,15 @@ class RecordEntry {
     this.addedAt,
     this.hasDetails = true,
     this.patientName,
+    this.pageCount = 1,
+    this.firstPageIsImage = false,
   });
+
+  /// Documents only: number of pages (v20).
+  final int pageCount;
+
+  /// Documents only: page 1 is a photo (a thumbnail can be shown).
+  final bool firstPageIsImage;
 
   final RecordSource source;
 

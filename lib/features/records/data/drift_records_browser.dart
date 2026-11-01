@@ -128,7 +128,8 @@ class DriftRecordsBrowser implements RecordsBrowser {
     final docRows = await _db.customSelect(
       'SELECT d.id, d.person_id, d.document_type, d.title, d.document_date, d.document_date_kind, d.report_date, d.follow_up_date, d.hospital, '
       'd.hospital_id, h.name AS hospital_name, h.location AS hospital_location, d.hospital_visit_id, '
-      'd.extraction_source, d.extraction_engine, d.created_at, d.patient_name, '
+      'd.extraction_source, d.extraction_engine, d.created_at, d.patient_name, d.file_kind, '
+      '(SELECT COUNT(*) FROM document_pages p WHERE p.document_id = d.id) AS page_count, '
       '(SELECT x.discharge_date FROM discharge_details x WHERE x.document_id = d.id) AS discharge_date, '
       '(SELECT x.admission_date FROM discharge_details x WHERE x.document_id = d.id) AS admission_date, '
       '$catSql AS category, $eventDateSql AS event_date, $hasDetailsSql AS has_details '
@@ -138,7 +139,7 @@ class DriftRecordsBrowser implements RecordsBrowser {
       variables: vars,
       readsFrom: {
         _db.documents, _db.hospitals, _db.medicines, _db.labResults, _db.imagingReports, _db.medicalBills, _db.billItems, //
-        _db.dischargeDetails,
+        _db.dischargeDetails, _db.documentPages,
       },
     ).get();
     for (final r in docRows) {
@@ -172,6 +173,8 @@ class DriftRecordsBrowser implements RecordsBrowser {
         addedAt: r.readNullable<DateTime>('created_at'),
         hasDetails: r.read<bool>('has_details'),
         patientName: r.readNullable<String>('patient_name'),
+        pageCount: r.read<int>('page_count').clamp(1, 1 << 20),
+        firstPageIsImage: r.read<String>('file_kind') == 'image',
       ));
     }
     // Already in compareEntries order (event date desc, undated last, id

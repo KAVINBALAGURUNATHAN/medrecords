@@ -628,6 +628,13 @@ class DriftDocumentRepository implements DocumentRepository, DocumentPagesReposi
   Future<Uint8List> readPage(DocumentPage page) => _files.read(page.fileRef);
 
   @override
+  Future<Uint8List?> firstPageImage(int documentId) async {
+    final row = await (_db.select(_db.documents)..where((d) => d.id.equals(documentId))).getSingleOrNull();
+    if (row == null || row.fileKind != DocumentFileKind.image.name) return null;
+    return _files.read(row.filePath);
+  }
+
+  @override
   Future<void> setPageRotation(int pageId, int quarterTurns) async {
     await (_db.update(_db.documentPages)..where((p) => p.id.equals(pageId)))
         .write(DocumentPagesCompanion(rotation: Value(quarterTurns % 4)));

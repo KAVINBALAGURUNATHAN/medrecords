@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/clock_time.dart';
 import '../../../../core/widgets/icon_well.dart';
+import 'page_thumbnail.dart';
 import '../../../../core/widgets/motion.dart';
 import '../../../../core/utils/date_format.dart';
 import '../../../../l10n/l10n.dart';
@@ -164,6 +165,7 @@ class DocumentCardContent {
         title,
         date,
         if (details.isNotEmpty) details,
+        if (document.pageCount > 1) currentL10n.pagesCount(document.pageCount),
         ...summaryLines,
         uploaded,
       ].join(', '),
@@ -268,8 +270,12 @@ class DocumentCard extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // A plain icon: the type in words sits next to it.
-                    IconWell(icon: document.type.icon),
+                    // A plain icon: the type in words sits next to it. A
+                    // record of several photos shows its first page.
+                    if (document.pageCount > 1 && document.fileKind == DocumentFileKind.image)
+                      PageThumbnail(documentId: document.id, icon: document.type.icon, revision: document.fileRef)
+                    else
+                      IconWell(icon: document.type.icon),
                     const SizedBox(width: AppSpacing.md),
                     Expanded(
                       child: Column(
@@ -301,6 +307,10 @@ class DocumentCard extends StatelessWidget {
                 if (content.details.isNotEmpty) ...[
                   const SizedBox(height: 2),
                   Text(content.details, maxLines: 2, overflow: TextOverflow.ellipsis, style: muted),
+                ],
+                if (document.pageCount > 1) ...[
+                  const SizedBox(height: 2),
+                  Text(context.l10n.pagesCount(document.pageCount), style: muted),
                 ],
                 if (lab.rows.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.md),

@@ -27,6 +27,9 @@ abstract final class AppIcons {
   static const check = Symbols.check_rounded;
   static const checkCircle = Symbols.check_circle_rounded;
   static const chevronRight = Symbols.chevron_right_rounded;
+  static const chevronLeft = Symbols.chevron_left_rounded;
+  static const rotateRight = Symbols.rotate_right_rounded;
+  static const swapVert = Symbols.swap_vert_rounded;
   static const close = Symbols.close_rounded;
   static const cloud = Symbols.cloud_rounded;
   static const cloudOff = Symbols.cloud_off_rounded;

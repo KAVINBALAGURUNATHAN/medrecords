@@ -14,6 +14,7 @@ import '../../../l10n/l10n.dart';
 import '../../appointments/presentation/appointment_flows.dart';
 import '../../documents/presentation/document_details_screen.dart';
 import '../../documents/presentation/widgets/document_card.dart';
+import '../../documents/presentation/widgets/page_thumbnail.dart';
 import '../../people/domain/person.dart';
 import '../../people/presentation/assign_records_screen.dart';
 import '../domain/record_browse.dart';
@@ -113,7 +114,11 @@ class BrowseTile extends StatelessWidget {
     this.iconBackground = AppColors.lightBlue,
     this.footer,
     this.count,
+    this.leading,
   });
+
+  /// Shown in place of the icon well (a page thumbnail).
+  final Widget? leading;
 
   final IconData icon;
   final String title;
@@ -147,11 +152,12 @@ class BrowseTile extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  IconWell(
-                    icon: icon,
-                    color: empty ? AppColors.textSecondary : iconColor,
-                    background: empty ? AppColors.hairline : iconBackground,
-                  ),
+                  leading ??
+                      IconWell(
+                        icon: icon,
+                        color: empty ? AppColors.textSecondary : iconColor,
+                        background: empty ? AppColors.hairline : iconBackground,
+                      ),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: Column(
@@ -319,12 +325,17 @@ class RecordEntryCard extends StatelessWidget {
     return BrowseTile(
       key: ValueKey('recordEntry-${e.source.name}-${e.id}'),
       icon: isDoc ? e.documentType!.icon : AppIcons.event,
+      // A record of several photos shows its first page.
+      leading: isDoc && e.pageCount > 1 && e.firstPageIsImage
+          ? PageThumbnail(documentId: e.id, icon: e.documentType!.icon, revision: e.pageCount)
+          : null,
       title: title,
       lines: [
         if (!isDoc) l.apptTitle,
         // The document type, unless the title already is just the type.
         if (isDoc && title != e.documentType!.displayLabel) e.documentType!.displayLabel,
         if (showCategory) e.category.label(l),
+        if (isDoc && e.pageCount > 1) l.pagesCount(e.pageCount),
         if (!inHospitalDateContext) ...[hospital, entryDateLine(e, l)],
         if (inHospitalDateContext && e.appointmentTime != null) e.appointmentTime!,
         if (e.addedAt != null) l.recAddedOn(formatShortDate(e.addedAt!)),

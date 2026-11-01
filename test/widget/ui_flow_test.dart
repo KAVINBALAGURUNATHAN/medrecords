@@ -249,6 +249,9 @@ class FakePicker extends DocumentPicker {
   Future<PickedDocument?> pick(DocumentSource source) => next.future;
 
   @override
+  Future<List<PickedDocument>> pickImages() async => [?await next.future];
+
+  @override
   Future<void> discard(PickedDocument? document) async {}
 }
 

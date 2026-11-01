@@ -61,6 +61,29 @@ class DocumentPicker {
     return _toPicked(path, fromCamera: false);
   }
 
+  /// Several photos from the gallery, in the order picked (empty if the
+  /// user cancelled). Throws [UnsupportedDocumentFormatException] when
+  /// none of them is a supported image; unsupported ones are left out.
+  Future<List<PickedDocument>> pickImages() async {
+    final files = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: _imageExtensions,
+    );
+    // The system picker lets the user select one or several files.
+    final paths = [for (final f in files) ?f.path];
+    final picked = <PickedDocument>[];
+    UnsupportedDocumentFormatException? unsupported;
+    for (final path in paths) {
+      try {
+        picked.add(_toPicked(path, fromCamera: false));
+      } on UnsupportedDocumentFormatException catch (e) {
+        unsupported = e;
+      }
+    }
+    if (picked.isEmpty && unsupported != null) throw unsupported;
+    return picked;
+  }
+
   PickedDocument _toPicked(String path, {required bool fromCamera}) {
     final name = path.split(RegExp(r'[/\\]')).last;
     final dot = name.lastIndexOf('.');
@@ -77,6 +100,12 @@ class DocumentPicker {
   /// Preview of a picked image, downscaled to keep memory use low.
   ImageProvider imagePreview(PickedDocument document) =>
       ResizeImage(FileImage(File(document.path)), width: 1200, allowUpscaling: false);
+
+  /// Deletes [document] only if the app made the copy itself (a camera
+  /// photo); a gallery pick stays, as other picks may share its cache.
+  Future<void> discardIfOwned(PickedDocument document) async {
+    if (document._ownedCopy) await discard(document);
+  }
 
   /// Removes the temporary copy (camera photo, shared-file copy or picker
   /// cache), whether the document was saved or not. Never touches the user's own

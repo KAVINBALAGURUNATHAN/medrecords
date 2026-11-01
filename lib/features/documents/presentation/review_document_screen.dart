@@ -38,6 +38,8 @@ import '../../processing/presentation/cloud_consent_dialog.dart';
 import '../../processing/presentation/handwriting_consent_sheet.dart';
 import '../data/document_picker.dart';
 import '../domain/document_date_kind.dart';
+import '../domain/document_pages.dart';
+import '../../processing/domain/page_grouping.dart';
 import '../domain/document_repository.dart';
 import '../domain/document_type.dart';
 import '../domain/medical_details.dart';
@@ -66,18 +68,37 @@ class ReviewDocumentScreen extends StatefulWidget {
   const ReviewDocumentScreen({
     super.key,
     required PickedDocument this.document,
+    this.morePages = const [],
     this.initialPerson,
     this.onSaved,
+    this.onSaveSeparately,
+    this.discardOnClose = true,
   }) : existing = null;
 
   /// Edit a saved record. Nothing is re-extracted; the stored original file
   /// is never changed.
   const ReviewDocumentScreen.edit({super.key, required MedicalDocument this.existing})
       : document = null,
+        morePages = const [],
         initialPerson = null,
-        onSaved = null;
+        onSaved = null,
+        onSaveSeparately = null,
+        discardOnClose = true;
 
   final PickedDocument? document;
+
+  /// Pages 2, 3, ... of a record made of several photos ([document] is
+  /// page 1). Each is read separately and saved as its own encrypted file.
+  final List<PickedDocument> morePages;
+
+  /// Offered when the pages look like separate documents: the user chose
+  /// "Save as separate documents". Receives the pages (the screen then
+  /// closes without saving and without deleting them). Null hides the choice.
+  final ValueChanged<List<PickedDocument>>? onSaveSeparately;
+
+  /// Delete the picked temporary files when the screen closes. False when
+  /// the caller reviews several picks in turn and cleans up itself.
+  final bool discardOnClose;
   final MedicalDocument? existing;
   final PersonFilter? initialPerson;
   final ValueChanged<MedicalDocument>? onSaved;
@@ -104,6 +125,18 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
   ProcessingOutcome? _outcome;
   String? _contentHash;
   bool _saving = false;
+
+  /// The picked pages in order (page 1 first); empty when editing.
+  late final List<PickedDocument> _pages = [?widget.document, ...widget.morePages];
+
+  /// SHA-256 per page of [_pages]; empty when it could not be worked out.
+  List<String> _pageHashes = [];
+
+  /// Pages the user removed (repeats); their files are cleaned up on close.
+  final _removedPages = <PickedDocument>[];
+
+  /// The pages went to [ReviewDocumentScreen.onSaveSeparately].
+  bool _handedOff = false;
 
   bool _cloudBusy = false;
 
@@ -416,7 +449,11 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     _imagingGroup.dispose();
     _billGroup.dispose();
     // Saved or cancelled, the picker's temporary copy is no longer needed.
-    if (widget.document case final d?) _picker.discard(d);
+    if (widget.discardOnClose && !_handedOff) {
+      for (final d in [..._pages, ..._removedPages]) {
+        _picker.discard(d);
+      }
+    }
     super.dispose();
   }
 
@@ -440,7 +477,9 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
 
     _setStage(ProcessingStage.importing);
     try {
-      _contentHash = await processing.fingerprint(widget.document!.path);
+      _pageHashes = [for (final p in _pages) await processing.fingerprint(p.path)];
+      // One page: its file hash, as always; several: all pages together.
+      _contentHash = combinedPagesHash(_pageHashes);
       final copies = await processing.findDuplicates(_contentHash!);
       if (copies.isNotEmpty && mounted) {
         final proceed = await _askAboutDuplicate(copies);
@@ -456,11 +495,25 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       AppLogger.error('duplicate_check', e);
     }
 
-    final outcome = await processing.analyze(
-      widget.document!.path,
-      widget.document!.kind,
-      onProgress: _setStage,
-    );
+    final ProcessingOutcome outcome;
+    if (_pages.length > 1) {
+      // Several photos: each is read on its own, then checked (repeated
+      // pages, pages of different documents) before the details are read
+      // from all pages together.
+      final read = await processing.readPages([for (final p in _pages) p.path], onProgress: _setStage);
+      if (!mounted) return;
+      if (!await _checkPages(read) || !mounted) return;
+      outcome = await processing.analyzeExtraction(
+        read.length == 1 ? read.single : DocumentProcessingService.joinExtractions(read),
+        onProgress: _setStage,
+      );
+    } else {
+      outcome = await processing.analyze(
+        widget.document!.path,
+        widget.document!.kind,
+        onProgress: _setStage,
+      );
+    }
     if (!mounted) return;
     _setStage(ProcessingStage.ready);
     setState(() {
@@ -469,6 +522,103 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       _phase = _Phase.review;
       _applyAutoOwner();
     });
+  }
+
+  // ------------------------------------------------------------ pages
+
+  /// Repeated pages are offered for removal; pages that may be separate
+  /// documents are never kept together without the user's choice. False
+  /// when the screen closed (the pages went to "Save as separate").
+  Future<bool> _checkPages(List<TextExtractionResult> read) async {
+    var grouping = analyzePageGrouping([for (final r in read) r.text], pageHashes: _pageHashes);
+    // Later pages first, so earlier page numbers stay valid.
+    for (final (page, same) in grouping.duplicates.reversed) {
+      if (!mounted) return false;
+      final remove = await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => AlertDialog(
+          title: Text(context.l10n.pagesDuplicateTitle),
+          content: Text(context.l10n.pagesDuplicateBody(page, same)),
+          actionsOverflowDirection: VerticalDirection.up,
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.l10n.pagesKeepBoth)),
+            FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(context.l10n.pagesRemoveDuplicate)),
+          ],
+        ),
+      );
+      if (remove == true) {
+        _removedPages.add(_pages.removeAt(page - 1));
+        read.removeAt(page - 1);
+        if (_pageHashes.length > page - 1) _pageHashes.removeAt(page - 1);
+      }
+    }
+    if (_pageHashes.length == _pages.length) _contentHash = combinedPagesHash(_pageHashes);
+    if (_pages.length < 2 || !mounted) return mounted;
+    grouping = analyzePageGrouping([for (final r in read) r.text], pageHashes: _pageHashes);
+    if (!grouping.mustAsk) return true;
+    final separate = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        title: Text(context.l10n.pagesGroupTitle),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(context.l10n.pagesGroupBody),
+              const SizedBox(height: 8),
+              for (final r in grouping.reasons)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text('• ${_groupingReason(context, r)}'),
+                ),
+            ],
+          ),
+        ),
+        actionsOverflowDirection: VerticalDirection.up,
+        actions: [
+          if (widget.onSaveSeparately != null)
+            TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(context.l10n.pagesSaveSeparately),
+            ),
+          FilledButton(onPressed: () => Navigator.pop(context, false), child: Text(context.l10n.pagesKeepOne)),
+        ],
+      ),
+    );
+    if (separate == true && mounted) {
+      _handedOff = true;
+      widget.onSaveSeparately!(List.of(_pages));
+      Navigator.of(context).pop(false);
+      return false;
+    }
+    return mounted;
+  }
+
+  static String _groupingReason(BuildContext context, PageGroupingReason r) => switch (r) {
+        PageGroupingReason.differentPatients => context.l10n.pagesReasonPatients,
+        PageGroupingReason.differentHospitals => context.l10n.pagesReasonHospitals,
+        PageGroupingReason.differentDates => context.l10n.pagesReasonDates,
+        PageGroupingReason.differentTypes => context.l10n.pagesReasonTypes,
+        PageGroupingReason.pageNumbers => context.l10n.pagesReasonPageNumbers,
+        PageGroupingReason.eachComplete => context.l10n.pagesReasonEachComplete,
+        PageGroupingReason.unclear => context.l10n.pagesReasonUnclear,
+      };
+
+  /// Saves a new import: one file, or every page as its own file.
+  Future<MedicalDocument> _importNew(DocumentRepository documents, NewDocumentMetadata metadata) {
+    if (_pages.length > 1 && documents is DocumentPagesRepository) {
+      return (documents as DocumentPagesRepository).importPages(
+        pages: [
+          for (final (i, p) in _pages.indexed)
+            NewPage(sourcePath: p.path, contentHash: i < _pageHashes.length ? _pageHashes[i] : null),
+        ],
+        metadata: metadata,
+      );
+    }
+    return documents.importDocument(sourcePath: _pages.first.path, metadata: metadata);
   }
 
   // ------------------------------------------------------------ duplicates
@@ -1127,7 +1277,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       if (widget.existing case final doc?) {
         saved = await documents.updateDocument(doc, _buildMetadata());
       } else {
-        saved = await documents.importDocument(sourcePath: widget.document!.path, metadata: _buildMetadata());
+        saved = await _importNew(documents, _buildMetadata());
       }
       _saved = true;
       widget.onSaved?.call(saved);
@@ -1224,9 +1374,9 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     setState(() => _saving = true);
     final navigator = Navigator.of(context);
     try {
-      final saved = await AppScope.of(context).documents.importDocument(
-            sourcePath: widget.document!.path,
-            metadata: NewDocumentMetadata(
+      final saved = await _importNew(
+            AppScope.of(context).documents,
+            NewDocumentMetadata(
               type: _typeNeedsReview ? DocumentType.other : _type,
               title: _title.text.trim().isEmpty || _title.text.trim() == _type.displayLabel ? _type.label : _title.text.trim(),
               extractedText: _outcome?.extraction?.text,
@@ -1575,7 +1725,12 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     }
     setState(() => _cloudBusy = true);
     try {
-      final updated = await _processing!.analyzeWithCloud(outcome, path: picked.path, kind: picked.kind);
+      final updated = await _processing!.analyzeWithCloud(
+        outcome,
+        path: picked.path,
+        kind: picked.kind,
+        morePaths: [for (final p in _pages.skip(1)) p.path],
+      );
       if (!mounted) return;
       setState(() {
         _outcome = updated;
@@ -1877,7 +2032,11 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      isPdf ? context.l10n.rvPdfDocument : context.l10n.rvPhoto,
+                      _pages.length > 1
+                          ? context.l10n.pagesCount(_pages.length)
+                          : isPdf
+                              ? context.l10n.rvPdfDocument
+                              : context.l10n.rvPhoto,
                       style: theme.textTheme.titleSmall?.copyWith(color: AppColors.navy, fontWeight: FontWeight.w600),
                     ),
                     Text(
@@ -1888,7 +2047,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
                       style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8)),
                       onPressed: () => Navigator.of(context).push(MaterialPageRoute(
                         builder: (_) => picked != null
-                            ? _PickedOriginalScreen(document: picked, picker: _picker)
+                            ? _PickedOriginalScreen(pages: List.of(_pages), picker: _picker)
                             : DocumentViewerScreen(document: existing!),
                       )),
                       icon: const Icon(AppIcons.openInNew),
@@ -4192,14 +4351,39 @@ class _PreviewUnavailable extends StatelessWidget {
 }
 
 /// Full-screen view of the selected (not yet saved) original file.
-class _PickedOriginalScreen extends StatelessWidget {
-  const _PickedOriginalScreen({required this.document, required this.picker});
+class _PickedOriginalScreen extends StatefulWidget {
+  const _PickedOriginalScreen({required this.pages, required this.picker});
 
-  final PickedDocument document;
+  /// Page 1 first; several only for a record made of several photos.
+  final List<PickedDocument> pages;
   final DocumentPicker picker;
 
   @override
+  State<_PickedOriginalScreen> createState() => _PickedOriginalScreenState();
+}
+
+class _PickedOriginalScreenState extends State<_PickedOriginalScreen> {
+  int _page = 0;
+
+  @override
   Widget build(BuildContext context) {
+    final pages = widget.pages;
+    final picker = widget.picker;
+    if (pages.length > 1) {
+      return Scaffold(
+        appBar: AppBar(title: Text(context.l10n.pagesPageOf(_page + 1, pages.length))),
+        body: PageView.builder(
+          itemCount: pages.length,
+          onPageChanged: (i) => setState(() => _page = i),
+          itemBuilder: (context, i) => InteractiveViewer(
+            minScale: 0.5,
+            maxScale: 8,
+            child: Center(child: Image(image: picker.imagePreview(pages[i]))),
+          ),
+        ),
+      );
+    }
+    final document = pages.single;
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.rvOriginalDocument)),
       body: switch (document.kind) {
