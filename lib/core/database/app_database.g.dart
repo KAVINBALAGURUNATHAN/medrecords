@@ -6980,7 +6980,8 @@ class DischargeItemRow extends DataClass
   final int documentId;
 
   /// DischargeItemKind.dbValue: diagnosis / procedure / ecg / echo /
-  /// investigation / follow_up_instruction.
+  /// investigation / follow_up_instruction / other_detail ("Other details
+  /// found": the label in [itemText], the value in [detail]).
   final String kind;
 
   /// Order within its kind, as printed.
@@ -11468,6 +11469,481 @@ class DoseLogCompanion extends UpdateCompanion<DoseLogRow> {
   }
 }
 
+class $DocumentPagesTable extends DocumentPages
+    with TableInfo<$DocumentPagesTable, DocumentPageRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DocumentPagesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _documentIdMeta = const VerificationMeta(
+    'documentId',
+  );
+  @override
+  late final GeneratedColumn<int> documentId = GeneratedColumn<int>(
+    'document_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES documents (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _positionMeta = const VerificationMeta(
+    'position',
+  );
+  @override
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _filePathMeta = const VerificationMeta(
+    'filePath',
+  );
+  @override
+  late final GeneratedColumn<String> filePath = GeneratedColumn<String>(
+    'file_path',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _fileKindMeta = const VerificationMeta(
+    'fileKind',
+  );
+  @override
+  late final GeneratedColumn<String> fileKind = GeneratedColumn<String>(
+    'file_kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _rotationMeta = const VerificationMeta(
+    'rotation',
+  );
+  @override
+  late final GeneratedColumn<int> rotation = GeneratedColumn<int>(
+    'rotation',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _contentHashMeta = const VerificationMeta(
+    'contentHash',
+  );
+  @override
+  late final GeneratedColumn<String> contentHash = GeneratedColumn<String>(
+    'content_hash',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    documentId,
+    position,
+    filePath,
+    fileKind,
+    rotation,
+    contentHash,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'document_pages';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DocumentPageRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('document_id')) {
+      context.handle(
+        _documentIdMeta,
+        documentId.isAcceptableOrUnknown(data['document_id']!, _documentIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_documentIdMeta);
+    }
+    if (data.containsKey('position')) {
+      context.handle(
+        _positionMeta,
+        position.isAcceptableOrUnknown(data['position']!, _positionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_positionMeta);
+    }
+    if (data.containsKey('file_path')) {
+      context.handle(
+        _filePathMeta,
+        filePath.isAcceptableOrUnknown(data['file_path']!, _filePathMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_filePathMeta);
+    }
+    if (data.containsKey('file_kind')) {
+      context.handle(
+        _fileKindMeta,
+        fileKind.isAcceptableOrUnknown(data['file_kind']!, _fileKindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fileKindMeta);
+    }
+    if (data.containsKey('rotation')) {
+      context.handle(
+        _rotationMeta,
+        rotation.isAcceptableOrUnknown(data['rotation']!, _rotationMeta),
+      );
+    }
+    if (data.containsKey('content_hash')) {
+      context.handle(
+        _contentHashMeta,
+        contentHash.isAcceptableOrUnknown(
+          data['content_hash']!,
+          _contentHashMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  DocumentPageRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DocumentPageRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      documentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}document_id'],
+      )!,
+      position: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position'],
+      )!,
+      filePath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}file_path'],
+      )!,
+      fileKind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}file_kind'],
+      )!,
+      rotation: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}rotation'],
+      )!,
+      contentHash: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}content_hash'],
+      ),
+    );
+  }
+
+  @override
+  $DocumentPagesTable createAlias(String alias) {
+    return $DocumentPagesTable(attachedDatabase, alias);
+  }
+}
+
+class DocumentPageRow extends DataClass implements Insertable<DocumentPageRow> {
+  final int id;
+  final int documentId;
+
+  /// Order in the record (0 = page 1).
+  final int position;
+
+  /// Opaque DocumentFileStore reference, like [Documents.filePath].
+  final String filePath;
+
+  /// DocumentFileKind.name
+  final String fileKind;
+
+  /// Quarter turns clockwise the user rotated the page for viewing (0-3).
+  /// The stored file is never changed.
+  final int rotation;
+
+  /// SHA-256 of this page's file; null when unknown.
+  final String? contentHash;
+  const DocumentPageRow({
+    required this.id,
+    required this.documentId,
+    required this.position,
+    required this.filePath,
+    required this.fileKind,
+    required this.rotation,
+    this.contentHash,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['document_id'] = Variable<int>(documentId);
+    map['position'] = Variable<int>(position);
+    map['file_path'] = Variable<String>(filePath);
+    map['file_kind'] = Variable<String>(fileKind);
+    map['rotation'] = Variable<int>(rotation);
+    if (!nullToAbsent || contentHash != null) {
+      map['content_hash'] = Variable<String>(contentHash);
+    }
+    return map;
+  }
+
+  DocumentPagesCompanion toCompanion(bool nullToAbsent) {
+    return DocumentPagesCompanion(
+      id: Value(id),
+      documentId: Value(documentId),
+      position: Value(position),
+      filePath: Value(filePath),
+      fileKind: Value(fileKind),
+      rotation: Value(rotation),
+      contentHash: contentHash == null && nullToAbsent
+          ? const Value.absent()
+          : Value(contentHash),
+    );
+  }
+
+  factory DocumentPageRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DocumentPageRow(
+      id: serializer.fromJson<int>(json['id']),
+      documentId: serializer.fromJson<int>(json['documentId']),
+      position: serializer.fromJson<int>(json['position']),
+      filePath: serializer.fromJson<String>(json['filePath']),
+      fileKind: serializer.fromJson<String>(json['fileKind']),
+      rotation: serializer.fromJson<int>(json['rotation']),
+      contentHash: serializer.fromJson<String?>(json['contentHash']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'documentId': serializer.toJson<int>(documentId),
+      'position': serializer.toJson<int>(position),
+      'filePath': serializer.toJson<String>(filePath),
+      'fileKind': serializer.toJson<String>(fileKind),
+      'rotation': serializer.toJson<int>(rotation),
+      'contentHash': serializer.toJson<String?>(contentHash),
+    };
+  }
+
+  DocumentPageRow copyWith({
+    int? id,
+    int? documentId,
+    int? position,
+    String? filePath,
+    String? fileKind,
+    int? rotation,
+    Value<String?> contentHash = const Value.absent(),
+  }) => DocumentPageRow(
+    id: id ?? this.id,
+    documentId: documentId ?? this.documentId,
+    position: position ?? this.position,
+    filePath: filePath ?? this.filePath,
+    fileKind: fileKind ?? this.fileKind,
+    rotation: rotation ?? this.rotation,
+    contentHash: contentHash.present ? contentHash.value : this.contentHash,
+  );
+  DocumentPageRow copyWithCompanion(DocumentPagesCompanion data) {
+    return DocumentPageRow(
+      id: data.id.present ? data.id.value : this.id,
+      documentId: data.documentId.present
+          ? data.documentId.value
+          : this.documentId,
+      position: data.position.present ? data.position.value : this.position,
+      filePath: data.filePath.present ? data.filePath.value : this.filePath,
+      fileKind: data.fileKind.present ? data.fileKind.value : this.fileKind,
+      rotation: data.rotation.present ? data.rotation.value : this.rotation,
+      contentHash: data.contentHash.present
+          ? data.contentHash.value
+          : this.contentHash,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DocumentPageRow(')
+          ..write('id: $id, ')
+          ..write('documentId: $documentId, ')
+          ..write('position: $position, ')
+          ..write('filePath: $filePath, ')
+          ..write('fileKind: $fileKind, ')
+          ..write('rotation: $rotation, ')
+          ..write('contentHash: $contentHash')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    documentId,
+    position,
+    filePath,
+    fileKind,
+    rotation,
+    contentHash,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DocumentPageRow &&
+          other.id == this.id &&
+          other.documentId == this.documentId &&
+          other.position == this.position &&
+          other.filePath == this.filePath &&
+          other.fileKind == this.fileKind &&
+          other.rotation == this.rotation &&
+          other.contentHash == this.contentHash);
+}
+
+class DocumentPagesCompanion extends UpdateCompanion<DocumentPageRow> {
+  final Value<int> id;
+  final Value<int> documentId;
+  final Value<int> position;
+  final Value<String> filePath;
+  final Value<String> fileKind;
+  final Value<int> rotation;
+  final Value<String?> contentHash;
+  const DocumentPagesCompanion({
+    this.id = const Value.absent(),
+    this.documentId = const Value.absent(),
+    this.position = const Value.absent(),
+    this.filePath = const Value.absent(),
+    this.fileKind = const Value.absent(),
+    this.rotation = const Value.absent(),
+    this.contentHash = const Value.absent(),
+  });
+  DocumentPagesCompanion.insert({
+    this.id = const Value.absent(),
+    required int documentId,
+    required int position,
+    required String filePath,
+    required String fileKind,
+    this.rotation = const Value.absent(),
+    this.contentHash = const Value.absent(),
+  }) : documentId = Value(documentId),
+       position = Value(position),
+       filePath = Value(filePath),
+       fileKind = Value(fileKind);
+  static Insertable<DocumentPageRow> custom({
+    Expression<int>? id,
+    Expression<int>? documentId,
+    Expression<int>? position,
+    Expression<String>? filePath,
+    Expression<String>? fileKind,
+    Expression<int>? rotation,
+    Expression<String>? contentHash,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (documentId != null) 'document_id': documentId,
+      if (position != null) 'position': position,
+      if (filePath != null) 'file_path': filePath,
+      if (fileKind != null) 'file_kind': fileKind,
+      if (rotation != null) 'rotation': rotation,
+      if (contentHash != null) 'content_hash': contentHash,
+    });
+  }
+
+  DocumentPagesCompanion copyWith({
+    Value<int>? id,
+    Value<int>? documentId,
+    Value<int>? position,
+    Value<String>? filePath,
+    Value<String>? fileKind,
+    Value<int>? rotation,
+    Value<String?>? contentHash,
+  }) {
+    return DocumentPagesCompanion(
+      id: id ?? this.id,
+      documentId: documentId ?? this.documentId,
+      position: position ?? this.position,
+      filePath: filePath ?? this.filePath,
+      fileKind: fileKind ?? this.fileKind,
+      rotation: rotation ?? this.rotation,
+      contentHash: contentHash ?? this.contentHash,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (documentId.present) {
+      map['document_id'] = Variable<int>(documentId.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (filePath.present) {
+      map['file_path'] = Variable<String>(filePath.value);
+    }
+    if (fileKind.present) {
+      map['file_kind'] = Variable<String>(fileKind.value);
+    }
+    if (rotation.present) {
+      map['rotation'] = Variable<int>(rotation.value);
+    }
+    if (contentHash.present) {
+      map['content_hash'] = Variable<String>(contentHash.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DocumentPagesCompanion(')
+          ..write('id: $id, ')
+          ..write('documentId: $documentId, ')
+          ..write('position: $position, ')
+          ..write('filePath: $filePath, ')
+          ..write('fileKind: $fileKind, ')
+          ..write('rotation: $rotation, ')
+          ..write('contentHash: $contentHash')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -11493,6 +11969,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $EmergencyInfoTable emergencyInfo = $EmergencyInfoTable(this);
   late final $AppointmentsTable appointments = $AppointmentsTable(this);
   late final $DoseLogTable doseLog = $DoseLogTable(this);
+  late final $DocumentPagesTable documentPages = $DocumentPagesTable(this);
   late final Index hospitalVisitsPersonIdIdx = Index(
     'hospital_visits_person_id_idx',
     'CREATE INDEX hospital_visits_person_id_idx ON hospital_visits (person_id)',
@@ -11589,6 +12066,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'dose_log_person_id_idx',
     'CREATE INDEX dose_log_person_id_idx ON dose_log (person_id)',
   );
+  late final Index documentPagesDocumentIdIdx = Index(
+    'document_pages_document_id_idx',
+    'CREATE INDEX document_pages_document_id_idx ON document_pages (document_id, position)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -11611,6 +12092,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     emergencyInfo,
     appointments,
     doseLog,
+    documentPages,
     hospitalVisitsPersonIdIdx,
     hospitalVisitsHospitalIdIdx,
     hospitalVisitsPersonDateIdx,
@@ -11635,6 +12117,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     appointmentsHospitalVisitIdIdx,
     doseLogScheduledAtIdx,
     doseLogPersonIdIdx,
+    documentPagesDocumentIdIdx,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -11812,6 +12295,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('dose_log', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'documents',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('document_pages', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -14237,6 +14727,24 @@ final class $$DocumentsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$DocumentPagesTable, List<DocumentPageRow>>
+  _documentPagesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.documentPages,
+    aliasName: 'documents__id__document_pages__document_id',
+  );
+
+  $$DocumentPagesTableProcessedTableManager get documentPagesRefs {
+    final manager = $$DocumentPagesTableTableManager(
+      $_db,
+      $_db.documentPages,
+    ).filter((f) => f.documentId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_documentPagesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$DocumentsTableFilterComposer
@@ -14748,6 +15256,31 @@ class $$DocumentsTableFilterComposer
           }) => $$AppointmentsTableFilterComposer(
             $db: $db,
             $table: $db.appointments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> documentPagesRefs(
+    Expression<bool> Function($$DocumentPagesTableFilterComposer f) f,
+  ) {
+    final $$DocumentPagesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.documentPages,
+      getReferencedColumn: (t) => t.documentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentPagesTableFilterComposer(
+            $db: $db,
+            $table: $db.documentPages,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -15500,6 +16033,31 @@ class $$DocumentsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> documentPagesRefs<T extends Object>(
+    Expression<T> Function($$DocumentPagesTableAnnotationComposer a) f,
+  ) {
+    final $$DocumentPagesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.documentPages,
+      getReferencedColumn: (t) => t.documentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentPagesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.documentPages,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$DocumentsTableTableManager
@@ -15530,6 +16088,7 @@ class $$DocumentsTableTableManager
             bool medicationPlansRefs,
             bool remindersRefs,
             bool appointmentsRefs,
+            bool documentPagesRefs,
           })
         > {
   $$DocumentsTableTableManager(_$AppDatabase db, $DocumentsTable table)
@@ -15719,6 +16278,7 @@ class $$DocumentsTableTableManager
                 medicationPlansRefs = false,
                 remindersRefs = false,
                 appointmentsRefs = false,
+                documentPagesRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -15734,6 +16294,7 @@ class $$DocumentsTableTableManager
                     if (medicationPlansRefs) db.medicationPlans,
                     if (remindersRefs) db.reminders,
                     if (appointmentsRefs) db.appointments,
+                    if (documentPagesRefs) db.documentPages,
                   ],
                   addJoins:
                       <
@@ -16020,6 +16581,27 @@ class $$DocumentsTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (documentPagesRefs)
+                        await $_getPrefetchedData<
+                          DocumentRow,
+                          $DocumentsTable,
+                          DocumentPageRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$DocumentsTableReferences
+                              ._documentPagesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$DocumentsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).documentPagesRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.documentId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -16055,6 +16637,7 @@ typedef $$DocumentsTableProcessedTableManager =
         bool medicationPlansRefs,
         bool remindersRefs,
         bool appointmentsRefs,
+        bool documentPagesRefs,
       })
     >;
 typedef $$ReferenceSectionsTableCreateCompanionBuilder =
@@ -22104,6 +22687,360 @@ typedef $$DoseLogTableProcessedTableManager =
       DoseLogRow,
       PrefetchHooks Function({bool planId, bool personId})
     >;
+typedef $$DocumentPagesTableCreateCompanionBuilder =
+    DocumentPagesCompanion Function({
+      Value<int> id,
+      required int documentId,
+      required int position,
+      required String filePath,
+      required String fileKind,
+      Value<int> rotation,
+      Value<String?> contentHash,
+    });
+typedef $$DocumentPagesTableUpdateCompanionBuilder =
+    DocumentPagesCompanion Function({
+      Value<int> id,
+      Value<int> documentId,
+      Value<int> position,
+      Value<String> filePath,
+      Value<String> fileKind,
+      Value<int> rotation,
+      Value<String?> contentHash,
+    });
+
+final class $$DocumentPagesTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $DocumentPagesTable, DocumentPageRow> {
+  $$DocumentPagesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $DocumentsTable _documentIdTable(_$AppDatabase db) =>
+      db.documents.createAlias('document_pages__document_id__documents__id');
+
+  $$DocumentsTableProcessedTableManager get documentId {
+    final $_column = $_itemColumn<int>('document_id')!;
+
+    final manager = $$DocumentsTableTableManager(
+      $_db,
+      $_db.documents,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_documentIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$DocumentPagesTableFilterComposer
+    extends Composer<_$AppDatabase, $DocumentPagesTable> {
+  $$DocumentPagesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get filePath => $composableBuilder(
+    column: $table.filePath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fileKind => $composableBuilder(
+    column: $table.fileKind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get rotation => $composableBuilder(
+    column: $table.rotation,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get contentHash => $composableBuilder(
+    column: $table.contentHash,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$DocumentsTableFilterComposer get documentId {
+    final $$DocumentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableFilterComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DocumentPagesTableOrderingComposer
+    extends Composer<_$AppDatabase, $DocumentPagesTable> {
+  $$DocumentPagesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get filePath => $composableBuilder(
+    column: $table.filePath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fileKind => $composableBuilder(
+    column: $table.fileKind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get rotation => $composableBuilder(
+    column: $table.rotation,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get contentHash => $composableBuilder(
+    column: $table.contentHash,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$DocumentsTableOrderingComposer get documentId {
+    final $$DocumentsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableOrderingComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DocumentPagesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $DocumentPagesTable> {
+  $$DocumentPagesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => column);
+
+  GeneratedColumn<String> get filePath =>
+      $composableBuilder(column: $table.filePath, builder: (column) => column);
+
+  GeneratedColumn<String> get fileKind =>
+      $composableBuilder(column: $table.fileKind, builder: (column) => column);
+
+  GeneratedColumn<int> get rotation =>
+      $composableBuilder(column: $table.rotation, builder: (column) => column);
+
+  GeneratedColumn<String> get contentHash => $composableBuilder(
+    column: $table.contentHash,
+    builder: (column) => column,
+  );
+
+  $$DocumentsTableAnnotationComposer get documentId {
+    final $$DocumentsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DocumentPagesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $DocumentPagesTable,
+          DocumentPageRow,
+          $$DocumentPagesTableFilterComposer,
+          $$DocumentPagesTableOrderingComposer,
+          $$DocumentPagesTableAnnotationComposer,
+          $$DocumentPagesTableCreateCompanionBuilder,
+          $$DocumentPagesTableUpdateCompanionBuilder,
+          (DocumentPageRow, $$DocumentPagesTableReferences),
+          DocumentPageRow,
+          PrefetchHooks Function({bool documentId})
+        > {
+  $$DocumentPagesTableTableManager(_$AppDatabase db, $DocumentPagesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DocumentPagesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DocumentPagesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DocumentPagesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> documentId = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                Value<String> filePath = const Value.absent(),
+                Value<String> fileKind = const Value.absent(),
+                Value<int> rotation = const Value.absent(),
+                Value<String?> contentHash = const Value.absent(),
+              }) => DocumentPagesCompanion(
+                id: id,
+                documentId: documentId,
+                position: position,
+                filePath: filePath,
+                fileKind: fileKind,
+                rotation: rotation,
+                contentHash: contentHash,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int documentId,
+                required int position,
+                required String filePath,
+                required String fileKind,
+                Value<int> rotation = const Value.absent(),
+                Value<String?> contentHash = const Value.absent(),
+              }) => DocumentPagesCompanion.insert(
+                id: id,
+                documentId: documentId,
+                position: position,
+                filePath: filePath,
+                fileKind: fileKind,
+                rotation: rotation,
+                contentHash: contentHash,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$DocumentPagesTable, DocumentPageRow>(table),
+                  $$DocumentPagesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({documentId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (documentId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.documentId,
+                        referencedTable: $$DocumentPagesTableReferences
+                            ._documentIdTable(db),
+                        referencedColumn: $$DocumentPagesTableReferences
+                            ._documentIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$DocumentPagesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $DocumentPagesTable,
+      DocumentPageRow,
+      $$DocumentPagesTableFilterComposer,
+      $$DocumentPagesTableOrderingComposer,
+      $$DocumentPagesTableAnnotationComposer,
+      $$DocumentPagesTableCreateCompanionBuilder,
+      $$DocumentPagesTableUpdateCompanionBuilder,
+      (DocumentPageRow, $$DocumentPagesTableReferences),
+      DocumentPageRow,
+      PrefetchHooks Function({bool documentId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -22142,4 +23079,6 @@ class $AppDatabaseManager {
       $$AppointmentsTableTableManager(_db, _db.appointments);
   $$DoseLogTableTableManager get doseLog =>
       $$DoseLogTableTableManager(_db, _db.doseLog);
+  $$DocumentPagesTableTableManager get documentPages =>
+      $$DocumentPagesTableTableManager(_db, _db.documentPages);
 }

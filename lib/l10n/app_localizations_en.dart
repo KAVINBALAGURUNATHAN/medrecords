@@ -4276,6 +4276,174 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingLockTurnOn => 'Turn on app lock';
 
   @override
+  String pagesReadingPage(int page, int total) {
+    return 'Reading page $page of $total';
+  }
+
+  @override
+  String pagesCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n pages',
+      one: '1 page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pagesPageN(int n) {
+    return 'Page $n';
+  }
+
+  @override
+  String pagesPageOf(int page, int total) {
+    return 'Page $page of $total';
+  }
+
+  @override
+  String get pagesTitle => 'Pages of this document';
+
+  @override
+  String get pagesHint =>
+      'Put the pages in order. Remove any photo that is not part of this document.';
+
+  @override
+  String get pagesAddCamera => 'Add another page';
+
+  @override
+  String get pagesAddGallery => 'Add photos from gallery';
+
+  @override
+  String get pagesCombine => 'Combine into one document';
+
+  @override
+  String pagesMoveUp(int n) {
+    return 'Move page $n up';
+  }
+
+  @override
+  String pagesMoveDown(int n) {
+    return 'Move page $n down';
+  }
+
+  @override
+  String pagesRemove(int n) {
+    return 'Remove page $n';
+  }
+
+  @override
+  String get pagesGroupTitle => 'Are these pages one document?';
+
+  @override
+  String get pagesGroupBody => 'These pages may be from different documents:';
+
+  @override
+  String get pagesReasonPatients =>
+      'Different patient names on different pages.';
+
+  @override
+  String get pagesReasonHospitals => 'Different hospitals or labs.';
+
+  @override
+  String get pagesReasonDates => 'Different dates on different pages.';
+
+  @override
+  String get pagesReasonTypes =>
+      'Different kinds of document (for example a prescription and a lab report).';
+
+  @override
+  String get pagesReasonPageNumbers =>
+      'The printed page numbers do not follow one another.';
+
+  @override
+  String get pagesReasonEachComplete =>
+      'Each page looks like a complete document of its own.';
+
+  @override
+  String get pagesReasonUnclear =>
+      'The app could not tell whether the pages belong together.';
+
+  @override
+  String get pagesKeepOne => 'Keep as one document';
+
+  @override
+  String get pagesSaveSeparately => 'Save as separate documents';
+
+  @override
+  String get pagesDuplicateTitle => 'Same page twice?';
+
+  @override
+  String pagesDuplicateBody(int page, int same) {
+    return 'Page $page looks the same as page $same.';
+  }
+
+  @override
+  String get pagesRemoveDuplicate => 'Remove the repeated page';
+
+  @override
+  String get pagesKeepBoth => 'Keep both';
+
+  @override
+  String pagesSeparateProgress(int n, int total) {
+    return 'Document $n of $total';
+  }
+
+  @override
+  String get pagesRotate => 'Rotate page';
+
+  @override
+  String get pagesReorder => 'Change page order';
+
+  @override
+  String get pagesReorderDone => 'Done';
+
+  @override
+  String get pagesPrevious => 'Previous page';
+
+  @override
+  String get pagesNext => 'Next page';
+
+  @override
+  String get pagesOpenFailed => 'Unable to open this page.';
+
+  @override
+  String get combineAction => 'Combine with another record';
+
+  @override
+  String get combinePickTitle => 'Choose the record to add';
+
+  @override
+  String get combinePickHint =>
+      'Only this person\'s records are shown. Its pages are added after this record\'s pages.';
+
+  @override
+  String get combineNone =>
+      'There is no other record of this person to combine.';
+
+  @override
+  String get combineConfirmTitle => 'Combine these records?';
+
+  @override
+  String get combineConfirmKept => 'Kept, with its details';
+
+  @override
+  String get combineConfirmAdded => 'Its pages are added';
+
+  @override
+  String get combineConfirmBody =>
+      'Test results, medicines and listed items of the second record are added (repeats skipped). Its other details (title, date, doctor, hospital, diagnosis, notes) will be removed. This cannot be undone.';
+
+  @override
+  String get combineButton => 'Combine';
+
+  @override
+  String get combineDone => 'Records combined.';
+
+  @override
+  String get combineFailed => 'Unable to combine the records.';
+
+  @override
   String recordsTitleFor(String name) {
     return 'Records — $name';
   }

@@ -291,7 +291,48 @@ class DocumentProcessingService {
       AppLogger.error('text_extraction', e);
       return _failed(ProcessingProblem.ocrFailed);
     }
+    return analyzeExtraction(extraction, onProgress: onProgress);
+  }
 
+  /// Reads the text of each photo of a multi-page record separately (on
+  /// the phone), in order. A page that cannot be read gives an empty
+  /// result, so the others still count.
+  Future<List<TextExtractionResult>> readPages(
+    List<String> paths, {
+    void Function(ProcessingStage stage, String? detail)? onProgress,
+  }) async {
+    final results = <TextExtractionResult>[];
+    for (final (i, path) in paths.indexed) {
+      onProgress?.call(ProcessingStage.extractingText, currentL10n.pagesReadingPage(i + 1, paths.length));
+      try {
+        results.add(await textExtractor.extract(path, DocumentFileKind.image));
+      } catch (e) {
+        AppLogger.error('text_extraction_page', e);
+        results.add(const TextExtractionResult(text: '', method: ExtractionMethod.ocr, pageCount: 1));
+      }
+    }
+    return results;
+  }
+
+  /// Several pages read separately, as one text: joined with [joinPages] so
+  /// every value keeps the page it was read from.
+  static TextExtractionResult joinExtractions(List<TextExtractionResult> pages) {
+    final joined = joinPages([for (final p in pages) p.text]);
+    return TextExtractionResult(
+      text: joined.text,
+      method: pages.any((p) => p.method == ExtractionMethod.ocr) ? ExtractionMethod.ocr : ExtractionMethod.pdfText,
+      pageCount: pages.length,
+      lowConfidenceLines: {for (final p in pages) ...p.lowConfidenceLines},
+      pageStartLines: joined.pageStartLines,
+    );
+  }
+
+  /// Classifies and extracts already-read text (one file, or the joined
+  /// pages of a multi-page record) with the built-in rules.
+  Future<ProcessingOutcome> analyzeExtraction(
+    TextExtractionResult extraction, {
+    void Function(ProcessingStage stage, String? detail)? onProgress,
+  }) async {
     if (extraction.isEmpty) {
       return ProcessingOutcome(
         record: const ExtractedRecord.empty(),
@@ -338,6 +379,7 @@ class DocumentProcessingService {
     ProcessingOutcome previous, {
     required String path,
     required DocumentFileKind kind,
+    List<String> morePaths = const [],
   }) async {
     final reader = cloudReader;
     if (reader == null) throw const LlmUnavailableException('Cloud AI is not available in this version of the app');
@@ -386,9 +428,19 @@ class DocumentProcessingService {
           AppLogger.error('cloud_read_photo', e);
           throw LlmException(currentL10n.rvCloudPhotoNotOpened);
         }
-        pages = [CloudPage(bytes, _mimeType(path))];
-        result = await reader.readImage(bytes, pages.single.mimeType);
-        evidence = EvidenceIndex.fromReply(result.reply, pageCount: 1);
+        pages = <CloudPage>[CloudPage(bytes, _mimeType(path))];
+        // A record made of several photos sends every photo (at most
+        // maxCloudPages), in page order.
+        for (final more in morePaths.take(maxCloudPages - 1)) {
+          try {
+            pages.add(CloudPage(await _readFile(more), _mimeType(more)));
+          } catch (e) {
+            AppLogger.error('cloud_read_photo', e);
+            throw LlmException(currentL10n.rvCloudPhotoNotOpened);
+          }
+        }
+        result = pages.length == 1 ? await reader.readImage(bytes, pages.single.mimeType) : await reader.readImages(pages);
+        evidence = EvidenceIndex.fromReply(result.reply, pageCount: pages.length);
         x = fromImages(result.reply, evidence);
       case CloudInput.pages:
         final List<Uint8List> rendered;

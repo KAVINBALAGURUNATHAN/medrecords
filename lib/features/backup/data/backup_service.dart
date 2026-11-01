@@ -237,7 +237,7 @@ class BackupService {
       await _db.customStatement('PRAGMA mr_export.user_version = $schema');
       final documents = await _count('mr_export.documents');
       final people = await _count('mr_export.people');
-      final refs = (await _db.customSelect('SELECT file_path FROM mr_export.documents').get())
+      final refs = (await _db.customSelect(referencedFilesSql('mr_export')).get())
           .map((r) => r.read<String>('file_path'))
           .where(DocumentRefs.isValid)
           .toSet()
@@ -364,7 +364,7 @@ class BackupService {
     // Cleanup (flat and monthly files); failures only leave unreferenced
     // encrypted files behind, which the startup sweep quarantines.
     try {
-      final referenced = (await _db.customSelect('SELECT file_path FROM documents').get())
+      final referenced = (await _db.customSelect(referencedFilesSql()).get())
           .map((r) => r.read<String>('file_path'))
           .toSet();
       for (final ref in await _files.listRefs()) {

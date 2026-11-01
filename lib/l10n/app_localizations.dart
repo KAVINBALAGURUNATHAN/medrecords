@@ -6704,6 +6704,276 @@ abstract class AppLocalizations {
   /// **'Turn on app lock'**
   String get onboardingLockTurnOn;
 
+  /// No description provided for @pagesReadingPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading page {page} of {total}'**
+  String pagesReadingPage(int page, int total);
+
+  /// No description provided for @pagesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 page} other{{n} pages}}'**
+  String pagesCount(int n);
+
+  /// No description provided for @pagesPageN.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {n}'**
+  String pagesPageN(int n);
+
+  /// No description provided for @pagesPageOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page} of {total}'**
+  String pagesPageOf(int page, int total);
+
+  /// No description provided for @pagesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages of this document'**
+  String get pagesTitle;
+
+  /// No description provided for @pagesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Put the pages in order. Remove any photo that is not part of this document.'**
+  String get pagesHint;
+
+  /// No description provided for @pagesAddCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Add another page'**
+  String get pagesAddCamera;
+
+  /// No description provided for @pagesAddGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photos from gallery'**
+  String get pagesAddGallery;
+
+  /// No description provided for @pagesCombine.
+  ///
+  /// In en, this message translates to:
+  /// **'Combine into one document'**
+  String get pagesCombine;
+
+  /// No description provided for @pagesMoveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move page {n} up'**
+  String pagesMoveUp(int n);
+
+  /// No description provided for @pagesMoveDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move page {n} down'**
+  String pagesMoveDown(int n);
+
+  /// No description provided for @pagesRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove page {n}'**
+  String pagesRemove(int n);
+
+  /// No description provided for @pagesGroupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Are these pages one document?'**
+  String get pagesGroupTitle;
+
+  /// No description provided for @pagesGroupBody.
+  ///
+  /// In en, this message translates to:
+  /// **'These pages may be from different documents:'**
+  String get pagesGroupBody;
+
+  /// No description provided for @pagesReasonPatients.
+  ///
+  /// In en, this message translates to:
+  /// **'Different patient names on different pages.'**
+  String get pagesReasonPatients;
+
+  /// No description provided for @pagesReasonHospitals.
+  ///
+  /// In en, this message translates to:
+  /// **'Different hospitals or labs.'**
+  String get pagesReasonHospitals;
+
+  /// No description provided for @pagesReasonDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Different dates on different pages.'**
+  String get pagesReasonDates;
+
+  /// No description provided for @pagesReasonTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'Different kinds of document (for example a prescription and a lab report).'**
+  String get pagesReasonTypes;
+
+  /// No description provided for @pagesReasonPageNumbers.
+  ///
+  /// In en, this message translates to:
+  /// **'The printed page numbers do not follow one another.'**
+  String get pagesReasonPageNumbers;
+
+  /// No description provided for @pagesReasonEachComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Each page looks like a complete document of its own.'**
+  String get pagesReasonEachComplete;
+
+  /// No description provided for @pagesReasonUnclear.
+  ///
+  /// In en, this message translates to:
+  /// **'The app could not tell whether the pages belong together.'**
+  String get pagesReasonUnclear;
+
+  /// No description provided for @pagesKeepOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep as one document'**
+  String get pagesKeepOne;
+
+  /// No description provided for @pagesSaveSeparately.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as separate documents'**
+  String get pagesSaveSeparately;
+
+  /// No description provided for @pagesDuplicateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Same page twice?'**
+  String get pagesDuplicateTitle;
+
+  /// No description provided for @pagesDuplicateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page} looks the same as page {same}.'**
+  String pagesDuplicateBody(int page, int same);
+
+  /// No description provided for @pagesRemoveDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the repeated page'**
+  String get pagesRemoveDuplicate;
+
+  /// No description provided for @pagesKeepBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep both'**
+  String get pagesKeepBoth;
+
+  /// No description provided for @pagesSeparateProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Document {n} of {total}'**
+  String pagesSeparateProgress(int n, int total);
+
+  /// No description provided for @pagesRotate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate page'**
+  String get pagesRotate;
+
+  /// No description provided for @pagesReorder.
+  ///
+  /// In en, this message translates to:
+  /// **'Change page order'**
+  String get pagesReorder;
+
+  /// No description provided for @pagesReorderDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get pagesReorderDone;
+
+  /// No description provided for @pagesPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous page'**
+  String get pagesPrevious;
+
+  /// No description provided for @pagesNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next page'**
+  String get pagesNext;
+
+  /// No description provided for @pagesOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to open this page.'**
+  String get pagesOpenFailed;
+
+  /// No description provided for @combineAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Combine with another record'**
+  String get combineAction;
+
+  /// No description provided for @combinePickTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the record to add'**
+  String get combinePickTitle;
+
+  /// No description provided for @combinePickHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only this person\'s records are shown. Its pages are added after this record\'s pages.'**
+  String get combinePickHint;
+
+  /// No description provided for @combineNone.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no other record of this person to combine.'**
+  String get combineNone;
+
+  /// No description provided for @combineConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Combine these records?'**
+  String get combineConfirmTitle;
+
+  /// No description provided for @combineConfirmKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept, with its details'**
+  String get combineConfirmKept;
+
+  /// No description provided for @combineConfirmAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Its pages are added'**
+  String get combineConfirmAdded;
+
+  /// No description provided for @combineConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Test results, medicines and listed items of the second record are added (repeats skipped). Its other details (title, date, doctor, hospital, diagnosis, notes) will be removed. This cannot be undone.'**
+  String get combineConfirmBody;
+
+  /// No description provided for @combineButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Combine'**
+  String get combineButton;
+
+  /// No description provided for @combineDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Records combined.'**
+  String get combineDone;
+
+  /// No description provided for @combineFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to combine the records.'**
+  String get combineFailed;
+
   /// No description provided for @recordsTitleFor.
   ///
   /// In en, this message translates to:

@@ -24,6 +24,30 @@ enum DocumentFileKind {
   }
 }
 
+/// One page of a record (v20): its own encrypted file. [rotation] is the
+/// quarter turns clockwise the user chose for viewing; the file itself is
+/// never changed.
+class DocumentPage {
+  const DocumentPage({
+    required this.id,
+    required this.position,
+    required this.fileRef,
+    required this.kind,
+    this.rotation = 0,
+    this.contentHash,
+  });
+
+  /// Null for a page that is not stored as a page row (not loaded).
+  final int? id;
+  final int position;
+
+  /// Opaque DocumentFileStore reference, like [MedicalDocument.fileRef].
+  final String fileRef;
+  final DocumentFileKind kind;
+  final int rotation;
+  final String? contentHash;
+}
+
 /// A medical document as seen by the rest of the app. Independent of Drift,
 /// so the UI never depends on the database layer.
 ///
@@ -71,9 +95,21 @@ class MedicalDocument {
     this.bill,
     this.discharge,
     this.otherDetails = const [],
+    this.pages = const [],
   });
 
   final int id;
+
+  /// The pages of the record in order (v20); page 1 is [fileRef]. Empty
+  /// when not loaded (then the record is shown as its one file).
+  final List<DocumentPage> pages;
+
+  /// Number of pages; 1 when [pages] was not loaded.
+  int get pageCount => pages.isEmpty ? 1 : pages.length;
+
+  /// [pages], or the single file [fileRef] as page 1 when not loaded.
+  List<DocumentPage> get allPages =>
+      pages.isEmpty ? [DocumentPage(id: null, position: 0, fileRef: fileRef, kind: fileKind)] : pages;
 
   /// The family member this record belongs to; null = unassigned.
   final int? personId;

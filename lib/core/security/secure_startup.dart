@@ -145,7 +145,7 @@ Future<StorageSweepReport> recoverDocumentStorage({
   Set<String>? referenced;
   try {
     referenced = {
-      for (final r in await database.customSelect('SELECT file_path FROM documents').get()) r.read<String>('file_path'),
+      for (final r in await database.customSelect(referencedFilesSql()).get()) r.read<String>('file_path'),
     };
   } catch (e) {
     AppLogger.error('document_storage_sweep_query', e);

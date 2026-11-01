@@ -352,3 +352,31 @@ class DischargeItems extends Table {
   /// Page of the original (1-based); null when unknown.
   IntColumn get page => integer().nullable()();
 }
+
+/// The pages of a record, in order (v20). Every record has at least one:
+/// page 1 is the file [Documents.filePath] points to (kept in step, so code
+/// that only knows one file per record keeps working). A record made from
+/// several photos has one row per photo, each its own encrypted file.
+@DataClassName('DocumentPageRow')
+@TableIndex(name: 'document_pages_document_id_idx', columns: {#documentId, #position})
+class DocumentPages extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get documentId =>
+      integer().references(Documents, #id, onDelete: KeyAction.cascade)();
+
+  /// Order in the record (0 = page 1).
+  IntColumn get position => integer()();
+
+  /// Opaque DocumentFileStore reference, like [Documents.filePath].
+  TextColumn get filePath => text().unique()();
+
+  /// DocumentFileKind.name
+  TextColumn get fileKind => text()();
+
+  /// Quarter turns clockwise the user rotated the page for viewing (0-3).
+  /// The stored file is never changed.
+  IntColumn get rotation => integer().withDefault(const Constant(0))();
+
+  /// SHA-256 of this page's file; null when unknown.
+  TextColumn get contentHash => text().nullable()();
+}

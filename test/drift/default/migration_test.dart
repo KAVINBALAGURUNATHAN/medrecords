@@ -25,6 +25,7 @@ import 'generated/schema_v16.dart' as v16;
 import 'generated/schema_v17.dart' as v17;
 import 'generated/schema_v18.dart' as v18;
 import 'generated/schema_v19.dart' as v19;
+import 'generated/schema_v20.dart' as v20;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -1095,5 +1096,36 @@ void main() {
     await (db.delete(db.documents)..where((d) => d.id.equals(doc))).go();
     expect(await db.select(db.dischargeDetails).get(), isEmpty);
     expect(await db.select(db.dischargeItems).get(), isEmpty);
+  });
+
+  test('migration from v19 to v20 gives every record one page: its own file, unchanged', () async {
+    const docs = [
+      v19.DocumentsData(
+        id: 1, documentType: 'labReport', title: 'Synthetic CBC', filePath: 'medical_records/2026/06/a.jpg', //
+        fileKind: 'image', createdAt: 1789100000, contentHash: 'h1', extractedText: 'Hb 13.2',
+      ),
+      v19.DocumentsData(
+        id: 2, documentType: 'prescription', title: 'Synthetic Rx', filePath: '0123456789abcdef0123456789abcdef.pdf', //
+        fileKind: 'pdf', createdAt: 1789200000,
+      ),
+    ];
+    await verifier.testWithDataIntegrity(
+      oldVersion: 19,
+      newVersion: 20,
+      createOld: v19.DatabaseAtV19.new,
+      createNew: v20.DatabaseAtV20.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) => batch.insertAll(oldDb.documents, docs),
+      validateItems: (newDb) async {
+        final d = await (newDb.select(newDb.documents)..orderBy([(r) => OrderingTerm(expression: r.id)])).get();
+        expect(d.map((r) => (r.id, r.title, r.filePath, r.fileKind, r.contentHash, r.extractedText)),
+            [for (final o in docs) (o.id, o.title, o.filePath, o.fileKind, o.contentHash, o.extractedText)]);
+        final p = await (newDb.select(newDb.documentPages)..orderBy([(r) => OrderingTerm(expression: r.documentId)])).get();
+        expect(p.map((r) => (r.documentId, r.position, r.filePath, r.fileKind, r.rotation, r.contentHash)), [
+          (1, 0, 'medical_records/2026/06/a.jpg', 'image', 0, 'h1'),
+          (2, 0, '0123456789abcdef0123456789abcdef.pdf', 'pdf', 0, null),
+        ]);
+      },
+    );
   });
 }

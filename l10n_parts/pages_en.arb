@@ -1,0 +1,123 @@
+{
+  "@@locale": "en",
+  "pagesReadingPage": "Reading page {page} of {total}",
+  "@pagesReadingPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "pagesCount": "{n, plural, =1{1 page} other{{n} pages}}",
+  "@pagesCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pagesPageN": "Page {n}",
+  "@pagesPageN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pagesPageOf": "Page {page} of {total}",
+  "@pagesPageOf": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "pagesTitle": "Pages of this document",
+  "pagesHint": "Put the pages in order. Remove any photo that is not part of this document.",
+  "pagesAddCamera": "Add another page",
+  "pagesAddGallery": "Add photos from gallery",
+  "pagesCombine": "Combine into one document",
+  "pagesMoveUp": "Move page {n} up",
+  "@pagesMoveUp": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pagesMoveDown": "Move page {n} down",
+  "@pagesMoveDown": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pagesRemove": "Remove page {n}",
+  "@pagesRemove": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pagesGroupTitle": "Are these pages one document?",
+  "pagesGroupBody": "These pages may be from different documents:",
+  "pagesReasonPatients": "Different patient names on different pages.",
+  "pagesReasonHospitals": "Different hospitals or labs.",
+  "pagesReasonDates": "Different dates on different pages.",
+  "pagesReasonTypes": "Different kinds of document (for example a prescription and a lab report).",
+  "pagesReasonPageNumbers": "The printed page numbers do not follow one another.",
+  "pagesReasonEachComplete": "Each page looks like a complete document of its own.",
+  "pagesReasonUnclear": "The app could not tell whether the pages belong together.",
+  "pagesKeepOne": "Keep as one document",
+  "pagesSaveSeparately": "Save as separate documents",
+  "pagesDuplicateTitle": "Same page twice?",
+  "pagesDuplicateBody": "Page {page} looks the same as page {same}.",
+  "@pagesDuplicateBody": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "same": {
+        "type": "int"
+      }
+    }
+  },
+  "pagesRemoveDuplicate": "Remove the repeated page",
+  "pagesKeepBoth": "Keep both",
+  "pagesSeparateProgress": "Document {n} of {total}",
+  "@pagesSeparateProgress": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "pagesRotate": "Rotate page",
+  "pagesReorder": "Change page order",
+  "pagesReorderDone": "Done",
+  "pagesPrevious": "Previous page",
+  "pagesNext": "Next page",
+  "pagesOpenFailed": "Unable to open this page.",
+  "combineAction": "Combine with another record",
+  "combinePickTitle": "Choose the record to add",
+  "combinePickHint": "Only this person's records are shown. Its pages are added after this record's pages.",
+  "combineNone": "There is no other record of this person to combine.",
+  "combineConfirmTitle": "Combine these records?",
+  "combineConfirmKept": "Kept, with its details",
+  "combineConfirmAdded": "Its pages are added",
+  "combineConfirmBody": "Test results, medicines and listed items of the second record are added (repeats skipped). Its other details (title, date, doctor, hospital, diagnosis, notes) will be removed. This cannot be undone.",
+  "combineButton": "Combine",
+  "combineDone": "Records combined.",
+  "combineFailed": "Unable to combine the records."
+}

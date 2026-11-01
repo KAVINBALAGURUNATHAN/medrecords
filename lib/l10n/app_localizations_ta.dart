@@ -4307,6 +4307,173 @@ class AppLocalizationsTa extends AppLocalizations {
   String get onboardingLockTurnOn => 'ஆப் பூட்டை இயக்கு';
 
   @override
+  String pagesReadingPage(int page, int total) {
+    return 'பக்கம் $page / $total படிக்கப்படுகிறது';
+  }
+
+  @override
+  String pagesCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n பக்கங்கள்',
+      one: '1 பக்கம்',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pagesPageN(int n) {
+    return 'பக்கம் $n';
+  }
+
+  @override
+  String pagesPageOf(int page, int total) {
+    return 'பக்கம் $page / $total';
+  }
+
+  @override
+  String get pagesTitle => 'இந்த ஆவணத்தின் பக்கங்கள்';
+
+  @override
+  String get pagesHint =>
+      'பக்கங்களை வரிசைப்படுத்துங்கள். இந்த ஆவணத்தில் சேராத புகைப்படத்தை நீக்குங்கள்.';
+
+  @override
+  String get pagesAddCamera => 'இன்னொரு பக்கம் சேர்';
+
+  @override
+  String get pagesAddGallery => 'கேலரியிலிருந்து புகைப்படங்கள் சேர்';
+
+  @override
+  String get pagesCombine => 'ஒரே ஆவணமாகச் சேர்';
+
+  @override
+  String pagesMoveUp(int n) {
+    return 'பக்கம் $n-ஐ மேலே நகர்த்து';
+  }
+
+  @override
+  String pagesMoveDown(int n) {
+    return 'பக்கம் $n-ஐ கீழே நகர்த்து';
+  }
+
+  @override
+  String pagesRemove(int n) {
+    return 'பக்கம் $n-ஐ நீக்கு';
+  }
+
+  @override
+  String get pagesGroupTitle => 'இந்தப் பக்கங்கள் ஒரே ஆவணமா?';
+
+  @override
+  String get pagesGroupBody =>
+      'இந்தப் பக்கங்கள் வெவ்வேறு ஆவணங்களாக இருக்கலாம்:';
+
+  @override
+  String get pagesReasonPatients =>
+      'வெவ்வேறு பக்கங்களில் வெவ்வேறு நோயாளி பெயர்கள்.';
+
+  @override
+  String get pagesReasonHospitals => 'வெவ்வேறு மருத்துவமனைகள் அல்லது லேப்கள்.';
+
+  @override
+  String get pagesReasonDates => 'வெவ்வேறு பக்கங்களில் வெவ்வேறு தேதிகள்.';
+
+  @override
+  String get pagesReasonTypes =>
+      'வெவ்வேறு வகை ஆவணங்கள் (உதாரணம்: மருந்துச் சீட்டும் லேப் ரிப்போர்ட்டும்).';
+
+  @override
+  String get pagesReasonPageNumbers => 'அச்சிட்ட பக்க எண்கள் வரிசையாக இல்லை.';
+
+  @override
+  String get pagesReasonEachComplete =>
+      'ஒவ்வொரு பக்கமும் தனி முழு ஆவணமாகத் தெரிகிறது.';
+
+  @override
+  String get pagesReasonUnclear =>
+      'பக்கங்கள் ஒன்றாகச் சேருமா என்று ஆப்பால் சொல்ல முடியவில்லை.';
+
+  @override
+  String get pagesKeepOne => 'ஒரே ஆவணமாக வை';
+
+  @override
+  String get pagesSaveSeparately => 'தனித்தனி ஆவணங்களாகச் சேமி';
+
+  @override
+  String get pagesDuplicateTitle => 'ஒரே பக்கம் இரண்டு முறையா?';
+
+  @override
+  String pagesDuplicateBody(int page, int same) {
+    return 'பக்கம் $page, பக்கம் $same போலவே தெரிகிறது.';
+  }
+
+  @override
+  String get pagesRemoveDuplicate => 'மீண்டும் வந்த பக்கத்தை நீக்கு';
+
+  @override
+  String get pagesKeepBoth => 'இரண்டையும் வை';
+
+  @override
+  String pagesSeparateProgress(int n, int total) {
+    return 'ஆவணம் $n / $total';
+  }
+
+  @override
+  String get pagesRotate => 'பக்கத்தைச் சுழற்று';
+
+  @override
+  String get pagesReorder => 'பக்க வரிசையை மாற்று';
+
+  @override
+  String get pagesReorderDone => 'முடிந்தது';
+
+  @override
+  String get pagesPrevious => 'முந்தைய பக்கம்';
+
+  @override
+  String get pagesNext => 'அடுத்த பக்கம்';
+
+  @override
+  String get pagesOpenFailed => 'இந்தப் பக்கத்தைத் திறக்க முடியவில்லை.';
+
+  @override
+  String get combineAction => 'வேறொரு பதிவுடன் சேர்';
+
+  @override
+  String get combinePickTitle => 'சேர்க்க வேண்டிய பதிவைத் தேர்ந்தெடுங்கள்';
+
+  @override
+  String get combinePickHint =>
+      'இவரின் பதிவுகள் மட்டும் காட்டப்படுகின்றன. அதன் பக்கங்கள் இந்தப் பதிவின் பக்கங்களுக்குப் பின் சேர்க்கப்படும்.';
+
+  @override
+  String get combineNone => 'சேர்க்க இவரின் வேறு பதிவு எதுவும் இல்லை.';
+
+  @override
+  String get combineConfirmTitle => 'இந்தப் பதிவுகளைச் சேர்க்கவா?';
+
+  @override
+  String get combineConfirmKept => 'விவரங்களுடன் வைக்கப்படும்';
+
+  @override
+  String get combineConfirmAdded => 'இதன் பக்கங்கள் சேர்க்கப்படும்';
+
+  @override
+  String get combineConfirmBody =>
+      'இரண்டாவது பதிவின் பரிசோதனை முடிவுகள், மருந்துகள், பட்டியலிட்ட விவரங்கள் சேர்க்கப்படும் (மீண்டும் வருபவை தவிர). அதன் மற்ற விவரங்கள் (தலைப்பு, தேதி, டாக்டர், மருத்துவமனை, நோயறிதல், குறிப்புகள்) நீக்கப்படும். இதைத் திரும்பப் பெற முடியாது.';
+
+  @override
+  String get combineButton => 'சேர்';
+
+  @override
+  String get combineDone => 'பதிவுகள் சேர்க்கப்பட்டன.';
+
+  @override
+  String get combineFailed => 'பதிவுகளைச் சேர்க்க முடியவில்லை.';
+
+  @override
   String recordsTitleFor(String name) {
     return 'பதிவுகள் — $name';
   }

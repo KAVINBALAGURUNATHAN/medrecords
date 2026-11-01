@@ -24,6 +24,7 @@ import 'package:medrecords/features/documents/domain/document_date_kind.dart';
 import 'package:medrecords/features/documents/domain/document_type.dart';
 import 'package:medrecords/features/documents/domain/medical_details.dart';
 import 'package:medrecords/features/documents/domain/medical_document.dart';
+import 'package:medrecords/features/documents/domain/document_pages.dart';
 import 'package:medrecords/features/medicines/data/drift_dose_log_repository.dart';
 import 'package:medrecords/features/medicines/data/drift_medicines_repository.dart';
 import 'package:medrecords/features/medicines/domain/dose_log.dart';
@@ -158,6 +159,30 @@ void main() {
     expect((await files.listRefs()).toSet(), docs.map((d) => d.fileRef).toSet());
     expect((await people.watchAll().first).map((p) => p.name).toSet(), {'Synthetic Asha', 'Synthetic Ravi'});
     expect(workDir.listSync(), isEmpty, reason: 'staging removed');
+  });
+
+  test('every page of a multi-page record is backed up and restored', () async {
+    final paths = <NewPage>[];
+    for (final n in [1, 2, 3]) {
+      final f = File(p('page$n.jpg'));
+      await f.writeAsBytes(_fakeFile('page $n'));
+      paths.add(NewPage(sourcePath: f.path, contentHash: 'h$n'));
+    }
+    final doc = await repo.importPages(
+      pages: paths,
+      metadata: NewDocumentMetadata(type: DocumentType.labReport, title: 'Pages', contentHash: combinedPagesHash(['h1', 'h2', 'h3'])),
+    );
+    final backup = await service.createBackup(_password, outputDir: outDir);
+    await repo.delete(doc);
+    expect(await files.listRefs(), isEmpty);
+    final prepared = await service.prepareRestore(backup, _password);
+    expect(prepared.counts, const BackupCounts(documents: 1, people: 0, files: 3));
+    await service.applyRestore(prepared);
+    final restored = (await repo.watchAll().first).single;
+    expect(restored.pageCount, 3);
+    for (final (i, page) in restored.pages.indexed) {
+      expect(await repo.readPage(page), _fakeFile('page ${i + 1}'));
+    }
   });
 
   test('medicine plans and reminders round-trip through backup and restore', () async {

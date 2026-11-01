@@ -26,7 +26,7 @@ part 'app_database.g.dart';
   tables: [
     People, Hospitals, HospitalVisits, Documents, ReferenceSections, LabResults, Medicines, ImagingReports, MedicalBills, BillItems, //
     DischargeDetails, DischargeItems,
-    MedicationPlans, Reminders, EmergencyInfo, Appointments, DoseLog,
+    MedicationPlans, Reminders, EmergencyInfo, Appointments, DoseLog, DocumentPages,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -58,7 +58,7 @@ class AppDatabase extends _$AppDatabase {
   /// Bump this and add a step in [migration] for every schema change.
   /// Then run: dart run drift_dev make-migrations
   @override
-  int get schemaVersion => 19;
+  int get schemaVersion => 20;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -241,6 +241,18 @@ class AppDatabase extends _$AppDatabase {
             // original files are not modified.
             await removeHospitalIdentifiers(m.database);
           },
+          from19To20: (m, schema) async {
+            // Pages of a record: every existing record gets one page, its
+            // current file (same reference, kind and hash). No file is
+            // moved, renamed, deleted or merged; documents.file_path stays
+            // page 1.
+            await m.createTable(schema.documentPages);
+            await m.createIndex(schema.documentPagesDocumentIdIdx);
+            await m.database.customStatement(
+              'INSERT INTO document_pages (document_id, position, file_path, file_kind, rotation, content_hash) '
+              'SELECT id, 0, file_path, file_kind, 0, content_hash FROM documents ORDER BY id',
+            );
+          },
         ),
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');
@@ -258,6 +270,13 @@ class AppDatabase extends _$AppDatabase {
 /// it does not fire twice; any second visit reminder for the same record
 /// is left as it was (still listed and still notifying). Reminders without
 /// a record, or whose record has no follow-up date, are not touched.
+/// Every stored file a row refers to: each record's page 1
+/// (documents.file_path) and all its pages (v20). [schema] is the attached
+/// database name ('main', 'mr_export'). The startup sweep, backups and
+/// restore cleanup all use this, so no page file is ever treated as unused.
+String referencedFilesSql([String schema = 'main']) =>
+    'SELECT file_path FROM $schema.documents UNION SELECT file_path FROM $schema.document_pages';
+
 Future<void> convertVisitRemindersToAppointments(GeneratedDatabase db) async {
   const chosen = '''
     SELECT r.id FROM reminders r JOIN documents d ON d.id = r.document_id

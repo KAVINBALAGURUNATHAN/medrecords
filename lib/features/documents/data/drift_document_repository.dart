@@ -10,6 +10,7 @@ import '../../people/domain/person.dart';
 import '../../records/data/drift_hospital_repository.dart';
 import '../../records/data/record_ownership.dart';
 import '../domain/document_date_kind.dart';
+import '../domain/document_pages.dart';
 import '../domain/document_repository.dart';
 import '../domain/document_similarity.dart';
 import '../domain/document_type.dart';
@@ -18,7 +19,7 @@ import '../domain/hospital_identifiers.dart';
 import '../domain/medical_details.dart';
 import '../domain/medical_document.dart';
 
-class DriftDocumentRepository implements DocumentRepository, UnassignedOwnerMatcher {
+class DriftDocumentRepository implements DocumentRepository, DocumentPagesRepository, UnassignedOwnerMatcher {
   DriftDocumentRepository(this._db, this._files);
 
   final AppDatabase _db;
@@ -233,20 +234,39 @@ class DriftDocumentRepository implements DocumentRepository, UnassignedOwnerMatc
   Future<MedicalDocument> importDocument({
     required String sourcePath,
     required NewDocumentMetadata metadata,
-  }) async {
-    final extension = _extensionOf(sourcePath);
-    final kind = DocumentFileKind.fromExtension(extension);
-    if (kind == null) throw UnsupportedDocumentFormatException(extension);
+  }) =>
+      importPages(pages: [NewPage(sourcePath: sourcePath, contentHash: metadata.contentHash)], metadata: metadata);
+
+  @override
+  Future<MedicalDocument> importPages({required List<NewPage> pages, required NewDocumentMetadata metadata}) async {
+    if (pages.isEmpty) throw ArgumentError('A record needs at least one page');
+    final kinds = <DocumentFileKind>[];
+    for (final p in pages) {
+      final extension = _extensionOf(p.sourcePath);
+      final kind = DocumentFileKind.fromExtension(extension);
+      if (kind == null) throw UnsupportedDocumentFormatException(extension);
+      kinds.add(kind);
+    }
     // Whose record and whether it is already saved: checked before
     // anything is copied or written, and again inside the transaction.
     await _checkBeforeInsert(metadata);
 
     // One timestamp for the folder (medical_records/YYYY/MM) and the row.
     final now = appNow();
-    // File first (encrypted, verified, renamed), then the rows: the DB never
-    // references a missing file. A crash in between leaves an unreferenced
-    // file that the startup sweep quarantines.
-    final ref = await _files.importCopy(sourcePath, extension: extension, at: now);
+    // Files first (each encrypted, verified, renamed), then the rows: the
+    // DB never references a missing file. A crash in between leaves
+    // unreferenced files that the startup sweep quarantines.
+    final refs = <String>[];
+    try {
+      for (final p in pages) {
+        refs.add(await _files.importCopy(p.sourcePath, extension: _extensionOf(p.sourcePath), at: now));
+      }
+    } catch (e) {
+      await _deleteQuietly(refs);
+      rethrow;
+    }
+    final ref = refs.first;
+    final kind = kinds.first;
     final int id;
     try {
       id = await _db.transaction(() async {
@@ -299,15 +319,20 @@ class DriftDocumentRepository implements DocumentRepository, UnassignedOwnerMatc
               ),
             );
         await _insertDetails(id, metadata);
+        for (final (i, r) in refs.indexed) {
+          await _db.into(_db.documentPages).insert(DocumentPagesCompanion.insert(
+                documentId: id,
+                position: i,
+                filePath: r,
+                fileKind: kinds[i].name,
+                contentHash: Value(pages[i].contentHash),
+              ));
+        }
         return id;
       });
     } catch (e) {
-      // Nothing was committed: remove the copied file so no orphan remains.
-      try {
-        await _files.delete(ref);
-      } catch (deleteError) {
-        AppLogger.error('document_import_rollback', deleteError);
-      }
+      // Nothing was committed: remove the copied files so no orphan remains.
+      await _deleteQuietly(refs);
       AppLogger.error('document_import', e);
       rethrow;
     }
@@ -589,6 +614,159 @@ class DriftDocumentRepository implements DocumentRepository, UnassignedOwnerMatc
     return row == null ? null : Person(id: row.id, name: row.name, relation: row.relation, createdAt: row.createdAt);
   }
 
+  Future<void> _deleteQuietly(List<String> refs) async {
+    for (final r in refs) {
+      try {
+        await _files.delete(r);
+      } catch (e) {
+        AppLogger.error('document_import_rollback', e);
+      }
+    }
+  }
+
+  @override
+  Future<Uint8List> readPage(DocumentPage page) => _files.read(page.fileRef);
+
+  @override
+  Future<void> setPageRotation(int pageId, int quarterTurns) async {
+    await (_db.update(_db.documentPages)..where((p) => p.id.equals(pageId)))
+        .write(DocumentPagesCompanion(rotation: Value(quarterTurns % 4)));
+    // Lists and screens watch `documents`.
+    _db.markTablesUpdated({_db.documents});
+  }
+
+  @override
+  Future<void> reorderPages(int documentId, List<int> pageIds) async {
+    await _db.transaction(() async {
+      final pages = await (_db.select(_db.documentPages)..where((p) => p.documentId.equals(documentId))).get();
+      final byId = {for (final p in pages) p.id: p};
+      if (pageIds.length != pages.length ||
+          !pageIds.every(byId.containsKey) ||
+          pageIds.toSet().length != pageIds.length) {
+        throw ArgumentError('pageIds must list every page of the record once');
+      }
+      for (final (i, id) in pageIds.indexed) {
+        await (_db.update(_db.documentPages)..where((p) => p.id.equals(id)))
+            .write(DocumentPagesCompanion(position: Value(i)));
+      }
+      // Page 1 is the record's main file (documents.file_path).
+      final first = byId[pageIds.first]!;
+      await (_db.update(_db.documents)..where((d) => d.id.equals(documentId)))
+          .write(DocumentsCompanion(filePath: Value(first.filePath), fileKind: Value(first.fileKind)));
+    });
+  }
+
+  @override
+  Future<MedicalDocument> combineRecords({required int targetId, required int otherId}) async {
+    if (targetId == otherId) throw ArgumentError('A record cannot be combined with itself');
+    await _db.transaction(() async {
+      final target = await (_db.select(_db.documents)..where((d) => d.id.equals(targetId))).getSingle();
+      final other = await (_db.select(_db.documents)..where((d) => d.id.equals(otherId))).getSingle();
+      if (target.personId != other.personId) throw StateError('Records of different people are never combined');
+      Future<List<DocumentPageRow>> pagesOf(int id) => (_db.select(_db.documentPages)
+            ..where((p) => p.documentId.equals(id))
+            ..orderBy([(p) => OrderingTerm.asc(p.position), (p) => OrderingTerm.asc(p.id)]))
+          .get();
+      final targetPages = await pagesOf(targetId);
+      final otherPages = await pagesOf(otherId);
+      final offset = targetPages.length;
+      // The other record's pages move first, so deleting its row (cascade)
+      // never deletes a page or its file.
+      for (final (i, p) in otherPages.indexed) {
+        await (_db.update(_db.documentPages)..where((t) => t.id.equals(p.id)))
+            .write(DocumentPagesCompanion(documentId: Value(targetId), position: Value(offset + i)));
+      }
+      int? shifted(int? page) => page == null ? null : page + offset;
+      String key(String? v) => (v ?? '').trim().toLowerCase();
+
+      // Listed details: appended after the target's, exact repeats skipped.
+      final labs = await (_db.select(_db.labResults)..where((t) => t.documentId.equals(targetId))).get();
+      final labKeys = {for (final l in labs) (key(l.testName), key(l.value), key(l.unit))};
+      var pos = labs.length;
+      for (final l in await (_db.select(_db.labResults)
+            ..where((t) => t.documentId.equals(otherId))
+            ..orderBy([(t) => OrderingTerm.asc(t.position)]))
+          .get()) {
+        if (!labKeys.add((key(l.testName), key(l.value), key(l.unit)))) continue;
+        await _db.into(_db.labResults).insert(l.toCompanion(false).copyWith(
+              id: const Value.absent(),
+              documentId: Value(targetId),
+              position: Value(pos++),
+              page: Value(shifted(l.page)),
+            ));
+      }
+      final meds = await (_db.select(_db.medicines)..where((t) => t.documentId.equals(targetId))).get();
+      final medKeys = {for (final m in meds) (key(m.name), key(m.dosage))};
+      pos = meds.length;
+      for (final m in await (_db.select(_db.medicines)
+            ..where((t) => t.documentId.equals(otherId))
+            ..orderBy([(t) => OrderingTerm.asc(t.position)]))
+          .get()) {
+        if (!medKeys.add((key(m.name), key(m.dosage)))) continue;
+        await _db.into(_db.medicines).insert(m.toCompanion(false).copyWith(
+              id: const Value.absent(),
+              documentId: Value(targetId),
+              position: Value(pos++),
+              page: Value(shifted(m.page)),
+            ));
+      }
+      final refs = await (_db.select(_db.referenceSections)..where((t) => t.documentId.equals(targetId))).get();
+      final refKeys = {for (final r in refs) key(r.body)};
+      pos = refs.length;
+      for (final r in await (_db.select(_db.referenceSections)
+            ..where((t) => t.documentId.equals(otherId))
+            ..orderBy([(t) => OrderingTerm.asc(t.position)]))
+          .get()) {
+        if (!refKeys.add(key(r.body))) continue;
+        // Its line numbers pointed into the other record's own text.
+        await _db.into(_db.referenceSections).insert(r.toCompanion(false).copyWith(
+              id: const Value.absent(),
+              documentId: Value(targetId),
+              position: Value(pos++),
+              page: Value(shifted(r.page)),
+              firstLine: const Value(null),
+            ));
+      }
+      final items = await (_db.select(_db.dischargeItems)..where((t) => t.documentId.equals(targetId))).get();
+      final itemKeys = {for (final d in items) (d.kind, key(d.itemText))};
+      final next = <String, int>{};
+      for (final d in items) {
+        if (d.position + 1 > (next[d.kind] ?? 0)) next[d.kind] = d.position + 1;
+      }
+      for (final d in await (_db.select(_db.dischargeItems)
+            ..where((t) => t.documentId.equals(otherId))
+            ..orderBy([(t) => OrderingTerm.asc(t.position)]))
+          .get()) {
+        if (!itemKeys.add((d.kind, key(d.itemText)))) continue;
+        final p = next[d.kind] ?? 0;
+        next[d.kind] = p + 1;
+        await _db.into(_db.dischargeItems).insert(d.toCompanion(false).copyWith(
+              id: const Value.absent(),
+              documentId: Value(targetId),
+              position: Value(p),
+              page: Value(shifted(d.page)),
+            ));
+      }
+      // Reminders, plans and appointments made from the other record now
+      // point at the combined one.
+      await _db.customStatement('UPDATE reminders SET document_id = ? WHERE document_id = ?', [targetId, otherId]);
+      await _db.customStatement(
+          'UPDATE medication_plans SET document_id = ? WHERE document_id = ?', [targetId, otherId]);
+      await _db.customStatement(
+          'UPDATE appointments SET source_document_id = ? WHERE source_document_id = ?', [targetId, otherId]);
+
+      final hashes = [for (final p in [...targetPages, ...otherPages]) p.contentHash];
+      final text = [target.extractedText, other.extractedText].whereType<String>().where((t) => t.trim().isNotEmpty);
+      await (_db.update(_db.documents)..where((d) => d.id.equals(targetId))).write(DocumentsCompanion(
+            extractedText: Value(text.isEmpty ? null : text.join('\n\n')),
+            contentHash: Value(hashes.contains(null) ? target.contentHash : combinedPagesHash(hashes.cast<String>())),
+          ));
+      await (_db.delete(_db.documents)..where((d) => d.id.equals(otherId))).go();
+    });
+    AppLogger.event('documents_combined');
+    return (await findById(targetId))!;
+  }
+
   @override
   Future<Uint8List> readOriginal(MedicalDocument document) =>
       _files.read(document.fileRef);
@@ -598,14 +776,16 @@ class DriftDocumentRepository implements DocumentRepository, UnassignedOwnerMatc
     // Row first, so the timeline never shows an entry without a file.
     // Details go with it (ON DELETE CASCADE). The file is the one the row
     // points to now (read in the same transaction), not the caller's copy.
-    final fileRef = await _db.transaction(() async {
+    // Every page's file goes with it (v20).
+    final fileRefs = await _db.transaction(() async {
       final row = await (_db.select(_db.documents)..where((d) => d.id.equals(document.id))).getSingleOrNull();
+      final pages = await (_db.select(_db.documentPages)..where((p) => p.documentId.equals(document.id))).get();
       await (_db.delete(_db.documents)..where((d) => d.id.equals(document.id))).go();
-      return row?.filePath;
+      return {?row?.filePath, for (final p in pages) p.filePath};
     });
-    if (fileRef != null) {
+    for (final ref in fileRefs) {
       try {
-        await _files.delete(fileRef);
+        await _files.delete(ref);
       } catch (e) {
         // Left unreferenced; the startup sweep quarantines it.
         AppLogger.error('document_file_delete', e);
@@ -660,6 +840,11 @@ class DriftDocumentRepository implements DocumentRepository, UnassignedOwnerMatc
           ..orderBy([(t) => OrderingTerm.asc(t.kind), (t) => OrderingTerm.asc(t.position)]))
         .get();
 
+    final pages = await (_db.select(_db.documentPages)
+          ..where((t) => forRows(t.documentId))
+          ..orderBy([(t) => OrderingTerm.asc(t.position), (t) => OrderingTerm.asc(t.id)]))
+        .get();
+
     Map<int, List<T>> byDoc<T>(List<T> list, int Function(T) id) {
       final map = <int, List<T>>{};
       for (final x in list) {
@@ -676,6 +861,7 @@ class DriftDocumentRepository implements DocumentRepository, UnassignedOwnerMatc
     final billByDoc = {for (final r in bills) r.documentId: r};
     final dischargeByDoc = {for (final r in discharge) r.documentId: r};
     final dischargeItemsByDoc = byDoc(dischargeItems, (r) => r.documentId);
+    final pagesByDoc = byDoc(pages, (r) => r.documentId);
 
     return [
       for (final row in rows)
@@ -689,6 +875,7 @@ class DriftDocumentRepository implements DocumentRepository, UnassignedOwnerMatc
           billItems: itemsByDoc[row.id] ?? const [],
           discharge: dischargeByDoc[row.id],
           dischargeItems: dischargeItemsByDoc[row.id] ?? const [],
+          pages: pagesByDoc[row.id] ?? const [],
         ),
     ];
   }
@@ -707,9 +894,21 @@ class DriftDocumentRepository implements DocumentRepository, UnassignedOwnerMatc
     required List<BillItemRow> billItems,
     DischargeDetailsRow? discharge,
     List<DischargeItemRow> dischargeItems = const [],
+    List<DocumentPageRow> pages = const [],
   }) =>
       MedicalDocument(
         id: row.id,
+        pages: [
+          for (final p in pages)
+            DocumentPage(
+              id: p.id,
+              position: p.position,
+              fileRef: p.filePath,
+              kind: DocumentFileKind.values.byName(p.fileKind),
+              rotation: p.rotation % 4,
+              contentHash: p.contentHash,
+            ),
+        ],
         type: DocumentType.fromName(row.documentType),
         title: row.title,
         documentDate: row.documentDate,
