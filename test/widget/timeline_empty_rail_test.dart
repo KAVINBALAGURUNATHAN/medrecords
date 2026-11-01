@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:medrecords/core/theme/app_theme.dart';
 import 'package:medrecords/app_scope.dart';
 import 'package:medrecords/features/documents/domain/document_query.dart';
 import 'package:medrecords/features/documents/domain/document_type.dart';
@@ -84,9 +85,10 @@ void main() {
           w is DecoratedBox &&
           w.decoration is BoxDecoration &&
           (w.decoration as BoxDecoration).shape == BoxShape.circle &&
-          (w.decoration as BoxDecoration).border != null,
+          (w.decoration as BoxDecoration).color == AppColors.primary,
     );
-    expect(dots, findsNWidgets(7));
+    // The rail dots are 10dp; other blue circles (the person avatar) are not.
+    expect(dots.evaluate().where((e) => e.size == const Size(10, 10)), hasLength(7));
   });
 
   testWidgets('two family members: each sees only their own records', (tester) async {

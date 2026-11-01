@@ -299,18 +299,12 @@ class _DischargeReader {
         .first
         .trim();
 
-    // Vital signs written in the examination ("HR- 63bpm", "BP 130/90
-    // mmHg") when no vitals label is printed; the examination keeps the
-    // rest, so nothing is shown twice.
-    var examination = text(MedicalLabel.examination);
-    var vitals = text(MedicalLabel.vitals);
-    if (vitals == null && examination != null) {
-      final v = _vitalsIn(examination);
-      if (v != null) {
-        vitals = v.vitals;
-        examination = v.rest.isEmpty ? null : v.rest;
-      }
-    }
+    // Vital signs stay where the document prints them: "HR- 63bpm" under
+    // "On examination" remains part of the examination, in its place.
+    // Vitals is only filled from a printed vitals heading; a section is
+    // never made up from what a line means.
+    final examination = text(MedicalLabel.examination);
+    final vitals = text(MedicalLabel.vitals);
 
     final details = ExtractedDischarge(
       admissionDate: _date(columns[MedicalLabel.admissionDate] ?? const []),
@@ -382,41 +376,6 @@ class _DischargeReader {
     r'^((?:2D\s*)?ECHO|ECG|EKG)\s+(?:showed|shows|revealed|reveals)\s*[:\-–]?\s+(.+)$',
     caseSensitive: false,
   );
-
-  /// Vital signs as printed, each with its unit when one is printed.
-  static final List<(String, RegExp)> _vitalSigns = [
-    ('HR', RegExp(r'\b(?:HR|Heart\s+rate)\s*[:\-–=]?\s*(\d{2,3})\s*(bpm|beats?\s*/\s*min|/\s*min)?', caseSensitive: false)),
-    ('Pulse', RegExp(r'\b(?:PR|Pulse(?:\s+rate)?)\s*[:\-–=]?\s*(\d{2,3})\s*(bpm|beats?\s*/\s*min|/\s*min)?', caseSensitive: false)),
-    ('BP', RegExp(r'\b(?:BP|Blood\s+pressure)\s*[:\-–=]?\s*(\d{2,3}\s*/\s*\d{2,3})\s*(mm\s*(?:of\s*)?Hg)?', caseSensitive: false)),
-    ('RR', RegExp(r'\b(?:RR|Resp(?:iratory)?\.?\s+rate)\s*[:\-–=]?\s*(\d{1,2})\s*(breaths\s*/\s*min|/\s*min|cpm)?', caseSensitive: false)),
-    ('SpO2', RegExp(r'\bSp\s*O\s*2\s*[:\-–=]?\s*(\d{2,3})\s*(%)', caseSensitive: false)),
-    ('Temp', RegExp(r'\bTemp(?:erature)?\.?\s*[:\-–=]?\s*(\d{2,3}(?:\.\d)?)\s*(°\s*[FC]\b|[FC]\b)?', caseSensitive: false)),
-  ];
-
-  /// What is left of an examination line once its vital signs are taken.
-  static final _emptyRest = RegExp(r'^[\s:,;.\-–]*(?:(?:[SO]\s*/\s*E|Vitals?)\b[\s:,;.\-–]*)?$', caseSensitive: false);
-
-  /// The vital signs in [examination] ("HR 63 bpm, BP 130/90 mmHg") and
-  /// the examination without lines that held only vital signs; null when
-  /// none is written.
-  static ({String vitals, String rest})? _vitalsIn(String examination) {
-    final found = <String>[];
-    final rest = <String>[];
-    for (final line in examination.split('\n')) {
-      var left = line;
-      for (final (name, re) in _vitalSigns) {
-        final m = re.firstMatch(left);
-        if (m == null) continue;
-        final unit = m[2]?.replaceAll(RegExp(r'\s+'), '');
-        final value = m[1]!.replaceAll(RegExp(r'\s+'), '');
-        found.add(unit == null ? '$name $value' : unit == '%' ? '$name $value%' : '$name $value $unit');
-        left = left.replaceRange(m.start, m.end, ' ');
-      }
-      if (left == line || !_emptyRest.hasMatch(left)) rest.add(line);
-    }
-    if (found.isEmpty) return null;
-    return (vitals: found.join(', '), rest: rest.join('\n').trim());
-  }
 
   /// "`<procedure>` was done on `<date>` which revealed `<findings>`" (also
   /// "performed on", "showed"): its name, date and findings; null when the

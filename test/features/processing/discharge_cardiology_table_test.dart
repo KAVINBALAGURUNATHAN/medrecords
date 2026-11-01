@@ -86,12 +86,18 @@ void main() {
         expect(echo.detail, endsWith('No Clot/PE'));
       });
 
-      test('history kept whole; complaints not mined from prose; vitals from the examination', () {
+      test('history kept whole; complaints not mined from prose; HR and BP stay in the examination', () {
         expect(d.briefHistory.value, contains('Patient presented to outside hospital'));
         expect(d.briefHistory.value, contains('Referred here'));
         expect(d.presentingComplaints.isMissing, isTrue);
-        expect(d.vitals.value, 'HR 63 bpm, BP 130/90 mmHg');
-        expect(d.examination.value, 'Patient is conscious, oriented and afebrile.\nCVS- S1 S2+\nRS- B/L AE +');
+        // No "Vitals" heading is printed: no Vitals section is made up.
+        expect(d.vitals.isMissing, isTrue);
+        final exam = d.examination.value!;
+        expect(exam, startsWith('Patient is conscious, oriented and afebrile.'));
+        // Printed order and wording kept: HR, then BP, then CVS and RS.
+        final order = [for (final t in ['afebrile', 'HR', '63', 'BP', '130/90', 'CVS- S1 S2+', 'RS- B/L AE +']) exam.indexOf(t)];
+        expect(order, everyElement(greaterThanOrEqualTo(0)), reason: exam);
+        expect(order, orderedEquals([...order]..sort()), reason: exam);
       });
 
       test('the hospital number is never read', () {
@@ -148,10 +154,10 @@ void main() {
       expect(prose.discharge.of(DischargeItemKind.ecg), isEmpty, reason: 'history prose is not an ECG item');
     });
 
-    test('vitals with units from the examination; a printed Vitals label wins', () {
+    test('vital signs under On Examination stay there, as printed; only a printed Vitals heading fills Vitals', () {
       final r = run(summary('On Examination:\nPR 88/min, BP 120/80 mmHg\nRR 18/min SpO2 97% Temp 98.6 F\nP/A soft'));
-      expect(r.discharge.vitals.value, 'Pulse 88 /min, BP 120/80 mmHg, RR 18 /min, SpO2 97%, Temp 98.6 F');
-      expect(r.discharge.examination.value, 'P/A soft');
+      expect(r.discharge.vitals.isMissing, isTrue);
+      expect(r.discharge.examination.value, 'PR 88/min, BP 120/80 mmHg\nRR 18/min SpO2 97% Temp 98.6 F\nP/A soft');
       final labelled = run(summary('On Examination: Afebrile, HR 70 bpm\nVitals: BP 110/70 mmHg'));
       expect(labelled.discharge.vitals.value, 'BP 110/70 mmHg');
       expect(labelled.discharge.examination.value, 'Afebrile, HR 70 bpm');
@@ -199,14 +205,15 @@ void main() {
       expect(p.single.detail, startsWith('Minimal Coronary Artery Disease'));
     });
 
-    test('patient, consultant, diagnoses and vitals; "0/E" read as O/E', () {
+    test('patient, consultant, diagnoses; HR and BP stay in the examination; "0/E" read as O/E', () {
       expect(r.patientName.value, 'MRS. SYNTHIA');
       expect((r.patientAge.value, r.patientSex.value), ('70Y', 'F'));
       expect(r.doctor.value, 'DR. TESTER');
       expect(d.ward.value, 'CATH ICU');
       expect(items(r, DischargeItemKind.diagnosis), hasLength(3));
-      expect(d.vitals.value, 'HR 63 bpm, BP 130/90 mmHg');
+      expect(d.vitals.isMissing, isTrue);
       expect(d.examination.value, startsWith('Patient is conscious, oriented and afebrile.'));
+      expect(d.examination.value, allOf(contains('HR'), contains('63'), contains('BP'), contains('130/90')));
       expect(d.examination.value, isNot(contains('0/E')));
     });
 
