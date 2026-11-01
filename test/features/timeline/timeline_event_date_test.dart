@@ -283,7 +283,7 @@ void main() {
 
   group('timeline rail layout', () {
     for (final scale in const [1.0, 1.6]) {
-      testWidgets('one line per month, under its heading to the last dot; dots centred on it (${scale}x)', (tester) async {
+      testWidgets('one line per month from its first to its last dot; none for a single record; dots centred on it (${scale}x)', (tester) async {
         await _pump(
           tester,
           [
@@ -305,7 +305,8 @@ void main() {
               .evaluate())
             _rectOf(e),
         ]..sort((a, b) => a.top.compareTo(b.top));
-        expect(lines, hasLength(3));
+        // November's two records are joined; June's single record has no line.
+        expect(lines, hasLength(2));
         expect(dots, hasLength(3));
 
         // One rail position, set in from the screen edge; dots centred on it.
@@ -324,17 +325,16 @@ void main() {
 
         final nov = tester.getRect(find.text('November 2025'));
         final jun = tester.getRect(find.text('June 2024'));
-        // November: starts under its heading, continuous through the gap to
-        // the next card, ends at the last dot.
-        expect(lines[0].top, greaterThanOrEqualTo(nov.bottom));
-        expect(lines[0].top - nov.bottom, lessThan(16));
+        // November: from the first dot, continuous through the gap to the
+        // next card, ends at the last dot.
+        expect(nov.bottom, lessThan(lines[0].top));
+        expect(lines[0].top, closeTo(dots[0].center.dy, 0.5));
         expect(lines[1].top, closeTo(lines[0].bottom, 0.5));
         expect(lines[1].bottom, closeTo(dots[1].center.dy, 0.5));
         expect(lines[0].bottom, greaterThan(dots[0].bottom));
-        // Nothing crosses the space between months; June starts below its heading.
+        // Nothing crosses the space between months.
         expect(jun.top, greaterThan(lines[1].bottom + 16));
-        expect(lines[2].top, greaterThanOrEqualTo(jun.bottom));
-        expect(lines[2].bottom, closeTo(dots[2].center.dy, 0.5));
+        expect(dots[2].top, greaterThan(jun.bottom));
       });
     }
   });

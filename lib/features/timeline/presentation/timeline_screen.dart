@@ -451,8 +451,9 @@ class _TimelineList extends StatelessWidget {
         final DateTime month => _MonthHeader(label: formatMonthYear(month), first: i == 0),
         UndatedSection() => _MonthHeader(label: context.l10n.recDateUnknown, first: i == 0),
         final MedicalDocument doc => _RailEntry(
-          // The month's line starts under its heading and ends at the dot
-          // of its last record.
+          // The month's line joins its first and last dots; a month with one
+          // record has a dot and no line.
+          first: i == 0 || items[i - 1] is! MedicalDocument,
           last: i + 1 == items.length || items[i + 1] is! MedicalDocument,
           child: DocumentCard(
             document: doc,
@@ -493,10 +494,10 @@ class _MonthHeader extends StatelessWidget {
 
 /// One timeline entry: the month's rail with a dot centred on it, the card
 /// to its right. The line fills the entry's full height (so it follows the
-/// card however tall it grows) and, for the month's [last] entry, stops at
-/// the dot, never running past the last record.
+/// card however tall it grows), starting at the dot of the month's [first]
+/// entry and stopping at the dot of its [last], never running past them.
 class _RailEntry extends StatelessWidget {
-  const _RailEntry({required this.child, required this.last});
+  const _RailEntry({required this.child, required this.first, required this.last});
 
   /// Width of the rail column; the line and dot are centred in it.
   static const double _rail = 28;
@@ -507,6 +508,7 @@ class _RailEntry extends StatelessWidget {
   static const double _dotCentre = AppSpacing.lg + 11;
 
   final Widget child;
+  final bool first;
   final bool last;
 
   @override
@@ -514,22 +516,19 @@ class _RailEntry extends StatelessWidget {
     return Stack(
       children: [
         // Decoration only.
-        Positioned(
-          left: (_rail - _line) / 2,
-          top: 0,
-          bottom: last ? null : 0,
-          height: last ? _dotCentre : null,
-          child: const ColoredBox(color: AppColors.rail, child: SizedBox(width: _line)),
-        ),
+        if (!(first && last))
+          Positioned(
+            left: (_rail - _line) / 2,
+            top: first ? _dotCentre : 0,
+            bottom: last ? null : 0,
+            height: last ? _dotCentre : null,
+            child: const ColoredBox(color: AppColors.rail, child: SizedBox(width: _line)),
+          ),
         Positioned(
           left: (_rail - _dot) / 2,
           top: _dotCentre - _dot / 2,
           child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: AppColors.primary,
-              shape: BoxShape.circle,
-              border: Border.all(color: Theme.of(context).scaffoldBackgroundColor, width: 2),
-            ),
+            decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
             child: const SizedBox.square(dimension: _dot),
           ),
         ),
