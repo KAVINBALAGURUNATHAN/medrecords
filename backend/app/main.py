@@ -1,6 +1,7 @@
 """Medical-records extraction backend.
 
 POST /v1/extract  -> one document (text, a photo or its page images) in, structured fields out.
+POST /v1/verify   -> page images + the phone's OCR rows and fields in, what each page image shows out.
 GET  /healthz     -> {"ok": true, "provider": ..., "model": ...}
 
 Privacy: request bodies are held in memory only for the duration of the request,
@@ -25,7 +26,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
 
-from . import prompt
+from . import prompt, verify
 from .providers import ImageInput, Provider, ProviderError, build_provider, configured
 from .schema import sanitize_boxes
 
@@ -177,6 +178,67 @@ def _parse(raw: bytes, request: Request) -> tuple[str, str, Optional[list[ImageI
     raise ApiError(400, "bad_request")
 
 
+def _parse_verify(raw: bytes, request: Request) -> tuple[list[dict[str, Any]], list[ImageInput]]:
+    """Validate a /v1/verify body. Returns (pages with rows/targets, images)."""
+    try:
+        body = json.loads(raw)
+    except ValueError:
+        raise ApiError(400, "bad_request") from None
+    if not isinstance(body, dict) or type(body.get("schema_version")) is not int:
+        raise ApiError(400, "bad_request")
+    if body["schema_version"] != SCHEMA_VERSION:
+        raise ApiError(400, "bad_request")
+    inp = body.get("input")
+    if not isinstance(inp, dict) or not isinstance(inp.get("pages"), list) or not inp["pages"]:
+        raise ApiError(400, "bad_request")
+    raw_pages = inp["pages"]
+    if len(raw_pages) > MAX_IMAGES:
+        raise ApiError(413, "too_large")
+    request.state.input_type = f"verify{len(raw_pages)}"
+    pages: list[dict[str, Any]] = []
+    images: list[ImageInput] = []
+    total = 0
+    ocr_chars = 0
+    numbers: set[int] = set()
+    for page in raw_pages:
+        if not isinstance(page, dict):
+            raise ApiError(400, "bad_request")
+        try:
+            parsed = verify.parse_targets(page)
+        except verify.VerifyTooLarge:
+            raise ApiError(413, "too_large") from None
+        except verify.BadVerifyRequest:
+            raise ApiError(400, "bad_request") from None
+        if parsed["page"] in numbers:
+            raise ApiError(400, "bad_request")
+        numbers.add(parsed["page"])
+        ocr_chars += sum(len(r["text"]) for r in parsed["rows"])
+        if ocr_chars > verify.MAX_OCR_CHARS:
+            raise ApiError(413, "too_large")
+        mime = page.get("mime_type")
+        data = page.get("data")
+        if mime not in ALLOWED_MIME or not isinstance(data, str) or not data:
+            raise ApiError(400, "bad_request")
+        if total + (len(data) // 4) * 3 > MAX_IMAGE_BYTES + 3:
+            request.state.size_bucket = ">8MB"
+            raise ApiError(413, "too_large")
+        try:
+            decoded = base64.b64decode(data, validate=True)
+        except (binascii.Error, ValueError):
+            raise ApiError(400, "bad_request") from None
+        if not decoded:
+            raise ApiError(400, "bad_request")
+        total += len(decoded)
+        request.state.size_bucket = _bucket(total, "image")
+        if total > MAX_IMAGE_BYTES:
+            raise ApiError(413, "too_large")
+        pages.append(parsed)
+        images.append(ImageInput(mime_type=mime, data=decoded, b64=data))
+    if sum(len(p["fields"]) for p in pages) > verify.MAX_FIELDS:
+        raise ApiError(413, "too_large")
+    return pages, images
+
+
 # --------------------------------------------------------------------------- logging
 
 
@@ -239,6 +301,38 @@ async def extract(request: Request) -> JSONResponse:
             raise ApiError(502, "model_error")
         # Boxes are only meaningful for the images sent; anything else is dropped.
         reply = sanitize_boxes(reply, len(images) if images else 0)
+        return JSONResponse({"provider": provider.name, "model": provider.model, "reply": reply})
+    except ApiError as e:
+        return _err(e.status, e.code)
+
+
+@app.post("/v1/verify")
+async def verify_pages(request: Request) -> JSONResponse:
+    if not _authorized(request):
+        return _err(401, "unauthorized")
+    try:
+        raw = await _read_body(request)
+        pages, images = _parse_verify(raw, request)
+        del raw
+        try:
+            provider = get_provider()
+        except ProviderError as e:
+            log.error("provider init failed: %s", e.code)
+            raise ApiError(e.status, e.code) from None
+        request.state.provider = provider.name
+        request.state.model = provider.model
+        user_text = verify.user_message(pages)
+        try:
+            reply: Any = await run_in_threadpool(provider.verify, verify.VERIFY_SYSTEM_PROMPT, user_text, images)
+        except ProviderError as e:
+            raise ApiError(e.status, e.code) from None
+        except Exception as e:  # noqa: BLE001 - unknown failure; log the class name only
+            log.error("provider failure: %s", type(e).__name__)
+            raise ApiError(502, "model_error") from None
+        try:
+            reply = verify.clean_verify_reply(reply, pages)
+        except verify.InvalidVerifyReply:
+            raise ApiError(502, "model_error") from None
         return JSONResponse({"provider": provider.name, "model": provider.model, "reply": reply})
     except ApiError as e:
         return _err(e.status, e.code)

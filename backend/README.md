@@ -66,6 +66,36 @@ content-type: application/json
 `GET /healthz` returns `{"ok": true, "provider": ..., "model": ...}` (or
 `ok: false` with status 503 when `PROVIDER`/`MODEL` are not configured).
 
+### POST /v1/verify (page verification)
+
+The app sends pages of a document it has already read on the phone, to check the phone's OCR against
+the page images. The app sends a page only after the person has agreed at setup; identifier lines the
+phone found are blacked out on the image before upload.
+
+```
+{"schema_version": 1, "input": {"pages": [{
+  "page": 1, "mime_type": "image/jpeg", "data": "<base64>",
+  "ocr_rows": [{"id": "p1r3", "text": "Creatinine 11 mg/dL", "box": [x0,y0,x1,y1] | null, "confidence": 0.6 | null}],
+  "targets": {"scope": "page" | "regions", "regions": [[x0,y0,x1,y1], ...],
+              "fields": [{"field_key": "lab:creatinine#0.value", "value": "11", "row": "p1r3" | null}]}
+}, ...]}}
+```
+
+- 1-6 pages; images 8 MB decoded in total; at most 400 OCR rows per page (500 chars each), 60,000 OCR
+  characters, 30 regions per page and 200 fields in total. Boxes are 0-1000 of the page image.
+- 200: `{"provider", "model", "reply": {"pages": [{"page", "readability": "clear"|"partly"|"unreadable",
+  "rows": [{"id", "status": "MATCHES"|"DIFFERS"|"UNREADABLE"|"NOT_ON_PAGE", "image_text", "box"}],
+  "missing_text": [{"text", "kind": "word"|"line"|"table_cell"|"table_row", "after_row", "box"}],
+  "field_checks": [{"field_key", "status": "MATCHES"|"DIFFERS"|"UNREADABLE"|"NOT_FOUND", "image_value", "evidence", "box"}],
+  "ambiguities": [{"kind": "decimal"|"unit"|"dosage"|"negation"|"association"|"other", "row", "field_key", "note", "box"}]}]}}`
+- The server drops anything about a page, row or field that was not sent, unknown enum values and
+  invalid boxes; it never changes a value. The prompt (`app/verify.py`) forbids filling in or
+  correcting anything from medical knowledge; unreadable text must be reported as UNREADABLE.
+- Errors as for `/v1/extract`.
+
+Data use: on the free Gemini API (AI Studio) tier Google may use what is sent to improve its
+products. For real patient data use the paid tier or `GEMINI_MODE=vertex`.
+
 ## Configuration
 
 See `.env.example` for every variable.

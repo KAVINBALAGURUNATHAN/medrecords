@@ -20,6 +20,7 @@ from dataclasses import dataclass
 from typing import Any, Optional, Sequence, Union
 
 from .schema import REPLY_JSON_SCHEMA, InvalidReply, validate_reply
+from .verify import VERIFY_JSON_SCHEMA
 
 log = logging.getLogger("backend.providers")
 
@@ -79,6 +80,23 @@ class Provider:
 
     def extract(self, system: str, user_text: str, images: Images) -> dict:
         raise NotImplementedError
+
+    def verify(self, system: str, user_text: str, images: Images) -> dict:
+        """Page verification (/v1/verify): same call, the verification
+        schema; returns the parsed JSON object (checked by app/verify.py)."""
+        raise NotImplementedError
+
+
+def parse_object(text: str) -> dict:
+    """json.loads + must-be-object (verification replies). Any failure ->
+    ModelError (no content kept)."""
+    try:
+        parsed = json.loads(text)
+    except ValueError:
+        raise ModelError("unparseable reply") from None
+    if not isinstance(parsed, dict):
+        raise ModelError("unparseable reply")
+    return parsed
 
 
 def parse_reply(text: str) -> dict:
@@ -155,7 +173,8 @@ class GeminiProvider(Provider):
                 raise ModelUnavailable("adc: " + type(e).__name__) from None
 
     # -- request
-    def _body(self, system: str, user_text: str, images: Images, with_schema: bool) -> dict:
+    def _body(self, system: str, user_text: str, images: Images, with_schema: bool,
+              schema: Optional[dict] = None) -> dict:
         parts: list[dict] = []
         for image in image_list(images):
             parts.append({"inline_data": {"mime_type": image.mime_type, "data": image.b64}})
@@ -166,7 +185,7 @@ class GeminiProvider(Provider):
             "maxOutputTokens": self.max_output_tokens,
         }
         if with_schema:
-            gen["responseJsonSchema"] = REPLY_JSON_SCHEMA
+            gen["responseJsonSchema"] = schema or REPLY_JSON_SCHEMA
         return {
             "systemInstruction": {"parts": [{"text": system}]},
             "contents": [{"role": "user", "parts": parts}],
@@ -182,10 +201,16 @@ class GeminiProvider(Provider):
             raise ModelUnavailable("connection: " + type(e).__name__) from None
 
     def extract(self, system: str, user_text: str, images: Images) -> dict:
+        return self._generate(system, user_text, images, REPLY_JSON_SCHEMA, parse_reply)
+
+    def verify(self, system: str, user_text: str, images: Images) -> dict:
+        return self._generate(system, user_text, images, VERIFY_JSON_SCHEMA, parse_object)
+
+    def _generate(self, system: str, user_text: str, images: Images, schema: dict, parse) -> dict:
         with_schema = True
         retried_5xx = False
         while True:
-            resp = self._post(self._body(system, user_text, images, with_schema))
+            resp = self._post(self._body(system, user_text, images, with_schema, schema))
             status = resp.status_code
             if status == 200:
                 break
@@ -214,7 +239,7 @@ class GeminiProvider(Provider):
             raise ModelError("finishReason " + str(cand.get("finishReason"))[:32])
         parts = (cand.get("content") or {}).get("parts") or []
         text = "".join(p.get("text", "") for p in parts if isinstance(p, dict) and not p.get("thought"))
-        return parse_reply(text)
+        return parse(text)
 
 
 # --------------------------------------------------------------------------- claude
@@ -248,6 +273,12 @@ class ClaudeProvider(Provider):
             raise ModelUnavailable("CLAUDE_PLATFORM must be anthropic or vertex")
 
     def extract(self, system: str, user_text: str, images: Images) -> dict:
+        return self._generate(system, user_text, images, REPLY_JSON_SCHEMA, parse_reply)
+
+    def verify(self, system: str, user_text: str, images: Images) -> dict:
+        return self._generate(system, user_text, images, VERIFY_JSON_SCHEMA, parse_object)
+
+    def _generate(self, system: str, user_text: str, images: Images, schema: dict, parse) -> dict:
         import anthropic
 
         content: list[dict] = []
@@ -266,7 +297,7 @@ class ClaudeProvider(Provider):
                 thinking={"type": "adaptive"},
                 output_config={
                     "effort": "medium",
-                    "format": {"type": "json_schema", "schema": REPLY_JSON_SCHEMA},
+                    "format": {"type": "json_schema", "schema": schema},
                 },
             )
         except anthropic.RateLimitError:
@@ -281,7 +312,7 @@ class ClaudeProvider(Provider):
         if resp.stop_reason in ("refusal", "max_tokens"):
             raise ModelError("stop_reason " + str(resp.stop_reason))
         text = "".join(b.text for b in resp.content if getattr(b, "type", None) == "text")
-        return parse_reply(text)
+        return parse(text)
 
 
 # --------------------------------------------------------------------------- config
