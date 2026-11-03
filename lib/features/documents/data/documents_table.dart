@@ -180,6 +180,12 @@ class LabResults extends Table {
   /// Page of the original document the row was read from (1-based); null
   /// when unknown (all rows saved before v11). (v11)
   IntColumn get page => integer().nullable()();
+
+  /// False for a row the user left unresolved on review: kept with its
+  /// record, shown only there, and never used by Test Results, charts,
+  /// the timeline, summaries or reminders. Every row saved before v21 was
+  /// confirmed through the review gate, so it is approved. (v21)
+  BoolColumn get approved => boolean().withDefault(const Constant(true))();
 }
 
 @DataClassName('MedicineRow')
@@ -379,4 +385,51 @@ class DocumentPages extends Table {
 
   /// SHA-256 of this page's file; null when unknown.
   TextColumn get contentHash => text().nullable()();
+}
+
+/// Review trail of one value of a record (v21): every value that was
+/// flagged, corrected automatically or changed by the user, with what was
+/// read originally. Values never flagged have no row (they passed). The
+/// patient is the record's; rows go with their record.
+@DataClassName('FieldReviewRow')
+@TableIndex(name: 'field_reviews_document_id_idx', columns: {#documentId})
+class FieldReviews extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get documentId =>
+      integer().references(Documents, #id, onDelete: KeyAction.cascade)();
+
+  /// Stable key of the value: 'doc.date', 'lab:3.value', 'lab:3.row' (lab
+  /// rows by printed position, as row ids change on every edit).
+  TextColumn get fieldKey => text()();
+
+  /// FieldReviewStatus.dbValue
+  TextColumn get status => text()();
+
+  /// As first read; never changed after the row is created.
+  TextColumn get originalValue => text().nullable()();
+  TextColumn get suggestedValue => text().nullable()();
+
+  /// 'rules' / 'cloud' / null.
+  TextColumn get suggestionSource => text().nullable()();
+  TextColumn get finalValue => text().nullable()();
+
+  /// The line of the document the value (or suggestion) was read from.
+  TextColumn get evidenceText => text().nullable()();
+  IntColumn get page => integer().nullable()();
+
+  /// Short, value-free reason code or text ("swapped_rows", "conflict").
+  TextColumn get reason => text().nullable()();
+
+  /// How the value was produced (engine and rule id).
+  TextColumn get method => text().nullable()();
+
+  /// FieldReviewAction.dbValue; null when no user action yet.
+  TextColumn get userAction => text().nullable()();
+  DateTimeColumn get decidedAt => dateTime().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+        {documentId, fieldKey},
+      ];
 }

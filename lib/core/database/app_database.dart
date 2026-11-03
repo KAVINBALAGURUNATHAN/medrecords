@@ -26,7 +26,7 @@ part 'app_database.g.dart';
   tables: [
     People, Hospitals, HospitalVisits, Documents, ReferenceSections, LabResults, Medicines, ImagingReports, MedicalBills, BillItems, //
     DischargeDetails, DischargeItems,
-    MedicationPlans, Reminders, EmergencyInfo, Appointments, DoseLog, DocumentPages,
+    MedicationPlans, Reminders, EmergencyInfo, Appointments, DoseLog, DocumentPages, FieldReviews,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -58,7 +58,7 @@ class AppDatabase extends _$AppDatabase {
   /// Bump this and add a step in [migration] for every schema change.
   /// Then run: dart run drift_dev make-migrations
   @override
-  int get schemaVersion => 20;
+  int get schemaVersion => 21;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -252,6 +252,15 @@ class AppDatabase extends _$AppDatabase {
               'INSERT INTO document_pages (document_id, position, file_path, file_kind, rotation, content_hash) '
               'SELECT id, 0, file_path, file_kind, 0, content_hash FROM documents ORDER BY id',
             );
+          },
+          from20To21: (m, schema) async {
+            // Review trail per value and the approved flag of lab rows.
+            // Additive only: every existing lab row was confirmed through
+            // the review gate, so it is approved (default true); no review
+            // rows are made, so no value is marked as checked by the user.
+            await m.addColumn(schema.labResults, schema.labResults.approved);
+            await m.createTable(schema.fieldReviews);
+            await m.createIndex(schema.fieldReviewsDocumentIdIdx);
           },
         ),
         beforeOpen: (details) async {

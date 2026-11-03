@@ -23,6 +23,7 @@ import 'package:medrecords/features/emergency/domain/emergency_details.dart';
 import 'package:medrecords/features/documents/domain/document_date_kind.dart';
 import 'package:medrecords/features/documents/domain/document_type.dart';
 import 'package:medrecords/features/documents/domain/medical_details.dart';
+import 'package:medrecords/features/documents/domain/field_review.dart';
 import 'package:medrecords/features/documents/domain/medical_document.dart';
 import 'package:medrecords/features/documents/domain/document_pages.dart';
 import 'package:medrecords/features/medicines/data/drift_dose_log_repository.dart';
@@ -656,6 +657,40 @@ void main() {
     expect((row.patientIdNumber, row.visitId), (null, null));
     expect(row.extractedText, 'UHID: [removed] Hb 13.2 g/dL');
     expect(await repo.readOriginal(old), _fakeFile('old18'), reason: 'the original file is not modified');
+  });
+
+  test('the review trail and unresolved lab rows (v21) round-trip through backup and restore', () async {
+    final src = File(p('src_review.pdf'));
+    await src.writeAsBytes(_fakeFile('review'));
+    await repo.importDocument(
+      sourcePath: src.path,
+      metadata: NewDocumentMetadata(
+        type: DocumentType.labReport,
+        title: 'Synthetic KFT',
+        labResults: const [LabResult(testName: 'BUN', value: '15', unit: 'mg/dL')],
+        unresolvedLabResults: const [LabResult(testName: 'Sodium', value: '138')],
+        fieldReviews: [
+          FieldReview(
+            fieldKey: 'lab:bun#0.value',
+            status: FieldReviewStatus.autoCorrected,
+            originalValue: '1.0',
+            finalValue: '15',
+            method: 'local_verifier:swap',
+            createdAt: DateTime(2026, 10, 1),
+          ),
+        ],
+      ),
+    );
+    final backup = await service.createBackup(_password, outputDir: outDir);
+    for (final d in await repo.watchAll().first) {
+      await repo.delete(d);
+    }
+    await service.applyRestore(await service.prepareRestore(backup, _password));
+    final restored = (await repo.findById((await repo.watchAll().first).single.id))!;
+    expect(restored.labResults.map((l) => l.testName), ['BUN']);
+    expect(restored.unresolvedLabResults.map((l) => l.testName), ['Sodium']);
+    final r = restored.fieldReviews.single;
+    expect((r.fieldKey, r.status, r.originalValue, r.finalValue), ('lab:bun#0.value', FieldReviewStatus.autoCorrected, '1.0', '15'));
   });
 
   test('other details round-trip for any type; identifiers are never in the backup', () async {

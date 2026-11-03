@@ -14,6 +14,7 @@ import '../domain/document_pages.dart';
 import '../domain/document_repository.dart';
 import '../domain/document_similarity.dart';
 import '../domain/document_type.dart';
+import '../domain/field_review.dart';
 import '../domain/follow_up.dart';
 import '../domain/hospital_identifiers.dart';
 import '../domain/medical_details.dart';
@@ -421,8 +422,83 @@ class DriftDocumentRepository implements DocumentRepository, DocumentPagesReposi
     return (await findById(id))!;
   }
 
+  /// Upserts [reviews] of record [documentId] by field key. A key saved
+  /// before keeps its original value and creation time (the first reading
+  /// is never overwritten); everything else is updated. Keys not given are
+  /// kept: the review trail is never deleted while the record exists.
+  Future<void> saveFieldReviews(int documentId, List<FieldReview> reviews) async {
+    if (reviews.isEmpty) return;
+    final now = appNow();
+    for (final r in reviews) {
+      final row = FieldReviewsCompanion.insert(
+        documentId: documentId,
+        fieldKey: r.fieldKey,
+        status: r.status.dbValue,
+        originalValue: Value(r.originalValue),
+        suggestedValue: Value(r.suggestedValue),
+        suggestionSource: Value(r.suggestionSource?.dbValue),
+        finalValue: Value(r.finalValue),
+        evidenceText: Value(r.evidenceText),
+        page: Value(r.page),
+        reason: Value(r.reason),
+        method: Value(r.method),
+        userAction: Value(r.userAction?.dbValue),
+        decidedAt: Value(r.decidedAt),
+        createdAt: r.createdAt ?? now,
+      );
+      await _db.into(_db.fieldReviews).insert(
+            row,
+            onConflict: DoUpdate(
+              (_) => FieldReviewsCompanion(
+                status: row.status,
+                suggestedValue: row.suggestedValue,
+                suggestionSource: row.suggestionSource,
+                finalValue: row.finalValue,
+                evidenceText: row.evidenceText,
+                page: row.page,
+                reason: row.reason,
+                method: row.method,
+                userAction: row.userAction,
+                decidedAt: row.decidedAt,
+              ),
+              target: [_db.fieldReviews.documentId, _db.fieldReviews.fieldKey],
+            ),
+          );
+    }
+  }
+
+  /// The review trail of record [documentId], oldest first.
+  Future<List<FieldReview>> fieldReviewsOf(int documentId) async => [
+        for (final r in await (_db.select(_db.fieldReviews)
+              ..where((t) => t.documentId.equals(documentId))
+              ..orderBy([(t) => OrderingTerm.asc(t.createdAt), (t) => OrderingTerm.asc(t.id)]))
+            .get())
+          _reviewOf(r),
+      ];
+
+  static FieldReview _reviewOf(FieldReviewRow r) => FieldReview(
+        id: r.id,
+        fieldKey: r.fieldKey,
+        status: FieldReviewStatus.fromDb(r.status) ?? FieldReviewStatus.needsReview,
+        originalValue: r.originalValue,
+        suggestedValue: r.suggestedValue,
+        suggestionSource: SuggestionSource.fromDb(r.suggestionSource),
+        finalValue: r.finalValue,
+        evidenceText: r.evidenceText,
+        page: r.page,
+        reason: r.reason,
+        method: r.method,
+        userAction: FieldReviewAction.fromDb(r.userAction),
+        decidedAt: r.decidedAt,
+        createdAt: r.createdAt,
+      );
+
   Future<void> _insertDetails(int id, NewDocumentMetadata m) async {
-    for (final (i, t) in m.labResults.indexed) {
+    // Approved rows first, then the rows left unresolved (approved = false).
+    for (final (i, (t, approved)) in [
+      for (final t in m.labResults) (t, true),
+      for (final t in m.unresolvedLabResults) (t, false),
+    ].indexed) {
       final name = _blankToNull(t.testName);
       if (name == null) continue;
       await _db.into(_db.labResults).insert(LabResultsCompanion.insert(
@@ -435,8 +511,10 @@ class DriftDocumentRepository implements DocumentRepository, DocumentPagesReposi
             flag: Value(_blankToNull(t.flag)),
             method: Value(_blankToNull(t.method)),
             page: Value(t.page),
+            approved: Value(approved),
           ));
     }
+    await saveFieldReviews(id, m.fieldReviews);
     for (final (i, r) in m.referenceSections.indexed) {
       final body = _blankToNull(r.body);
       if (body == null) continue;
@@ -754,6 +832,12 @@ class DriftDocumentRepository implements DocumentRepository, DocumentPagesReposi
               page: Value(shifted(d.page)),
             ));
       }
+      // The other record's review trail moves with it (a key the combined
+      // record already has keeps the combined record's row).
+      await _db.customStatement(
+        'UPDATE OR IGNORE field_reviews SET document_id = ? WHERE document_id = ?',
+        [targetId, otherId],
+      );
       // Reminders, plans and appointments made from the other record now
       // point at the combined one.
       await _db.customStatement('UPDATE reminders SET document_id = ? WHERE document_id = ?', [targetId, otherId]);
@@ -847,6 +931,11 @@ class DriftDocumentRepository implements DocumentRepository, DocumentPagesReposi
           ..orderBy([(t) => OrderingTerm.asc(t.kind), (t) => OrderingTerm.asc(t.position)]))
         .get();
 
+    final reviews = await (_db.select(_db.fieldReviews)
+          ..where((t) => forRows(t.documentId))
+          ..orderBy([(t) => OrderingTerm.asc(t.createdAt), (t) => OrderingTerm.asc(t.id)]))
+        .get();
+
     final pages = await (_db.select(_db.documentPages)
           ..where((t) => forRows(t.documentId))
           ..orderBy([(t) => OrderingTerm.asc(t.position), (t) => OrderingTerm.asc(t.id)]))
@@ -869,6 +958,7 @@ class DriftDocumentRepository implements DocumentRepository, DocumentPagesReposi
     final dischargeByDoc = {for (final r in discharge) r.documentId: r};
     final dischargeItemsByDoc = byDoc(dischargeItems, (r) => r.documentId);
     final pagesByDoc = byDoc(pages, (r) => r.documentId);
+    final reviewsByDoc = byDoc(reviews, (r) => r.documentId);
 
     return [
       for (final row in rows)
@@ -883,9 +973,20 @@ class DriftDocumentRepository implements DocumentRepository, DocumentPagesReposi
           discharge: dischargeByDoc[row.id],
           dischargeItems: dischargeItemsByDoc[row.id] ?? const [],
           pages: pagesByDoc[row.id] ?? const [],
+          reviews: reviewsByDoc[row.id] ?? const [],
         ),
     ];
   }
+
+  static LabResult _labOf(LabResultRow t) => LabResult(
+        testName: t.testName,
+        value: t.value,
+        unit: t.unit,
+        referenceRange: t.referenceRange,
+        flag: t.flag,
+        method: t.method,
+        page: t.page,
+      );
 
   /// The kind of the document date; none without a date.
   static String? _dateKindOrNull(NewDocumentMetadata m) =>
@@ -902,9 +1003,15 @@ class DriftDocumentRepository implements DocumentRepository, DocumentPagesReposi
     DischargeDetailsRow? discharge,
     List<DischargeItemRow> dischargeItems = const [],
     List<DocumentPageRow> pages = const [],
+    List<FieldReviewRow> reviews = const [],
   }) =>
       MedicalDocument(
         id: row.id,
+        fieldReviews: [for (final r in reviews) _reviewOf(r)],
+        unresolvedLabResults: [
+          for (final t in labs)
+            if (!t.approved) _labOf(t),
+        ],
         pages: [
           for (final p in pages)
             DocumentPage(
@@ -955,15 +1062,7 @@ class DriftDocumentRepository implements DocumentRepository, DocumentPagesReposi
         hospitalVisitId: row.hospitalVisitId,
         labResults: [
           for (final t in labs)
-            LabResult(
-              testName: t.testName,
-              value: t.value,
-              unit: t.unit,
-              referenceRange: t.referenceRange,
-              flag: t.flag,
-              method: t.method,
-              page: t.page,
-            ),
+            if (t.approved) _labOf(t),
         ],
         referenceSections: [
           for (final r in refs) ReferenceSection(title: r.title, body: r.body, page: r.page, firstLine: r.firstLine),

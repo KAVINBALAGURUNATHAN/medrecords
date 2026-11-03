@@ -26,6 +26,7 @@ import 'generated/schema_v17.dart' as v17;
 import 'generated/schema_v18.dart' as v18;
 import 'generated/schema_v19.dart' as v19;
 import 'generated/schema_v20.dart' as v20;
+import 'generated/schema_v21.dart' as v21;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -1125,6 +1126,36 @@ void main() {
           (1, 0, 'medical_records/2026/06/a.jpg', 'image', 0, 'h1'),
           (2, 0, '0123456789abcdef0123456789abcdef.pdf', 'pdf', 0, null),
         ]);
+      },
+    );
+  });
+
+  test('migration from v20 to v21 keeps every lab row approved and adds no review rows', () async {
+    const docs = [
+      v20.DocumentsData(
+        id: 1, documentType: 'labReport', title: 'Synthetic KFT', filePath: 'medical_records/2026/10/k.pdf', //
+        fileKind: 'pdf', createdAt: 1790000000,
+      ),
+    ];
+    const labs = [
+      v20.LabResultsData(id: 1, documentId: 1, position: 0, testName: 'BUN', value: '15', unit: 'mg/dL'),
+      v20.LabResultsData(id: 2, documentId: 1, position: 1, testName: 'Creatinine', value: '1.0', unit: 'mg/dL'),
+    ];
+    await verifier.testWithDataIntegrity(
+      oldVersion: 20,
+      newVersion: 21,
+      createOld: v20.DatabaseAtV20.new,
+      createNew: v21.DatabaseAtV21.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insertAll(oldDb.documents, docs);
+        batch.insertAll(oldDb.labResults, labs);
+      },
+      validateItems: (newDb) async {
+        final l = await (newDb.select(newDb.labResults)..orderBy([(r) => OrderingTerm(expression: r.id)])).get();
+        expect(l.map((r) => (r.id, r.testName, r.value, r.unit, r.approved)),
+            [(1, 'BUN', '15', 'mg/dL', 1), (2, 'Creatinine', '1.0', 'mg/dL', 1)]);
+        expect(await newDb.select(newDb.fieldReviews).get(), isEmpty);
       },
     );
   });

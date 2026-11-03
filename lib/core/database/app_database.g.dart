@@ -3888,6 +3888,21 @@ class $LabResultsTable extends LabResults
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _approvedMeta = const VerificationMeta(
+    'approved',
+  );
+  @override
+  late final GeneratedColumn<bool> approved = GeneratedColumn<bool>(
+    'approved',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("approved" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -3900,6 +3915,7 @@ class $LabResultsTable extends LabResults
     flag,
     method,
     page,
+    approved,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3979,6 +3995,12 @@ class $LabResultsTable extends LabResults
         page.isAcceptableOrUnknown(data['page']!, _pageMeta),
       );
     }
+    if (data.containsKey('approved')) {
+      context.handle(
+        _approvedMeta,
+        approved.isAcceptableOrUnknown(data['approved']!, _approvedMeta),
+      );
+    }
     return context;
   }
 
@@ -4028,6 +4050,10 @@ class $LabResultsTable extends LabResults
         DriftSqlType.int,
         data['${effectivePrefix}page'],
       ),
+      approved: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}approved'],
+      )!,
     );
   }
 
@@ -4055,6 +4081,12 @@ class LabResultRow extends DataClass implements Insertable<LabResultRow> {
   /// Page of the original document the row was read from (1-based); null
   /// when unknown (all rows saved before v11). (v11)
   final int? page;
+
+  /// False for a row the user left unresolved on review: kept with its
+  /// record, shown only there, and never used by Test Results, charts,
+  /// the timeline, summaries or reminders. Every row saved before v21 was
+  /// confirmed through the review gate, so it is approved. (v21)
+  final bool approved;
   const LabResultRow({
     required this.id,
     required this.documentId,
@@ -4066,6 +4098,7 @@ class LabResultRow extends DataClass implements Insertable<LabResultRow> {
     this.flag,
     this.method,
     this.page,
+    required this.approved,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -4092,6 +4125,7 @@ class LabResultRow extends DataClass implements Insertable<LabResultRow> {
     if (!nullToAbsent || page != null) {
       map['page'] = Variable<int>(page);
     }
+    map['approved'] = Variable<bool>(approved);
     return map;
   }
 
@@ -4113,6 +4147,7 @@ class LabResultRow extends DataClass implements Insertable<LabResultRow> {
           ? const Value.absent()
           : Value(method),
       page: page == null && nullToAbsent ? const Value.absent() : Value(page),
+      approved: Value(approved),
     );
   }
 
@@ -4132,6 +4167,7 @@ class LabResultRow extends DataClass implements Insertable<LabResultRow> {
       flag: serializer.fromJson<String?>(json['flag']),
       method: serializer.fromJson<String?>(json['method']),
       page: serializer.fromJson<int?>(json['page']),
+      approved: serializer.fromJson<bool>(json['approved']),
     );
   }
   @override
@@ -4148,6 +4184,7 @@ class LabResultRow extends DataClass implements Insertable<LabResultRow> {
       'flag': serializer.toJson<String?>(flag),
       'method': serializer.toJson<String?>(method),
       'page': serializer.toJson<int?>(page),
+      'approved': serializer.toJson<bool>(approved),
     };
   }
 
@@ -4162,6 +4199,7 @@ class LabResultRow extends DataClass implements Insertable<LabResultRow> {
     Value<String?> flag = const Value.absent(),
     Value<String?> method = const Value.absent(),
     Value<int?> page = const Value.absent(),
+    bool? approved,
   }) => LabResultRow(
     id: id ?? this.id,
     documentId: documentId ?? this.documentId,
@@ -4175,6 +4213,7 @@ class LabResultRow extends DataClass implements Insertable<LabResultRow> {
     flag: flag.present ? flag.value : this.flag,
     method: method.present ? method.value : this.method,
     page: page.present ? page.value : this.page,
+    approved: approved ?? this.approved,
   );
   LabResultRow copyWithCompanion(LabResultsCompanion data) {
     return LabResultRow(
@@ -4192,6 +4231,7 @@ class LabResultRow extends DataClass implements Insertable<LabResultRow> {
       flag: data.flag.present ? data.flag.value : this.flag,
       method: data.method.present ? data.method.value : this.method,
       page: data.page.present ? data.page.value : this.page,
+      approved: data.approved.present ? data.approved.value : this.approved,
     );
   }
 
@@ -4207,7 +4247,8 @@ class LabResultRow extends DataClass implements Insertable<LabResultRow> {
           ..write('referenceRange: $referenceRange, ')
           ..write('flag: $flag, ')
           ..write('method: $method, ')
-          ..write('page: $page')
+          ..write('page: $page, ')
+          ..write('approved: $approved')
           ..write(')'))
         .toString();
   }
@@ -4224,6 +4265,7 @@ class LabResultRow extends DataClass implements Insertable<LabResultRow> {
     flag,
     method,
     page,
+    approved,
   );
   @override
   bool operator ==(Object other) =>
@@ -4238,7 +4280,8 @@ class LabResultRow extends DataClass implements Insertable<LabResultRow> {
           other.referenceRange == this.referenceRange &&
           other.flag == this.flag &&
           other.method == this.method &&
-          other.page == this.page);
+          other.page == this.page &&
+          other.approved == this.approved);
 }
 
 class LabResultsCompanion extends UpdateCompanion<LabResultRow> {
@@ -4252,6 +4295,7 @@ class LabResultsCompanion extends UpdateCompanion<LabResultRow> {
   final Value<String?> flag;
   final Value<String?> method;
   final Value<int?> page;
+  final Value<bool> approved;
   const LabResultsCompanion({
     this.id = const Value.absent(),
     this.documentId = const Value.absent(),
@@ -4263,6 +4307,7 @@ class LabResultsCompanion extends UpdateCompanion<LabResultRow> {
     this.flag = const Value.absent(),
     this.method = const Value.absent(),
     this.page = const Value.absent(),
+    this.approved = const Value.absent(),
   });
   LabResultsCompanion.insert({
     this.id = const Value.absent(),
@@ -4275,6 +4320,7 @@ class LabResultsCompanion extends UpdateCompanion<LabResultRow> {
     this.flag = const Value.absent(),
     this.method = const Value.absent(),
     this.page = const Value.absent(),
+    this.approved = const Value.absent(),
   }) : documentId = Value(documentId),
        position = Value(position),
        testName = Value(testName);
@@ -4289,6 +4335,7 @@ class LabResultsCompanion extends UpdateCompanion<LabResultRow> {
     Expression<String>? flag,
     Expression<String>? method,
     Expression<int>? page,
+    Expression<bool>? approved,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -4301,6 +4348,7 @@ class LabResultsCompanion extends UpdateCompanion<LabResultRow> {
       if (flag != null) 'flag': flag,
       if (method != null) 'method': method,
       if (page != null) 'page': page,
+      if (approved != null) 'approved': approved,
     });
   }
 
@@ -4315,6 +4363,7 @@ class LabResultsCompanion extends UpdateCompanion<LabResultRow> {
     Value<String?>? flag,
     Value<String?>? method,
     Value<int?>? page,
+    Value<bool>? approved,
   }) {
     return LabResultsCompanion(
       id: id ?? this.id,
@@ -4327,6 +4376,7 @@ class LabResultsCompanion extends UpdateCompanion<LabResultRow> {
       flag: flag ?? this.flag,
       method: method ?? this.method,
       page: page ?? this.page,
+      approved: approved ?? this.approved,
     );
   }
 
@@ -4363,6 +4413,9 @@ class LabResultsCompanion extends UpdateCompanion<LabResultRow> {
     if (page.present) {
       map['page'] = Variable<int>(page.value);
     }
+    if (approved.present) {
+      map['approved'] = Variable<bool>(approved.value);
+    }
     return map;
   }
 
@@ -4378,7 +4431,8 @@ class LabResultsCompanion extends UpdateCompanion<LabResultRow> {
           ..write('referenceRange: $referenceRange, ')
           ..write('flag: $flag, ')
           ..write('method: $method, ')
-          ..write('page: $page')
+          ..write('page: $page, ')
+          ..write('approved: $approved')
           ..write(')'))
         .toString();
   }
@@ -11944,6 +11998,900 @@ class DocumentPagesCompanion extends UpdateCompanion<DocumentPageRow> {
   }
 }
 
+class $FieldReviewsTable extends FieldReviews
+    with TableInfo<$FieldReviewsTable, FieldReviewRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FieldReviewsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _documentIdMeta = const VerificationMeta(
+    'documentId',
+  );
+  @override
+  late final GeneratedColumn<int> documentId = GeneratedColumn<int>(
+    'document_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES documents (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _fieldKeyMeta = const VerificationMeta(
+    'fieldKey',
+  );
+  @override
+  late final GeneratedColumn<String> fieldKey = GeneratedColumn<String>(
+    'field_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _originalValueMeta = const VerificationMeta(
+    'originalValue',
+  );
+  @override
+  late final GeneratedColumn<String> originalValue = GeneratedColumn<String>(
+    'original_value',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _suggestedValueMeta = const VerificationMeta(
+    'suggestedValue',
+  );
+  @override
+  late final GeneratedColumn<String> suggestedValue = GeneratedColumn<String>(
+    'suggested_value',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _suggestionSourceMeta = const VerificationMeta(
+    'suggestionSource',
+  );
+  @override
+  late final GeneratedColumn<String> suggestionSource = GeneratedColumn<String>(
+    'suggestion_source',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _finalValueMeta = const VerificationMeta(
+    'finalValue',
+  );
+  @override
+  late final GeneratedColumn<String> finalValue = GeneratedColumn<String>(
+    'final_value',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _evidenceTextMeta = const VerificationMeta(
+    'evidenceText',
+  );
+  @override
+  late final GeneratedColumn<String> evidenceText = GeneratedColumn<String>(
+    'evidence_text',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _pageMeta = const VerificationMeta('page');
+  @override
+  late final GeneratedColumn<int> page = GeneratedColumn<int>(
+    'page',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _reasonMeta = const VerificationMeta('reason');
+  @override
+  late final GeneratedColumn<String> reason = GeneratedColumn<String>(
+    'reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _methodMeta = const VerificationMeta('method');
+  @override
+  late final GeneratedColumn<String> method = GeneratedColumn<String>(
+    'method',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _userActionMeta = const VerificationMeta(
+    'userAction',
+  );
+  @override
+  late final GeneratedColumn<String> userAction = GeneratedColumn<String>(
+    'user_action',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _decidedAtMeta = const VerificationMeta(
+    'decidedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> decidedAt = GeneratedColumn<DateTime>(
+    'decided_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    documentId,
+    fieldKey,
+    status,
+    originalValue,
+    suggestedValue,
+    suggestionSource,
+    finalValue,
+    evidenceText,
+    page,
+    reason,
+    method,
+    userAction,
+    decidedAt,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'field_reviews';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FieldReviewRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('document_id')) {
+      context.handle(
+        _documentIdMeta,
+        documentId.isAcceptableOrUnknown(data['document_id']!, _documentIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_documentIdMeta);
+    }
+    if (data.containsKey('field_key')) {
+      context.handle(
+        _fieldKeyMeta,
+        fieldKey.isAcceptableOrUnknown(data['field_key']!, _fieldKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fieldKeyMeta);
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    if (data.containsKey('original_value')) {
+      context.handle(
+        _originalValueMeta,
+        originalValue.isAcceptableOrUnknown(
+          data['original_value']!,
+          _originalValueMeta,
+        ),
+      );
+    }
+    if (data.containsKey('suggested_value')) {
+      context.handle(
+        _suggestedValueMeta,
+        suggestedValue.isAcceptableOrUnknown(
+          data['suggested_value']!,
+          _suggestedValueMeta,
+        ),
+      );
+    }
+    if (data.containsKey('suggestion_source')) {
+      context.handle(
+        _suggestionSourceMeta,
+        suggestionSource.isAcceptableOrUnknown(
+          data['suggestion_source']!,
+          _suggestionSourceMeta,
+        ),
+      );
+    }
+    if (data.containsKey('final_value')) {
+      context.handle(
+        _finalValueMeta,
+        finalValue.isAcceptableOrUnknown(data['final_value']!, _finalValueMeta),
+      );
+    }
+    if (data.containsKey('evidence_text')) {
+      context.handle(
+        _evidenceTextMeta,
+        evidenceText.isAcceptableOrUnknown(
+          data['evidence_text']!,
+          _evidenceTextMeta,
+        ),
+      );
+    }
+    if (data.containsKey('page')) {
+      context.handle(
+        _pageMeta,
+        page.isAcceptableOrUnknown(data['page']!, _pageMeta),
+      );
+    }
+    if (data.containsKey('reason')) {
+      context.handle(
+        _reasonMeta,
+        reason.isAcceptableOrUnknown(data['reason']!, _reasonMeta),
+      );
+    }
+    if (data.containsKey('method')) {
+      context.handle(
+        _methodMeta,
+        method.isAcceptableOrUnknown(data['method']!, _methodMeta),
+      );
+    }
+    if (data.containsKey('user_action')) {
+      context.handle(
+        _userActionMeta,
+        userAction.isAcceptableOrUnknown(data['user_action']!, _userActionMeta),
+      );
+    }
+    if (data.containsKey('decided_at')) {
+      context.handle(
+        _decidedAtMeta,
+        decidedAt.isAcceptableOrUnknown(data['decided_at']!, _decidedAtMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {documentId, fieldKey},
+  ];
+  @override
+  FieldReviewRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FieldReviewRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      documentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}document_id'],
+      )!,
+      fieldKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}field_key'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      originalValue: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}original_value'],
+      ),
+      suggestedValue: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}suggested_value'],
+      ),
+      suggestionSource: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}suggestion_source'],
+      ),
+      finalValue: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}final_value'],
+      ),
+      evidenceText: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}evidence_text'],
+      ),
+      page: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}page'],
+      ),
+      reason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reason'],
+      ),
+      method: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}method'],
+      ),
+      userAction: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_action'],
+      ),
+      decidedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}decided_at'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $FieldReviewsTable createAlias(String alias) {
+    return $FieldReviewsTable(attachedDatabase, alias);
+  }
+}
+
+class FieldReviewRow extends DataClass implements Insertable<FieldReviewRow> {
+  final int id;
+  final int documentId;
+
+  /// Stable key of the value: 'doc.date', 'lab:3.value', 'lab:3.row' (lab
+  /// rows by printed position, as row ids change on every edit).
+  final String fieldKey;
+
+  /// FieldReviewStatus.dbValue
+  final String status;
+
+  /// As first read; never changed after the row is created.
+  final String? originalValue;
+  final String? suggestedValue;
+
+  /// 'rules' / 'cloud' / null.
+  final String? suggestionSource;
+  final String? finalValue;
+
+  /// The line of the document the value (or suggestion) was read from.
+  final String? evidenceText;
+  final int? page;
+
+  /// Short, value-free reason code or text ("swapped_rows", "conflict").
+  final String? reason;
+
+  /// How the value was produced (engine and rule id).
+  final String? method;
+
+  /// FieldReviewAction.dbValue; null when no user action yet.
+  final String? userAction;
+  final DateTime? decidedAt;
+  final DateTime createdAt;
+  const FieldReviewRow({
+    required this.id,
+    required this.documentId,
+    required this.fieldKey,
+    required this.status,
+    this.originalValue,
+    this.suggestedValue,
+    this.suggestionSource,
+    this.finalValue,
+    this.evidenceText,
+    this.page,
+    this.reason,
+    this.method,
+    this.userAction,
+    this.decidedAt,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['document_id'] = Variable<int>(documentId);
+    map['field_key'] = Variable<String>(fieldKey);
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || originalValue != null) {
+      map['original_value'] = Variable<String>(originalValue);
+    }
+    if (!nullToAbsent || suggestedValue != null) {
+      map['suggested_value'] = Variable<String>(suggestedValue);
+    }
+    if (!nullToAbsent || suggestionSource != null) {
+      map['suggestion_source'] = Variable<String>(suggestionSource);
+    }
+    if (!nullToAbsent || finalValue != null) {
+      map['final_value'] = Variable<String>(finalValue);
+    }
+    if (!nullToAbsent || evidenceText != null) {
+      map['evidence_text'] = Variable<String>(evidenceText);
+    }
+    if (!nullToAbsent || page != null) {
+      map['page'] = Variable<int>(page);
+    }
+    if (!nullToAbsent || reason != null) {
+      map['reason'] = Variable<String>(reason);
+    }
+    if (!nullToAbsent || method != null) {
+      map['method'] = Variable<String>(method);
+    }
+    if (!nullToAbsent || userAction != null) {
+      map['user_action'] = Variable<String>(userAction);
+    }
+    if (!nullToAbsent || decidedAt != null) {
+      map['decided_at'] = Variable<DateTime>(decidedAt);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  FieldReviewsCompanion toCompanion(bool nullToAbsent) {
+    return FieldReviewsCompanion(
+      id: Value(id),
+      documentId: Value(documentId),
+      fieldKey: Value(fieldKey),
+      status: Value(status),
+      originalValue: originalValue == null && nullToAbsent
+          ? const Value.absent()
+          : Value(originalValue),
+      suggestedValue: suggestedValue == null && nullToAbsent
+          ? const Value.absent()
+          : Value(suggestedValue),
+      suggestionSource: suggestionSource == null && nullToAbsent
+          ? const Value.absent()
+          : Value(suggestionSource),
+      finalValue: finalValue == null && nullToAbsent
+          ? const Value.absent()
+          : Value(finalValue),
+      evidenceText: evidenceText == null && nullToAbsent
+          ? const Value.absent()
+          : Value(evidenceText),
+      page: page == null && nullToAbsent ? const Value.absent() : Value(page),
+      reason: reason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reason),
+      method: method == null && nullToAbsent
+          ? const Value.absent()
+          : Value(method),
+      userAction: userAction == null && nullToAbsent
+          ? const Value.absent()
+          : Value(userAction),
+      decidedAt: decidedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(decidedAt),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory FieldReviewRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FieldReviewRow(
+      id: serializer.fromJson<int>(json['id']),
+      documentId: serializer.fromJson<int>(json['documentId']),
+      fieldKey: serializer.fromJson<String>(json['fieldKey']),
+      status: serializer.fromJson<String>(json['status']),
+      originalValue: serializer.fromJson<String?>(json['originalValue']),
+      suggestedValue: serializer.fromJson<String?>(json['suggestedValue']),
+      suggestionSource: serializer.fromJson<String?>(json['suggestionSource']),
+      finalValue: serializer.fromJson<String?>(json['finalValue']),
+      evidenceText: serializer.fromJson<String?>(json['evidenceText']),
+      page: serializer.fromJson<int?>(json['page']),
+      reason: serializer.fromJson<String?>(json['reason']),
+      method: serializer.fromJson<String?>(json['method']),
+      userAction: serializer.fromJson<String?>(json['userAction']),
+      decidedAt: serializer.fromJson<DateTime?>(json['decidedAt']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'documentId': serializer.toJson<int>(documentId),
+      'fieldKey': serializer.toJson<String>(fieldKey),
+      'status': serializer.toJson<String>(status),
+      'originalValue': serializer.toJson<String?>(originalValue),
+      'suggestedValue': serializer.toJson<String?>(suggestedValue),
+      'suggestionSource': serializer.toJson<String?>(suggestionSource),
+      'finalValue': serializer.toJson<String?>(finalValue),
+      'evidenceText': serializer.toJson<String?>(evidenceText),
+      'page': serializer.toJson<int?>(page),
+      'reason': serializer.toJson<String?>(reason),
+      'method': serializer.toJson<String?>(method),
+      'userAction': serializer.toJson<String?>(userAction),
+      'decidedAt': serializer.toJson<DateTime?>(decidedAt),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  FieldReviewRow copyWith({
+    int? id,
+    int? documentId,
+    String? fieldKey,
+    String? status,
+    Value<String?> originalValue = const Value.absent(),
+    Value<String?> suggestedValue = const Value.absent(),
+    Value<String?> suggestionSource = const Value.absent(),
+    Value<String?> finalValue = const Value.absent(),
+    Value<String?> evidenceText = const Value.absent(),
+    Value<int?> page = const Value.absent(),
+    Value<String?> reason = const Value.absent(),
+    Value<String?> method = const Value.absent(),
+    Value<String?> userAction = const Value.absent(),
+    Value<DateTime?> decidedAt = const Value.absent(),
+    DateTime? createdAt,
+  }) => FieldReviewRow(
+    id: id ?? this.id,
+    documentId: documentId ?? this.documentId,
+    fieldKey: fieldKey ?? this.fieldKey,
+    status: status ?? this.status,
+    originalValue: originalValue.present
+        ? originalValue.value
+        : this.originalValue,
+    suggestedValue: suggestedValue.present
+        ? suggestedValue.value
+        : this.suggestedValue,
+    suggestionSource: suggestionSource.present
+        ? suggestionSource.value
+        : this.suggestionSource,
+    finalValue: finalValue.present ? finalValue.value : this.finalValue,
+    evidenceText: evidenceText.present ? evidenceText.value : this.evidenceText,
+    page: page.present ? page.value : this.page,
+    reason: reason.present ? reason.value : this.reason,
+    method: method.present ? method.value : this.method,
+    userAction: userAction.present ? userAction.value : this.userAction,
+    decidedAt: decidedAt.present ? decidedAt.value : this.decidedAt,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  FieldReviewRow copyWithCompanion(FieldReviewsCompanion data) {
+    return FieldReviewRow(
+      id: data.id.present ? data.id.value : this.id,
+      documentId: data.documentId.present
+          ? data.documentId.value
+          : this.documentId,
+      fieldKey: data.fieldKey.present ? data.fieldKey.value : this.fieldKey,
+      status: data.status.present ? data.status.value : this.status,
+      originalValue: data.originalValue.present
+          ? data.originalValue.value
+          : this.originalValue,
+      suggestedValue: data.suggestedValue.present
+          ? data.suggestedValue.value
+          : this.suggestedValue,
+      suggestionSource: data.suggestionSource.present
+          ? data.suggestionSource.value
+          : this.suggestionSource,
+      finalValue: data.finalValue.present
+          ? data.finalValue.value
+          : this.finalValue,
+      evidenceText: data.evidenceText.present
+          ? data.evidenceText.value
+          : this.evidenceText,
+      page: data.page.present ? data.page.value : this.page,
+      reason: data.reason.present ? data.reason.value : this.reason,
+      method: data.method.present ? data.method.value : this.method,
+      userAction: data.userAction.present
+          ? data.userAction.value
+          : this.userAction,
+      decidedAt: data.decidedAt.present ? data.decidedAt.value : this.decidedAt,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FieldReviewRow(')
+          ..write('id: $id, ')
+          ..write('documentId: $documentId, ')
+          ..write('fieldKey: $fieldKey, ')
+          ..write('status: $status, ')
+          ..write('originalValue: $originalValue, ')
+          ..write('suggestedValue: $suggestedValue, ')
+          ..write('suggestionSource: $suggestionSource, ')
+          ..write('finalValue: $finalValue, ')
+          ..write('evidenceText: $evidenceText, ')
+          ..write('page: $page, ')
+          ..write('reason: $reason, ')
+          ..write('method: $method, ')
+          ..write('userAction: $userAction, ')
+          ..write('decidedAt: $decidedAt, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    documentId,
+    fieldKey,
+    status,
+    originalValue,
+    suggestedValue,
+    suggestionSource,
+    finalValue,
+    evidenceText,
+    page,
+    reason,
+    method,
+    userAction,
+    decidedAt,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FieldReviewRow &&
+          other.id == this.id &&
+          other.documentId == this.documentId &&
+          other.fieldKey == this.fieldKey &&
+          other.status == this.status &&
+          other.originalValue == this.originalValue &&
+          other.suggestedValue == this.suggestedValue &&
+          other.suggestionSource == this.suggestionSource &&
+          other.finalValue == this.finalValue &&
+          other.evidenceText == this.evidenceText &&
+          other.page == this.page &&
+          other.reason == this.reason &&
+          other.method == this.method &&
+          other.userAction == this.userAction &&
+          other.decidedAt == this.decidedAt &&
+          other.createdAt == this.createdAt);
+}
+
+class FieldReviewsCompanion extends UpdateCompanion<FieldReviewRow> {
+  final Value<int> id;
+  final Value<int> documentId;
+  final Value<String> fieldKey;
+  final Value<String> status;
+  final Value<String?> originalValue;
+  final Value<String?> suggestedValue;
+  final Value<String?> suggestionSource;
+  final Value<String?> finalValue;
+  final Value<String?> evidenceText;
+  final Value<int?> page;
+  final Value<String?> reason;
+  final Value<String?> method;
+  final Value<String?> userAction;
+  final Value<DateTime?> decidedAt;
+  final Value<DateTime> createdAt;
+  const FieldReviewsCompanion({
+    this.id = const Value.absent(),
+    this.documentId = const Value.absent(),
+    this.fieldKey = const Value.absent(),
+    this.status = const Value.absent(),
+    this.originalValue = const Value.absent(),
+    this.suggestedValue = const Value.absent(),
+    this.suggestionSource = const Value.absent(),
+    this.finalValue = const Value.absent(),
+    this.evidenceText = const Value.absent(),
+    this.page = const Value.absent(),
+    this.reason = const Value.absent(),
+    this.method = const Value.absent(),
+    this.userAction = const Value.absent(),
+    this.decidedAt = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  FieldReviewsCompanion.insert({
+    this.id = const Value.absent(),
+    required int documentId,
+    required String fieldKey,
+    required String status,
+    this.originalValue = const Value.absent(),
+    this.suggestedValue = const Value.absent(),
+    this.suggestionSource = const Value.absent(),
+    this.finalValue = const Value.absent(),
+    this.evidenceText = const Value.absent(),
+    this.page = const Value.absent(),
+    this.reason = const Value.absent(),
+    this.method = const Value.absent(),
+    this.userAction = const Value.absent(),
+    this.decidedAt = const Value.absent(),
+    required DateTime createdAt,
+  }) : documentId = Value(documentId),
+       fieldKey = Value(fieldKey),
+       status = Value(status),
+       createdAt = Value(createdAt);
+  static Insertable<FieldReviewRow> custom({
+    Expression<int>? id,
+    Expression<int>? documentId,
+    Expression<String>? fieldKey,
+    Expression<String>? status,
+    Expression<String>? originalValue,
+    Expression<String>? suggestedValue,
+    Expression<String>? suggestionSource,
+    Expression<String>? finalValue,
+    Expression<String>? evidenceText,
+    Expression<int>? page,
+    Expression<String>? reason,
+    Expression<String>? method,
+    Expression<String>? userAction,
+    Expression<DateTime>? decidedAt,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (documentId != null) 'document_id': documentId,
+      if (fieldKey != null) 'field_key': fieldKey,
+      if (status != null) 'status': status,
+      if (originalValue != null) 'original_value': originalValue,
+      if (suggestedValue != null) 'suggested_value': suggestedValue,
+      if (suggestionSource != null) 'suggestion_source': suggestionSource,
+      if (finalValue != null) 'final_value': finalValue,
+      if (evidenceText != null) 'evidence_text': evidenceText,
+      if (page != null) 'page': page,
+      if (reason != null) 'reason': reason,
+      if (method != null) 'method': method,
+      if (userAction != null) 'user_action': userAction,
+      if (decidedAt != null) 'decided_at': decidedAt,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  FieldReviewsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? documentId,
+    Value<String>? fieldKey,
+    Value<String>? status,
+    Value<String?>? originalValue,
+    Value<String?>? suggestedValue,
+    Value<String?>? suggestionSource,
+    Value<String?>? finalValue,
+    Value<String?>? evidenceText,
+    Value<int?>? page,
+    Value<String?>? reason,
+    Value<String?>? method,
+    Value<String?>? userAction,
+    Value<DateTime?>? decidedAt,
+    Value<DateTime>? createdAt,
+  }) {
+    return FieldReviewsCompanion(
+      id: id ?? this.id,
+      documentId: documentId ?? this.documentId,
+      fieldKey: fieldKey ?? this.fieldKey,
+      status: status ?? this.status,
+      originalValue: originalValue ?? this.originalValue,
+      suggestedValue: suggestedValue ?? this.suggestedValue,
+      suggestionSource: suggestionSource ?? this.suggestionSource,
+      finalValue: finalValue ?? this.finalValue,
+      evidenceText: evidenceText ?? this.evidenceText,
+      page: page ?? this.page,
+      reason: reason ?? this.reason,
+      method: method ?? this.method,
+      userAction: userAction ?? this.userAction,
+      decidedAt: decidedAt ?? this.decidedAt,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (documentId.present) {
+      map['document_id'] = Variable<int>(documentId.value);
+    }
+    if (fieldKey.present) {
+      map['field_key'] = Variable<String>(fieldKey.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (originalValue.present) {
+      map['original_value'] = Variable<String>(originalValue.value);
+    }
+    if (suggestedValue.present) {
+      map['suggested_value'] = Variable<String>(suggestedValue.value);
+    }
+    if (suggestionSource.present) {
+      map['suggestion_source'] = Variable<String>(suggestionSource.value);
+    }
+    if (finalValue.present) {
+      map['final_value'] = Variable<String>(finalValue.value);
+    }
+    if (evidenceText.present) {
+      map['evidence_text'] = Variable<String>(evidenceText.value);
+    }
+    if (page.present) {
+      map['page'] = Variable<int>(page.value);
+    }
+    if (reason.present) {
+      map['reason'] = Variable<String>(reason.value);
+    }
+    if (method.present) {
+      map['method'] = Variable<String>(method.value);
+    }
+    if (userAction.present) {
+      map['user_action'] = Variable<String>(userAction.value);
+    }
+    if (decidedAt.present) {
+      map['decided_at'] = Variable<DateTime>(decidedAt.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FieldReviewsCompanion(')
+          ..write('id: $id, ')
+          ..write('documentId: $documentId, ')
+          ..write('fieldKey: $fieldKey, ')
+          ..write('status: $status, ')
+          ..write('originalValue: $originalValue, ')
+          ..write('suggestedValue: $suggestedValue, ')
+          ..write('suggestionSource: $suggestionSource, ')
+          ..write('finalValue: $finalValue, ')
+          ..write('evidenceText: $evidenceText, ')
+          ..write('page: $page, ')
+          ..write('reason: $reason, ')
+          ..write('method: $method, ')
+          ..write('userAction: $userAction, ')
+          ..write('decidedAt: $decidedAt, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -11970,6 +12918,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $AppointmentsTable appointments = $AppointmentsTable(this);
   late final $DoseLogTable doseLog = $DoseLogTable(this);
   late final $DocumentPagesTable documentPages = $DocumentPagesTable(this);
+  late final $FieldReviewsTable fieldReviews = $FieldReviewsTable(this);
   late final Index hospitalVisitsPersonIdIdx = Index(
     'hospital_visits_person_id_idx',
     'CREATE INDEX hospital_visits_person_id_idx ON hospital_visits (person_id)',
@@ -12070,6 +13019,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'document_pages_document_id_idx',
     'CREATE INDEX document_pages_document_id_idx ON document_pages (document_id, position)',
   );
+  late final Index fieldReviewsDocumentIdIdx = Index(
+    'field_reviews_document_id_idx',
+    'CREATE INDEX field_reviews_document_id_idx ON field_reviews (document_id)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -12093,6 +13046,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     appointments,
     doseLog,
     documentPages,
+    fieldReviews,
     hospitalVisitsPersonIdIdx,
     hospitalVisitsHospitalIdIdx,
     hospitalVisitsPersonDateIdx,
@@ -12118,6 +13072,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     doseLogScheduledAtIdx,
     doseLogPersonIdIdx,
     documentPagesDocumentIdIdx,
+    fieldReviewsDocumentIdIdx,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -12302,6 +13257,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('document_pages', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'documents',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('field_reviews', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -14745,6 +15707,24 @@ final class $$DocumentsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$FieldReviewsTable, List<FieldReviewRow>>
+  _fieldReviewsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.fieldReviews,
+    aliasName: 'documents__id__field_reviews__document_id',
+  );
+
+  $$FieldReviewsTableProcessedTableManager get fieldReviewsRefs {
+    final manager = $$FieldReviewsTableTableManager(
+      $_db,
+      $_db.fieldReviews,
+    ).filter((f) => f.documentId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_fieldReviewsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$DocumentsTableFilterComposer
@@ -15281,6 +16261,31 @@ class $$DocumentsTableFilterComposer
           }) => $$DocumentPagesTableFilterComposer(
             $db: $db,
             $table: $db.documentPages,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> fieldReviewsRefs(
+    Expression<bool> Function($$FieldReviewsTableFilterComposer f) f,
+  ) {
+    final $$FieldReviewsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.fieldReviews,
+      getReferencedColumn: (t) => t.documentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FieldReviewsTableFilterComposer(
+            $db: $db,
+            $table: $db.fieldReviews,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -16058,6 +17063,31 @@ class $$DocumentsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> fieldReviewsRefs<T extends Object>(
+    Expression<T> Function($$FieldReviewsTableAnnotationComposer a) f,
+  ) {
+    final $$FieldReviewsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.fieldReviews,
+      getReferencedColumn: (t) => t.documentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FieldReviewsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.fieldReviews,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$DocumentsTableTableManager
@@ -16089,6 +17119,7 @@ class $$DocumentsTableTableManager
             bool remindersRefs,
             bool appointmentsRefs,
             bool documentPagesRefs,
+            bool fieldReviewsRefs,
           })
         > {
   $$DocumentsTableTableManager(_$AppDatabase db, $DocumentsTable table)
@@ -16279,6 +17310,7 @@ class $$DocumentsTableTableManager
                 remindersRefs = false,
                 appointmentsRefs = false,
                 documentPagesRefs = false,
+                fieldReviewsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -16295,6 +17327,7 @@ class $$DocumentsTableTableManager
                     if (remindersRefs) db.reminders,
                     if (appointmentsRefs) db.appointments,
                     if (documentPagesRefs) db.documentPages,
+                    if (fieldReviewsRefs) db.fieldReviews,
                   ],
                   addJoins:
                       <
@@ -16602,6 +17635,27 @@ class $$DocumentsTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (fieldReviewsRefs)
+                        await $_getPrefetchedData<
+                          DocumentRow,
+                          $DocumentsTable,
+                          FieldReviewRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$DocumentsTableReferences
+                              ._fieldReviewsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$DocumentsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).fieldReviewsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.documentId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -16638,6 +17692,7 @@ typedef $$DocumentsTableProcessedTableManager =
         bool remindersRefs,
         bool appointmentsRefs,
         bool documentPagesRefs,
+        bool fieldReviewsRefs,
       })
     >;
 typedef $$ReferenceSectionsTableCreateCompanionBuilder =
@@ -17033,6 +18088,7 @@ typedef $$LabResultsTableCreateCompanionBuilder = LabResultsCompanion Function({
   Value<String?> flag,
   Value<String?> method,
   Value<int?> page,
+  Value<bool> approved,
 });
 typedef $$LabResultsTableUpdateCompanionBuilder = LabResultsCompanion Function({
   Value<int> id,
@@ -17045,6 +18101,7 @@ typedef $$LabResultsTableUpdateCompanionBuilder = LabResultsCompanion Function({
   Value<String?> flag,
   Value<String?> method,
   Value<int?> page,
+  Value<bool> approved,
 });
 
 final class $$LabResultsTableReferences
@@ -17120,6 +18177,11 @@ class $$LabResultsTableFilterComposer
 
   ColumnFilters<int> get page => $composableBuilder(
     column: $table.page,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get approved => $composableBuilder(
+    column: $table.approved,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -17201,6 +18263,11 @@ class $$LabResultsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get approved => $composableBuilder(
+    column: $table.approved,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$DocumentsTableOrderingComposer get documentId {
     final $$DocumentsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -17262,6 +18329,9 @@ class $$LabResultsTableAnnotationComposer
 
   GeneratedColumn<int> get page =>
       $composableBuilder(column: $table.page, builder: (column) => column);
+
+  GeneratedColumn<bool> get approved =>
+      $composableBuilder(column: $table.approved, builder: (column) => column);
 
   $$DocumentsTableAnnotationComposer get documentId {
     final $$DocumentsTableAnnotationComposer composer = $composerBuilder(
@@ -17325,6 +18395,7 @@ class $$LabResultsTableTableManager
                 Value<String?> flag = const Value.absent(),
                 Value<String?> method = const Value.absent(),
                 Value<int?> page = const Value.absent(),
+                Value<bool> approved = const Value.absent(),
               }) => LabResultsCompanion(
                 id: id,
                 documentId: documentId,
@@ -17336,6 +18407,7 @@ class $$LabResultsTableTableManager
                 flag: flag,
                 method: method,
                 page: page,
+                approved: approved,
               ),
           createCompanionCallback:
               ({
@@ -17349,6 +18421,7 @@ class $$LabResultsTableTableManager
                 Value<String?> flag = const Value.absent(),
                 Value<String?> method = const Value.absent(),
                 Value<int?> page = const Value.absent(),
+                Value<bool> approved = const Value.absent(),
               }) => LabResultsCompanion.insert(
                 id: id,
                 documentId: documentId,
@@ -17360,6 +18433,7 @@ class $$LabResultsTableTableManager
                 flag: flag,
                 method: method,
                 page: page,
+                approved: approved,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -23041,6 +24115,517 @@ typedef $$DocumentPagesTableProcessedTableManager =
       DocumentPageRow,
       PrefetchHooks Function({bool documentId})
     >;
+typedef $$FieldReviewsTableCreateCompanionBuilder =
+    FieldReviewsCompanion Function({
+      Value<int> id,
+      required int documentId,
+      required String fieldKey,
+      required String status,
+      Value<String?> originalValue,
+      Value<String?> suggestedValue,
+      Value<String?> suggestionSource,
+      Value<String?> finalValue,
+      Value<String?> evidenceText,
+      Value<int?> page,
+      Value<String?> reason,
+      Value<String?> method,
+      Value<String?> userAction,
+      Value<DateTime?> decidedAt,
+      required DateTime createdAt,
+    });
+typedef $$FieldReviewsTableUpdateCompanionBuilder =
+    FieldReviewsCompanion Function({
+      Value<int> id,
+      Value<int> documentId,
+      Value<String> fieldKey,
+      Value<String> status,
+      Value<String?> originalValue,
+      Value<String?> suggestedValue,
+      Value<String?> suggestionSource,
+      Value<String?> finalValue,
+      Value<String?> evidenceText,
+      Value<int?> page,
+      Value<String?> reason,
+      Value<String?> method,
+      Value<String?> userAction,
+      Value<DateTime?> decidedAt,
+      Value<DateTime> createdAt,
+    });
+
+final class $$FieldReviewsTableReferences
+    extends BaseReferences<_$AppDatabase, $FieldReviewsTable, FieldReviewRow> {
+  $$FieldReviewsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $DocumentsTable _documentIdTable(_$AppDatabase db) =>
+      db.documents.createAlias('field_reviews__document_id__documents__id');
+
+  $$DocumentsTableProcessedTableManager get documentId {
+    final $_column = $_itemColumn<int>('document_id')!;
+
+    final manager = $$DocumentsTableTableManager(
+      $_db,
+      $_db.documents,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_documentIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$FieldReviewsTableFilterComposer
+    extends Composer<_$AppDatabase, $FieldReviewsTable> {
+  $$FieldReviewsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fieldKey => $composableBuilder(
+    column: $table.fieldKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get originalValue => $composableBuilder(
+    column: $table.originalValue,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get suggestedValue => $composableBuilder(
+    column: $table.suggestedValue,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get suggestionSource => $composableBuilder(
+    column: $table.suggestionSource,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get finalValue => $composableBuilder(
+    column: $table.finalValue,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get evidenceText => $composableBuilder(
+    column: $table.evidenceText,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get page => $composableBuilder(
+    column: $table.page,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reason => $composableBuilder(
+    column: $table.reason,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get method => $composableBuilder(
+    column: $table.method,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userAction => $composableBuilder(
+    column: $table.userAction,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get decidedAt => $composableBuilder(
+    column: $table.decidedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$DocumentsTableFilterComposer get documentId {
+    final $$DocumentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableFilterComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$FieldReviewsTableOrderingComposer
+    extends Composer<_$AppDatabase, $FieldReviewsTable> {
+  $$FieldReviewsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fieldKey => $composableBuilder(
+    column: $table.fieldKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get originalValue => $composableBuilder(
+    column: $table.originalValue,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get suggestedValue => $composableBuilder(
+    column: $table.suggestedValue,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get suggestionSource => $composableBuilder(
+    column: $table.suggestionSource,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get finalValue => $composableBuilder(
+    column: $table.finalValue,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get evidenceText => $composableBuilder(
+    column: $table.evidenceText,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get page => $composableBuilder(
+    column: $table.page,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reason => $composableBuilder(
+    column: $table.reason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get method => $composableBuilder(
+    column: $table.method,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userAction => $composableBuilder(
+    column: $table.userAction,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get decidedAt => $composableBuilder(
+    column: $table.decidedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$DocumentsTableOrderingComposer get documentId {
+    final $$DocumentsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableOrderingComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$FieldReviewsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $FieldReviewsTable> {
+  $$FieldReviewsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get fieldKey =>
+      $composableBuilder(column: $table.fieldKey, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get originalValue => $composableBuilder(
+    column: $table.originalValue,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get suggestedValue => $composableBuilder(
+    column: $table.suggestedValue,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get suggestionSource => $composableBuilder(
+    column: $table.suggestionSource,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get finalValue => $composableBuilder(
+    column: $table.finalValue,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get evidenceText => $composableBuilder(
+    column: $table.evidenceText,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get page =>
+      $composableBuilder(column: $table.page, builder: (column) => column);
+
+  GeneratedColumn<String> get reason =>
+      $composableBuilder(column: $table.reason, builder: (column) => column);
+
+  GeneratedColumn<String> get method =>
+      $composableBuilder(column: $table.method, builder: (column) => column);
+
+  GeneratedColumn<String> get userAction => $composableBuilder(
+    column: $table.userAction,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get decidedAt =>
+      $composableBuilder(column: $table.decidedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$DocumentsTableAnnotationComposer get documentId {
+    final $$DocumentsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$FieldReviewsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $FieldReviewsTable,
+          FieldReviewRow,
+          $$FieldReviewsTableFilterComposer,
+          $$FieldReviewsTableOrderingComposer,
+          $$FieldReviewsTableAnnotationComposer,
+          $$FieldReviewsTableCreateCompanionBuilder,
+          $$FieldReviewsTableUpdateCompanionBuilder,
+          (FieldReviewRow, $$FieldReviewsTableReferences),
+          FieldReviewRow,
+          PrefetchHooks Function({bool documentId})
+        > {
+  $$FieldReviewsTableTableManager(_$AppDatabase db, $FieldReviewsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FieldReviewsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FieldReviewsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$FieldReviewsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> documentId = const Value.absent(),
+                Value<String> fieldKey = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String?> originalValue = const Value.absent(),
+                Value<String?> suggestedValue = const Value.absent(),
+                Value<String?> suggestionSource = const Value.absent(),
+                Value<String?> finalValue = const Value.absent(),
+                Value<String?> evidenceText = const Value.absent(),
+                Value<int?> page = const Value.absent(),
+                Value<String?> reason = const Value.absent(),
+                Value<String?> method = const Value.absent(),
+                Value<String?> userAction = const Value.absent(),
+                Value<DateTime?> decidedAt = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => FieldReviewsCompanion(
+                id: id,
+                documentId: documentId,
+                fieldKey: fieldKey,
+                status: status,
+                originalValue: originalValue,
+                suggestedValue: suggestedValue,
+                suggestionSource: suggestionSource,
+                finalValue: finalValue,
+                evidenceText: evidenceText,
+                page: page,
+                reason: reason,
+                method: method,
+                userAction: userAction,
+                decidedAt: decidedAt,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int documentId,
+                required String fieldKey,
+                required String status,
+                Value<String?> originalValue = const Value.absent(),
+                Value<String?> suggestedValue = const Value.absent(),
+                Value<String?> suggestionSource = const Value.absent(),
+                Value<String?> finalValue = const Value.absent(),
+                Value<String?> evidenceText = const Value.absent(),
+                Value<int?> page = const Value.absent(),
+                Value<String?> reason = const Value.absent(),
+                Value<String?> method = const Value.absent(),
+                Value<String?> userAction = const Value.absent(),
+                Value<DateTime?> decidedAt = const Value.absent(),
+                required DateTime createdAt,
+              }) => FieldReviewsCompanion.insert(
+                id: id,
+                documentId: documentId,
+                fieldKey: fieldKey,
+                status: status,
+                originalValue: originalValue,
+                suggestedValue: suggestedValue,
+                suggestionSource: suggestionSource,
+                finalValue: finalValue,
+                evidenceText: evidenceText,
+                page: page,
+                reason: reason,
+                method: method,
+                userAction: userAction,
+                decidedAt: decidedAt,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$FieldReviewsTable, FieldReviewRow>(table),
+                  $$FieldReviewsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({documentId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (documentId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.documentId,
+                        referencedTable: $$FieldReviewsTableReferences
+                            ._documentIdTable(db),
+                        referencedColumn: $$FieldReviewsTableReferences
+                            ._documentIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$FieldReviewsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $FieldReviewsTable,
+      FieldReviewRow,
+      $$FieldReviewsTableFilterComposer,
+      $$FieldReviewsTableOrderingComposer,
+      $$FieldReviewsTableAnnotationComposer,
+      $$FieldReviewsTableCreateCompanionBuilder,
+      $$FieldReviewsTableUpdateCompanionBuilder,
+      (FieldReviewRow, $$FieldReviewsTableReferences),
+      FieldReviewRow,
+      PrefetchHooks Function({bool documentId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -23081,4 +24666,6 @@ class $AppDatabaseManager {
       $$DoseLogTableTableManager(_db, _db.doseLog);
   $$DocumentPagesTableTableManager get documentPages =>
       $$DocumentPagesTableTableManager(_db, _db.documentPages);
+  $$FieldReviewsTableTableManager get fieldReviews =>
+      $$FieldReviewsTableTableManager(_db, _db.fieldReviews);
 }

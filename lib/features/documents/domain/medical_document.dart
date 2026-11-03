@@ -1,6 +1,7 @@
 import '../../people/domain/patient_identity.dart';
 import 'document_date_kind.dart';
 import 'document_type.dart';
+import 'field_review.dart';
 import 'follow_up.dart';
 import 'medical_details.dart';
 
@@ -96,9 +97,23 @@ class MedicalDocument {
     this.discharge,
     this.otherDetails = const [],
     this.pages = const [],
+    this.unresolvedLabResults = const [],
+    this.fieldReviews = const [],
   });
 
   final int id;
+
+  /// Lab rows the user left unresolved on review (v21): kept with the
+  /// record and shown only on it. Never in [labResults], so Test Results,
+  /// charts, the timeline, summaries and reminders never use them.
+  final List<LabResult> unresolvedLabResults;
+
+  /// Review trail of the record's values (v21); empty for values that
+  /// passed and for every record saved before v21.
+  final List<FieldReview> fieldReviews;
+
+  /// Values still waiting for the user (open reviews and unresolved rows).
+  int get openReviewCount => fieldReviews.where((r) => r.status.isOpen).length;
 
   /// The pages of the record in order (v20); page 1 is [fileRef]. Empty
   /// when not loaded (then the record is shown as its one file).
@@ -272,7 +287,16 @@ class NewDocumentMetadata {
     this.otherDetails = const [],
     this.identity,
     this.sharedFileConfirmed = false,
+    this.unresolvedLabResults = const [],
+    this.fieldReviews = const [],
   });
+
+  /// Lab rows the user left unresolved (saved with approved = false). (v21)
+  final List<LabResult> unresolvedLabResults;
+
+  /// Review trail to save with the record, upserted by field key; an
+  /// existing row keeps its original value and creation time. (v21)
+  final List<FieldReview> fieldReviews;
 
   final DocumentType type;
   final String title;
