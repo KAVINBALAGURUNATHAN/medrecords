@@ -184,6 +184,36 @@ void main() {
     expect(v.tests.any((t) => t.name.toLowerCase().contains('glucose')), isFalse);
   });
 
+  test('Health Insights overview and changes: approved rows only, counted per report', () async {
+    final d1 = await save('Synthetic Panel', DateTime(2026, 3, 10), report1, person: amma, hash: 'synthetic-h1');
+    final d2 = await save('Synthetic Follow-up', DateTime(2026, 9, 10), report2,
+        person: amma, hash: 'synthetic-h2', unresolvedLabs: unresolved);
+    await save('Synthetic Panel', DateTime(2026, 10, 1), const [
+      LabResult(testName: 'Creatinine', value: '4.4', unit: 'mg/dL', referenceRange: '0.6 - 1.1'),
+    ], person: appa, hash: 'synthetic-h3');
+
+    final v = await health(amma);
+    expect(v.overview.reports, 2);
+    expect(v.overview.tests, 10, reason: 'the unresolved glucose is not counted');
+    expect(v.overview.latestDate, DateTime(2026, 9, 10));
+    // Latest creatinine 1.3 > its own 1.2; hemoglobin 11.1 < 12. The marker
+    // without a printed range is never counted.
+    expect(v.overview.outsideRange, 2);
+    expect(v.outOfRange.map((t) => t.name), containsAll(['Creatinine', 'Hemoglobin']));
+    // Changes: creatinine, hemoglobin and TSH are on both dated reports.
+    expect(v.changes.map((t) => t.key).toSet(), {
+      for (final n in ['Creatinine', 'Hemoglobin', 'TSH']) testOf(v, n).key,
+    });
+    final c = testOf(v, 'Creatinine').comparable;
+    expect(c.map((e) => e.document.id), [d1.id, d2.id], reason: 'oldest first, each linked to its report');
+    expect(testOf(v, 'Urea').trend, isNull, reason: 'one measurement: no chart');
+
+    final his = await health(appa);
+    expect(his.overview.reports, 1);
+    expect(his.overview.tests, 1);
+    expect(his.changes, isEmpty);
+  });
+
   test("another person's results never appear", () async {
     await save('Synthetic Panel', DateTime(2026, 3, 10), report1, person: amma, hash: 'synthetic-h1');
     await save('Synthetic Panel', DateTime(2026, 10, 1), const [
