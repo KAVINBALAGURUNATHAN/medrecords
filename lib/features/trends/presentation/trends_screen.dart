@@ -16,16 +16,20 @@ import '../../people/domain/person.dart';
 import '../../people/presentation/active_person_widgets.dart';
 import '../domain/test_groups.dart';
 import '../domain/test_summary.dart';
+import 'health_insights_widgets.dart';
 import 'medicines_taken_view.dart';
 import 'test_result_widgets.dart';
 import '../../../l10n/l10n.dart';
 
-/// Health -> Health Insights: how one person's measured values changed. One
-/// card per test (latest value and unit, its date, number of results),
-/// grouped by body area (collapsible, most recently tested first). Each
-/// test opens its full history and chart; each result opens its source
-/// report in Records. Whole reports are browsed in Records and dates in
-/// Timeline, not here. Values are shown as written, never interpreted.
+/// Health -> Health Insights: one person's measurements as data, not as
+/// documents. A compact overview (reports, tests, latest report date,
+/// tests outside their own report's range), results outside their report's
+/// range, changes over time (tests with numeric results on two or more
+/// dates), then the latest result of every test grouped by body area
+/// (collapsible). Each test opens its full history and chart; each result
+/// opens its source report in Records. Whole reports are browsed in
+/// Records and dates in Timeline, not here. Values are shown as written,
+/// never interpreted.
 class TrendsScreen extends StatefulWidget {
   const TrendsScreen({super.key, this.initialPerson});
 
@@ -129,6 +133,13 @@ class _TrendsScreenState extends State<TrendsScreen> with ActivePersonState {
         builder: (_) => TestResultDetailScreen(testKey: t.key, person: person),
       ));
 
+  /// [person]'s name, when it is one family member.
+  String? _nameOf(List<Person>? people, PersonFilter person) {
+    final id = person.personId;
+    if (people == null || id == null) return null;
+    return people.where((p) => p.id == id).firstOrNull?.name;
+  }
+
   /// The person actually shown.
   PersonFilter _effective(List<Person>? people) {
     if (people == null) return PersonFilter.all; // no family members feature
@@ -174,7 +185,7 @@ class _TrendsScreenState extends State<TrendsScreen> with ActivePersonState {
           title: Text(context.l10n.trendsTitle),
           bottom: TabBar(
             tabs: [
-              Tab(icon: const Icon(AppIcons.showChart), text: context.l10n.trendsTestResultsTab, iconMargin: const EdgeInsets.only(bottom: 2)),
+              Tab(icon: const Icon(AppIcons.insights), text: context.l10n.trendsTestResultsTab, iconMargin: const EdgeInsets.only(bottom: 2)),
               Tab(
                 icon: const Icon(AppIcons.medication),
                 text: context.l10n.trendsMedicinesTakenTab,
@@ -231,7 +242,7 @@ class _TrendsScreenState extends State<TrendsScreen> with ActivePersonState {
                             onPressed: () => startAddRecordFlow(context),
                           ),
                         )
-                      : _resultsList(context, view, person),
+                      : _resultsList(context, view, person, _nameOf(people, person)),
                 ),
                 const SafeArea(
                   top: false,
@@ -245,7 +256,7 @@ class _TrendsScreenState extends State<TrendsScreen> with ActivePersonState {
     );
   }
 
-  Widget _resultsList(BuildContext context, TestResultsView view, PersonFilter person) {
+  Widget _resultsList(BuildContext context, TestResultsView view, PersonFilter person, String? personName) {
     final l = context.l10n;
     // Display names shared by two tests (other unit or specimen) get a
     // line saying which one it is.
@@ -253,9 +264,19 @@ class _TrendsScreenState extends State<TrendsScreen> with ActivePersonState {
     for (final t in view.tests) {
       nameCounts.update(t.name.toLowerCase(), (n) => n + 1, ifAbsent: () => 1);
     }
+    bool showWhich(TestSummary t) => (nameCounts[t.name.toLowerCase()] ?? 0) > 1;
     final nothing = view.tests.isEmpty;
+    final overview = view.overview;
     final items = <WidgetBuilder>[
       (_) => _filters(context),
+      if (overview.reports > 0) (_) => InsightsOverview(overview: overview),
+      // One report: nothing to compare yet, said once.
+      if (!nothing && overview.reports == 1)
+        (_) => Padding(
+              key: const ValueKey('oneReportNote'),
+              padding: const EdgeInsets.only(top: AppSpacing.md),
+              child: InsightsNote(personName == null ? l.trendsOneReportNoteNoName : l.trendsOneReportNote(personName)),
+            ),
       if (nothing)
         (_) => Padding(
               padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
@@ -266,19 +287,37 @@ class _TrendsScreenState extends State<TrendsScreen> with ActivePersonState {
                 action: SecondaryButton(label: l.trendsClearFilters, icon: AppIcons.close, onPressed: _clearFilters),
               ),
             ),
+      if (view.outOfRange.isNotEmpty) ...[
+        (_) => InsightsSectionTitle(l.trendsOutsideTitle, hint: l.trendsOutsideHint),
+        (_) => InsightsCard(
+              key: const ValueKey('outsideRangeSection'),
+              children: [
+                for (final t in view.outOfRange)
+                  OutsideRangeRow(key: ValueKey('outside-${t.key}'), summary: t, onOpen: () => _openTest(context, t, person)),
+              ],
+            ),
+      ],
+      if (view.changes.isNotEmpty) ...[
+        (_) => InsightsSectionTitle(l.trendsChangesTitle, hint: l.trendsChangesHint),
+        (_) => InsightsCard(
+              key: const ValueKey('changesSection'),
+              children: [
+                for (final t in view.changes)
+                  ChangeOverTimeTile(key: ValueKey('change-${t.key}'), summary: t, onOpen: () => _openTest(context, t, person)),
+              ],
+            ),
+      ],
+      if (!nothing) (_) => InsightsSectionTitle(l.trendsLatestResultsTitle),
       for (final section in view.groups)
-        (_) => Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-              child: TestGroupView(
-                section: section,
-                expanded: _isExpanded(view, section),
-                onToggle: () => _toggle(view, section),
-                cardBuilder: (context, t) => TestSummaryCard(
-                  key: ValueKey('test-${t.key}'),
-                  summary: t,
-                  showWhich: (nameCounts[t.name.toLowerCase()] ?? 0) > 1,
-                  onOpen: () => _openTest(context, t, person),
-                ),
+        (_) => TestGroupView(
+              section: section,
+              expanded: _isExpanded(view, section),
+              onToggle: () => _toggle(view, section),
+              cardBuilder: (context, t) => LatestResultRow(
+                key: ValueKey('test-${t.key}'),
+                summary: t,
+                showWhich: showWhich(t),
+                onOpen: () => _openTest(context, t, person),
               ),
             ),
       if (!nothing) (_) => const TrendsFootnote(),

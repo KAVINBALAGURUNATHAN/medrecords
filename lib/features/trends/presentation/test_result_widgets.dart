@@ -12,6 +12,7 @@ import '../../records/presentation/record_labels.dart' show dateKindLabel;
 import '../domain/lab_values.dart';
 import '../domain/test_groups.dart';
 import '../domain/test_summary.dart';
+import 'health_insights_widgets.dart';
 import 'trend_chart.dart';
 import '../../../l10n/l10n.dart';
 
@@ -43,7 +44,7 @@ String _date(BuildContext context, DateTime? d) =>
 
 /// "Specimen: Urine", or the unit, saying which of two tests with the same
 /// name this is; null for a urine-free test without a unit.
-String? _whichText(AppLocalizations l, TestSummary t) => t.specimen != null
+String? whichTestText(AppLocalizations l, TestSummary t) => t.specimen != null
     ? l.trendsSpecimen('${t.specimen![0].toUpperCase()}${t.specimen!.substring(1)}')
     : t.unit == null
         ? null
@@ -76,98 +77,6 @@ class _ResultValue extends StatelessWidget {
         ),
         if (out) RangeBadge(position!),
       ],
-    );
-  }
-}
-
-/// One test: name, latest value and unit, its report date ("Date not
-/// known" without one), "Within range" / High / Low only when the latest
-/// value and its own report's printed range are plain numbers
-/// ([rangePositionOf]), and how many results there are. Tapping opens its
-/// history. Nothing else is compared or interpreted here.
-class TestSummaryCard extends StatelessWidget {
-  const TestSummaryCard({super.key, required this.summary, required this.onOpen, this.showWhich = false});
-
-  final TestSummary summary;
-  final VoidCallback onOpen;
-
-  /// Another test has the same name (other unit or specimen): say which.
-  final bool showWhich;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final l = context.l10n;
-    final muted = theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary);
-    final latest = summary.latest;
-    final position = latest.position;
-    final which = showWhich ? _whichText(l, summary) : null;
-    final countText = l.trendsSeeAllResults(summary.results.length);
-    final semantics = [
-      summary.name,
-      ?which,
-      l.labSemResult(resultValueText(latest)),
-      _date(context, latest.date),
-      if (position == RangePosition.high) l.labSemHigh,
-      if (position == RangePosition.low) l.labSemLow,
-      if (position == RangePosition.within) l.labSemWithin,
-      countText,
-    ].join(', ');
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Semantics(
-        button: true,
-        label: semantics,
-        excludeSemantics: true,
-        child: InkWell(
-          onTap: onOpen,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.sm, AppSpacing.md),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Wrap(
-                          alignment: WrapAlignment.spaceBetween,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          spacing: 12,
-                          runSpacing: 2,
-                          children: [
-                            Text(summary.name, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
-                            _ResultValue(entry: latest, style: theme.textTheme.titleMedium),
-                          ],
-                        ),
-                        if (which != null) Text(which, style: muted),
-                        const SizedBox(height: 2),
-                        Text(_date(context, latest.date), style: muted),
-                        if (position == RangePosition.within)
-                          Row(
-                            key: const ValueKey('withinRange'),
-                            children: [
-                              const Icon(AppIcons.check, size: 18, color: AppColors.textSecondary),
-                              const SizedBox(width: 4),
-                              Flexible(child: Text(l.labWithinRange, style: muted)),
-                            ],
-                          ),
-                        const SizedBox(height: 4),
-                        Text(
-                          countText,
-                          style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.primary, fontWeight: FontWeight.w600),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const Icon(AppIcons.chevronRight, color: AppColors.textSecondary),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }
@@ -284,7 +193,7 @@ class TestHistoryList extends StatelessWidget {
     final trend = s.trend;
     final range = trend?.latestRange;
     final rangeText = trend?.latestRangeText;
-    final which = otherUnits.isEmpty && s.specimen == null ? null : _whichText(l, s);
+    final which = otherUnits.isEmpty && s.specimen == null ? null : whichTestText(l, s);
     final g = group ?? s.group;
     final basis = groupBasisOf(latest.result.testName, g);
     final groupText = basis == null
@@ -359,16 +268,16 @@ class TestHistoryList extends StatelessWidget {
           SectionHeader(l.trendsOtherUnitsTitle),
           Text(l.trendsOtherUnitsHint, style: muted),
           const SizedBox(height: 4),
-          for (final t in otherUnits)
-            Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.sm),
-              child: TestSummaryCard(
+          const SizedBox(height: AppSpacing.sm),
+          InsightsCard(children: [
+            for (final t in otherUnits)
+              LatestResultRow(
                 key: ValueKey('otherUnit-${t.key}'),
                 summary: t,
                 showWhich: true,
                 onOpen: () => onOpenOther?.call(t),
               ),
-            ),
+          ]),
         ],
         const TrendsFootnote(),
       ],
@@ -411,7 +320,7 @@ String testGroupName(AppLocalizations l, TestGroup g) => switch (g) {
     };
 
 /// A collapsible body-area group: header with its name and number of
-/// tests, then its test cards when open. The open / close animation is
+/// tests, then its tests (one white card of rows) when open. The open / close animation is
 /// skipped with reduced motion.
 class TestGroupView extends StatelessWidget {
   const TestGroupView({
@@ -438,15 +347,9 @@ class TestGroupView extends StatelessWidget {
         ? const SizedBox(width: double.infinity)
         : Padding(
             padding: const EdgeInsets.only(top: 4),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final t in section.tests)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                    child: cardBuilder(context, t),
-                  ),
-              ],
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.md),
+              child: InsightsCard(children: [for (final t in section.tests) cardBuilder(context, t)]),
             ),
           );
     return Column(

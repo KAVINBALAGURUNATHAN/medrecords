@@ -5,7 +5,7 @@
   "trendsMedicinesTakenTab": "Medicines taken",
   "trendsLoadError": "Unable to load your records.",
   "trendsEmptyTitle": "No test results yet",
-  "trendsEmptyMessage": "Test results show here after you add a lab report in Records.",
+  "trendsEmptyMessage": "Health Insights appear after a lab report is added in Records and its results are reviewed.",
   "trendsAddRecord": "Add record",
   "trendsFootnote": "Charts use only results written as plain numbers, from reports with a date. Reference ranges can differ between labs.",
   "trendsOpenReport": "Open report",
@@ -116,14 +116,6 @@
   "trendsClearFilters": "Clear search and dates",
   "trendsAllResultsOfTest": "All results",
   "trendsChartNeedsTwoDates": "A chart needs results written as numbers on 2 or more dates.",
-  "trendsSeeAllResults": "{count, plural, =1{1 result · View history} other{{count} results · View history}}",
-  "@trendsSeeAllResults": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "trendsGroupBloodCount": "Blood count",
   "trendsGroupSugar": "Blood sugar",
   "trendsGroupKidney": "Kidney function",
@@ -215,5 +207,49 @@
         "type": "String"
       }
     }
-  }
+  },
+  "trendsOvReports": "Lab reports",
+  "trendsOvTests": "Tests",
+  "trendsOvLatest": "Latest report",
+  "trendsOvOutside": "Outside printed range",
+  "trendsOverviewSemantics": "Overview",
+  "trendsOneReportNote": "Comparisons over time appear when you add another lab report for {name}.",
+  "@trendsOneReportNote": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "trendsOneReportNoteNoName": "Comparisons over time appear when you add another lab report.",
+  "trendsOutsideTitle": "Outside the report's range",
+  "trendsOutsideHint": "Each result is compared only with the range printed on its own report.",
+  "trendsAboveRange": "Above the report's range",
+  "trendsBelowRange": "Below the report's range",
+  "trendsChangesTitle": "Changes over time",
+  "trendsChangesHint": "Tests with numbers on two or more dated reports, in the same unit.",
+  "trendsLatestLine": "Latest: {value} · {date}",
+  "@trendsLatestLine": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "trendsPreviousLine": "Previous: {value} · {date}",
+  "@trendsPreviousLine": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "trendsLatestResultsTitle": "Latest results",
+  "trendsOpenHistory": "Open history"
 }

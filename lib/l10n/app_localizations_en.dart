@@ -6751,7 +6751,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trendsEmptyMessage =>
-      'Test results show here after you add a lab report in Records.';
+      'Health Insights appear after a lab report is added in Records and its results are reviewed.';
 
   @override
   String get trendsAddRecord => 'Add record';
@@ -6889,17 +6889,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'A chart needs results written as numbers on 2 or more dates.';
 
   @override
-  String trendsSeeAllResults(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count results · View history',
-      one: '1 result · View history',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get trendsGroupBloodCount => 'Blood count';
 
   @override
@@ -7003,4 +6992,64 @@ class AppLocalizationsEn extends AppLocalizations {
   String trendsMedicineInstructions(String text) {
     return 'Instructions as saved: $text';
   }
+
+  @override
+  String get trendsOvReports => 'Lab reports';
+
+  @override
+  String get trendsOvTests => 'Tests';
+
+  @override
+  String get trendsOvLatest => 'Latest report';
+
+  @override
+  String get trendsOvOutside => 'Outside printed range';
+
+  @override
+  String get trendsOverviewSemantics => 'Overview';
+
+  @override
+  String trendsOneReportNote(String name) {
+    return 'Comparisons over time appear when you add another lab report for $name.';
+  }
+
+  @override
+  String get trendsOneReportNoteNoName =>
+      'Comparisons over time appear when you add another lab report.';
+
+  @override
+  String get trendsOutsideTitle => 'Outside the report\'s range';
+
+  @override
+  String get trendsOutsideHint =>
+      'Each result is compared only with the range printed on its own report.';
+
+  @override
+  String get trendsAboveRange => 'Above the report\'s range';
+
+  @override
+  String get trendsBelowRange => 'Below the report\'s range';
+
+  @override
+  String get trendsChangesTitle => 'Changes over time';
+
+  @override
+  String get trendsChangesHint =>
+      'Tests with numbers on two or more dated reports, in the same unit.';
+
+  @override
+  String trendsLatestLine(String value, String date) {
+    return 'Latest: $value · $date';
+  }
+
+  @override
+  String trendsPreviousLine(String value, String date) {
+    return 'Previous: $value · $date';
+  }
+
+  @override
+  String get trendsLatestResultsTitle => 'Latest results';
+
+  @override
+  String get trendsOpenHistory => 'Open history';
 }

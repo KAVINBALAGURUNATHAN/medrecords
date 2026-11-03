@@ -171,28 +171,37 @@ class TestSummary {
             : TestDirection.same;
   }
 
-  /// Chart data: per dated report its first numeric result, when there
-  /// are numeric results on two or more dates; null otherwise. All in one
-  /// unit ([testKeyOf]); undated results are never a point.
-  LabTrend? get trend {
+  /// Results that can be compared over time: per dated report one
+  /// numeric result (all in this one unit, [testKeyOf]), oldest first.
+  /// Undated and non-numeric results are never in it.
+  List<TestResultEntry> get comparable {
     final seen = <int>{};
-    final points = <TrendPoint>[];
+    final out = <TestResultEntry>[];
     for (final r in results.reversed) {
-      final value = r.number;
-      if (value == null || r.date == null || !seen.add(r.document.id)) continue;
-      points.add(TrendPoint(
-        date: r.date!,
-        value: value,
-        valueText: r.result.value!.trim(),
-        documentId: r.document.id,
-        referenceRange: r.result.referenceRange,
-      ));
+      if (r.number == null || r.date == null || !seen.add(r.document.id)) continue;
+      out.add(r);
     }
-    if (points.map((p) => p.date).toSet().length < 2) return null;
-    points.sort((a, b) {
-      final byDate = a.date.compareTo(b.date);
-      return byDate != 0 ? byDate : a.documentId.compareTo(b.documentId);
+    out.sort((a, b) {
+      final byDate = a.date!.compareTo(b.date!);
+      return byDate != 0 ? byDate : a.document.id.compareTo(b.document.id);
     });
+    return out;
+  }
+
+  /// Chart data: [comparable] as points, when they are on two or more
+  /// dates; null otherwise.
+  LabTrend? get trend {
+    final points = [
+      for (final r in comparable)
+        TrendPoint(
+          date: r.date!,
+          value: r.number!,
+          valueText: r.result.value!.trim(),
+          documentId: r.document.id,
+          referenceRange: r.result.referenceRange,
+        ),
+    ];
+    if (points.map((p) => p.date).toSet().length < 2) return null;
     return LabTrend(name: name, unit: unit, points: points);
   }
 }
@@ -207,6 +216,25 @@ class TestGroupSection {
   bool get hasOutOfRange => tests.any((t) => t.latestOutOfRange != null);
 }
 
+/// The overview strip of Health Insights: the person's results in the
+/// date filter (the search does not change it).
+class TestResultsOverview {
+  const TestResultsOverview({this.reports = 0, this.tests = 0, this.latestDate, this.outsideRange = 0});
+
+  /// Source reports with at least one shown result.
+  final int reports;
+
+  /// Different tests ([testKeyOf]).
+  final int tests;
+
+  /// The newest report date; null when no report has a date.
+  final DateTime? latestDate;
+
+  /// Tests whose latest result is High or Low against the range printed
+  /// on its own report ([rangePositionOf]); never a universal range.
+  final int outsideRange;
+}
+
 /// Everything Health -> Health Insights shows for one person.
 class TestResultsView {
   const TestResultsView({
@@ -215,7 +243,9 @@ class TestResultsView {
     required this.hasAnyResult,
     this.groups = const [],
     this.outOfRange = const [],
+    this.changes = const [],
     this.groupOf = const {},
+    this.overview = const TestResultsOverview(),
   });
 
   /// One entry per test, by name; a test only on undated reports too.
@@ -228,6 +258,13 @@ class TestResultsView {
   /// Tests whose LATEST result is High or Low against its printed range,
   /// newest first, then name A-Z. They stay in their groups too.
   final List<TestSummary> outOfRange;
+
+  /// Tests with a chart ([TestSummary.trend]: numeric results in one unit
+  /// on two or more dates), newest latest result first, then name A-Z.
+  final List<TestSummary> changes;
+
+  /// Counts for the overview strip.
+  final TestResultsOverview overview;
 
   /// Results from reports without a date, newest added report first. Each
   /// is also listed in its test ([TestSummary.results]), never in previous
@@ -266,9 +303,20 @@ TestResultsView buildTestResults(
 }) {
   final groups = _groupsByTest(documents);
   final copies = sameReportCopyRows(documents);
+  int newestFirst(TestResultEntry a, TestResultEntry b) {
+    final byDate = (b.date ?? DateTime(0)).compareTo(a.date ?? DateTime(0));
+    if (byDate != 0) return byDate;
+    final byDoc = b.document.id.compareTo(a.document.id);
+    return byDoc != 0 ? byDoc : a.index.compareTo(b.index);
+  }
+
   final byTest = <String, List<TestResultEntry>>{};
   final undated = <TestResultEntry>[];
   var any = false;
+  // Overview: everything in the date filter, whatever the search.
+  final reports = <int>{};
+  final latestInDates = <String, TestResultEntry>{};
+  DateTime? latestDate;
   for (final doc in documents) {
     if (doc.labResults.isEmpty) continue;
     final date = relevantDateOfDocument(doc).date;
@@ -277,17 +325,16 @@ TestResultsView buildTestResults(
     for (final (i, r) in doc.labResults.indexed) {
       if (repeats[i] != null || copied.contains(i) || r.testName.trim().isEmpty) continue;
       any = true;
-      if (!filter.includesDate(date, now) || !filter.matches(r.testName, groups[testKeyOf(r)]!, groupName)) continue;
+      if (!filter.includesDate(date, now)) continue;
       final entry = TestResultEntry(key: testKeyOf(r), document: doc, result: r, index: i, date: date);
+      reports.add(doc.id);
+      if (date != null && (latestDate == null || date.isAfter(latestDate))) latestDate = date;
+      final shown = latestInDates[entry.key];
+      if (shown == null || newestFirst(entry, shown) < 0) latestInDates[entry.key] = entry;
+      if (!filter.matches(r.testName, groups[entry.key]!, groupName)) continue;
       if (date == null) undated.add(entry);
       byTest.putIfAbsent(entry.key, () => []).add(entry);
     }
-  }
-  int newestFirst(TestResultEntry a, TestResultEntry b) {
-    final byDate = (b.date ?? DateTime(0)).compareTo(a.date ?? DateTime(0));
-    if (byDate != 0) return byDate;
-    final byDoc = b.document.id.compareTo(a.document.id);
-    return byDoc != 0 ? byDoc : a.index.compareTo(b.index);
   }
 
   final tests = <TestSummary>[];
@@ -327,8 +374,23 @@ TestResultsView buildTestResults(
         TestGroupSection(group: g, tests: inGroup),
   ];
   final outOfRange = tests.where((t) => t.latestOutOfRange != null).toList()..sort(recentFirst);
+  final changes = tests.where((t) => t.trend != null).toList()..sort(recentFirst);
+  bool outside(TestResultEntry e) => e.position == RangePosition.high || e.position == RangePosition.low;
   return TestResultsView(
-      tests: tests, undated: undated, hasAnyResult: any, groups: sections, outOfRange: outOfRange, groupOf: groups);
+    tests: tests,
+    undated: undated,
+    hasAnyResult: any,
+    groups: sections,
+    outOfRange: outOfRange,
+    changes: changes,
+    groupOf: groups,
+    overview: TestResultsOverview(
+      reports: reports.length,
+      tests: latestInDates.length,
+      latestDate: latestDate,
+      outsideRange: latestInDates.values.where(outside).length,
+    ),
+  );
 }
 
 /// Rows that are another saved copy of a measurement, by document id: the

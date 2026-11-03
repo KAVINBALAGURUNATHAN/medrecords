@@ -220,14 +220,14 @@ void main() {
     expect(find.text('Sodium'), findsOneWidget);
     expect(find.text('30 mg/dL'), findsOneWidget);
     expect(find.text('140 mmol/L'), findsOneWidget);
-    expect(find.text('Creatinine'), findsOneWidget);
+    expect(find.text('Creatinine'), findsNWidgets(2), reason: 'latest results and changes over time');
     expect(find.text('0.66 mg/dL'), findsOneWidget, reason: 'latest');
-    expect(find.text('2 results · View history'), findsOneWidget);
+    expect(find.text('2 results'), findsOneWidget);
     expect(find.text('High'), findsNothing);
-    expect(find.byType(TrendChart), findsNothing);
+    expect(find.byType(TrendChart), findsNothing, reason: 'only a small line on the dashboard');
 
     // Creatinine's details: chart (2 dates) and every value.
-    await tester.tap(find.text('Creatinine'));
+    await tester.tap(find.text('Creatinine').last);
     await tester.pumpAndSettle();
     expect(find.byType(TrendChart), findsOneWidget);
     expect(find.text('0.66 mg/dL'), findsNWidgets(2), reason: 'latest result and its row');

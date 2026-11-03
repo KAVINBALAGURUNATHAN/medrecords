@@ -6814,7 +6814,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get trendsEmptyMessage =>
-      'பதிவுகளில் லேப் ரிப்போர்ட்டைச் சேர்த்த பிறகு, பரிசோதனை முடிவுகள் இங்கே தோன்றும்.';
+      'பதிவுகளில் லேப் ரிப்போர்ட்டைச் சேர்த்து, அதன் முடிவுகளைச் சரிபார்த்த பிறகு, உடல்நல நுண்ணறிவு இங்கே தோன்றும்.';
 
   @override
   String get trendsAddRecord => 'பதிவைச் சேர்';
@@ -6955,17 +6955,6 @@ class AppLocalizationsTa extends AppLocalizations {
       'வரைபடத்துக்கு, 2 அல்லது அதற்கு மேற்பட்ட தேதிகளில் எண்ணாக எழுதிய முடிவுகள் தேவை.';
 
   @override
-  String trendsSeeAllResults(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count முடிவுகள் · வரலாற்றைப் பார்',
-      one: '1 முடிவு · வரலாற்றைப் பார்',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get trendsGroupBloodCount => 'இரத்த அணுக்கள்';
 
   @override
@@ -7069,4 +7058,64 @@ class AppLocalizationsTa extends AppLocalizations {
   String trendsMedicineInstructions(String text) {
     return 'சேமித்த வழிமுறைகள்: $text';
   }
+
+  @override
+  String get trendsOvReports => 'லேப் ரிப்போர்ட்டுகள்';
+
+  @override
+  String get trendsOvTests => 'பரிசோதனைகள்';
+
+  @override
+  String get trendsOvLatest => 'சமீபத்திய ரிப்போர்ட்';
+
+  @override
+  String get trendsOvOutside => 'அச்சிட்ட வரம்புக்கு வெளியே';
+
+  @override
+  String get trendsOverviewSemantics => 'சுருக்கம்';
+
+  @override
+  String trendsOneReportNote(String name) {
+    return '$name பெயரில் இன்னொரு லேப் ரிப்போர்ட்டைச் சேர்த்தால், காலப்போக்கிலான ஒப்பீடுகள் இங்கே தோன்றும்.';
+  }
+
+  @override
+  String get trendsOneReportNoteNoName =>
+      'இன்னொரு லேப் ரிப்போர்ட்டைச் சேர்த்தால், காலப்போக்கிலான ஒப்பீடுகள் இங்கே தோன்றும்.';
+
+  @override
+  String get trendsOutsideTitle => 'ரிப்போர்ட்டின் வரம்புக்கு வெளியே';
+
+  @override
+  String get trendsOutsideHint =>
+      'ஒவ்வொரு முடிவும் அதன் சொந்த ரிப்போர்ட்டில் அச்சிட்ட வரம்புடன் மட்டுமே ஒப்பிடப்படுகிறது.';
+
+  @override
+  String get trendsAboveRange => 'ரிப்போர்ட்டின் வரம்பை விட அதிகம்';
+
+  @override
+  String get trendsBelowRange => 'ரிப்போர்ட்டின் வரம்பை விட குறைவு';
+
+  @override
+  String get trendsChangesTitle => 'காலப்போக்கில் மாற்றங்கள்';
+
+  @override
+  String get trendsChangesHint =>
+      'தேதி உள்ள 2 அல்லது அதற்கு மேற்பட்ட ரிப்போர்ட்டுகளில், ஒரே அலகில் எண்ணாக உள்ள பரிசோதனைகள்.';
+
+  @override
+  String trendsLatestLine(String value, String date) {
+    return 'சமீபத்தியது: $value · $date';
+  }
+
+  @override
+  String trendsPreviousLine(String value, String date) {
+    return 'முந்தையது: $value · $date';
+  }
+
+  @override
+  String get trendsLatestResultsTitle => 'சமீபத்திய முடிவுகள்';
+
+  @override
+  String get trendsOpenHistory => 'வரலாற்றைத் திற';
 }

@@ -10727,7 +10727,7 @@ abstract class AppLocalizations {
   /// No description provided for @trendsEmptyMessage.
   ///
   /// In en, this message translates to:
-  /// **'Test results show here after you add a lab report in Records.'**
+  /// **'Health Insights appear after a lab report is added in Records and its results are reviewed.'**
   String get trendsEmptyMessage;
 
   /// No description provided for @trendsAddRecord.
@@ -10898,12 +10898,6 @@ abstract class AppLocalizations {
   /// **'A chart needs results written as numbers on 2 or more dates.'**
   String get trendsChartNeedsTwoDates;
 
-  /// No description provided for @trendsSeeAllResults.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 result · View history} other{{count} results · View history}}'**
-  String trendsSeeAllResults(int count);
-
   /// No description provided for @trendsGroupBloodCount.
   ///
   /// In en, this message translates to:
@@ -11059,6 +11053,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Instructions as saved: {text}'**
   String trendsMedicineInstructions(String text);
+
+  /// No description provided for @trendsOvReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Lab reports'**
+  String get trendsOvReports;
+
+  /// No description provided for @trendsOvTests.
+  ///
+  /// In en, this message translates to:
+  /// **'Tests'**
+  String get trendsOvTests;
+
+  /// No description provided for @trendsOvLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest report'**
+  String get trendsOvLatest;
+
+  /// No description provided for @trendsOvOutside.
+  ///
+  /// In en, this message translates to:
+  /// **'Outside printed range'**
+  String get trendsOvOutside;
+
+  /// No description provided for @trendsOverviewSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get trendsOverviewSemantics;
+
+  /// No description provided for @trendsOneReportNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Comparisons over time appear when you add another lab report for {name}.'**
+  String trendsOneReportNote(String name);
+
+  /// No description provided for @trendsOneReportNoteNoName.
+  ///
+  /// In en, this message translates to:
+  /// **'Comparisons over time appear when you add another lab report.'**
+  String get trendsOneReportNoteNoName;
+
+  /// No description provided for @trendsOutsideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Outside the report\'s range'**
+  String get trendsOutsideTitle;
+
+  /// No description provided for @trendsOutsideHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Each result is compared only with the range printed on its own report.'**
+  String get trendsOutsideHint;
+
+  /// No description provided for @trendsAboveRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Above the report\'s range'**
+  String get trendsAboveRange;
+
+  /// No description provided for @trendsBelowRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Below the report\'s range'**
+  String get trendsBelowRange;
+
+  /// No description provided for @trendsChangesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes over time'**
+  String get trendsChangesTitle;
+
+  /// No description provided for @trendsChangesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tests with numbers on two or more dated reports, in the same unit.'**
+  String get trendsChangesHint;
+
+  /// No description provided for @trendsLatestLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest: {value} · {date}'**
+  String trendsLatestLine(String value, String date);
+
+  /// No description provided for @trendsPreviousLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous: {value} · {date}'**
+  String trendsPreviousLine(String value, String date);
+
+  /// No description provided for @trendsLatestResultsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest results'**
+  String get trendsLatestResultsTitle;
+
+  /// No description provided for @trendsOpenHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Open history'**
+  String get trendsOpenHistory;
 }
 
 class _AppLocalizationsDelegate
