@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/date_format.dart';
-import '../../../core/widgets/buttons.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../documents/domain/medical_document.dart';
 import '../../documents/presentation/document_details_screen.dart';
@@ -17,121 +16,18 @@ import 'trend_chart.dart';
 import '../../../l10n/l10n.dart';
 
 /// Opens the source report of a result in Records (document details);
-/// [highlightLabIndex] marks that result's row there.
-Future<void> openSourceReport(BuildContext context, MedicalDocument summary, {int? highlightLabIndex}) async {
+/// [highlightLabIndex] marks that result's row there and [page] (the page
+/// it was read from, when known) is where "View original" opens.
+Future<void> openSourceReport(BuildContext context, MedicalDocument summary, {int? highlightLabIndex, int? page}) async {
   // Summaries leave out the extracted text: open the full record, only
   // while it belongs to the person whose results are shown.
-  await openOwnedDocument(context, summary.id, PersonFilter.forDocument(summary), highlightLabIndex: highlightLabIndex);
-}
-
-/// Shows ONE result ([LabResultSheet]); "View full report" opens its
-/// source report with the row marked. Read only: nothing is saved.
-Future<void> showLabResultSheet(BuildContext context, TestResultEntry entry, {TestGroup? group}) =>
-    showModalBottomSheet<void>(
-      sheetAnimationStyle: AppMotion.sheetStyle,
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (sheet) => LabResultSheet(
-        entry: entry,
-        group: group,
-        onViewReport: () {
-          Navigator.of(sheet).pop();
-          if (context.mounted) openSourceReport(context, entry.document, highlightLabIndex: entry.index);
-        },
-      ),
-    );
-
-/// One measurement only: test, value and unit as written, High / Low
-/// from the printed range, the range, date and its kind, specimen,
-/// method, page, hospital, source report and the group the app put it
-/// in (labelled as inferred, never as printed).
-class LabResultSheet extends StatelessWidget {
-  const LabResultSheet({super.key, required this.entry, this.group, required this.onViewReport});
-
-  final TestResultEntry entry;
-
-  /// The test's group in Health, or null when not known.
-  final TestGroup? group;
-  final VoidCallback onViewReport;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final l = context.l10n;
-    final muted = theme.textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary);
-    final r = entry.result;
-    final doc = entry.document;
-    final position = entry.position;
-    final out = position == RangePosition.high || position == RangePosition.low;
-    final range = r.referenceRange?.trim();
-    final kind = relevantDateOfDocument(doc).kind;
-    final date = entry.date == null ? l.recDateUnknown : l.trendsResultDate(dateKindLabel(kind, l), _date(context, entry.date));
-    final specimen = specimenOf(r.testName);
-    final method = r.method?.trim();
-    final hospital = doc.hospital?.trim();
-    final g = group;
-    final basis = g == null ? null : groupBasisOf(r.testName, g);
-    final groupText = g == null || basis == null
-        ? null
-        : switch (basis) {
-            GroupBasis.testName => l.trendsGroupByTestName(testGroupName(l, g)),
-            GroupBasis.reportPanel => l.trendsGroupByPanel(testGroupName(l, g)),
-            GroupBasis.sharedTest => l.trendsGroupShared(testGroupName(l, g)),
-          };
-    final lines = <String>[
-      if (range != null && range.isNotEmpty) l.labRangeOnReport(range),
-      date,
-      if (specimen != null) l.trendsSpecimen('${specimen[0].toUpperCase()}${specimen.substring(1)}'),
-      if (method != null && method.isNotEmpty) l.trendsMethod(method),
-      if (r.page != null) l.trendsPage(r.page!),
-      if (hospital != null && hospital.isNotEmpty) l.trendsResultHospital(hospital),
-      l.trendsResultFromReport(doc.type.displayTitle(doc.title)),
-    ];
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(AppSpacing.xl, 0, AppSpacing.xl, AppSpacing.xl),
-        child: Column(
-          key: const ValueKey('labResultSheet'),
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Semantics(
-              header: true,
-              child: Text(displayTestName(r.testName), style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600)),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Text(
-                  resultValueText(entry),
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: out ? AppColors.coral : AppColors.navy,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
-                if (out) RangeBadge(position!),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            for (final line in lines)
-              Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(line, style: muted)),
-            if (groupText != null) ...[
-              const SizedBox(height: AppSpacing.sm),
-              Text(groupText, style: theme.textTheme.bodyLarge),
-              Text(l.trendsGroupInferredNote, style: muted),
-            ],
-            const SizedBox(height: AppSpacing.lg),
-            SecondaryButton(label: l.trendsViewFullReport, icon: AppIcons.description, onPressed: onViewReport),
-          ],
-        ),
-      ),
-    );
-  }
+  await openOwnedDocument(
+    context,
+    summary.id,
+    PersonFilter.forDocument(summary),
+    highlightLabIndex: highlightLabIndex,
+    page: page,
+  );
 }
 
 /// "0.8 mg/dL": the value as written, with its unit.
@@ -145,21 +41,48 @@ String resultValueText(TestResultEntry r) {
 String _date(BuildContext context, DateTime? d) =>
     d == null ? context.l10n.recDateUnknown : formatLongDate(d, locale: context.l10n.localeName);
 
-String? _directionText(AppLocalizations l, TestDirection? d) => switch (d) {
-      TestDirection.up => l.trendsHigherThanPrevious,
-      TestDirection.down => l.trendsLowerThanPrevious,
-      TestDirection.same => l.trendsSameAsPrevious,
-      null => null,
-    };
+/// "Specimen: Urine", or the unit, saying which of two tests with the same
+/// name this is; null for a urine-free test without a unit.
+String? _whichText(AppLocalizations l, TestSummary t) => t.specimen != null
+    ? l.trendsSpecimen('${t.specimen![0].toUpperCase()}${t.specimen!.substring(1)}')
+    : t.unit == null
+        ? null
+        : l.trendsUnit(t.unit!);
 
-IconData _directionIcon(TestDirection d) => switch (d) {
-      TestDirection.up => AppIcons.arrowUpward,
-      TestDirection.down => AppIcons.arrowDownward,
-      TestDirection.same => AppIcons.remove,
-    };
+/// The value as written, coloured and badged High / Low only from a plain
+/// number against a plain printed range ([rangePositionOf]).
+class _ResultValue extends StatelessWidget {
+  const _ResultValue({required this.entry, required this.style});
 
-/// One test: latest value and date, previous value and date, direction
-/// and High / Low from the printed range. Tapping opens its history.
+  final TestResultEntry entry;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final position = entry.position;
+    final out = position == RangePosition.high || position == RangePosition.low;
+    return Wrap(
+      spacing: 8,
+      runSpacing: 4,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(
+          resultValueText(entry),
+          style: style?.copyWith(
+            fontWeight: FontWeight.w700,
+            color: out ? AppColors.coral : AppColors.navy,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+        if (out) RangeBadge(position!),
+      ],
+    );
+  }
+}
+
+/// One test: name, latest value and unit, its report date ("Date not
+/// known" without one) and how many results there are. Tapping opens its
+/// history. Nothing is compared or interpreted here.
 class TestSummaryCard extends StatelessWidget {
   const TestSummaryCard({super.key, required this.summary, required this.onOpen, this.showWhich = false});
 
@@ -175,17 +98,8 @@ class TestSummaryCard extends StatelessWidget {
     final l = context.l10n;
     final muted = theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary);
     final latest = summary.latest;
-    final previous = summary.previous;
     final position = latest.position;
-    final out = position == RangePosition.high || position == RangePosition.low;
-    final direction = summary.direction;
-    final directionText = _directionText(l, direction);
-    final which = !showWhich
-        ? null
-        : summary.specimen != null
-            ? l.trendsSpecimen('${summary.specimen![0].toUpperCase()}${summary.specimen!.substring(1)}')
-            : summary.unit;
-    final previousText = previous == null ? null : l.trendsPreviousValue(resultValueText(previous), _date(context, previous.date));
+    final which = showWhich ? _whichText(l, summary) : null;
     final countText = l.trendsSeeAllResults(summary.results.length);
     final semantics = [
       summary.name,
@@ -194,8 +108,6 @@ class TestSummaryCard extends StatelessWidget {
       _date(context, latest.date),
       if (position == RangePosition.high) l.labSemHigh,
       if (position == RangePosition.low) l.labSemLow,
-      ?previousText,
-      ?directionText,
       countText,
     ].join(', ');
     return Card(
@@ -223,41 +135,12 @@ class TestSummaryCard extends StatelessWidget {
                           runSpacing: 2,
                           children: [
                             Text(summary.name, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
-                            Text(
-                              resultValueText(latest),
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w700,
-                                color: out ? AppColors.coral : AppColors.navy,
-                                fontFeatures: const [FontFeature.tabularFigures()],
-                              ),
-                            ),
+                            _ResultValue(entry: latest, style: theme.textTheme.titleMedium),
                           ],
                         ),
                         if (which != null) Text(which, style: muted),
                         const SizedBox(height: 2),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 4,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            Text(_date(context, latest.date), style: muted),
-                            if (out) RangeBadge(position!),
-                          ],
-                        ),
-                        if (previousText != null) ...[
-                          const SizedBox(height: 4),
-                          Text(previousText, style: muted),
-                        ],
-                        if (direction != null) ...[
-                          const SizedBox(height: 2),
-                          Row(
-                            children: [
-                              Icon(_directionIcon(direction), size: 18, color: AppColors.text),
-                              const SizedBox(width: 4),
-                              Expanded(child: Text(directionText!, style: theme.textTheme.bodyMedium)),
-                            ],
-                          ),
-                        ],
+                        Text(_date(context, latest.date), style: muted),
                         const SizedBox(height: 4),
                         Text(
                           countText,
@@ -277,18 +160,14 @@ class TestSummaryCard extends StatelessWidget {
   }
 }
 
-/// One result row: date (or test name), value, High / Low and the report
-/// it is from. Tapping shows only this result ([showLabResultSheet]).
+/// One result in a test's history: report date ("Date not known" without
+/// one), value and unit as written, the reference range exactly as printed
+/// (or that none was printed), method, hospital, report and page. Tapping
+/// opens the source report with this row marked.
 class TestResultRow extends StatelessWidget {
-  const TestResultRow({super.key, required this.entry, this.showName = false, this.group});
+  const TestResultRow({super.key, required this.entry});
 
   final TestResultEntry entry;
-
-  /// The test's group in Health (shown in the sheet as inferred).
-  final TestGroup? group;
-
-  /// Lead with the test name instead of the date (undated list).
-  final bool showName;
 
   @override
   Widget build(BuildContext context) {
@@ -296,27 +175,38 @@ class TestResultRow extends StatelessWidget {
     final l = context.l10n;
     final muted = theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary);
     final position = entry.position;
-    final out = position == RangePosition.high || position == RangePosition.low;
+    final r = entry.result;
     final doc = entry.document;
-    final report = doc.type.displayTitle(doc.title);
-    final lead = showName ? displayTestName(entry.result.testName) : _date(context, entry.date);
-    final range = entry.result.referenceRange?.trim();
-    final rangeText = range == null || range.isEmpty ? null : l.labRangeOnReport(range);
+    final range = r.referenceRange?.trim();
+    // "No range printed" is never the same as within range.
+    final rangeText = range == null || range.isEmpty ? l.trendsNoRangePrinted : l.labRangeOnReport(range);
+    final method = r.method?.trim();
+    final hospital = doc.hospital?.trim();
+    final report = [
+      l.trendsResultFromReport(doc.type.displayTitle(doc.title)),
+      if (r.page != null) l.trendsPage(r.page!),
+    ].join(' · ');
+    final lines = [
+      rangeText,
+      if (method != null && method.isNotEmpty) l.trendsMethod(method),
+      if (hospital != null && hospital.isNotEmpty) l.trendsResultHospital(hospital),
+      report,
+    ];
+    final date = _date(context, entry.date);
     final semantics = [
-      lead,
+      date,
       l.labSemResult(resultValueText(entry)),
       if (position == RangePosition.high) l.labSemHigh,
       if (position == RangePosition.low) l.labSemLow,
-      ?rangeText,
-      report,
+      ...lines,
     ].join(', ');
     return Semantics(
       button: true,
       label: semantics,
-      onTapHint: l.trendsOpenResult,
+      onTapHint: l.trendsOpenReport,
       excludeSemantics: true,
       child: InkWell(
-        onTap: () => showLabResultSheet(context, entry, group: group),
+        onTap: () => openSourceReport(context, doc, highlightLabIndex: entry.index, page: r.page),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 48),
           child: Padding(
@@ -333,26 +223,11 @@ class TestResultRow extends StatelessWidget {
                         spacing: 12,
                         runSpacing: 2,
                         children: [
-                          Text(lead, style: theme.textTheme.bodyLarge),
-                          Wrap(
-                            spacing: 8,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: [
-                              Text(
-                                resultValueText(entry),
-                                style: theme.textTheme.bodyLarge?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  color: out ? AppColors.coral : AppColors.navy,
-                                  fontFeatures: const [FontFeature.tabularFigures()],
-                                ),
-                              ),
-                              if (out) RangeBadge(position!),
-                            ],
-                          ),
+                          Text(date, style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
+                          _ResultValue(entry: entry, style: theme.textTheme.bodyLarge),
                         ],
                       ),
-                      if (rangeText != null) Text(rangeText, style: muted),
-                      Text(report, style: muted),
+                      for (final line in lines) Text(line, style: muted),
                     ],
                   ),
                 ),
@@ -366,97 +241,26 @@ class TestResultRow extends StatelessWidget {
   }
 }
 
-/// "N results without a date": opens to list them, each opening its report.
-class UndatedResultsCard extends StatelessWidget {
-  const UndatedResultsCard({
+/// A test's history: name, latest result, the chart (numeric results in
+/// this one unit on two or more dates), every result newest first (undated
+/// last, labelled), and the same test in other units, listed apart.
+class TestHistoryList extends StatelessWidget {
+  const TestHistoryList({
     super.key,
-    required this.results,
-    required this.open,
-    required this.onToggle,
-    this.groupOf = const {},
+    required this.summary,
+    this.group,
+    this.otherUnits = const [],
+    this.onOpenOther,
   });
 
-  final List<TestResultEntry> results;
+  final TestSummary summary;
 
-  /// Group of each test ([TestResultsView.groupOf]).
-  final Map<String, TestGroup> groupOf;
-  final bool open;
-  final VoidCallback onToggle;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final l = context.l10n;
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Semantics(
-            button: true,
-            expanded: open,
-            child: InkWell(
-              onTap: onToggle,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.md, AppSpacing.md),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              l.trendsUndatedCount(results.length),
-                              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-                            ),
-                            Text(l.trendsDateUnknownHint,
-                                style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary)),
-                          ],
-                        ),
-                      ),
-                      ExcludeSemantics(
-                        child: Icon(open ? AppIcons.expandLess : AppIcons.expandMore, color: AppColors.textSecondary),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-          if (open)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.sm, AppSpacing.sm),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final (i, r) in results.indexed) ...[
-                    if (i > 0) const Divider(height: 1),
-                    TestResultRow(entry: r, showName: true, group: groupOf[r.key]),
-                  ],
-                ],
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-/// A test's chart (when there is one) and every result, each opening its
-/// report.
-class TestHistoryList extends StatelessWidget {
-  const TestHistoryList({super.key, required this.summary, required this.undated, this.title, this.group});
-
-  final TestSummary? summary;
-
-  /// The test's group in Health (shown in each result's sheet as inferred).
+  /// The test's group in Health (said to be added by the app).
   final TestGroup? group;
-  final List<TestResultEntry> undated;
 
-  /// The test's name, shown in full (wrapped) above its results.
-  final String? title;
+  /// The same test written in other units ([TestResultsView.otherUnitsOf]).
+  final List<TestSummary> otherUnits;
+  final ValueChanged<TestSummary>? onOpenOther;
 
   @override
   Widget build(BuildContext context) {
@@ -464,59 +268,95 @@ class TestHistoryList extends StatelessWidget {
     final l = context.l10n;
     final muted = theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary);
     final s = summary;
-    final trend = s?.trend;
+    final latest = s.latest;
+    final trend = s.trend;
     final range = trend?.latestRange;
     final rangeText = trend?.latestRangeText;
+    final which = otherUnits.isEmpty && s.specimen == null ? null : _whichText(l, s);
+    final g = group ?? s.group;
+    final basis = groupBasisOf(latest.result.testName, g);
+    final groupText = basis == null
+        ? null
+        : switch (basis) {
+            GroupBasis.testName => l.trendsGroupByTestName(testGroupName(l, g)),
+            GroupBasis.reportPanel => l.trendsGroupByPanel(testGroupName(l, g)),
+            GroupBasis.sharedTest => l.trendsGroupShared(testGroupName(l, g)),
+          };
+    final latestDate = latest.date == null
+        ? l.recDateUnknown
+        : l.trendsResultDate(dateKindLabel(relevantDateOfDocument(latest.document).kind, l), _date(context, latest.date));
     return ListView(
       padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.md, AppSpacing.screen, AppSpacing.xxl),
       children: [
-        if (title != null) ...[
-          Semantics(
-            header: true,
-            child: Text(title!, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600)),
+        Semantics(
+          header: true,
+          child: Text(s.name, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600)),
+        ),
+        if (which != null) Text(which, style: muted),
+        const SizedBox(height: AppSpacing.md),
+        MergeSemantics(
+          child: Column(
+            key: const ValueKey('latestResult'),
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(l.trendsLatestResult, style: AppTheme.fieldLabel),
+              _ResultValue(entry: latest, style: theme.textTheme.titleLarge),
+              Text(latestDate, style: muted),
+            ],
           ),
-          const SizedBox(height: AppSpacing.md),
+        ),
+        if (groupText != null) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Text(groupText, style: theme.textTheme.bodyMedium),
+          Text(l.trendsGroupInferredNote, style: muted),
         ],
-        if (s != null) ...[
-          if (trend != null) ...[
-            TrendChart(trend: trend),
-            const SizedBox(height: 8),
-            if (range != null)
-              Row(
-                children: [
-                  ExcludeSemantics(
-                    child: Container(
-                      width: 16,
-                      height: 16,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFDDF1E4),
-                        border: Border.all(color: AppColors.border),
-                      ),
+        const SizedBox(height: AppSpacing.lg),
+        if (trend != null) ...[
+          TrendChart(trend: trend),
+          const SizedBox(height: 8),
+          if (range != null)
+            Row(
+              children: [
+                ExcludeSemantics(
+                  child: Container(
+                    width: 16,
+                    height: 16,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFDDF1E4),
+                      border: Border.all(color: AppColors.border),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(child: Text(l.trendsShadedRange(rangeText ?? ''), style: muted)),
-                ],
-              )
-            else if (rangeText != null)
-              Text(l.trendsLatestRange(rangeText), style: muted),
-          ] else
-            Text(l.trendsChartNeedsTwoDates, style: muted),
-          const SizedBox(height: AppSpacing.lg),
-          SectionHeader(l.trendsAllResultsOfTest),
-          for (final (i, r) in s.results.indexed) ...[
-            if (i > 0) const Divider(height: 1),
-            TestResultRow(entry: r, group: group ?? s.group),
-          ],
+                ),
+                const SizedBox(width: 8),
+                Expanded(child: Text(l.trendsShadedRange(rangeText ?? ''), style: muted)),
+              ],
+            )
+          else if (rangeText != null)
+            Text(l.trendsLatestRange(rangeText), style: muted),
+        ] else
+          Text(l.trendsChartNeedsTwoDates, style: muted),
+        if (s.undated.isNotEmpty) Text(l.trendsDateUnknownHint, style: muted),
+        const SizedBox(height: AppSpacing.lg),
+        SectionHeader(l.trendsAllResultsOfTest),
+        for (final (i, r) in s.results.indexed) ...[
+          if (i > 0) const Divider(height: 1),
+          TestResultRow(key: ValueKey('result-${r.document.id}-${r.index}'), entry: r),
         ],
-        if (undated.isNotEmpty) ...[
+        if (otherUnits.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.lg),
-          SectionHeader(l.trendsUndatedCount(undated.length)),
-          Text(l.trendsDateUnknownHint, style: muted),
-          for (final (i, r) in undated.indexed) ...[
-            if (i > 0) const Divider(height: 1),
-            TestResultRow(entry: r, group: group ?? s?.group),
-          ],
+          SectionHeader(l.trendsOtherUnitsTitle),
+          Text(l.trendsOtherUnitsHint, style: muted),
+          const SizedBox(height: 4),
+          for (final t in otherUnits)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.sm),
+              child: TestSummaryCard(
+                key: ValueKey('otherUnit-${t.key}'),
+                summary: t,
+                showWhich: true,
+                onOpen: () => onOpenOther?.call(t),
+              ),
+            ),
         ],
         const TrendsFootnote(),
       ],
@@ -557,120 +397,6 @@ String testGroupName(AppLocalizations l, TestGroup g) => switch (g) {
       TestGroup.bloodChemistry => l.trendsGroupBloodChemistry,
       TestGroup.other => l.trendsGroupOther,
     };
-
-/// "Outside the report's range": one compact row per test whose latest
-/// result is High or Low against its printed range. A shortcut to the
-/// test's details; the tests stay in their groups as well.
-class OutOfRangeSection extends StatelessWidget {
-  const OutOfRangeSection({super.key, required this.tests, required this.onOpen});
-
-  final List<TestSummary> tests;
-  final ValueChanged<TestSummary> onOpen;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final l = context.l10n;
-    final muted = theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary);
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.sm, AppSpacing.sm),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Semantics(
-              header: true,
-              child: Text(l.trendsOutOfRangeTitle, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(right: AppSpacing.sm),
-              child: Text(l.trendsOutOfRangeHint, style: muted),
-            ),
-            const SizedBox(height: 4),
-            for (final (i, t) in tests.indexed) ...[
-              if (i > 0) const Divider(height: 1),
-              _OutOfRangeRow(key: ValueKey('outOfRange-${t.key}'), summary: t, onOpen: () => onOpen(t)),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _OutOfRangeRow extends StatelessWidget {
-  const _OutOfRangeRow({super.key, required this.summary, required this.onOpen});
-
-  final TestSummary summary;
-  final VoidCallback onOpen;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final l = context.l10n;
-    final latest = summary.latest;
-    final position = summary.latestOutOfRange!;
-    final date = _date(context, latest.date);
-    final semantics = [
-      summary.name,
-      l.labSemResult(resultValueText(latest)),
-      position == RangePosition.high ? l.labSemHigh : l.labSemLow,
-      date,
-    ].join(', ');
-    return Semantics(
-      button: true,
-      label: semantics,
-      excludeSemantics: true,
-      child: InkWell(
-        onTap: onOpen,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Wrap(
-                        alignment: WrapAlignment.spaceBetween,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        spacing: 12,
-                        runSpacing: 2,
-                        children: [
-                          Text(summary.name, style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
-                          Wrap(
-                            spacing: 8,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: [
-                              Text(
-                                resultValueText(latest),
-                                style: theme.textTheme.bodyLarge?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.coral,
-                                  fontFeatures: const [FontFeature.tabularFigures()],
-                                ),
-                              ),
-                              RangeBadge(position),
-                            ],
-                          ),
-                        ],
-                      ),
-                      Text(date, style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary)),
-                    ],
-                  ),
-                ),
-                const Icon(AppIcons.chevronRight, color: AppColors.textSecondary),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
 
 /// A collapsible body-area group: header with its name and number of
 /// tests, then its test cards when open. The open / close animation is

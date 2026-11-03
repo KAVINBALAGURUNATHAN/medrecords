@@ -25,9 +25,14 @@ const _imageZoomStep = 1.5;
 /// handing a file path to an external viewer, means the document is never
 /// shared with other apps and works unchanged once storage is encrypted.
 class DocumentViewerScreen extends StatefulWidget {
-  const DocumentViewerScreen({super.key, required this.document});
+  const DocumentViewerScreen({super.key, required this.document, this.page});
 
   final MedicalDocument document;
+
+  /// Page of the original to open on (1-based, as stored with an extracted
+  /// row), when known: a PDF goes to it; a record of several pages only
+  /// when [MedicalDocument.pageIndexOf] can tell which page it is.
+  final int? page;
 
   @override
   State<DocumentViewerScreen> createState() => _DocumentViewerScreenState();
@@ -80,6 +85,8 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
 
   void _onPdfReady(PdfDocument document, PdfViewerController controller) {
     if (mounted) setState(() => _pdfReady = true);
+    final page = widget.page;
+    if (page != null && page > 1 && page <= document.pages.length) controller.goToPage(pageNumber: page);
   }
 
   /// Double-tap resets the PDF to fit the current page; other taps keep
@@ -145,7 +152,9 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.document.pageCount > 1) return PagesViewer(document: widget.document);
+    if (widget.document.pageCount > 1) {
+      return PagesViewer(document: widget.document, initialPage: widget.document.pageIndexOf(widget.page) ?? 0);
+    }
     return Scaffold(
       appBar: AppBar(title: Text(widget.document.title, overflow: TextOverflow.ellipsis)),
       body: FutureBuilder<Uint8List>(

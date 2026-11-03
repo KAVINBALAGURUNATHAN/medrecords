@@ -111,6 +111,21 @@ class MedicalDocument {
   List<DocumentPage> get allPages =>
       pages.isEmpty ? [DocumentPage(id: null, position: 0, fileRef: fileRef, kind: fileKind)] : pages;
 
+  /// Index in [allPages] of [page] (1-based, as stored with an extracted
+  /// row), only when it can be told for sure: a record of several photos
+  /// still in the order they were added (page ids rising with position).
+  /// Null otherwise (one file, a PDF among the pages, pages reordered or
+  /// combined): the viewer then opens at its first page.
+  int? pageIndexOf(int? page) {
+    if (page == null || page < 1 || pages.length < 2 || page > pages.length) return null;
+    final ordered = [...pages]..sort((a, b) => a.position.compareTo(b.position));
+    for (final (i, p) in ordered.indexed) {
+      if (p.id == null || p.kind != DocumentFileKind.image) return null;
+      if (i > 0 && p.id! <= ordered[i - 1].id!) return null;
+    }
+    return page - 1;
+  }
+
   /// The family member this record belongs to; null = unassigned.
   final int? personId;
 

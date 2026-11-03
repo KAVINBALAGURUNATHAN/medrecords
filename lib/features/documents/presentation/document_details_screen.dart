@@ -40,8 +40,9 @@ import '../../translate/presentation/translation_widgets.dart';
 /// skips the check). When it is missing or now belongs to someone else,
 /// "Unable to open this document." is shown and nothing is opened: never
 /// a different record or another person's. [highlightLabIndex]: a lab row
-/// (its position in the stored rows) to mark and scroll to.
-Future<void> openOwnedDocument(BuildContext context, int id, PersonFilter owner, {int? highlightLabIndex}) async {
+/// (its position in the stored rows) to mark and scroll to; [page]: the
+/// page of the original that row was read from, opened by "View original".
+Future<void> openOwnedDocument(BuildContext context, int id, PersonFilter owner, {int? highlightLabIndex, int? page}) async {
   final messenger = ScaffoldMessenger.maybeOf(context);
   MedicalDocument? doc;
   try {
@@ -55,19 +56,23 @@ Future<void> openOwnedDocument(BuildContext context, int id, PersonFilter owner,
     return;
   }
   final found = doc;
-  await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => DocumentDetailsScreen(document: found, highlightLabIndex: highlightLabIndex)));
+  await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => DocumentDetailsScreen(document: found, highlightLabIndex: highlightLabIndex, page: page)));
 }
 
 /// Shows the user-verified medical information stored for one document.
 /// Empty sections are hidden; nothing is ever filled with placeholder values.
 class DocumentDetailsScreen extends StatefulWidget {
-  const DocumentDetailsScreen({super.key, required this.document, this.highlightLabIndex});
+  const DocumentDetailsScreen({super.key, required this.document, this.highlightLabIndex, this.page});
 
   final MedicalDocument document;
 
   /// A lab row (position in the stored rows) opened from Health: marked
   /// and scrolled to. Display only.
   final int? highlightLabIndex;
+
+  /// Page of the original the highlighted row was read from (1-based),
+  /// when known: "View original" opens there ([DocumentViewerScreen.page]).
+  final int? page;
 
   @override
   State<DocumentDetailsScreen> createState() => _DocumentDetailsScreenState();
@@ -158,7 +163,7 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
 
   /// Opens the original; pages may be rotated or reordered there.
   Future<void> _viewOriginal() async {
-    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => DocumentViewerScreen(document: _doc)));
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => DocumentViewerScreen(document: _doc, page: widget.page)));
     if (!mounted || _doc.pageCount < 2) return;
     final updated = await AppScope.of(context).documents.findById(_doc.id);
     if (updated != null && mounted) setState(() => _doc = updated);

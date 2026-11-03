@@ -111,35 +111,12 @@
   "trendsSearchHint": "Search test or body area",
   "trendsLast6Months": "Last 6 months",
   "trendsLast12Months": "Last 12 months",
-  "trendsPreviousValue": "Previous: {value}, {date}",
-  "@trendsPreviousValue": {
-    "description": "Previous result of a test and its report date.",
-    "placeholders": {
-      "value": {
-        "type": "String"
-      },
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "trendsHigherThanPrevious": "Higher than previous",
-  "trendsLowerThanPrevious": "Lower than previous",
-  "trendsSameAsPrevious": "Same as previous",
   "trendsNoMatchTitle": "No matching test results",
   "trendsNoMatchMessage": "Try another name or date range.",
   "trendsClearFilters": "Clear search and dates",
-  "trendsUndatedCount": "{count, plural, =1{1 result without a date} other{{count} results without a date}}",
-  "@trendsUndatedCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "trendsAllResultsOfTest": "All results",
   "trendsChartNeedsTwoDates": "A chart needs results written as numbers on 2 or more dates.",
-  "trendsSeeAllResults": "{count, plural, =1{1 result · See details} other{{count} results · See details}}",
+  "trendsSeeAllResults": "{count, plural, =1{1 result · View history} other{{count} results · View history}}",
   "@trendsSeeAllResults": {
     "placeholders": {
       "count": {
@@ -165,22 +142,77 @@
       }
     }
   },
-  "trendsOutOfRangeTitle": "Outside the report's range",
-  "trendsOutOfRangeHint": "Latest result of each test, compared with the range printed on its report.",
-  "trendsOpenResult": "Open result",
-  "trendsViewFullReport": "View full report",
   "trendsResultDate": "{kind}: {date}",
-  "@trendsResultDate": {"placeholders": {"kind": {"type": "String"}, "date": {"type": "String"}}},
+  "@trendsResultDate": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "trendsResultHospital": "Hospital: {name}",
-  "@trendsResultHospital": {"placeholders": {"name": {"type": "String"}}},
+  "@trendsResultHospital": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "trendsResultFromReport": "From report: {title}",
-  "@trendsResultFromReport": {"placeholders": {"title": {"type": "String"}}},
+  "@trendsResultFromReport": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "trendsGroupByTestName": "Group: {group} (based on the test name)",
-  "@trendsGroupByTestName": {"placeholders": {"group": {"type": "String"}}},
+  "@trendsGroupByTestName": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
   "trendsGroupByPanel": "Group: {group} (based on the report's panel heading)",
-  "@trendsGroupByPanel": {"placeholders": {"group": {"type": "String"}}},
+  "@trendsGroupByPanel": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
   "trendsGroupShared": "Group: {group} (shared test; report panel not printed)",
-  "@trendsGroupShared": {"placeholders": {"group": {"type": "String"}}},
+  "@trendsGroupShared": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
   "trendsGroupInferredNote": "Groups are added by the app. They are not printed on the report.",
-  "trendsGroupBloodChemistryHint": "Tests shared by several panels"
+  "trendsGroupBloodChemistryHint": "Tests shared by several panels",
+  "trendsLatestResult": "Latest result",
+  "trendsNoRangePrinted": "No reference range printed on this report",
+  "trendsUnit": "Unit: {unit}",
+  "@trendsUnit": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "trendsOtherUnitsTitle": "Also recorded in another unit",
+  "trendsOtherUnitsHint": "Values in different units are listed separately and never charted together.",
+  "trendsMedicineInstructions": "Instructions as saved: {text}",
+  "@trendsMedicineInstructions": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  }
 }

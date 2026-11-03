@@ -222,8 +222,7 @@ void main() {
     expect(find.text('140 mmol/L'), findsOneWidget);
     expect(find.text('Creatinine'), findsOneWidget);
     expect(find.text('0.66 mg/dL'), findsOneWidget, reason: 'latest');
-    expect(find.text('Previous: 0.80 mg/dL, 5 March 2026'), findsOneWidget);
-    expect(find.text('Lower than previous'), findsOneWidget);
+    expect(find.text('2 results · View history'), findsOneWidget);
     expect(find.text('High'), findsNothing);
     expect(find.byType(TrendChart), findsNothing);
 
@@ -231,7 +230,7 @@ void main() {
     await tester.tap(find.text('Creatinine'));
     await tester.pumpAndSettle();
     expect(find.byType(TrendChart), findsOneWidget);
-    expect(find.text('0.66 mg/dL'), findsOneWidget);
+    expect(find.text('0.66 mg/dL'), findsNWidgets(2), reason: 'latest result and its row');
     expect(find.text('0.80 mg/dL'), findsOneWidget);
     expect(find.text('Range on report: 0.6 - 1.1'), findsNWidgets(2));
     expect(find.textContaining('reference range on the latest report (0.6 - 1.1)'), findsOneWidget);

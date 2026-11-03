@@ -122,11 +122,26 @@ class TestSummary {
   /// "urine" when the test is written as a urine test, else null.
   final String? specimen;
 
-  /// Dated results, newest first. A result printed several times in one
-  /// report is listed once ([isSameLabResult]).
+  /// Every result: dated ones newest first, then results from reports
+  /// without a date (newest added first). A result printed several times
+  /// in one report, or in another saved copy of the same report, is listed
+  /// once ([repeatedRowIndexes], [sameReportCopyRows]).
   final List<TestResultEntry> results;
 
+  /// The newest dated result; an undated one only when no report of this
+  /// test has a date.
   TestResultEntry get latest => results.first;
+
+  /// Results from reports without a date: listed, never charted.
+  List<TestResultEntry> get undated => [for (final r in results) if (r.date == null) r];
+
+  /// Whether [other] is the same test written in another unit: shown as a
+  /// separate test, never combined with this one.
+  bool isOtherUnitOf(TestSummary other) {
+    if (other.key == key) return false;
+    final a = key.split('|'), b = other.key.split('|');
+    return a[0] == b[0] && a[1] == b[1];
+  }
 
   /// High / Low of the [latest] result only (strict [rangePositionOf]);
   /// null when it is within its range or has no usable number or range.
@@ -137,9 +152,10 @@ class TestSummary {
 
   /// The newest result from an EARLIER date than [latest], or null.
   TestResultEntry? get previous {
-    final latestDate = latest.date!;
+    final latestDate = latest.date;
+    if (latestDate == null) return null;
     for (final r in results) {
-      if (r.date!.isBefore(latestDate)) return r;
+      if (r.date != null && r.date!.isBefore(latestDate)) return r;
     }
     return null;
   }
@@ -155,14 +171,15 @@ class TestSummary {
             : TestDirection.same;
   }
 
-  /// Chart data: per report its first numeric result, when there are
-  /// numeric results on two or more dates; null otherwise.
+  /// Chart data: per dated report its first numeric result, when there
+  /// are numeric results on two or more dates; null otherwise. All in one
+  /// unit ([testKeyOf]); undated results are never a point.
   LabTrend? get trend {
     final seen = <int>{};
     final points = <TrendPoint>[];
     for (final r in results.reversed) {
       final value = r.number;
-      if (value == null || !seen.add(r.document.id)) continue;
+      if (value == null || r.date == null || !seen.add(r.document.id)) continue;
       points.add(TrendPoint(
         date: r.date!,
         value: value,
@@ -201,7 +218,7 @@ class TestResultsView {
     this.groupOf = const {},
   });
 
-  /// One entry per test, by name.
+  /// One entry per test, by name; a test only on undated reports too.
   final List<TestSummary> tests;
 
   /// Non-empty groups in [TestGroup] order; within a group newest latest
@@ -212,8 +229,9 @@ class TestResultsView {
   /// newest first, then name A-Z. They stay in their groups too.
   final List<TestSummary> outOfRange;
 
-  /// Results from reports without a date (never in latest, previous or a
-  /// chart), newest added report first.
+  /// Results from reports without a date, newest added report first. Each
+  /// is also listed in its test ([TestSummary.results]), never in previous
+  /// or a chart, and is latest only when the test has no dated result.
   final List<TestResultEntry> undated;
 
   /// Whether the documents have any lab result at all, before filtering.
@@ -222,6 +240,10 @@ class TestResultsView {
   /// The group of every test ([testKeyOf]) in the documents, dated or not
   /// (inferred by the app, never stored or printed).
   final Map<String, TestGroup> groupOf;
+
+  /// The same test written in other units ([TestSummary.isOtherUnitOf]),
+  /// by name: listed apart, never charted together.
+  List<TestSummary> otherUnitsOf(TestSummary test) => [for (final t in tests) if (t.isOtherUnitOf(test)) t];
 }
 
 /// The test a lab row belongs to: same normalised name, urine or not, and
@@ -244,7 +266,7 @@ TestResultsView buildTestResults(
 }) {
   final groups = _groupsByTest(documents);
   final copies = sameReportCopyRows(documents);
-  final dated = <String, List<TestResultEntry>>{};
+  final byTest = <String, List<TestResultEntry>>{};
   final undated = <TestResultEntry>[];
   var any = false;
   for (final doc in documents) {
@@ -257,11 +279,8 @@ TestResultsView buildTestResults(
       any = true;
       if (!filter.includesDate(date, now) || !filter.matches(r.testName, groups[testKeyOf(r)]!, groupName)) continue;
       final entry = TestResultEntry(key: testKeyOf(r), document: doc, result: r, index: i, date: date);
-      if (date == null) {
-        undated.add(entry);
-      } else {
-        dated.putIfAbsent(entry.key, () => []).add(entry);
-      }
+      if (date == null) undated.add(entry);
+      byTest.putIfAbsent(entry.key, () => []).add(entry);
     }
   }
   int newestFirst(TestResultEntry a, TestResultEntry b) {
@@ -272,7 +291,7 @@ TestResultsView buildTestResults(
   }
 
   final tests = <TestSummary>[];
-  for (final MapEntry(:key, value: entries) in dated.entries) {
+  for (final MapEntry(:key, value: entries) in byTest.entries) {
     entries.sort(newestFirst);
     final latest = entries.first.result;
     final unit = latest.unit?.trim();

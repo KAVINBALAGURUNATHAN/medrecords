@@ -4,6 +4,7 @@ import '../../../app_scope.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/app_clock.dart';
 import '../../../core/widgets/states.dart';
+import '../../documents/presentation/document_details_screen.dart';
 import '../../medicines/domain/dose_log.dart';
 import '../../medicines/domain/dose_trends.dart';
 import '../../medicines/domain/medication_plan.dart';
@@ -19,6 +20,8 @@ const medicineTrendWeeks = 8;
 
 /// Trends → Medicines taken: each medicine with how many doses were taken
 /// in each of the last 8 weeks (only weeks with doses due). Plain numbers.
+/// Each shows its dose and instructions as saved, and opens the record it
+/// was set up from. It is a past log: it never says a medicine is taken now.
 class MedicinesTakenView extends StatefulWidget {
   const MedicinesTakenView({super.key});
 
@@ -108,6 +111,25 @@ class _MedicinesTakenViewState extends State<MedicinesTakenView> with ActivePers
                                         header: true,
                                         child: Text(readablePlanName(plan), style: AppTheme.fieldValue),
                                       ),
+                                      if (plan.dosage?.trim() case final d? when d.isNotEmpty)
+                                        Text(d, style: Theme.of(context).textTheme.bodyLarge),
+                                      // As written, not reworded.
+                                      if (plan.instructions?.trim() case final i? when i.isNotEmpty)
+                                        Text(
+                                          context.l10n.trendsMedicineInstructions(i),
+                                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
+                                        ),
+                                      if (plan.documentId case final id?)
+                                        Align(
+                                          alignment: AlignmentDirectional.centerStart,
+                                          child: TextButton.icon(
+                                            key: ValueKey('medicineSource-${plan.id}'),
+                                            style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+                                            icon: const Icon(AppIcons.description),
+                                            label: Text(context.l10n.apptOpenRecord),
+                                            onPressed: () => openOwnedDocument(context, id, PersonFilter.ofOwner(plan.personId)),
+                                          ),
+                                        ),
                                       const SizedBox(height: 4),
                                       Text(context.l10n.trendsDosesEachWeek, style: AppTheme.fieldLabel),
                                       WeeklyTakenList(weeks: weeks),

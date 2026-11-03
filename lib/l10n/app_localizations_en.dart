@@ -6721,20 +6721,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trendsLast12Months => 'Last 12 months';
 
   @override
-  String trendsPreviousValue(String value, String date) {
-    return 'Previous: $value, $date';
-  }
-
-  @override
-  String get trendsHigherThanPrevious => 'Higher than previous';
-
-  @override
-  String get trendsLowerThanPrevious => 'Lower than previous';
-
-  @override
-  String get trendsSameAsPrevious => 'Same as previous';
-
-  @override
   String get trendsNoMatchTitle => 'No matching test results';
 
   @override
@@ -6742,17 +6728,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trendsClearFilters => 'Clear search and dates';
-
-  @override
-  String trendsUndatedCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count results without a date',
-      one: '1 result without a date',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get trendsAllResultsOfTest => 'All results';
@@ -6766,8 +6741,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count results · See details',
-      one: '1 result · See details',
+      other: '$count results · View history',
+      one: '1 result · View history',
     );
     return '$_temp0';
   }
@@ -6814,19 +6789,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get trendsOutOfRangeTitle => 'Outside the report\'s range';
-
-  @override
-  String get trendsOutOfRangeHint =>
-      'Latest result of each test, compared with the range printed on its report.';
-
-  @override
-  String get trendsOpenResult => 'Open result';
-
-  @override
-  String get trendsViewFullReport => 'View full report';
-
-  @override
   String trendsResultDate(String kind, String date) {
     return '$kind: $date';
   }
@@ -6862,4 +6824,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trendsGroupBloodChemistryHint => 'Tests shared by several panels';
+
+  @override
+  String get trendsLatestResult => 'Latest result';
+
+  @override
+  String get trendsNoRangePrinted =>
+      'No reference range printed on this report';
+
+  @override
+  String trendsUnit(String unit) {
+    return 'Unit: $unit';
+  }
+
+  @override
+  String get trendsOtherUnitsTitle => 'Also recorded in another unit';
+
+  @override
+  String get trendsOtherUnitsHint =>
+      'Values in different units are listed separately and never charted together.';
+
+  @override
+  String trendsMedicineInstructions(String text) {
+    return 'Instructions as saved: $text';
+  }
 }

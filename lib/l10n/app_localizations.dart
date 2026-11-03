@@ -10628,30 +10628,6 @@ abstract class AppLocalizations {
   /// **'Last 12 months'**
   String get trendsLast12Months;
 
-  /// Previous result of a test and its report date.
-  ///
-  /// In en, this message translates to:
-  /// **'Previous: {value}, {date}'**
-  String trendsPreviousValue(String value, String date);
-
-  /// No description provided for @trendsHigherThanPrevious.
-  ///
-  /// In en, this message translates to:
-  /// **'Higher than previous'**
-  String get trendsHigherThanPrevious;
-
-  /// No description provided for @trendsLowerThanPrevious.
-  ///
-  /// In en, this message translates to:
-  /// **'Lower than previous'**
-  String get trendsLowerThanPrevious;
-
-  /// No description provided for @trendsSameAsPrevious.
-  ///
-  /// In en, this message translates to:
-  /// **'Same as previous'**
-  String get trendsSameAsPrevious;
-
   /// No description provided for @trendsNoMatchTitle.
   ///
   /// In en, this message translates to:
@@ -10670,12 +10646,6 @@ abstract class AppLocalizations {
   /// **'Clear search and dates'**
   String get trendsClearFilters;
 
-  /// No description provided for @trendsUndatedCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 result without a date} other{{count} results without a date}}'**
-  String trendsUndatedCount(int count);
-
   /// No description provided for @trendsAllResultsOfTest.
   ///
   /// In en, this message translates to:
@@ -10691,7 +10661,7 @@ abstract class AppLocalizations {
   /// No description provided for @trendsSeeAllResults.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 result · See details} other{{count} results · See details}}'**
+  /// **'{count, plural, =1{1 result · View history} other{{count} results · View history}}'**
   String trendsSeeAllResults(int count);
 
   /// No description provided for @trendsGroupBloodCount.
@@ -10760,30 +10730,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 test} other{{count} tests}}'**
   String trendsGroupTestCount(int count);
 
-  /// No description provided for @trendsOutOfRangeTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Outside the report\'s range'**
-  String get trendsOutOfRangeTitle;
-
-  /// No description provided for @trendsOutOfRangeHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Latest result of each test, compared with the range printed on its report.'**
-  String get trendsOutOfRangeHint;
-
-  /// No description provided for @trendsOpenResult.
-  ///
-  /// In en, this message translates to:
-  /// **'Open result'**
-  String get trendsOpenResult;
-
-  /// No description provided for @trendsViewFullReport.
-  ///
-  /// In en, this message translates to:
-  /// **'View full report'**
-  String get trendsViewFullReport;
-
   /// No description provided for @trendsResultDate.
   ///
   /// In en, this message translates to:
@@ -10831,6 +10777,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tests shared by several panels'**
   String get trendsGroupBloodChemistryHint;
+
+  /// No description provided for @trendsLatestResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest result'**
+  String get trendsLatestResult;
+
+  /// No description provided for @trendsNoRangePrinted.
+  ///
+  /// In en, this message translates to:
+  /// **'No reference range printed on this report'**
+  String get trendsNoRangePrinted;
+
+  /// No description provided for @trendsUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit: {unit}'**
+  String trendsUnit(String unit);
+
+  /// No description provided for @trendsOtherUnitsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Also recorded in another unit'**
+  String get trendsOtherUnitsTitle;
+
+  /// No description provided for @trendsOtherUnitsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Values in different units are listed separately and never charted together.'**
+  String get trendsOtherUnitsHint;
+
+  /// No description provided for @trendsMedicineInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Instructions as saved: {text}'**
+  String trendsMedicineInstructions(String text);
 }
 
 class _AppLocalizationsDelegate

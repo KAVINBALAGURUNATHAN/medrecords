@@ -233,13 +233,43 @@ void main() {
       expect(cr.previous!.result.value, '0.7');
     });
 
-    test('undated results are listed apart, never latest, previous or charted', () {
+    test('undated results are listed last in their test, never latest, previous or charted', () {
       final v = buildTestResults([
         _doc(1, null, [r('Urea', '40')]),
         _doc(2, DateTime(2026, 1, 1), [r('Urea', '30')]),
+        _doc(3, DateTime(2025, 1, 1), [r('Urea', '35')]),
       ], now: now);
-      expect(v.tests.single.results.single.result.value, '30');
+      final t = v.tests.single;
+      expect([for (final e in t.results) e.result.value], ['30', '35', '40']);
+      expect(t.latest.result.value, '30');
+      expect(t.previous!.result.value, '35');
+      expect(t.undated.single.result.value, '40');
+      expect([for (final p in t.trend!.points) p.valueText], ['35', '30']);
       expect(v.undated.single.result.value, '40');
+    });
+
+    test('a test only on undated reports still has a card, with no previous or chart', () {
+      final v = buildTestResults([
+        _doc(1, null, [r('Urea', '40')]),
+        _doc(2, null, [r('Urea', '42')]),
+      ], now: now);
+      final t = v.tests.single;
+      expect(t.results, hasLength(2));
+      expect(t.latest.date, isNull);
+      expect(t.previous, isNull);
+      expect(t.trend, isNull);
+    });
+
+    test('the same test in another unit is linked, never combined', () {
+      final v = buildTestResults([
+        _doc(1, DateTime(2026, 1, 1), [r('Glucose', '90', unit: 'mg/dL')]),
+        _doc(2, DateTime(2026, 2, 1), [r('Glucose', '5.1', unit: 'mmol/L')]),
+        _doc(3, DateTime(2026, 3, 1), [r('Urea', '30', unit: 'mg/dL')]),
+      ], now: now);
+      final mg = v.tests.firstWhere((t) => t.unit == 'mg/dL' && t.name == 'Glucose');
+      expect([for (final t in v.otherUnitsOf(mg)) t.unit], ['mmol/L']);
+      expect(mg.trend, isNull);
+      expect(v.otherUnitsOf(v.tests.firstWhere((t) => t.name == 'Urea')), isEmpty);
     });
 
     test('search by name and date filters', () {

@@ -14,20 +14,18 @@ import '../../documents/presentation/add_record_flow.dart';
 import '../../people/application/active_person.dart';
 import '../../people/domain/person.dart';
 import '../../people/presentation/active_person_widgets.dart';
-import '../domain/lab_values.dart';
 import '../domain/test_groups.dart';
 import '../domain/test_summary.dart';
 import 'medicines_taken_view.dart';
 import 'test_result_widgets.dart';
 import '../../../l10n/l10n.dart';
 
-/// Health -> Test results: a compact summary of one person's lab results
-/// BY TEST (latest and previous value, direction, High / Low from the
-/// printed range), grouped by body area (collapsible, most recently
-/// tested first), with a shortcut list of tests whose latest result is
-/// outside the printed range at the top. Each test opens its full history and chart; each
-/// result opens its source report in Records. Whole reports are browsed
-/// in Records, not here. Values are shown as written, never interpreted.
+/// Health -> Test results: how one person's measured values changed. One
+/// card per test (latest value and unit, its date, number of results),
+/// grouped by body area (collapsible, most recently tested first). Each
+/// test opens its full history and chart; each result opens its source
+/// report in Records. Whole reports are browsed in Records and dates in
+/// Timeline, not here. Values are shown as written, never interpreted.
 class TrendsScreen extends StatefulWidget {
   const TrendsScreen({super.key, this.initialPerson});
 
@@ -72,9 +70,6 @@ class _TrendsScreenState extends State<TrendsScreen> with ActivePersonState {
 
   final _search = TextEditingController();
   TestResultsFilter _filter = const TestResultsFilter();
-
-  /// Whether the "results without a date" list is open.
-  bool _undatedOpen = false;
 
   /// Groups the user opened or closed (kept while the screen is open).
   /// Groups not in here use [_defaultExpanded].
@@ -258,7 +253,7 @@ class _TrendsScreenState extends State<TrendsScreen> with ActivePersonState {
     for (final t in view.tests) {
       nameCounts.update(t.name.toLowerCase(), (n) => n + 1, ifAbsent: () => 1);
     }
-    final nothing = view.tests.isEmpty && view.undated.isEmpty;
+    final nothing = view.tests.isEmpty;
     final items = <WidgetBuilder>[
       (_) => _filters(context),
       if (nothing)
@@ -269,15 +264,6 @@ class _TrendsScreenState extends State<TrendsScreen> with ActivePersonState {
                 title: l.trendsNoMatchTitle,
                 message: l.trendsNoMatchMessage,
                 action: SecondaryButton(label: l.trendsClearFilters, icon: AppIcons.close, onPressed: _clearFilters),
-              ),
-            ),
-      if (view.outOfRange.isNotEmpty)
-        (_) => Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.md),
-              child: OutOfRangeSection(
-                key: const ValueKey('outOfRange'),
-                tests: view.outOfRange,
-                onOpen: (t) => _openTest(context, t, person),
               ),
             ),
       for (final section in view.groups)
@@ -294,14 +280,6 @@ class _TrendsScreenState extends State<TrendsScreen> with ActivePersonState {
                   onOpen: () => _openTest(context, t, person),
                 ),
               ),
-            ),
-      if (view.undated.isNotEmpty)
-        (_) => UndatedResultsCard(
-              key: const ValueKey('undatedResults'),
-              results: view.undated,
-              groupOf: view.groupOf,
-              open: _undatedOpen,
-              onToggle: () => setState(() => _undatedOpen = !_undatedOpen),
             ),
       if (!nothing) (_) => const TrendsFootnote(),
     ];
@@ -380,9 +358,10 @@ class _TrendsScreenState extends State<TrendsScreen> with ActivePersonState {
   }
 }
 
-/// Full history of one test of one person: chart (numeric results on two
-/// or more dates), then every result newest first, each opening its
-/// source report; results from undated reports last.
+/// Full history of one test of one person: latest result, chart (numeric
+/// results in its one unit on two or more dates), then every result newest
+/// first (undated last), each opening its source report; the same test in
+/// other units is linked, never mixed in.
 class TestResultDetailScreen extends StatefulWidget {
   const TestResultDetailScreen({super.key, required this.testKey, required this.person});
 
@@ -406,6 +385,10 @@ class _TestResultDetailScreenState extends State<TestResultDetailScreen> {
     _documents ??= watchTestDocuments(AppScope.of(context).documents, widget.person);
   }
 
+  void _openOther(TestSummary t) => Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => TestResultDetailScreen(testKey: t.key, person: widget.person),
+      ));
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -413,16 +396,6 @@ class _TestResultDetailScreenState extends State<TestResultDetailScreen> {
       stream: _documents,
       builder: (context, snapshot) {
         final all = snapshot.data;
-        TestSummary? summary;
-        TestGroup? group;
-        var undated = const <TestResultEntry>[];
-        if (all != null) {
-          final view = buildTestResults(all.where(widget.person.matches).toList(), now: appNow());
-          summary = view.tests.where((t) => t.key == widget.testKey).firstOrNull;
-          undated = [for (final r in view.undated) if (r.key == widget.testKey) r];
-          group = view.groupOf[widget.testKey];
-        }
-        final title = summary?.name ?? (undated.isEmpty ? l.trendsTestResultsTab : displayTestName(undated.first.result.testName));
         Widget body;
         if (snapshot.hasError) {
           AppLogger.error('trends_detail_load', snapshot.error!);
@@ -432,17 +405,23 @@ class _TestResultDetailScreenState extends State<TestResultDetailScreen> {
           );
         } else if (all == null) {
           body = const LoadingState();
-        } else if (summary == null && undated.isEmpty) {
-          body = EmptyState(icon: AppIcons.science, title: l.trendsEmptyTitle, message: l.trendsEmptyMessage);
         } else {
-          body = TestHistoryList(summary: summary, undated: undated, title: title, group: group);
+          final view = buildTestResults(all.where(widget.person.matches).toList(), now: appNow());
+          final summary = view.tests.where((t) => t.key == widget.testKey).firstOrNull;
+          body = summary == null
+              // The results were deleted or moved to another person.
+              ? EmptyState(icon: AppIcons.science, title: l.trendsEmptyTitle, message: l.trendsEmptyMessage)
+              : TestHistoryList(
+                  summary: summary,
+                  group: view.groupOf[widget.testKey],
+                  otherUnits: view.otherUnitsOf(summary),
+                  onOpenOther: _openOther,
+                );
         }
-        // A long name ("eGFR (Estimated Glomerular Filtration Rate)") would
-        // be cut off in the app bar: it is shown in full, wrapped, as the
-        // first line of the page instead.
-        final showTitleInBody = body is TestHistoryList;
+        // The test's name (it can be long) is shown in full, wrapped, as the
+        // first line of the page instead of in the app bar.
         return Scaffold(
-          appBar: AppBar(title: Text(showTitleInBody ? l.trendsTestResultsTab : title)),
+          appBar: AppBar(title: Text(l.trendsTestResultsTab)),
           body: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

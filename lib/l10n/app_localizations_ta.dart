@@ -6786,20 +6786,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get trendsLast12Months => 'கடந்த 12 மாதங்கள்';
 
   @override
-  String trendsPreviousValue(String value, String date) {
-    return 'முந்தையது: $value, $date';
-  }
-
-  @override
-  String get trendsHigherThanPrevious => 'முந்தையதை விட அதிகம்';
-
-  @override
-  String get trendsLowerThanPrevious => 'முந்தையதை விடக் குறைவு';
-
-  @override
-  String get trendsSameAsPrevious => 'முந்தையதைப் போலவே';
-
-  @override
   String get trendsNoMatchTitle => 'பொருந்தும் பரிசோதனை முடிவுகள் இல்லை';
 
   @override
@@ -6808,17 +6794,6 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get trendsClearFilters => 'தேடலையும் தேதிகளையும் அழி';
-
-  @override
-  String trendsUndatedCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'தேதி இல்லாத $count முடிவுகள்',
-      one: 'தேதி இல்லாத 1 முடிவு',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get trendsAllResultsOfTest => 'அனைத்து முடிவுகள்';
@@ -6832,8 +6807,8 @@ class AppLocalizationsTa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count முடிவுகள் · விவரங்களைப் பார்',
-      one: '1 முடிவு · விவரங்களைப் பார்',
+      other: '$count முடிவுகள் · வரலாற்றைப் பார்',
+      one: '1 முடிவு · வரலாற்றைப் பார்',
     );
     return '$_temp0';
   }
@@ -6880,19 +6855,6 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get trendsOutOfRangeTitle => 'ரிப்போர்ட்டின் வரம்புக்கு வெளியே';
-
-  @override
-  String get trendsOutOfRangeHint =>
-      'ஒவ்வொரு பரிசோதனையின் கடைசி முடிவு, அதன் ரிப்போர்ட்டில் அச்சிட்ட வரம்புடன் ஒப்பிடப்பட்டது.';
-
-  @override
-  String get trendsOpenResult => 'முடிவைத் திற';
-
-  @override
-  String get trendsViewFullReport => 'முழு ரிப்போர்ட்டைப் பார்';
-
-  @override
   String trendsResultDate(String kind, String date) {
     return '$kind: $date';
   }
@@ -6928,4 +6890,28 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get trendsGroupBloodChemistryHint => 'பல பகுதிகளில் வரும் பரிசோதனைகள்';
+
+  @override
+  String get trendsLatestResult => 'சமீபத்திய முடிவு';
+
+  @override
+  String get trendsNoRangePrinted =>
+      'இந்த ரிப்போர்ட்டில் வரம்பு அச்சிடப்படவில்லை';
+
+  @override
+  String trendsUnit(String unit) {
+    return 'அலகு: $unit';
+  }
+
+  @override
+  String get trendsOtherUnitsTitle => 'வேறு அலகிலும் பதிவாகியுள்ளது';
+
+  @override
+  String get trendsOtherUnitsHint =>
+      'வெவ்வேறு அலகுகளில் உள்ள மதிப்புகள் தனியாகக் காட்டப்படும்; ஒரே வரைபடத்தில் சேர்க்கப்படுவதில்லை.';
+
+  @override
+  String trendsMedicineInstructions(String text) {
+    return 'சேமித்த வழிமுறைகள்: $text';
+  }
 }
