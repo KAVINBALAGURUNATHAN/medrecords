@@ -11149,6 +11149,324 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open history'**
   String get trendsOpenHistory;
+
+  /// No description provided for @frStateGeminiVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked by cloud AI'**
+  String get frStateGeminiVerified;
+
+  /// No description provided for @frStateVerificationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked on this phone'**
+  String get frStateVerificationFailed;
+
+  /// No description provided for @cvConsentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud check of your documents'**
+  String get cvConsentTitle;
+
+  /// No description provided for @cvConsentIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'To catch reading mistakes, {appName} sends some pages to a cloud AI service (Google Gemini) for a second look.'**
+  String cvConsentIntro(String appName);
+
+  /// No description provided for @cvConsentWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'When: pages the phone found hard to read, and pages of lab reports, prescriptions and discharge summaries.'**
+  String get cvConsentWhen;
+
+  /// No description provided for @cvConsentWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'What is sent: the page photo and the text the phone read from it. Lines with hospital identifiers (UHID, MR number and similar) are blacked out where the phone finds them. Other details on the page, such as names, may still be visible.'**
+  String get cvConsentWhat;
+
+  /// No description provided for @cvConsentFreeTier.
+  ///
+  /// In en, this message translates to:
+  /// **'The cloud service currently uses Google’s free Gemini tier. Google may use what is sent to improve its products, and people at Google may review it.'**
+  String get cvConsentFreeTier;
+
+  /// No description provided for @cvConsentLimits.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud AI can make mistakes too. For important values its reading is only a suggestion for you to confirm. Nothing is ever marked as certainly correct.'**
+  String get cvConsentLimits;
+
+  /// No description provided for @cvConsentStored.
+  ///
+  /// In en, this message translates to:
+  /// **'Your records stay stored only on this phone. The app’s cloud service does not keep what it receives.'**
+  String get cvConsentStored;
+
+  /// No description provided for @cvConsentAgree.
+  ///
+  /// In en, this message translates to:
+  /// **'Agree and continue'**
+  String get cvConsentAgree;
+
+  /// No description provided for @cvConsentUpdateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New: cloud check of your documents'**
+  String get cvConsentUpdateTitle;
+
+  /// No description provided for @cvChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking with cloud AI…'**
+  String get cvChecking;
+
+  /// No description provided for @cvCheckingPages.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Checking 1 page with cloud AI…} other{Checking {count} pages with cloud AI…}}'**
+  String cvCheckingPages(int count);
+
+  /// No description provided for @cvSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get cvSkip;
+
+  /// No description provided for @cvSkipHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipping is fine: the check finishes later, and nothing you save changes without you.'**
+  String get cvSkipHint;
+
+  /// No description provided for @cvReviewChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked by cloud AI. It can still make mistakes, so please look over the values.'**
+  String get cvReviewChecked;
+
+  /// No description provided for @cvReviewPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud check not finished. It will run later; anything it finds will be shown on the record for you to check.'**
+  String get cvReviewPending;
+
+  /// No description provided for @cvReviewUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud check is not available right now. Values were checked on this phone only.'**
+  String get cvReviewUnavailable;
+
+  /// No description provided for @cvReviewFindings.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Cloud AI found 1 thing to check.} other{Cloud AI found {count} things to check.}}'**
+  String cvReviewFindings(int count);
+
+  /// No description provided for @cvReasonDiffers.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud AI read “{value}” on the page. Please check.'**
+  String cvReasonDiffers(String value);
+
+  /// No description provided for @cvReasonUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud AI couldn’t read this on the page. Please check.'**
+  String get cvReasonUnreadable;
+
+  /// No description provided for @cvReasonNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud AI did not find this value on the page. Please check.'**
+  String get cvReasonNotFound;
+
+  /// No description provided for @cvReasonAmbiguous.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud AI was unsure about the {what}. Please check.'**
+  String cvReasonAmbiguous(String what);
+
+  /// No description provided for @cvAmbDecimal.
+  ///
+  /// In en, this message translates to:
+  /// **'decimal point'**
+  String get cvAmbDecimal;
+
+  /// No description provided for @cvAmbUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'unit'**
+  String get cvAmbUnit;
+
+  /// No description provided for @cvAmbDosage.
+  ///
+  /// In en, this message translates to:
+  /// **'dose'**
+  String get cvAmbDosage;
+
+  /// No description provided for @cvAmbNegation.
+  ///
+  /// In en, this message translates to:
+  /// **'“no” or “not”'**
+  String get cvAmbNegation;
+
+  /// No description provided for @cvAmbAssociation.
+  ///
+  /// In en, this message translates to:
+  /// **'label this value belongs to'**
+  String get cvAmbAssociation;
+
+  /// No description provided for @cvAmbOther.
+  ///
+  /// In en, this message translates to:
+  /// **'reading'**
+  String get cvAmbOther;
+
+  /// No description provided for @cvAutoCorrected.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud AI read the page as “{to}” (the phone read “{from}”).'**
+  String cvAutoCorrected(String from, String to);
+
+  /// No description provided for @cvMissingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud AI: text to check'**
+  String get cvMissingTitle;
+
+  /// No description provided for @cvMissingItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page}: “{text}” is on the page but was not read by the phone.'**
+  String cvMissingItem(int page, String text);
+
+  /// No description provided for @cvRowDiffersItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page}: the phone read “{ocr}”, cloud AI read “{image}”.'**
+  String cvRowDiffersItem(int page, String ocr, String image);
+
+  /// No description provided for @cvAddToNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to notes'**
+  String get cvAddToNotes;
+
+  /// No description provided for @cvDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get cvDismiss;
+
+  /// No description provided for @cvAddedToNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to notes.'**
+  String get cvAddedToNotes;
+
+  /// No description provided for @cvStatusCloudChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked by cloud AI'**
+  String get cvStatusCloudChecked;
+
+  /// No description provided for @cvStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud check pending'**
+  String get cvStatusPending;
+
+  /// No description provided for @cvStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud check didn’t finish. Values checked on this phone.'**
+  String get cvStatusFailed;
+
+  /// No description provided for @cvStatusUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud check unavailable. Values checked on this phone.'**
+  String get cvStatusUnavailable;
+
+  /// No description provided for @cvStatusNotChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved before the cloud check'**
+  String get cvStatusNotChecked;
+
+  /// No description provided for @cvStatusLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked on this phone'**
+  String get cvStatusLocal;
+
+  /// No description provided for @cvValuesToCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 value to check} other{{count} values to check}}'**
+  String cvValuesToCheck(int count);
+
+  /// No description provided for @cvValuesToCheckBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The cloud check read these differently from what was saved. Saved values were not changed.'**
+  String get cvValuesToCheckBody;
+
+  /// No description provided for @cvUseCloudReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Use cloud reading'**
+  String get cvUseCloudReading;
+
+  /// No description provided for @cvKeepSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep saved value'**
+  String get cvKeepSaved;
+
+  /// No description provided for @cvSavedValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved: {value}'**
+  String cvSavedValue(String value);
+
+  /// No description provided for @cvCloudValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud AI: {value}'**
+  String cvCloudValue(String value);
+
+  /// No description provided for @cvUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated.'**
+  String get cvUpdated;
+
+  /// No description provided for @cvDevModeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud check mode'**
+  String get cvDevModeTitle;
+
+  /// No description provided for @cvModeEconomy.
+  ///
+  /// In en, this message translates to:
+  /// **'Economy: only doubtful pages and values'**
+  String get cvModeEconomy;
+
+  /// No description provided for @cvModeBalanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Balanced: doubtful items, plus full lab reports, prescriptions and discharge summaries'**
+  String get cvModeBalanced;
+
+  /// No description provided for @cvModeHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High accuracy: every page'**
+  String get cvModeHigh;
 }
 
 class _AppLocalizationsDelegate

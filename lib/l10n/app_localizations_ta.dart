@@ -7107,4 +7107,221 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get trendsOpenHistory => 'வரலாற்றைத் திற';
+
+  @override
+  String get frStateGeminiVerified => 'கிளவுட் AI சரிபார்த்தது';
+
+  @override
+  String get frStateVerificationFailed => 'இந்த போனில் சரிபார்க்கப்பட்டது';
+
+  @override
+  String get cvConsentTitle => 'உங்கள் ஆவணங்களின் கிளவுட் சரிபார்ப்பு';
+
+  @override
+  String cvConsentIntro(String appName) {
+    return 'படிப்பதில் ஏற்படும் தவறுகளைக் கண்டறிய, $appName சில பக்கங்களை இரண்டாவது முறை பார்க்க ஒரு கிளவுட் AI சேவைக்கு (Google Gemini) அனுப்புகிறது.';
+  }
+
+  @override
+  String get cvConsentWhen =>
+      'எப்போது: போன் படிக்கக் கடினமாக இருந்த பக்கங்கள், மற்றும் லேப் ரிப்போர்ட்டுகள், மருந்துச் சீட்டுகள், டிஸ்சார்ஜ் சுருக்கங்களின் பக்கங்கள்.';
+
+  @override
+  String get cvConsentWhat =>
+      'என்ன அனுப்பப்படுகிறது: பக்கத்தின் புகைப்படமும், அதிலிருந்து போன் படித்த உரையும். மருத்துவமனை அடையாள எண்கள் (UHID, MR எண் போன்றவை) உள்ள வரிகள், போன் கண்டறியும் இடங்களில் கருப்பாக மறைக்கப்படும். பெயர்கள் போன்ற பக்கத்தின் மற்ற விவரங்கள் தெரியக்கூடும்.';
+
+  @override
+  String get cvConsentFreeTier =>
+      'இந்தக் கிளவுட் சேவை தற்போது Google-இன் இலவச Gemini அடுக்கைப் பயன்படுத்துகிறது. அனுப்பப்படுவதை Google தன் சேவைகளை மேம்படுத்தப் பயன்படுத்தலாம்; Google-இல் உள்ளவர்கள் அதைப் பார்க்கவும் கூடும்.';
+
+  @override
+  String get cvConsentLimits =>
+      'கிளவுட் AI-யும் தவறு செய்யலாம். முக்கியமான மதிப்புகளுக்கு அதன் வாசிப்பு நீங்கள் உறுதிசெய்வதற்கான பரிந்துரை மட்டுமே. எதுவும் உறுதியாகச் சரி என்று குறிக்கப்படாது.';
+
+  @override
+  String get cvConsentStored =>
+      'உங்கள் பதிவுகள் இந்த போனில் மட்டுமே சேமிக்கப்படும். பெறுவதை ஆப்பின் கிளவுட் சேவை வைத்திருக்காது.';
+
+  @override
+  String get cvConsentAgree => 'ஒப்புக்கொண்டு தொடரவும்';
+
+  @override
+  String get cvConsentUpdateTitle =>
+      'புதியது: உங்கள் ஆவணங்களின் கிளவுட் சரிபார்ப்பு';
+
+  @override
+  String get cvChecking => 'கிளவுட் AI மூலம் சரிபார்க்கிறது…';
+
+  @override
+  String cvCheckingPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count பக்கங்களை கிளவுட் AI மூலம் சரிபார்க்கிறது…',
+      one: '1 பக்கத்தை கிளவுட் AI மூலம் சரிபார்க்கிறது…',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cvSkip => 'தவிர்';
+
+  @override
+  String get cvSkipHint =>
+      'தவிர்க்கலாம்: சரிபார்ப்பு பின்னர் முடியும்; நீங்கள் சேமிப்பது உங்களுக்குத் தெரியாமல் மாறாது.';
+
+  @override
+  String get cvReviewChecked =>
+      'கிளவுட் AI சரிபார்த்தது. அதுவும் தவறு செய்யலாம், எனவே மதிப்புகளைப் பாருங்கள்.';
+
+  @override
+  String get cvReviewPending =>
+      'கிளவுட் சரிபார்ப்பு முடியவில்லை. பின்னர் இயங்கும்; அது கண்டறிவது நீங்கள் சரிபார்க்கப் பதிவில் காட்டப்படும்.';
+
+  @override
+  String get cvReviewUnavailable =>
+      'கிளவுட் சரிபார்ப்பு இப்போது கிடைக்கவில்லை. மதிப்புகள் இந்த போனில் மட்டுமே சரிபார்க்கப்பட்டன.';
+
+  @override
+  String cvReviewFindings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'சரிபார்க்க $count விஷயங்களை கிளவுட் AI கண்டறிந்தது.',
+      one: 'சரிபார்க்க 1 விஷயத்தை கிளவுட் AI கண்டறிந்தது.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cvReasonDiffers(String value) {
+    return 'பக்கத்தில் “$value” என்று கிளவுட் AI படித்தது. சரிபாருங்கள்.';
+  }
+
+  @override
+  String get cvReasonUnreadable =>
+      'பக்கத்தில் இதை கிளவுட் AI-ஆல் படிக்க முடியவில்லை. சரிபாருங்கள்.';
+
+  @override
+  String get cvReasonNotFound =>
+      'இந்த மதிப்பு பக்கத்தில் கிளவுட் AI-க்குக் கிடைக்கவில்லை. சரிபாருங்கள்.';
+
+  @override
+  String cvReasonAmbiguous(String what) {
+    return '$what குறித்து கிளவுட் AI-க்கு உறுதியில்லை. சரிபாருங்கள்.';
+  }
+
+  @override
+  String get cvAmbDecimal => 'தசமப் புள்ளி';
+
+  @override
+  String get cvAmbUnit => 'அலகு';
+
+  @override
+  String get cvAmbDosage => 'அளவு';
+
+  @override
+  String get cvAmbNegation => '“இல்லை” என்ற சொல்';
+
+  @override
+  String get cvAmbAssociation => 'இந்த மதிப்பு எந்தப் பெயருக்குரியது என்பது';
+
+  @override
+  String get cvAmbOther => 'வாசிப்பு';
+
+  @override
+  String cvAutoCorrected(String from, String to) {
+    return 'பக்கத்தில் “$to” என்று கிளவுட் AI படித்தது (போன் “$from” என்று படித்தது).';
+  }
+
+  @override
+  String get cvMissingTitle => 'கிளவுட் AI: சரிபார்க்க வேண்டிய உரை';
+
+  @override
+  String cvMissingItem(int page, String text) {
+    return 'பக்கம் $page: “$text” பக்கத்தில் உள்ளது, ஆனால் போன் படிக்கவில்லை.';
+  }
+
+  @override
+  String cvRowDiffersItem(int page, String ocr, String image) {
+    return 'பக்கம் $page: போன் “$ocr” என்று படித்தது, கிளவுட் AI “$image” என்று படித்தது.';
+  }
+
+  @override
+  String get cvAddToNotes => 'குறிப்புகளில் சேர்';
+
+  @override
+  String get cvDismiss => 'நீக்கு';
+
+  @override
+  String get cvAddedToNotes => 'குறிப்புகளில் சேர்க்கப்பட்டது.';
+
+  @override
+  String get cvStatusCloudChecked => 'கிளவுட் AI சரிபார்த்தது';
+
+  @override
+  String get cvStatusPending => 'கிளவுட் சரிபார்ப்பு நிலுவையில்';
+
+  @override
+  String get cvStatusFailed =>
+      'கிளவுட் சரிபார்ப்பு முடியவில்லை. மதிப்புகள் இந்த போனில் சரிபார்க்கப்பட்டன.';
+
+  @override
+  String get cvStatusUnavailable =>
+      'கிளவுட் சரிபார்ப்பு கிடைக்கவில்லை. மதிப்புகள் இந்த போனில் சரிபார்க்கப்பட்டன.';
+
+  @override
+  String get cvStatusNotChecked =>
+      'கிளவுட் சரிபார்ப்புக்கு முன் சேமிக்கப்பட்டது';
+
+  @override
+  String get cvStatusLocal => 'இந்த போனில் சரிபார்க்கப்பட்டது';
+
+  @override
+  String cvValuesToCheck(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'சரிபார்க்க $count மதிப்புகள்',
+      one: 'சரிபார்க்க 1 மதிப்பு',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cvValuesToCheckBody =>
+      'சேமித்ததிலிருந்து வேறுபட்டு இவற்றை கிளவுட் சரிபார்ப்பு படித்தது. சேமித்த மதிப்புகள் மாற்றப்படவில்லை.';
+
+  @override
+  String get cvUseCloudReading => 'கிளவுட் வாசிப்பைப் பயன்படுத்து';
+
+  @override
+  String get cvKeepSaved => 'சேமித்த மதிப்பை வை';
+
+  @override
+  String cvSavedValue(String value) {
+    return 'சேமித்தது: $value';
+  }
+
+  @override
+  String cvCloudValue(String value) {
+    return 'கிளவுட் AI: $value';
+  }
+
+  @override
+  String get cvUpdated => 'புதுப்பிக்கப்பட்டது.';
+
+  @override
+  String get cvDevModeTitle => 'கிளவுட் சரிபார்ப்பு முறை';
+
+  @override
+  String get cvModeEconomy =>
+      'சிக்கனம்: சந்தேகமான பக்கங்களும் மதிப்புகளும் மட்டும்';
+
+  @override
+  String get cvModeBalanced =>
+      'சமநிலை: சந்தேகமானவை, மற்றும் முழு லேப் ரிப்போர்ட்டுகள், மருந்துச் சீட்டுகள், டிஸ்சார்ஜ் சுருக்கங்கள்';
+
+  @override
+  String get cvModeHigh => 'உயர் துல்லியம்: ஒவ்வொரு பக்கமும்';
 }

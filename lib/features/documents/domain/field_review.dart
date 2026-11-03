@@ -29,7 +29,15 @@ enum FieldReviewStatus {
   userCorrected('user_corrected'),
 
   /// Not in the document.
-  notFound('not_found');
+  notFound('not_found'),
+
+  /// Cloud AI read the same value on the page image (v22). Not a
+  /// guarantee: shown as "checked by cloud AI".
+  geminiVerified('gemini_verified'),
+
+  /// The cloud check of this value was tried and failed; the value stays
+  /// as checked on the phone (v22).
+  verificationFailed('verification_failed');
 
   const FieldReviewStatus(this.dbValue);
 
@@ -37,7 +45,13 @@ enum FieldReviewStatus {
 
   static FieldReviewStatus? fromDb(String? v) => values.where((s) => s.dbValue == v).firstOrNull;
 
-  bool get isApproved => this == passed || this == autoCorrected || this == userVerified || this == userCorrected;
+  bool get isApproved =>
+      this == passed ||
+      this == autoCorrected ||
+      this == userVerified ||
+      this == userCorrected ||
+      this == geminiVerified ||
+      this == verificationFailed;
 
   /// Still waiting for the user.
   bool get isOpen => this == needsReview || this == conflicting || this == unreadable;
@@ -88,9 +102,15 @@ class FieldReview {
     this.userAction,
     this.decidedAt,
     this.createdAt,
+    this.region,
   });
 
   final int? id;
+
+  /// Where on which page the value (or the cloud's reading) is, as
+  /// {"page": n, "box": [x0, y0, x1, y1]} in 0-1000 (v22); null when
+  /// unknown.
+  final String? region;
   final String fieldKey;
   final FieldReviewStatus status;
   final String? originalValue;
@@ -130,6 +150,7 @@ class FieldReview {
         userAction: userAction ?? this.userAction,
         decidedAt: decidedAt ?? this.decidedAt,
         createdAt: createdAt,
+        region: region,
       );
 }
 
@@ -159,4 +180,35 @@ abstract final class FieldKeys {
   }
 
   static bool isLab(String key) => key.startsWith('lab:');
+
+  /// Medicine rows, keyed like lab rows ('med:paracetamol 500 mg#0.dosage').
+  static String medRow(String name, int occurrence) => 'med:${_medName(name)}#$occurrence';
+
+  static String med(String rowKey, String part) => '$rowKey.$part';
+
+  static List<String> medRowKeys(Iterable<String> names) {
+    final seen = <String, int>{};
+    return [
+      for (final n in names)
+        () {
+          final k = _medName(n);
+          final i = seen[k] ?? 0;
+          seen[k] = i + 1;
+          return 'med:$k#$i';
+        }(),
+    ];
+  }
+
+  static bool isMed(String key) => key.startsWith('med:');
+
+  /// Text the cloud check found on a page that the phone's reading lacks
+  /// (not a value of the record): 'page:2.missing#0'.
+  static String missingText(int page, int index) => 'page:$page.missing#$index';
+
+  /// A printed line the cloud check read differently: 'page:2.row:p2r7'.
+  static String pageRow(int page, String rowId) => 'page:$page.row:$rowId';
+
+  static bool isPageFinding(String key) => key.startsWith('page:');
+
+  static String _medName(String n) => n.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), ' ').trim();
 }

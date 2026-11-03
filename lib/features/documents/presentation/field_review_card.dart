@@ -58,6 +58,18 @@ import '../domain/field_review.dart';
       bg: AppColors.background,
       label: l.frStateNotFound,
     ),
+    FieldReviewStatus.geminiVerified => (
+      icon: AppIcons.checkCircle,
+      fg: AppColors.primary,
+      bg: AppColors.lightBlue,
+      label: l.frStateGeminiVerified,
+    ),
+    FieldReviewStatus.verificationFailed => (
+      icon: AppIcons.checkCircle,
+      fg: AppColors.primary,
+      bg: AppColors.lightBlue,
+      label: l.frStateVerificationFailed,
+    ),
   };
 }
 

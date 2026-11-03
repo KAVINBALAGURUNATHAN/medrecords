@@ -7041,4 +7041,218 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trendsOpenHistory => 'Open history';
+
+  @override
+  String get frStateGeminiVerified => 'Checked by cloud AI';
+
+  @override
+  String get frStateVerificationFailed => 'Checked on this phone';
+
+  @override
+  String get cvConsentTitle => 'Cloud check of your documents';
+
+  @override
+  String cvConsentIntro(String appName) {
+    return 'To catch reading mistakes, $appName sends some pages to a cloud AI service (Google Gemini) for a second look.';
+  }
+
+  @override
+  String get cvConsentWhen =>
+      'When: pages the phone found hard to read, and pages of lab reports, prescriptions and discharge summaries.';
+
+  @override
+  String get cvConsentWhat =>
+      'What is sent: the page photo and the text the phone read from it. Lines with hospital identifiers (UHID, MR number and similar) are blacked out where the phone finds them. Other details on the page, such as names, may still be visible.';
+
+  @override
+  String get cvConsentFreeTier =>
+      'The cloud service currently uses Google’s free Gemini tier. Google may use what is sent to improve its products, and people at Google may review it.';
+
+  @override
+  String get cvConsentLimits =>
+      'Cloud AI can make mistakes too. For important values its reading is only a suggestion for you to confirm. Nothing is ever marked as certainly correct.';
+
+  @override
+  String get cvConsentStored =>
+      'Your records stay stored only on this phone. The app’s cloud service does not keep what it receives.';
+
+  @override
+  String get cvConsentAgree => 'Agree and continue';
+
+  @override
+  String get cvConsentUpdateTitle => 'New: cloud check of your documents';
+
+  @override
+  String get cvChecking => 'Checking with cloud AI…';
+
+  @override
+  String cvCheckingPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Checking $count pages with cloud AI…',
+      one: 'Checking 1 page with cloud AI…',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cvSkip => 'Skip';
+
+  @override
+  String get cvSkipHint =>
+      'Skipping is fine: the check finishes later, and nothing you save changes without you.';
+
+  @override
+  String get cvReviewChecked =>
+      'Checked by cloud AI. It can still make mistakes, so please look over the values.';
+
+  @override
+  String get cvReviewPending =>
+      'Cloud check not finished. It will run later; anything it finds will be shown on the record for you to check.';
+
+  @override
+  String get cvReviewUnavailable =>
+      'Cloud check is not available right now. Values were checked on this phone only.';
+
+  @override
+  String cvReviewFindings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Cloud AI found $count things to check.',
+      one: 'Cloud AI found 1 thing to check.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cvReasonDiffers(String value) {
+    return 'Cloud AI read “$value” on the page. Please check.';
+  }
+
+  @override
+  String get cvReasonUnreadable =>
+      'Cloud AI couldn’t read this on the page. Please check.';
+
+  @override
+  String get cvReasonNotFound =>
+      'Cloud AI did not find this value on the page. Please check.';
+
+  @override
+  String cvReasonAmbiguous(String what) {
+    return 'Cloud AI was unsure about the $what. Please check.';
+  }
+
+  @override
+  String get cvAmbDecimal => 'decimal point';
+
+  @override
+  String get cvAmbUnit => 'unit';
+
+  @override
+  String get cvAmbDosage => 'dose';
+
+  @override
+  String get cvAmbNegation => '“no” or “not”';
+
+  @override
+  String get cvAmbAssociation => 'label this value belongs to';
+
+  @override
+  String get cvAmbOther => 'reading';
+
+  @override
+  String cvAutoCorrected(String from, String to) {
+    return 'Cloud AI read the page as “$to” (the phone read “$from”).';
+  }
+
+  @override
+  String get cvMissingTitle => 'Cloud AI: text to check';
+
+  @override
+  String cvMissingItem(int page, String text) {
+    return 'Page $page: “$text” is on the page but was not read by the phone.';
+  }
+
+  @override
+  String cvRowDiffersItem(int page, String ocr, String image) {
+    return 'Page $page: the phone read “$ocr”, cloud AI read “$image”.';
+  }
+
+  @override
+  String get cvAddToNotes => 'Add to notes';
+
+  @override
+  String get cvDismiss => 'Dismiss';
+
+  @override
+  String get cvAddedToNotes => 'Added to notes.';
+
+  @override
+  String get cvStatusCloudChecked => 'Checked by cloud AI';
+
+  @override
+  String get cvStatusPending => 'Cloud check pending';
+
+  @override
+  String get cvStatusFailed =>
+      'Cloud check didn’t finish. Values checked on this phone.';
+
+  @override
+  String get cvStatusUnavailable =>
+      'Cloud check unavailable. Values checked on this phone.';
+
+  @override
+  String get cvStatusNotChecked => 'Saved before the cloud check';
+
+  @override
+  String get cvStatusLocal => 'Checked on this phone';
+
+  @override
+  String cvValuesToCheck(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count values to check',
+      one: '1 value to check',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cvValuesToCheckBody =>
+      'The cloud check read these differently from what was saved. Saved values were not changed.';
+
+  @override
+  String get cvUseCloudReading => 'Use cloud reading';
+
+  @override
+  String get cvKeepSaved => 'Keep saved value';
+
+  @override
+  String cvSavedValue(String value) {
+    return 'Saved: $value';
+  }
+
+  @override
+  String cvCloudValue(String value) {
+    return 'Cloud AI: $value';
+  }
+
+  @override
+  String get cvUpdated => 'Updated.';
+
+  @override
+  String get cvDevModeTitle => 'Cloud check mode';
+
+  @override
+  String get cvModeEconomy => 'Economy: only doubtful pages and values';
+
+  @override
+  String get cvModeBalanced =>
+      'Balanced: doubtful items, plus full lab reports, prescriptions and discharge summaries';
+
+  @override
+  String get cvModeHigh => 'High accuracy: every page';
 }

@@ -5097,5 +5097,148 @@
     }
   },
   "trendsLatestResultsTitle": "Latest results",
-  "trendsOpenHistory": "Open history"
+  "trendsOpenHistory": "Open history",
+  "frStateGeminiVerified": "Checked by cloud AI",
+  "frStateVerificationFailed": "Checked on this phone",
+  "cvConsentTitle": "Cloud check of your documents",
+  "cvConsentIntro": "To catch reading mistakes, {appName} sends some pages to a cloud AI service (Google Gemini) for a second look.",
+  "@cvConsentIntro": {
+    "placeholders": {
+      "appName": {
+        "type": "String",
+        "example": "MedRecords"
+      }
+    }
+  },
+  "cvConsentWhen": "When: pages the phone found hard to read, and pages of lab reports, prescriptions and discharge summaries.",
+  "cvConsentWhat": "What is sent: the page photo and the text the phone read from it. Lines with hospital identifiers (UHID, MR number and similar) are blacked out where the phone finds them. Other details on the page, such as names, may still be visible.",
+  "cvConsentFreeTier": "The cloud service currently uses Google’s free Gemini tier. Google may use what is sent to improve its products, and people at Google may review it.",
+  "cvConsentLimits": "Cloud AI can make mistakes too. For important values its reading is only a suggestion for you to confirm. Nothing is ever marked as certainly correct.",
+  "cvConsentStored": "Your records stay stored only on this phone. The app’s cloud service does not keep what it receives.",
+  "cvConsentAgree": "Agree and continue",
+  "cvConsentUpdateTitle": "New: cloud check of your documents",
+  "cvChecking": "Checking with cloud AI…",
+  "cvCheckingPages": "{count, plural, =1{Checking 1 page with cloud AI…} other{Checking {count} pages with cloud AI…}}",
+  "@cvCheckingPages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cvSkip": "Skip",
+  "cvSkipHint": "Skipping is fine: the check finishes later, and nothing you save changes without you.",
+  "cvReviewChecked": "Checked by cloud AI. It can still make mistakes, so please look over the values.",
+  "cvReviewPending": "Cloud check not finished. It will run later; anything it finds will be shown on the record for you to check.",
+  "cvReviewUnavailable": "Cloud check is not available right now. Values were checked on this phone only.",
+  "cvReviewFindings": "{count, plural, =1{Cloud AI found 1 thing to check.} other{Cloud AI found {count} things to check.}}",
+  "@cvReviewFindings": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cvReasonDiffers": "Cloud AI read “{value}” on the page. Please check.",
+  "@cvReasonDiffers": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "cvReasonUnreadable": "Cloud AI couldn’t read this on the page. Please check.",
+  "cvReasonNotFound": "Cloud AI did not find this value on the page. Please check.",
+  "cvReasonAmbiguous": "Cloud AI was unsure about the {what}. Please check.",
+  "@cvReasonAmbiguous": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "cvAmbDecimal": "decimal point",
+  "cvAmbUnit": "unit",
+  "cvAmbDosage": "dose",
+  "cvAmbNegation": "“no” or “not”",
+  "cvAmbAssociation": "label this value belongs to",
+  "cvAmbOther": "reading",
+  "cvAutoCorrected": "Cloud AI read the page as “{to}” (the phone read “{from}”).",
+  "@cvAutoCorrected": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "cvMissingTitle": "Cloud AI: text to check",
+  "cvMissingItem": "Page {page}: “{text}” is on the page but was not read by the phone.",
+  "@cvMissingItem": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "cvRowDiffersItem": "Page {page}: the phone read “{ocr}”, cloud AI read “{image}”.",
+  "@cvRowDiffersItem": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "ocr": {
+        "type": "String"
+      },
+      "image": {
+        "type": "String"
+      }
+    }
+  },
+  "cvAddToNotes": "Add to notes",
+  "cvDismiss": "Dismiss",
+  "cvAddedToNotes": "Added to notes.",
+  "cvStatusCloudChecked": "Checked by cloud AI",
+  "cvStatusPending": "Cloud check pending",
+  "cvStatusFailed": "Cloud check didn’t finish. Values checked on this phone.",
+  "cvStatusUnavailable": "Cloud check unavailable. Values checked on this phone.",
+  "cvStatusNotChecked": "Saved before the cloud check",
+  "cvStatusLocal": "Checked on this phone",
+  "cvValuesToCheck": "{count, plural, =1{1 value to check} other{{count} values to check}}",
+  "@cvValuesToCheck": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cvValuesToCheckBody": "The cloud check read these differently from what was saved. Saved values were not changed.",
+  "cvUseCloudReading": "Use cloud reading",
+  "cvKeepSaved": "Keep saved value",
+  "cvSavedValue": "Saved: {value}",
+  "@cvSavedValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "cvCloudValue": "Cloud AI: {value}",
+  "@cvCloudValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "cvUpdated": "Updated.",
+  "cvDevModeTitle": "Cloud check mode",
+  "cvModeEconomy": "Economy: only doubtful pages and values",
+  "cvModeBalanced": "Balanced: doubtful items, plus full lab reports, prescriptions and discharge summaries",
+  "cvModeHigh": "High accuracy: every page"
 }
