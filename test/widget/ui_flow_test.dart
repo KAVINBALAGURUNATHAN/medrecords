@@ -503,7 +503,7 @@ void main() {
     expect(find.text('August 2026'), findsNothing);
   });
 
-  testWidgets('lab card shows the first tests and how many more',
+  testWidgets('lab card is about the document: no test values or "more tests"',
       (tester) async {
     await pumpApp(tester, [
       doc(1, 'Blood test', DateTime(2026, 9, 10), labResults: const [
@@ -513,14 +513,12 @@ void main() {
         LabResult(testName: 'ESR'),
       ]),
     ]);
-    // Name and value side by side; up to 3 tests, then a count.
-    expect(find.text('Haemoglobin'), findsOneWidget);
-    expect(find.text('13.1 g/dL'), findsOneWidget);
-    expect(find.text('WBC (White Blood Cell) Count'), findsOneWidget);
-    expect(find.text('7.2 10^3/uL'), findsOneWidget);
-    expect(find.text('Platelets'), findsOneWidget);
-    expect(find.text('+1 more test'), findsOneWidget);
-    expect(find.textContaining('ESR'), findsNothing);
+    // Type, date and title; the values are in Health Insights and details.
+    expect(find.text('Blood test'), findsOneWidget);
+    expect(find.text('Haemoglobin'), findsNothing);
+    expect(find.text('13.1 g/dL'), findsNothing);
+    expect(find.textContaining('WBC'), findsNothing);
+    expect(find.textContaining('more test'), findsNothing);
   });
 
   testWidgets('prescription card shows medicine count and follow-up',

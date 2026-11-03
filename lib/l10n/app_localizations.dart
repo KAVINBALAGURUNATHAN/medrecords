@@ -2354,12 +2354,6 @@ abstract class AppLocalizations {
   /// **'Image'**
   String get docFileImage;
 
-  /// No description provided for @docMoreTests.
-  ///
-  /// In en, this message translates to:
-  /// **'{n, plural, =1{+1 more test} other{+{n} more tests}}'**
-  String docMoreTests(int n);
-
   /// No description provided for @docFollowUpLine.
   ///
   /// In en, this message translates to:

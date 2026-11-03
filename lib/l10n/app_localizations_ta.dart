@@ -1426,17 +1426,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get docFileImage => 'படம்';
 
   @override
-  String docMoreTests(int n) {
-    String _temp0 = intl.Intl.pluralLogic(
-      n,
-      locale: localeName,
-      other: '+ இன்னும் $n பரிசோதனைகள்',
-      one: '+ இன்னும் 1 பரிசோதனை',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String docFollowUpLine(String text) {
     return 'மறு வருகை: $text';
   }

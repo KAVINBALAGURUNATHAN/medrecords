@@ -18,7 +18,7 @@ void main() {
     expect(displayTestName('Haemoglobin'), 'Haemoglobin');
   });
 
-  test('card rows skip repeats and count different tests only', () {
+  test('a lab report card has no test values (they are in Health Insights)', () {
     final doc = MedicalDocument(
       id: 1,
       type: DocumentType.labReport,
@@ -34,9 +34,10 @@ void main() {
         LabResult(testName: 'POTASSIUM', value: '4.7', unit: 'mmol/L', referenceRange: '3.5-5.1'),
       ],
     );
-    final lab = cardLabRows(doc);
-    expect(lab.rows.map((r) => r.name), ['Urea', 'Creatinine', 'Sodium']);
-    expect(lab.more, 1, reason: 'creatinine repeat not counted');
-    expect(lab.rows[2].position?.name, 'high');
+    expect(documentSummaryLines(doc), isEmpty);
+    final content = DocumentCardContent.of(doc);
+    expect(content.summary, isEmpty);
+    expect(content.semanticLabel, isNot(contains('18.60')));
+    expect(content.semanticLabel, isNot(contains('Urea')));
   });
 }

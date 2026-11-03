@@ -114,11 +114,12 @@ void main() {
     expect(added.relation, 'Grandmother');
   });
 
-  testWidgets('cards show key values from saved data and the person', (tester) async {
+  testWidgets('cards show saved document details and the person, never lab values', (tester) async {
     tall(tester);
     await pumpApp(tester, _docs, people: FakePersonRepository(List.of(_people)));
-    expect(find.text('Creatinine'), findsWidgets); // on each kidney report card
-    expect(find.text('0.66 mg/dL'), findsWidgets);
+    // Lab values are in Health Insights and the record's details.
+    expect(find.text('Creatinine'), findsNothing);
+    expect(find.text('0.66 mg/dL'), findsNothing);
     // Person tag on assigned cards.
     expect(find.text('Test Parent'), findsNWidgets(2)); // 2 cards
     expect(find.text('Not specified'), findsNothing);

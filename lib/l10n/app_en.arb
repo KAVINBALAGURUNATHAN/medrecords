@@ -1067,14 +1067,6 @@
   "dateFilterThisYear": "This year",
   "dateFilterCustom": "Custom",
   "docFileImage": "Image",
-  "docMoreTests": "{n, plural, =1{+1 more test} other{+{n} more tests}}",
-  "@docMoreTests": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
   "docFollowUpLine": "Follow-up: {text}",
   "@docFollowUpLine": {
     "placeholders": {

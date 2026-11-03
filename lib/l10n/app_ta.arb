@@ -376,7 +376,6 @@
   "dateFilterThisYear": "இந்த ஆண்டு",
   "dateFilterCustom": "தேர்ந்தெடுத்த தேதிகள்",
   "docFileImage": "படம்",
-  "docMoreTests": "{n, plural, =1{+ இன்னும் 1 பரிசோதனை} other{+ இன்னும் {n} பரிசோதனைகள்}}",
   "docFollowUpLine": "மறு வருகை: {text}",
   "docTotalLine": "மொத்தம்: {amount}",
   "docDateNotSpecified": "தேதி குறிப்பிடப்படவில்லை",

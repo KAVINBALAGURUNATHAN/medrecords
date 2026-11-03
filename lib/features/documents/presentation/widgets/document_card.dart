@@ -10,13 +10,10 @@ import '../../../../l10n/l10n.dart';
 import '../../domain/follow_up.dart';
 import '../../domain/doctor_name.dart';
 import '../../domain/document_type.dart';
-import '../../../trends/domain/lab_values.dart';
-import '../../domain/medical_details.dart';
 import '../../domain/medical_document.dart';
 import '../../domain/medicine_readable.dart';
 import '../../../records/domain/record_category.dart';
 import '../../../records/presentation/record_labels.dart';
-import '../../../translate/presentation/translation_widgets.dart';
 
 extension DocumentTypeIcon on DocumentType {
   IconData get icon => switch (this) {
@@ -40,31 +37,10 @@ extension DocumentFileKindLabel on DocumentFileKind {
   };
 }
 
-/// A test row for a card: readable name, value with unit, and High/Low only
-/// when the printed range can be read.
-typedef CardLabRow = ({String name, String value, RangePosition? position});
-
-/// Up to [max] different tests (repeats in other panels skipped) and how
-/// many more different tests the report has.
-({List<CardLabRow> rows, int more}) cardLabRows(MedicalDocument document, {int max = 3}) {
-  final repeats = repeatedRowIndexes(document.labResults);
-  final seen = <String>{};
-  final distinct = <LabResult>[];
-  for (final (i, r) in document.labResults.indexed) {
-    if (repeats[i] != null) continue;
-    if (seen.add(normalizeTestName(r.testName))) distinct.add(r);
-  }
-  final rows = [
-    for (final r in distinct.take(max))
-      (name: displayTestName(r.testName), value: r.valueWithUnit, position: rangePositionOf(r)),
-  ];
-  return (rows: rows, more: distinct.length - rows.length);
-}
-
-String _moreTests(int n) => currentL10n.docMoreTests(n);
-
 /// Short lines of useful medical information for a card, built only from
-/// data the document actually has. Never placeholders.
+/// data the document actually has. Never placeholders. A lab report gets
+/// none: its values are in Health Insights and its details, so the card
+/// stays about the document.
 List<String> documentSummaryLines(MedicalDocument document) {
   final lines = <String>[];
   final followUp = document.followUpDate;
@@ -76,11 +52,7 @@ List<String> documentSummaryLines(MedicalDocument document) {
       : null;
 
   if (document.labResults.isNotEmpty) {
-    final lab = cardLabRows(document);
-    for (final r in lab.rows) {
-      lines.add(r.value.isEmpty ? r.name : '${r.name}: ${r.value}');
-    }
-    if (lab.more > 0) lines.add(_moreTests(lab.more));
+    // No test values on a Records card.
   } else if (document.medicines.isNotEmpty) {
     lines.add(medicinesSummaryLine(document.medicines));
     if (followUp != null) lines.add(currentL10n.docFollowUpLine('${formatLongDate(followUp)}${_at(document.followUpTime)}'));
@@ -119,7 +91,6 @@ class DocumentCardContent {
     required this.date,
     required this.eventDate,
     required this.uploaded,
-    required this.lab,
     required this.summary,
     required this.semanticLabel,
   });
@@ -149,7 +120,6 @@ class DocumentCardContent {
     final title = genericTitle && hasHospital ? hospital : document.type.displayTitle(document.title);
     final doctor = _isRealDoctor(document.doctor) ? document.doctor!.trim() : null;
     final details = [if (!genericTitle && hasHospital) hospital, ?doctor].join(' · ');
-    final lab = cardLabRows(document);
     final summaryLines = documentSummaryLines(document);
     return DocumentCardContent._(
       currentLocaleName,
@@ -158,8 +128,7 @@ class DocumentCardContent {
       date: date,
       eventDate: eventDate,
       uploaded: uploaded,
-      lab: lab,
-      summary: document.labResults.isEmpty ? summaryLines : const <String>[],
+      summary: summaryLines,
       semanticLabel: [
         document.type.displayLabel,
         title,
@@ -188,9 +157,7 @@ class DocumentCardContent {
 
   /// "Uploaded on 2 Oct 2026": secondary, never the event date.
   final String uploaded;
-  final ({List<CardLabRow> rows, int more}) lab;
-
-  /// Summary lines for records without lab results.
+  /// Summary lines ([documentSummaryLines]; none for a lab report).
   final List<String> summary;
 
   /// Screen-reader label, without the family member.
@@ -226,7 +193,6 @@ class DocumentCard extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final content = DocumentCardContent.of(document);
-    final lab = content.lab;
     final muted = theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary);
     final personName = this.personName;
     final eventDate = content.eventDate;
@@ -312,20 +278,7 @@ class DocumentCard extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(context.l10n.pagesCount(document.pageCount), style: muted),
                 ],
-                if (lab.rows.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.md),
-                  const Divider(height: 1),
-                  const SizedBox(height: AppSpacing.sm),
-                  for (final r in lab.rows) _LabLine(row: r),
-                  if (lab.more > 0)
-                    Padding(
-                      padding: const EdgeInsets.only(top: AppSpacing.xs),
-                      child: Text(
-                        _moreTests(lab.more),
-                        style: theme.textTheme.bodyMedium?.copyWith(color: scheme.primary, fontWeight: FontWeight.w600),
-                      ),
-                    ),
-                ] else if (content.summary.isNotEmpty) ...[
+                if (content.summary.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.sm),
                   for (final line in content.summary)
                     Padding(
@@ -352,54 +305,6 @@ class DocumentCard extends StatelessWidget {
           ),
         ),
       ),
-      ),
-    );
-  }
-}
-
-/// Name on the left, value on the right, High/Low in words (not colour only).
-class _LabLine extends StatelessWidget {
-  const _LabLine({required this.row});
-
-  final CardLabRow row;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final flag = switch (row.position) {
-      RangePosition.high => ' ↑ ${context.l10n.docHigh}',
-      RangePosition.low => ' ↓ ${context.l10n.docLow}',
-      _ => '',
-    };
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(row.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodyMedium),
-                // Tamil mode: the Tamil name (the card is one button; the
-                // meaning opens from the record's details).
-                TamilTestName(printedName: row.name, interactive: false, maxLines: 1),
-              ],
-            ),
-          ),
-          const SizedBox(width: 12),
-          Flexible(
-            child: Text(
-              '${row.value}$flag',
-              textAlign: TextAlign.end,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: flag.isEmpty ? AppColors.navy : AppColors.coral,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

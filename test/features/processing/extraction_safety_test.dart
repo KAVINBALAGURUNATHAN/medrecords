@@ -6,7 +6,6 @@ import 'package:medrecords/features/documents/domain/document_repository.dart';
 import 'package:medrecords/features/documents/domain/document_type.dart';
 import 'package:medrecords/features/documents/domain/medical_details.dart';
 import 'package:medrecords/features/documents/domain/medical_document.dart';
-import 'package:medrecords/features/documents/presentation/widgets/document_card.dart';
 import 'package:medrecords/features/processing/application/document_processing_service.dart';
 import 'package:medrecords/features/processing/domain/cloud_document_reader.dart';
 import 'package:medrecords/features/processing/domain/extracted_record.dart';
@@ -173,7 +172,7 @@ void main() {
       expect(labRowsForDisplay(methods).map((d) => d.note), ['Method: Jaffe', 'Method: Enzymatic']);
     });
 
-    test('card summary and trends count an exact repeat once', () {
+    test('trends count an exact repeat once', () {
       MedicalDocument doc(int id, DateTime date, List<LabResult> labs) => MedicalDocument(
         id: id,
         type: DocumentType.labReport,
@@ -185,9 +184,6 @@ void main() {
         labResults: labs,
       );
       final first = doc(1, DateTime(2026, 1, 1), [hb, hb.withPage(3)]);
-      final card = cardLabRows(first);
-      expect(card.rows, hasLength(1));
-      expect(card.more, 0);
       final trends = buildLabTrends([
         first,
         doc(2, DateTime(2026, 6, 1), [hb]),

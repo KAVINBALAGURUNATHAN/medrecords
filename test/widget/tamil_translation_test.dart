@@ -114,14 +114,14 @@ void main() {
       expect(find.text('Medical words'), findsNothing);
     });
 
-    testWidgets('record card shows the Tamil name in Tamil mode only', (tester) async {
+    testWidgets('record card lists no test names in either language', (tester) async {
       for (final tamil in [true, false]) {
         await _pump(
           tester,
           Scaffold(body: DocumentCard(document: _doc, onTap: () {})),
           tamil: tamil,
         );
-        expect(find.text('ஹீமோகுளோபின்'), tamil ? findsOneWidget : findsNothing);
+        expect(find.text('ஹீமோகுளோபின்'), findsNothing);
       }
     });
   });

@@ -50,10 +50,7 @@ void main() {
     test('same output as computing the card rows and summary directly', () {
       for (final doc in [_lab(hospital: 'Apollo Hospital', doctor: 'Dr. Arun'), _prescription()]) {
         final content = DocumentCardContent.of(doc);
-        final lab = cardLabRows(doc);
-        expect(content.lab.rows, lab.rows);
-        expect(content.lab.more, lab.more);
-        expect(content.summary, doc.labResults.isEmpty ? documentSummaryLines(doc) : isEmpty);
+        expect(content.summary, documentSummaryLines(doc));
       }
     });
 
@@ -61,7 +58,8 @@ void main() {
       final lab = DocumentCardContent.of(_lab(hospital: 'Apollo Hospital', doctor: 'Dr. Arun'));
       expect(lab.title, 'Apollo Hospital');
       expect(lab.details, 'Dr. Arun');
-      expect(lab.semanticLabel, contains('Urea: 18.60 mg/dL'));
+      expect(lab.semanticLabel, isNot(contains('Urea')), reason: 'no test values on a Records card');
+      expect(lab.summary, isEmpty);
 
       final rx = DocumentCardContent.of(_prescription());
       expect(rx.details, isEmpty);
@@ -80,8 +78,8 @@ void main() {
         ),
       ));
       expect(find.text('Apollo Hospital'), findsOneWidget);
-      expect(find.text('Urea'), findsOneWidget);
-      expect(find.text('+1 more test'), findsOneWidget);
+      expect(find.text('Urea'), findsNothing, reason: 'test values are in Health Insights, not on the card');
+      expect(find.textContaining('more test'), findsNothing);
       expect(find.text('Amma'), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp('Family member: Amma')), findsOneWidget);
     });
