@@ -69,7 +69,7 @@ class LabResultsTable extends StatelessWidget {
   final List<LabResult> results;
 
   /// Opens the history of the test of the row at this position in
-  /// [results] (Health -> Test results); null: no history link (rows not
+  /// [results] (Health -> Health Insights); null: no history link (rows not
   /// in Test results, such as values left unresolved).
   final ValueChanged<int>? onOpenHistory;
 

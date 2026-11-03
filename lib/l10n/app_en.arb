@@ -1244,7 +1244,7 @@
   "detDeleteRecord": "Delete record",
   "detDiagnosis": "Diagnosis",
   "detTestResults": "Test results",
-  "detSeeTrends": "See test results in Health",
+  "detSeeTrends": "See in Health Insights",
   "detTestHistory": "View history",
   "detTestHistorySem": "View history of {test} in Health",
   "@detTestHistorySem": {
@@ -4855,7 +4855,7 @@
   "permInternetReasonTr": "Used once to download the Tamil translation model, only after you agree, and in builds that offer cloud reading to send one document for cloud reading after you choose it. Your records are never uploaded otherwise.",
   "permNetworkReasonTr": "Added by Google’s ML Kit libraries (text recognition and translation), which can check whether the phone is online, for example before downloading the Tamil model. The app itself does not use it.",
   "trendsTitle": "Health",
-  "trendsTestResultsTab": "Test results",
+  "trendsTestResultsTab": "Health Insights",
   "trendsMedicinesTakenTab": "Medicines taken",
   "trendsLoadError": "Unable to load your records.",
   "trendsEmptyTitle": "No test results yet",

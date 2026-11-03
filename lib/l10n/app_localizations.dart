@@ -2651,7 +2651,7 @@ abstract class AppLocalizations {
   /// No description provided for @detSeeTrends.
   ///
   /// In en, this message translates to:
-  /// **'See test results in Health'**
+  /// **'See in Health Insights'**
   String get detSeeTrends;
 
   /// No description provided for @detTestHistory.
@@ -10703,7 +10703,7 @@ abstract class AppLocalizations {
   /// No description provided for @trendsTestResultsTab.
   ///
   /// In en, this message translates to:
-  /// **'Test results'**
+  /// **'Health Insights'**
   String get trendsTestResultsTab;
 
   /// No description provided for @trendsMedicinesTakenTab.

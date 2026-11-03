@@ -1,7 +1,7 @@
 {
   "@@locale": "en",
   "trendsTitle": "Health",
-  "trendsTestResultsTab": "Test results",
+  "trendsTestResultsTab": "Health Insights",
   "trendsMedicinesTakenTab": "Medicines taken",
   "trendsLoadError": "Unable to load your records.",
   "trendsEmptyTitle": "No test results yet",

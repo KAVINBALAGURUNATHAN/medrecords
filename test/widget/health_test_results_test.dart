@@ -215,7 +215,7 @@ void main() {
     await _pump(tester);
     expect(find.descendant(of: find.byType(AppBar), matching: find.text('Health')), findsOneWidget,
         reason: 'the screen is called Health, like its tab');
-    expect(find.text('Test results'), findsOneWidget, reason: 'tab label kept');
+    expect(find.text('Health Insights'), findsOneWidget, reason: 'tab renamed');
     // No per-report cards any more: Records shows whole reports.
     expect(find.text('All test results'), findsNothing);
     expect(find.text('Blood test August'), findsNothing);
@@ -602,7 +602,7 @@ void main() {
     testWidgets('Tamil at 360dp ${scale}x: summary, details and empty state lay out', (tester) async {
       await _pump(tester, textScale: scale, size: const Size(360, 5000), locale: AppLanguages.tamil);
       expect(tester.takeException(), isNull);
-      expect(find.text('பரிசோதனை முடிவுகள்'), findsOneWidget);
+      expect(find.text('உடல்நல நுண்ணறிவு'), findsOneWidget);
       expect(find.text('2 முடிவுகள் · வரலாற்றைப் பார்'), findsOneWidget);
       expect(find.text('1 முடிவு · வரலாற்றைப் பார்'), findsWidgets);
       expect(find.text('குறைவு'), findsOneWidget);

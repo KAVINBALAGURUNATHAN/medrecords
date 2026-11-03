@@ -1,4 +1,4 @@
-// Body-area groups for Health -> Test results. The mapping is a fixed
+// Body-area groups for Health -> Health Insights. The mapping is a fixed
 // table of test names (normalised with [normalizeTestName]); a name that is
 // not in the table goes to [TestGroup.other]. Nothing is guessed from
 // partial words.
@@ -14,7 +14,7 @@ import 'lab_values.dart';
 /// [TestGroup.bloodChemistry]: known tests shared by several panels;
 /// [TestGroup.other]: tests not in the table.
 ///
-/// Health -> Test results shows only Kidney function, Liver function, Blood
+/// Health -> Health Insights shows only Kidney function, Liver function, Blood
 /// count, Electrolytes, Thyroid, Lipid profile, Blood sugar and Other tests
 /// ([shownTestGroup]): urine, vitamin and mineral tests and shared tests
 /// with no printed panel are under Other tests. The table still knows them

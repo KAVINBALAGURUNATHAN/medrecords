@@ -7,10 +7,10 @@ import 'lab_trends.dart';
 import 'lab_values.dart';
 import 'test_groups.dart';
 
-/// Which report dates Health -> Test results looks at.
+/// Which report dates Health -> Health Insights looks at.
 enum TestDateFilter { all, last6Months, last12Months, custom }
 
-/// Search text and date filter for Health -> Test results.
+/// Search text and date filter for Health -> Health Insights.
 class TestResultsFilter {
   const TestResultsFilter({this.query = '', this.dates = TestDateFilter.all, this.from, this.to});
 
@@ -207,7 +207,7 @@ class TestGroupSection {
   bool get hasOutOfRange => tests.any((t) => t.latestOutOfRange != null);
 }
 
-/// Everything Health -> Test results shows for one person.
+/// Everything Health -> Health Insights shows for one person.
 class TestResultsView {
   const TestResultsView({
     required this.tests,
@@ -389,7 +389,7 @@ Map<int, Set<int>> sameReportCopyRows(List<MedicalDocument> documents) {
   return out;
 }
 
-/// [person]'s documents for Health -> Test results. Summaries leave out the
+/// [person]'s documents for Health -> Health Insights. Summaries leave out the
 /// extracted text, but a report with a test shared by several panels
 /// ([TestGroup.bloodChemistry]) needs its printed panel heading
 /// ([reportPanelOf]): only those reports are loaded in full, for [person].

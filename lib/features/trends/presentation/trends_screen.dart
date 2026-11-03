@@ -20,7 +20,7 @@ import 'medicines_taken_view.dart';
 import 'test_result_widgets.dart';
 import '../../../l10n/l10n.dart';
 
-/// Health -> Test results: how one person's measured values changed. One
+/// Health -> Health Insights: how one person's measured values changed. One
 /// card per test (latest value and unit, its date, number of results),
 /// grouped by body area (collapsible, most recently tested first). Each
 /// test opens its full history and chart; each result opens its source

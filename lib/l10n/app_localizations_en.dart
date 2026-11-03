@@ -1608,7 +1608,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detTestResults => 'Test results';
 
   @override
-  String get detSeeTrends => 'See test results in Health';
+  String get detSeeTrends => 'See in Health Insights';
 
   @override
   String get detTestHistory => 'View history';
@@ -6738,7 +6738,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trendsTitle => 'Health';
 
   @override
-  String get trendsTestResultsTab => 'Test results';
+  String get trendsTestResultsTab => 'Health Insights';
 
   @override
   String get trendsMedicinesTakenTab => 'Medicines taken';

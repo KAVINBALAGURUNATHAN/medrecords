@@ -1616,7 +1616,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get detTestResults => 'பரிசோதனை முடிவுகள்';
 
   @override
-  String get detSeeTrends => 'உடல்நலம் பகுதியில் பரிசோதனை முடிவுகளைப் பார்';
+  String get detSeeTrends => 'உடல்நல நுண்ணறிவில் பார்';
 
   @override
   String get detTestHistory => 'வரலாற்றைப் பார்';
@@ -6801,7 +6801,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get trendsTitle => 'உடல்நலம்';
 
   @override
-  String get trendsTestResultsTab => 'பரிசோதனை முடிவுகள்';
+  String get trendsTestResultsTab => 'உடல்நல நுண்ணறிவு';
 
   @override
   String get trendsMedicinesTakenTab => 'எடுத்த மருந்துகள்';

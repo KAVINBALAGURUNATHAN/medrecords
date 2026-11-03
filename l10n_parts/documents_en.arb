@@ -578,7 +578,7 @@
   "detDeleteRecord": "Delete record",
   "detDiagnosis": "Diagnosis",
   "detTestResults": "Test results",
-  "detSeeTrends": "See test results in Health",
+  "detSeeTrends": "See in Health Insights",
   "detTestHistory": "View history",
   "detTestHistorySem": "View history of {test} in Health",
   "@detTestHistorySem": {
