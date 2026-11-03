@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:medrecords/core/widgets/metadata_row.dart';
 import 'package:medrecords/features/documents/domain/document_date_kind.dart';
 import 'package:medrecords/features/documents/domain/document_type.dart';
+import 'package:medrecords/features/documents/domain/field_review.dart';
 import 'package:medrecords/features/documents/domain/medical_details.dart';
 import 'package:medrecords/features/documents/domain/medical_document.dart';
 import 'package:medrecords/features/documents/presentation/document_details_screen.dart';
@@ -252,5 +253,48 @@ void main() {
     expect(find.text('Diagnosis'), findsNothing, reason: 'the list replaces the single diagnosis');
     final med = find.textContaining('Synthetic', findRichText: true).last;
     expect(y('Test results') < tester.getTopLeft(med).dy, isTrue, reason: 'medicines at discharge after investigations');
+  });
+
+  testWidgets('results left unresolved are shown apart, and the review history is read-only and folded', (tester) async {
+    await tall(tester);
+    final d = MedicalDocument(
+      id: 1,
+      type: DocumentType.labReport,
+      title: 'Synthetic KFT',
+      documentDate: DateTime(2026, 10, 1),
+      fileRef: 'a.pdf',
+      fileKind: DocumentFileKind.pdf,
+      createdAt: DateTime(2026, 10, 1),
+      labResults: const [LabResult(testName: 'Creatinine', value: '1.0', unit: 'mg/dL')],
+      unresolvedLabResults: const [LabResult(testName: 'Sodium', value: '138', unit: 'mmol/L')],
+      fieldReviews: [
+        FieldReview(
+          fieldKey: 'lab:creatinine#0.value',
+          status: FieldReviewStatus.autoCorrected,
+          originalValue: '15',
+          finalValue: '1.0',
+          method: 'local_verifier:swapped_rows',
+          createdAt: DateTime(2026, 10, 1),
+        ),
+        const FieldReview(
+          fieldKey: 'lab:sodium#0.value',
+          status: FieldReviewStatus.needsReview,
+          originalValue: '138',
+          userAction: FieldReviewAction.leftUnresolved,
+        ),
+      ],
+    );
+    await pumpScreen(tester, docs: [d], home: DocumentDetailsScreen(document: d));
+    expect(find.byKey(const ValueKey('unresolvedResults')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const ValueKey('unresolvedResults')), matching: find.text('Sodium')), findsOneWidget);
+    expect(find.text('Results to check'), findsOneWidget);
+    expect(find.text('Review history'), findsOneWidget);
+    expect(find.text('local_verifier:swapped_rows'), findsNothing, reason: 'technical detail folded away');
+    await tester.ensureVisible(find.text('Review history'));
+    await tester.tap(find.text('Review history'));
+    await tester.pumpAndSettle();
+    expect(find.text('Corrected automatically'), findsOneWidget);
+    expect(find.text('CREATININE: result'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

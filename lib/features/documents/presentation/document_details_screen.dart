@@ -1,3 +1,5 @@
+import '../domain/field_review.dart';
+import 'field_review_card.dart';
 import 'package:flutter/material.dart';
 
 import '../../../app_scope.dart';
@@ -350,6 +352,25 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
                 ),
               ],
             ),
+          // Left unresolved on review: shown here only, never in Test
+          // results, charts or summaries.
+          if (doc.unresolvedLabResults.isNotEmpty)
+            _Section(
+              key: const ValueKey('unresolvedResults'),
+              title: context.l10n.frUnresolvedResults,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const ReviewStateBadge(FieldReviewStatus.needsReview),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(child: Text(context.l10n.frUnresolvedResultsHint)),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                LabResultsTable(results: doc.unresolvedLabResults),
+              ],
+            ),
           // Printed by the lab for comparison: outside Test results, closed.
           if (doc.referenceSections.isNotEmpty) ReferenceInfoSection(sections: doc.referenceSections),
           if (doc.medicines.isNotEmpty && !medicinesFirst)
@@ -385,6 +406,24 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
           const SizedBox(height: AppSpacing.sm),
           const Divider(),
           _MoreDetails(doc: doc),
+          ReviewHistoryCard(
+            reviews: doc.fieldReviews,
+            docField: (f) => switch (f) {
+              'date' => context.l10n.rvDocumentDate,
+              'doctor' => context.l10n.detDoctor,
+              'hospital' => context.l10n.detHospital,
+              'patientName' => context.l10n.rvPatientName,
+              'patientAge' => context.l10n.detAge,
+              'facilityLocation' => context.l10n.detLocation,
+              'department' => context.l10n.detDepartment,
+              'diagnosis' => context.l10n.detDiagnosis,
+              'notes' => context.l10n.detNotes,
+              'reportDate' => context.l10n.detReportDate,
+              'testsOrdered' => context.l10n.detTestsOrdered,
+              'followUpInstructions' => context.l10n.rvFollowUpInstructions,
+              _ => f,
+            },
+          ),
         ],
       ),
       // Pinned so the main action stays visible on short screens and with
@@ -500,7 +539,7 @@ class _Header extends StatelessWidget {
 /// A heading and its content on the page; no box around it. Only built
 /// when it has content.
 class _Section extends StatelessWidget {
-  const _Section({required this.title, required this.children});
+  const _Section({super.key, required this.title, required this.children});
 
   final String title;
   final List<Widget> children;

@@ -12,6 +12,11 @@ import 'package:medrecords/features/documents/domain/field_review.dart';
 import 'package:medrecords/features/documents/domain/medical_details.dart';
 import 'package:medrecords/features/documents/domain/medical_document.dart';
 
+import 'package:medrecords/features/people/domain/person.dart';
+import 'package:medrecords/features/records/data/drift_records_browser.dart';
+import 'package:medrecords/features/trends/domain/lab_trends.dart';
+import 'package:medrecords/features/trends/domain/test_summary.dart';
+
 import '../../helpers/identity.dart';
 
 /// Review trail (v21) and unresolved lab rows: saved, read back, kept
@@ -170,5 +175,46 @@ void main() {
       FieldReviewStatus.userVerified,
       FieldReviewStatus.userCorrected,
     ]);
+  });
+
+  test('Test Results, charts and the timeline use approved values only; the list shows what is still to check',
+      () async {
+    final doc = await save();
+    final docs = await repo.watchSummaries().first;
+    final view = buildTestResults(docs, now: DateTime(2026, 11, 3));
+    final names = view.tests.map((t) => t.name.toLowerCase()).toList();
+    expect(names, isNot(contains('sodium')), reason: 'left unresolved');
+    expect(names.length, 2);
+    expect(buildLabTrends(docs).map((t) => t.name.toLowerCase()), isNot(contains('sodium')));
+    final entry = (await DriftRecordsBrowser(db).entries(PersonFilter.unassigned)).single;
+    expect((entry.id, entry.relevantDate.date, entry.openReviews), (doc.id, DateTime(2026, 10, 30), 1));
+
+    // Settled: the count goes and Sodium joins the results.
+    await repo.updateDocument(
+      (await repo.findById(doc.id))!,
+      NewDocumentMetadata(
+        type: DocumentType.labReport,
+        title: 'Synthetic KFT',
+        documentDate: DateTime(2026, 10, 30),
+        labResults: const [
+          LabResult(testName: 'BUN', value: '15', unit: 'mg/dL'),
+          LabResult(testName: 'Creatinine', value: '1.0', unit: 'mg/dL'),
+          LabResult(testName: 'Sodium', value: '138', unit: 'mmol/L'),
+        ],
+        fieldReviews: [unresolved.copyWith(status: FieldReviewStatus.userVerified, userAction: FieldReviewAction.confirmed)],
+      ),
+    );
+    final after = await repo.watchSummaries().first;
+    expect(buildTestResults(after, now: DateTime(2026, 11, 3)).tests.map((t) => t.name.toLowerCase()), contains('sodium'));
+    expect((await DriftRecordsBrowser(db).entries(PersonFilter.unassigned)).single.openReviews, 0);
+  });
+
+  test('saving the same reviews again (reprocessing, a second save) never duplicates rows', () async {
+    final doc = await save();
+    for (var i = 0; i < 3; i++) {
+      await repo.saveFieldReviews(doc.id, [swapped, unresolved]);
+    }
+    expect(await db.select(db.fieldReviews).get(), hasLength(2));
+    expect(await db.select(db.labResults).get(), hasLength(3));
   });
 }

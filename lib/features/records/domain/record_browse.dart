@@ -31,7 +31,11 @@ class RecordEntry {
     this.patientName,
     this.pageCount = 1,
     this.firstPageIsImage = false,
+    this.openReviews = 0,
   });
+
+  /// Documents only: values still to check (left unresolved on review).
+  final int openReviews;
 
   /// Documents only: number of pages (v20).
   final int pageCount;

@@ -351,7 +351,10 @@ class RecordEntryCard extends StatelessWidget {
         children: [
           if (source != null) InfoTag(icon: AppIcons.findInPage, label: source),
           // Only when there were details to check (not "Save file only").
-          if (isDoc && e.hasDetails) InfoTag(icon: AppIcons.checkCircle, label: l.recCheckedByYou, color: AppColors.success),
+          if (isDoc && e.openReviews > 0)
+            InfoTag(icon: AppIcons.warning, label: l.frValuesToCheck(e.openReviews), color: AppColors.amber)
+          else if (isDoc && e.hasDetails)
+            InfoTag(icon: AppIcons.checkCircle, label: l.recCheckedByYou, color: AppColors.success),
           // Not assigned to anyone yet: assign it from here (the usual
           // person picker and identity checks).
           if (isDoc && e.personId == null && AppScope.of(context).people != null)
