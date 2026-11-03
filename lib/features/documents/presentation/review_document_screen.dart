@@ -23,6 +23,8 @@ import '../../people/presentation/person_widgets.dart';
 import '../../processing/application/document_processing_service.dart';
 import '../../processing/domain/evidence_box.dart';
 import '../../processing/domain/extracted_record.dart';
+import '../domain/field_review.dart';
+import 'field_review_card.dart';
 import '../../processing/domain/llm_client.dart';
 import '../../processing/domain/medicine_name_matcher.dart';
 import '../../processing/domain/multi_document_hint.dart';
@@ -197,6 +199,11 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
   bool _seeded = false;
   final _labs = <_LabRowState>[];
 
+  /// Review drafts by field key: from reconciliation (a new import) or the
+  /// saved review trail (editing). Automatic corrections among them are
+  /// shown with Undo; each value's decision is saved with the record.
+  Map<String, FieldReview> _drafts = const {};
+
   /// Reference information printed by the lab (not results).
   final _refs = <_RefSectionState>[];
   final _meds = <_MedRowState>[];
@@ -284,6 +291,9 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     _checkInitialPerson = widget.existing == null && _personId != null;
     if (widget.existing case final doc?) {
       _seed(_recordFrom(doc), typeFromRecord: true);
+      for (final row in _labs.skip(doc.labResults.length)) {
+        row.leftUnresolved = true;
+      }
       _dateKindPrinted = false; // saved value: may have been chosen by the user
       _phase = _Phase.review;
       _started = true; // nothing to process
@@ -337,7 +347,11 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
         followUpTime: ExtractedField.of(d.followUpTime),
         followUpInstructions: ExtractedField.of(d.followUpInstructions),
         testsOrdered: ExtractedField.of(d.testsOrdered),
-        labResults: [for (final l in d.labResults) ExtractedItem(l)],
+        labResults: [
+          for (final l in d.labResults) ExtractedItem(l),
+          // Left unresolved before: still to check (v21).
+          for (final l in d.unresolvedLabResults) ExtractedItem(l, uncertainReason: currentL10n.frCheckValue),
+        ],
         referenceSections: [for (final s in d.referenceSections) ExtractedItem(s)],
         medicines: [for (final m in d.medicines) ExtractedItem(m)],
         imaging: ExtractedField.of(d.imaging),
@@ -882,9 +896,27 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     };
     _imagingGroup = _GroupState(r.imaging.reason);
     _billGroup = _GroupState(r.bill.reason);
+    _drafts = switch (widget.existing) {
+      final doc? => {for (final x in doc.fieldReviews) x.fieldKey: x},
+      null => _outcome?.reviews ?? const {},
+    };
     _labs
       ..clear()
       ..addAll(r.labResults.map(_LabRowState.fromExtracted));
+    for (final (i, key) in FieldKeys.labRowKeys(_labs.map((l) => l.name.text)).indexed) {
+      final row = _labs[i]..rowKey = key;
+      for (final part in const ['value', 'unit']) {
+        final d = _drafts[FieldKeys.lab(key, part)];
+        if (d != null && d.status == FieldReviewStatus.autoCorrected && d.userAction == null) row.autoFixes[part] = d;
+      }
+      // A saved second reading of a row still to check is offered again.
+      final open = _drafts[FieldKeys.lab(key, 'value')];
+      if (open != null && open.status.isOpen && open.suggestedValue != null && row.alternatives.isEmpty) {
+        row
+          ..alternatives = {'value': open.suggestedValue!}
+          ..alternativeSource = open.suggestionSource;
+      }
+    }
     _refs
       ..clear()
       ..addAll(r.referenceSections.map(_RefSectionState.fromExtracted));
@@ -1398,8 +1430,214 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     }
   }
 
+  /// Review-trail key of each text field (record field names).
+  static const _docKeys = {
+    _F.doctor: 'doctor', _F.hospital: 'hospital', _F.location: 'facilityLocation', _F.patient: 'patientName', //
+    _F.age: 'patientAge', _F.sex: 'patientSex', _F.department: 'department', _F.diagnosis: 'diagnosis',
+    _F.notes: 'notes', _F.followUp: 'followUpInstructions', _F.testsOrdered: 'testsOrdered',
+    _F.scanType: 'scanType', _F.bodyPart: 'bodyPart', _F.findings: 'findings', _F.impression: 'impression',
+    _F.billNumber: 'billNumber', _F.billTotal: 'billTotal', _F.ward: 'ward', _F.briefHistory: 'briefHistory',
+    _F.complaints: 'presentingComplaints', _F.pastHistory: 'pastHistory', _F.examination: 'examination',
+    _F.vitals: 'vitals', _F.hospitalCourse: 'hospitalCourse', _F.dischargeCondition: 'dischargeCondition',
+  };
+
+  /// Text fields that may be left unresolved: notes and prose only.
+  /// Identity, the document type and medicines must always be settled.
+  static const _proseFields = {
+    _F.notes, _F.diagnosis, _F.testsOrdered, _F.findings, _F.impression, _F.briefHistory, _F.complaints,
+    _F.pastHistory, _F.examination, _F.vitals, _F.hospitalCourse, _F.dischargeCondition,
+  };
+
+  /// The user's decision on every value that was flagged, corrected
+  /// automatically or changed, for the review trail. The value first read
+  /// is kept as the original (the repository never overwrites a saved one).
+  List<FieldReview> _reviewsToSave() {
+    final now = appNow();
+    final out = <String, FieldReview>{};
+
+    FieldReview decide({
+      required String key,
+      required bool flagged,
+      required String? read,
+      required String? value,
+      required bool leftUnresolved,
+      String? alternative,
+      SuggestionSource? alternativeSource,
+      FieldReviewAction? chosen,
+      bool unreadable = false,
+      int? page,
+    }) {
+      final draft = _drafts[key];
+      final open = draft?.status.isOpen == true ? draft!.status : null;
+      final base = FieldReview(
+        fieldKey: key,
+        status: FieldReviewStatus.needsReview,
+        // The first reading (null when nothing was read before cloud AI).
+        originalValue: draft != null ? draft.originalValue : read,
+        suggestedValue: alternative ?? draft?.suggestedValue,
+        suggestionSource: alternative != null ? alternativeSource : draft?.suggestionSource,
+        evidenceText: draft?.evidenceText,
+        page: draft?.page ?? page,
+        reason: draft?.reason,
+        method: draft?.method,
+        decidedAt: now,
+      );
+      if (leftUnresolved) {
+        return base.copyWith(
+          status: open ??
+              (unreadable
+                  ? FieldReviewStatus.unreadable
+                  : alternative != null
+                      ? FieldReviewStatus.conflicting
+                      : FieldReviewStatus.needsReview),
+          userAction: FieldReviewAction.leftUnresolved,
+        );
+      }
+      // A value read by cloud AI (from the page images) and kept by the
+      // user: the user accepted the cloud's suggestion.
+      final acceptedCloud = base.suggestionSource == SuggestionSource.cloud &&
+          base.suggestedValue != null &&
+          value == base.suggestedValue &&
+          (base.originalValue ?? '') != (value ?? '');
+      final changed = (value ?? '') != (read ?? '') || acceptedCloud;
+      final action = chosen ??
+          (acceptedCloud
+              ? FieldReviewAction.acceptedSuggestion
+              : changed
+              ? FieldReviewAction.edited
+              : (base.suggestedValue != null && base.suggestedValue != value
+                  ? FieldReviewAction.rejectedSuggestion
+                  : FieldReviewAction.confirmed));
+      return FieldReview(
+        fieldKey: key,
+        status: changed ? FieldReviewStatus.userCorrected : FieldReviewStatus.userVerified,
+        originalValue: base.originalValue,
+        suggestedValue: base.suggestedValue,
+        suggestionSource: base.suggestionSource,
+        finalValue: value,
+        evidenceText: base.evidenceText,
+        page: base.page,
+        reason: base.reason,
+        method: base.method,
+        userAction: flagged || changed ? action : FieldReviewAction.confirmed,
+        decidedAt: now,
+      );
+    }
+
+    // Lab rows.
+    if (_showsLabs) {
+      final used = {for (final r in _labs) ?r.rowKey};
+      for (final row in _labs) {
+        if (row.isBlank) continue;
+        var key = row.rowKey;
+        if (key == null) {
+          var n = 0;
+          while (used.contains(FieldKeys.labRow(row.name.text, n))) {
+            n++;
+          }
+          key = FieldKeys.labRow(row.name.text, n);
+          used.add(key);
+        }
+        final value = _blankToNull(row.value.text), unit = _blankToNull(row.unit.text);
+        // Automatic corrections: kept (with the value saved), or undone.
+        for (final MapEntry(key: part, value: fix) in row.autoFixes.entries) {
+          final current = part == 'unit' ? unit : value;
+          if (row.undone.contains(part)) {
+            out[fix.fieldKey] = FieldReview(
+              fieldKey: fix.fieldKey,
+              status: FieldReviewStatus.userVerified,
+              originalValue: fix.originalValue,
+              suggestedValue: fix.finalValue,
+              suggestionSource: SuggestionSource.rules,
+              finalValue: current,
+              evidenceText: fix.evidenceText,
+              page: fix.page,
+              reason: fix.reason,
+              method: fix.method,
+              userAction: FieldReviewAction.rejectedSuggestion,
+              decidedAt: now,
+            );
+          } else if (current != fix.finalValue) {
+            out[fix.fieldKey] = fix.copyWith(
+              status: FieldReviewStatus.userCorrected,
+              finalValue: current,
+              userAction: FieldReviewAction.edited,
+              decidedAt: now,
+            );
+          } else {
+            out[fix.fieldKey] = fix;
+          }
+        }
+        final vKey = FieldKeys.lab(key, 'value');
+        if (out.containsKey(vKey)) continue;
+        final flagged = row.uncertainReason != null;
+        final changed = (value ?? '') != (row.readValue ?? '');
+        if (!flagged && !changed && !row.leftUnresolved) continue;
+        // A flagged row the user did not settle cannot be saved (the gate);
+        // left unresolved, it is saved apart with its review.
+        out[vKey] = decide(
+          key: vKey,
+          flagged: flagged,
+          read: row.readValue,
+          value: value,
+          leftUnresolved: row.leftUnresolved,
+          alternative: row.alternatives['value'],
+          alternativeSource: row.alternativeSource,
+          chosen: row.chosen,
+          unreadable: row.unreadable,
+          page: row.page,
+        );
+      }
+    }
+
+    // Text fields shown on the form.
+    for (final MapEntry(key: f, value: st) in _text.entries) {
+      final name = _docKeys[f];
+      if (name == null) continue;
+      final value = _blankToNull(st.controller.text);
+      final flagged = st.status == ExtractionStatus.uncertain;
+      final changed = (value ?? '') != (st.read ?? '');
+      if (!flagged && !changed && !st.leftUnresolved) continue;
+      // An unchanged value nobody looked at (a field not shown) is skipped.
+      if (flagged && !st.confirmed && !st.leftUnresolved) continue;
+      out[FieldKeys.doc(name)] = decide(
+        key: FieldKeys.doc(name),
+        flagged: flagged,
+        read: st.read,
+        value: st.leftUnresolved ? null : value,
+        leftUnresolved: st.leftUnresolved,
+        alternative: st.alternative,
+        alternativeSource: st.alternativeSource,
+        chosen: st.chosen,
+        unreadable: st.unreadable,
+      );
+    }
+
+    // Dates.
+    String? day(DateTime? d) => d == null
+        ? null
+        : '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+    for (final (name, st) in [('date', _date), ('followUpDate', _followUpDate), ('reportDate', _reportDate)]) {
+      final flagged = st.status == ExtractionStatus.uncertain;
+      final changed = day(st.value) != day(st.read);
+      if (!(flagged && st.confirmed) && !changed) continue;
+      out[FieldKeys.doc(name)] = decide(
+        key: FieldKeys.doc(name),
+        flagged: flagged,
+        read: day(st.read),
+        value: day(st.value),
+        leftUnresolved: false,
+        alternative: st.alternative == null ? null : day(st.alternative),
+        alternativeSource: st.alternativeSource,
+      );
+    }
+    return out.values.toList();
+  }
+
   NewDocumentMetadata _buildMetadata() {
-    String? t(_F f) => _blankToNull(_text[f]!.controller.text);
+    // A value left unresolved is not saved as the record's value; it is
+    // kept only in the review trail.
+    String? t(_F f) => _text[f]!.leftUnresolved ? null : _blankToNull(_text[f]!.controller.text);
     final outcome = _outcome;
     return NewDocumentMetadata(
       type: _type,
@@ -1439,7 +1677,9 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       personId: _personId,
       identity: _identityResolution,
       sharedFileConfirmed: _sharedFileConfirmed,
-      labResults: _showsLabs ? [for (final r in _labs) if (!r.isBlank) r.toResult()] : const [],
+      labResults: _showsLabs ? [for (final r in _labs) if (!r.isBlank && !r.leftUnresolved) r.toResult()] : const [],
+      unresolvedLabResults: _showsLabs ? [for (final r in _labs) if (!r.isBlank && r.leftUnresolved) r.toResult()] : const [],
+      fieldReviews: _reviewsToSave(),
       referenceSections: _showsLabs ? [for (final r in _refs) r.section] : const [],
       medicines: _showsMeds ? [for (final r in _meds) if (!r.isBlank) r.toMedicine()] : const [],
       imaging: _showsImaging
@@ -2348,11 +2588,43 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     final s = _text[f]!;
     s.target.name = label;
     final short = _shortFields.contains(f);
+    final alternative = s.alternative;
+    final review = _docKeys[f] == null ? null : _drafts[FieldKeys.doc(_docKeys[f]!)];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _textFieldFrame(f, s, label, short: short, multiline: multiline),
+        if (s.needsReview && alternative != null && alternative != s.controller.text)
+          ReadingChoices(
+            current: s.read ?? '',
+            alternative: alternative,
+            alternativeSource: s.alternativeSource,
+            onUse: (v) => setState(() {
+              s.controller.text = v;
+              s.confirmed = true;
+              s.chosen = v == alternative ? FieldReviewAction.acceptedSuggestion : FieldReviewAction.rejectedSuggestion;
+            }),
+          ),
+        if (s.needsReview && _proseFields.contains(f))
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: TextButton(
+              onPressed: () => setState(() => s.leftUnresolved = true),
+              child: Text(context.l10n.frLeaveUnresolved, semanticsLabel: '${context.l10n.frLeaveUnresolved}: $label'),
+            ),
+          ),
+        if (s.leftUnresolved) UnresolvedNote(onCheckNow: () => setState(() => s.leftUnresolved = false)),
+        if (s.needsReview && review != null) ReviewDetails(review: review),
+      ],
+    );
+  }
+
+  Widget _textFieldFrame(_F f, _TextState s, String label, {required bool short, required bool multiline}) {
     return _StatusFrame(
       label: label,
       fieldLabel: label,
       target: s.target,
-      status: _extracted ? s.status : null,
+      status: _extracted && !s.leftUnresolved ? s.status : null,
       reason: s.reason,
       confirmed: s.confirmed,
       onConfirm: () => setState(() => s.confirmed = true),
@@ -2661,7 +2933,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
                 null => context.l10n.rvTestN(i + 1),
               },
               target: row.target..name = context.l10n.rvTestN(i + 1),
-              uncertainReason: row.uncertainReason,
+              uncertainReason: row.leftUnresolved ? null : row.uncertainReason,
               confirmed: row.confirmed,
               onConfirm: () => setState(() => row.confirmed = true),
               onRemove: () => setState(() => _disposeLater(_labs.removeAt(i).dispose)),
@@ -2678,6 +2950,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
                 ]),
                 _rowField(row.range, context.l10n.labColRange, onEdit: () => row.confirmed = true),
                 _rowField(row.method, context.l10n.labColMethod, onEdit: () => row.confirmed = true),
+                ..._labReview(row),
                 if (row.maybeReference)
                   Align(
                     alignment: AlignmentDirectional.centerStart,
@@ -2692,6 +2965,64 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
           _AddButton(label: context.l10n.rvAddTestResult, onPressed: () => setState(() => _labs.add(_LabRowState.blank()))),
         ],
       );
+
+  /// A lab row's review parts: automatic corrections (with Undo), the two
+  /// readings to choose from, "Leave unresolved" and the details.
+  List<Widget> _labReview(_LabRowState row) {
+    final l = context.l10n;
+    final alt = row.alternatives['value'];
+    final draft = row.rowKey == null ? null : _drafts[FieldKeys.lab(row.rowKey!, 'value')];
+    String fixMessage(String part, FieldReview fix) => switch (fix.reason) {
+          'swapped_rows' => l.frAutoCorrectedSwap(
+              row.name.text,
+              _labs
+                  .where((o) => !identical(o, row) && o.autoFixes['value']?.reason == 'swapped_rows' && o.autoFixes['value']?.originalValue == fix.finalValue)
+                  .map((o) => o.name.text)
+                  .firstOrNull ?? '',
+            ),
+          'unit_text' => l.frAutoCorrectedUnit(fix.originalValue ?? '', fix.finalValue ?? ''),
+          _ => l.frAutoCorrectedGlyph(fix.originalValue ?? '', fix.finalValue ?? ''),
+        };
+    return [
+      for (final MapEntry(key: part, value: fix) in row.autoFixes.entries)
+        if (!row.undone.contains(part))
+          AutoCorrectedNote(
+            key: ValueKey('autoFix:${fix.fieldKey}'),
+            review: fix,
+            message: fixMessage(part, fix),
+            onUndo: _saving
+                ? null
+                : () => setState(() {
+                      (part == 'unit' ? row.unit : row.value).text = fix.originalValue ?? '';
+                      row.undone.add(part);
+                      _snack(l.frUndoDone);
+                    }),
+          ),
+      if (row.needsReview && alt != null && alt != row.value.text)
+        ReadingChoices(
+          current: row.readValue ?? '',
+          alternative: alt,
+          alternativeSource: row.alternativeSource,
+          onUse: (v) => setState(() {
+            row.value.text = v;
+            row.confirmed = true;
+            row.chosen = v == alt ? FieldReviewAction.acceptedSuggestion : FieldReviewAction.rejectedSuggestion;
+          }),
+        ),
+      if (row.needsReview)
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: TextButton(
+            key: ValueKey('leaveUnresolved:${row.rowKey}'),
+            onPressed: () => setState(() => row.leftUnresolved = true),
+            child: Text(l.frLeaveUnresolved, semanticsLabel: '${l.frLeaveUnresolved}: ${row.name.text}'),
+          ),
+        ),
+      if (row.leftUnresolved) UnresolvedNote(onCheckNow: () => setState(() => row.leftUnresolved = false)),
+      if ((row.needsReview || row.leftUnresolved) && draft != null && draft.status != FieldReviewStatus.autoCorrected)
+        ReviewDetails(review: draft),
+    ];
+  }
 
   /// "Move to reference information": the row leaves the results. When a
   /// reference section already holds its text, that section is kept (and
@@ -3116,18 +3447,36 @@ class _TextState {
   _TextState(ExtractedField<String> f)
       : controller = TextEditingController(text: f.value ?? ''),
         status = f.status,
-        reason = f.reason;
+        reason = f.reason,
+        read = f.value,
+        alternative = f.alternative,
+        alternativeSource = f.alternativeSource,
+        unreadable = f.unreadable;
 
   final TextEditingController controller;
   final ExtractionStatus status;
   final String? reason;
 
+  /// The value as read (or as saved, when editing).
+  final String? read;
+
+  /// A second written reading, shown next to the value (never picked).
+  final String? alternative;
+  final SuggestionSource? alternativeSource;
+  final bool unreadable;
+
   /// The user explicitly confirmed or edited the value.
   bool confirmed = false;
 
+  /// The user chose "Leave unresolved" (notes and prose only).
+  bool leftUnresolved = false;
+
+  /// Which reading the user picked, when there were two.
+  FieldReviewAction? chosen;
+
   final target = _Target('field');
 
-  bool get needsReview => status == ExtractionStatus.uncertain && !confirmed;
+  bool get needsReview => status == ExtractionStatus.uncertain && !confirmed && !leftUnresolved;
   bool get isEmpty => controller.text.trim().isEmpty;
   void dispose() {
     controller.dispose();
@@ -3138,10 +3487,18 @@ class _TextState {
 class _DateState {
   _DateState(ExtractedField<DateTime> f)
       : value = f.value,
+        read = f.value,
+        alternative = f.alternative,
+        alternativeSource = f.alternativeSource,
         status = f.status,
         reason = f.reason;
 
   DateTime? value;
+
+  /// The date as read (or saved) and a second written reading.
+  final DateTime? read;
+  final DateTime? alternative;
+  final SuggestionSource? alternativeSource;
   final ExtractionStatus status;
   final String? reason;
   bool confirmed = false;
@@ -3178,16 +3535,51 @@ class _GroupState {
 }
 
 class _LabRowState {
-  _LabRowState(LabResult r, this.uncertainReason, {this.flag})
-      : page = r.page,
+  _LabRowState(
+    LabResult r,
+    this.uncertainReason, {
+    this.flag,
+    this.alternatives = const {},
+    this.alternativeSource,
+    this.unreadable = false,
+  })  : page = r.page,
+        readValue = r.value,
         name = TextEditingController(text: r.testName),
         value = TextEditingController(text: r.value ?? ''),
         unit = TextEditingController(text: r.unit ?? ''),
         range = TextEditingController(text: r.referenceRange ?? ''),
         method = TextEditingController(text: r.method ?? '');
 
-  factory _LabRowState.fromExtracted(ExtractedItem<LabResult> i) =>
-      _LabRowState(i.value, i.uncertainReason, flag: i.value.flag);
+  factory _LabRowState.fromExtracted(ExtractedItem<LabResult> i) => _LabRowState(
+        i.value,
+        i.uncertainReason,
+        flag: i.value.flag,
+        alternatives: i.alternatives,
+        alternativeSource: i.alternativeSource,
+        unreadable: i.unreadable,
+      );
+
+  /// Review key of the row ('lab:hb#0'); null for a row the user added.
+  String? rowKey;
+
+  /// The result as read (or saved).
+  final String? readValue;
+
+  /// Second written readings by part, and who read them.
+  Map<String, String> alternatives;
+  SuggestionSource? alternativeSource;
+  final bool unreadable;
+
+  /// Automatic corrections by part ('value', 'unit'), and the parts the
+  /// user undid.
+  final autoFixes = <String, FieldReview>{};
+  final undone = <String>{};
+
+  /// "Leave unresolved": saved apart, never used in Test Results.
+  bool leftUnresolved = false;
+
+  /// Which reading the user picked, when there were two.
+  FieldReviewAction? chosen;
 
   /// Flagged as maybe from a reference table: offers "Move to reference
   /// information".
@@ -3205,7 +3597,7 @@ class _LabRowState {
   /// Where cloud AI read this row on a page image, if known.
   EvidenceBox? box;
 
-  bool get needsReview => uncertainReason != null && !confirmed;
+  bool get needsReview => uncertainReason != null && !confirmed && !leftUnresolved;
   bool get isBlank => name.text.trim().isEmpty && value.text.trim().isEmpty;
 
   LabResult toResult() => LabResult(

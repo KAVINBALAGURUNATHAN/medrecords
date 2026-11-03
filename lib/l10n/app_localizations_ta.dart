@@ -2095,7 +2095,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get frUndoDone => 'படித்தபடியே உள்ள மதிப்புக்கு மாற்றப்பட்டது.';
 
   @override
-  String get frDetails => 'விவரங்கள்';
+  String get frDetails => 'தொழில்நுட்ப விவரங்கள்';
 
   @override
   String get frLeaveUnresolved => 'தீர்க்காமல் விடு';

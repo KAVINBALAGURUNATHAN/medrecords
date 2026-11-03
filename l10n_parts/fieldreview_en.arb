@@ -36,7 +36,7 @@
   },
   "frUndo": "Undo",
   "frUndoDone": "Changed back to the value as read.",
-  "frDetails": "Details",
+  "frDetails": "Technical details",
   "frLeaveUnresolved": "Leave unresolved",
   "frLeftUnresolved": "Left unresolved. Not used in Test Results, charts or summaries.",
   "frCheckNow": "Check now",

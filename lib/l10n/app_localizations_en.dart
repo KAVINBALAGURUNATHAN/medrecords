@@ -2084,7 +2084,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get frUndoDone => 'Changed back to the value as read.';
 
   @override
-  String get frDetails => 'Details';
+  String get frDetails => 'Technical details';
 
   @override
   String get frLeaveUnresolved => 'Leave unresolved';

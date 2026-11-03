@@ -14,6 +14,7 @@ import 'package:medrecords/features/documents/data/local_document_search.dart';
 import 'package:medrecords/features/documents/domain/document_date_kind.dart';
 import 'package:medrecords/features/documents/domain/document_repository.dart';
 import 'package:medrecords/features/documents/domain/document_type.dart';
+import 'package:medrecords/features/documents/domain/field_review.dart';
 import 'package:medrecords/features/documents/domain/medical_details.dart';
 import 'package:medrecords/features/documents/domain/medical_document.dart';
 import 'package:medrecords/features/documents/presentation/review_document_screen.dart';
@@ -1900,6 +1901,208 @@ G2 60-89
       expect(h.repo.imports, isEmpty);
       expect(h.popResult, #notPopped);
     });
+  });
+
+  group('extraction review (v21)', () {
+    const kft = """
+SYNTHETIC TEST DATA - NOT A REAL MEDICAL RECORD
+Laboratory Report
+Patient: Test Patient
+Doctor: Dr. Test Name
+Date: 15 Sep 2026
+BUN 1.0 mg/dL 7 - 20
+Creatinine 15 mg/dL 0.6 - 1.2
+""";
+    const farHb = """
+SYNTHETIC TEST DATA - NOT A REAL MEDICAL RECORD
+Laboratory Report
+Patient: Test Patient
+Doctor: Dr. Test Name
+Date: 15 Sep 2026
+Haemoglobin 131 g/dL 12.0 - 15.0
+""";
+
+    testWidgets('swapped rows are corrected automatically, saved with the reading, and can be undone', (tester) async {
+      final h = await _pumpReview(tester, extractor: _FakeExtractor(text: kft, method: ExtractionMethod.ocr));
+      expect(find.text('Corrected automatically'), findsNWidgets(2));
+      expect(find.textContaining('looked swapped'), findsNWidgets(2));
+      expect(find.textContaining('to check'), findsNothing, reason: 'an evidence-backed fix needs no confirmation');
+      // Technical detail stays folded away.
+      expect(find.text('local_verifier:swapped_rows'), findsNothing);
+
+      // Undo the first one: the value as read comes back.
+      await tester.ensureVisible(find.text('Undo').first);
+      await tester.tap(find.text('Undo').first);
+      await tester.pumpAndSettle();
+      expect(find.text('Corrected automatically'), findsOneWidget);
+
+      await _tapSave(tester);
+      final m = h.repo.imports.single;
+      expect(m.labResults.map((l) => (l.testName, l.value)), [('BUN', '1.0'), ('Creatinine', '1.0')]);
+      final bun = m.fieldReviews.firstWhere((r) => r.fieldKey == 'lab:bun#0.value');
+      expect((bun.status, bun.originalValue, bun.suggestedValue, bun.finalValue, bun.userAction),
+          (FieldReviewStatus.userVerified, '1.0', '15', '1.0', FieldReviewAction.rejectedSuggestion));
+      final cr = m.fieldReviews.firstWhere((r) => r.fieldKey == 'lab:creatinine#0.value');
+      expect((cr.status, cr.originalValue, cr.finalValue, cr.userAction, cr.method),
+          (FieldReviewStatus.autoCorrected, '15', '1.0', null, 'local_verifier:swapped_rows'));
+    });
+
+    testWidgets('a wrong value can be left unresolved: saved apart, never with the results', (tester) async {
+      final h = await _pumpReview(tester, extractor: _FakeExtractor(text: farHb, method: ExtractionMethod.ocr));
+      expect(find.textContaining('very far from the printed range'), findsOneWidget);
+      expect(find.text('1 item to check'), findsOneWidget);
+      await _tapSave(tester);
+      expect(h.repo.imports, isEmpty, reason: 'still blocked until decided');
+
+      await tester.ensureVisible(find.text('Leave unresolved'));
+      await tester.tap(find.text('Leave unresolved'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Left unresolved.'), findsOneWidget);
+      expect(find.textContaining('to check'), findsNothing);
+
+      await _tapSave(tester);
+      final m = h.repo.imports.single;
+      expect(m.labResults, isEmpty);
+      expect(m.unresolvedLabResults.map((l) => (l.testName, l.value)), [('Haemoglobin', '131')]);
+      final r = m.fieldReviews.single;
+      expect((r.fieldKey, r.status, r.originalValue, r.finalValue, r.userAction, r.reason),
+          ('lab:haemoglobin#0.value', FieldReviewStatus.needsReview, '131', null, FieldReviewAction.leftUnresolved, 'far_outside_range'));
+    });
+
+    testWidgets('a manual correction is saved as changed by the user, with the value as read', (tester) async {
+      final h = await _pumpReview(tester, extractor: _FakeExtractor(text: farHb, method: ExtractionMethod.ocr));
+      final result = fieldLabelled('Result *', type: TextFormField);
+      await tester.enterText(result, '13.1');
+      await tester.pumpAndSettle();
+      await _tapSave(tester);
+      final m = h.repo.imports.single;
+      expect(m.labResults.single.value, '13.1');
+      final r = m.fieldReviews.single;
+      expect((r.status, r.originalValue, r.finalValue, r.userAction),
+          (FieldReviewStatus.userCorrected, '131', '13.1', FieldReviewAction.edited));
+      expect(r.decidedAt, isNotNull);
+    });
+
+    testWidgets('identity values cannot be left unresolved', (tester) async {
+      await _pumpReview(tester, extractor: _FakeExtractor(text: _ocrUnclearDoctorText, method: ExtractionMethod.ocr));
+      expect(find.text('1 item to check'), findsOneWidget);
+      expect(find.text('Leave unresolved'), findsNothing);
+    });
+
+    testWidgets('a value read by cloud AI and kept by the user is an accepted suggestion, never verified on its own',
+        (tester) async {
+      final cloud = _FakeCloudReader();
+      final h = await _pumpReview(
+        tester,
+        extractor: _FakeExtractor(text: _labText, method: ExtractionMethod.ocr),
+        cloudReader: cloud,
+      );
+      await tester.ensureVisible(find.text('Read handwriting with cloud AI'));
+      await tester.tap(find.text('Read handwriting with cloud AI'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Send photo'));
+      await tester.pumpAndSettle();
+      expect(h.repo.imports, isEmpty, reason: 'never applied or saved automatically');
+      // The user confirms each value (and keeps the document type).
+      for (var i = 0; i < 40; i++) {
+        final confirm = find.widgetWithText(TextButton, 'Confirm');
+        if (confirm.evaluate().isEmpty) break;
+        await tester.ensureVisible(confirm.first);
+        await tester.tap(confirm.first);
+        await tester.pumpAndSettle();
+      }
+      await tester.ensureVisible(find.text('Keep as Lab Report'));
+      await tester.tap(find.text('Keep as Lab Report'));
+      await tester.pumpAndSettle();
+      await _tapSave(tester);
+      final m = h.repo.imports.single;
+      final hospital = m.fieldReviews.firstWhere((r) => r.fieldKey == 'doc.hospital');
+      expect((hospital.status, hospital.originalValue, hospital.suggestedValue, hospital.suggestionSource, hospital.userAction),
+          (FieldReviewStatus.userCorrected, null, 'Cloud Test Clinic', SuggestionSource.cloud, FieldReviewAction.acceptedSuggestion));
+      final doctor = m.fieldReviews.firstWhere((r) => r.fieldKey == 'doc.doctor');
+      expect((doctor.status, doctor.userAction), (FieldReviewStatus.userVerified, FieldReviewAction.confirmed),
+          reason: 'same as read on this phone: confirmed by the user');
+    });
+    testWidgets('edit: an unresolved row is still to check; settling it and changing a saved value are logged',
+        (tester) async {
+      tester.view.physicalSize = const Size(900, 4000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final repo = _CapturingRepository();
+      final existing = MedicalDocument(
+        id: 11,
+        type: DocumentType.labReport,
+        title: 'Synthetic panel',
+        documentDate: DateTime(2026, 9, 1),
+        fileRef: 'saved.pdf',
+        fileKind: DocumentFileKind.pdf,
+        createdAt: DateTime(2026, 9, 1),
+        labResults: const [LabResult(testName: 'Hb', value: '13.1', unit: 'g/dL')],
+        unresolvedLabResults: const [LabResult(testName: 'Sodium', value: '138', unit: 'mmol/L')],
+        fieldReviews: const [
+          FieldReview(
+            fieldKey: 'lab:sodium#0.value',
+            status: FieldReviewStatus.conflicting,
+            originalValue: '138',
+            suggestedValue: '133',
+            suggestionSource: SuggestionSource.cloud,
+            userAction: FieldReviewAction.leftUnresolved,
+          ),
+        ],
+      );
+      await tester.pumpWidget(AppScope(
+        documents: repo,
+        search: LocalDocumentSearch(repo),
+        picker: const _NoDiscardPicker(),
+        people: FakePersonRepository(const []),
+        child: MaterialApp(theme: AppTheme.light(), home: ReviewDocumentScreen.edit(existing: existing)),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Left unresolved.'), findsOneWidget);
+      expect(find.textContaining('to check'), findsNothing);
+
+      await tester.ensureVisible(find.text('Check now'));
+      await tester.tap(find.text('Check now'));
+      await tester.pumpAndSettle();
+      expect(find.text('1 item to check'), findsOneWidget);
+      final confirm = find.widgetWithText(TextButton, 'Confirm');
+      await tester.ensureVisible(confirm.first);
+      await tester.tap(confirm.first);
+      await tester.pumpAndSettle();
+
+      await tester.enterText(fieldLabelled('Result *', type: TextFormField).first, '13.4');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save changes'));
+      await tester.pumpAndSettle();
+
+      final m = repo.updates.single;
+      expect(m.labResults.map((l) => (l.testName, l.value)), [('Hb', '13.4'), ('Sodium', '138')]);
+      expect(m.unresolvedLabResults, isEmpty);
+      final na = m.fieldReviews.firstWhere((r) => r.fieldKey == 'lab:sodium#0.value');
+      expect((na.status, na.originalValue, na.finalValue, na.userAction),
+          (FieldReviewStatus.userVerified, '138', '138', FieldReviewAction.rejectedSuggestion));
+      final hb = m.fieldReviews.firstWhere((r) => r.fieldKey == 'lab:hb#0.value');
+      expect((hb.status, hb.originalValue, hb.finalValue, hb.userAction),
+          (FieldReviewStatus.userCorrected, '13.1', '13.4', FieldReviewAction.edited));
+    });
+
+    testWidgets('review states fit at 360dp with large text, in Tamil', (tester) async {
+      await _pumpReview(
+        tester,
+        extractor: _FakeExtractor(text: kft, method: ExtractionMethod.ocr),
+        size: const Size(360, 6000),
+        textScale: 1.6,
+        locale: const Locale('ta'),
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.text('தானாகத் திருத்தப்பட்டது'), findsNWidgets(2));
+      await tester.ensureVisible(find.text('தொழில்நுட்ப விவரங்கள்').first);
+      await tester.tap(find.text('தொழில்நுட்ப விவரங்கள்').first);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.textContaining('local_verifier:swapped_rows'), findsOneWidget);
+    });
+
   });
 
   group('Read with cloud AI', () {

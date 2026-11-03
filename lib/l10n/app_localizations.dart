@@ -3455,7 +3455,7 @@ abstract class AppLocalizations {
   /// No description provided for @frDetails.
   ///
   /// In en, this message translates to:
-  /// **'Details'**
+  /// **'Technical details'**
   String get frDetails;
 
   /// No description provided for @frLeaveUnresolved.
