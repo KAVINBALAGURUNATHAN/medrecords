@@ -20,6 +20,7 @@ import '../../medicines/presentation/document_reminder_actions.dart';
 import '../../people/domain/person.dart';
 import '../../people/presentation/identity_widgets.dart';
 import '../../people/presentation/person_widgets.dart';
+import '../../trends/domain/test_summary.dart' show testKeyOf;
 import '../../trends/presentation/trends_screen.dart';
 import 'combine_records_flow.dart';
 import 'document_viewer_screen.dart';
@@ -330,7 +331,18 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
             _Section(
               title: context.l10n.detTestResults,
               children: [
-                LabResultsTable(results: doc.labResults, highlightIndex: widget.highlightLabIndex),
+                // Each test opens its history in Health (all of this
+                // person's reports); the history links back here.
+                LabResultsTable(
+                  results: doc.labResults,
+                  highlightIndex: widget.highlightLabIndex,
+                  onOpenHistory: (i) => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => TestResultDetailScreen(
+                      testKey: testKeyOf(doc.labResults[i]),
+                      person: PersonFilter.forDocument(doc),
+                    ),
+                  )),
+                ),
                 const Divider(),
                 const MedicalDisclaimer(),
                 Wrap(

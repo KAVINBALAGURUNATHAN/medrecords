@@ -1619,6 +1619,14 @@ class AppLocalizationsTa extends AppLocalizations {
   String get detSeeTrends => 'உடல்நலம் பகுதியில் பரிசோதனை முடிவுகளைப் பார்';
 
   @override
+  String get detTestHistory => 'வரலாற்றைப் பார்';
+
+  @override
+  String detTestHistorySem(String test) {
+    return 'உடல்நலம் பகுதியில் $test வரலாற்றைப் பார்';
+  }
+
+  @override
   String get detImaging => 'ஸ்கேன் விவரங்கள்';
 
   @override

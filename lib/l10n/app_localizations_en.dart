@@ -1611,6 +1611,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detSeeTrends => 'See test results in Health';
 
   @override
+  String get detTestHistory => 'View history';
+
+  @override
+  String detTestHistorySem(String test) {
+    return 'View history of $test in Health';
+  }
+
+  @override
   String get detImaging => 'Imaging';
 
   @override

@@ -8,6 +8,10 @@ import 'package:medrecords/features/documents/domain/medical_details.dart';
 import 'package:medrecords/features/documents/domain/medical_document.dart';
 import 'package:medrecords/features/documents/presentation/document_details_screen.dart';
 import 'package:medrecords/features/documents/presentation/review_document_screen.dart';
+import 'package:medrecords/features/people/domain/person.dart';
+import 'package:medrecords/features/trends/domain/test_summary.dart';
+import 'package:medrecords/features/trends/presentation/trend_chart.dart';
+import 'package:medrecords/features/trends/presentation/trends_screen.dart';
 
 import 'medicines_screen_test.dart' show pumpScreen;
 import 'ui_flow_test.dart' show doc;
@@ -137,6 +141,15 @@ void main() {
     await tester.tap(find.text('10.1 g/dL'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Method: Synthetic method'), findsOneWidget);
+
+    // Each test links to its history in Health; nothing is charted here.
+    expect(find.byType(TrendChart), findsNothing);
+    await tester.ensureVisible(find.byKey(const ValueKey('testHistory-0')));
+    await tester.tap(find.byKey(const ValueKey('testHistory-0')));
+    await tester.pumpAndSettle();
+    final history = tester.widget<TestResultDetailScreen>(find.byType(TestResultDetailScreen));
+    expect(history.testKey, testKeyOf(d.labResults.single));
+    expect(history.person, PersonFilter.forDocument(d));
   });
 
   testWidgets('opened from a list without extracted text, it loads and shows it', (tester) async {
@@ -288,6 +301,11 @@ void main() {
     expect(find.byKey(const ValueKey('unresolvedResults')), findsOneWidget);
     expect(find.descendant(of: find.byKey(const ValueKey('unresolvedResults')), matching: find.text('Sodium')), findsOneWidget);
     expect(find.text('Results to check'), findsOneWidget);
+    expect(find.byKey(const ValueKey('testHistory-0')), findsOneWidget, reason: 'the approved creatinine only');
+    expect(
+        find.descendant(of: find.byKey(const ValueKey('unresolvedResults')), matching: find.text('View history')),
+        findsNothing,
+        reason: 'unresolved values are not in Test results');
     expect(find.text('Review history'), findsOneWidget);
     expect(find.text('local_verifier:swapped_rows'), findsNothing, reason: 'technical detail folded away');
     await tester.ensureVisible(find.text('Review history'));

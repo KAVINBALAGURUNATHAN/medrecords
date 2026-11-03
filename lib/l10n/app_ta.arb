@@ -426,6 +426,8 @@
   "detDiagnosis": "நோயறிதல்",
   "detTestResults": "பரிசோதனை முடிவுகள்",
   "detSeeTrends": "உடல்நலம் பகுதியில் பரிசோதனை முடிவுகளைப் பார்",
+  "detTestHistory": "வரலாற்றைப் பார்",
+  "detTestHistorySem": "உடல்நலம் பகுதியில் {test} வரலாற்றைப் பார்",
   "detImaging": "ஸ்கேன் விவரங்கள்",
   "detImpression": "முடிவுரை (Impression)",
   "detFindings": "கண்டவை (Findings)",

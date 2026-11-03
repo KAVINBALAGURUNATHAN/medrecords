@@ -64,9 +64,14 @@ bool _has(String? s) => s != null && s.trim().isNotEmpty;
 /// nothing is flagged. Wide layouts get columns; narrow screens and large
 /// text get one stacked block per test, so nothing is ever squeezed.
 class LabResultsTable extends StatelessWidget {
-  const LabResultsTable({super.key, required this.results, this.highlightIndex});
+  const LabResultsTable({super.key, required this.results, this.highlightIndex, this.onOpenHistory});
 
   final List<LabResult> results;
+
+  /// Opens the history of the test of the row at this position in
+  /// [results] (Health -> Test results); null: no history link (rows not
+  /// in Test results, such as values left unresolved).
+  final ValueChanged<int>? onOpenHistory;
 
   /// Position in [results] of a row to mark and scroll to (one result
   /// opened from Health), or null.
@@ -87,19 +92,23 @@ class LabResultsTable extends StatelessWidget {
             _Highlight(
               key: d.index == highlightIndex ? const ValueKey('labRowHighlight') : null,
               on: d.index == highlightIndex,
-              child: MergeSemantics(
-                child: Semantics(
-                  label: _semanticsFor(
-                    context.l10n,
-                    d.result,
-                    rangePositionOf(d.result),
-                    d.note,
-                    tamilEntryFor(context, d.result.testName)?.tamil,
+              child: _withHistoryLink(
+                context,
+                d,
+                MergeSemantics(
+                  child: Semantics(
+                    label: _semanticsFor(
+                      context.l10n,
+                      d.result,
+                      rangePositionOf(d.result),
+                      d.note,
+                      tamilEntryFor(context, d.result.testName)?.tamil,
+                    ),
+                    excludeSemantics: true,
+                    child: wide
+                        ? _WideRow(result: d.result, index: d.index, note: d.note)
+                        : _StackedRow(result: d.result, index: d.index, note: d.note),
                   ),
-                  excludeSemantics: true,
-                  child: wide
-                      ? _WideRow(result: d.result, index: d.index, note: d.note)
-                      : _StackedRow(result: d.result, index: d.index, note: d.note),
                 ),
               ),
             ),
@@ -111,6 +120,34 @@ class LabResultsTable extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+
+  /// [row] with a "View history" link under it, when [onOpenHistory] is set.
+  Widget _withHistoryLink(BuildContext context, LabRowDisplay d, Widget row) {
+    final open = onOpenHistory;
+    if (open == null) return row;
+    final l = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        row,
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Semantics(
+            button: true,
+            label: l.detTestHistorySem(displayTestName(d.result.testName)),
+            excludeSemantics: true,
+            child: TextButton.icon(
+              key: ValueKey('testHistory-${d.index}'),
+              style: TextButton.styleFrom(minimumSize: const Size(48, 48), padding: const EdgeInsets.symmetric(horizontal: 4)),
+              icon: const Icon(AppIcons.showChart, size: 20),
+              label: Text(l.detTestHistory),
+              onPressed: () => open(d.index),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

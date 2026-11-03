@@ -59,6 +59,9 @@ class _DischargeReader {
     r'|\b\d{4}-\d{1,2}-\d{1,2}\b',
     caseSensitive: false,
   );
+  /// "0/E" at the start of a line: OCR for the "O/E" label.
+  static final _oeMisread = RegExp(r'^0(?=\s*/\s*E\b)', caseSensitive: false);
+
   static final _time = RegExp(r'^\s*(?:,|at|@)?\s*\d{1,2}[:.]\d{2}(?:\s*[ap]\.?\s?m\.?)?', caseSensitive: false);
 
   /// "1.", "2)", "(a)", "i.", "•", "-": a list marker.
@@ -192,6 +195,11 @@ class _DischargeReader {
               MedicalLabel.sex ||
               MedicalLabel.ageSex:
           section = null;
+        // "O/E: Patient is conscious" under an "ON EXAMINATION:" heading is
+        // a line of that section and keeps its printed label (OCR "0/E"
+        // read as the "O/E" it is).
+        case MedicalLabel.examination when section == MedicalLabel.examination:
+          sections[MedicalLabel.examination]!.add(line.trim().replaceFirst(_oeMisread, 'O/E'));
         default:
           section = m.label;
           if (m.value.isNotEmpty) sections.putIfAbsent(section, () => []).add(m.value);

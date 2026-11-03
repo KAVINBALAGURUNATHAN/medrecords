@@ -2654,6 +2654,18 @@ abstract class AppLocalizations {
   /// **'See test results in Health'**
   String get detSeeTrends;
 
+  /// No description provided for @detTestHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'View history'**
+  String get detTestHistory;
+
+  /// No description provided for @detTestHistorySem.
+  ///
+  /// In en, this message translates to:
+  /// **'View history of {test} in Health'**
+  String detTestHistorySem(String test);
+
   /// No description provided for @detImaging.
   ///
   /// In en, this message translates to:
