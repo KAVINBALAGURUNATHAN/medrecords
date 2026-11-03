@@ -81,8 +81,10 @@ class _ResultValue extends StatelessWidget {
 }
 
 /// One test: name, latest value and unit, its report date ("Date not
-/// known" without one) and how many results there are. Tapping opens its
-/// history. Nothing is compared or interpreted here.
+/// known" without one), "Within range" / High / Low only when the latest
+/// value and its own report's printed range are plain numbers
+/// ([rangePositionOf]), and how many results there are. Tapping opens its
+/// history. Nothing else is compared or interpreted here.
 class TestSummaryCard extends StatelessWidget {
   const TestSummaryCard({super.key, required this.summary, required this.onOpen, this.showWhich = false});
 
@@ -108,6 +110,7 @@ class TestSummaryCard extends StatelessWidget {
       _date(context, latest.date),
       if (position == RangePosition.high) l.labSemHigh,
       if (position == RangePosition.low) l.labSemLow,
+      if (position == RangePosition.within) l.labSemWithin,
       countText,
     ].join(', ');
     return Card(
@@ -141,6 +144,15 @@ class TestSummaryCard extends StatelessWidget {
                         if (which != null) Text(which, style: muted),
                         const SizedBox(height: 2),
                         Text(_date(context, latest.date), style: muted),
+                        if (position == RangePosition.within)
+                          Row(
+                            key: const ValueKey('withinRange'),
+                            children: [
+                              const Icon(AppIcons.check, size: 18, color: AppColors.textSecondary),
+                              const SizedBox(width: 4),
+                              Flexible(child: Text(l.labWithinRange, style: muted)),
+                            ],
+                          ),
                         const SizedBox(height: 4),
                         Text(
                           countText,
@@ -386,16 +398,16 @@ class TrendsFootnote extends StatelessWidget {
 
 /// A body-area group's name as shown (and searched).
 String testGroupName(AppLocalizations l, TestGroup g) => switch (g) {
-      TestGroup.bloodCount => l.trendsGroupBloodCount,
-      TestGroup.sugar => l.trendsGroupSugar,
       TestGroup.kidney => l.trendsGroupKidney,
       TestGroup.liver => l.trendsGroupLiver,
+      TestGroup.bloodCount => l.trendsGroupBloodCount,
+      TestGroup.electrolytes => l.trendsGroupElectrolytes,
       TestGroup.thyroid => l.trendsGroupThyroid,
       TestGroup.cholesterol => l.trendsGroupCholesterol,
-      TestGroup.urine => l.trendsGroupUrine,
-      TestGroup.vitaminsMinerals => l.trendsGroupVitaminsMinerals,
-      TestGroup.bloodChemistry => l.trendsGroupBloodChemistry,
-      TestGroup.other => l.trendsGroupOther,
+      TestGroup.sugar => l.trendsGroupSugar,
+      // Not shown as groups of their own ([shownTestGroup]).
+      TestGroup.urine || TestGroup.vitaminsMinerals || TestGroup.bloodChemistry || TestGroup.other =>
+        l.trendsGroupOther,
     };
 
 /// A collapsible body-area group: header with its name and number of
@@ -444,7 +456,7 @@ class TestGroupView extends StatelessWidget {
           button: true,
           header: true,
           expanded: expanded,
-          label: [name, count, if (section.group == TestGroup.bloodChemistry) l.trendsGroupBloodChemistryHint].join(', '),
+          label: [name, count].join(', '),
           excludeSemantics: true,
           child: InkWell(
             key: ValueKey('group-${section.group.name}'),
@@ -464,12 +476,6 @@ class TestGroupView extends StatelessWidget {
                         children: [
                           Text(name, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
                           Text(count, style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary)),
-                          if (section.group == TestGroup.bloodChemistry)
-                            SizedBox(
-                              width: double.infinity,
-                              child: Text(l.trendsGroupBloodChemistryHint,
-                                  style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary)),
-                            ),
                         ],
                       ),
                     ),

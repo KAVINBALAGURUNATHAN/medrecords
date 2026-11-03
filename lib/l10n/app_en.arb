@@ -4991,15 +4991,16 @@
     }
   },
   "trendsGroupBloodCount": "Blood count",
-  "trendsGroupSugar": "Sugar (diabetes)",
-  "trendsGroupKidney": "Kidney",
-  "trendsGroupLiver": "Liver",
+  "trendsGroupSugar": "Blood sugar",
+  "trendsGroupKidney": "Kidney function",
+  "trendsGroupLiver": "Liver function",
   "trendsGroupThyroid": "Thyroid",
-  "trendsGroupCholesterol": "Cholesterol (lipids)",
+  "trendsGroupElectrolytes": "Electrolytes",
+  "trendsGroupCholesterol": "Lipid profile",
   "trendsGroupUrine": "Urine",
   "trendsGroupVitaminsMinerals": "Vitamins & minerals",
   "trendsGroupBloodChemistry": "Blood chemistry",
-  "trendsGroupOther": "Other",
+  "trendsGroupOther": "Other tests",
   "trendsGroupTestCount": "{count, plural, =1{1 test} other{{count} tests}}",
   "@trendsGroupTestCount": {
     "placeholders": {

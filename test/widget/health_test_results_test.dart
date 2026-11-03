@@ -242,7 +242,7 @@ void main() {
     expect(find.text('2.5'), findsOneWidget);
 
     // Undated creatinine: its own card in Kidney, labelled "Date not known".
-    expect(find.text('Kidney'), findsOneWidget);
+    expect(find.text('Kidney function'), findsOneWidget);
     expect(find.text('Creatinine'), findsOneWidget);
     expect(find.text('1.4 mg/dL'), findsOneWidget);
     expect(find.text('High'), findsOneWidget);
@@ -256,16 +256,17 @@ void main() {
 
   testWidgets('groups by body area: fixed order, name and count, most recent first', (tester) async {
     await _pump(tester);
-    for (final h in ['Blood count', 'Kidney', 'Thyroid', 'Urine']) {
+    for (final h in ['Kidney function', 'Blood count', 'Thyroid', 'Other tests']) {
       expect(find.text(h), findsOneWidget, reason: h);
     }
-    for (final h in ['Sugar (diabetes)', 'Liver', 'Cholesterol (lipids)', 'Vitamins & minerals', 'Other']) {
-      expect(find.text(h), findsNothing, reason: 'empty group hidden: $h');
+    for (final h in ['Liver function', 'Electrolytes', 'Lipid profile', 'Blood sugar', 'Urine', 'Vitamins & minerals']) {
+      expect(find.text(h), findsNothing, reason: 'empty or not a group: $h');
     }
     expect(find.text('2 tests'), findsOneWidget);
     expect(find.text('1 test'), findsNWidgets(3));
+    expect(_y(tester, 'Kidney function'), lessThan(_y(tester, 'Blood count')));
     expect(_y(tester, 'Blood count'), lessThan(_y(tester, 'Thyroid')));
-    expect(_y(tester, 'Thyroid'), lessThan(_y(tester, 'Urine')));
+    expect(_y(tester, 'Thyroid'), lessThan(_y(tester, 'Other tests')));
     // Hemoglobin (1 Aug) before Platelets (10 May), though both in Blood count.
     final hb = tester.getTopLeft(find.byKey(const ValueKey('test-hemoglobin||g/dl'))).dy;
     final plt = tester.getTopLeft(find.byKey(const ValueKey('test-platelets||'))).dy;
@@ -328,12 +329,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('test-marker1||')), findsOneWidget, reason: 'opened by the search');
     expect(find.byKey(const ValueKey('test-marker10||')), findsOneWidget);
-    expect(find.text('Kidney'), findsNothing);
+    expect(find.text('Kidney function'), findsNothing);
 
     await tester.enterText(find.byKey(const ValueKey('testSearch')), 'thyroid');
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('test-tsh||uiu/ml')), findsOneWidget, reason: 'group name matched');
-    expect(find.text('Other'), findsNothing);
+    expect(find.text('Other tests'), findsNothing);
 
     await tester.enterText(find.byKey(const ValueKey('testSearch')), '');
     await tester.pumpAndSettle();
@@ -525,7 +526,7 @@ void main() {
     expect(find.text('Cholesterol'), findsOneWidget);
     expect(find.text('250 mg/dL'), findsOneWidget);
     expect(find.text('High'), findsOneWidget);
-    expect(find.text('Cholesterol (lipids)'), findsOneWidget);
+    expect(find.text('Lipid profile'), findsOneWidget);
     expect(find.text('Blood count'), findsNothing);
     expect(find.text('Hemoglobin'), findsNothing);
     expect(find.text('Creatinine'), findsNothing);
@@ -607,7 +608,7 @@ void main() {
       expect(find.text('குறைவு'), findsOneWidget);
       expect(find.text('இரத்த அணுக்கள்'), findsOneWidget);
       expect(find.text('2 பரிசோதனைகள்'), findsOneWidget);
-      expect(find.text('சிறுநீர்'), findsOneWidget);
+      expect(find.text('மற்ற பரிசோதனைகள்'), findsOneWidget);
       expect(find.text('கடந்த 6 மாதங்கள்'), findsOneWidget);
       await _tap(tester, find.text('Hemoglobin'));
       expect(find.byType(TrendChart), findsOneWidget);
@@ -671,7 +672,7 @@ void main() {
       LabResult(testName: 'Globulin', value: '2.71', unit: 'g/dL', referenceRange: '2.0 - 3.5'),
       LabResult(testName: 'A/G Ratio', value: '1.48', referenceRange: '1.0 - 2.1'),
     ]),
-    // Stored earlier with no panel named anywhere: listed, under Blood chemistry.
+    // Stored earlier with no panel named anywhere: listed, under Other tests.
     _doc(41, 'Lab report', personId: 1, documentDate: DateTime(2025, 3, 1), labs: const [
       LabResult(testName: 'Globulin', value: '2.5', unit: 'mg/dL'),
     ]),
@@ -685,15 +686,15 @@ void main() {
     setTestToday(DateTime(2026, 10, 2, 9));
     final repo = _SummaryRepository(List.of(panelDocs));
     await _pump(tester, repository: repo);
-    expect(find.text('Liver'), findsNothing);
-    expect(find.text('Kidney'), findsOneWidget);
+    expect(find.text('Liver function'), findsNothing);
+    expect(find.text('Kidney function'), findsOneWidget);
     expect(find.text('5 tests'), findsOneWidget);
-    expect(find.text('Blood chemistry'), findsOneWidget, reason: 'the earlier globulin in mg/dL names no panel');
-    expect(_y(tester, 'Kidney'), lessThan(_y(tester, 'Blood chemistry')));
-    final kidneyBottom = _y(tester, 'Blood chemistry');
+    expect(find.text('Other tests'), findsOneWidget, reason: 'the earlier globulin in mg/dL names no panel');
+    expect(_y(tester, 'Kidney function'), lessThan(_y(tester, 'Other tests')));
+    final kidneyBottom = _y(tester, 'Other tests');
     double cardY(String key) => tester.getTopLeft(find.byKey(ValueKey('test-$key'))).dy;
     for (final k in ['creatinine||mg/dl', 'proteintotal||g/dl', 'albumin||g/dl', 'globulin||g/dl', 'agratio||']) {
-      expect(cardY(k), greaterThan(_y(tester, 'Kidney')), reason: k);
+      expect(cardY(k), greaterThan(_y(tester, 'Kidney function')), reason: k);
       expect(cardY(k), lessThan(kidneyBottom), reason: k);
     }
     expect(cardY('globulin||mg/dl'), greaterThan(kidneyBottom));
@@ -701,33 +702,33 @@ void main() {
     expect(repo.loaded, {40, 41}, reason: "only Amma's reports with shared tests are loaded in full");
 
     // Search by the new group name; the date filter still applies.
-    await tester.enterText(find.byKey(const ValueKey('testSearch')), 'blood chem');
+    await tester.enterText(find.byKey(const ValueKey('testSearch')), 'other tests');
     await tester.pumpAndSettle();
     expect(find.text('Globulin'), findsOneWidget);
-    expect(find.text('Kidney'), findsNothing);
+    expect(find.text('Kidney function'), findsNothing);
     await tester.enterText(find.byKey(const ValueKey('testSearch')), '');
     await tester.pumpAndSettle();
     await _tap(tester, find.text('Last 6 months'));
-    expect(find.text('Blood chemistry'), findsNothing, reason: 'March 2025 is outside the last 6 months');
-    expect(find.text('Kidney'), findsOneWidget);
+    expect(find.text('Other tests'), findsNothing, reason: 'March 2025 is outside the last 6 months');
+    expect(find.text('Kidney function'), findsOneWidget);
 
     // Appa: his liver report's albumin is Liver.
     await _tap(tester, find.text('All time'));
     await switchPerson(tester, 'Appa');
-    expect(find.text('Liver'), findsOneWidget);
-    expect(find.text('Kidney'), findsNothing);
+    expect(find.text('Liver function'), findsOneWidget);
+    expect(find.text('Kidney function'), findsNothing);
     expect(find.text('Creatinine'), findsNothing);
   });
 
   for (final locale in [null, AppLanguages.tamil]) {
-    testWidgets('Blood chemistry header at 360dp 1.6x (${locale ?? 'en'})', (tester) async {
+    testWidgets('Other tests header at 360dp 1.6x (${locale ?? 'en'})', (tester) async {
       await _pump(tester, docs: [panelDocs[1]], textScale: 1.6, size: const Size(360, 5000), locale: locale);
       expect(tester.takeException(), isNull);
-      final header = find.text(locale == null ? 'Blood chemistry' : 'இரத்த வேதியியல்');
+      final header = find.text(locale == null ? 'Other tests' : 'மற்ற பரிசோதனைகள்');
       expect(header, findsOneWidget);
       expect(tester.getTopRight(header).dx, lessThanOrEqualTo(360));
-      await _tap(tester, find.byKey(const ValueKey('group-bloodChemistry')));
-      await _tap(tester, find.byKey(const ValueKey('group-bloodChemistry')));
+      await _tap(tester, find.byKey(const ValueKey('group-other')));
+      await _tap(tester, find.byKey(const ValueKey('group-other')));
       expect(find.text('Globulin'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
@@ -755,8 +756,8 @@ void main() {
       setTestToday(DateTime(2026, 10, 2, 9));
       final repo = FakeRepository(copies());
       await _pump(tester, repository: repo);
-      expect(find.text('Kidney'), findsOneWidget);
-      expect(find.text('Blood chemistry'), findsNothing, reason: 'both A/G spellings are one Kidney test');
+      expect(find.text('Kidney function'), findsOneWidget);
+      expect(find.text('Other tests'), findsNothing, reason: 'both A/G spellings are one Kidney test');
       expect(find.byKey(const ValueKey('test-agratio||')), findsOneWidget);
       expect(find.text('A/G Ratio (Albumin/Globulin Ratio)'), findsOneWidget);
       expect(find.text('2 results · View history'), findsOneWidget, reason: 'A/G: this report once + the older one');
@@ -801,11 +802,20 @@ void main() {
       for (final k in ['urea||mg/dl', 'creatinine||mg/dl', 'albumin||g/dl', 'hemoglobin||g/dl', 'tsh||uiu/ml']) {
         expect(find.byKey(ValueKey('test-$k')), findsOneWidget, reason: k);
       }
-      expect(find.text('Kidney'), findsOneWidget);
+      expect(find.text('Kidney function'), findsOneWidget);
       expect(find.text('Blood count'), findsOneWidget);
       expect(find.text('Thyroid'), findsOneWidget);
-      expect(find.text('Other'), findsOneWidget);
-      expect(find.text('Blood chemistry'), findsNothing, reason: 'albumin is on a printed kidney screen');
+      expect(find.text('Other tests'), findsOneWidget);
+      expect(find.byKey(const ValueKey('group-other')), findsOneWidget, reason: 'Synthetic Marker Q only');
+      // Range status on a card only from its own report's printed range.
+      Finder onCard(String k, Finder f) => find.descendant(of: find.byKey(ValueKey('test-$k')), matching: f);
+      expect(onCard('creatinine||mg/dl', find.byKey(const ValueKey('withinRange'))), findsOneWidget);
+      expect(onCard('urea||mg/dl', find.byKey(const ValueKey('withinRange'))), findsNothing, reason: 'High');
+      expect(onCard('urea||mg/dl', find.text('High')), findsOneWidget);
+      expect(onCard('syntheticmarkerq||u/l', find.byKey(const ValueKey('withinRange'))), findsNothing,
+          reason: 'no range printed: no status');
+      expect(find.descendant(of: find.byKey(const ValueKey('group-other')), matching: find.text('1 test')), findsOneWidget,
+          reason: 'albumin is on a printed kidney screen');
 
       await _tap(tester, find.byKey(const ValueKey('test-urea||mg/dl')));
       expect(find.byType(TrendChart), findsOneWidget, reason: 'charts unchanged');
@@ -818,7 +828,7 @@ void main() {
       expect(inRow(row, find.text('Hospital: Synthetic Lab')), findsOneWidget);
       expect(inRow(row, find.text('From report: KIDNEY FUNCTION SCREEN · Page 1')), findsOneWidget,
           reason: 'the printed title, never a group name');
-      expect(find.text('Group: Kidney (based on the test name)'), findsOneWidget);
+      expect(find.text('Group: Kidney function (based on the test name)'), findsOneWidget);
       expect(find.text('Groups are added by the app. They are not printed on the report.'), findsOneWidget);
       for (final other in ['Creatinine', 'Albumin', 'Hemoglobin', '0.9 mg/dL', '12.1 g/dL']) {
         expect(find.text(other), findsNothing, reason: 'only this test: $other');
@@ -841,7 +851,7 @@ void main() {
       setTestToday(DateTime(2026, 10, 2, 9));
       await _pump(tester, repository: _SummaryRepository(manyTests()));
       await _tap(tester, find.byKey(const ValueKey('test-albumin||g/dl')));
-      expect(find.text("Group: Kidney (based on the report's panel heading)"), findsOneWidget);
+      expect(find.text("Group: Kidney function (based on the report's panel heading)"), findsOneWidget);
       await tester.pageBack();
       await tester.pumpAndSettle();
       await _tap(tester, find.text('Synthetic Marker Q'));
@@ -850,11 +860,11 @@ void main() {
       expect(find.text('No reference range printed on this report'), findsOneWidget);
     });
 
-    testWidgets('Blood chemistry: explained under its header and in the history', (tester) async {
+    testWidgets('a shared test with no printed panel: Other tests, no group claimed', (tester) async {
       await _pump(tester, docs: [panelDocs[1]]);
-      expect(find.text('Tests shared by several panels'), findsOneWidget);
+      expect(find.text('Other tests'), findsOneWidget);
       await _tap(tester, find.text('Globulin'));
-      expect(find.text('Group: Blood chemistry (shared test; report panel not printed)'), findsOneWidget);
+      expect(find.textContaining('Group:'), findsNothing);
       expect(find.text('From report: Lab Report'), findsOneWidget, reason: 'the default title in the app language');
     });
 
@@ -867,7 +877,7 @@ void main() {
         final row = find.byKey(const ValueKey('result-60-0'));
         expect(tester.getSize(row).height, greaterThanOrEqualTo(48));
         expect(tester.getTopRight(row).dx, lessThanOrEqualTo(360));
-        if (locale != null) expect(find.textContaining('குழு: சிறுநீரகம்'), findsOneWidget);
+        if (locale != null) expect(find.textContaining('குழு: சிறுநீரகச் செயல்பாடு'), findsOneWidget);
         await _tap(tester, row);
         expect(find.byType(DocumentDetailsScreen), findsOneWidget);
         expect(tester.takeException(), isNull);

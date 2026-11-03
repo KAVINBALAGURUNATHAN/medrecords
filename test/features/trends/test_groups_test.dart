@@ -21,16 +21,14 @@ MedicalDocument _doc(int id, DateTime? date, List<LabResult> labs, {String? titl
     );
 
 String _label(TestGroup g) => switch (g) {
+      TestGroup.kidney => 'Kidney function',
+      TestGroup.liver => 'Liver function',
       TestGroup.bloodCount => 'Blood count',
-      TestGroup.sugar => 'Sugar (diabetes)',
-      TestGroup.kidney => 'Kidney',
-      TestGroup.liver => 'Liver',
+      TestGroup.electrolytes => 'Electrolytes',
       TestGroup.thyroid => 'Thyroid',
-      TestGroup.cholesterol => 'Cholesterol (lipids)',
-      TestGroup.urine => 'Urine',
-      TestGroup.vitaminsMinerals => 'Vitamins & minerals',
-      TestGroup.bloodChemistry => 'Blood chemistry',
-      TestGroup.other => 'Other',
+      TestGroup.cholesterol => 'Lipid profile',
+      TestGroup.sugar => 'Blood sugar',
+      TestGroup.urine || TestGroup.vitaminsMinerals || TestGroup.bloodChemistry || TestGroup.other => 'Other tests',
     };
 
 void main() {
@@ -48,8 +46,9 @@ void main() {
       TestGroup.kidney: [
         'Urea', 'UREA. , SERUM', 'Blood Urea', 'BUN', 'BLOOD UREA NITROGEN , SERUM', 'Creatinine',
         'Serum Creatinine', 'CREATININE , SERUM', 'eGFR', '.eGFR - ESTIMATED GLOMERULAR FILTRATION RATE',
-        'Uric Acid', 'Sodium', 'Sodium (Na)', 'Potassium', 'Chloride',
+        'Uric Acid',
       ],
+      TestGroup.electrolytes: ['Sodium', 'Sodium (Na)', 'Potassium', 'Chloride', 'Serum Potassium'],
       TestGroup.liver: [
         'Bilirubin Total', 'Total Bilirubin', 'Bilirubin (Direct)', 'Indirect Bilirubin', 'SGOT', 'AST',
         'SGOT (AST)', 'SGPT', 'ALT', 'SGPT/ALT', 'ALP', 'Alkaline Phosphatase', 'GGT',
@@ -122,22 +121,22 @@ void main() {
 
     test('groups in fixed order, empty groups left out, counts', () {
       final v = buildTestResults(docs, now: now);
+      // Health's eight groups: urine and vitamin tests are under Other tests.
       expect([for (final g in v.groups) g.group], [
-        TestGroup.bloodCount,
         TestGroup.kidney,
+        TestGroup.bloodCount,
+        TestGroup.electrolytes,
         TestGroup.thyroid,
-        TestGroup.urine,
-        TestGroup.vitaminsMinerals,
         TestGroup.other,
       ]);
-      expect([for (final g in v.groups) g.tests.length], [2, 3, 1, 1, 1, 1]);
+      expect([for (final g in v.groups) g.tests.length], [2, 2, 1, 1, 3]);
       expect(v.groups.fold<int>(0, (n, g) => n + g.tests.length), v.tests.length);
     });
 
     test('within a group: newest latest result first, then name A-Z', () {
       final v = buildTestResults(docs, now: now);
       final kidney = v.groups.firstWhere((g) => g.group == TestGroup.kidney);
-      expect([for (final t in kidney.tests) t.name], ['Creatinine', 'Sodium', 'Urea']);
+      expect([for (final t in kidney.tests) t.name], ['Creatinine', 'Urea']);
       final blood = v.groups.firstWhere((g) => g.group == TestGroup.bloodCount);
       expect([for (final t in blood.tests) t.name], ['Hemoglobin', 'Platelets'], reason: 'same date: A-Z');
       expect(v.tests.map((t) => t.name).toList(), [
@@ -155,7 +154,7 @@ void main() {
           [RangePosition.high, RangePosition.low, RangePosition.low, RangePosition.high]);
       expect(v.groups.firstWhere((g) => g.group == TestGroup.kidney).hasOutOfRange, isTrue);
       expect(v.groups.firstWhere((g) => g.group == TestGroup.bloodCount).hasOutOfRange, isFalse);
-      expect(v.groups.firstWhere((g) => g.group == TestGroup.other).hasOutOfRange, isFalse);
+      expect(v.groups.firstWhere((g) => g.group == TestGroup.other).hasOutOfRange, isTrue, reason: 'Ferritin');
     });
 
     test('the date filter applies to every section', () {
@@ -164,20 +163,25 @@ void main() {
       final v = buildTestResults(docs, now: now, filter: const TestResultsFilter(dates: TestDateFilter.last6Months));
       expect([for (final t in v.outOfRange) t.name], ['Creatinine', 'Ferritin', 'Sodium']);
       expect(v.groups.any((g) => g.group == TestGroup.thyroid), isFalse);
-      expect(v.groups.firstWhere((g) => g.group == TestGroup.kidney).tests.map((t) => t.name), ['Creatinine', 'Sodium']);
+      expect(v.groups.firstWhere((g) => g.group == TestGroup.kidney).tests.map((t) => t.name), ['Creatinine']);
+      expect(v.groups.firstWhere((g) => g.group == TestGroup.electrolytes).tests.map((t) => t.name), ['Sodium']);
     });
 
     test('search matches a test name or a group name', () {
       final byGroup = buildTestResults(docs, now: now, filter: const TestResultsFilter(query: 'kidney'), groupName: _label);
-      expect([for (final t in byGroup.tests) t.name], ['Creatinine', 'Sodium', 'Urea']);
+      expect([for (final t in byGroup.tests) t.name], ['Creatinine', 'Urea']);
       expect([for (final g in byGroup.groups) g.group], [TestGroup.kidney]);
-      expect([for (final t in byGroup.outOfRange) t.name], ['Creatinine', 'Sodium']);
+      expect([for (final t in byGroup.outOfRange) t.name], ['Creatinine']);
+
+      final electrolytes =
+          buildTestResults(docs, now: now, filter: const TestResultsFilter(query: 'electro'), groupName: _label);
+      expect([for (final t in electrolytes.tests) t.name], ['Sodium']);
 
       final byTest = buildTestResults(docs, now: now, filter: const TestResultsFilter(query: 'ferr'), groupName: _label);
       expect([for (final t in byTest.tests) t.name], ['Ferritin']);
 
-      final vitamins = buildTestResults(docs, now: now, filter: const TestResultsFilter(query: 'VITAMINS'), groupName: _label);
-      expect([for (final t in vitamins.tests) t.name], ['Ferritin']);
+      final other = buildTestResults(docs, now: now, filter: const TestResultsFilter(query: 'OTHER TESTS'), groupName: _label);
+      expect([for (final t in other.tests) t.name], ['CRP', 'Ferritin', 'Urine Sugar']);
 
       final noLabels = buildTestResults(docs, now: now, filter: const TestResultsFilter(query: 'kidney'));
       expect(noLabels.tests, isEmpty, reason: 'group names are only searched when given');
@@ -261,10 +265,10 @@ void main() {
       expect([for (final g in v.groups) g.group], [TestGroup.kidney]);
     });
 
-    test('no panel named: Blood chemistry, never Liver', () {
+    test('no panel named: Other tests, never Liver', () {
       final v = buildTestResults([_doc(1, DateTime(2026, 9, 1), shared)], now: now);
-      expect({for (final t in v.tests) t.group}, {TestGroup.bloodChemistry});
-      expect([for (final g in v.groups) g.group], [TestGroup.bloodChemistry]);
+      expect({for (final t in v.tests) t.group}, {TestGroup.other});
+      expect([for (final g in v.groups) g.group], [TestGroup.other]);
     });
 
     test('LIVER FUNCTION TEST: Liver, albumin included; unambiguous tests unchanged', () {
@@ -288,7 +292,7 @@ void main() {
       expect(groups['Urea'], TestGroup.kidney);
     });
 
-    test('one card per test: agreeing panels keep it; conflicting panels are Blood chemistry', () {
+    test('one card per test: agreeing panels keep it; conflicting panels are Other tests', () {
       final kidneyJan = _doc(1, DateTime(2026, 1, 5), [shared[1]], title: 'Renal Profile');
       final plainMay = _doc(2, DateTime(2026, 5, 5), [shared[1]]);
       final kidneyAug = _doc(3, DateTime(2026, 8, 5), [shared[1]], text: 'KFT\nAlbumin 4.2 g/dL');
@@ -299,8 +303,8 @@ void main() {
       expect(v.tests.single.results, hasLength(3));
 
       v = buildTestResults([kidneyJan, plainMay, kidneyAug, liverSep], now: now);
-      expect(v.tests.single.group, TestGroup.bloodChemistry, reason: 'kidney and liver reports disagree');
-      expect(v.groups.single.group, TestGroup.bloodChemistry);
+      expect(v.tests.single.group, TestGroup.other, reason: 'kidney and liver reports disagree');
+      expect(v.groups.single.group, TestGroup.other);
 
       v = buildTestResults([liverSep, plainMay], now: now);
       expect(v.tests.single.group, TestGroup.liver);
@@ -313,7 +317,7 @@ void main() {
       ];
       final v = buildTestResults(docs, now: now, filter: const TestResultsFilter(dates: TestDateFilter.last6Months));
       expect(v.tests.single.results, hasLength(1));
-      expect(v.tests.single.group, TestGroup.bloodChemistry);
+      expect(v.tests.single.group, TestGroup.other);
     });
 
     test('search by the new group name', () {
@@ -322,16 +326,17 @@ void main() {
         _doc(2, DateTime(2026, 9, 1), const [LabResult(testName: 'Creatinine', value: '0.9', unit: 'mg/dL')]),
       ];
       final v =
-          buildTestResults(docs, now: now, filter: const TestResultsFilter(query: 'blood chem'), groupName: _label);
+          buildTestResults(docs, now: now, filter: const TestResultsFilter(query: 'other tests'), groupName: _label);
       expect([for (final t in v.tests) t.name], ['A/G Ratio (Albumin/Globulin Ratio)', 'Albumin', 'Globulin', 'Protein, Total']);
-      expect([for (final g in v.groups) g.group], [TestGroup.bloodChemistry]);
+      expect([for (final g in v.groups) g.group], [TestGroup.other]);
     });
 
-    test('a urine albumin stays Urine whatever the panel', () {
+    test('a urine albumin is never Kidney: Other tests whatever the panel', () {
       final v = buildTestResults([
         _doc(1, DateTime(2026, 9, 1), const [LabResult(testName: 'Urine Albumin', value: 'Nil')], title: 'KFT'),
       ], now: now);
-      expect(v.tests.single.group, TestGroup.urine);
+      expect(testGroupOf('Urine Albumin'), TestGroup.urine);
+      expect(v.tests.single.group, TestGroup.other);
     });
   });
 
@@ -372,7 +377,7 @@ void main() {
     test('undated results have a group too', () {
       final v = buildTestResults([_doc(2, null, const [LabResult(testName: 'Globulin', value: '2.5', unit: 'g/dL')])], now: now);
       expect(v.undated, hasLength(1));
-      expect(v.groupOf[v.undated.single.key], TestGroup.bloodChemistry);
+      expect(v.groupOf[v.undated.single.key], TestGroup.other);
     });
 
     test('why a test is in its group', () {
@@ -398,7 +403,7 @@ void main() {
       expect(urea.results, hasLength(2));
       expect([for (final r in urea.results) r.result.referenceRange], ['15 - 40', '15 - 40'], reason: 'range kept');
       expect(urea.trend!.points, hasLength(2));
-      expect(v.tests.where((t) => t.group == TestGroup.urine), hasLength(1));
+      expect(v.tests.where((t) => t.specimen == 'urine' && t.group == TestGroup.other), hasLength(1));
     });
   });
 }

@@ -13,7 +13,32 @@ import 'lab_values.dart';
 /// Body-area groups, in the order they are shown ([TestGroup.other] last).
 /// [TestGroup.bloodChemistry]: known tests shared by several panels;
 /// [TestGroup.other]: tests not in the table.
-enum TestGroup { bloodCount, sugar, kidney, liver, thyroid, cholesterol, urine, vitaminsMinerals, bloodChemistry, other }
+///
+/// Health -> Test results shows only Kidney function, Liver function, Blood
+/// count, Electrolytes, Thyroid, Lipid profile, Blood sugar and Other tests
+/// ([shownTestGroup]): urine, vitamin and mineral tests and shared tests
+/// with no printed panel are under Other tests. The table still knows them
+/// (the readers use [testGroupOf] to tell a known test).
+enum TestGroup {
+  kidney,
+  liver,
+  bloodCount,
+  electrolytes,
+  thyroid,
+  cholesterol,
+  sugar,
+  urine,
+  vitaminsMinerals,
+  bloodChemistry,
+  other,
+}
+
+/// The group a test is shown under in Health: one of the eight groups
+/// listed there. A group with no section of its own is [TestGroup.other].
+TestGroup shownTestGroup(TestGroup g) => switch (g) {
+      TestGroup.urine || TestGroup.vitaminsMinerals || TestGroup.bloodChemistry => TestGroup.other,
+      _ => g,
+    };
 
 const _table = <TestGroup, List<String>>{
   TestGroup.bloodCount: [
@@ -43,6 +68,8 @@ const _table = <TestGroup, List<String>>{
     'creatinine', 'egfr', 'gfr', 'estimatedglomerularfiltrationrate',
     'buncreatinineratio', 'ureacreatinineratio',
     'uricacid',
+  ],
+  TestGroup.electrolytes: [
     'sodium', 'na', 'potassium', 'k', 'chloride', 'cl', 'electrolytes',
   ],
   TestGroup.liver: [

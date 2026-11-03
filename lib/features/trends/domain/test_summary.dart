@@ -404,7 +404,8 @@ Stream<List<MedicalDocument>> watchTestDocuments(DocumentRepository documents, P
 
 /// The group of every test ([testKeyOf]) in [documents]: the name on its
 /// latest report (dated newest first, then newest added; undated last) and
-/// the panels ([reportPanelOf]) of all its reports ([testGroupInReports]).
+/// the panels ([reportPanelOf]) of all its reports ([testGroupInReports]),
+/// as shown in Health ([shownTestGroup]).
 Map<String, TestGroup> _groupsByTest(List<MedicalDocument> documents) {
   final latest = <String, (DateTime?, int, String)>{};
   final panels = <String, List<ReportPanel?>>{};
@@ -423,6 +424,6 @@ Map<String, TestGroup> _groupsByTest(List<MedicalDocument> documents) {
     }
   }
   return {
-    for (final MapEntry(:key, value: l) in latest.entries) key: testGroupInReports(l.$3, panels[key]!),
+    for (final MapEntry(:key, value: l) in latest.entries) key: shownTestGroup(testGroupInReports(l.$3, panels[key]!)),
   };
 }

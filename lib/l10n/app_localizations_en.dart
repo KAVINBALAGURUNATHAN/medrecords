@@ -6930,19 +6930,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trendsGroupBloodCount => 'Blood count';
 
   @override
-  String get trendsGroupSugar => 'Sugar (diabetes)';
+  String get trendsGroupSugar => 'Blood sugar';
 
   @override
-  String get trendsGroupKidney => 'Kidney';
+  String get trendsGroupKidney => 'Kidney function';
 
   @override
-  String get trendsGroupLiver => 'Liver';
+  String get trendsGroupLiver => 'Liver function';
 
   @override
   String get trendsGroupThyroid => 'Thyroid';
 
   @override
-  String get trendsGroupCholesterol => 'Cholesterol (lipids)';
+  String get trendsGroupElectrolytes => 'Electrolytes';
+
+  @override
+  String get trendsGroupCholesterol => 'Lipid profile';
 
   @override
   String get trendsGroupUrine => 'Urine';
@@ -6954,7 +6957,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trendsGroupBloodChemistry => 'Blood chemistry';
 
   @override
-  String get trendsGroupOther => 'Other';
+  String get trendsGroupOther => 'Other tests';
 
   @override
   String trendsGroupTestCount(int count) {

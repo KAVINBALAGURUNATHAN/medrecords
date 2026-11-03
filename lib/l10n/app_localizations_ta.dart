@@ -6996,19 +6996,22 @@ class AppLocalizationsTa extends AppLocalizations {
   String get trendsGroupBloodCount => 'இரத்த அணுக்கள்';
 
   @override
-  String get trendsGroupSugar => 'சர்க்கரை (நீரிழிவு)';
+  String get trendsGroupSugar => 'இரத்தச் சர்க்கரை';
 
   @override
-  String get trendsGroupKidney => 'சிறுநீரகம்';
+  String get trendsGroupKidney => 'சிறுநீரகச் செயல்பாடு';
 
   @override
-  String get trendsGroupLiver => 'கல்லீரல்';
+  String get trendsGroupLiver => 'கல்லீரல் செயல்பாடு';
 
   @override
   String get trendsGroupThyroid => 'தைராய்டு';
 
   @override
-  String get trendsGroupCholesterol => 'கொலஸ்ட்ரால் (கொழுப்பு)';
+  String get trendsGroupElectrolytes => 'எலக்ட்ரோலைட்டுகள் (உப்புகள்)';
+
+  @override
+  String get trendsGroupCholesterol => 'லிப்பிட் (கொழுப்பு) பரிசோதனை';
 
   @override
   String get trendsGroupUrine => 'சிறுநீர்';
@@ -7020,7 +7023,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get trendsGroupBloodChemistry => 'இரத்த வேதியியல்';
 
   @override
-  String get trendsGroupOther => 'மற்றவை';
+  String get trendsGroupOther => 'மற்ற பரிசோதனைகள்';
 
   @override
   String trendsGroupTestCount(int count) {

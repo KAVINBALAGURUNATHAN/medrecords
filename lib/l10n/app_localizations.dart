@@ -10967,19 +10967,19 @@ abstract class AppLocalizations {
   /// No description provided for @trendsGroupSugar.
   ///
   /// In en, this message translates to:
-  /// **'Sugar (diabetes)'**
+  /// **'Blood sugar'**
   String get trendsGroupSugar;
 
   /// No description provided for @trendsGroupKidney.
   ///
   /// In en, this message translates to:
-  /// **'Kidney'**
+  /// **'Kidney function'**
   String get trendsGroupKidney;
 
   /// No description provided for @trendsGroupLiver.
   ///
   /// In en, this message translates to:
-  /// **'Liver'**
+  /// **'Liver function'**
   String get trendsGroupLiver;
 
   /// No description provided for @trendsGroupThyroid.
@@ -10988,10 +10988,16 @@ abstract class AppLocalizations {
   /// **'Thyroid'**
   String get trendsGroupThyroid;
 
+  /// No description provided for @trendsGroupElectrolytes.
+  ///
+  /// In en, this message translates to:
+  /// **'Electrolytes'**
+  String get trendsGroupElectrolytes;
+
   /// No description provided for @trendsGroupCholesterol.
   ///
   /// In en, this message translates to:
-  /// **'Cholesterol (lipids)'**
+  /// **'Lipid profile'**
   String get trendsGroupCholesterol;
 
   /// No description provided for @trendsGroupUrine.
@@ -11015,7 +11021,7 @@ abstract class AppLocalizations {
   /// No description provided for @trendsGroupOther.
   ///
   /// In en, this message translates to:
-  /// **'Other'**
+  /// **'Other tests'**
   String get trendsGroupOther;
 
   /// No description provided for @trendsGroupTestCount.
