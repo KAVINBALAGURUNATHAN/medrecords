@@ -249,7 +249,7 @@ void main() {
     await pumpScreen(tester, docs: [d], home: DocumentDetailsScreen(document: d));
     final order = [
       'Clinical summary', 'Admission date', 'Discharge date', 'Brief history', 'Past medical history', 'Diagnoses',
-      'Procedures', 'Examination findings', 'Vital signs', 'Investigations', 'Test results',
+      'Procedures', 'On examination', 'Vital signs', 'Investigations', 'Test results',
     ];
     double y(String t) {
       expect(find.text(t), findsWidgets, reason: t);

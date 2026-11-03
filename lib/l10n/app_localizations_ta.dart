@@ -1997,44 +1997,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get detKindEcho => 'ECHO';
 
   @override
-  String get detExamCvs => 'இதயம் (CVS)';
-
-  @override
-  String get detExamRs => 'நுரையீரல் (RS)';
-
-  @override
-  String get detExamCns => 'நரம்பு மண்டலம் (CNS)';
-
-  @override
-  String get detExamAbdomen => 'வயிறு (P/A)';
-
-  @override
-  String get detVitalPulse => 'நாடித் துடிப்பு';
-
-  @override
-  String get detVitalBp => 'இரத்த அழுத்தம்';
-
-  @override
-  String get detVitalTemp => 'உடல் வெப்பநிலை';
-
-  @override
-  String get detVitalRr => 'சுவாச வீதம்';
-
-  @override
-  String get detVitalSpo2 => 'ஆக்சிஜன் (SpO2)';
-
-  @override
-  String get detVitalWeight => 'எடை';
-
-  @override
-  String get detVitalHeight => 'உயரம்';
-
-  @override
-  String detVitalSemantics(String label, String value) {
-    return '$label: $value';
-  }
-
-  @override
   String get frCheckValue => 'இந்த மதிப்பைச் சரிபாருங்கள்.';
 
   @override
@@ -6360,6 +6322,9 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get dsAddInstruction => 'அறிவுரையைச் சேர்';
+
+  @override
+  String get dsAddVitals => 'முக்கிய உடல் அளவீடுகளைச் சேர்';
 
   @override
   String get dsNoneFound =>

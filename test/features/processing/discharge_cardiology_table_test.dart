@@ -93,7 +93,7 @@ void main() {
         // No "Vitals" heading is printed: no Vitals section is made up.
         expect(d.vitals.isMissing, isTrue);
         final exam = d.examination.value!;
-        expect(exam, startsWith('Patient is conscious, oriented and afebrile.'));
+        expect(exam, startsWith('O/E: Patient is conscious, oriented and afebrile.'));
         // Printed order and wording kept: HR, then BP, then CVS and RS.
         final order = [for (final t in ['afebrile', 'HR', '63', 'BP', '130/90', 'CVS- S1 S2+', 'RS- B/L AE +']) exam.indexOf(t)];
         expect(order, everyElement(greaterThanOrEqualTo(0)), reason: exam);
@@ -212,7 +212,7 @@ void main() {
       expect(d.ward.value, 'CATH ICU');
       expect(items(r, DischargeItemKind.diagnosis), hasLength(3));
       expect(d.vitals.isMissing, isTrue);
-      expect(d.examination.value, startsWith('Patient is conscious, oriented and afebrile.'));
+      expect(d.examination.value, startsWith('O/E: Patient is conscious, oriented and afebrile.'));
       expect(d.examination.value, allOf(contains('HR'), contains('63'), contains('BP'), contains('130/90')));
       expect(d.examination.value, isNot(contains('0/E')));
     });

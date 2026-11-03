@@ -283,6 +283,9 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
   /// answers "Yes, (member)" or chooses someone in the picker.
   Person? _proposedOwner;
 
+  /// The user opened the empty Vital signs field ("Add vital signs").
+  bool _vitalsOpen = false;
+
   @override
   void initState() {
     super.initState();
@@ -3211,6 +3214,8 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
   /// Every part is optional: nothing here is needed to save.
   List<Widget> _dischargeSections() {
     final l = context.l10n;
+    // Once shown, the Vital signs field stays while it is edited (cleared).
+    if (!_text[_F.vitals]!.isEmpty) _vitalsOpen = true;
     return [
       _SectionCard(
         title: l.dsClinicalSummary,
@@ -3223,7 +3228,12 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
           _textField(_F.complaints, l.dsPresentingComplaints, multiline: true),
           _textField(_F.pastHistory, l.dsPastHistory, multiline: true),
           _textField(_F.examination, l.dsExamination, multiline: true),
-          _textField(_F.vitals, l.dsVitals, multiline: true),
+          // Vital signs only when the document prints a Vitals heading (or
+          // the user adds them): readings under "On examination" stay there.
+          if (_vitalsOpen)
+            _textField(_F.vitals, l.dsVitals, multiline: true)
+          else
+            _AddButton(label: l.dsAddVitals, onPressed: () => setState(() => _vitalsOpen = true)),
           _textField(_F.hospitalCourse, l.dsHospitalCourse, multiline: true),
           _textField(_F.dischargeCondition, l.dsDischargeCondition, multiline: true),
         ],

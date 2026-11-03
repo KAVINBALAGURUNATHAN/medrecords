@@ -266,17 +266,5 @@
   "detShowMore": "மேலும் காட்டு",
   "detShowLess": "குறைவாகக் காட்டு",
   "detKindEcg": "ECG",
-  "detKindEcho": "ECHO",
-  "detExamCvs": "இதயம் (CVS)",
-  "detExamRs": "நுரையீரல் (RS)",
-  "detExamCns": "நரம்பு மண்டலம் (CNS)",
-  "detExamAbdomen": "வயிறு (P/A)",
-  "detVitalPulse": "நாடித் துடிப்பு",
-  "detVitalBp": "இரத்த அழுத்தம்",
-  "detVitalTemp": "உடல் வெப்பநிலை",
-  "detVitalRr": "சுவாச வீதம்",
-  "detVitalSpo2": "ஆக்சிஜன் (SpO2)",
-  "detVitalWeight": "எடை",
-  "detVitalHeight": "உயரம்",
-  "detVitalSemantics": "{label}: {value}"
+  "detKindEcho": "ECHO"
 }

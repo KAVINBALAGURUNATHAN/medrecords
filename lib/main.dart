@@ -47,6 +47,7 @@ import 'features/translate/data/translation_assets.dart';
 import 'l10n/l10n.dart';
 import 'features/processing/application/cloud_consent_preference.dart';
 import 'features/processing/application/document_processing_service.dart';
+import 'features/processing/application/examination_repair_job.dart';
 import 'features/processing/data/cloud_document_reader.dart';
 import 'features/processing/data/file_fingerprint.dart';
 import 'features/processing/data/local_document_text_extractor.dart';
@@ -114,6 +115,13 @@ Future<void> main() async {
   FrameStats.mark('secure_storage');
   final database = ready.database;
   final repository = DriftDocumentRepository(database, ready.files);
+  // Discharge summaries saved while vital signs were still moved out of
+  // the examination get it back as printed (only records the old rule
+  // made, unchanged since; see ExaminationRepair). Repeats nothing.
+  unawaited(repairDischargeExaminations(database).catchError((Object e) {
+    AppLogger.error('examination_repair', e);
+    return 0;
+  }));
 
   // Optional app lock (off by default); locked on a cold start when on.
   await settingsLoaded;

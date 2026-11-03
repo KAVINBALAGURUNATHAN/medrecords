@@ -8,13 +8,12 @@ import '../../../../l10n/l10n.dart';
 import '../../../records/presentation/record_labels.dart' show diagnosisStageLabel;
 import '../../domain/medical_details.dart';
 import '../../domain/medical_document.dart';
-import '../details_display.dart';
 import 'expandable_text.dart';
 
 /// "Clinical summary" of a discharge summary (v19), in reading order:
 /// ward and admission / discharge dates, brief history, presenting
 /// complaints, past history, diagnoses, procedures, examination and vital
-/// signs, investigations (ECG, ECHO and any other kind), course in hospital
+/// signs (each as printed), investigations (ECG, ECHO and any other kind), course in hospital
 /// and condition at discharge. Patient, hospital and doctor are in the
 /// screen header; lab results, medicines at discharge and the follow-up
 /// come after this section. Empty parts are not shown; stored text is
@@ -61,8 +60,9 @@ class DischargeSummarySection extends StatelessWidget {
         if (diagnoses.isNotEmpty) _Part(title: l.dsDiagnoses, children: [for (final i in diagnoses) _Item(i)]),
         if (procedures.isNotEmpty)
           _Part(title: l.dsProcedures, children: _spaced([for (final i in procedures) ItemCard(item: i)])),
-        if (_has(d.examination)) _Part(title: l.dsExamination, children: [ExaminationView(text: d.examination!)]),
-        if (_has(d.vitals)) _Part(title: l.dsVitals, children: [VitalsView(text: d.vitals!)]),
+        if (_has(d.examination)) _Part(title: l.dsExamination, children: [AsPrintedText(text: d.examination!)]),
+        // Only when the document prints a Vitals heading (see the reader).
+        if (_has(d.vitals)) _Part(title: l.dsVitals, children: [AsPrintedText(text: d.vitals!)]),
         if (investigations.isNotEmpty)
           _Part(title: l.detInvestigations, children: _spaced([for (final i in investigations) ItemCard(item: i)])),
         if (_has(d.hospitalCourse)) _Part(title: l.dsHospitalCourse, children: [_Long(d.hospitalCourse!)]),
@@ -196,121 +196,20 @@ class ItemCard extends StatelessWidget {
   }
 }
 
-/// Examination text: general findings as a paragraph, then findings by
-/// system (CVS, RS, CNS, P/A) as labelled rows when the text is written
-/// that way ([parseExamination]); otherwise the text as written.
-class ExaminationView extends StatelessWidget {
-  const ExaminationView({super.key, required this.text});
+/// Text of a printed section shown as written: its own labels ("O/E",
+/// "S/E", "HR", "BP", "CVS", "RS"), line breaks and order, wrapped to the
+/// width. Nothing is relabelled, regrouped or moved to another section.
+/// Up to [_previewLines] lines are shown before "Show more".
+class AsPrintedText extends StatelessWidget {
+  const AsPrintedText({super.key, required this.text});
 
   final String text;
 
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final theme = Theme.of(context);
-    final layout = parseExamination(text);
-    String label(ExamSystem s) => switch (s) {
-          ExamSystem.cvs => l.detExamCvs,
-          ExamSystem.rs => l.detExamRs,
-          ExamSystem.cns => l.detExamCns,
-          ExamSystem.abdomen => l.detExamAbdomen,
-        };
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (layout.general case final g?) _Long(g),
-        if (layout.systems.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.sm),
-          _Box(
-            child: Column(
-              key: const ValueKey('exam-systems'),
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final (i, f) in layout.systems.indexed) ...[
-                  if (i > 0) const Divider(height: AppSpacing.lg, color: AppColors.hairline),
-                  MergeSemantics(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(label(f.system), style: AppTheme.fieldLabel),
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(f.finding, style: theme.textTheme.bodyLarge?.copyWith(color: AppColors.text)),
-                      ],
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-/// Vital signs as small tiles (two or three a row), each with its reading
-/// as written ([parseVitals]); text that is not a reading follows below.
-/// When nothing can be read, the text as written.
-class VitalsView extends StatelessWidget {
-  const VitalsView({super.key, required this.text});
-
-  final String text;
+  static const _previewLines = 12;
 
   @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final theme = Theme.of(context);
-    final layout = parseVitals(text);
-    if (layout.readings.isEmpty) return _Long(text.trim());
-    String label(VitalKind k) => switch (k) {
-          VitalKind.pulse => l.detVitalPulse,
-          VitalKind.bloodPressure => l.detVitalBp,
-          VitalKind.temperature => l.detVitalTemp,
-          VitalKind.respiratoryRate => l.detVitalRr,
-          VitalKind.spo2 => l.detVitalSpo2,
-          VitalKind.weight => l.detVitalWeight,
-          VitalKind.height => l.detVitalHeight,
-        };
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        LayoutBuilder(
-          builder: (context, constraints) {
-            const gap = AppSpacing.sm;
-            final columns = constraints.maxWidth >= 520 ? 3 : 2;
-            final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
-            return Wrap(
-              spacing: gap,
-              runSpacing: gap,
-              children: [
-                for (final r in layout.readings)
-                  Semantics(
-                    label: l.detVitalSemantics(label(r.kind), r.value),
-                    excludeSemantics: true,
-                    child: SizedBox(
-                      key: ValueKey('vital-${r.kind.name}'),
-                      width: width,
-                      child: _Box(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(label(r.kind), style: AppTheme.fieldLabel),
-                            const SizedBox(height: AppSpacing.xs),
-                            Text(r.value, style: AppTheme.fieldValue),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            );
-          },
-        ),
-        if (layout.remainder case final rest?) ...[
-          const SizedBox(height: AppSpacing.sm),
-          Text(rest, style: theme.textTheme.bodyLarge),
-        ],
-      ],
-    );
-  }
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+        child: ExpandableText(text.trim(), maxLines: _previewLines),
+      );
 }

@@ -1494,28 +1494,6 @@
   "detShowLess": "Show less",
   "detKindEcg": "ECG",
   "detKindEcho": "ECHO",
-  "detExamCvs": "Heart (CVS)",
-  "detExamRs": "Lungs (RS)",
-  "detExamCns": "Nervous system (CNS)",
-  "detExamAbdomen": "Abdomen (P/A)",
-  "detVitalPulse": "Pulse",
-  "detVitalBp": "Blood pressure",
-  "detVitalTemp": "Temperature",
-  "detVitalRr": "Breathing rate",
-  "detVitalSpo2": "Oxygen (SpO2)",
-  "detVitalWeight": "Weight",
-  "detVitalHeight": "Height",
-  "detVitalSemantics": "{label}: {value}",
-  "@detVitalSemantics": {
-    "placeholders": {
-      "label": {
-        "type": "String"
-      },
-      "value": {
-        "type": "String"
-      }
-    }
-  },
   "frCheckValue": "Please check this value.",
   "frUnreadable": "We couldn't read this. Try a clearer photo, or type the value.",
   "frReasonNoRowEvidence": "Please check this value. It is not printed next to its test name.",
@@ -4487,7 +4465,7 @@
   "dsPresentingComplaints": "Presenting complaints",
   "dsPastHistory": "Past medical history",
   "dsHospitalCourse": "Course in hospital",
-  "dsExamination": "Examination findings",
+  "dsExamination": "On examination",
   "dsVitals": "Vital signs",
   "dsDischargeCondition": "Condition at discharge",
   "dsDiagnoses": "Diagnoses",
@@ -4557,6 +4535,7 @@
   "dsAddEcho": "Add ECHO",
   "dsAddInvestigation": "Add investigation",
   "dsAddInstruction": "Add instruction",
+  "dsAddVitals": "Add vital signs",
   "dsNoneFound": "None found in the document. Add one if it is written.",
   "dsRoute": "Route",
   "rvReasonOtherDetailUnrecognised": "Read from a label the app does not know. Check it, or remove it.",

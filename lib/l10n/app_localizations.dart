@@ -3278,78 +3278,6 @@ abstract class AppLocalizations {
   /// **'ECHO'**
   String get detKindEcho;
 
-  /// No description provided for @detExamCvs.
-  ///
-  /// In en, this message translates to:
-  /// **'Heart (CVS)'**
-  String get detExamCvs;
-
-  /// No description provided for @detExamRs.
-  ///
-  /// In en, this message translates to:
-  /// **'Lungs (RS)'**
-  String get detExamRs;
-
-  /// No description provided for @detExamCns.
-  ///
-  /// In en, this message translates to:
-  /// **'Nervous system (CNS)'**
-  String get detExamCns;
-
-  /// No description provided for @detExamAbdomen.
-  ///
-  /// In en, this message translates to:
-  /// **'Abdomen (P/A)'**
-  String get detExamAbdomen;
-
-  /// No description provided for @detVitalPulse.
-  ///
-  /// In en, this message translates to:
-  /// **'Pulse'**
-  String get detVitalPulse;
-
-  /// No description provided for @detVitalBp.
-  ///
-  /// In en, this message translates to:
-  /// **'Blood pressure'**
-  String get detVitalBp;
-
-  /// No description provided for @detVitalTemp.
-  ///
-  /// In en, this message translates to:
-  /// **'Temperature'**
-  String get detVitalTemp;
-
-  /// No description provided for @detVitalRr.
-  ///
-  /// In en, this message translates to:
-  /// **'Breathing rate'**
-  String get detVitalRr;
-
-  /// No description provided for @detVitalSpo2.
-  ///
-  /// In en, this message translates to:
-  /// **'Oxygen (SpO2)'**
-  String get detVitalSpo2;
-
-  /// No description provided for @detVitalWeight.
-  ///
-  /// In en, this message translates to:
-  /// **'Weight'**
-  String get detVitalWeight;
-
-  /// No description provided for @detVitalHeight.
-  ///
-  /// In en, this message translates to:
-  /// **'Height'**
-  String get detVitalHeight;
-
-  /// No description provided for @detVitalSemantics.
-  ///
-  /// In en, this message translates to:
-  /// **'{label}: {value}'**
-  String detVitalSemantics(String label, String value);
-
   /// No description provided for @frCheckValue.
   ///
   /// In en, this message translates to:
@@ -9809,7 +9737,7 @@ abstract class AppLocalizations {
   /// No description provided for @dsExamination.
   ///
   /// In en, this message translates to:
-  /// **'Examination findings'**
+  /// **'On examination'**
   String get dsExamination;
 
   /// No description provided for @dsVitals.
@@ -9973,6 +9901,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add instruction'**
   String get dsAddInstruction;
+
+  /// No description provided for @dsAddVitals.
+  ///
+  /// In en, this message translates to:
+  /// **'Add vital signs'**
+  String get dsAddVitals;
 
   /// No description provided for @dsNoneFound.
   ///

@@ -1986,44 +1986,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detKindEcho => 'ECHO';
 
   @override
-  String get detExamCvs => 'Heart (CVS)';
-
-  @override
-  String get detExamRs => 'Lungs (RS)';
-
-  @override
-  String get detExamCns => 'Nervous system (CNS)';
-
-  @override
-  String get detExamAbdomen => 'Abdomen (P/A)';
-
-  @override
-  String get detVitalPulse => 'Pulse';
-
-  @override
-  String get detVitalBp => 'Blood pressure';
-
-  @override
-  String get detVitalTemp => 'Temperature';
-
-  @override
-  String get detVitalRr => 'Breathing rate';
-
-  @override
-  String get detVitalSpo2 => 'Oxygen (SpO2)';
-
-  @override
-  String get detVitalWeight => 'Weight';
-
-  @override
-  String get detVitalHeight => 'Height';
-
-  @override
-  String detVitalSemantics(String label, String value) {
-    return '$label: $value';
-  }
-
-  @override
   String get frCheckValue => 'Please check this value.';
 
   @override
@@ -6211,7 +6173,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dsHospitalCourse => 'Course in hospital';
 
   @override
-  String get dsExamination => 'Examination findings';
+  String get dsExamination => 'On examination';
 
   @override
   String get dsVitals => 'Vital signs';
@@ -6305,6 +6267,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dsAddInstruction => 'Add instruction';
+
+  @override
+  String get dsAddVitals => 'Add vital signs';
 
   @override
   String get dsNoneFound =>

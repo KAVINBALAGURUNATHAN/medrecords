@@ -199,7 +199,7 @@ class _DischargeReader {
         // a line of that section and keeps its printed label (OCR "0/E"
         // read as the "O/E" it is).
         case MedicalLabel.examination when section == MedicalLabel.examination:
-          sections[MedicalLabel.examination]!.add(line.trim().replaceFirst(_oeMisread, 'O/E'));
+          sections.putIfAbsent(MedicalLabel.examination, () => []).add(line.trim().replaceFirst(_oeMisread, 'O'));
         default:
           section = m.label;
           if (m.value.isNotEmpty) sections.putIfAbsent(section, () => []).add(m.value);

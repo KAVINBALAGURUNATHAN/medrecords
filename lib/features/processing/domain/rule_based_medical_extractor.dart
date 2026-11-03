@@ -44,6 +44,19 @@ class RuleBasedMedicalExtractor implements MedicalInfoExtractor {
     return ExtractorOutput(record: extractRecord(text, classification, context: context));
   }
 
+  /// The examination and vitals texts of a discharge summary, as the
+  /// discharge reader reads them from [rawText] now (null when not
+  /// printed). Used to check saved records against their stored text.
+  static ({String? examination, String? vitals}) dischargeExamination(String rawText) {
+    final lines = _clean(rawText);
+    if (lines.isEmpty) return (examination: null, vitals: null);
+    final d = _DischargeReader(lines, _Checker(const ExtractionContext(), rawText),
+            rawText: rawText, fields: _labelledFields(lines))
+        .read()
+        .details;
+    return (examination: d.examination.value, vitals: d.vitals.value);
+  }
+
   /// Synchronous extraction with a classification the caller already made
   /// (used by the production pipeline).
   ExtractedRecord extractRecord(
