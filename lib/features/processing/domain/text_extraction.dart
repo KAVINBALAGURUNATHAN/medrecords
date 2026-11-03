@@ -18,7 +18,14 @@ class TextExtractionResult {
     this.lowConfidenceLines = const {},
     this.pageStartLines = const [],
     this.layout = const [],
+    this.pageSizes = const {},
   });
+
+  /// Pixel size of the image OCR read, by 1-based page, when the extractor
+  /// rendered it (scanned PDF pages); photos are absent (their size is
+  /// known once the photo is decoded). Boxes in [layout] are in these
+  /// pixels. Never saved.
+  final Map<int, OcrImageSize> pageSizes;
 
   /// OCR rows with their boxes and page, in reading order (one per line of
   /// [text] for OCR); empty for PDF text and when unknown. Used by the
@@ -110,10 +117,44 @@ double textQuality(String text) {
   return hits / tokens.length;
 }
 
+/// Width and height in pixels of an image OCR read.
+class OcrImageSize {
+  const OcrImageSize(this.width, this.height);
+
+  final double width;
+  final double height;
+}
+
 /// One recognised line of an OCR engine: its text, box (image pixels) and
-/// confidence (0-1; null = the engine did not say, never "low").
+/// confidence (0-1; null = the engine did not say, never "low"). [angle]
+/// (degrees) and [words] are reported by ML Kit on Android only; null /
+/// empty elsewhere.
 class OcrLine {
-  const OcrLine(this.text, {required this.left, required this.top, required this.right, required this.bottom, this.confidence});
+  const OcrLine(
+    this.text, {
+    required this.left,
+    required this.top,
+    required this.right,
+    required this.bottom,
+    this.confidence,
+    this.angle,
+    this.words = const [],
+  });
+
+  final String text;
+  final double left;
+  final double top;
+  final double right;
+  final double bottom;
+  final double? confidence;
+  final double? angle;
+  final List<OcrWord> words;
+}
+
+/// One word (ML Kit "element") of a line: text, box (image pixels) and
+/// confidence (null = not reported).
+class OcrWord {
+  const OcrWord(this.text, {required this.left, required this.top, required this.right, required this.bottom, this.confidence});
 
   final String text;
   final double left;

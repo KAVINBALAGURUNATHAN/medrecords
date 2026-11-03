@@ -82,11 +82,13 @@ class LocalDocumentTextExtractor implements DocumentTextExtractor {
       final texts = <String>[];
       final unsure = <String>{};
       final layout = <LayoutRow>[];
+      final sizes = <int, OcrImageSize>{};
       for (var i = 0; i < count; i++) {
         onProgress?.call(count == 1
             ? 'Running OCR on scanned page…'
             : 'Running OCR on page ${i + 1} of $count…');
         final ocr = await _ocrPage(pages[i]);
+        sizes[i + 1] = ocrRenderSize(pages[i].width, pages[i].height);
         texts.add(ocr.text);
         unsure.addAll(ocr.lowConfidenceLines);
         layout.addAll([for (final r in ocr.rows) r.onPage(i + 1)]);
@@ -100,16 +102,24 @@ class LocalDocumentTextExtractor implements DocumentTextExtractor {
         pagesProcessed: count < pages.length ? count : null,
         lowConfidenceLines: unsure,
         layout: layout,
+        pageSizes: sizes,
       );
     } finally {
       await doc.dispose();
     }
   }
 
+  /// Pixel size a scanned PDF page is rendered at for OCR (and for the
+  /// cloud check, so OCR boxes line up with the page image).
+  static OcrImageSize ocrRenderSize(double pageWidth, double pageHeight) {
+    final scale = min(_renderWidth / pageWidth, 4.0);
+    return OcrImageSize((pageWidth * scale).roundToDouble(), (pageHeight * scale).roundToDouble());
+  }
+
   Future<OcrResult> _ocrPage(PdfPage page) async {
-    final scale = min(_renderWidth / page.width, 4.0);
-    final w = (page.width * scale).round();
-    final h = (page.height * scale).round();
+    final size = ocrRenderSize(page.width, page.height);
+    final w = size.width.toInt();
+    final h = size.height.toInt();
     final rendered = await page.render(
       fullWidth: w.toDouble(),
       fullHeight: h.toDouble(),

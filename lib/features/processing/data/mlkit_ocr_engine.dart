@@ -26,6 +26,18 @@ class MlKitOcrEngine implements OcrEngine {
               right: line.boundingBox.right,
               bottom: line.boundingBox.bottom,
               confidence: line.confidence,
+              angle: line.angle,
+              words: [
+                for (final e in line.elements)
+                  OcrWord(
+                    e.text,
+                    left: e.boundingBox.left,
+                    top: e.boundingBox.top,
+                    right: e.boundingBox.right,
+                    bottom: e.boundingBox.bottom,
+                    confidence: e.confidence,
+                  ),
+              ],
             ),
       ];
       final unsure = {

@@ -350,6 +350,9 @@ class DocumentProcessingService {
         for (final (i, p) in pages.indexed)
           for (final r in p.layout) r.onPage(i + 1),
       ],
+      pageSizes: {
+        for (final (i, p) in pages.indexed) i + 1: ?p.pageSizes[1],
+      },
     );
   }
 
