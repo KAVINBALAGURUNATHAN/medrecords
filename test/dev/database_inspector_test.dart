@@ -52,7 +52,7 @@ void main() {
 
     final tables = await inspector.tables();
     expect(tables.map((t) => t.name), [
-      'appointments', 'bill_items', 'discharge_details', 'discharge_items', 'document_pages', 'documents', 'dose_log', 'emergency_info', 'hospital_visits', 'hospitals', //
+      'appointments', 'bill_items', 'discharge_details', 'discharge_items', 'document_pages', 'documents', 'dose_log', 'emergency_info', 'field_reviews', 'hospital_visits', 'hospitals', //
       'imaging_reports', 'lab_results', 'medical_bills', 'medication_plans', 'medicines', 'people', //
       'reference_sections', 'reminders',
     ]);
@@ -132,7 +132,7 @@ void main() {
   test('lab_results and medicines list the v11 page column', () async {
     final tables = await inspector.tables();
     expect(tables.firstWhere((t) => t.name == 'lab_results').columns.map((c) => c.name), [
-      'id', 'document_id', 'position', 'test_name', 'value', 'unit', 'reference_range', 'flag', 'method', 'page',
+      'id', 'document_id', 'position', 'test_name', 'value', 'unit', 'reference_range', 'flag', 'method', 'page', 'approved',
     ]);
     expect(tables.firstWhere((t) => t.name == 'medicines').columns.map((c) => c.name), [
       'id', 'document_id', 'position', 'name', 'dosage', 'frequency', 'duration', 'instructions', 'page', 'route',
@@ -175,6 +175,8 @@ void main() {
       'reference_sections.reference_sections_document_id_idx',
       // v19
       'discharge_items.discharge_items_document_id_idx',
+      // v21
+      'field_reviews.field_reviews_document_id_idx',
     });
     final appointments = (await inspector.tables()).firstWhere((t) => t.name == 'appointments');
     expect(appointments.rowCount, 0);

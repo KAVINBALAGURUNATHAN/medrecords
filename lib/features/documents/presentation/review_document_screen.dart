@@ -294,6 +294,23 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       for (final row in _labs.skip(doc.labResults.length)) {
         row.leftUnresolved = true;
       }
+      // Notes and prose left unresolved were not saved as values: the
+      // reading comes back, still to check.
+      for (final f in _proseFields) {
+        final d = _drafts[FieldKeys.doc(_docKeys[f]!)];
+        if (d == null || d.userAction != FieldReviewAction.leftUnresolved || !d.status.isOpen) continue;
+        if (!_text[f]!.isEmpty || d.originalValue == null) continue;
+        final old = _text[f]!;
+        _text[f] = _TextState(ExtractedField.uncertain(
+          d.originalValue!,
+          reason: currentL10n.frCheckValue,
+          alternative: d.suggestedValue,
+          alternativeSource: d.suggestionSource,
+          unreadable: d.status == FieldReviewStatus.unreadable,
+        ))
+          ..leftUnresolved = true;
+        _disposeLater(old.dispose);
+      }
       _dateKindPrinted = false; // saved value: may have been chosen by the user
       _phase = _Phase.review;
       _started = true; // nothing to process
@@ -2624,7 +2641,8 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       label: label,
       fieldLabel: label,
       target: s.target,
-      status: _extracted && !s.leftUnresolved ? s.status : null,
+      // Editing shows only a value still to check (no "found" chips).
+      status: s.leftUnresolved || !(_extracted || s.status == ExtractionStatus.uncertain) ? null : s.status,
       reason: s.reason,
       confirmed: s.confirmed,
       onConfirm: () => setState(() => s.confirmed = true),

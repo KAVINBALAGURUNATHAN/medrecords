@@ -2065,7 +2065,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get frStateAutoCorrected => 'தானாகத் திருத்தப்பட்டது';
 
   @override
-  String get frStateUserVerified => 'நீங்கள் உறுதிசெய்தது';
+  String get frStateUserVerified => 'நீங்கள் உறுதிசெய்தீர்கள்';
 
   @override
   String get frStateUserCorrected => 'நீங்கள் மாற்றியது';
@@ -2119,7 +2119,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get frSourceRules => 'இந்த போனில் படித்தது';
 
   @override
-  String get frSourceCloud => 'கிளவுட் AI படித்தது';
+  String get frSourceCloud => 'கிளவுட் AI மூலம் படிக்கப்பட்டது';
 
   @override
   String get frDetailOriginal => 'படித்தபடி';

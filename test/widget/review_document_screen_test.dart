@@ -2103,6 +2103,55 @@ Haemoglobin 131 g/dL 12.0 - 15.0
       expect(find.textContaining('local_verifier:swapped_rows'), findsOneWidget);
     });
 
+    testWidgets('edit: a note left unresolved comes back to check and, confirmed, is saved', (tester) async {
+      tester.view.physicalSize = const Size(900, 4000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final repo = _CapturingRepository();
+      final existing = MedicalDocument(
+        id: 12,
+        type: DocumentType.labReport,
+        title: 'Synthetic panel',
+        documentDate: DateTime(2026, 9, 1),
+        fileRef: 'saved2.pdf',
+        fileKind: DocumentFileKind.pdf,
+        createdAt: DateTime(2026, 9, 1),
+        labResults: const [LabResult(testName: 'Hb', value: '13.1', unit: 'g/dL')],
+        fieldReviews: const [
+          FieldReview(
+            fieldKey: 'doc.notes',
+            status: FieldReviewStatus.unreadable,
+            originalValue: 'Synthetic note',
+            userAction: FieldReviewAction.leftUnresolved,
+          ),
+        ],
+      );
+      await tester.pumpWidget(AppScope(
+        documents: repo,
+        search: LocalDocumentSearch(repo),
+        picker: const _NoDiscardPicker(),
+        people: FakePersonRepository(const []),
+        child: MaterialApp(theme: AppTheme.light(), home: ReviewDocumentScreen.edit(existing: existing)),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Left unresolved.'), findsOneWidget);
+      await tester.ensureVisible(find.text('Check now'));
+      await tester.tap(find.text('Check now'));
+      await tester.pumpAndSettle();
+      expect(find.text('1 item to check'), findsOneWidget);
+      final confirm = find.widgetWithText(TextButton, 'Confirm');
+      await tester.ensureVisible(confirm.first);
+      await tester.tap(confirm.first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save changes'));
+      await tester.pumpAndSettle();
+      final m = repo.updates.single;
+      expect(m.notes, 'Synthetic note');
+      final r = m.fieldReviews.single;
+      expect((r.fieldKey, r.status, r.userAction, r.finalValue),
+          ('doc.notes', FieldReviewStatus.userVerified, FieldReviewAction.confirmed, 'Synthetic note'));
+    });
+
   });
 
   group('Read with cloud AI', () {
