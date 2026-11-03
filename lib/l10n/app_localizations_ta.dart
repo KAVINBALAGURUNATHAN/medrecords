@@ -2027,6 +2027,185 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
+  String get frCheckValue => 'இந்த மதிப்பைச் சரிபாருங்கள்.';
+
+  @override
+  String get frUnreadable =>
+      'இதைப் படிக்க முடியவில்லை. தெளிவான புகைப்படம் எடுங்கள், அல்லது மதிப்பைத் தட்டச்சு செய்யுங்கள்.';
+
+  @override
+  String get frReasonNoRowEvidence =>
+      'இந்த மதிப்பைச் சரிபாருங்கள். இது சோதனைப் பெயருக்கு அருகில் அச்சிடப்படவில்லை.';
+
+  @override
+  String get frReasonFarOutsideRange =>
+      'இந்த மதிப்பைச் சரிபாருங்கள். இது அச்சிடப்பட்ட வரம்பிலிருந்து மிகவும் விலகி உள்ளது.';
+
+  @override
+  String get frReasonLowConfidence =>
+      'இந்த மதிப்பைச் சரிபாருங்கள். இந்த வரியைப் படிப்பது கடினமாக இருந்தது.';
+
+  @override
+  String get frTwoReadings =>
+      'இரண்டு வேறுபட்ட வாசிப்புகள். ஒன்றைத் தேர்ந்தெடுங்கள், அல்லது மதிப்பைத் தட்டச்சு செய்யுங்கள்.';
+
+  @override
+  String get frStatePassed => 'சரிபார்க்கப்பட்டது';
+
+  @override
+  String get frStateNeedsReview => 'சரிபாருங்கள்';
+
+  @override
+  String get frStateConflicting => 'இரண்டு வாசிப்புகள்';
+
+  @override
+  String get frStateUnreadable => 'படிக்க முடியவில்லை';
+
+  @override
+  String get frStateAutoCorrected => 'தானாகத் திருத்தப்பட்டது';
+
+  @override
+  String get frStateUserVerified => 'நீங்கள் உறுதிசெய்தது';
+
+  @override
+  String get frStateUserCorrected => 'நீங்கள் மாற்றியது';
+
+  @override
+  String get frStateNotFound => 'கிடைக்கவில்லை';
+
+  @override
+  String frAutoCorrectedSwap(String first, String second) {
+    return '$first மற்றும் $second முடிவுகள் இடம் மாறியதாகத் தெரிந்தது. இப்போது அவை ரிப்போர்ட்டில் அச்சிடப்பட்ட வரம்புகளுடன் பொருந்துகின்றன.';
+  }
+
+  @override
+  String frAutoCorrectedGlyph(String from, String to) {
+    return 'தவறாகப் படிக்கப்பட்ட எழுத்து திருத்தப்பட்டது: $from இப்போது $to.';
+  }
+
+  @override
+  String frAutoCorrectedUnit(String from, String to) {
+    return 'அலகு சீரமைக்கப்பட்டது: $from இப்போது $to.';
+  }
+
+  @override
+  String get frUndo => 'செயல்தவிர்';
+
+  @override
+  String get frUndoDone => 'படித்தபடியே உள்ள மதிப்புக்கு மாற்றப்பட்டது.';
+
+  @override
+  String get frDetails => 'விவரங்கள்';
+
+  @override
+  String get frLeaveUnresolved => 'தீர்க்காமல் விடு';
+
+  @override
+  String get frLeftUnresolved =>
+      'தீர்க்காமல் விடப்பட்டது. சோதனை முடிவுகள், வரைபடங்கள், சுருக்கங்களில் பயன்படுத்தப்படாது.';
+
+  @override
+  String get frCheckNow => 'இப்போது சரிபார்';
+
+  @override
+  String get frUseThis => 'இதைப் பயன்படுத்து';
+
+  @override
+  String frReadBy(String source, String value) {
+    return '$source: $value';
+  }
+
+  @override
+  String get frSourceRules => 'இந்த போனில் படித்தது';
+
+  @override
+  String get frSourceCloud => 'கிளவுட் AI படித்தது';
+
+  @override
+  String get frDetailOriginal => 'படித்தபடி';
+
+  @override
+  String get frDetailSuggested => 'பரிந்துரை';
+
+  @override
+  String get frDetailFinal => 'சேமித்த மதிப்பு';
+
+  @override
+  String get frDetailEvidence => 'ஆவணத்திலிருந்து';
+
+  @override
+  String frDetailPage(int page) {
+    return 'பக்கம் $page';
+  }
+
+  @override
+  String get frDetailMethod => 'எப்படிப் படிக்கப்பட்டது';
+
+  @override
+  String get frDetailReason => 'ஏன் குறிக்கப்பட்டது';
+
+  @override
+  String get frDetailAction => 'நீங்கள் செய்தது';
+
+  @override
+  String get frDetailWhen => 'எப்போது';
+
+  @override
+  String get frActionConfirmed => 'உறுதிசெய்யப்பட்டது';
+
+  @override
+  String get frActionEdited => 'திருத்தப்பட்டது';
+
+  @override
+  String get frActionAccepted => 'பரிந்துரை ஏற்கப்பட்டது';
+
+  @override
+  String get frActionRejected => 'பரிந்துரை நிராகரிக்கப்பட்டது';
+
+  @override
+  String get frActionLeft => 'தீர்க்காமல் விடப்பட்டது';
+
+  @override
+  String frValuesToCheck(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'சரிபார்க்க $count மதிப்புகள்',
+      one: 'சரிபார்க்க 1 மதிப்பு',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get frReviewHistory => 'சரிபார்ப்பு வரலாறு';
+
+  @override
+  String get frReviewHistoryHint =>
+      'சரிபார்க்கப்பட்ட அல்லது மாற்றப்பட்ட மதிப்புகள், முதலில் படித்தபடி.';
+
+  @override
+  String get frUnresolvedResults => 'சரிபார்க்க வேண்டிய முடிவுகள்';
+
+  @override
+  String get frUnresolvedResultsHint =>
+      'இந்த முடிவுகள் தீர்க்காமல் விடப்பட்டன. சோதனை முடிவுகள், வரைபடங்கள், சுருக்கங்களில் பயன்படுத்தப்படாது. சரிபார்க்க பதிவைத் திருத்துங்கள்.';
+
+  @override
+  String frFieldLabValue(String test) {
+    return '$test: முடிவு';
+  }
+
+  @override
+  String frFieldLabUnit(String test) {
+    return '$test: அலகு';
+  }
+
+  @override
+  String frFieldLabRow(String test) {
+    return '$test';
+  }
+
+  @override
   String get navToday => 'இன்று';
 
   @override

@@ -133,7 +133,7 @@ abstract final class RecordChecks {
     final labLines = pages.labLines(rows);
     final checked = [
       for (final (i, item) in r.labResults.indexed)
-        ExtractedItem(
+        item.withValue(
           item.value.withPage(labLines[i] == null ? null : pages.pageOfLine(labLines[i]!)),
           uncertainReason: item.uncertainReason ?? labRowProblem(item.value, grounding),
         ),
@@ -152,7 +152,7 @@ abstract final class RecordChecks {
     final medPages = pages.medicinePages([for (final m in r.medicines) m.value]);
     final meds = [
       for (final (i, item) in r.medicines.indexed)
-        ExtractedItem(item.value.withPage(medPages[i]), uncertainReason: item.uncertainReason),
+        item.withValue(item.value.withPage(medPages[i]), uncertainReason: item.uncertainReason),
     ];
     return withoutExcluded(r.copyWith(
       date: date,
@@ -181,7 +181,12 @@ abstract final class RecordChecks {
       if (c == v) return f;
       if (c == null) return const ExtractedField.missing();
       return f.isUncertain
-          ? ExtractedField.uncertain(c, reason: f.reason!, confidence: f.confidence)
+          ? ExtractedField.uncertain(c,
+              reason: f.reason!,
+              confidence: f.confidence,
+              alternative: f.alternative == null ? null : (by(f.alternative!) ?? f.alternative),
+              alternativeSource: f.alternativeSource,
+              unreadable: f.unreadable)
           : ExtractedField.found(c, confidence: f.confidence);
     }
 
@@ -285,7 +290,7 @@ abstract final class RecordChecks {
           ((d.bestGuess == SectionKind.referenceTable && d.kind != SectionKind.uncertain) ||
               (d.kind == SectionKind.uncertain && row != null && row.tableLike));
       if (flag) {
-        labs.add(ExtractedItem(item.value, uncertainReason: item.uncertainReason ?? maybeReferenceTableReason));
+        labs.add(item.withValue(item.value, uncertainReason: item.uncertainReason ?? maybeReferenceTableReason));
         continue;
       }
       final range = item.value.referenceRange?.trim() ?? '';
@@ -303,7 +308,7 @@ abstract final class RecordChecks {
       if (below != null) {
         rangeUsed.add(below);
         final v = item.value;
-        labs.add(ExtractedItem(
+        labs.add(item.withValue(
           LabResult(
             testName: v.testName,
             value: v.value,

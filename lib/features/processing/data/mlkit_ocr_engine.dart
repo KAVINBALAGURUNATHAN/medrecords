@@ -14,21 +14,26 @@ class MlKitOcrEngine implements OcrEngine {
     final recognizer = TextRecognizer(script: TextRecognitionScript.latin);
     try {
       final result = await recognizer.processImage(InputImage.fromFilePath(path));
+      // Confidence is not reported on every platform; null means unknown,
+      // not low.
       final lines = [
         for (final block in result.blocks)
           for (final line in block.lines)
-            _Line(line.text, line.boundingBox.left, line.boundingBox.top,
-                line.boundingBox.bottom),
-      ];
-      // Confidence is not reported on every platform; null means unknown,
-      // not low.
-      final unsure = {
-        for (final block in result.blocks)
-          for (final line in block.lines)
-            if (line.confidence != null && line.confidence! < _minConfidence)
+            OcrLine(
               line.text.trim(),
+              left: line.boundingBox.left,
+              top: line.boundingBox.top,
+              right: line.boundingBox.right,
+              bottom: line.boundingBox.bottom,
+              confidence: line.confidence,
+            ),
+      ];
+      final unsure = {
+        for (final l in lines)
+          if (l.confidence != null && l.confidence! < _minConfidence) l.text,
       };
-      return OcrResult(_rowsInReadingOrder(lines), lowConfidenceLines: unsure);
+      final rows = rowsInReadingOrder(lines);
+      return OcrResult(rows.map((r) => r.text).join('\n'), lowConfidenceLines: unsure, rows: rows);
     } finally {
       await recognizer.close();
     }
@@ -37,8 +42,10 @@ class MlKitOcrEngine implements OcrEngine {
   /// ML Kit groups text by visual block, which splits table columns apart
   /// ("Haemoglobin" in one block, "13.1" in another). Rebuild rows by
   /// joining lines that sit at the same height, left to right, so a table
-  /// row reads "Haemoglobin 13.1 g/dL 13.5 - 17.5" like PDF text does.
-  static String _rowsInReadingOrder(List<_Line> lines) {
+  /// row reads "Haemoglobin 13.1 g/dL 13.5 - 17.5" like PDF text does. Each
+  /// row keeps its lines' boxes (same-row evidence for the local verifier).
+  static List<LayoutRow> rowsInReadingOrder(List<OcrLine> ocrLines) {
+    final lines = [for (final l in ocrLines) _Line(l)];
     lines.sort((a, b) => a.centerY.compareTo(b.centerY));
     final rows = <List<_Line>>[];
     for (final line in lines) {
@@ -54,20 +61,22 @@ class MlKitOcrEngine implements OcrEngine {
       }
       rows.add([line]);
     }
-    return rows.map((row) {
-      row.sort((a, b) => a.left.compareTo(b.left));
-      return row.map((l) => l.text.trim()).join(' ');
-    }).join('\n');
+    return [
+      for (final row in rows)
+        () {
+          row.sort((a, b) => a.line.left.compareTo(b.line.left));
+          return LayoutRow(row.map((l) => l.line.text).join(' '), lines: [for (final l in row) l.line]);
+        }(),
+    ];
   }
 }
 
 class _Line {
-  _Line(this.text, this.left, double top, double bottom)
-      : centerY = (top + bottom) / 2,
-        height = (bottom - top).abs();
+  _Line(this.line)
+      : centerY = (line.top + line.bottom) / 2,
+        height = (line.bottom - line.top).abs();
 
-  final String text;
-  final double left;
+  final OcrLine line;
   final double centerY;
   final double height;
 }

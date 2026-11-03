@@ -34,7 +34,7 @@ abstract final class MedicineCrossCheck {
       if (consistentDose(first, m)) {
         // Same medicine, same dose: one row, with the other page noted.
         (notes[i] ??= []).add(alsoOnPage(m.page!));
-        out[i] = ExtractedItem(_fillGaps(first, m), uncertainReason: out[i].uncertainReason);
+        out[i] = out[i].withValue(_fillGaps(first, m), uncertainReason: out[i].uncertainReason);
       } else {
         (notes[i] ??= []).add(alsoOnPageDifferentDose(m.page!));
         notes[out.length] = [alsoOnPageDifferentDose(first.page!)];
@@ -46,7 +46,7 @@ abstract final class MedicineCrossCheck {
         if (notes[i] == null || !item.isUncertain && consistentNotes(notes[i]!))
           item
         else
-          ExtractedItem(item.value, uncertainReason: _join(item.uncertainReason, notes[i]!)),
+          item.withValue(item.value, uncertainReason: _join(item.uncertainReason, notes[i]!)),
     ];
   }
 

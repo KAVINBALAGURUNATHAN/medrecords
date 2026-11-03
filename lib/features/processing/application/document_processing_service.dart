@@ -7,6 +7,8 @@ import '../../documents/domain/document_repository.dart';
 import '../../documents/domain/medical_details.dart';
 import '../../documents/domain/medical_document.dart';
 import '../../documents/domain/document_type.dart';
+import '../domain/reconciliation_service.dart';
+import '../../documents/domain/field_review.dart';
 import '../domain/cloud_document_reader.dart';
 import 'cloud_consent_preference.dart';
 import '../domain/document_classifier.dart';
@@ -33,12 +35,12 @@ enum ProcessingStage {
 
   /// "Importing…" in the user's language.
   String get label => switch (this) {
-        importing => currentL10n.rvStageImporting,
-        extractingText => currentL10n.rvStageExtractingText,
-        analyzing => currentL10n.rvStageAnalyzing,
-        preparing => currentL10n.rvStagePreparing,
-        ready => currentL10n.rvStageReady,
-      };
+    importing => currentL10n.rvStageImporting,
+    extractingText => currentL10n.rvStageExtractingText,
+    analyzing => currentL10n.rvStageAnalyzing,
+    preparing => currentL10n.rvStagePreparing,
+    ready => currentL10n.rvStageReady,
+  };
 }
 
 /// Why automatic extraction did not (fully) work. The user can always
@@ -93,7 +95,17 @@ class ProcessingOutcome {
     this.cloudInput,
     this.cloudPages = const [],
     this.evidence = EvidenceIndex.empty,
+    this.reviews = const {},
+    this.missing = const [],
   });
+
+  /// Review drafts from reconciliation, by field key: whitelisted
+  /// automatic corrections (already applied to [record], with the value as
+  /// read) and every value the user has to check. Saved with the record.
+  final Map<String, FieldReview> reviews;
+
+  /// Required information not found (field keys); shown only.
+  final List<String> missing;
 
   /// Raw, unverified extraction. Empty when [problem] is set.
   final ExtractedRecord record;
@@ -138,17 +150,27 @@ class ProcessingOutcome {
     CloudInput? cloudInput,
     List<CloudPage> cloudPages = const [],
     EvidenceIndex evidence = EvidenceIndex.empty,
-  }) => ProcessingOutcome(
-    record: x.record,
-    extraction: extraction,
-    engine: engine,
-    rejectedAiValues: x.rejectedValues,
-    truncated: x.truncated,
-    cloudModel: cloudModel,
-    cloudInput: cloudInput,
-    cloudPages: cloudPages,
-    evidence: evidence,
-  );
+  }) {
+    final reconciled = const ReconciliationService().reconcile(
+      x.record,
+      extraction: cloudInput == CloudInput.text ? extraction : null,
+      method: cloudInput == CloudInput.text ? 'hybrid' : 'cloudAi',
+      readBefore: cloudInput == CloudInput.text ? null : record,
+    );
+    return ProcessingOutcome(
+      record: reconciled.record,
+      reviews: reconciled.reviews,
+      missing: reconciled.missing,
+      extraction: extraction,
+      engine: engine,
+      rejectedAiValues: x.rejectedValues,
+      truncated: x.truncated,
+      cloudModel: cloudModel,
+      cloudInput: cloudInput,
+      cloudPages: cloudPages,
+      evidence: evidence,
+    );
+  }
 
   /// How the information will be labelled once verified and saved.
   ExtractionSource get source => switch (extraction?.method) {
@@ -324,6 +346,10 @@ class DocumentProcessingService {
       pageCount: pages.length,
       lowConfidenceLines: {for (final p in pages) ...p.lowConfidenceLines},
       pageStartLines: joined.pageStartLines,
+      layout: [
+        for (final (i, p) in pages.indexed)
+          for (final r in p.layout) r.onPage(i + 1),
+      ],
     );
   }
 
@@ -347,7 +373,11 @@ class DocumentProcessingService {
       final classification = classifier.classify(extraction.text);
 
       onProgress?.call(ProcessingStage.preparing, null);
-      final record = infoExtractor.extractRecord(extraction.text, classification, context: _context(extraction));
+      final raw = infoExtractor.extractRecord(extraction.text, classification, context: _context(extraction));
+      // Independent local checks; only whitelisted, evidence-backed
+      // corrections are applied, each with a review entry.
+      final reconciled = const ReconciliationService().reconcile(raw, extraction: extraction);
+      final record = reconciled.record;
       onProgress?.call(ProcessingStage.ready, null);
       // Only counts are logged; never the text or values.
       AppLogger.event('document_analyzed engine=rules fields=${record.fieldCount} uncertain=${record.uncertainCount}');
@@ -355,6 +385,8 @@ class DocumentProcessingService {
         record: record,
         extraction: extraction,
         engine: ExtractionEngine.rules,
+        reviews: reconciled.reviews,
+        missing: reconciled.missing,
       );
     } catch (e) {
       AppLogger.error('information_extraction', e);
@@ -439,7 +471,9 @@ class DocumentProcessingService {
             throw LlmException(currentL10n.rvCloudPhotoNotOpened);
           }
         }
-        result = pages.length == 1 ? await reader.readImage(bytes, pages.single.mimeType) : await reader.readImages(pages);
+        result = pages.length == 1
+            ? await reader.readImage(bytes, pages.single.mimeType)
+            : await reader.readImages(pages);
         evidence = EvidenceIndex.fromReply(result.reply, pageCount: pages.length);
         x = fromImages(result.reply, evidence);
       case CloudInput.pages:
@@ -483,7 +517,9 @@ class DocumentProcessingService {
       final boxes = evidence.medicines[key];
       final n = used[key] = (used[key] ?? 0) + 1;
       final box = boxes == null || boxes.isEmpty ? null : boxes[(n - 1).clamp(0, boxes.length - 1)];
-      meds.add(box == null ? item : ExtractedItem(item.value.withPage(box.page), uncertainReason: item.uncertainReason));
+      meds.add(
+        box == null ? item : item.withValue(item.value.withPage(box.page), uncertainReason: item.uncertainReason),
+      );
     }
     // No text to classify sections: a row that reads like a reference table
     // entry ("G3a" / "45-59") says so instead of the generic reason.

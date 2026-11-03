@@ -1507,6 +1507,130 @@
       }
     }
   },
+  "frCheckValue": "Please check this value.",
+  "frUnreadable": "We couldn't read this. Try a clearer photo, or type the value.",
+  "frReasonNoRowEvidence": "Please check this value. It is not printed next to its test name.",
+  "frReasonFarOutsideRange": "Please check this value. It is very far from the printed range.",
+  "frReasonLowConfidence": "Please check this value. This line was hard to read.",
+  "frTwoReadings": "Two different readings. Choose one, or type the value.",
+  "frStatePassed": "Checked",
+  "frStateNeedsReview": "Please check",
+  "frStateConflicting": "Two readings",
+  "frStateUnreadable": "Couldn't read",
+  "frStateAutoCorrected": "Corrected automatically",
+  "frStateUserVerified": "Confirmed by you",
+  "frStateUserCorrected": "Changed by you",
+  "frStateNotFound": "Not found",
+  "frAutoCorrectedSwap": "The results of {first} and {second} looked swapped. They now match the ranges printed on the report.",
+  "@frAutoCorrectedSwap": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "frAutoCorrectedGlyph": "A misread character was fixed: {from} is now {to}.",
+  "@frAutoCorrectedGlyph": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "frAutoCorrectedUnit": "The unit was tidied: {from} is now {to}.",
+  "@frAutoCorrectedUnit": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "frUndo": "Undo",
+  "frUndoDone": "Changed back to the value as read.",
+  "frDetails": "Details",
+  "frLeaveUnresolved": "Leave unresolved",
+  "frLeftUnresolved": "Left unresolved. Not used in Test Results, charts or summaries.",
+  "frCheckNow": "Check now",
+  "frUseThis": "Use this",
+  "frReadBy": "{source}: {value}",
+  "@frReadBy": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "frSourceRules": "Read on this phone",
+  "frSourceCloud": "Read by cloud AI",
+  "frDetailOriginal": "As read",
+  "frDetailSuggested": "Suggested",
+  "frDetailFinal": "Saved value",
+  "frDetailEvidence": "From the document",
+  "frDetailPage": "Page {page}",
+  "@frDetailPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "frDetailMethod": "How it was read",
+  "frDetailReason": "Why it was flagged",
+  "frDetailAction": "What you did",
+  "frDetailWhen": "When",
+  "frActionConfirmed": "Confirmed",
+  "frActionEdited": "Edited",
+  "frActionAccepted": "Suggestion accepted",
+  "frActionRejected": "Suggestion rejected",
+  "frActionLeft": "Left unresolved",
+  "frValuesToCheck": "{count, plural, =1{1 value to check} other{{count} values to check}}",
+  "@frValuesToCheck": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "frReviewHistory": "Review history",
+  "frReviewHistoryHint": "Values that were checked or changed, with what was first read.",
+  "frUnresolvedResults": "Results to check",
+  "frUnresolvedResultsHint": "These results were left unresolved. They are not used in Test Results, charts or summaries. Edit the record to check them.",
+  "frFieldLabValue": "{test}: result",
+  "@frFieldLabValue": {
+    "placeholders": {
+      "test": {
+        "type": "String"
+      }
+    }
+  },
+  "frFieldLabUnit": "{test}: unit",
+  "@frFieldLabUnit": {
+    "placeholders": {
+      "test": {
+        "type": "String"
+      }
+    }
+  },
+  "frFieldLabRow": "{test}",
+  "@frFieldLabRow": {
+    "placeholders": {
+      "test": {
+        "type": "String"
+      }
+    }
+  },
   "navToday": "Today",
   "@navToday": {
     "description": "Bottom tab. Must fit 5 tabs at 360dp: keep very short."

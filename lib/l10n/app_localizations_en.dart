@@ -2016,6 +2016,185 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get frCheckValue => 'Please check this value.';
+
+  @override
+  String get frUnreadable =>
+      'We couldn\'t read this. Try a clearer photo, or type the value.';
+
+  @override
+  String get frReasonNoRowEvidence =>
+      'Please check this value. It is not printed next to its test name.';
+
+  @override
+  String get frReasonFarOutsideRange =>
+      'Please check this value. It is very far from the printed range.';
+
+  @override
+  String get frReasonLowConfidence =>
+      'Please check this value. This line was hard to read.';
+
+  @override
+  String get frTwoReadings =>
+      'Two different readings. Choose one, or type the value.';
+
+  @override
+  String get frStatePassed => 'Checked';
+
+  @override
+  String get frStateNeedsReview => 'Please check';
+
+  @override
+  String get frStateConflicting => 'Two readings';
+
+  @override
+  String get frStateUnreadable => 'Couldn\'t read';
+
+  @override
+  String get frStateAutoCorrected => 'Corrected automatically';
+
+  @override
+  String get frStateUserVerified => 'Confirmed by you';
+
+  @override
+  String get frStateUserCorrected => 'Changed by you';
+
+  @override
+  String get frStateNotFound => 'Not found';
+
+  @override
+  String frAutoCorrectedSwap(String first, String second) {
+    return 'The results of $first and $second looked swapped. They now match the ranges printed on the report.';
+  }
+
+  @override
+  String frAutoCorrectedGlyph(String from, String to) {
+    return 'A misread character was fixed: $from is now $to.';
+  }
+
+  @override
+  String frAutoCorrectedUnit(String from, String to) {
+    return 'The unit was tidied: $from is now $to.';
+  }
+
+  @override
+  String get frUndo => 'Undo';
+
+  @override
+  String get frUndoDone => 'Changed back to the value as read.';
+
+  @override
+  String get frDetails => 'Details';
+
+  @override
+  String get frLeaveUnresolved => 'Leave unresolved';
+
+  @override
+  String get frLeftUnresolved =>
+      'Left unresolved. Not used in Test Results, charts or summaries.';
+
+  @override
+  String get frCheckNow => 'Check now';
+
+  @override
+  String get frUseThis => 'Use this';
+
+  @override
+  String frReadBy(String source, String value) {
+    return '$source: $value';
+  }
+
+  @override
+  String get frSourceRules => 'Read on this phone';
+
+  @override
+  String get frSourceCloud => 'Read by cloud AI';
+
+  @override
+  String get frDetailOriginal => 'As read';
+
+  @override
+  String get frDetailSuggested => 'Suggested';
+
+  @override
+  String get frDetailFinal => 'Saved value';
+
+  @override
+  String get frDetailEvidence => 'From the document';
+
+  @override
+  String frDetailPage(int page) {
+    return 'Page $page';
+  }
+
+  @override
+  String get frDetailMethod => 'How it was read';
+
+  @override
+  String get frDetailReason => 'Why it was flagged';
+
+  @override
+  String get frDetailAction => 'What you did';
+
+  @override
+  String get frDetailWhen => 'When';
+
+  @override
+  String get frActionConfirmed => 'Confirmed';
+
+  @override
+  String get frActionEdited => 'Edited';
+
+  @override
+  String get frActionAccepted => 'Suggestion accepted';
+
+  @override
+  String get frActionRejected => 'Suggestion rejected';
+
+  @override
+  String get frActionLeft => 'Left unresolved';
+
+  @override
+  String frValuesToCheck(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count values to check',
+      one: '1 value to check',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get frReviewHistory => 'Review history';
+
+  @override
+  String get frReviewHistoryHint =>
+      'Values that were checked or changed, with what was first read.';
+
+  @override
+  String get frUnresolvedResults => 'Results to check';
+
+  @override
+  String get frUnresolvedResultsHint =>
+      'These results were left unresolved. They are not used in Test Results, charts or summaries. Edit the record to check them.';
+
+  @override
+  String frFieldLabValue(String test) {
+    return '$test: result';
+  }
+
+  @override
+  String frFieldLabUnit(String test) {
+    return '$test: unit';
+  }
+
+  @override
+  String frFieldLabRow(String test) {
+    return '$test';
+  }
+
+  @override
   String get navToday => 'Today';
 
   @override

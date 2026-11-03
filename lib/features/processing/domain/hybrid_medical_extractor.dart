@@ -3,6 +3,7 @@ import 'dart:async';
 import '../../../core/security/app_logger.dart';
 import '../../documents/domain/document_date_kind.dart';
 import '../../documents/domain/document_type.dart';
+import '../../documents/domain/field_review.dart';
 import '../../documents/domain/medical_details.dart';
 import '../../trends/domain/lab_values.dart';
 import 'document_classifier.dart';
@@ -362,11 +363,11 @@ class _Merge {
     // shown.
     if (gx) {
       decisions[field] = const FieldDecision(DecisionSource.both, DecisionValidation.uncertain, 'conflict, both in the text');
-      return ExtractedField.uncertain(x, reason: _alternative(y));
+      return ExtractedField.uncertain(x, reason: _alternative(y), alternative: y, alternativeSource: SuggestionSource.cloud);
     }
     decisions[field] = const FieldDecision(DecisionSource.rules, DecisionValidation.uncertain, 'conflict, neither in the text');
     rejected++;
-    return ExtractedField.uncertain(x, reason: a.reason ?? _conflict);
+    return ExtractedField.uncertain(x, reason: a.reason ?? _conflict, unreadable: true);
   }
 
   static String _alternative(String other) =>
@@ -502,6 +503,9 @@ class _Merge {
     if (!gy) rejected++;
     return ExtractedField.uncertain(
       x,
+      alternative: gy ? y : null,
+      alternativeSource: gy ? SuggestionSource.cloud : null,
+      unreadable: !gx && !gy,
       reason: gy
           ? currentL10n.rvReasonDatesDifferAi(_ymd(y))
           : currentL10n.rvReasonDatesDiffer,
@@ -646,16 +650,24 @@ class _Merge {
       used.add(i);
       final b = l.labResults[i];
       final notes = <String>[];
-      final value = _pick(a.value.value, b.value.value, preferFirst: true, label: currentL10n.rvFieldResult, notes: notes);
-      final unit = _pick(a.value.unit, b.value.unit, preferFirst: true, label: currentL10n.rvFieldUnit, notes: notes);
+      final alts = <String, String>{};
+      final unreadable = <String>{};
+      final value = _pick(a.value.value, b.value.value,
+          preferFirst: true, label: currentL10n.rvFieldResult, notes: notes, part: 'value', alts: alts, unreadable: unreadable);
+      final unit = _pick(a.value.unit, b.value.unit,
+          preferFirst: true, label: currentL10n.rvFieldUnit, notes: notes, part: 'unit', alts: alts, unreadable: unreadable);
       final range = _pick(
         a.value.referenceRange,
         b.value.referenceRange,
         preferFirst: true,
         label: currentL10n.rvFieldRange,
         notes: notes,
+        part: 'range',
+        alts: alts,
+        unreadable: unreadable,
       );
-      final method = _pick(a.value.method, b.value.method, preferFirst: true, label: currentL10n.rvFieldMethod, notes: notes);
+      final method = _pick(a.value.method, b.value.method,
+          preferFirst: true, label: currentL10n.rvFieldMethod, notes: notes, part: 'method', alts: alts, unreadable: unreadable);
       out.add(
         ExtractedItem(
           LabResult(
@@ -667,6 +679,9 @@ class _Merge {
             method: method,
           ),
           uncertainReason: a.uncertainReason ?? b.uncertainReason ?? (notes.isEmpty ? null : _listConflict(notes)),
+          alternatives: alts,
+          alternativeSource: alts.isEmpty ? null : SuggestionSource.cloud,
+          unreadable: unreadable.contains('value'),
         ),
       );
     }
@@ -816,6 +831,9 @@ class _Merge {
     required bool preferFirst,
     required String label,
     required List<String> notes,
+    String? part,
+    Map<String, String>? alts,
+    Set<String>? unreadable,
   }) {
     if (b == null) return a;
     if (a == null) {
@@ -835,10 +853,12 @@ class _Merge {
       // Both written: never picked silently. The rules' value is kept (it
       // was read from its own line) and the AI's reading is named.
       notes.add(currentL10n.rvNoteAiRead(label, b));
+      if (part != null) alts?[part] = b;
       return a;
     }
     rejected++;
     notes.add(currentL10n.rvNoteDiffers(label));
+    if (part != null) unreadable?.add(part);
     return a;
   }
 

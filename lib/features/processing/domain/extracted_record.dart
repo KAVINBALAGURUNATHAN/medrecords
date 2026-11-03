@@ -1,5 +1,6 @@
 import '../../documents/domain/document_date_kind.dart';
 import '../../documents/domain/document_type.dart';
+import '../../documents/domain/field_review.dart';
 import '../../documents/domain/medical_details.dart';
 
 /// Outcome of looking for one piece of information in a document.
@@ -21,22 +22,48 @@ enum ExtractionStatus {
 class ExtractedField<T> {
   const ExtractedField.found(T this.value, {this.confidence})
       : status = ExtractionStatus.found,
-        reason = null;
+        reason = null,
+        alternative = null,
+        alternativeSource = null,
+        unreadable = false;
 
-  const ExtractedField.uncertain(T this.value, {required String this.reason, this.confidence})
-      : status = ExtractionStatus.uncertain;
+  const ExtractedField.uncertain(
+    T this.value, {
+    required String this.reason,
+    this.confidence,
+    this.alternative,
+    this.alternativeSource,
+    this.unreadable = false,
+  }) : status = ExtractionStatus.uncertain;
 
   const ExtractedField.missing()
       : value = null,
         status = ExtractionStatus.missing,
         confidence = null,
-        reason = null;
+        reason = null,
+        alternative = null,
+        alternativeSource = null,
+        unreadable = false;
 
   /// Missing when [value] is null, otherwise found.
   const ExtractedField.of(this.value)
       : status = value == null ? ExtractionStatus.missing : ExtractionStatus.found,
         confidence = null,
-        reason = null;
+        reason = null,
+        alternative = null,
+        alternativeSource = null,
+        unreadable = false;
+
+  /// A second reading that is also written in the document (rules vs cloud
+  /// AI). Kept and shown next to [value]; never picked automatically.
+  final T? alternative;
+
+  /// Who read [alternative].
+  final SuggestionSource? alternativeSource;
+
+  /// Two readings and neither is written in the document: no reading the
+  /// document supports.
+  final bool unreadable;
 
   final T? value;
   final ExtractionStatus status;
@@ -55,9 +82,36 @@ class ExtractedField<T> {
 
 /// A list entry (lab test, medicine) and whether it needs checking.
 class ExtractedItem<T> {
-  const ExtractedItem(this.value, {this.uncertainReason});
+  const ExtractedItem(
+    this.value, {
+    this.uncertainReason,
+    this.alternatives = const {},
+    this.alternativeSource,
+    this.unreadable = false,
+  });
 
   final T value;
+
+  /// Second readings of parts of the row that are also written in the
+  /// document, by part ('value', 'unit', 'range', 'method', 'dosage', ...).
+  /// Shown next to the row's values; never picked automatically.
+  final Map<String, String> alternatives;
+
+  /// Who read [alternatives].
+  final SuggestionSource? alternativeSource;
+
+  /// Two readings of a part and neither is written in the document.
+  final bool unreadable;
+
+  /// The same row with [value] and [uncertainReason] replaced; the second
+  /// readings are kept.
+  ExtractedItem<T> withValue(T value, {String? uncertainReason}) => ExtractedItem(
+        value,
+        uncertainReason: uncertainReason,
+        alternatives: alternatives,
+        alternativeSource: alternativeSource,
+        unreadable: unreadable,
+      );
 
   /// Non-null when this row was read unclearly.
   final String? uncertainReason;

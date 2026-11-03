@@ -17,7 +17,13 @@ class TextExtractionResult {
     this.pagesProcessed,
     this.lowConfidenceLines = const {},
     this.pageStartLines = const [],
+    this.layout = const [],
   });
+
+  /// OCR rows with their boxes and page, in reading order (one per line of
+  /// [text] for OCR); empty for PDF text and when unknown. Used by the
+  /// local verifier for same-row evidence; never saved.
+  final List<LayoutRow> layout;
 
   /// 1-based line of [text] where each page starts (page 1 first); empty
   /// when unknown. See [joinPages].
@@ -59,7 +65,10 @@ abstract interface class OcrEngine {
 }
 
 class OcrResult {
-  const OcrResult(this.text, {this.lowConfidenceLines = const {}});
+  const OcrResult(this.text, {this.lowConfidenceLines = const {}, this.rows = const []});
+
+  /// The rows of [text] with the engine's line boxes; empty when unknown.
+  final List<LayoutRow> rows;
 
   /// One recognised row per line, in reading order.
   final String text;
@@ -99,4 +108,37 @@ double textQuality(String text) {
   final good = RegExp(r'^[\(\[]?[A-Za-z]{2,}[\.,:;\)\]]?$|^[<>]?\d[\d,.\-/:%]*$');
   final hits = tokens.where(good.hasMatch).length;
   return hits / tokens.length;
+}
+
+/// One recognised line of an OCR engine: its text, box (image pixels) and
+/// confidence (0-1; null = the engine did not say, never "low").
+class OcrLine {
+  const OcrLine(this.text, {required this.left, required this.top, required this.right, required this.bottom, this.confidence});
+
+  final String text;
+  final double left;
+  final double top;
+  final double right;
+  final double bottom;
+  final double? confidence;
+}
+
+/// One row of a page as read: the lines at the same height, left to right,
+/// and their joined [text] (one line of the extracted text).
+class LayoutRow {
+  const LayoutRow(this.text, {this.page = 1, this.lines = const []});
+
+  final String text;
+
+  /// 1-based page of the document.
+  final int page;
+  final List<OcrLine> lines;
+
+  /// Lowest confidence of the row's lines; null when none was reported.
+  double? get confidence {
+    final c = [for (final l in lines) ?l.confidence];
+    return c.isEmpty ? null : c.reduce((a, b) => a < b ? a : b);
+  }
+
+  LayoutRow onPage(int page) => LayoutRow(text, page: page, lines: lines);
 }

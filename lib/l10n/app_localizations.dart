@@ -3338,6 +3338,300 @@ abstract class AppLocalizations {
   /// **'{label}: {value}'**
   String detVitalSemantics(String label, String value);
 
+  /// No description provided for @frCheckValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Please check this value.'**
+  String get frCheckValue;
+
+  /// No description provided for @frUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t read this. Try a clearer photo, or type the value.'**
+  String get frUnreadable;
+
+  /// No description provided for @frReasonNoRowEvidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Please check this value. It is not printed next to its test name.'**
+  String get frReasonNoRowEvidence;
+
+  /// No description provided for @frReasonFarOutsideRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Please check this value. It is very far from the printed range.'**
+  String get frReasonFarOutsideRange;
+
+  /// No description provided for @frReasonLowConfidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Please check this value. This line was hard to read.'**
+  String get frReasonLowConfidence;
+
+  /// No description provided for @frTwoReadings.
+  ///
+  /// In en, this message translates to:
+  /// **'Two different readings. Choose one, or type the value.'**
+  String get frTwoReadings;
+
+  /// No description provided for @frStatePassed.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked'**
+  String get frStatePassed;
+
+  /// No description provided for @frStateNeedsReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Please check'**
+  String get frStateNeedsReview;
+
+  /// No description provided for @frStateConflicting.
+  ///
+  /// In en, this message translates to:
+  /// **'Two readings'**
+  String get frStateConflicting;
+
+  /// No description provided for @frStateUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read'**
+  String get frStateUnreadable;
+
+  /// No description provided for @frStateAutoCorrected.
+  ///
+  /// In en, this message translates to:
+  /// **'Corrected automatically'**
+  String get frStateAutoCorrected;
+
+  /// No description provided for @frStateUserVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed by you'**
+  String get frStateUserVerified;
+
+  /// No description provided for @frStateUserCorrected.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed by you'**
+  String get frStateUserCorrected;
+
+  /// No description provided for @frStateNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Not found'**
+  String get frStateNotFound;
+
+  /// No description provided for @frAutoCorrectedSwap.
+  ///
+  /// In en, this message translates to:
+  /// **'The results of {first} and {second} looked swapped. They now match the ranges printed on the report.'**
+  String frAutoCorrectedSwap(String first, String second);
+
+  /// No description provided for @frAutoCorrectedGlyph.
+  ///
+  /// In en, this message translates to:
+  /// **'A misread character was fixed: {from} is now {to}.'**
+  String frAutoCorrectedGlyph(String from, String to);
+
+  /// No description provided for @frAutoCorrectedUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'The unit was tidied: {from} is now {to}.'**
+  String frAutoCorrectedUnit(String from, String to);
+
+  /// No description provided for @frUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get frUndo;
+
+  /// No description provided for @frUndoDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed back to the value as read.'**
+  String get frUndoDone;
+
+  /// No description provided for @frDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get frDetails;
+
+  /// No description provided for @frLeaveUnresolved.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave unresolved'**
+  String get frLeaveUnresolved;
+
+  /// No description provided for @frLeftUnresolved.
+  ///
+  /// In en, this message translates to:
+  /// **'Left unresolved. Not used in Test Results, charts or summaries.'**
+  String get frLeftUnresolved;
+
+  /// No description provided for @frCheckNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Check now'**
+  String get frCheckNow;
+
+  /// No description provided for @frUseThis.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this'**
+  String get frUseThis;
+
+  /// No description provided for @frReadBy.
+  ///
+  /// In en, this message translates to:
+  /// **'{source}: {value}'**
+  String frReadBy(String source, String value);
+
+  /// No description provided for @frSourceRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Read on this phone'**
+  String get frSourceRules;
+
+  /// No description provided for @frSourceCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Read by cloud AI'**
+  String get frSourceCloud;
+
+  /// No description provided for @frDetailOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'As read'**
+  String get frDetailOriginal;
+
+  /// No description provided for @frDetailSuggested.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested'**
+  String get frDetailSuggested;
+
+  /// No description provided for @frDetailFinal.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved value'**
+  String get frDetailFinal;
+
+  /// No description provided for @frDetailEvidence.
+  ///
+  /// In en, this message translates to:
+  /// **'From the document'**
+  String get frDetailEvidence;
+
+  /// No description provided for @frDetailPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page}'**
+  String frDetailPage(int page);
+
+  /// No description provided for @frDetailMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'How it was read'**
+  String get frDetailMethod;
+
+  /// No description provided for @frDetailReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Why it was flagged'**
+  String get frDetailReason;
+
+  /// No description provided for @frDetailAction.
+  ///
+  /// In en, this message translates to:
+  /// **'What you did'**
+  String get frDetailAction;
+
+  /// No description provided for @frDetailWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get frDetailWhen;
+
+  /// No description provided for @frActionConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get frActionConfirmed;
+
+  /// No description provided for @frActionEdited.
+  ///
+  /// In en, this message translates to:
+  /// **'Edited'**
+  String get frActionEdited;
+
+  /// No description provided for @frActionAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestion accepted'**
+  String get frActionAccepted;
+
+  /// No description provided for @frActionRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestion rejected'**
+  String get frActionRejected;
+
+  /// No description provided for @frActionLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left unresolved'**
+  String get frActionLeft;
+
+  /// No description provided for @frValuesToCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 value to check} other{{count} values to check}}'**
+  String frValuesToCheck(int count);
+
+  /// No description provided for @frReviewHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Review history'**
+  String get frReviewHistory;
+
+  /// No description provided for @frReviewHistoryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Values that were checked or changed, with what was first read.'**
+  String get frReviewHistoryHint;
+
+  /// No description provided for @frUnresolvedResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Results to check'**
+  String get frUnresolvedResults;
+
+  /// No description provided for @frUnresolvedResultsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'These results were left unresolved. They are not used in Test Results, charts or summaries. Edit the record to check them.'**
+  String get frUnresolvedResultsHint;
+
+  /// No description provided for @frFieldLabValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{test}: result'**
+  String frFieldLabValue(String test);
+
+  /// No description provided for @frFieldLabUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'{test}: unit'**
+  String frFieldLabUnit(String test);
+
+  /// No description provided for @frFieldLabRow.
+  ///
+  /// In en, this message translates to:
+  /// **'{test}'**
+  String frFieldLabRow(String test);
+
   /// Bottom tab. Must fit 5 tabs at 360dp: keep very short.
   ///
   /// In en, this message translates to:

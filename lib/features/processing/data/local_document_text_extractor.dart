@@ -45,6 +45,7 @@ class LocalDocumentTextExtractor implements DocumentTextExtractor {
         pageCount: 1,
         lowConfidenceLines: ocr.lowConfidenceLines,
         pageStartLines: const [1],
+        layout: ocr.rows,
       );
     }
 
@@ -80,6 +81,7 @@ class LocalDocumentTextExtractor implements DocumentTextExtractor {
       final count = min(pages.length, maxOcrPages);
       final texts = <String>[];
       final unsure = <String>{};
+      final layout = <LayoutRow>[];
       for (var i = 0; i < count; i++) {
         onProgress?.call(count == 1
             ? 'Running OCR on scanned page…'
@@ -87,6 +89,7 @@ class LocalDocumentTextExtractor implements DocumentTextExtractor {
         final ocr = await _ocrPage(pages[i]);
         texts.add(ocr.text);
         unsure.addAll(ocr.lowConfidenceLines);
+        layout.addAll([for (final r in ocr.rows) r.onPage(i + 1)]);
       }
       final joined = joinPages(texts);
       return TextExtractionResult(
@@ -96,6 +99,7 @@ class LocalDocumentTextExtractor implements DocumentTextExtractor {
         pageCount: pages.length,
         pagesProcessed: count < pages.length ? count : null,
         lowConfidenceLines: unsure,
+        layout: layout,
       );
     } finally {
       await doc.dispose();
