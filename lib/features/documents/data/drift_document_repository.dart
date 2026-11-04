@@ -9,6 +9,7 @@ import '../../people/domain/patient_identity.dart';
 import '../../people/domain/person.dart';
 import '../../records/data/drift_hospital_repository.dart';
 import '../../records/data/record_ownership.dart';
+import '../domain/cloud_check_records.dart';
 import '../domain/document_date_kind.dart';
 import '../domain/document_pages.dart';
 import '../domain/document_repository.dart';
@@ -21,7 +22,8 @@ import '../domain/medical_details.dart';
 import '../domain/medical_document.dart';
 import '../domain/verification_status.dart';
 
-class DriftDocumentRepository implements DocumentRepository, DocumentPagesRepository, UnassignedOwnerMatcher {
+class DriftDocumentRepository
+    implements DocumentRepository, DocumentPagesRepository, UnassignedOwnerMatcher, CloudCheckRecords {
   DriftDocumentRepository(this._db, this._files);
 
   final AppDatabase _db;
@@ -431,6 +433,7 @@ class DriftDocumentRepository implements DocumentRepository, DocumentPagesReposi
   /// before keeps its original value and creation time (the first reading
   /// is never overwritten); everything else is updated. Keys not given are
   /// kept: the review trail is never deleted while the record exists.
+  @override
   Future<void> saveFieldReviews(int documentId, List<FieldReview> reviews) async {
     if (reviews.isEmpty) return;
     final now = appNow();
@@ -476,6 +479,7 @@ class DriftDocumentRepository implements DocumentRepository, DocumentPagesReposi
 
   /// Records the cloud check state of record [documentId] (v22); [at]
   /// is when a check finished (appNow), kept for cloudChecked and failed.
+  @override
   Future<void> setVerificationStatus(int documentId, DocumentVerificationStatus status, {DateTime? at}) =>
       (_db.update(_db.documents)..where((d) => d.id.equals(documentId))).write(
         DocumentsCompanion(verificationStatus: Value(status.dbValue), verifiedAt: Value(at)),
@@ -715,6 +719,141 @@ class DriftDocumentRepository implements DocumentRepository, DocumentPagesReposi
         AppLogger.error('document_import_rollback', e);
       }
     }
+  }
+
+  // ------------------------------------------------------------ cloud check (v22)
+
+  @override
+  Future<void> setLabRowsApproved(int documentId, Map<String, bool> byRowKey) async {
+    if (byRowKey.isEmpty) return;
+    final rows = await (_db.select(_db.labResults)
+          ..where((t) => t.documentId.equals(documentId))
+          ..orderBy([(t) => OrderingTerm.asc(t.position)]))
+        .get();
+    final keys = FieldKeys.labRowKeys(rows.map((r) => r.testName));
+    await _db.transaction(() async {
+      for (final (i, row) in rows.indexed) {
+        final approved = byRowKey[keys[i]];
+        if (approved == null || approved == row.approved) continue;
+        await (_db.update(_db.labResults)..where((t) => t.id.equals(row.id))).write(LabResultsCompanion(approved: Value(approved)));
+      }
+    });
+  }
+
+  @override
+  Future<void> useCloudReading(int documentId, FieldReview review) async {
+    final value = review.suggestedValue;
+    if (value == null) return;
+    final key = review.fieldKey;
+    await _db.transaction(() async {
+      if (FieldKeys.isPageFinding(key)) {
+        // Text the phone missed: added to the record's notes as read.
+        final doc = await (_db.select(_db.documents)..where((d) => d.id.equals(documentId))).getSingleOrNull();
+        if (doc == null) return;
+        final notes = [if ((doc.notes ?? '').trim().isNotEmpty) doc.notes!.trim(), value.trim()].join('\n');
+        await (_db.update(_db.documents)..where((d) => d.id.equals(documentId)))
+            .write(DocumentsCompanion(notes: Value(_redacted(notes))));
+      } else if (key.startsWith('doc.')) {
+        final c = _docValue(key.substring(4), value);
+        if (c == null) return;
+        await (_db.update(_db.documents)..where((d) => d.id.equals(documentId))).write(c);
+      } else if (FieldKeys.isLab(key)) {
+        final dot = key.lastIndexOf('.');
+        final rowKey = key.substring(0, dot), part = key.substring(dot + 1);
+        final rows = await (_db.select(_db.labResults)
+              ..where((t) => t.documentId.equals(documentId))
+              ..orderBy([(t) => OrderingTerm.asc(t.position)]))
+            .get();
+        final i = FieldKeys.labRowKeys(rows.map((r) => r.testName)).indexOf(rowKey);
+        if (i < 0) return;
+        await (_db.update(_db.labResults)..where((t) => t.id.equals(rows[i].id))).write(LabResultsCompanion(
+              value: part == 'value' ? Value(value) : const Value.absent(),
+              unit: part == 'unit' ? Value(value) : const Value.absent(),
+              referenceRange: part == 'range' ? Value(value) : const Value.absent(),
+              approved: const Value(true),
+            ));
+      } else if (FieldKeys.isMed(key)) {
+        final dot = key.lastIndexOf('.');
+        final rowKey = key.substring(0, dot), part = key.substring(dot + 1);
+        final rows = await (_db.select(_db.medicines)
+              ..where((t) => t.documentId.equals(documentId))
+              ..orderBy([(t) => OrderingTerm.asc(t.position)]))
+            .get();
+        final i = FieldKeys.medRowKeys(rows.map((r) => r.name)).indexOf(rowKey);
+        if (i < 0) return;
+        Value<String?> v(String p) => part == p ? Value(value) : const Value.absent();
+        await (_db.update(_db.medicines)..where((t) => t.id.equals(rows[i].id))).write(MedicinesCompanion(
+              name: part == 'name' ? Value(value) : const Value.absent(),
+              dosage: v('dosage'),
+              frequency: v('frequency'),
+              duration: v('duration'),
+              route: v('route'),
+              instructions: v('instructions'),
+            ));
+      }
+      await saveFieldReviews(documentId, [
+        review.copyWith(
+          status: FieldReviewStatus.userCorrected,
+          finalValue: value,
+          userAction: FieldReviewAction.acceptedSuggestion,
+          decidedAt: appNow(),
+        ),
+      ]);
+    });
+    AppLogger.event('cloud_reading_used');
+  }
+
+  @override
+  Future<void> keepSavedValue(int documentId, FieldReview review) async {
+    await _db.transaction(() async {
+      if (FieldKeys.isLab(review.fieldKey)) {
+        await setLabRowsApproved(documentId, {review.fieldKey.substring(0, review.fieldKey.lastIndexOf('.')): true});
+      }
+      await saveFieldReviews(documentId, [
+        review.copyWith(
+          status: FieldReviewStatus.userVerified,
+          finalValue: review.originalValue,
+          userAction: FieldReviewAction.rejectedSuggestion,
+          decidedAt: appNow(),
+        ),
+      ]);
+    });
+  }
+
+  /// A document column set to a cloud reading; null when [field] is not a
+  /// plain value of the record (or a date that cannot be read).
+  static DocumentsCompanion? _docValue(String field, String value) {
+    final v = Value<String?>(value.trim());
+    DateTime? date() {
+      final m = RegExp(r'^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{2,4})$').firstMatch(value.trim()) ??
+          RegExp(r'^(\d{4})-(\d{1,2})-(\d{1,2})$').firstMatch(value.trim());
+      if (m == null) return null;
+      final iso = m[1]!.length == 4;
+      var y = int.parse(iso ? m[1]! : m[3]!);
+      if (y < 100) y += 2000;
+      final mo = int.parse(m[2]!), d = int.parse(iso ? m[3]! : m[1]!);
+      if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+      final dt = DateTime(y, mo, d);
+      return dt.month == mo ? dt : null;
+    }
+
+    return switch (field) {
+      'doctor' => DocumentsCompanion(doctor: v),
+      'hospital' => DocumentsCompanion(hospital: v),
+      'patientName' => DocumentsCompanion(patientName: v),
+      'patientAge' => DocumentsCompanion(patientAge: v),
+      'patientSex' => DocumentsCompanion(patientSex: v),
+      'facilityLocation' => DocumentsCompanion(facilityLocation: v),
+      'department' => DocumentsCompanion(department: v),
+      'diagnosis' => DocumentsCompanion(diagnosis: v),
+      'notes' => DocumentsCompanion(notes: v),
+      'followUpInstructions' => DocumentsCompanion(followUpInstructions: v),
+      'testsOrdered' => DocumentsCompanion(testsOrdered: v),
+      'date' => date() == null ? null : DocumentsCompanion(documentDate: Value(date())),
+      'reportDate' => date() == null ? null : DocumentsCompanion(reportDate: Value(date())),
+      'followUpDate' => date() == null ? null : DocumentsCompanion(followUpDate: Value(date())),
+      _ => null,
+    };
   }
 
   @override

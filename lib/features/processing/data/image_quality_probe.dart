@@ -37,6 +37,26 @@ class PageImageSource {
   final int height;
 }
 
+/// A page image and a hash of its source (the cache key).
+class LoadedPageImage {
+  const LoadedPageImage({required this.source, required this.hash});
+
+  final PageImageSource source;
+
+  /// SHA-256 of the photo, or of the PDF plus the page number.
+  final String hash;
+}
+
+/// The page images of one record (photos, or rendered PDF pages).
+abstract interface class PageImageSet {
+  Future<int> pageCount();
+
+  /// 1-based [page]; null when it cannot be loaded.
+  Future<LoadedPageImage?> load(int page);
+
+  Future<void> close();
+}
+
 /// On-device image measures (no extra dependencies: package:image only)
 /// and preparation of the page image that is sent. Every heavy step runs
 /// in a background isolate.
