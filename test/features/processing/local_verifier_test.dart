@@ -176,9 +176,4 @@ void main() {
       expect(r.missing, isEmpty);
     });
   });
-
-  test('the field escalator is a no-op by default (cloud use on hold)', () async {
-    expect(await const NoopFieldEscalator().resolve([const EscalationRequest(fieldKey: 'doc.date', issue: 'unreadable')]),
-        isEmpty);
-  });
 }

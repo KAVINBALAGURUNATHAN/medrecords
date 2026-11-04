@@ -4,7 +4,10 @@ import '../../documents/domain/field_review.dart';
 import '../../documents/domain/medical_details.dart';
 import 'extracted_record.dart';
 import 'local_verifier.dart';
+import 'page_quality.dart';
+import 'page_verification.dart';
 import 'record_checks.dart';
+import 'verification_planner.dart';
 import 'text_extraction.dart';
 
 /// The extraction after verification: the values to show (with only
@@ -203,67 +206,474 @@ class ReconciliationService {
       };
 }
 
-/// A field the reconciliation could not settle, for a reader that can look
-/// at the page image (design only; cloud use is on hold).
-class EscalationRequest {
-  const EscalationRequest({
-    required this.fieldKey,
-    required this.issue,
-    this.pageImage,
-    this.ocrText,
-    this.candidates = const [],
-    this.page,
-  });
 
-  final String fieldKey;
+// ---------------------------------------------------------------- cloud check
 
-  /// Value-free issue code ('conflict', 'unreadable', 'no_row_evidence').
-  final String issue;
-  final List<int>? pageImage;
-  final String? ocrText;
-  final List<String> candidates;
-  final int? page;
+/// How one value compares with what cloud AI read on the page image.
+enum CloudCase {
+  /// A: the phone and cloud AI read the same, and the image supports it.
+  agree,
+
+  /// B: the phone misread, cloud AI's reading is clearly supported (box,
+  /// readable page, no doubt): corrected automatically, non-critical only.
+  autoCorrect,
+
+  /// C: both read the same, but the image contradicts it (a doubt about a
+  /// decimal, unit, dose, negation or label, or the row reads otherwise).
+  contradicted,
+
+  /// D: they disagree and the image is not clear: the person decides.
+  unclear,
+
+  /// E: a critical value read differently: always the person's decision,
+  /// with cloud AI's reading as a suggestion.
+  critical,
+
+  /// Cloud AI could not read it on the page: left unresolved.
+  unreadable,
+
+  /// Cloud AI did not find it on the page.
+  notFound,
 }
 
-/// What such a reader returns for one field. Always a suggestion: never
-/// applied automatically, never "verified by the user".
-class EscalationResult {
-  const EscalationResult({
-    required this.fieldKey,
-    this.value,
-    this.unit,
-    this.page,
-    this.evidence,
-    this.row,
-    this.column,
-    this.confidence,
-    this.readable = true,
-    this.explanation,
-  });
+/// The decision for one value, with cloud AI's reading.
+class CloudDecision {
+  const CloudDecision(this.kind, {this.imageValue, this.box, this.evidence, this.ambiguity});
 
-  final String fieldKey;
-  final String? value;
-  final String? unit;
-  final int? page;
+  final CloudCase kind;
+  final String? imageValue;
+  final PageBox? box;
   final String? evidence;
-  final int? row;
-  final int? column;
-  final double? confidence;
-  final bool readable;
-  final String? explanation;
+
+  /// Ambiguity kind (decimal, unit, dosage, negation, association, other).
+  final String? ambiguity;
 }
 
-/// Hands unsettled fields to a page-image reader. ON HOLD: the app does
-/// not call any service automatically; cloud reading happens only when the
-/// user taps "Read with cloud AI", and its values arrive as suggestions.
-abstract interface class FieldEscalator {
-  Future<List<EscalationResult>> resolve(List<EscalationRequest> requests);
+/// The record after the cloud check: values to show and review drafts
+/// (field values and page findings).
+class CloudCheckResult {
+  const CloudCheckResult({required this.record, required this.reviews});
+
+  final ExtractedRecord record;
+  final Map<String, FieldReview> reviews;
+
+  /// Cloud findings that wait for the person.
+  Iterable<FieldReview> get open =>
+      reviews.values.where((r) => r.suggestionSource == SuggestionSource.cloud && r.status.isOpen && r.userAction == null);
 }
 
-/// The default: nothing is sent anywhere; every field stays with the user.
-class NoopFieldEscalator implements FieldEscalator {
-  const NoopFieldEscalator();
+/// Folds a cloud check (see PageVerifier) into a reconciled record. The
+/// page image is the source of truth, cloud AI only a second reader:
+///
+/// - A agree: the value is kept and marked "checked by cloud AI".
+/// - B clearly supported correction of a NON-critical value: applied
+///   before review (shown with Undo); after saving it is only a suggestion.
+/// - C both agree but the image contradicts: needs the person.
+/// - D disagree, image unclear: both readings, the person decides.
+/// - E critical values (CriticalFields): cloud AI's reading is only ever
+///   a suggestion; a doubtful critical value is settled only by a clear
+///   page with a box.
+///
+/// Values are never reconstructed: only what cloud AI read on the image
+/// is offered. Text the phone missed and lines read differently become
+/// page findings for the person.
+abstract final class CloudCheckReconciler {
+  static const method = 'cloud_check';
 
-  @override
-  Future<List<EscalationResult>> resolve(List<EscalationRequest> requests) async => const [];
+  static const _negations = {'no', 'not', 'nil', 'negative', 'absent', '-ve', 'denies', 'without', 'none', 'non'};
+
+  /// The case for [t] on [page]; null when cloud AI said nothing about it.
+  static CloudDecision? decide(FieldTarget t, PageCheck page) {
+    final c = page.field(t.fieldKey);
+    if (c == null) return null;
+    final row = page.row(t.rowId);
+    final amb = page.ambiguities
+        .where((a) => a.fieldKey == t.fieldKey || (t.rowId != null && a.row == t.rowId && a.fieldKey == null))
+        .firstOrNull;
+    final box = c.box ?? row?.box;
+    switch (c.status) {
+      case FieldCheckStatus.unreadable:
+        return CloudDecision(CloudCase.unreadable, box: box);
+      case FieldCheckStatus.notFound:
+        return CloudDecision(CloudCase.notFound, box: box);
+      case FieldCheckStatus.matches:
+      case FieldCheckStatus.differs:
+        final iv = c.imageValue ?? (c.status == FieldCheckStatus.matches ? t.value : null);
+        if (iv == null) return CloudDecision(CloudCase.unreadable, box: box);
+        if (sameValue(t.fieldKey, t.value, iv)) {
+          if (amb != null) return CloudDecision(CloudCase.contradicted, imageValue: iv, box: box, ambiguity: amb.kind);
+          final rowText = row?.imageText;
+          if (row != null && row.status == RowStatus.differs && rowText != null) {
+            final ocrRow = t.rowText;
+            if (!containsValue(rowText, t.value ?? '')) {
+              return CloudDecision(CloudCase.contradicted, imageValue: iv, box: box, ambiguity: 'association');
+            }
+            if (ocrRow != null && hasAddedNegation(ocrRow, rowText)) {
+              return CloudDecision(CloudCase.contradicted, imageValue: iv, box: box, ambiguity: 'negation');
+            }
+          }
+          return CloudDecision(CloudCase.agree, imageValue: iv, box: box, evidence: c.evidence);
+        }
+        final rowSupports = row == null || row.imageText == null || containsValue(row.imageText!, iv);
+        final clear = !page.unreadable && c.box != null && amb == null && rowSupports;
+        if (t.critical) {
+          return CloudDecision(CloudCase.critical, imageValue: iv, box: box, evidence: c.evidence, ambiguity: amb?.kind);
+        }
+        return CloudDecision(clear ? CloudCase.autoCorrect : CloudCase.unclear,
+            imageValue: iv, box: box, evidence: c.evidence, ambiguity: amb?.kind);
+    }
+  }
+
+  /// Applies [checks] for the values in [plans] to [record] and its
+  /// [reviews]. [ocrRows] are the OCR rows sent, by page (for page
+  /// findings). [beforeReview] false (the record is saved): nothing is
+  /// changed automatically; every difference is a suggestion.
+  static CloudCheckResult apply(
+    ExtractedRecord record,
+    Map<String, FieldReview> reviews, {
+    required List<PagePlan> plans,
+    required List<PageCheck> checks,
+    Map<int, List<OcrRowRef>> ocrRows = const {},
+    bool beforeReview = true,
+  }) {
+    var r = record;
+    final out = {...reviews};
+    final byPage = {for (final c in checks) c.page: c};
+    for (final plan in plans) {
+      final page = byPage[plan.page];
+      if (page == null) continue;
+      final rows = {for (final o in ocrRows[plan.page] ?? const <OcrRowRef>[]) o.id: o};
+      final settled = <String>{};
+      for (final target in plan.fields) {
+        final t = target.rowText == null && target.rowId != null && rows[target.rowId] != null
+            ? target.withRowText(rows[target.rowId]!.text)
+            : target;
+        final d = decide(t, page);
+        if (d == null) continue;
+        if (t.rowId != null) settled.add(t.rowId!);
+        final existing = out[t.fieldKey];
+        // The person already decided: never touched.
+        if (existing != null && existing.userAction != null) continue;
+        final region = d.box == null ? null : regionJson(plan.page, d.box!);
+        switch (d.kind) {
+          case CloudCase.agree:
+            if (existing == null) {
+              out[t.fieldKey] = FieldReview(
+                fieldKey: t.fieldKey,
+                status: FieldReviewStatus.geminiVerified,
+                originalValue: t.value,
+                finalValue: t.value,
+                evidenceText: d.evidence,
+                page: plan.page,
+                reason: 'cloud_agrees',
+                method: method,
+                region: region,
+              );
+            } else if (existing.status.isOpen) {
+              // A doubt of the phone answered by the image. Critical values
+              // only on a clear page with a box (stricter, case E).
+              final strictOk = page.readability == 'clear' && d.box != null;
+              if (!t.critical || strictOk) {
+                out[t.fieldKey] = FieldReview(
+                  fieldKey: t.fieldKey,
+                  status: FieldReviewStatus.geminiVerified,
+                  originalValue: existing.originalValue ?? t.value,
+                  suggestedValue: existing.suggestedValue,
+                  suggestionSource: existing.suggestionSource,
+                  finalValue: t.value,
+                  evidenceText: d.evidence ?? existing.evidenceText,
+                  page: plan.page,
+                  reason: 'cloud_agrees',
+                  method: method,
+                  region: region,
+                );
+                r = _settle(r, t.fieldKey);
+              }
+            }
+          case CloudCase.autoCorrect when beforeReview:
+            out[t.fieldKey] = FieldReview(
+              fieldKey: t.fieldKey,
+              status: FieldReviewStatus.autoCorrected,
+              originalValue: existing?.originalValue ?? t.value,
+              suggestedValue: d.imageValue,
+              suggestionSource: SuggestionSource.cloud,
+              finalValue: d.imageValue,
+              evidenceText: d.evidence,
+              page: plan.page,
+              reason: 'cloud_differs',
+              method: method,
+              region: region,
+            );
+            r = _setDocValue(r, t.fieldKey, d.imageValue!);
+          case CloudCase.autoCorrect:
+          case CloudCase.critical:
+          case CloudCase.unclear:
+            out[t.fieldKey] = FieldReview(
+              fieldKey: t.fieldKey,
+              status: d.kind == CloudCase.unclear ? FieldReviewStatus.conflicting : FieldReviewStatus.needsReview,
+              originalValue: existing?.originalValue ?? t.value,
+              suggestedValue: d.imageValue,
+              suggestionSource: SuggestionSource.cloud,
+              evidenceText: d.evidence,
+              page: plan.page,
+              reason: d.kind == CloudCase.unclear ? 'cloud_unclear' : 'cloud_differs',
+              method: method,
+              region: region,
+            );
+            r = _doubt(r, t.fieldKey, currentL10n.cvReasonDiffers(d.imageValue!), alternative: d.imageValue);
+          case CloudCase.contradicted:
+            out[t.fieldKey] = FieldReview(
+              fieldKey: t.fieldKey,
+              status: FieldReviewStatus.needsReview,
+              originalValue: existing?.originalValue ?? t.value,
+              suggestionSource: SuggestionSource.cloud,
+              evidenceText: d.evidence,
+              page: plan.page,
+              reason: 'cloud_ambiguous:${d.ambiguity ?? 'other'}',
+              method: method,
+              region: region,
+            );
+            r = _doubt(r, t.fieldKey, currentL10n.cvReasonAmbiguous(ambiguityLabel(d.ambiguity)));
+          case CloudCase.unreadable:
+          case CloudCase.notFound:
+            out[t.fieldKey] = FieldReview(
+              fieldKey: t.fieldKey,
+              status: FieldReviewStatus.needsReview,
+              originalValue: existing?.originalValue ?? t.value,
+              suggestionSource: SuggestionSource.cloud,
+              page: plan.page,
+              reason: d.kind == CloudCase.unreadable ? 'cloud_unreadable' : 'cloud_not_found',
+              method: method,
+              region: region,
+            );
+            r = _doubt(
+              r,
+              t.fieldKey,
+              d.kind == CloudCase.unreadable ? currentL10n.cvReasonUnreadable : currentL10n.cvReasonNotFound,
+            );
+        }
+      }
+      // Page findings: lines read differently and text the phone missed.
+      final ocrText = _norm(rows.values.map((o) => o.text).join(' '));
+      for (final rc in page.rows) {
+        if (rc.status != RowStatus.differs || settled.contains(rc.id) || rc.imageText == null) continue;
+        final ocr = rows[rc.id]?.text;
+        if (ocr == null || _norm(ocr) == _norm(rc.imageText!)) continue;
+        final key = FieldKeys.pageRow(plan.page, rc.id);
+        if (out[key]?.userAction != null) continue;
+        out[key] = FieldReview(
+          fieldKey: key,
+          status: FieldReviewStatus.needsReview,
+          originalValue: ocr,
+          suggestedValue: rc.imageText,
+          suggestionSource: SuggestionSource.cloud,
+          page: plan.page,
+          reason: hasAddedNegation(ocr, rc.imageText!) ? 'cloud_missing_negation' : 'cloud_row_differs',
+          method: method,
+          region: rc.box == null ? null : regionJson(plan.page, rc.box!),
+        );
+      }
+      var i = 0;
+      for (final m in page.missing) {
+        if (_norm(m.text).isEmpty || ocrText.contains(_norm(m.text))) continue;
+        final key = FieldKeys.missingText(plan.page, i++);
+        if (out[key]?.userAction != null) continue;
+        out[key] = FieldReview(
+          fieldKey: key,
+          status: FieldReviewStatus.needsReview,
+          suggestedValue: m.text,
+          suggestionSource: SuggestionSource.cloud,
+          page: plan.page,
+          reason: 'cloud_missing_text:${m.kind}',
+          method: method,
+          region: m.box == null ? null : regionJson(plan.page, m.box!),
+        );
+      }
+    }
+    return CloudCheckResult(record: r, reviews: out);
+  }
+
+  static String regionJson(int page, PageBox b) => '{"page":$page,"box":[${b.x0},${b.y0},${b.x1},${b.y1}]}';
+
+  static String ambiguityLabel(String? kind) => switch (kind) {
+        'decimal' => currentL10n.cvAmbDecimal,
+        'unit' => currentL10n.cvAmbUnit,
+        'dosage' => currentL10n.cvAmbDosage,
+        'negation' => currentL10n.cvAmbNegation,
+        'association' => currentL10n.cvAmbAssociation,
+        _ => currentL10n.cvAmbOther,
+      };
+
+  /// The image line has a negation word ("no", "not", "nil", ...) the
+  /// phone's reading lacks.
+  static bool hasAddedNegation(String ocr, String image) {
+    Set<String> words(String s) => s.toLowerCase().split(RegExp(r'[^a-z\-]+')).where((w) => w.isNotEmpty).toSet();
+    return words(image).intersection(_negations).difference(words(ocr)).isNotEmpty;
+  }
+
+  // ------------------------------------------------------------ values
+
+  static String _norm(String s) => s
+      .toLowerCase()
+      .replaceAll(RegExp('[‐-―]'), '-')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .replaceAll(RegExp(r'\s*-\s*'), '-')
+      .replaceAll(RegExp(r'[.,:;]+$'), '')
+      .trim();
+
+  static final _number = RegExp(r'^[<>]?\s*\d+(\.\d+)?$');
+
+  /// The same value written the same way (case, spacing and trailing
+  /// punctuation ignored; numbers compared as numbers, so 13.1 = 13.10
+  /// but 1.1 != 11; dates as dates).
+  static bool sameValue(String fieldKey, String? a, String? b) {
+    if (a == null || b == null) return a == b;
+    final x = _norm(a), y = _norm(b);
+    if (x == y) return true;
+    if (_number.hasMatch(x) && _number.hasMatch(y)) {
+      final px = x.startsWith('<') || x.startsWith('>') ? x[0] : '';
+      final py = y.startsWith('<') || y.startsWith('>') ? y[0] : '';
+      final nx = double.tryParse(x.replaceAll(RegExp(r'[<>\s]'), ''));
+      final ny = double.tryParse(y.replaceAll(RegExp(r'[<>\s]'), ''));
+      return px == py && nx != null && nx == ny;
+    }
+    if (_isDateKey(fieldKey)) {
+      final dx = parseDate(a), dy = parseDate(b);
+      return dx != null && dx == dy;
+    }
+    return false;
+  }
+
+  /// [text] contains [value] (normalised; numbers as whole tokens).
+  static bool containsValue(String text, String value) {
+    final t = _norm(text), v = _norm(value);
+    if (v.isEmpty) return true;
+    if (_number.hasMatch(v)) {
+      final n = double.tryParse(v.replaceAll(RegExp(r'[<>\s]'), ''));
+      return RegExp(r'\d+(\.\d+)?').allMatches(t).any((m) => double.tryParse(m[0]!) == n);
+    }
+    return t.contains(v);
+  }
+
+  static bool _isDateKey(String k) => const {'doc.date', 'doc.reportDate', 'doc.followUpDate'}.contains(k);
+
+  static const _months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+
+  /// A written date (2026-03-12, 12/03/2026, 12-3-26, 12 Mar 2026); numeric
+  /// dates day first, as printed in India. Null otherwise.
+  static DateTime? parseDate(String s) {
+    final t = s.trim().toLowerCase();
+    var m = RegExp(r'^(\d{4})-(\d{1,2})-(\d{1,2})$').firstMatch(t);
+    if (m != null) return _date(int.parse(m[1]!), int.parse(m[2]!), int.parse(m[3]!));
+    m = RegExp(r'^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{2,4})$').firstMatch(t);
+    if (m != null) return _date(_year(m[3]!), int.parse(m[2]!), int.parse(m[1]!));
+    m = RegExp(r'^(\d{1,2})[\s\-]*([a-z]{3})[a-z]*[\s\-,]*(\d{2,4})$').firstMatch(t);
+    if (m != null && _months.contains(m[2])) return _date(_year(m[3]!), _months.indexOf(m[2]!) + 1, int.parse(m[1]!));
+    return null;
+  }
+
+  static int _year(String y) => y.length == 2 ? 2000 + int.parse(y) : int.parse(y);
+
+  static DateTime? _date(int y, int mo, int d) {
+    if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+    final dt = DateTime(y, mo, d);
+    return dt.month == mo ? dt : null;
+  }
+
+  // ------------------------------------------------------------ record
+
+  static ExtractedField<String> _str(ExtractedField<String> f, {String? value, String? reason, String? alternative}) =>
+      reason == null
+          ? ExtractedField.found(value ?? f.value ?? '')
+          : ExtractedField.uncertain(
+              f.value ?? '',
+              reason: reason,
+              alternative: alternative,
+              alternativeSource: alternative == null ? null : SuggestionSource.cloud,
+            );
+
+  static ExtractedField<DateTime> _dateField(ExtractedField<DateTime> f, String reason, String? alternative) =>
+      f.value == null
+          ? f
+          : ExtractedField.uncertain(
+              f.value!,
+              reason: reason,
+              alternative: alternative == null ? null : parseDate(alternative),
+              alternativeSource: alternative == null ? null : SuggestionSource.cloud,
+            );
+
+  static ExtractedRecord _withText(ExtractedRecord r, String key, ExtractedField<String> Function(ExtractedField<String>) f) =>
+      switch (key) {
+        'doc.doctor' => r.copyWith(doctor: f(r.doctor)),
+        'doc.hospital' => r.copyWith(hospital: f(r.hospital)),
+        'doc.patientName' => r.copyWith(patientName: f(r.patientName)),
+        'doc.patientAge' => r.copyWith(patientAge: f(r.patientAge)),
+        'doc.patientSex' => r.copyWith(patientSex: f(r.patientSex)),
+        'doc.facilityLocation' => r.copyWith(facilityLocation: f(r.facilityLocation)),
+        'doc.department' => r.copyWith(department: f(r.department)),
+        'doc.diagnosis' => r.copyWith(diagnosis: f(r.diagnosis)),
+        'doc.notes' => r.copyWith(notes: f(r.notes)),
+        'doc.followUpInstructions' => r.copyWith(followUpInstructions: f(r.followUpInstructions)),
+        'doc.testsOrdered' => r.copyWith(testsOrdered: f(r.testsOrdered)),
+        _ => r,
+      };
+
+  static ExtractedRecord _withDate(ExtractedRecord r, String key, ExtractedField<DateTime> Function(ExtractedField<DateTime>) f) =>
+      switch (key) {
+        'doc.date' => r.copyWith(date: f(r.date)),
+        'doc.reportDate' => r.copyWith(reportDate: f(r.reportDate)),
+        'doc.followUpDate' => r.copyWith(followUpDate: f(r.followUpDate)),
+        _ => r,
+      };
+
+  /// A non-critical document value set to what cloud AI read.
+  static ExtractedRecord _setDocValue(ExtractedRecord r, String key, String value) =>
+      CriticalFields.isCritical(key) ? r : _withText(r, key, (old) => _str(old, value: value));
+
+  /// The value needs the person: [reason] shown, [alternative] offered.
+  static ExtractedRecord _doubt(ExtractedRecord r, String key, String reason, {String? alternative}) {
+    if (key.startsWith('doc.')) {
+      if (_isDateKey(key)) return _withDate(r, key, (old) => _dateField(old, reason, alternative));
+      return _withText(r, key, (old) => old.isMissing ? old : _str(old, reason: reason, alternative: alternative));
+    }
+    return _withItem(r, key, reason: reason, alternative: alternative);
+  }
+
+  /// A doubt of the phone settled by the image: shown as read, no flag.
+  static ExtractedRecord _settle(ExtractedRecord r, String key) {
+    if (key.startsWith('doc.')) {
+      if (_isDateKey(key)) {
+        return _withDate(r, key, (old) => old.isUncertain && old.value != null ? ExtractedField.found(old.value!) : old);
+      }
+      return _withText(r, key, (old) => old.isUncertain ? ExtractedField.found(old.value ?? '') : old);
+    }
+    return _withItem(r, key, settle: true);
+  }
+
+  static ExtractedItem<T> _changed<T>(ExtractedItem<T> item, String part, String? reason, String? alternative, bool settle) {
+    if (settle) return item.alternatives.isNotEmpty ? item : item.withValue(item.value);
+    return ExtractedItem(
+      item.value,
+      uncertainReason: reason,
+      alternatives: {...item.alternatives, part: ?alternative},
+      alternativeSource: alternative != null ? SuggestionSource.cloud : item.alternativeSource,
+      unreadable: item.unreadable,
+    );
+  }
+
+  static ExtractedRecord _withItem(ExtractedRecord r, String key, {String? reason, String? alternative, bool settle = false}) {
+    final dot = key.lastIndexOf('.');
+    final rowKey = key.substring(0, dot), part = key.substring(dot + 1);
+    if (FieldKeys.isLab(key)) {
+      final i = FieldKeys.labRowKeys(r.labResults.map((l) => l.value.testName)).indexOf(rowKey);
+      if (i < 0) return r;
+      return r.copyWith(labResults: [...r.labResults]..[i] = _changed(r.labResults[i], part, reason, alternative, settle));
+    }
+    if (FieldKeys.isMed(key)) {
+      final i = FieldKeys.medRowKeys(r.medicines.map((m) => m.value.name)).indexOf(rowKey);
+      if (i < 0) return r;
+      return r.copyWith(medicines: [...r.medicines]..[i] = _changed(r.medicines[i], part, reason, alternative, settle));
+    }
+    return r;
+  }
 }
