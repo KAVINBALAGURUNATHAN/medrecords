@@ -4,6 +4,7 @@ import 'document_type.dart';
 import 'field_review.dart';
 import 'follow_up.dart';
 import 'medical_details.dart';
+import 'verification_status.dart';
 
 /// File formats the app can import and display.
 enum DocumentFileKind {
@@ -99,9 +100,17 @@ class MedicalDocument {
     this.pages = const [],
     this.unresolvedLabResults = const [],
     this.fieldReviews = const [],
+    this.verificationStatus = DocumentVerificationStatus.notChecked,
+    this.verifiedAt,
   });
 
   final int id;
+
+  /// Cloud check of the record (v22); notChecked for older records.
+  final DocumentVerificationStatus verificationStatus;
+
+  /// When the cloud check last finished, or null.
+  final DateTime? verifiedAt;
 
   /// Lab rows the user left unresolved on review (v21): kept with the
   /// record and shown only on it. Never in [labResults], so Test Results,
@@ -289,7 +298,12 @@ class NewDocumentMetadata {
     this.sharedFileConfirmed = false,
     this.unresolvedLabResults = const [],
     this.fieldReviews = const [],
+    this.verificationStatus,
   });
+
+  /// Cloud check state to save (v22); null keeps the saved one (editing)
+  /// or leaves it "not checked".
+  final DocumentVerificationStatus? verificationStatus;
 
   /// Lab rows the user left unresolved (saved with approved = false). (v21)
   final List<LabResult> unresolvedLabResults;

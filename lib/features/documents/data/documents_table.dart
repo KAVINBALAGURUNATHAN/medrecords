@@ -157,6 +157,15 @@ class Documents extends Table {
   /// saved before v18 or a date read without a label. Never inferred from
   /// the document type.
   TextColumn get documentDateKind => text().nullable()();
+
+  // ---- v22 ----
+
+  /// Cloud check of the record (DocumentVerificationStatus.dbValue); null
+  /// for records saved before v22 (not checked; never sent automatically).
+  TextColumn get verificationStatus => text().nullable()();
+
+  /// When the cloud check last finished (appNow), or null.
+  DateTimeColumn get verifiedAt => dateTime().nullable()();
 }
 
 @DataClassName('LabResultRow')
@@ -428,8 +437,65 @@ class FieldReviews extends Table {
   DateTimeColumn get decidedAt => dateTime().nullable()();
   DateTimeColumn get createdAt => dateTime()();
 
+  /// Where the value (or the cloud's reading) is on its page:
+  /// {"page": n, "box": [x0, y0, x1, y1]} in 0-1000 (v22); null if unknown.
+  TextColumn get region => text().nullable()();
+
   @override
   List<Set<Column>> get uniqueKeys => [
         {documentId, fieldKey},
+      ];
+}
+
+/// Cloud check of one page (v22): both the queue (status pending /
+/// running / failed, attempts) and the cache (a page with the same
+/// [pageHash], [pipelineVersion] and [scope] is never sent again). The
+/// result holds what cloud AI read on the page (medical content, in the
+/// encrypted database only; identifiers redacted). Rows go with their
+/// record.
+@DataClassName('PageVerificationRow')
+@TableIndex(name: 'page_verifications_document_id_idx', columns: {#documentId})
+@TableIndex(name: 'page_verifications_cache_idx', columns: {#pageHash, #pipelineVersion})
+class PageVerifications extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get documentId =>
+      integer().references(Documents, #id, onDelete: KeyAction.cascade)();
+
+  /// 1-based page of the record.
+  IntColumn get page => integer()();
+
+  /// SHA-256 of the page's source (the photo file, or the PDF file plus
+  /// page number).
+  TextColumn get pageHash => text()();
+  IntColumn get pipelineVersion => integer()();
+
+  /// 'page', or 'regions:' plus what was asked (PagePlan.signature).
+  TextColumn get scope => text()();
+
+  /// VerificationMode.dbValue the plan was made with.
+  TextColumn get mode => text()();
+
+  /// pending / running / done / failed.
+  TextColumn get status => text()();
+  IntColumn get attempts => integer().withDefault(const Constant(0))();
+
+  /// VerificationFailure.code of the last failure (value-free).
+  TextColumn get errorCode => text().nullable()();
+
+  /// Model id the service reported.
+  TextColumn get model => text().nullable()();
+
+  /// PageCheck JSON once done.
+  TextColumn get resultJson => text().nullable()();
+
+  /// What was asked (PagePlan targets JSON), so a pending page can be
+  /// sent later without planning again.
+  TextColumn get targetsJson => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+        {documentId, page, pipelineVersion, scope},
       ];
 }

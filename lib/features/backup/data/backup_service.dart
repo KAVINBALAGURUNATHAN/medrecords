@@ -401,6 +401,9 @@ class BackupService {
           if (cols.isEmpty) continue;
           await _db.customStatement('INSERT INTO main."$t" ($cols) SELECT $cols FROM mr_restore."$t"');
         }
+        // A cloud check that was running when the backup was made is sent
+        // again (v22); finished results are kept as the cache.
+        await _db.customStatement("UPDATE main.page_verifications SET status = 'pending' WHERE status = 'running'");
       });
     } finally {
       await _db.customStatement('DETACH DATABASE mr_restore');

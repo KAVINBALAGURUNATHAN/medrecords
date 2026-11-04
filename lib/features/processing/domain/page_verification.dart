@@ -2,6 +2,8 @@ import 'dart:typed_data';
 
 import 'page_quality.dart';
 
+export '../../documents/domain/verification_status.dart';
+
 /// Bump when OCR handling, the planner, the prompt or the reconciliation
 /// rules change in a way that makes earlier cloud checks stale: cached
 /// results of an older version are never reused.
@@ -25,36 +27,6 @@ enum VerificationMode {
   final String dbValue;
 
   static VerificationMode fromDb(String? v) => values.where((m) => m.dbValue == v).firstOrNull ?? balanced;
-}
-
-/// Cloud check state of a whole record (documents.verification_status).
-enum DocumentVerificationStatus {
-  /// Saved before the cloud check existed (null in the database).
-  notChecked('not_checked'),
-
-  /// Nothing needed the cloud: text from a PDF (exact), or the phone's
-  /// checks found nothing to ask about.
-  locallyChecked('locally_checked'),
-
-  /// Waiting to be sent (skipped, timed out, or the app was closed).
-  pending('pending'),
-
-  /// Checked by cloud AI (which is not a guarantee that every value is
-  /// right).
-  cloudChecked('cloud_checked'),
-
-  /// Tried and failed (after retries); values stay as checked on the phone.
-  failed('verification_failed'),
-
-  /// This version of the app has no cloud service.
-  unavailable('cloud_unavailable');
-
-  const DocumentVerificationStatus(this.dbValue);
-
-  final String dbValue;
-
-  static DocumentVerificationStatus fromDb(String? v) =>
-      values.where((s) => s.dbValue == v).firstOrNull ?? notChecked;
 }
 
 /// One OCR row as sent: [id] is "p{page}r{index}".
@@ -81,7 +53,7 @@ class OcrRowRef {
 
 /// A value of the record to check on a page image.
 class FieldTarget {
-  const FieldTarget({required this.fieldKey, required this.value, this.rowId, this.critical = false});
+  const FieldTarget({required this.fieldKey, required this.value, this.rowId, this.critical = false, this.rowText});
 
   final String fieldKey;
 
@@ -94,6 +66,12 @@ class FieldTarget {
   /// Lab value/unit/range/name, medicine, dates, diagnosis, allergies,
   /// instructions: cloud readings are only suggestions for the user.
   final bool critical;
+
+  /// The OCR row's text (for comparing with what the image shows); not sent.
+  final String? rowText;
+
+  FieldTarget withRowText(String text) =>
+      FieldTarget(fieldKey: fieldKey, value: value, rowId: rowId, critical: critical, rowText: text);
 
   Map<String, Object?> toJson() => {'field_key': fieldKey, 'value': value, 'row': rowId};
 }

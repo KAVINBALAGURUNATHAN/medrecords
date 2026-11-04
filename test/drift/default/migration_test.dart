@@ -27,6 +27,7 @@ import 'generated/schema_v18.dart' as v18;
 import 'generated/schema_v19.dart' as v19;
 import 'generated/schema_v20.dart' as v20;
 import 'generated/schema_v21.dart' as v21;
+import 'generated/schema_v22.dart' as v22;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -1156,6 +1157,38 @@ void main() {
         expect(l.map((r) => (r.id, r.testName, r.value, r.unit, r.approved)),
             [(1, 'BUN', '15', 'mg/dL', 1), (2, 'Creatinine', '1.0', 'mg/dL', 1)]);
         expect(await newDb.select(newDb.fieldReviews).get(), isEmpty);
+      },
+    );
+  });
+  test('migration from v21 to v22: records stay not checked, reviews unchanged, no page checks', () async {
+    const docs = [
+      v21.DocumentsData(
+        id: 1, documentType: 'labReport', title: 'Synthetic KFT', filePath: 'medical_records/2026/10/k.pdf', //
+        fileKind: 'pdf', createdAt: 1790000000, extractedText: 'BUN 15 mg/dL',
+      ),
+    ];
+    const reviews = [
+      v21.FieldReviewsData(
+        id: 1, documentId: 1, fieldKey: 'lab:bun#0.value', status: 'user_verified', originalValue: '15', //
+        createdAt: 1790000000,
+      ),
+    ];
+    await verifier.testWithDataIntegrity(
+      oldVersion: 21,
+      newVersion: 22,
+      createOld: v21.DatabaseAtV21.new,
+      createNew: v22.DatabaseAtV22.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insertAll(oldDb.documents, docs);
+        batch.insertAll(oldDb.fieldReviews, reviews);
+      },
+      validateItems: (newDb) async {
+        final d = await newDb.select(newDb.documents).getSingle();
+        expect((d.title, d.extractedText, d.verificationStatus, d.verifiedAt), ('Synthetic KFT', 'BUN 15 mg/dL', null, null));
+        final r = await newDb.select(newDb.fieldReviews).getSingle();
+        expect((r.fieldKey, r.status, r.originalValue, r.region), ('lab:bun#0.value', 'user_verified', '15', null));
+        expect(await newDb.select(newDb.pageVerifications).get(), isEmpty);
       },
     );
   });

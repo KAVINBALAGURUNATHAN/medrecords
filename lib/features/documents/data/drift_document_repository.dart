@@ -19,6 +19,7 @@ import '../domain/follow_up.dart';
 import '../domain/hospital_identifiers.dart';
 import '../domain/medical_details.dart';
 import '../domain/medical_document.dart';
+import '../domain/verification_status.dart';
 
 class DriftDocumentRepository implements DocumentRepository, DocumentPagesRepository, UnassignedOwnerMatcher {
   DriftDocumentRepository(this._db, this._files);
@@ -317,6 +318,7 @@ class DriftDocumentRepository implements DocumentRepository, DocumentPagesReposi
                 personId: Value(metadata.personId),
                 hospitalId: Value(hospitalId),
                 createdAt: Value(now),
+                verificationStatus: Value(metadata.verificationStatus?.dbValue),
               ),
             );
         await _insertDetails(id, metadata);
@@ -403,6 +405,9 @@ class DriftDocumentRepository implements DocumentRepository, DocumentPagesReposi
               followUpIntervalUnit: Value(_followUpOf(metadata).intervalUnit?.dbValue),
               testsOrdered: Value(_blankToNull(metadata.testsOrdered)),
               personId: Value(metadata.personId),
+              verificationStatus: metadata.verificationStatus == null
+                  ? const Value.absent()
+                  : Value(metadata.verificationStatus!.dbValue),
             ),
           );
       // Details are replaced as a whole: the edited lists are the truth.
@@ -445,6 +450,7 @@ class DriftDocumentRepository implements DocumentRepository, DocumentPagesReposi
         userAction: Value(r.userAction?.dbValue),
         decidedAt: Value(r.decidedAt),
         createdAt: r.createdAt ?? now,
+        region: Value(r.region),
       );
       await _db.into(_db.fieldReviews).insert(
             row,
@@ -460,12 +466,20 @@ class DriftDocumentRepository implements DocumentRepository, DocumentPagesReposi
                 method: row.method,
                 userAction: row.userAction,
                 decidedAt: row.decidedAt,
+                region: row.region,
               ),
               target: [_db.fieldReviews.documentId, _db.fieldReviews.fieldKey],
             ),
           );
     }
   }
+
+  /// Records the cloud check state of record [documentId] (v22); [at]
+  /// is when a check finished (appNow), kept for cloudChecked and failed.
+  Future<void> setVerificationStatus(int documentId, DocumentVerificationStatus status, {DateTime? at}) =>
+      (_db.update(_db.documents)..where((d) => d.id.equals(documentId))).write(
+        DocumentsCompanion(verificationStatus: Value(status.dbValue), verifiedAt: Value(at)),
+      );
 
   /// The review trail of record [documentId], oldest first.
   Future<List<FieldReview>> fieldReviewsOf(int documentId) async => [
@@ -491,6 +505,7 @@ class DriftDocumentRepository implements DocumentRepository, DocumentPagesReposi
         userAction: FieldReviewAction.fromDb(r.userAction),
         decidedAt: r.decidedAt,
         createdAt: r.createdAt,
+        region: r.region,
       );
 
   Future<void> _insertDetails(int id, NewDocumentMetadata m) async {
@@ -1054,6 +1069,8 @@ class DriftDocumentRepository implements DocumentRepository, DocumentPagesReposi
             .where((e) => e.name == row.extractionEngine)
             .firstOrNull,
         contentHash: row.contentHash,
+        verificationStatus: DocumentVerificationStatus.fromDb(row.verificationStatus),
+        verifiedAt: row.verifiedAt,
         fileRef: row.filePath,
         fileKind: DocumentFileKind.values.byName(row.fileKind),
         createdAt: row.createdAt,

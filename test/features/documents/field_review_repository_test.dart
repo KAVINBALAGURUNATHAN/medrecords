@@ -174,6 +174,10 @@ void main() {
       FieldReviewStatus.autoCorrected,
       FieldReviewStatus.userVerified,
       FieldReviewStatus.userCorrected,
+      // v22: checked by cloud AI, or checked on the phone when the cloud
+      // check failed (shown as such; never "verified by the user").
+      FieldReviewStatus.geminiVerified,
+      FieldReviewStatus.verificationFailed,
     ]);
   });
 

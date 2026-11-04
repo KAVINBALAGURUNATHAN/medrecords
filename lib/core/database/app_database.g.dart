@@ -1586,6 +1586,28 @@ class $DocumentsTable extends Documents
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _verificationStatusMeta =
+      const VerificationMeta('verificationStatus');
+  @override
+  late final GeneratedColumn<String> verificationStatus =
+      GeneratedColumn<String>(
+        'verification_status',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _verifiedAtMeta = const VerificationMeta(
+    'verifiedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> verifiedAt = GeneratedColumn<DateTime>(
+    'verified_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1624,6 +1646,8 @@ class $DocumentsTable extends Documents
     hospitalId,
     hospitalVisitId,
     documentDateKind,
+    verificationStatus,
+    verifiedAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1915,6 +1939,21 @@ class $DocumentsTable extends Documents
         ),
       );
     }
+    if (data.containsKey('verification_status')) {
+      context.handle(
+        _verificationStatusMeta,
+        verificationStatus.isAcceptableOrUnknown(
+          data['verification_status']!,
+          _verificationStatusMeta,
+        ),
+      );
+    }
+    if (data.containsKey('verified_at')) {
+      context.handle(
+        _verifiedAtMeta,
+        verifiedAt.isAcceptableOrUnknown(data['verified_at']!, _verifiedAtMeta),
+      );
+    }
     return context;
   }
 
@@ -2068,6 +2107,14 @@ class $DocumentsTable extends Documents
         DriftSqlType.string,
         data['${effectivePrefix}document_date_kind'],
       ),
+      verificationStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}verification_status'],
+      ),
+      verifiedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}verified_at'],
+      ),
     );
   }
 
@@ -2186,6 +2233,13 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
   /// saved before v18 or a date read without a label. Never inferred from
   /// the document type.
   final String? documentDateKind;
+
+  /// Cloud check of the record (DocumentVerificationStatus.dbValue); null
+  /// for records saved before v22 (not checked; never sent automatically).
+  final String? verificationStatus;
+
+  /// When the cloud check last finished (appNow), or null.
+  final DateTime? verifiedAt;
   const DocumentRow({
     required this.id,
     required this.documentType,
@@ -2223,6 +2277,8 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
     this.hospitalId,
     this.hospitalVisitId,
     this.documentDateKind,
+    this.verificationStatus,
+    this.verifiedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2322,6 +2378,12 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
     }
     if (!nullToAbsent || documentDateKind != null) {
       map['document_date_kind'] = Variable<String>(documentDateKind);
+    }
+    if (!nullToAbsent || verificationStatus != null) {
+      map['verification_status'] = Variable<String>(verificationStatus);
+    }
+    if (!nullToAbsent || verifiedAt != null) {
+      map['verified_at'] = Variable<DateTime>(verifiedAt);
     }
     return map;
   }
@@ -2424,6 +2486,12 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
       documentDateKind: documentDateKind == null && nullToAbsent
           ? const Value.absent()
           : Value(documentDateKind),
+      verificationStatus: verificationStatus == null && nullToAbsent
+          ? const Value.absent()
+          : Value(verificationStatus),
+      verifiedAt: verifiedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(verifiedAt),
     );
   }
 
@@ -2477,6 +2545,10 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
       hospitalId: serializer.fromJson<int?>(json['hospitalId']),
       hospitalVisitId: serializer.fromJson<int?>(json['hospitalVisitId']),
       documentDateKind: serializer.fromJson<String?>(json['documentDateKind']),
+      verificationStatus: serializer.fromJson<String?>(
+        json['verificationStatus'],
+      ),
+      verifiedAt: serializer.fromJson<DateTime?>(json['verifiedAt']),
     );
   }
   @override
@@ -2519,6 +2591,8 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
       'hospitalId': serializer.toJson<int?>(hospitalId),
       'hospitalVisitId': serializer.toJson<int?>(hospitalVisitId),
       'documentDateKind': serializer.toJson<String?>(documentDateKind),
+      'verificationStatus': serializer.toJson<String?>(verificationStatus),
+      'verifiedAt': serializer.toJson<DateTime?>(verifiedAt),
     };
   }
 
@@ -2559,6 +2633,8 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
     Value<int?> hospitalId = const Value.absent(),
     Value<int?> hospitalVisitId = const Value.absent(),
     Value<String?> documentDateKind = const Value.absent(),
+    Value<String?> verificationStatus = const Value.absent(),
+    Value<DateTime?> verifiedAt = const Value.absent(),
   }) => DocumentRow(
     id: id ?? this.id,
     documentType: documentType ?? this.documentType,
@@ -2618,6 +2694,10 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
     documentDateKind: documentDateKind.present
         ? documentDateKind.value
         : this.documentDateKind,
+    verificationStatus: verificationStatus.present
+        ? verificationStatus.value
+        : this.verificationStatus,
+    verifiedAt: verifiedAt.present ? verifiedAt.value : this.verifiedAt,
   );
   DocumentRow copyWithCompanion(DocumentsCompanion data) {
     return DocumentRow(
@@ -2707,6 +2787,12 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
       documentDateKind: data.documentDateKind.present
           ? data.documentDateKind.value
           : this.documentDateKind,
+      verificationStatus: data.verificationStatus.present
+          ? data.verificationStatus.value
+          : this.verificationStatus,
+      verifiedAt: data.verifiedAt.present
+          ? data.verifiedAt.value
+          : this.verifiedAt,
     );
   }
 
@@ -2748,7 +2834,9 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
           ..write('followUpIntervalUnit: $followUpIntervalUnit, ')
           ..write('hospitalId: $hospitalId, ')
           ..write('hospitalVisitId: $hospitalVisitId, ')
-          ..write('documentDateKind: $documentDateKind')
+          ..write('documentDateKind: $documentDateKind, ')
+          ..write('verificationStatus: $verificationStatus, ')
+          ..write('verifiedAt: $verifiedAt')
           ..write(')'))
         .toString();
   }
@@ -2791,6 +2879,8 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
     hospitalId,
     hospitalVisitId,
     documentDateKind,
+    verificationStatus,
+    verifiedAt,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -2831,7 +2921,9 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
           other.followUpIntervalUnit == this.followUpIntervalUnit &&
           other.hospitalId == this.hospitalId &&
           other.hospitalVisitId == this.hospitalVisitId &&
-          other.documentDateKind == this.documentDateKind);
+          other.documentDateKind == this.documentDateKind &&
+          other.verificationStatus == this.verificationStatus &&
+          other.verifiedAt == this.verifiedAt);
 }
 
 class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
@@ -2871,6 +2963,8 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
   final Value<int?> hospitalId;
   final Value<int?> hospitalVisitId;
   final Value<String?> documentDateKind;
+  final Value<String?> verificationStatus;
+  final Value<DateTime?> verifiedAt;
   const DocumentsCompanion({
     this.id = const Value.absent(),
     this.documentType = const Value.absent(),
@@ -2908,6 +3002,8 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
     this.hospitalId = const Value.absent(),
     this.hospitalVisitId = const Value.absent(),
     this.documentDateKind = const Value.absent(),
+    this.verificationStatus = const Value.absent(),
+    this.verifiedAt = const Value.absent(),
   });
   DocumentsCompanion.insert({
     this.id = const Value.absent(),
@@ -2946,6 +3042,8 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
     this.hospitalId = const Value.absent(),
     this.hospitalVisitId = const Value.absent(),
     this.documentDateKind = const Value.absent(),
+    this.verificationStatus = const Value.absent(),
+    this.verifiedAt = const Value.absent(),
   }) : documentType = Value(documentType),
        title = Value(title),
        filePath = Value(filePath),
@@ -2987,6 +3085,8 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
     Expression<int>? hospitalId,
     Expression<int>? hospitalVisitId,
     Expression<String>? documentDateKind,
+    Expression<String>? verificationStatus,
+    Expression<DateTime>? verifiedAt,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -3028,6 +3128,8 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
       if (hospitalId != null) 'hospital_id': hospitalId,
       if (hospitalVisitId != null) 'hospital_visit_id': hospitalVisitId,
       if (documentDateKind != null) 'document_date_kind': documentDateKind,
+      if (verificationStatus != null) 'verification_status': verificationStatus,
+      if (verifiedAt != null) 'verified_at': verifiedAt,
     });
   }
 
@@ -3068,6 +3170,8 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
     Value<int?>? hospitalId,
     Value<int?>? hospitalVisitId,
     Value<String?>? documentDateKind,
+    Value<String?>? verificationStatus,
+    Value<DateTime?>? verifiedAt,
   }) {
     return DocumentsCompanion(
       id: id ?? this.id,
@@ -3107,6 +3211,8 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
       hospitalId: hospitalId ?? this.hospitalId,
       hospitalVisitId: hospitalVisitId ?? this.hospitalVisitId,
       documentDateKind: documentDateKind ?? this.documentDateKind,
+      verificationStatus: verificationStatus ?? this.verificationStatus,
+      verifiedAt: verifiedAt ?? this.verifiedAt,
     );
   }
 
@@ -3227,6 +3333,12 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
     if (documentDateKind.present) {
       map['document_date_kind'] = Variable<String>(documentDateKind.value);
     }
+    if (verificationStatus.present) {
+      map['verification_status'] = Variable<String>(verificationStatus.value);
+    }
+    if (verifiedAt.present) {
+      map['verified_at'] = Variable<DateTime>(verifiedAt.value);
+    }
     return map;
   }
 
@@ -3268,7 +3380,9 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
           ..write('followUpIntervalUnit: $followUpIntervalUnit, ')
           ..write('hospitalId: $hospitalId, ')
           ..write('hospitalVisitId: $hospitalVisitId, ')
-          ..write('documentDateKind: $documentDateKind')
+          ..write('documentDateKind: $documentDateKind, ')
+          ..write('verificationStatus: $verificationStatus, ')
+          ..write('verifiedAt: $verifiedAt')
           ..write(')'))
         .toString();
   }
@@ -12166,6 +12280,15 @@ class $FieldReviewsTable extends FieldReviews
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _regionMeta = const VerificationMeta('region');
+  @override
+  late final GeneratedColumn<String> region = GeneratedColumn<String>(
+    'region',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -12183,6 +12306,7 @@ class $FieldReviewsTable extends FieldReviews
     userAction,
     decidedAt,
     createdAt,
+    region,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -12303,6 +12427,12 @@ class $FieldReviewsTable extends FieldReviews
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
+    if (data.containsKey('region')) {
+      context.handle(
+        _regionMeta,
+        region.isAcceptableOrUnknown(data['region']!, _regionMeta),
+      );
+    }
     return context;
   }
 
@@ -12376,6 +12506,10 @@ class $FieldReviewsTable extends FieldReviews
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
       )!,
+      region: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}region'],
+      ),
     );
   }
 
@@ -12418,6 +12552,10 @@ class FieldReviewRow extends DataClass implements Insertable<FieldReviewRow> {
   final String? userAction;
   final DateTime? decidedAt;
   final DateTime createdAt;
+
+  /// Where the value (or the cloud's reading) is on its page:
+  /// {"page": n, "box": [x0, y0, x1, y1]} in 0-1000 (v22); null if unknown.
+  final String? region;
   const FieldReviewRow({
     required this.id,
     required this.documentId,
@@ -12434,6 +12572,7 @@ class FieldReviewRow extends DataClass implements Insertable<FieldReviewRow> {
     this.userAction,
     this.decidedAt,
     required this.createdAt,
+    this.region,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -12473,6 +12612,9 @@ class FieldReviewRow extends DataClass implements Insertable<FieldReviewRow> {
       map['decided_at'] = Variable<DateTime>(decidedAt);
     }
     map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || region != null) {
+      map['region'] = Variable<String>(region);
+    }
     return map;
   }
 
@@ -12511,6 +12653,9 @@ class FieldReviewRow extends DataClass implements Insertable<FieldReviewRow> {
           ? const Value.absent()
           : Value(decidedAt),
       createdAt: Value(createdAt),
+      region: region == null && nullToAbsent
+          ? const Value.absent()
+          : Value(region),
     );
   }
 
@@ -12535,6 +12680,7 @@ class FieldReviewRow extends DataClass implements Insertable<FieldReviewRow> {
       userAction: serializer.fromJson<String?>(json['userAction']),
       decidedAt: serializer.fromJson<DateTime?>(json['decidedAt']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      region: serializer.fromJson<String?>(json['region']),
     );
   }
   @override
@@ -12556,6 +12702,7 @@ class FieldReviewRow extends DataClass implements Insertable<FieldReviewRow> {
       'userAction': serializer.toJson<String?>(userAction),
       'decidedAt': serializer.toJson<DateTime?>(decidedAt),
       'createdAt': serializer.toJson<DateTime>(createdAt),
+      'region': serializer.toJson<String?>(region),
     };
   }
 
@@ -12575,6 +12722,7 @@ class FieldReviewRow extends DataClass implements Insertable<FieldReviewRow> {
     Value<String?> userAction = const Value.absent(),
     Value<DateTime?> decidedAt = const Value.absent(),
     DateTime? createdAt,
+    Value<String?> region = const Value.absent(),
   }) => FieldReviewRow(
     id: id ?? this.id,
     documentId: documentId ?? this.documentId,
@@ -12597,6 +12745,7 @@ class FieldReviewRow extends DataClass implements Insertable<FieldReviewRow> {
     userAction: userAction.present ? userAction.value : this.userAction,
     decidedAt: decidedAt.present ? decidedAt.value : this.decidedAt,
     createdAt: createdAt ?? this.createdAt,
+    region: region.present ? region.value : this.region,
   );
   FieldReviewRow copyWithCompanion(FieldReviewsCompanion data) {
     return FieldReviewRow(
@@ -12629,6 +12778,7 @@ class FieldReviewRow extends DataClass implements Insertable<FieldReviewRow> {
           : this.userAction,
       decidedAt: data.decidedAt.present ? data.decidedAt.value : this.decidedAt,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      region: data.region.present ? data.region.value : this.region,
     );
   }
 
@@ -12649,7 +12799,8 @@ class FieldReviewRow extends DataClass implements Insertable<FieldReviewRow> {
           ..write('method: $method, ')
           ..write('userAction: $userAction, ')
           ..write('decidedAt: $decidedAt, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('region: $region')
           ..write(')'))
         .toString();
   }
@@ -12671,6 +12822,7 @@ class FieldReviewRow extends DataClass implements Insertable<FieldReviewRow> {
     userAction,
     decidedAt,
     createdAt,
+    region,
   );
   @override
   bool operator ==(Object other) =>
@@ -12690,7 +12842,8 @@ class FieldReviewRow extends DataClass implements Insertable<FieldReviewRow> {
           other.method == this.method &&
           other.userAction == this.userAction &&
           other.decidedAt == this.decidedAt &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.region == this.region);
 }
 
 class FieldReviewsCompanion extends UpdateCompanion<FieldReviewRow> {
@@ -12709,6 +12862,7 @@ class FieldReviewsCompanion extends UpdateCompanion<FieldReviewRow> {
   final Value<String?> userAction;
   final Value<DateTime?> decidedAt;
   final Value<DateTime> createdAt;
+  final Value<String?> region;
   const FieldReviewsCompanion({
     this.id = const Value.absent(),
     this.documentId = const Value.absent(),
@@ -12725,6 +12879,7 @@ class FieldReviewsCompanion extends UpdateCompanion<FieldReviewRow> {
     this.userAction = const Value.absent(),
     this.decidedAt = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.region = const Value.absent(),
   });
   FieldReviewsCompanion.insert({
     this.id = const Value.absent(),
@@ -12742,6 +12897,7 @@ class FieldReviewsCompanion extends UpdateCompanion<FieldReviewRow> {
     this.userAction = const Value.absent(),
     this.decidedAt = const Value.absent(),
     required DateTime createdAt,
+    this.region = const Value.absent(),
   }) : documentId = Value(documentId),
        fieldKey = Value(fieldKey),
        status = Value(status),
@@ -12762,6 +12918,7 @@ class FieldReviewsCompanion extends UpdateCompanion<FieldReviewRow> {
     Expression<String>? userAction,
     Expression<DateTime>? decidedAt,
     Expression<DateTime>? createdAt,
+    Expression<String>? region,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -12779,6 +12936,7 @@ class FieldReviewsCompanion extends UpdateCompanion<FieldReviewRow> {
       if (userAction != null) 'user_action': userAction,
       if (decidedAt != null) 'decided_at': decidedAt,
       if (createdAt != null) 'created_at': createdAt,
+      if (region != null) 'region': region,
     });
   }
 
@@ -12798,6 +12956,7 @@ class FieldReviewsCompanion extends UpdateCompanion<FieldReviewRow> {
     Value<String?>? userAction,
     Value<DateTime?>? decidedAt,
     Value<DateTime>? createdAt,
+    Value<String?>? region,
   }) {
     return FieldReviewsCompanion(
       id: id ?? this.id,
@@ -12815,6 +12974,7 @@ class FieldReviewsCompanion extends UpdateCompanion<FieldReviewRow> {
       userAction: userAction ?? this.userAction,
       decidedAt: decidedAt ?? this.decidedAt,
       createdAt: createdAt ?? this.createdAt,
+      region: region ?? this.region,
     );
   }
 
@@ -12866,6 +13026,9 @@ class FieldReviewsCompanion extends UpdateCompanion<FieldReviewRow> {
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
+    if (region.present) {
+      map['region'] = Variable<String>(region.value);
+    }
     return map;
   }
 
@@ -12886,7 +13049,880 @@ class FieldReviewsCompanion extends UpdateCompanion<FieldReviewRow> {
           ..write('method: $method, ')
           ..write('userAction: $userAction, ')
           ..write('decidedAt: $decidedAt, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('region: $region')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $PageVerificationsTable extends PageVerifications
+    with TableInfo<$PageVerificationsTable, PageVerificationRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PageVerificationsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _documentIdMeta = const VerificationMeta(
+    'documentId',
+  );
+  @override
+  late final GeneratedColumn<int> documentId = GeneratedColumn<int>(
+    'document_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES documents (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _pageMeta = const VerificationMeta('page');
+  @override
+  late final GeneratedColumn<int> page = GeneratedColumn<int>(
+    'page',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pageHashMeta = const VerificationMeta(
+    'pageHash',
+  );
+  @override
+  late final GeneratedColumn<String> pageHash = GeneratedColumn<String>(
+    'page_hash',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pipelineVersionMeta = const VerificationMeta(
+    'pipelineVersion',
+  );
+  @override
+  late final GeneratedColumn<int> pipelineVersion = GeneratedColumn<int>(
+    'pipeline_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _scopeMeta = const VerificationMeta('scope');
+  @override
+  late final GeneratedColumn<String> scope = GeneratedColumn<String>(
+    'scope',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _modeMeta = const VerificationMeta('mode');
+  @override
+  late final GeneratedColumn<String> mode = GeneratedColumn<String>(
+    'mode',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _attemptsMeta = const VerificationMeta(
+    'attempts',
+  );
+  @override
+  late final GeneratedColumn<int> attempts = GeneratedColumn<int>(
+    'attempts',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _errorCodeMeta = const VerificationMeta(
+    'errorCode',
+  );
+  @override
+  late final GeneratedColumn<String> errorCode = GeneratedColumn<String>(
+    'error_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _modelMeta = const VerificationMeta('model');
+  @override
+  late final GeneratedColumn<String> model = GeneratedColumn<String>(
+    'model',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _resultJsonMeta = const VerificationMeta(
+    'resultJson',
+  );
+  @override
+  late final GeneratedColumn<String> resultJson = GeneratedColumn<String>(
+    'result_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _targetsJsonMeta = const VerificationMeta(
+    'targetsJson',
+  );
+  @override
+  late final GeneratedColumn<String> targetsJson = GeneratedColumn<String>(
+    'targets_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    documentId,
+    page,
+    pageHash,
+    pipelineVersion,
+    scope,
+    mode,
+    status,
+    attempts,
+    errorCode,
+    model,
+    resultJson,
+    targetsJson,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'page_verifications';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PageVerificationRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('document_id')) {
+      context.handle(
+        _documentIdMeta,
+        documentId.isAcceptableOrUnknown(data['document_id']!, _documentIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_documentIdMeta);
+    }
+    if (data.containsKey('page')) {
+      context.handle(
+        _pageMeta,
+        page.isAcceptableOrUnknown(data['page']!, _pageMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_pageMeta);
+    }
+    if (data.containsKey('page_hash')) {
+      context.handle(
+        _pageHashMeta,
+        pageHash.isAcceptableOrUnknown(data['page_hash']!, _pageHashMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_pageHashMeta);
+    }
+    if (data.containsKey('pipeline_version')) {
+      context.handle(
+        _pipelineVersionMeta,
+        pipelineVersion.isAcceptableOrUnknown(
+          data['pipeline_version']!,
+          _pipelineVersionMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_pipelineVersionMeta);
+    }
+    if (data.containsKey('scope')) {
+      context.handle(
+        _scopeMeta,
+        scope.isAcceptableOrUnknown(data['scope']!, _scopeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_scopeMeta);
+    }
+    if (data.containsKey('mode')) {
+      context.handle(
+        _modeMeta,
+        mode.isAcceptableOrUnknown(data['mode']!, _modeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_modeMeta);
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    if (data.containsKey('attempts')) {
+      context.handle(
+        _attemptsMeta,
+        attempts.isAcceptableOrUnknown(data['attempts']!, _attemptsMeta),
+      );
+    }
+    if (data.containsKey('error_code')) {
+      context.handle(
+        _errorCodeMeta,
+        errorCode.isAcceptableOrUnknown(data['error_code']!, _errorCodeMeta),
+      );
+    }
+    if (data.containsKey('model')) {
+      context.handle(
+        _modelMeta,
+        model.isAcceptableOrUnknown(data['model']!, _modelMeta),
+      );
+    }
+    if (data.containsKey('result_json')) {
+      context.handle(
+        _resultJsonMeta,
+        resultJson.isAcceptableOrUnknown(data['result_json']!, _resultJsonMeta),
+      );
+    }
+    if (data.containsKey('targets_json')) {
+      context.handle(
+        _targetsJsonMeta,
+        targetsJson.isAcceptableOrUnknown(
+          data['targets_json']!,
+          _targetsJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {documentId, page, pipelineVersion, scope},
+  ];
+  @override
+  PageVerificationRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PageVerificationRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      documentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}document_id'],
+      )!,
+      page: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}page'],
+      )!,
+      pageHash: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}page_hash'],
+      )!,
+      pipelineVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}pipeline_version'],
+      )!,
+      scope: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}scope'],
+      )!,
+      mode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}mode'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      attempts: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}attempts'],
+      )!,
+      errorCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}error_code'],
+      ),
+      model: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}model'],
+      ),
+      resultJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}result_json'],
+      ),
+      targetsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}targets_json'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $PageVerificationsTable createAlias(String alias) {
+    return $PageVerificationsTable(attachedDatabase, alias);
+  }
+}
+
+class PageVerificationRow extends DataClass
+    implements Insertable<PageVerificationRow> {
+  final int id;
+  final int documentId;
+
+  /// 1-based page of the record.
+  final int page;
+
+  /// SHA-256 of the page's source (the photo file, or the PDF file plus
+  /// page number).
+  final String pageHash;
+  final int pipelineVersion;
+
+  /// 'page', or 'regions:<what was asked>' (PagePlan.signature).
+  final String scope;
+
+  /// VerificationMode.dbValue the plan was made with.
+  final String mode;
+
+  /// pending / running / done / failed.
+  final String status;
+  final int attempts;
+
+  /// VerificationFailure.code of the last failure (value-free).
+  final String? errorCode;
+
+  /// Model id the service reported.
+  final String? model;
+
+  /// PageCheck JSON once done.
+  final String? resultJson;
+
+  /// What was asked (PagePlan targets JSON), so a pending page can be
+  /// sent later without planning again.
+  final String? targetsJson;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const PageVerificationRow({
+    required this.id,
+    required this.documentId,
+    required this.page,
+    required this.pageHash,
+    required this.pipelineVersion,
+    required this.scope,
+    required this.mode,
+    required this.status,
+    required this.attempts,
+    this.errorCode,
+    this.model,
+    this.resultJson,
+    this.targetsJson,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['document_id'] = Variable<int>(documentId);
+    map['page'] = Variable<int>(page);
+    map['page_hash'] = Variable<String>(pageHash);
+    map['pipeline_version'] = Variable<int>(pipelineVersion);
+    map['scope'] = Variable<String>(scope);
+    map['mode'] = Variable<String>(mode);
+    map['status'] = Variable<String>(status);
+    map['attempts'] = Variable<int>(attempts);
+    if (!nullToAbsent || errorCode != null) {
+      map['error_code'] = Variable<String>(errorCode);
+    }
+    if (!nullToAbsent || model != null) {
+      map['model'] = Variable<String>(model);
+    }
+    if (!nullToAbsent || resultJson != null) {
+      map['result_json'] = Variable<String>(resultJson);
+    }
+    if (!nullToAbsent || targetsJson != null) {
+      map['targets_json'] = Variable<String>(targetsJson);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  PageVerificationsCompanion toCompanion(bool nullToAbsent) {
+    return PageVerificationsCompanion(
+      id: Value(id),
+      documentId: Value(documentId),
+      page: Value(page),
+      pageHash: Value(pageHash),
+      pipelineVersion: Value(pipelineVersion),
+      scope: Value(scope),
+      mode: Value(mode),
+      status: Value(status),
+      attempts: Value(attempts),
+      errorCode: errorCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(errorCode),
+      model: model == null && nullToAbsent
+          ? const Value.absent()
+          : Value(model),
+      resultJson: resultJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(resultJson),
+      targetsJson: targetsJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(targetsJson),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory PageVerificationRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PageVerificationRow(
+      id: serializer.fromJson<int>(json['id']),
+      documentId: serializer.fromJson<int>(json['documentId']),
+      page: serializer.fromJson<int>(json['page']),
+      pageHash: serializer.fromJson<String>(json['pageHash']),
+      pipelineVersion: serializer.fromJson<int>(json['pipelineVersion']),
+      scope: serializer.fromJson<String>(json['scope']),
+      mode: serializer.fromJson<String>(json['mode']),
+      status: serializer.fromJson<String>(json['status']),
+      attempts: serializer.fromJson<int>(json['attempts']),
+      errorCode: serializer.fromJson<String?>(json['errorCode']),
+      model: serializer.fromJson<String?>(json['model']),
+      resultJson: serializer.fromJson<String?>(json['resultJson']),
+      targetsJson: serializer.fromJson<String?>(json['targetsJson']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'documentId': serializer.toJson<int>(documentId),
+      'page': serializer.toJson<int>(page),
+      'pageHash': serializer.toJson<String>(pageHash),
+      'pipelineVersion': serializer.toJson<int>(pipelineVersion),
+      'scope': serializer.toJson<String>(scope),
+      'mode': serializer.toJson<String>(mode),
+      'status': serializer.toJson<String>(status),
+      'attempts': serializer.toJson<int>(attempts),
+      'errorCode': serializer.toJson<String?>(errorCode),
+      'model': serializer.toJson<String?>(model),
+      'resultJson': serializer.toJson<String?>(resultJson),
+      'targetsJson': serializer.toJson<String?>(targetsJson),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  PageVerificationRow copyWith({
+    int? id,
+    int? documentId,
+    int? page,
+    String? pageHash,
+    int? pipelineVersion,
+    String? scope,
+    String? mode,
+    String? status,
+    int? attempts,
+    Value<String?> errorCode = const Value.absent(),
+    Value<String?> model = const Value.absent(),
+    Value<String?> resultJson = const Value.absent(),
+    Value<String?> targetsJson = const Value.absent(),
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => PageVerificationRow(
+    id: id ?? this.id,
+    documentId: documentId ?? this.documentId,
+    page: page ?? this.page,
+    pageHash: pageHash ?? this.pageHash,
+    pipelineVersion: pipelineVersion ?? this.pipelineVersion,
+    scope: scope ?? this.scope,
+    mode: mode ?? this.mode,
+    status: status ?? this.status,
+    attempts: attempts ?? this.attempts,
+    errorCode: errorCode.present ? errorCode.value : this.errorCode,
+    model: model.present ? model.value : this.model,
+    resultJson: resultJson.present ? resultJson.value : this.resultJson,
+    targetsJson: targetsJson.present ? targetsJson.value : this.targetsJson,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  PageVerificationRow copyWithCompanion(PageVerificationsCompanion data) {
+    return PageVerificationRow(
+      id: data.id.present ? data.id.value : this.id,
+      documentId: data.documentId.present
+          ? data.documentId.value
+          : this.documentId,
+      page: data.page.present ? data.page.value : this.page,
+      pageHash: data.pageHash.present ? data.pageHash.value : this.pageHash,
+      pipelineVersion: data.pipelineVersion.present
+          ? data.pipelineVersion.value
+          : this.pipelineVersion,
+      scope: data.scope.present ? data.scope.value : this.scope,
+      mode: data.mode.present ? data.mode.value : this.mode,
+      status: data.status.present ? data.status.value : this.status,
+      attempts: data.attempts.present ? data.attempts.value : this.attempts,
+      errorCode: data.errorCode.present ? data.errorCode.value : this.errorCode,
+      model: data.model.present ? data.model.value : this.model,
+      resultJson: data.resultJson.present
+          ? data.resultJson.value
+          : this.resultJson,
+      targetsJson: data.targetsJson.present
+          ? data.targetsJson.value
+          : this.targetsJson,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PageVerificationRow(')
+          ..write('id: $id, ')
+          ..write('documentId: $documentId, ')
+          ..write('page: $page, ')
+          ..write('pageHash: $pageHash, ')
+          ..write('pipelineVersion: $pipelineVersion, ')
+          ..write('scope: $scope, ')
+          ..write('mode: $mode, ')
+          ..write('status: $status, ')
+          ..write('attempts: $attempts, ')
+          ..write('errorCode: $errorCode, ')
+          ..write('model: $model, ')
+          ..write('resultJson: $resultJson, ')
+          ..write('targetsJson: $targetsJson, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    documentId,
+    page,
+    pageHash,
+    pipelineVersion,
+    scope,
+    mode,
+    status,
+    attempts,
+    errorCode,
+    model,
+    resultJson,
+    targetsJson,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PageVerificationRow &&
+          other.id == this.id &&
+          other.documentId == this.documentId &&
+          other.page == this.page &&
+          other.pageHash == this.pageHash &&
+          other.pipelineVersion == this.pipelineVersion &&
+          other.scope == this.scope &&
+          other.mode == this.mode &&
+          other.status == this.status &&
+          other.attempts == this.attempts &&
+          other.errorCode == this.errorCode &&
+          other.model == this.model &&
+          other.resultJson == this.resultJson &&
+          other.targetsJson == this.targetsJson &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class PageVerificationsCompanion extends UpdateCompanion<PageVerificationRow> {
+  final Value<int> id;
+  final Value<int> documentId;
+  final Value<int> page;
+  final Value<String> pageHash;
+  final Value<int> pipelineVersion;
+  final Value<String> scope;
+  final Value<String> mode;
+  final Value<String> status;
+  final Value<int> attempts;
+  final Value<String?> errorCode;
+  final Value<String?> model;
+  final Value<String?> resultJson;
+  final Value<String?> targetsJson;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  const PageVerificationsCompanion({
+    this.id = const Value.absent(),
+    this.documentId = const Value.absent(),
+    this.page = const Value.absent(),
+    this.pageHash = const Value.absent(),
+    this.pipelineVersion = const Value.absent(),
+    this.scope = const Value.absent(),
+    this.mode = const Value.absent(),
+    this.status = const Value.absent(),
+    this.attempts = const Value.absent(),
+    this.errorCode = const Value.absent(),
+    this.model = const Value.absent(),
+    this.resultJson = const Value.absent(),
+    this.targetsJson = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  PageVerificationsCompanion.insert({
+    this.id = const Value.absent(),
+    required int documentId,
+    required int page,
+    required String pageHash,
+    required int pipelineVersion,
+    required String scope,
+    required String mode,
+    required String status,
+    this.attempts = const Value.absent(),
+    this.errorCode = const Value.absent(),
+    this.model = const Value.absent(),
+    this.resultJson = const Value.absent(),
+    this.targetsJson = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+  }) : documentId = Value(documentId),
+       page = Value(page),
+       pageHash = Value(pageHash),
+       pipelineVersion = Value(pipelineVersion),
+       scope = Value(scope),
+       mode = Value(mode),
+       status = Value(status),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<PageVerificationRow> custom({
+    Expression<int>? id,
+    Expression<int>? documentId,
+    Expression<int>? page,
+    Expression<String>? pageHash,
+    Expression<int>? pipelineVersion,
+    Expression<String>? scope,
+    Expression<String>? mode,
+    Expression<String>? status,
+    Expression<int>? attempts,
+    Expression<String>? errorCode,
+    Expression<String>? model,
+    Expression<String>? resultJson,
+    Expression<String>? targetsJson,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (documentId != null) 'document_id': documentId,
+      if (page != null) 'page': page,
+      if (pageHash != null) 'page_hash': pageHash,
+      if (pipelineVersion != null) 'pipeline_version': pipelineVersion,
+      if (scope != null) 'scope': scope,
+      if (mode != null) 'mode': mode,
+      if (status != null) 'status': status,
+      if (attempts != null) 'attempts': attempts,
+      if (errorCode != null) 'error_code': errorCode,
+      if (model != null) 'model': model,
+      if (resultJson != null) 'result_json': resultJson,
+      if (targetsJson != null) 'targets_json': targetsJson,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  PageVerificationsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? documentId,
+    Value<int>? page,
+    Value<String>? pageHash,
+    Value<int>? pipelineVersion,
+    Value<String>? scope,
+    Value<String>? mode,
+    Value<String>? status,
+    Value<int>? attempts,
+    Value<String?>? errorCode,
+    Value<String?>? model,
+    Value<String?>? resultJson,
+    Value<String?>? targetsJson,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+  }) {
+    return PageVerificationsCompanion(
+      id: id ?? this.id,
+      documentId: documentId ?? this.documentId,
+      page: page ?? this.page,
+      pageHash: pageHash ?? this.pageHash,
+      pipelineVersion: pipelineVersion ?? this.pipelineVersion,
+      scope: scope ?? this.scope,
+      mode: mode ?? this.mode,
+      status: status ?? this.status,
+      attempts: attempts ?? this.attempts,
+      errorCode: errorCode ?? this.errorCode,
+      model: model ?? this.model,
+      resultJson: resultJson ?? this.resultJson,
+      targetsJson: targetsJson ?? this.targetsJson,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (documentId.present) {
+      map['document_id'] = Variable<int>(documentId.value);
+    }
+    if (page.present) {
+      map['page'] = Variable<int>(page.value);
+    }
+    if (pageHash.present) {
+      map['page_hash'] = Variable<String>(pageHash.value);
+    }
+    if (pipelineVersion.present) {
+      map['pipeline_version'] = Variable<int>(pipelineVersion.value);
+    }
+    if (scope.present) {
+      map['scope'] = Variable<String>(scope.value);
+    }
+    if (mode.present) {
+      map['mode'] = Variable<String>(mode.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (attempts.present) {
+      map['attempts'] = Variable<int>(attempts.value);
+    }
+    if (errorCode.present) {
+      map['error_code'] = Variable<String>(errorCode.value);
+    }
+    if (model.present) {
+      map['model'] = Variable<String>(model.value);
+    }
+    if (resultJson.present) {
+      map['result_json'] = Variable<String>(resultJson.value);
+    }
+    if (targetsJson.present) {
+      map['targets_json'] = Variable<String>(targetsJson.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PageVerificationsCompanion(')
+          ..write('id: $id, ')
+          ..write('documentId: $documentId, ')
+          ..write('page: $page, ')
+          ..write('pageHash: $pageHash, ')
+          ..write('pipelineVersion: $pipelineVersion, ')
+          ..write('scope: $scope, ')
+          ..write('mode: $mode, ')
+          ..write('status: $status, ')
+          ..write('attempts: $attempts, ')
+          ..write('errorCode: $errorCode, ')
+          ..write('model: $model, ')
+          ..write('resultJson: $resultJson, ')
+          ..write('targetsJson: $targetsJson, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
   }
@@ -12919,6 +13955,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $DoseLogTable doseLog = $DoseLogTable(this);
   late final $DocumentPagesTable documentPages = $DocumentPagesTable(this);
   late final $FieldReviewsTable fieldReviews = $FieldReviewsTable(this);
+  late final $PageVerificationsTable pageVerifications =
+      $PageVerificationsTable(this);
   late final Index hospitalVisitsPersonIdIdx = Index(
     'hospital_visits_person_id_idx',
     'CREATE INDEX hospital_visits_person_id_idx ON hospital_visits (person_id)',
@@ -13023,6 +14061,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'field_reviews_document_id_idx',
     'CREATE INDEX field_reviews_document_id_idx ON field_reviews (document_id)',
   );
+  late final Index pageVerificationsDocumentIdIdx = Index(
+    'page_verifications_document_id_idx',
+    'CREATE INDEX page_verifications_document_id_idx ON page_verifications (document_id)',
+  );
+  late final Index pageVerificationsCacheIdx = Index(
+    'page_verifications_cache_idx',
+    'CREATE INDEX page_verifications_cache_idx ON page_verifications (page_hash, pipeline_version)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -13047,6 +14093,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     doseLog,
     documentPages,
     fieldReviews,
+    pageVerifications,
     hospitalVisitsPersonIdIdx,
     hospitalVisitsHospitalIdIdx,
     hospitalVisitsPersonDateIdx,
@@ -13073,6 +14120,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     doseLogPersonIdIdx,
     documentPagesDocumentIdIdx,
     fieldReviewsDocumentIdIdx,
+    pageVerificationsDocumentIdIdx,
+    pageVerificationsCacheIdx,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -13264,6 +14313,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('field_reviews', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'documents',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('page_verifications', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -15389,6 +16445,8 @@ typedef $$DocumentsTableCreateCompanionBuilder = DocumentsCompanion Function({
   Value<int?> hospitalId,
   Value<int?> hospitalVisitId,
   Value<String?> documentDateKind,
+  Value<String?> verificationStatus,
+  Value<DateTime?> verifiedAt,
 });
 typedef $$DocumentsTableUpdateCompanionBuilder = DocumentsCompanion Function({
   Value<int> id,
@@ -15427,6 +16485,8 @@ typedef $$DocumentsTableUpdateCompanionBuilder = DocumentsCompanion Function({
   Value<int?> hospitalId,
   Value<int?> hospitalVisitId,
   Value<String?> documentDateKind,
+  Value<String?> verificationStatus,
+  Value<DateTime?> verifiedAt,
 });
 
 final class $$DocumentsTableReferences
@@ -15725,6 +16785,27 @@ final class $$DocumentsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$PageVerificationsTable, List<PageVerificationRow>>
+  _pageVerificationsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.pageVerifications,
+        aliasName: 'documents__id__page_verifications__document_id',
+      );
+
+  $$PageVerificationsTableProcessedTableManager get pageVerificationsRefs {
+    final manager = $$PageVerificationsTableTableManager(
+      $_db,
+      $_db.pageVerifications,
+    ).filter((f) => f.documentId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _pageVerificationsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$DocumentsTableFilterComposer
@@ -15898,6 +16979,16 @@ class $$DocumentsTableFilterComposer
 
   ColumnFilters<String> get documentDateKind => $composableBuilder(
     column: $table.documentDateKind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get verificationStatus => $composableBuilder(
+    column: $table.verificationStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get verifiedAt => $composableBuilder(
+    column: $table.verifiedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -16294,6 +17385,31 @@ class $$DocumentsTableFilterComposer
     );
     return f(composer);
   }
+
+  Expression<bool> pageVerificationsRefs(
+    Expression<bool> Function($$PageVerificationsTableFilterComposer f) f,
+  ) {
+    final $$PageVerificationsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.pageVerifications,
+      getReferencedColumn: (t) => t.documentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PageVerificationsTableFilterComposer(
+            $db: $db,
+            $table: $db.pageVerifications,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$DocumentsTableOrderingComposer
@@ -16467,6 +17583,16 @@ class $$DocumentsTableOrderingComposer
 
   ColumnOrderings<String> get documentDateKind => $composableBuilder(
     column: $table.documentDateKind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get verificationStatus => $composableBuilder(
+    column: $table.verificationStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get verifiedAt => $composableBuilder(
+    column: $table.verifiedAt,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -16691,6 +17817,16 @@ class $$DocumentsTableAnnotationComposer
 
   GeneratedColumn<String> get documentDateKind => $composableBuilder(
     column: $table.documentDateKind,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get verificationStatus => $composableBuilder(
+    column: $table.verificationStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get verifiedAt => $composableBuilder(
+    column: $table.verifiedAt,
     builder: (column) => column,
   );
 
@@ -17088,6 +18224,32 @@ class $$DocumentsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> pageVerificationsRefs<T extends Object>(
+    Expression<T> Function($$PageVerificationsTableAnnotationComposer a) f,
+  ) {
+    final $$PageVerificationsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.pageVerifications,
+          getReferencedColumn: (t) => t.documentId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$PageVerificationsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.pageVerifications,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$DocumentsTableTableManager
@@ -17120,6 +18282,7 @@ class $$DocumentsTableTableManager
             bool appointmentsRefs,
             bool documentPagesRefs,
             bool fieldReviewsRefs,
+            bool pageVerificationsRefs,
           })
         > {
   $$DocumentsTableTableManager(_$AppDatabase db, $DocumentsTable table)
@@ -17171,6 +18334,8 @@ class $$DocumentsTableTableManager
                 Value<int?> hospitalId = const Value.absent(),
                 Value<int?> hospitalVisitId = const Value.absent(),
                 Value<String?> documentDateKind = const Value.absent(),
+                Value<String?> verificationStatus = const Value.absent(),
+                Value<DateTime?> verifiedAt = const Value.absent(),
               }) => DocumentsCompanion(
                 id: id,
                 documentType: documentType,
@@ -17208,6 +18373,8 @@ class $$DocumentsTableTableManager
                 hospitalId: hospitalId,
                 hospitalVisitId: hospitalVisitId,
                 documentDateKind: documentDateKind,
+                verificationStatus: verificationStatus,
+                verifiedAt: verifiedAt,
               ),
           createCompanionCallback:
               ({
@@ -17247,6 +18414,8 @@ class $$DocumentsTableTableManager
                 Value<int?> hospitalId = const Value.absent(),
                 Value<int?> hospitalVisitId = const Value.absent(),
                 Value<String?> documentDateKind = const Value.absent(),
+                Value<String?> verificationStatus = const Value.absent(),
+                Value<DateTime?> verifiedAt = const Value.absent(),
               }) => DocumentsCompanion.insert(
                 id: id,
                 documentType: documentType,
@@ -17284,6 +18453,8 @@ class $$DocumentsTableTableManager
                 hospitalId: hospitalId,
                 hospitalVisitId: hospitalVisitId,
                 documentDateKind: documentDateKind,
+                verificationStatus: verificationStatus,
+                verifiedAt: verifiedAt,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -17311,6 +18482,7 @@ class $$DocumentsTableTableManager
                 appointmentsRefs = false,
                 documentPagesRefs = false,
                 fieldReviewsRefs = false,
+                pageVerificationsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -17328,6 +18500,7 @@ class $$DocumentsTableTableManager
                     if (appointmentsRefs) db.appointments,
                     if (documentPagesRefs) db.documentPages,
                     if (fieldReviewsRefs) db.fieldReviews,
+                    if (pageVerificationsRefs) db.pageVerifications,
                   ],
                   addJoins:
                       <
@@ -17656,6 +18829,27 @@ class $$DocumentsTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (pageVerificationsRefs)
+                        await $_getPrefetchedData<
+                          DocumentRow,
+                          $DocumentsTable,
+                          PageVerificationRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$DocumentsTableReferences
+                              ._pageVerificationsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$DocumentsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).pageVerificationsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.documentId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -17693,6 +18887,7 @@ typedef $$DocumentsTableProcessedTableManager =
         bool appointmentsRefs,
         bool documentPagesRefs,
         bool fieldReviewsRefs,
+        bool pageVerificationsRefs,
       })
     >;
 typedef $$ReferenceSectionsTableCreateCompanionBuilder =
@@ -24132,6 +25327,7 @@ typedef $$FieldReviewsTableCreateCompanionBuilder =
       Value<String?> userAction,
       Value<DateTime?> decidedAt,
       required DateTime createdAt,
+      Value<String?> region,
     });
 typedef $$FieldReviewsTableUpdateCompanionBuilder =
     FieldReviewsCompanion Function({
@@ -24150,6 +25346,7 @@ typedef $$FieldReviewsTableUpdateCompanionBuilder =
       Value<String?> userAction,
       Value<DateTime?> decidedAt,
       Value<DateTime> createdAt,
+      Value<String?> region,
     });
 
 final class $$FieldReviewsTableReferences
@@ -24250,6 +25447,11 @@ class $$FieldReviewsTableFilterComposer
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get region => $composableBuilder(
+    column: $table.region,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -24356,6 +25558,11 @@ class $$FieldReviewsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get region => $composableBuilder(
+    column: $table.region,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$DocumentsTableOrderingComposer get documentId {
     final $$DocumentsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -24443,6 +25650,9 @@ class $$FieldReviewsTableAnnotationComposer
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
+  GeneratedColumn<String> get region =>
+      $composableBuilder(column: $table.region, builder: (column) => column);
+
   $$DocumentsTableAnnotationComposer get documentId {
     final $$DocumentsTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -24510,6 +25720,7 @@ class $$FieldReviewsTableTableManager
                 Value<String?> userAction = const Value.absent(),
                 Value<DateTime?> decidedAt = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<String?> region = const Value.absent(),
               }) => FieldReviewsCompanion(
                 id: id,
                 documentId: documentId,
@@ -24526,6 +25737,7 @@ class $$FieldReviewsTableTableManager
                 userAction: userAction,
                 decidedAt: decidedAt,
                 createdAt: createdAt,
+                region: region,
               ),
           createCompanionCallback:
               ({
@@ -24544,6 +25756,7 @@ class $$FieldReviewsTableTableManager
                 Value<String?> userAction = const Value.absent(),
                 Value<DateTime?> decidedAt = const Value.absent(),
                 required DateTime createdAt,
+                Value<String?> region = const Value.absent(),
               }) => FieldReviewsCompanion.insert(
                 id: id,
                 documentId: documentId,
@@ -24560,6 +25773,7 @@ class $$FieldReviewsTableTableManager
                 userAction: userAction,
                 decidedAt: decidedAt,
                 createdAt: createdAt,
+                region: region,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -24626,6 +25840,527 @@ typedef $$FieldReviewsTableProcessedTableManager =
       FieldReviewRow,
       PrefetchHooks Function({bool documentId})
     >;
+typedef $$PageVerificationsTableCreateCompanionBuilder =
+    PageVerificationsCompanion Function({
+      Value<int> id,
+      required int documentId,
+      required int page,
+      required String pageHash,
+      required int pipelineVersion,
+      required String scope,
+      required String mode,
+      required String status,
+      Value<int> attempts,
+      Value<String?> errorCode,
+      Value<String?> model,
+      Value<String?> resultJson,
+      Value<String?> targetsJson,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+    });
+typedef $$PageVerificationsTableUpdateCompanionBuilder =
+    PageVerificationsCompanion Function({
+      Value<int> id,
+      Value<int> documentId,
+      Value<int> page,
+      Value<String> pageHash,
+      Value<int> pipelineVersion,
+      Value<String> scope,
+      Value<String> mode,
+      Value<String> status,
+      Value<int> attempts,
+      Value<String?> errorCode,
+      Value<String?> model,
+      Value<String?> resultJson,
+      Value<String?> targetsJson,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+    });
+
+final class $$PageVerificationsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $PageVerificationsTable,
+          PageVerificationRow
+        > {
+  $$PageVerificationsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $DocumentsTable _documentIdTable(_$AppDatabase db) => db.documents
+      .createAlias('page_verifications__document_id__documents__id');
+
+  $$DocumentsTableProcessedTableManager get documentId {
+    final $_column = $_itemColumn<int>('document_id')!;
+
+    final manager = $$DocumentsTableTableManager(
+      $_db,
+      $_db.documents,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_documentIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$PageVerificationsTableFilterComposer
+    extends Composer<_$AppDatabase, $PageVerificationsTable> {
+  $$PageVerificationsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get page => $composableBuilder(
+    column: $table.page,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get pageHash => $composableBuilder(
+    column: $table.pageHash,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get pipelineVersion => $composableBuilder(
+    column: $table.pipelineVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get scope => $composableBuilder(
+    column: $table.scope,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get mode => $composableBuilder(
+    column: $table.mode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get attempts => $composableBuilder(
+    column: $table.attempts,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get errorCode => $composableBuilder(
+    column: $table.errorCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get model => $composableBuilder(
+    column: $table.model,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get resultJson => $composableBuilder(
+    column: $table.resultJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get targetsJson => $composableBuilder(
+    column: $table.targetsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$DocumentsTableFilterComposer get documentId {
+    final $$DocumentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableFilterComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PageVerificationsTableOrderingComposer
+    extends Composer<_$AppDatabase, $PageVerificationsTable> {
+  $$PageVerificationsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get page => $composableBuilder(
+    column: $table.page,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get pageHash => $composableBuilder(
+    column: $table.pageHash,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get pipelineVersion => $composableBuilder(
+    column: $table.pipelineVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get scope => $composableBuilder(
+    column: $table.scope,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get mode => $composableBuilder(
+    column: $table.mode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get attempts => $composableBuilder(
+    column: $table.attempts,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get errorCode => $composableBuilder(
+    column: $table.errorCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get model => $composableBuilder(
+    column: $table.model,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get resultJson => $composableBuilder(
+    column: $table.resultJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get targetsJson => $composableBuilder(
+    column: $table.targetsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$DocumentsTableOrderingComposer get documentId {
+    final $$DocumentsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableOrderingComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PageVerificationsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PageVerificationsTable> {
+  $$PageVerificationsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get page =>
+      $composableBuilder(column: $table.page, builder: (column) => column);
+
+  GeneratedColumn<String> get pageHash =>
+      $composableBuilder(column: $table.pageHash, builder: (column) => column);
+
+  GeneratedColumn<int> get pipelineVersion => $composableBuilder(
+    column: $table.pipelineVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get scope =>
+      $composableBuilder(column: $table.scope, builder: (column) => column);
+
+  GeneratedColumn<String> get mode =>
+      $composableBuilder(column: $table.mode, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<int> get attempts =>
+      $composableBuilder(column: $table.attempts, builder: (column) => column);
+
+  GeneratedColumn<String> get errorCode =>
+      $composableBuilder(column: $table.errorCode, builder: (column) => column);
+
+  GeneratedColumn<String> get model =>
+      $composableBuilder(column: $table.model, builder: (column) => column);
+
+  GeneratedColumn<String> get resultJson => $composableBuilder(
+    column: $table.resultJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get targetsJson => $composableBuilder(
+    column: $table.targetsJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $$DocumentsTableAnnotationComposer get documentId {
+    final $$DocumentsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PageVerificationsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PageVerificationsTable,
+          PageVerificationRow,
+          $$PageVerificationsTableFilterComposer,
+          $$PageVerificationsTableOrderingComposer,
+          $$PageVerificationsTableAnnotationComposer,
+          $$PageVerificationsTableCreateCompanionBuilder,
+          $$PageVerificationsTableUpdateCompanionBuilder,
+          (PageVerificationRow, $$PageVerificationsTableReferences),
+          PageVerificationRow,
+          PrefetchHooks Function({bool documentId})
+        > {
+  $$PageVerificationsTableTableManager(
+    _$AppDatabase db,
+    $PageVerificationsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PageVerificationsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PageVerificationsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PageVerificationsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> documentId = const Value.absent(),
+                Value<int> page = const Value.absent(),
+                Value<String> pageHash = const Value.absent(),
+                Value<int> pipelineVersion = const Value.absent(),
+                Value<String> scope = const Value.absent(),
+                Value<String> mode = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<int> attempts = const Value.absent(),
+                Value<String?> errorCode = const Value.absent(),
+                Value<String?> model = const Value.absent(),
+                Value<String?> resultJson = const Value.absent(),
+                Value<String?> targetsJson = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => PageVerificationsCompanion(
+                id: id,
+                documentId: documentId,
+                page: page,
+                pageHash: pageHash,
+                pipelineVersion: pipelineVersion,
+                scope: scope,
+                mode: mode,
+                status: status,
+                attempts: attempts,
+                errorCode: errorCode,
+                model: model,
+                resultJson: resultJson,
+                targetsJson: targetsJson,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int documentId,
+                required int page,
+                required String pageHash,
+                required int pipelineVersion,
+                required String scope,
+                required String mode,
+                required String status,
+                Value<int> attempts = const Value.absent(),
+                Value<String?> errorCode = const Value.absent(),
+                Value<String?> model = const Value.absent(),
+                Value<String?> resultJson = const Value.absent(),
+                Value<String?> targetsJson = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+              }) => PageVerificationsCompanion.insert(
+                id: id,
+                documentId: documentId,
+                page: page,
+                pageHash: pageHash,
+                pipelineVersion: pipelineVersion,
+                scope: scope,
+                mode: mode,
+                status: status,
+                attempts: attempts,
+                errorCode: errorCode,
+                model: model,
+                resultJson: resultJson,
+                targetsJson: targetsJson,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PageVerificationsTable, PageVerificationRow>(
+                    table,
+                  ),
+                  $$PageVerificationsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({documentId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (documentId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.documentId,
+                        referencedTable: $$PageVerificationsTableReferences
+                            ._documentIdTable(db),
+                        referencedColumn: $$PageVerificationsTableReferences
+                            ._documentIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$PageVerificationsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PageVerificationsTable,
+      PageVerificationRow,
+      $$PageVerificationsTableFilterComposer,
+      $$PageVerificationsTableOrderingComposer,
+      $$PageVerificationsTableAnnotationComposer,
+      $$PageVerificationsTableCreateCompanionBuilder,
+      $$PageVerificationsTableUpdateCompanionBuilder,
+      (PageVerificationRow, $$PageVerificationsTableReferences),
+      PageVerificationRow,
+      PrefetchHooks Function({bool documentId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -24668,4 +26403,6 @@ class $AppDatabaseManager {
       $$DocumentPagesTableTableManager(_db, _db.documentPages);
   $$FieldReviewsTableTableManager get fieldReviews =>
       $$FieldReviewsTableTableManager(_db, _db.fieldReviews);
+  $$PageVerificationsTableTableManager get pageVerifications =>
+      $$PageVerificationsTableTableManager(_db, _db.pageVerifications);
 }
