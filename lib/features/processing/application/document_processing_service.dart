@@ -143,6 +143,25 @@ class ProcessingOutcome {
   /// Cloud image input only: where values were read on [cloudPages].
   final EvidenceIndex evidence;
 
+  /// The same outcome with the cloud check applied (record and review
+  /// drafts from CloudCheckReconciler).
+  ProcessingOutcome withCloudCheck(ExtractedRecord record, Map<String, FieldReview> reviews) => ProcessingOutcome(
+        record: record,
+        extraction: extraction,
+        problem: problem,
+        engine: engine,
+        aiFallbackReason: aiFallbackReason,
+        rejectedAiValues: rejectedAiValues,
+        truncated: truncated,
+        decisions: decisions,
+        cloudModel: cloudModel,
+        cloudInput: cloudInput,
+        cloudPages: cloudPages,
+        evidence: evidence,
+        reviews: reviews,
+        missing: missing,
+      );
+
   ProcessingOutcome withAi(
     LlmExtraction x,
     ExtractionEngine engine, {

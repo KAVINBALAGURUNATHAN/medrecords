@@ -21,6 +21,9 @@ import '../../people/presentation/active_person_widgets.dart';
 import '../../people/presentation/identity_widgets.dart';
 import '../../people/presentation/person_widgets.dart';
 import '../../processing/application/document_processing_service.dart';
+import '../../processing/application/page_verification_service.dart';
+import '../../processing/data/page_image_set.dart';
+import '../../processing/domain/page_verification.dart';
 import '../../processing/domain/evidence_box.dart';
 import '../../processing/domain/extracted_record.dart';
 import '../domain/field_review.dart';
@@ -122,6 +125,12 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
   bool _started = false;
 
   _Phase _phase = _Phase.processing;
+
+  /// The cloud check of this import (v22): null when none ran.
+  CloudCheckRun? _cloudRun;
+
+  /// Set while the cloud check runs before review (Skip cancels it).
+  VerificationCancel? _cloudCancel;
   ProcessingStage _stage = ProcessingStage.importing;
   String? _stageDetail;
   ProcessingOutcome? _outcome;
@@ -529,7 +538,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       AppLogger.error('duplicate_check', e);
     }
 
-    final ProcessingOutcome outcome;
+    ProcessingOutcome outcome;
     if (_pages.length > 1) {
       // Several photos: each is read on its own, then checked (repeated
       // pages, pages of different documents) before the details are read
@@ -548,6 +557,8 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
         onProgress: _setStage,
       );
     }
+    if (!mounted) return;
+    outcome = await _cloudCheck(outcome);
     if (!mounted) return;
     _setStage(ProcessingStage.ready);
     setState(() {
@@ -653,6 +664,47 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       );
     }
     return documents.importDocument(sourcePath: _pages.first.path, metadata: metadata);
+  }
+
+  /// The cloud check before review: at most
+  /// [PageVerificationService.inlineBudget], with Skip. What it finds is
+  /// shown for review (critical values as suggestions); pages not finished
+  /// are finished after saving, in the background.
+  Future<ProcessingOutcome> _cloudCheck(ProcessingOutcome outcome) async {
+    final scope = AppScope.of(context);
+    final service = scope.verification;
+    final extraction = outcome.extraction;
+    if (service == null || extraction == null || outcome.problem != null) return outcome;
+    if (!service.available) {
+      _cloudRun = const CloudCheckRun.nothingSent(DocumentVerificationStatus.unavailable);
+      return outcome;
+    }
+    // Nothing is sent before the person agreed (the setup step).
+    if (!(scope.cloudCheck?.agreed ?? false)) return outcome;
+    final cancel = VerificationCancel();
+    setState(() => _cloudCancel = cancel);
+    _setStage(ProcessingStage.preparing, context.l10n.cvChecking);
+    final pages = FilePageImageSet([for (final p in _pages) PageFile.path(p.path, p.kind)]);
+    try {
+      final run = await service.checkRecord(
+        extraction: extraction,
+        record: outcome.record,
+        reviews: outcome.reviews,
+        pages: pages,
+        cancel: cancel,
+        onPlanned: (n) => _setStage(ProcessingStage.preparing, currentL10n.cvCheckingPages(n)),
+      );
+      _cloudRun = run;
+      final result = run.result;
+      if (result == null) return outcome;
+      return outcome.withCloudCheck(result.record, result.reviews);
+    } catch (e) {
+      AppLogger.error('cloud_check', e);
+      return outcome;
+    } finally {
+      await pages.close();
+      if (mounted) setState(() => _cloudCancel = null);
+    }
   }
 
   // ------------------------------------------------------------ duplicates
@@ -1325,11 +1377,25 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     final navigator = Navigator.of(context);
     try {
       final documents = AppScope.of(context).documents;
+      final verification = AppScope.of(context).verification;
+      final cloudJob = AppScope.of(context).cloudCheckJob;
       final MedicalDocument saved;
       if (widget.existing case final doc?) {
         saved = await documents.updateDocument(doc, _buildMetadata());
       } else {
         saved = await _importNew(documents, _buildMetadata());
+        if ((verification, _cloudRun) case (final service?, final run?)) {
+          // Finished pages become the cache; the rest are queued and
+          // finished in the background (never changing saved values).
+          unawaited(() async {
+            try {
+              await service.recordRun(saved.id, run);
+              if (run.pending.isNotEmpty) await cloudJob?.run();
+            } catch (e) {
+              AppLogger.error('cloud_check_record', e);
+            }
+          }());
+        }
       }
       _saved = true;
       widget.onSaved?.call(saved);
@@ -1651,6 +1717,24 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
         alternativeSource: st.alternativeSource,
       );
     }
+    // Cloud check drafts not decided above: values cloud AI read the same
+    // (checked by cloud AI), text it found that the phone missed (still
+    // to check, on the record), and corrections kept as made.
+    for (final d in _drafts.values) {
+      if (d.method != 'cloud_check' || out.containsKey(d.fieldKey)) continue;
+      if (FieldKeys.isPageFinding(d.fieldKey) || d.status == FieldReviewStatus.geminiVerified) {
+        out[d.fieldKey] = d;
+      } else if (d.status == FieldReviewStatus.autoCorrected) {
+        out[d.fieldKey] = d;
+      } else if (d.status.isOpen && (FieldKeys.isLab(d.fieldKey) || FieldKeys.isMed(d.fieldKey))) {
+        // The row was settled through the review gate.
+        out[d.fieldKey] = d.copyWith(
+          status: FieldReviewStatus.userVerified,
+          userAction: FieldReviewAction.confirmed,
+          decidedAt: now,
+        );
+      }
+    }
     return out.values.toList();
   }
 
@@ -1693,6 +1777,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
               ? null
               : outcome.engine,
       contentHash: _contentHash,
+      verificationStatus: widget.existing != null ? null : _cloudRun?.status,
       // Pre-selected from the saved record when editing.
       personId: _personId,
       identity: _identityResolution,
@@ -2053,7 +2138,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
           ),
         ),
         body: _phase == _Phase.processing
-            ? _ProgressView(stage: _stage, detail: _stageDetail)
+            ? _ProgressView(stage: _stage, detail: _stageDetail, onSkip: _cloudCancel?.cancel)
             : Form(key: _formKey, child: _buildForm()),
         bottomNavigationBar: Container(
           decoration: const BoxDecoration(
@@ -2104,6 +2189,46 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     );
   }
 
+  /// What the cloud check did, in honest words ("checked by cloud AI",
+  /// never "verified correct"), and the text it found that the phone
+  /// missed.
+  Widget? _cloudBanner() {
+    final run = _cloudRun;
+    if (run == null) return null;
+    final l = context.l10n;
+    final open = _drafts.values.where((d) => d.method == 'cloud_check' && d.status.isOpen).length;
+    final text = switch (run.status) {
+      DocumentVerificationStatus.cloudChecked => open > 0 ? '${l.cvReviewChecked} ${l.cvReviewFindings(open)}' : l.cvReviewChecked,
+      DocumentVerificationStatus.pending => l.cvReviewPending,
+      DocumentVerificationStatus.unavailable || DocumentVerificationStatus.failed => l.cvReviewUnavailable,
+      _ => null,
+    };
+    final findings = [
+      for (final d in _drafts.values)
+        if (FieldKeys.isPageFinding(d.fieldKey) && d.suggestedValue != null)
+          d.originalValue == null
+              ? l.cvMissingItem(d.page ?? 1, d.suggestedValue!)
+              : l.cvRowDiffersItem(d.page ?? 1, d.originalValue!, d.suggestedValue!),
+    ];
+    if (text == null && findings.isEmpty) return null;
+    return Padding(
+      key: const ValueKey('cloudCheckBanner'),
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (text != null) _InfoLine(text),
+          if (findings.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(l.cvMissingTitle, style: Theme.of(context).textTheme.titleSmall),
+            for (final f in findings)
+              Padding(padding: const EdgeInsets.only(top: 4), child: Text(f)),
+          ],
+        ],
+      ),
+    );
+  }
+
   Widget _buildForm() {
     final cloudOffer = _cloudOffer;
     return SingleChildScrollView(
@@ -2127,6 +2252,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
             const SizedBox(height: 12),
           ],
           if (_personAnswered) _identitySection(),
+          if (!_editing) ?_cloudBanner(),
           if (_editing)
             _InfoLine(context.l10n.rvEditingInfo)
           else
@@ -2614,6 +2740,22 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _textFieldFrame(f, s, label, short: short, multiline: multiline),
+        if (review != null &&
+            review.status == FieldReviewStatus.autoCorrected &&
+            review.method == 'cloud_check' &&
+            review.userAction == null &&
+            s.controller.text == review.finalValue)
+          AutoCorrectedNote(
+            key: ValueKey('autoFix:${review.fieldKey}'),
+            review: review,
+            message: context.l10n.cvAutoCorrected(review.originalValue ?? '', review.finalValue ?? ''),
+            onUndo: _saving
+                ? null
+                : () => setState(() {
+                      s.controller.text = review.originalValue ?? '';
+                      _snack(context.l10n.frUndoDone);
+                    }),
+          ),
         if (s.needsReview && alternative != null && alternative != s.controller.text)
           ReadingChoices(
             current: s.read ?? '',
@@ -3030,6 +3172,15 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
             row.chosen = v == alt ? FieldReviewAction.acceptedSuggestion : FieldReviewAction.rejectedSuggestion;
           }),
         ),
+      for (final (part, ctrl) in [('unit', row.unit), ('range', row.range)])
+        if (row.alternatives[part] case final a? when row.needsReview && a != ctrl.text)
+          ReadingChoices(
+            key: ValueKey('cloudReading:${row.rowKey}.$part'),
+            current: ctrl.text,
+            alternative: a,
+            alternativeSource: row.alternativeSource,
+            onUse: (v) => setState(() => ctrl.text = v),
+          ),
       if (row.needsReview)
         Align(
           alignment: AlignmentDirectional.centerEnd,
@@ -4591,10 +4742,13 @@ String _stageHint(AppLocalizations l, ProcessingStage stage) => switch (stage) {
     };
 
 class _ProgressView extends StatelessWidget {
-  const _ProgressView({required this.stage, this.detail});
+  const _ProgressView({required this.stage, this.detail, this.onSkip});
 
   final ProcessingStage stage;
   final String? detail;
+
+  /// Skip the cloud check (shown only while it runs).
+  final VoidCallback? onSkip;
 
   @override
   Widget build(BuildContext context) {
@@ -4678,6 +4832,19 @@ class _ProgressView extends StatelessWidget {
                   ),
                 ),
               ),
+              if (onSkip case final skip?) ...[
+                const SizedBox(height: 16),
+                Text(
+                  context.l10n.cvSkipHint,
+                  style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+                ),
+                const SizedBox(height: 8),
+                OutlinedButton(
+                  key: const ValueKey('cloudCheckSkip'),
+                  onPressed: skip,
+                  child: Text(context.l10n.cvSkip),
+                ),
+              ],
             ],
           ),
         ),

@@ -1,3 +1,5 @@
+import '../domain/cloud_check_records.dart';
+import 'cloud_check_panel.dart';
 import '../domain/field_review.dart';
 import 'field_review_card.dart';
 import 'package:flutter/material.dart';
@@ -303,6 +305,17 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
         padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.xs, AppSpacing.screen, AppSpacing.xxl),
         children: [
           _Header(doc: doc),
+          CloudCheckPanel(
+            doc: doc,
+            records: switch (AppScope.of(context).documents) {
+              final CloudCheckRecords r => r,
+              _ => null,
+            },
+            onChanged: () async {
+              final updated = await AppScope.of(context).documents.findById(_doc.id);
+              if (updated != null && mounted) setState(() => _doc = updated);
+            },
+          ),
           if (AppScope.of(context).people case final people?) ...[
             const SizedBox(height: AppSpacing.md),
             Align(
