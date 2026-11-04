@@ -5,7 +5,7 @@
      screen (lib/features/about/domain/privacy_policy.dart) for the default
      release build; update both together. -->
 
-Last updated 13 October 2026
+Last updated 4 November 2026
 
 ## In short
 
@@ -25,9 +25,9 @@ Text is read from documents on the phone: PDF text directly, and photos with on-
 
 Cloud reading is not available in this version: no document leaves the phone to be read.
 
-### If a later version offers optional cloud reading
+### Builds with the cloud check
 
-This policy will be updated before that version is released. As built today, the feature works like this: only when you tap "Read with cloud AI" for a document and agree, that one document's extracted text (or its photo, when the text is unusable) is sent to the developer's server, which passes it to an AI provider to be read and returns the details. The server does not store the document and does not log its content. The AI provider receives the document under its own terms. Cloud reading is off unless you choose it.
+Some builds (not the default one) include a cloud check. After you agree at setup, pages are sent to the developer's server to be checked by Google Gemini: pages the phone found hard to read, and pages of lab reports, prescriptions and discharge summaries. What is sent: the page photo and the text the phone read from it. Lines with hospital identifiers are blacked out where the phone finds them; other details on the page, such as names, may still be visible. The server currently uses Google's free Gemini tier: Google may use what is sent to improve its products, and people at Google may review it. You can also tap "Read with cloud AI" for a document to have that document read in the cloud. The server does not store the documents it receives and does not log their content. Cloud AI can make mistakes: for important values its reading is only a suggestion for you to confirm.
 
 ## Tamil translation
 

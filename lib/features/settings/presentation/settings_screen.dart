@@ -15,6 +15,7 @@ import '../../security/presentation/security_scope.dart';
 import '../../security/presentation/security_section.dart';
 import '../../translate/presentation/translation_widgets.dart';
 import 'cloud_ai_section.dart';
+import 'cloud_check_mode_section.dart';
 import 'language_picker.dart';
 import '../../../l10n/l10n.dart';
 
@@ -84,6 +85,16 @@ class SettingsScreen extends StatelessWidget {
             const SizedBox(height: AppSpacing.xxl),
             SectionHeader(l.settingsCloudHeader),
             CloudAiSection(consent: AppScope.of(context).processing?.cloudConsent),
+            if ((AppScope.of(context).developer, AppScope.of(context).cloudCheck) case (final dev?, final check?))
+              ListenableBuilder(
+                listenable: dev,
+                builder: (context, _) => dev.enabled
+                    ? Padding(
+                        padding: const EdgeInsets.only(top: AppSpacing.md),
+                        child: CloudCheckModeSection(settings: check),
+                      )
+                    : const SizedBox.shrink(),
+              ),
           ],
           const SizedBox(height: AppSpacing.xxl),
           SectionHeader(l.settingsAboutHeader),

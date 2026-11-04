@@ -20,7 +20,10 @@ import 'features/records/domain/hospital.dart';
 import 'features/records/domain/record_browse.dart';
 import 'features/settings/application/developer_settings.dart';
 import 'features/settings/application/language_settings.dart';
+import 'features/processing/application/cloud_check_job.dart';
+import 'features/processing/application/cloud_check_settings.dart';
 import 'features/processing/application/document_processing_service.dart';
+import 'features/processing/application/page_verification_service.dart';
 import 'features/share_in/application/incoming_share_service.dart';
 import 'features/translate/application/document_translation.dart';
 import 'features/translate/domain/medical_glossary.dart';
@@ -51,6 +54,9 @@ class AppScope extends InheritedWidget {
     this.onboarding,
     this.developer,
     this.ownerBackfill,
+    this.cloudCheck,
+    this.verification,
+    this.cloudCheckJob,
     this.picker = const DocumentPicker(),
     this._activePerson,
     this._recordsView,
@@ -128,6 +134,15 @@ class AppScope extends InheritedWidget {
   /// printed patient name; its notice is shown once on the home screen.
   final OwnerBackfill? ownerBackfill;
 
+  /// Cloud check agreement and mode (v22); null in tests.
+  final CloudCheckSettings? cloudCheck;
+
+  /// The cloud check of pages (null: not in this build / tests).
+  final PageVerificationService? verification;
+
+  /// Finishes cloud checks of saved records in the background.
+  final CloudCheckJob? cloudCheckJob;
+
   final ActivePerson? _activePerson;
   final RecordsViewMode? _recordsView;
 
@@ -167,6 +182,9 @@ class AppScope extends InheritedWidget {
       onboarding != oldWidget.onboarding ||
       developer != oldWidget.developer ||
       ownerBackfill != oldWidget.ownerBackfill ||
+      cloudCheck != oldWidget.cloudCheck ||
+      verification != oldWidget.verification ||
+      cloudCheckJob != oldWidget.cloudCheckJob ||
       processing != oldWidget.processing ||
       shares != oldWidget.shares ||
       medicines != oldWidget.medicines ||

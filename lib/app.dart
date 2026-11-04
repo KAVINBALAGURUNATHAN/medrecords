@@ -4,6 +4,9 @@ import 'app_scope.dart';
 import 'core/theme/app_theme.dart';
 import 'features/onboarding/application/onboarding_settings.dart';
 import 'features/onboarding/presentation/onboarding_gate.dart';
+import 'core/config/app_features.dart';
+import 'features/processing/application/cloud_check_settings.dart';
+import 'features/processing/presentation/cloud_check_consent.dart';
 import 'features/security/application/app_lock_controller.dart';
 import 'features/security/presentation/lock_screen.dart';
 import 'features/share_in/presentation/incoming_share_handler.dart';
@@ -11,7 +14,7 @@ import 'features/home/presentation/home_shell.dart';
 import 'l10n/l10n.dart';
 
 class MedRecordsApp extends StatelessWidget {
-  const MedRecordsApp({super.key, this.lock, this.onboarding});
+  const MedRecordsApp({super.key, this.lock, this.onboarding, this.cloudCheck, this.cloudCheckIsUpdate = false});
 
   /// Optional app lock. It wraps the navigator (MaterialApp.builder), so it
   /// covers every route, including the import flow opened by a share.
@@ -19,6 +22,11 @@ class MedRecordsApp extends StatelessWidget {
 
   /// First-launch introduction. Null skips it (tests).
   final OnboardingSettings? onboarding;
+
+  /// The cloud check agreement (asked once, after onboarding). Null skips
+  /// it (tests, builds without the cloud service).
+  final CloudCheckSettings? cloudCheck;
+  final bool cloudCheckIsUpdate;
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +40,16 @@ class MedRecordsApp extends StatelessWidget {
     final lock = this.lock;
     final onboarding = this.onboarding;
     // Records (timeline), Appointments, Medicines and More.
-    const home = IncomingShareHandler(child: HomeShell());
+    const shell = IncomingShareHandler(child: HomeShell());
+    final check = cloudCheck;
+    final home = check == null
+        ? shell
+        : CloudCheckConsentGate(
+            settings: check,
+            cloudAvailable: AppFeatures.cloudReadingAvailable,
+            isUpdate: cloudCheckIsUpdate,
+            child: shell,
+          );
     return MaterialApp(
       onGenerateTitle: (context) => context.l10n.appTitle,
       debugShowCheckedModeBanner: false,

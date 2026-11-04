@@ -45,6 +45,11 @@ import 'features/translate/application/document_translation.dart';
 import 'features/translate/data/mlkit_text_translator.dart';
 import 'features/translate/data/translation_assets.dart';
 import 'l10n/l10n.dart';
+import 'features/processing/application/cloud_check_job.dart';
+import 'features/processing/application/cloud_check_settings.dart';
+import 'features/processing/application/page_verification_service.dart';
+import 'features/processing/data/backend_page_verifier.dart';
+import 'features/processing/data/drift_page_verification_store.dart';
 import 'features/processing/application/cloud_consent_preference.dart';
 import 'features/processing/application/document_processing_service.dart';
 import 'features/processing/application/examination_repair_job.dart';
@@ -88,6 +93,9 @@ Future<void> main() async {
   final recordsView = RecordsViewMode(OsSecretStore());
   // Hidden developer options (off; 7 taps on the version row).
   final developer = DeveloperSettings(OsSecretStore());
+  // Cloud check: the agreement asked once at setup, and the mode (a
+  // developer option; Balanced by default). No off switch.
+  final cloudCheck = CloudCheckSettings(OsSecretStore());
   final settingsLoaded = Future.wait([
     initAppDateFormatting().then((_) => language.load()),
     lock.load(),
@@ -97,6 +105,7 @@ Future<void> main() async {
     activePerson.load(),
     recordsView.load(),
     developer.load(),
+    cloudCheck.load(),
   ]);
   // Tamil names of medical words + names kept as written in translations
   // (bundled, offline). Read while the storage opens.
@@ -204,6 +213,36 @@ Future<void> main() async {
     });
   }
 
+  // Cloud check of pages (only in builds with the cloud service; records
+  // say "cloud check unavailable" otherwise). Pages not finished while
+  // importing are finished in the background: at start and when the app
+  // comes back, once the person has agreed.
+  final pageChecks = DriftPageVerificationStore(database);
+  final verification = PageVerificationService(
+    verifier: AppFeatures.cloudReadingAvailable
+        ? BackendPageVerifier(baseUrl: AppFeatures.cloudBackendUrl, appToken: AppFeatures.cloudAppToken)
+        : null,
+    store: pageChecks,
+    mode: () => cloudCheck.mode,
+  );
+  final cloudCheckJob = CloudCheckJob(
+    service: verification,
+    store: pageChecks,
+    records: repository,
+    textExtractor: LocalDocumentTextExtractor(MlKitOcrEngine(), getTemporaryDirectory),
+    tempDir: getTemporaryDirectory,
+  );
+  void runCloudChecks() {
+    if (!cloudCheck.agreed) return;
+    unawaited(cloudCheckJob.run().catchError((Object e) {
+      AppLogger.error('cloud_check_job', e);
+      return 0;
+    }));
+  }
+
+  WidgetsBinding.instance.addPostFrameCallback((_) => runCloudChecks());
+  AppLifecycleListener(onResume: runCloudChecks);
+
   final people = DriftPersonRepository(database);
   // A removed family member stops being the active person.
   people.watchAll().listen(activePerson.reconcile, onError: (Object e) => AppLogger.error('active_person_watch', e));
@@ -228,6 +267,9 @@ Future<void> main() async {
     onboarding: onboarding,
     developer: developer,
     ownerBackfill: ownerBackfill,
+    cloudCheck: cloudCheck,
+    verification: verification,
+    cloudCheckJob: cloudCheckJob,
     doseLog: doseLog,
     doseActions: doseActions,
     language: language,
@@ -259,7 +301,13 @@ Future<void> main() async {
     child: SecurityScope(
       lock: lock,
       backup: DeviceBackupActions(backup),
-      child: MedRecordsApp(lock: lock, onboarding: onboarding),
+      child: MedRecordsApp(
+        lock: lock,
+        onboarding: onboarding,
+        cloudCheck: cloudCheck,
+        // Set up before this version: the agreement is asked as "New: ...".
+        cloudCheckIsUpdate: onboarding.done,
+      ),
     ),
   );
 

@@ -3997,7 +3997,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ppReadingCloud =>
-      'Optional cloud reading: only when you tap “Read with cloud AI” for a document and agree, that one document’s extracted text (or its photo, when the text is unusable) is sent to the developer’s server, which passes it to an AI provider to be read and returns the details. The server does not store the document and does not log its content. The AI provider receives the document under its own terms. Cloud reading is off unless you choose it.';
+      'Cloud check and cloud reading: after you agreed at setup, pages are sent to the developer’s server to be checked by Google Gemini: pages the phone found hard to read, and pages of lab reports, prescriptions and discharge summaries. What is sent: the page photo and the text the phone read from it. Lines with hospital identifiers are blacked out where the phone finds them; other details on the page, such as names, may still be visible. The server currently uses Google’s free Gemini tier: Google may use what is sent to improve its products, and people at Google may review it. You can also tap “Read with cloud AI” for a document to have that document read in the cloud. The server does not store the documents it receives and does not log their content. Cloud AI can make mistakes: for important values its reading is only a suggestion for you to confirm.';
 
   @override
   String get ppReadingNoCloud =>
@@ -4342,7 +4342,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingPrivateBodyCloud =>
-      'Your records are stored only on this phone, encrypted. There is no account. Documents are read on the phone. A document is sent away for reading only when you choose “Read with cloud AI” for it.';
+      'Your records are stored only on this phone, encrypted. There is no account. Documents are read on the phone, and some pages are also checked by cloud AI (explained in the next step).';
 
   @override
   String get onboardingPrivateBodyLocal =>
@@ -6337,7 +6337,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyPointUploadCloud =>
-      'Nothing is uploaded unless you tap “Read with cloud AI” for a document and agree. Then only that document’s text (or its photo, if the text cannot be read) is sent to this app’s cloud AI service to be read. The app does not store it.';
+      'Some pages are sent to this app’s cloud service to be checked by Google Gemini (page photo and the text read from it; identifier lines blacked out where found), as you agreed at setup. You can also tap “Read with cloud AI” for a document. The app’s cloud service does not store them.';
 
   @override
   String get privacyPointUploadNone =>
@@ -6367,7 +6367,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cloudAiWhen =>
-      'It is used only when you tap “Read with cloud AI” (or “Read handwriting with cloud AI”) on a document. Nothing is sent automatically.';
+      'Reading a whole document this way happens only when you tap “Read with cloud AI” (or “Read handwriting with cloud AI”) on it. Separately, the cloud check you agreed to at setup sends some pages automatically to be checked by Google Gemini.';
 
   @override
   String get cloudAiSent =>

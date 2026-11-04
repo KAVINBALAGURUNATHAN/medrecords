@@ -3,7 +3,7 @@
   "@onboardingWelcomeTitle": {"placeholders": {"appName": {"type": "String", "example": "MedRecords"}}},
   "onboardingWelcomeBody": "Keep all your family’s medical records in one place: reports, prescriptions, bills and scans, sorted by person and date.",
   "onboardingPrivateTitle": "Private by design",
-  "onboardingPrivateBodyCloud": "Your records are stored only on this phone, encrypted. There is no account. Documents are read on the phone. A document is sent away for reading only when you choose “Read with cloud AI” for it.",
+  "onboardingPrivateBodyCloud": "Your records are stored only on this phone, encrypted. There is no account. Documents are read on the phone, and some pages are also checked by cloud AI (explained in the next step).",
   "onboardingPrivateBodyLocal": "Your records are stored only on this phone, encrypted. There is no account and nothing is uploaded. Documents are read on the phone.",
   "onboardingAdviceTitle": "Not medical advice",
   "onboardingAdviceBody": "{appName} stores and organises what your documents say. It does not diagnose or give medical advice. Always check with your doctor.",

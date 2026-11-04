@@ -41,7 +41,7 @@ class PolicySection {
 }
 
 /// Date of the current policy text.
-final privacyPolicyUpdatedDate = DateTime(2026, 10, 13);
+final privacyPolicyUpdatedDate = DateTime(2026, 11, 4);
 
 /// "13 October 2026" (Tamil month names in Tamil).
 String get privacyPolicyUpdated => formatLongDate(privacyPolicyUpdatedDate);
