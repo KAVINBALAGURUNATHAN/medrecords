@@ -53,7 +53,7 @@ void main() {
     final tables = await inspector.tables();
     expect(tables.map((t) => t.name), [
       'appointments', 'bill_items', 'discharge_details', 'discharge_items', 'document_pages', 'documents', 'dose_log', 'emergency_info', 'field_reviews', 'hospital_visits', 'hospitals', //
-      'imaging_reports', 'lab_results', 'medical_bills', 'medication_plans', 'medicines', 'people', //
+      'imaging_reports', 'lab_results', 'medical_bills', 'medication_plans', 'medicines', 'page_verifications', 'people', //
       'reference_sections', 'reminders',
     ]);
 
@@ -69,11 +69,12 @@ void main() {
       'follow_up_kind', 'follow_up_interval_value', 'follow_up_interval_unit',
       'hospital_id', 'hospital_visit_id', // v15
       'document_date_kind', // v18
+      'verification_status', 'verified_at', // v22
     ]);
     expect(docs.columns.firstWhere((c) => c.name == 'id').primaryKey, isTrue);
     expect(
       docs.columns.where((c) => c.isDateTime).map((c) => c.name),
-      ['document_date', 'created_at', 'follow_up_date', 'report_date'],
+      ['document_date', 'created_at', 'follow_up_date', 'report_date', 'verified_at'],
     );
   });
 
@@ -177,6 +178,8 @@ void main() {
       'discharge_items.discharge_items_document_id_idx',
       // v21
       'field_reviews.field_reviews_document_id_idx',
+      'page_verifications.page_verifications_document_id_idx',
+      'page_verifications.page_verifications_cache_idx',
     });
     final appointments = (await inspector.tables()).firstWhere((t) => t.name == 'appointments');
     expect(appointments.rowCount, 0);
