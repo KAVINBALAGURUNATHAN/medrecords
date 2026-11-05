@@ -1,0 +1,84 @@
+{
+ "document_id": "SYN-L1",
+ "source": "synthetic",
+ "annotation_type": "verbatim",
+ "annotator": "synthetic",
+ "review_status": "synthetic",
+ "transcription_policy": "synthetic",
+ "header": {
+  "lab_name": "SYNTHETIC DIAGNOSTICS",
+  "department_heading": "DEPARTMENT OF BIOCHEMISTRY",
+  "department": "BIOCHEMISTRY",
+  "panel_heading": "KIDNEY PANEL"
+ },
+ "patient_details": {
+  "Patient Name": "Ms. SAMPLE",
+  "Age/Gender": "40 Y 1 M 2 D /F",
+  "UHID/MR No": "SYN.001",
+  "Visit ID": "SYNV1",
+  "Ref Doctor": "Dr. TEST",
+  "IP/OP NO": "",
+  "Collected": "03/Mar/2025 07:10AM",
+  "Received": "03/Mar/2025 09:00AM",
+  "Reported": "03/Mar/2025 01:00PM",
+  "Reported (page 2)": "x",
+  "Status": "Final Report",
+  "Client Name": "WALK IN",
+  "Center location": "Synthetic Town",
+  "SIN No": "S1"
+ },
+ "image_only": {
+  "note": "",
+  "signatories": []
+ },
+ "lab_results": [
+  {
+   "key": "crea",
+   "names": [
+    "CREATININE",
+    "Creatinine"
+   ],
+   "value": "0.9",
+   "unit": "mg/dL",
+   "range": "0.6-1.1",
+   "methods": [
+    "Jaffe"
+   ],
+   "pages": [
+    1
+   ]
+  },
+  {
+   "key": "urea",
+   "names": [
+    "UREA"
+   ],
+   "value": "20",
+   "unit": "mg/dL",
+   "range": "17-43",
+   "methods": [
+    "Urease"
+   ],
+   "pages": [
+    1
+   ]
+  },
+  {
+   "key": "na",
+   "names": [
+    "SODIUM"
+   ],
+   "value": "140",
+   "unit": "mmol/L",
+   "range": "136-146",
+   "methods": [
+    "ISE"
+   ],
+   "pages": [
+    1,
+    2
+   ]
+  }
+ ],
+ "not_results": []
+}

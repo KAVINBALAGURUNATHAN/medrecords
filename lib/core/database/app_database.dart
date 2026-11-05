@@ -16,6 +16,7 @@ import '../../features/medicines/data/medicines_tables.dart';
 import '../../features/records/data/hospitals_table.dart';
 import '../../features/records/domain/hospital_name.dart';
 import '../../features/documents/domain/hospital_identifiers.dart';
+import '../../features/processing/data/debug_tables.dart';
 import 'app_database.steps.dart';
 
 part 'app_database.g.dart';
@@ -28,6 +29,8 @@ part 'app_database.g.dart';
     DischargeDetails, DischargeItems,
     MedicationPlans, Reminders, EmergencyInfo, Appointments, DoseLog, DocumentPages, FieldReviews,
     PageVerifications,
+    // Developer-only (v23); never in backups.
+    DebugRuns, DebugFieldProvenance,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -59,7 +62,7 @@ class AppDatabase extends _$AppDatabase {
   /// Bump this and add a step in [migration] for every schema change.
   /// Then run: dart run drift_dev make-migrations
   @override
-  int get schemaVersion => 22;
+  int get schemaVersion => 23;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -275,12 +278,29 @@ class AppDatabase extends _$AppDatabase {
             await m.createIndex(schema.pageVerificationsDocumentIdIdx);
             await m.createIndex(schema.pageVerificationsCacheIdx);
           },
+          from22To23: (m, schema) async {
+            // Developer-only extraction runs and field provenance (v23):
+            // two new, empty tables. No existing row is changed. Never in
+            // backups; pruned after [debugRunRetention].
+            await m.createTable(schema.debugRuns);
+            await m.createIndex(schema.debugRunsDocumentIdIdx);
+            await m.createIndex(schema.debugRunsCreatedAtIdx);
+            await m.createTable(schema.debugFieldProvenance);
+            await m.createIndex(schema.debugFieldProvenanceRunIdx);
+            await m.createIndex(schema.debugFieldProvenanceDocumentIdIdx);
+          },
         ),
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');
         },
       );
 }
+
+/// Developer-only tables (v23): left out of backup exports and restores.
+const developerOnlyTables = ['debug_field_provenance', 'debug_runs'];
+
+/// How long developer extraction runs are kept (pruned at start).
+const debugRunRetention = Duration(days: 30);
 
 /// v12: open follow-up VISIT reminders (ReminderKind.followUp, not done)
 /// become appointments, so there is one appointment system. Per record,

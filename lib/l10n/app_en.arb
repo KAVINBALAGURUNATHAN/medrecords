@@ -666,6 +666,120 @@
   "startupKeyStoreUnavailable": "The phone’s secure key storage could not be read. Unlock the phone and try again; restarting the phone can also help.",
   "startupKeyMissing": "The key that protects your records is no longer available on this phone, so they cannot be opened. They have not been deleted. If you have a backup, you can restore it after reinstalling the app.",
   "startupOpenFailed": "Your records could not be opened. They have not been deleted. Please try again.",
+  "hdTitle": "Hybrid extraction debugger",
+  "hdRecentRuns": "Extraction runs",
+  "hdNoRuns": "No extraction runs yet. With developer options on, runs are kept when a record is saved.",
+  "hdRun": "Run",
+  "hdTabOverview": "Overview",
+  "hdTabOcr": "OCR",
+  "hdTabRules": "Rules",
+  "hdTabVerification": "Local check",
+  "hdTabGemini": "Gemini",
+  "hdTabReconciliation": "Reconciliation",
+  "hdModePhone": "Phone only",
+  "hdModeHybrid": "Rules + cloud AI",
+  "hdDocument": "Document",
+  "hdDocumentType": "Document type",
+  "hdInput": "Input",
+  "hdStatus": "Status",
+  "hdRunId": "Run id",
+  "hdModel": "Model",
+  "hdTotalTime": "Total time",
+  "hdFields": "Fields",
+  "hdUncertain": "Uncertain",
+  "hdConflicting": "Conflicting",
+  "hdPreserved": "Preserved",
+  "hdModified": "Modified",
+  "hdRemoved": "Removed",
+  "hdAdded": "Added",
+  "hdMissing": "Missing",
+  "hdStages": "Stages",
+  "hdStageFailed": "Failed: {error}",
+  "@hdStageFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "hdMs": "{ms} ms",
+  "@hdMs": {
+    "placeholders": {
+      "ms": {
+        "type": "int"
+      }
+    }
+  },
+  "hdNotRecorded": "This stage was not recorded for this run.",
+  "hdRawText": "Raw text",
+  "hdLinesAndBoxes": "Lines and boxes",
+  "hdConfidenceNative": "Confidence (reported by the engine)",
+  "hdConfidenceApp": "Text quality (calculated by the app)",
+  "hdNoConfidence": "No confidence reported",
+  "hdFindings": "Findings",
+  "hdNoFindings": "The local check reported nothing.",
+  "hdRequest": "Request",
+  "hdRawResponse": "Raw response (identifiers removed)",
+  "hdParsed": "Parsed reading",
+  "hdTokenUsage": "Token usage and cost are not reported by the service.",
+  "hdColField": "Field",
+  "hdColRule": "Rules",
+  "hdColGemini": "Gemini",
+  "hdColFinal": "Final",
+  "hdColDecision": "Decision",
+  "hdIssues": "Issues",
+  "hdHistory": "History",
+  "hdSummary": "Summary",
+  "evTitle": "Hybrid evaluation",
+  "evIntro": "Compares the stored phone-only and hybrid runs of a record with a ground-truth file (benchmark annotation JSON). Scoring follows the PC benchmark exactly.",
+  "evUncertainNote": "Uncertain values are scored by the value shown on the review screen, like any other value, and are also counted separately.",
+  "evLoadGroundTruth": "Load ground truth",
+  "evGroundTruthInvalid": "This file is not a benchmark annotation.",
+  "evNoDocuments": "No records with stored runs.",
+  "evNeedsBothRuns": "Needs a phone-only and a hybrid run.",
+  "evNoGroundTruth": "No ground truth loaded",
+  "evFilterAll": "All",
+  "evFilterDischarge": "Discharge",
+  "evFilterLab": "Lab",
+  "evFilterPhoto": "Photo",
+  "evFilterPdf": "Digital PDF",
+  "evPhoneOnly": "Phone only",
+  "evHybrid": "Hybrid",
+  "evAccuracy": "Accuracy",
+  "evPrecision": "Precision",
+  "evRecall": "Recall",
+  "evF1": "F1",
+  "evMissingRate": "Missing",
+  "evIncorrectRate": "Incorrect",
+  "evUncertainRate": "Uncertain",
+  "evLost": "Correct on the phone, lost by hybrid",
+  "evCorrected": "Wrong on the phone, corrected by hybrid",
+  "evProcessingTime": "Processing time",
+  "evErrorDistribution": "Field results",
+  "evCorrectBoth": "Correct in both",
+  "evOnlyPhone": "Only phone correct",
+  "evOnlyHybrid": "Only hybrid correct",
+  "evWrongBoth": "Wrong in both",
+  "evMissingBoth": "Missing in both",
+  "evDocumentsScored": "{n} documents scored",
+  "@evDocumentsScored": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "evUncertainCounts": "Uncertain: phone {phone}, hybrid {hybrid}",
+  "@evUncertainCounts": {
+    "placeholders": {
+      "phone": {
+        "type": "int"
+      },
+      "hybrid": {
+        "type": "int"
+      }
+    }
+  },
   "addRecordImportFailed": "Unable to import this file.",
   "addRecordUnsupportedFormat": "Only PDF files and images (JPG, PNG or WebP) are supported.",
   "addRecordCameraFailed": "Unable to open the camera.",

@@ -28,6 +28,7 @@ import 'generated/schema_v19.dart' as v19;
 import 'generated/schema_v20.dart' as v20;
 import 'generated/schema_v21.dart' as v21;
 import 'generated/schema_v22.dart' as v22;
+import 'generated/schema_v23.dart' as v23;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -1189,6 +1190,28 @@ void main() {
         final r = await newDb.select(newDb.fieldReviews).getSingle();
         expect((r.fieldKey, r.status, r.originalValue, r.region), ('lab:bun#0.value', 'user_verified', '15', null));
         expect(await newDb.select(newDb.pageVerifications).get(), isEmpty);
+      },
+    );
+  });
+  test('migration from v22 to v23: two empty developer tables, records unchanged', () async {
+    const docs = [
+      v22.DocumentsData(
+        id: 1, documentType: 'dischargeSummary', title: 'Synthetic DS', filePath: 'medical_records/2026/10/d.jpg', //
+        fileKind: 'image', createdAt: 1790000000, extractedText: 'DEPT: CARDIOLOGY',
+      ),
+    ];
+    await verifier.testWithDataIntegrity(
+      oldVersion: 22,
+      newVersion: 23,
+      createOld: v22.DatabaseAtV22.new,
+      createNew: v23.DatabaseAtV23.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) => batch.insertAll(oldDb.documents, docs),
+      validateItems: (newDb) async {
+        final d = await newDb.select(newDb.documents).getSingle();
+        expect((d.title, d.extractedText), ('Synthetic DS', 'DEPT: CARDIOLOGY'));
+        expect(await newDb.select(newDb.debugRuns).get(), isEmpty);
+        expect(await newDb.select(newDb.debugFieldProvenance).get(), isEmpty);
       },
     );
   });

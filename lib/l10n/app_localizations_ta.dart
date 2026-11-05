@@ -930,6 +930,269 @@ class AppLocalizationsTa extends AppLocalizations {
       'உங்கள் பதிவுகளைத் திறக்க முடியவில்லை. அவை நீக்கப்படவில்லை. மீண்டும் முயற்சி செய்யுங்கள்.';
 
   @override
+  String get hdTitle => 'கலப்பு பிரித்தெடுப்பு பிழைத்திருத்தி';
+
+  @override
+  String get hdRecentRuns => 'பிரித்தெடுப்பு ஓட்டங்கள்';
+
+  @override
+  String get hdNoRuns =>
+      'இன்னும் பிரித்தெடுப்பு ஓட்டங்கள் இல்லை. டெவலப்பர் விருப்பங்கள் இயக்கத்தில் இருந்தால், பதிவைச் சேமிக்கும்போது ஓட்டங்கள் வைக்கப்படும்.';
+
+  @override
+  String get hdRun => 'ஓட்டம்';
+
+  @override
+  String get hdTabOverview => 'சுருக்கம்';
+
+  @override
+  String get hdTabOcr => 'OCR';
+
+  @override
+  String get hdTabRules => 'விதிகள்';
+
+  @override
+  String get hdTabVerification => 'உள்ளூர் சரிபார்ப்பு';
+
+  @override
+  String get hdTabGemini => 'Gemini';
+
+  @override
+  String get hdTabReconciliation => 'ஒத்திசைவு';
+
+  @override
+  String get hdModePhone => 'போனில் மட்டும்';
+
+  @override
+  String get hdModeHybrid => 'விதிகள் + கிளவுட் AI';
+
+  @override
+  String get hdDocument => 'ஆவணம்';
+
+  @override
+  String get hdDocumentType => 'ஆவண வகை';
+
+  @override
+  String get hdInput => 'உள்ளீடு';
+
+  @override
+  String get hdStatus => 'நிலை';
+
+  @override
+  String get hdRunId => 'ஓட்ட அடையாளம்';
+
+  @override
+  String get hdModel => 'மாடல்';
+
+  @override
+  String get hdTotalTime => 'மொத்த நேரம்';
+
+  @override
+  String get hdFields => 'புலங்கள்';
+
+  @override
+  String get hdUncertain => 'உறுதியற்றவை';
+
+  @override
+  String get hdConflicting => 'முரண்படுபவை';
+
+  @override
+  String get hdPreserved => 'வைக்கப்பட்டவை';
+
+  @override
+  String get hdModified => 'மாற்றப்பட்டவை';
+
+  @override
+  String get hdRemoved => 'நீக்கப்பட்டவை';
+
+  @override
+  String get hdAdded => 'சேர்க்கப்பட்டவை';
+
+  @override
+  String get hdMissing => 'இல்லாதவை';
+
+  @override
+  String get hdStages => 'நிலைகள்';
+
+  @override
+  String hdStageFailed(String error) {
+    return 'தோல்வி: $error';
+  }
+
+  @override
+  String hdMs(int ms) {
+    return '$ms மி.வி.';
+  }
+
+  @override
+  String get hdNotRecorded =>
+      'இந்த ஓட்டத்தில் இந்த நிலை பதிவு செய்யப்படவில்லை.';
+
+  @override
+  String get hdRawText => 'மூல எழுத்து';
+
+  @override
+  String get hdLinesAndBoxes => 'வரிகளும் பெட்டிகளும்';
+
+  @override
+  String get hdConfidenceNative => 'நம்பகத்தன்மை (இயந்திரம் தெரிவித்தது)';
+
+  @override
+  String get hdConfidenceApp => 'எழுத்துத் தரம் (ஆப் கணக்கிட்டது)';
+
+  @override
+  String get hdNoConfidence => 'நம்பகத்தன்மை தெரிவிக்கப்படவில்லை';
+
+  @override
+  String get hdFindings => 'கண்டவை (Findings)';
+
+  @override
+  String get hdNoFindings => 'உள்ளூர் சரிபார்ப்பு எதையும் தெரிவிக்கவில்லை.';
+
+  @override
+  String get hdRequest => 'கோரிக்கை';
+
+  @override
+  String get hdRawResponse => 'மூல பதில் (அடையாள எண்கள் நீக்கப்பட்டன)';
+
+  @override
+  String get hdParsed => 'பிரித்துப் படித்தது';
+
+  @override
+  String get hdTokenUsage =>
+      'டோக்கன் பயன்பாடும் செலவும் சேவையால் தெரிவிக்கப்படவில்லை.';
+
+  @override
+  String get hdColField => 'புலம்';
+
+  @override
+  String get hdColRule => 'விதிகள்';
+
+  @override
+  String get hdColGemini => 'Gemini';
+
+  @override
+  String get hdColFinal => 'இறுதி';
+
+  @override
+  String get hdColDecision => 'முடிவு';
+
+  @override
+  String get hdIssues => 'சிக்கல்கள்';
+
+  @override
+  String get hdHistory => 'வரலாறு';
+
+  @override
+  String get hdSummary => 'சுருக்கம்';
+
+  @override
+  String get evTitle => 'கலப்பு மதிப்பீடு';
+
+  @override
+  String get evIntro =>
+      'ஒரு பதிவின் சேமிக்கப்பட்ட போன்-மட்டும் மற்றும் கலப்பு ஓட்டங்களை உண்மைத் தரவுக் கோப்புடன் (benchmark annotation JSON) ஒப்பிடுகிறது. மதிப்பெண் முறை PC benchmark போலவே.';
+
+  @override
+  String get evUncertainNote =>
+      'உறுதியற்ற மதிப்புகள் சரிபார்ப்புத் திரையில் காட்டப்படும் மதிப்பின்படி மற்ற மதிப்புகளைப் போலவே மதிப்பிடப்படுகின்றன; தனியாகவும் எண்ணப்படுகின்றன.';
+
+  @override
+  String get evLoadGroundTruth => 'உண்மைத் தரவை ஏற்று';
+
+  @override
+  String get evGroundTruthInvalid => 'இந்தக் கோப்பு benchmark annotation அல்ல.';
+
+  @override
+  String get evNoDocuments => 'சேமிக்கப்பட்ட ஓட்டங்களுடன் பதிவுகள் இல்லை.';
+
+  @override
+  String get evNeedsBothRuns =>
+      'போன்-மட்டும் மற்றும் கலப்பு ஓட்டம் இரண்டும் தேவை.';
+
+  @override
+  String get evNoGroundTruth => 'உண்மைத் தரவு ஏற்றப்படவில்லை';
+
+  @override
+  String get evFilterAll => 'அனைத்தும்';
+
+  @override
+  String get evFilterDischarge => 'டிஸ்சார்ஜ்';
+
+  @override
+  String get evFilterLab => 'லேப்';
+
+  @override
+  String get evFilterPhoto => 'புகைப்படம்';
+
+  @override
+  String get evFilterPdf => 'டிஜிட்டல் PDF';
+
+  @override
+  String get evPhoneOnly => 'போனில் மட்டும்';
+
+  @override
+  String get evHybrid => 'கலப்பு';
+
+  @override
+  String get evAccuracy => 'துல்லியம்';
+
+  @override
+  String get evPrecision => 'Precision';
+
+  @override
+  String get evRecall => 'Recall';
+
+  @override
+  String get evF1 => 'F1';
+
+  @override
+  String get evMissingRate => 'இல்லாதவை';
+
+  @override
+  String get evIncorrectRate => 'தவறானவை';
+
+  @override
+  String get evUncertainRate => 'உறுதியற்றவை';
+
+  @override
+  String get evLost => 'போனில் சரி, கலப்பில் இழந்தவை';
+
+  @override
+  String get evCorrected => 'போனில் தவறு, கலப்பில் திருத்தப்பட்டவை';
+
+  @override
+  String get evProcessingTime => 'செயலாக்க நேரம்';
+
+  @override
+  String get evErrorDistribution => 'புல முடிவுகள்';
+
+  @override
+  String get evCorrectBoth => 'இரண்டிலும் சரி';
+
+  @override
+  String get evOnlyPhone => 'போனில் மட்டும் சரி';
+
+  @override
+  String get evOnlyHybrid => 'கலப்பில் மட்டும் சரி';
+
+  @override
+  String get evWrongBoth => 'இரண்டிலும் தவறு';
+
+  @override
+  String get evMissingBoth => 'இரண்டிலும் இல்லை';
+
+  @override
+  String evDocumentsScored(int n) {
+    return '$n ஆவணங்கள் மதிப்பிடப்பட்டன';
+  }
+
+  @override
+  String evUncertainCounts(int phone, int hybrid) {
+    return 'உறுதியற்றவை: போன் $phone, கலப்பு $hybrid';
+  }
+
+  @override
   String get addRecordImportFailed => 'இந்தக் கோப்பைச் சேர்க்க முடியவில்லை.';
 
   @override

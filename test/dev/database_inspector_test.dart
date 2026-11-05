@@ -52,7 +52,7 @@ void main() {
 
     final tables = await inspector.tables();
     expect(tables.map((t) => t.name), [
-      'appointments', 'bill_items', 'discharge_details', 'discharge_items', 'document_pages', 'documents', 'dose_log', 'emergency_info', 'field_reviews', 'hospital_visits', 'hospitals', //
+      'appointments', 'bill_items', 'debug_field_provenance', 'debug_runs', 'discharge_details', 'discharge_items', 'document_pages', 'documents', 'dose_log', 'emergency_info', 'field_reviews', 'hospital_visits', 'hospitals', //
       'imaging_reports', 'lab_results', 'medical_bills', 'medication_plans', 'medicines', 'page_verifications', 'people', //
       'reference_sections', 'reminders',
     ]);
@@ -180,6 +180,11 @@ void main() {
       'field_reviews.field_reviews_document_id_idx',
       'page_verifications.page_verifications_document_id_idx',
       'page_verifications.page_verifications_cache_idx',
+      // v23 (developer only)
+      'debug_runs.debug_runs_document_id_idx',
+      'debug_runs.debug_runs_created_at_idx',
+      'debug_field_provenance.debug_field_provenance_run_idx',
+      'debug_field_provenance.debug_field_provenance_document_id_idx',
     });
     final appointments = (await inspector.tables()).firstWhere((t) => t.name == 'appointments');
     expect(appointments.rowCount, 0);

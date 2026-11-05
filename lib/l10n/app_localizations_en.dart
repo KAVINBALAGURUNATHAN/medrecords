@@ -924,6 +924,267 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your records could not be opened. They have not been deleted. Please try again.';
 
   @override
+  String get hdTitle => 'Hybrid extraction debugger';
+
+  @override
+  String get hdRecentRuns => 'Extraction runs';
+
+  @override
+  String get hdNoRuns =>
+      'No extraction runs yet. With developer options on, runs are kept when a record is saved.';
+
+  @override
+  String get hdRun => 'Run';
+
+  @override
+  String get hdTabOverview => 'Overview';
+
+  @override
+  String get hdTabOcr => 'OCR';
+
+  @override
+  String get hdTabRules => 'Rules';
+
+  @override
+  String get hdTabVerification => 'Local check';
+
+  @override
+  String get hdTabGemini => 'Gemini';
+
+  @override
+  String get hdTabReconciliation => 'Reconciliation';
+
+  @override
+  String get hdModePhone => 'Phone only';
+
+  @override
+  String get hdModeHybrid => 'Rules + cloud AI';
+
+  @override
+  String get hdDocument => 'Document';
+
+  @override
+  String get hdDocumentType => 'Document type';
+
+  @override
+  String get hdInput => 'Input';
+
+  @override
+  String get hdStatus => 'Status';
+
+  @override
+  String get hdRunId => 'Run id';
+
+  @override
+  String get hdModel => 'Model';
+
+  @override
+  String get hdTotalTime => 'Total time';
+
+  @override
+  String get hdFields => 'Fields';
+
+  @override
+  String get hdUncertain => 'Uncertain';
+
+  @override
+  String get hdConflicting => 'Conflicting';
+
+  @override
+  String get hdPreserved => 'Preserved';
+
+  @override
+  String get hdModified => 'Modified';
+
+  @override
+  String get hdRemoved => 'Removed';
+
+  @override
+  String get hdAdded => 'Added';
+
+  @override
+  String get hdMissing => 'Missing';
+
+  @override
+  String get hdStages => 'Stages';
+
+  @override
+  String hdStageFailed(String error) {
+    return 'Failed: $error';
+  }
+
+  @override
+  String hdMs(int ms) {
+    return '$ms ms';
+  }
+
+  @override
+  String get hdNotRecorded => 'This stage was not recorded for this run.';
+
+  @override
+  String get hdRawText => 'Raw text';
+
+  @override
+  String get hdLinesAndBoxes => 'Lines and boxes';
+
+  @override
+  String get hdConfidenceNative => 'Confidence (reported by the engine)';
+
+  @override
+  String get hdConfidenceApp => 'Text quality (calculated by the app)';
+
+  @override
+  String get hdNoConfidence => 'No confidence reported';
+
+  @override
+  String get hdFindings => 'Findings';
+
+  @override
+  String get hdNoFindings => 'The local check reported nothing.';
+
+  @override
+  String get hdRequest => 'Request';
+
+  @override
+  String get hdRawResponse => 'Raw response (identifiers removed)';
+
+  @override
+  String get hdParsed => 'Parsed reading';
+
+  @override
+  String get hdTokenUsage =>
+      'Token usage and cost are not reported by the service.';
+
+  @override
+  String get hdColField => 'Field';
+
+  @override
+  String get hdColRule => 'Rules';
+
+  @override
+  String get hdColGemini => 'Gemini';
+
+  @override
+  String get hdColFinal => 'Final';
+
+  @override
+  String get hdColDecision => 'Decision';
+
+  @override
+  String get hdIssues => 'Issues';
+
+  @override
+  String get hdHistory => 'History';
+
+  @override
+  String get hdSummary => 'Summary';
+
+  @override
+  String get evTitle => 'Hybrid evaluation';
+
+  @override
+  String get evIntro =>
+      'Compares the stored phone-only and hybrid runs of a record with a ground-truth file (benchmark annotation JSON). Scoring follows the PC benchmark exactly.';
+
+  @override
+  String get evUncertainNote =>
+      'Uncertain values are scored by the value shown on the review screen, like any other value, and are also counted separately.';
+
+  @override
+  String get evLoadGroundTruth => 'Load ground truth';
+
+  @override
+  String get evGroundTruthInvalid => 'This file is not a benchmark annotation.';
+
+  @override
+  String get evNoDocuments => 'No records with stored runs.';
+
+  @override
+  String get evNeedsBothRuns => 'Needs a phone-only and a hybrid run.';
+
+  @override
+  String get evNoGroundTruth => 'No ground truth loaded';
+
+  @override
+  String get evFilterAll => 'All';
+
+  @override
+  String get evFilterDischarge => 'Discharge';
+
+  @override
+  String get evFilterLab => 'Lab';
+
+  @override
+  String get evFilterPhoto => 'Photo';
+
+  @override
+  String get evFilterPdf => 'Digital PDF';
+
+  @override
+  String get evPhoneOnly => 'Phone only';
+
+  @override
+  String get evHybrid => 'Hybrid';
+
+  @override
+  String get evAccuracy => 'Accuracy';
+
+  @override
+  String get evPrecision => 'Precision';
+
+  @override
+  String get evRecall => 'Recall';
+
+  @override
+  String get evF1 => 'F1';
+
+  @override
+  String get evMissingRate => 'Missing';
+
+  @override
+  String get evIncorrectRate => 'Incorrect';
+
+  @override
+  String get evUncertainRate => 'Uncertain';
+
+  @override
+  String get evLost => 'Correct on the phone, lost by hybrid';
+
+  @override
+  String get evCorrected => 'Wrong on the phone, corrected by hybrid';
+
+  @override
+  String get evProcessingTime => 'Processing time';
+
+  @override
+  String get evErrorDistribution => 'Field results';
+
+  @override
+  String get evCorrectBoth => 'Correct in both';
+
+  @override
+  String get evOnlyPhone => 'Only phone correct';
+
+  @override
+  String get evOnlyHybrid => 'Only hybrid correct';
+
+  @override
+  String get evWrongBoth => 'Wrong in both';
+
+  @override
+  String get evMissingBoth => 'Missing in both';
+
+  @override
+  String evDocumentsScored(int n) {
+    return '$n documents scored';
+  }
+
+  @override
+  String evUncertainCounts(int phone, int hybrid) {
+    return 'Uncertain: phone $phone, hybrid $hybrid';
+  }
+
+  @override
   String get addRecordImportFailed => 'Unable to import this file.';
 
   @override

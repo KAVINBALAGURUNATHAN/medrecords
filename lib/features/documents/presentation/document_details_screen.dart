@@ -1,3 +1,4 @@
+import '../../processing/presentation/debug/hybrid_debugger_screen.dart';
 import '../domain/cloud_check_records.dart';
 import 'cloud_check_panel.dart';
 import '../domain/field_review.dart';
@@ -201,6 +202,15 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
 
   /// Developer view of [MedicalDocument.extractedText] (identifiers
   /// already removed when it was saved).
+  /// DEVELOPER ONLY: the extraction runs kept with this record.
+  void _showDebugger() {
+    final store = AppScope.of(context).debugRuns;
+    if (store == null) return;
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => HybridDebuggerScreen(store: store, documentId: _doc.id),
+    ));
+  }
+
   void _showReadText() {
     final doc = _doc;
     final text = doc.extractedText ?? '';
@@ -259,6 +269,7 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
               icon: const Icon(AppIcons.moreVert, color: AppColors.primary),
               onSelected: (value) => switch (value) {
                 'readText' => _showReadText(),
+                'debugger' => _showDebugger(),
                 'combine' => _combine(),
                 _ => _confirmDelete(),
               },
@@ -272,6 +283,17 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
                         const Icon(AppIcons.developerMode, color: AppColors.primary),
                         const SizedBox(width: AppSpacing.md),
                         Flexible(child: Text(context.l10n.devShowReadText)),
+                      ],
+                    ),
+                  ),
+                if ((AppScope.of(context).developer?.enabled ?? false) && AppScope.of(context).debugRuns != null)
+                  PopupMenuItem<String>(
+                    value: 'debugger',
+                    child: Row(
+                      children: [
+                        const Icon(AppIcons.manageSearch, color: AppColors.primary),
+                        const SizedBox(width: AppSpacing.md),
+                        Flexible(child: Text(context.l10n.hdTitle)),
                       ],
                     ),
                   ),

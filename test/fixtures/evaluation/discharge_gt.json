@@ -1,0 +1,66 @@
+{
+ "document_id": "SYN-D1",
+ "page_number": 1,
+ "annotation_type": "verbatim",
+ "transcription_policy": "synthetic",
+ "header": {
+  "hospital_name": "SYNTHETIC GENERAL HOSPITAL",
+  "department_heading": "DEPARTMENT OF MEDICINE",
+  "document_heading": "DISCHARGE SUMMARY"
+ },
+ "patient_details": {
+  "NAME": "Mr. TEST PATIENT",
+  "AGE/SEX": "60Y/M",
+  "HOSP NO": "SYN0001",
+  "DEPT": "MEDICINE",
+  "WARD": "WARD 3",
+  "CONSULTANT": "Dr. SAMPLE DOCTOR",
+  "DOA": "01.02.2025",
+  "CAG": "02.02.2025",
+  "DOD": "05.02.2025"
+ },
+ "sections": [
+  {
+   "heading": "DIAGNOSIS:",
+   "text": [
+    "1. Synthetic Condition Alpha (02.02.2025)",
+    "Normal synthetic function",
+    "2. Synthetic Condition Beta",
+    "3. Synthetic Condition Gamma"
+   ]
+  },
+  {
+   "heading": "PROCEDURE DONE:",
+   "text": "Synthetic Scope was done on 02.02.2025 which revealed Mild change in A & B"
+  },
+  {
+   "heading": "BRIEF HISTORY:",
+   "text": "A 60 years old synthetic patient admitted with test symptoms for 3 days."
+  },
+  {
+   "heading": "ON EXAMINATION:",
+   "text": [
+    "O/E - Conscious",
+    "S/E - PR 70bpm",
+    "BP - 120/80 mmHg,",
+    "CVS - S1S2+",
+    "RS - NVBS"
+   ]
+  },
+  {
+   "heading": "INVESTIGATIONS:",
+   "subsections": [
+    {
+     "heading": "ECG (20.06.2024):",
+     "text": "NSR @ 70bpm"
+    },
+    {
+     "heading": "ECHO (20.06.2024):",
+     "text": "Normal LV function, Grade 1 Diastolic Dysfunction, Grade 1 AR, Grade II MR"
+    }
+   ]
+  }
+ ],
+ "review_status": "synthetic",
+ "uncertainties": []
+}

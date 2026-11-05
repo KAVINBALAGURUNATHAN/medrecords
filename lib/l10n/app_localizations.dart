@@ -1676,6 +1676,504 @@ abstract class AppLocalizations {
   /// **'Your records could not be opened. They have not been deleted. Please try again.'**
   String get startupOpenFailed;
 
+  /// No description provided for @hdTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hybrid extraction debugger'**
+  String get hdTitle;
+
+  /// No description provided for @hdRecentRuns.
+  ///
+  /// In en, this message translates to:
+  /// **'Extraction runs'**
+  String get hdRecentRuns;
+
+  /// No description provided for @hdNoRuns.
+  ///
+  /// In en, this message translates to:
+  /// **'No extraction runs yet. With developer options on, runs are kept when a record is saved.'**
+  String get hdNoRuns;
+
+  /// No description provided for @hdRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Run'**
+  String get hdRun;
+
+  /// No description provided for @hdTabOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get hdTabOverview;
+
+  /// No description provided for @hdTabOcr.
+  ///
+  /// In en, this message translates to:
+  /// **'OCR'**
+  String get hdTabOcr;
+
+  /// No description provided for @hdTabRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules'**
+  String get hdTabRules;
+
+  /// No description provided for @hdTabVerification.
+  ///
+  /// In en, this message translates to:
+  /// **'Local check'**
+  String get hdTabVerification;
+
+  /// No description provided for @hdTabGemini.
+  ///
+  /// In en, this message translates to:
+  /// **'Gemini'**
+  String get hdTabGemini;
+
+  /// No description provided for @hdTabReconciliation.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconciliation'**
+  String get hdTabReconciliation;
+
+  /// No description provided for @hdModePhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone only'**
+  String get hdModePhone;
+
+  /// No description provided for @hdModeHybrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules + cloud AI'**
+  String get hdModeHybrid;
+
+  /// No description provided for @hdDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Document'**
+  String get hdDocument;
+
+  /// No description provided for @hdDocumentType.
+  ///
+  /// In en, this message translates to:
+  /// **'Document type'**
+  String get hdDocumentType;
+
+  /// No description provided for @hdInput.
+  ///
+  /// In en, this message translates to:
+  /// **'Input'**
+  String get hdInput;
+
+  /// No description provided for @hdStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get hdStatus;
+
+  /// No description provided for @hdRunId.
+  ///
+  /// In en, this message translates to:
+  /// **'Run id'**
+  String get hdRunId;
+
+  /// No description provided for @hdModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get hdModel;
+
+  /// No description provided for @hdTotalTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Total time'**
+  String get hdTotalTime;
+
+  /// No description provided for @hdFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Fields'**
+  String get hdFields;
+
+  /// No description provided for @hdUncertain.
+  ///
+  /// In en, this message translates to:
+  /// **'Uncertain'**
+  String get hdUncertain;
+
+  /// No description provided for @hdConflicting.
+  ///
+  /// In en, this message translates to:
+  /// **'Conflicting'**
+  String get hdConflicting;
+
+  /// No description provided for @hdPreserved.
+  ///
+  /// In en, this message translates to:
+  /// **'Preserved'**
+  String get hdPreserved;
+
+  /// No description provided for @hdModified.
+  ///
+  /// In en, this message translates to:
+  /// **'Modified'**
+  String get hdModified;
+
+  /// No description provided for @hdRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed'**
+  String get hdRemoved;
+
+  /// No description provided for @hdAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get hdAdded;
+
+  /// No description provided for @hdMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing'**
+  String get hdMissing;
+
+  /// No description provided for @hdStages.
+  ///
+  /// In en, this message translates to:
+  /// **'Stages'**
+  String get hdStages;
+
+  /// No description provided for @hdStageFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed: {error}'**
+  String hdStageFailed(String error);
+
+  /// No description provided for @hdMs.
+  ///
+  /// In en, this message translates to:
+  /// **'{ms} ms'**
+  String hdMs(int ms);
+
+  /// No description provided for @hdNotRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'This stage was not recorded for this run.'**
+  String get hdNotRecorded;
+
+  /// No description provided for @hdRawText.
+  ///
+  /// In en, this message translates to:
+  /// **'Raw text'**
+  String get hdRawText;
+
+  /// No description provided for @hdLinesAndBoxes.
+  ///
+  /// In en, this message translates to:
+  /// **'Lines and boxes'**
+  String get hdLinesAndBoxes;
+
+  /// No description provided for @hdConfidenceNative.
+  ///
+  /// In en, this message translates to:
+  /// **'Confidence (reported by the engine)'**
+  String get hdConfidenceNative;
+
+  /// No description provided for @hdConfidenceApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Text quality (calculated by the app)'**
+  String get hdConfidenceApp;
+
+  /// No description provided for @hdNoConfidence.
+  ///
+  /// In en, this message translates to:
+  /// **'No confidence reported'**
+  String get hdNoConfidence;
+
+  /// No description provided for @hdFindings.
+  ///
+  /// In en, this message translates to:
+  /// **'Findings'**
+  String get hdFindings;
+
+  /// No description provided for @hdNoFindings.
+  ///
+  /// In en, this message translates to:
+  /// **'The local check reported nothing.'**
+  String get hdNoFindings;
+
+  /// No description provided for @hdRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Request'**
+  String get hdRequest;
+
+  /// No description provided for @hdRawResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Raw response (identifiers removed)'**
+  String get hdRawResponse;
+
+  /// No description provided for @hdParsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Parsed reading'**
+  String get hdParsed;
+
+  /// No description provided for @hdTokenUsage.
+  ///
+  /// In en, this message translates to:
+  /// **'Token usage and cost are not reported by the service.'**
+  String get hdTokenUsage;
+
+  /// No description provided for @hdColField.
+  ///
+  /// In en, this message translates to:
+  /// **'Field'**
+  String get hdColField;
+
+  /// No description provided for @hdColRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules'**
+  String get hdColRule;
+
+  /// No description provided for @hdColGemini.
+  ///
+  /// In en, this message translates to:
+  /// **'Gemini'**
+  String get hdColGemini;
+
+  /// No description provided for @hdColFinal.
+  ///
+  /// In en, this message translates to:
+  /// **'Final'**
+  String get hdColFinal;
+
+  /// No description provided for @hdColDecision.
+  ///
+  /// In en, this message translates to:
+  /// **'Decision'**
+  String get hdColDecision;
+
+  /// No description provided for @hdIssues.
+  ///
+  /// In en, this message translates to:
+  /// **'Issues'**
+  String get hdIssues;
+
+  /// No description provided for @hdHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get hdHistory;
+
+  /// No description provided for @hdSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get hdSummary;
+
+  /// No description provided for @evTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hybrid evaluation'**
+  String get evTitle;
+
+  /// No description provided for @evIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Compares the stored phone-only and hybrid runs of a record with a ground-truth file (benchmark annotation JSON). Scoring follows the PC benchmark exactly.'**
+  String get evIntro;
+
+  /// No description provided for @evUncertainNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Uncertain values are scored by the value shown on the review screen, like any other value, and are also counted separately.'**
+  String get evUncertainNote;
+
+  /// No description provided for @evLoadGroundTruth.
+  ///
+  /// In en, this message translates to:
+  /// **'Load ground truth'**
+  String get evLoadGroundTruth;
+
+  /// No description provided for @evGroundTruthInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not a benchmark annotation.'**
+  String get evGroundTruthInvalid;
+
+  /// No description provided for @evNoDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'No records with stored runs.'**
+  String get evNoDocuments;
+
+  /// No description provided for @evNeedsBothRuns.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs a phone-only and a hybrid run.'**
+  String get evNeedsBothRuns;
+
+  /// No description provided for @evNoGroundTruth.
+  ///
+  /// In en, this message translates to:
+  /// **'No ground truth loaded'**
+  String get evNoGroundTruth;
+
+  /// No description provided for @evFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get evFilterAll;
+
+  /// No description provided for @evFilterDischarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Discharge'**
+  String get evFilterDischarge;
+
+  /// No description provided for @evFilterLab.
+  ///
+  /// In en, this message translates to:
+  /// **'Lab'**
+  String get evFilterLab;
+
+  /// No description provided for @evFilterPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get evFilterPhoto;
+
+  /// No description provided for @evFilterPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Digital PDF'**
+  String get evFilterPdf;
+
+  /// No description provided for @evPhoneOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone only'**
+  String get evPhoneOnly;
+
+  /// No description provided for @evHybrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Hybrid'**
+  String get evHybrid;
+
+  /// No description provided for @evAccuracy.
+  ///
+  /// In en, this message translates to:
+  /// **'Accuracy'**
+  String get evAccuracy;
+
+  /// No description provided for @evPrecision.
+  ///
+  /// In en, this message translates to:
+  /// **'Precision'**
+  String get evPrecision;
+
+  /// No description provided for @evRecall.
+  ///
+  /// In en, this message translates to:
+  /// **'Recall'**
+  String get evRecall;
+
+  /// No description provided for @evF1.
+  ///
+  /// In en, this message translates to:
+  /// **'F1'**
+  String get evF1;
+
+  /// No description provided for @evMissingRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing'**
+  String get evMissingRate;
+
+  /// No description provided for @evIncorrectRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect'**
+  String get evIncorrectRate;
+
+  /// No description provided for @evUncertainRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Uncertain'**
+  String get evUncertainRate;
+
+  /// No description provided for @evLost.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct on the phone, lost by hybrid'**
+  String get evLost;
+
+  /// No description provided for @evCorrected.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong on the phone, corrected by hybrid'**
+  String get evCorrected;
+
+  /// No description provided for @evProcessingTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing time'**
+  String get evProcessingTime;
+
+  /// No description provided for @evErrorDistribution.
+  ///
+  /// In en, this message translates to:
+  /// **'Field results'**
+  String get evErrorDistribution;
+
+  /// No description provided for @evCorrectBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct in both'**
+  String get evCorrectBoth;
+
+  /// No description provided for @evOnlyPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Only phone correct'**
+  String get evOnlyPhone;
+
+  /// No description provided for @evOnlyHybrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Only hybrid correct'**
+  String get evOnlyHybrid;
+
+  /// No description provided for @evWrongBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong in both'**
+  String get evWrongBoth;
+
+  /// No description provided for @evMissingBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing in both'**
+  String get evMissingBoth;
+
+  /// No description provided for @evDocumentsScored.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} documents scored'**
+  String evDocumentsScored(int n);
+
+  /// No description provided for @evUncertainCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Uncertain: phone {phone}, hybrid {hybrid}'**
+  String evUncertainCounts(int phone, int hybrid);
+
   /// No description provided for @addRecordImportFailed.
   ///
   /// In en, this message translates to:

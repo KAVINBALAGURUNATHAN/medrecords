@@ -15,7 +15,15 @@ import 'text_extraction.dart';
 /// for every value that was corrected or needs the user. The raw
 /// extraction is never changed: each draft keeps what was read.
 class ReconciledRecord {
-  const ReconciledRecord({required this.record, this.reviews = const {}, this.missing = const []});
+  const ReconciledRecord({
+    required this.record,
+    this.reviews = const {},
+    this.missing = const [],
+    this.findings = const [],
+  });
+
+  /// What the local verifier reported (for the developer debugger only).
+  final List<VerifierFinding> findings;
 
   final ExtractedRecord record;
 
@@ -174,6 +182,7 @@ class ReconciliationService {
     }
     return ReconciledRecord(
       record: r.copyWith(labResults: labs),
+      findings: findings,
       reviews: reviews,
       missing: [
         for (final f in findings)

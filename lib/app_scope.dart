@@ -19,6 +19,7 @@ import 'features/records/application/records_view_mode.dart';
 import 'features/records/domain/hospital.dart';
 import 'features/records/domain/record_browse.dart';
 import 'features/settings/application/developer_settings.dart';
+import 'features/processing/domain/debug/debug_run_store.dart';
 import 'features/settings/application/language_settings.dart';
 import 'features/processing/application/cloud_check_job.dart';
 import 'features/processing/application/cloud_check_settings.dart';
@@ -57,6 +58,7 @@ class AppScope extends InheritedWidget {
     this.cloudCheck,
     this.verification,
     this.cloudCheckJob,
+    this.debugRuns,
     this.picker = const DocumentPicker(),
     this._activePerson,
     this._recordsView,
@@ -143,6 +145,10 @@ class AppScope extends InheritedWidget {
   /// Finishes cloud checks of saved records in the background.
   final CloudCheckJob? cloudCheckJob;
 
+  /// DEVELOPER ONLY: saved extraction runs (v23 debug tables); null in
+  /// tests and when there is no database.
+  final DebugRunStore? debugRuns;
+
   final ActivePerson? _activePerson;
   final RecordsViewMode? _recordsView;
 
@@ -185,6 +191,7 @@ class AppScope extends InheritedWidget {
       cloudCheck != oldWidget.cloudCheck ||
       verification != oldWidget.verification ||
       cloudCheckJob != oldWidget.cloudCheckJob ||
+      debugRuns != oldWidget.debugRuns ||
       processing != oldWidget.processing ||
       shares != oldWidget.shares ||
       medicines != oldWidget.medicines ||

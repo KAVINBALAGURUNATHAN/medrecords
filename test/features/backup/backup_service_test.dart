@@ -36,6 +36,8 @@ import 'package:medrecords/features/people/data/drift_person_repository.dart';
 import 'package:medrecords/features/records/data/drift_hospital_repository.dart';
 import 'package:medrecords/features/records/domain/record_category.dart';
 import 'package:medrecords/features/records/data/drift_hospital_visit_repository.dart';
+import 'package:medrecords/features/processing/data/drift_debug_run_store.dart';
+import 'package:medrecords/features/processing/domain/debug/hybrid_debug.dart';
 
 import '../../drift/default/generated/schema.dart';
 
@@ -691,6 +693,22 @@ void main() {
     expect(restored.unresolvedLabResults.map((l) => l.testName), ['Sodium']);
     final r = restored.fieldReviews.single;
     expect((r.fieldKey, r.status, r.originalValue, r.finalValue), ('lab:bun#0.value', FieldReviewStatus.autoCorrected, '1.0', '15'));
+  });
+
+  test('developer extraction runs (v23) are never in a backup and never restored', () async {
+    final doc = await addDoc('Synthetic debug');
+    final runs = DriftDebugRunStore(db);
+    await runs.saveRuns(doc.id, [
+      DebugRun(runId: 'phone-syn1', createdAt: DateTime(2026, 10, 1), mode: DebugRunMode.phone, finalJson: '{}'),
+    ]);
+    expect(await runs.recentRuns(), hasLength(1));
+    final backup = await service.createBackup(_password, outputDir: outDir);
+    // The live runs stay until a restore replaces the records.
+    expect(await runs.recentRuns(), hasLength(1));
+    await service.applyRestore(await service.prepareRestore(backup, _password));
+    expect(await titles(), ['Synthetic debug']);
+    expect(await runs.recentRuns(), isEmpty, reason: 'the backup holds no runs and the old ones went with the replaced records');
+    expect(await db.select(db.debugFieldProvenance).get(), isEmpty);
   });
 
   test('other details round-trip for any type; identifiers are never in the backup', () async {

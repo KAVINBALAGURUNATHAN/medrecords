@@ -1,0 +1,114 @@
+{
+ "document_id": "SYN-L1",
+ "classification": {
+  "type": "labReport",
+  "confident": true
+ },
+ "document_type": {
+  "value": "labReport",
+  "status": "found"
+ },
+ "title": {
+  "value": null,
+  "status": "missing"
+ },
+ "document_date": {
+  "value": "2025-03-03",
+  "status": "found"
+ },
+ "report_date": {
+  "value": "2025-03-03",
+  "status": "found"
+ },
+ "doctor": {
+  "value": "Dr. TEST",
+  "status": "found"
+ },
+ "hospital": {
+  "value": "SYNTHETIC DIAGNOSTICS",
+  "status": "found"
+ },
+ "facility_location": {
+  "value": "Synthetic Town",
+  "status": "found"
+ },
+ "department": {
+  "value": "BIOCHEMISTRY",
+  "status": "found"
+ },
+ "patient_name": {
+  "value": "Ms. SAMPLE",
+  "status": "found"
+ },
+ "patient_age": {
+  "value": "40 Y 1 M 2 D",
+  "status": "found"
+ },
+ "patient_sex": {
+  "value": "F",
+  "status": "found"
+ },
+ "diagnosis": {
+  "value": null,
+  "status": "missing"
+ },
+ "notes": {
+  "value": null,
+  "status": "missing"
+ },
+ "follow_up_date": {
+  "value": null,
+  "status": "missing"
+ },
+ "follow_up_instructions": {
+  "value": null,
+  "status": "missing"
+ },
+ "tests_ordered": {
+  "value": null,
+  "status": "missing"
+ },
+ "lab_results": [
+  {
+   "test_name": "CREATININE",
+   "value": "0.9",
+   "unit": "mg/dL",
+   "reference_range": "0.6-1.1",
+   "method": "Jaffe",
+   "flag": null,
+   "page": 1
+  },
+  {
+   "test_name": "UREA",
+   "value": "20",
+   "unit": "mg/dl",
+   "reference_range": "17-43",
+   "method": "Urease",
+   "flag": null,
+   "page": 1
+  },
+  {
+   "test_name": "SODIUM",
+   "value": "140",
+   "unit": "mmol/L",
+   "reference_range": "136-146",
+   "method": null,
+   "flag": null,
+   "page": 1
+  }
+ ],
+ "medicines": [],
+ "other_details": [
+  {
+   "label": "Received",
+   "value": "03/Mar/2025 09:00AM"
+  },
+  {
+   "label": "Status",
+   "value": "Final Report"
+  }
+ ],
+ "discharge": {
+  "items": []
+ }
+}

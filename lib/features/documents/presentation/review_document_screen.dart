@@ -39,6 +39,7 @@ import '../../processing/domain/grounding_validator.dart';
 import '../../processing/domain/record_checks.dart';
 import '../../processing/domain/section_classifier.dart';
 import '../../processing/domain/text_extraction.dart';
+import '../../processing/domain/debug/hybrid_debug.dart';
 import '../../processing/presentation/cloud_consent_dialog.dart';
 import '../../processing/presentation/handwriting_consent_sheet.dart';
 import '../data/document_picker.dart';
@@ -128,6 +129,10 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
 
   /// The cloud check of this import (v22): null when none ran.
   CloudCheckRun? _cloudRun;
+
+  /// DEVELOPER ONLY: cloud readings that failed (saved with the record
+  /// next to the outcome's runs, for the debugger).
+  final _failedDebugRuns = <DebugRun>[];
 
   /// Set while the cloud check runs before review (Skip cancels it).
   VerificationCancel? _cloudCancel;
@@ -1379,6 +1384,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       final documents = AppScope.of(context).documents;
       final verification = AppScope.of(context).verification;
       final cloudJob = AppScope.of(context).cloudCheckJob;
+      final debugStore = AppScope.of(context).debugRuns;
       final MedicalDocument saved;
       if (widget.existing case final doc?) {
         saved = await documents.updateDocument(doc, _buildMetadata());
@@ -1398,6 +1404,14 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
         }
       }
       _saved = true;
+      // Developer options: the extraction runs of this reading are kept
+      // with the record (encrypted database; never in backups).
+      final runs = [...?_outcome?.debugRuns, ..._failedDebugRuns];
+      if (debugStore != null && runs.isNotEmpty && widget.existing == null) {
+        unawaited(debugStore.saveRuns(saved.id, runs).then((_) {}, onError: (Object e) {
+          AppLogger.error('debug_runs_save', e);
+        }));
+      }
       widget.onSaved?.call(saved);
       // The record is saved; reminders are offered on top (never block).
       if (mounted) {
@@ -2089,6 +2103,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
             : context.l10n.rvCloudUpdated,
       );
     } on LlmException catch (e) {
+      if (processing.lastFailedCloudRun case final failed?) _failedDebugRuns.add(failed);
       if (!mounted) return;
       setState(() => _cloudBusy = false);
       await showErrorDialog(

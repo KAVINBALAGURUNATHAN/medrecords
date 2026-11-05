@@ -233,6 +233,10 @@ class BackupService {
     await _db.customStatement('ATTACH DATABASE ? AS mr_export KEY ?', [export.path, sqlCipherKeyLiteral(key)]);
     try {
       await _db.customSelect("SELECT sqlcipher_export('mr_export')").get();
+      // Developer-only extraction runs (v23) never leave the phone.
+      for (final t in developerOnlyTables) {
+        await _db.customStatement('DELETE FROM mr_export."$t"');
+      }
       final schema = await _userVersion('main');
       await _db.customStatement('PRAGMA mr_export.user_version = $schema');
       final documents = await _count('mr_export.documents');
@@ -385,7 +389,12 @@ class BackupService {
     final literal = sqlCipherKeyLiteral(restore.manifest.databaseKey);
     await _db.customStatement('ATTACH DATABASE ? AS mr_restore KEY ?', [restore._db.path, literal]);
     try {
-      final tables = _db.allTables.map((t) => t.actualTableName).toList();
+      // Developer-only tables (v23) are not restored: runs of the records
+      // being replaced are deleted, and a backup holds none.
+      final tables = [
+        for (final t in _db.allTables)
+          if (!developerOnlyTables.contains(t.actualTableName)) t.actualTableName,
+      ];
       final columns = <String, List<String>>{};
       for (final t in tables) {
         final live = await _columns('main', t);
@@ -393,6 +402,9 @@ class BackupService {
         columns[t] = [for (final c in live) if (restored.contains(c)) c];
       }
       await _db.transaction(() async {
+        for (final t in developerOnlyTables) {
+          await _db.customStatement('DELETE FROM main."$t"');
+        }
         for (final t in tables.reversed) {
           await _db.customStatement('DELETE FROM main."$t"');
         }

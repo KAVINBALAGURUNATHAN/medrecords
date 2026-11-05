@@ -1,3 +1,4 @@
+import '../../processing/presentation/debug/developer_extraction_section.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
@@ -96,6 +97,11 @@ class SettingsScreen extends StatelessWidget {
                     : const SizedBox.shrink(),
               ),
           ],
+          if ((AppScope.of(context).developer, AppScope.of(context).debugRuns) case (final dev?, final runs?))
+            ListenableBuilder(
+              listenable: dev,
+              builder: (context, _) => dev.enabled ? DeveloperExtractionSection(store: runs) : const SizedBox.shrink(),
+            ),
           const SizedBox(height: AppSpacing.xxl),
           SectionHeader(l.settingsAboutHeader),
           const AboutSection(),

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -24,6 +25,9 @@ import '../domain/llm_medical_extractor.dart';
 import '../domain/medical_info_extractor.dart';
 import '../domain/structured_llm_medical_extractor.dart';
 import '../domain/text_extraction.dart';
+import '../domain/debug/extraction_json.dart';
+import '../domain/debug/field_provenance.dart';
+import '../domain/debug/hybrid_debug.dart';
 import '../../../l10n/l10n.dart';
 
 enum ProcessingStage {
@@ -97,7 +101,13 @@ class ProcessingOutcome {
     this.evidence = EvidenceIndex.empty,
     this.reviews = const {},
     this.missing = const [],
+    this.debugRuns = const [],
   });
+
+  /// DEVELOPER ONLY: the extraction runs that led to this outcome (the
+  /// phone reading, then each cloud reading), recorded while developer
+  /// options are on; empty otherwise. Saved with the record.
+  final List<DebugRun> debugRuns;
 
   /// Review drafts from reconciliation, by field key: whitelisted
   /// automatic corrections (already applied to [record], with the value as
@@ -160,7 +170,29 @@ class ProcessingOutcome {
         evidence: evidence,
         reviews: reviews,
         missing: missing,
+        debugRuns: debugRuns,
       );
+
+  /// The same outcome with one more developer run.
+  ProcessingOutcome withDebugRun(DebugRun? run) => run == null
+      ? this
+      : ProcessingOutcome(
+          record: record,
+          extraction: extraction,
+          problem: problem,
+          engine: engine,
+          aiFallbackReason: aiFallbackReason,
+          rejectedAiValues: rejectedAiValues,
+          truncated: truncated,
+          decisions: decisions,
+          cloudModel: cloudModel,
+          cloudInput: cloudInput,
+          cloudPages: cloudPages,
+          evidence: evidence,
+          reviews: reviews,
+          missing: missing,
+          debugRuns: [...debugRuns, run],
+        );
 
   ProcessingOutcome withAi(
     LlmExtraction x,
@@ -169,13 +201,37 @@ class ProcessingOutcome {
     CloudInput? cloudInput,
     List<CloudPage> cloudPages = const [],
     EvidenceIndex evidence = EvidenceIndex.empty,
+    Map<String, FieldDecision> decisions = const {},
+  }) =>
+      withAiReconciled(
+        x,
+        reconcileAi(x, cloudInput),
+        engine,
+        cloudModel: cloudModel,
+        cloudInput: cloudInput,
+        cloudPages: cloudPages,
+        evidence: evidence,
+        decisions: decisions,
+      );
+
+  /// Local reconciliation of a cloud reading [x] (see [withAi]).
+  ReconciledRecord reconcileAi(LlmExtraction x, CloudInput? cloudInput) => const ReconciliationService().reconcile(
+        x.record,
+        extraction: cloudInput == CloudInput.text ? extraction : null,
+        method: cloudInput == CloudInput.text ? 'hybrid' : 'cloudAi',
+        readBefore: cloudInput == CloudInput.text ? null : record,
+      );
+
+  ProcessingOutcome withAiReconciled(
+    LlmExtraction x,
+    ReconciledRecord reconciled,
+    ExtractionEngine engine, {
+    String? cloudModel,
+    CloudInput? cloudInput,
+    List<CloudPage> cloudPages = const [],
+    EvidenceIndex evidence = EvidenceIndex.empty,
+    Map<String, FieldDecision> decisions = const {},
   }) {
-    final reconciled = const ReconciliationService().reconcile(
-      x.record,
-      extraction: cloudInput == CloudInput.text ? extraction : null,
-      method: cloudInput == CloudInput.text ? 'hybrid' : 'cloudAi',
-      readBefore: cloudInput == CloudInput.text ? null : record,
-    );
     return ProcessingOutcome(
       record: reconciled.record,
       reviews: reconciled.reviews,
@@ -188,6 +244,8 @@ class ProcessingOutcome {
       cloudInput: cloudInput,
       cloudPages: cloudPages,
       evidence: evidence,
+      decisions: decisions,
+      debugRuns: debugRuns,
     );
   }
 
@@ -218,8 +276,18 @@ class DocumentProcessingService {
     this.pageRenderer,
     CloudConsentPreference? cloudConsent,
     Future<Uint8List> Function(String path)? readFile,
+    HybridDebugLogger? debugLogger,
   }) : _readFile = readFile ?? ((path) => File(path).readAsBytes()),
-       cloudConsent = cloudConsent ?? CloudConsentPreference.memory();
+       cloudConsent = cloudConsent ?? CloudConsentPreference.memory(),
+       debug = debugLogger ?? HybridDebugLogger.off();
+
+  /// DEVELOPER ONLY: records each run stage by stage while the hidden
+  /// developer options are on (see HybridDebugLogger); off otherwise.
+  final HybridDebugLogger debug;
+
+  /// DEVELOPER ONLY: the last cloud reading that failed, with the stages
+  /// it got through; saved with the record by the review screen.
+  DebugRun? lastFailedCloudRun;
 
   final DocumentTextExtractor textExtractor;
   final DocumentRepository documents;
@@ -317,23 +385,77 @@ class DocumentProcessingService {
     void Function(ProcessingStage stage, String? detail)? onProgress,
   }) async {
     onProgress?.call(ProcessingStage.extractingText, null);
+    final run = debug.start(DebugRunMode.phone);
+    run?.record(DebugStage.documentInput, durationMs: 0, input: {'file_kind': kind.name});
     final TextExtractionResult extraction;
+    final sw = Stopwatch()..start();
     try {
       extraction = await textExtractor.extract(
         path,
         kind,
         onProgress: (detail) => onProgress?.call(ProcessingStage.extractingText, detail),
       );
-    } on UnreadableDocumentException {
-      return _failed(ProcessingProblem.unreadable);
-    } on EmptyDocumentException {
-      return _failed(ProcessingProblem.empty);
     } catch (e) {
-      AppLogger.error('text_extraction', e);
-      return _failed(ProcessingProblem.ocrFailed);
+      run?.record(DebugStage.ocr, durationMs: sw.elapsedMilliseconds, ok: false, error: DebugRunBuilder.safeError(e));
+      final failed = switch (e) {
+        UnreadableDocumentException() => _failed(ProcessingProblem.unreadable),
+        EmptyDocumentException() => _failed(ProcessingProblem.empty),
+        _ => _failed(ProcessingProblem.ocrFailed),
+      };
+      if (e is! UnreadableDocumentException && e is! EmptyDocumentException) AppLogger.error('text_extraction', e);
+      return failed.withDebugRun(run?.build(inputKind: _inputKind(kind, null), status: 'failed'));
     }
-    return analyzeExtraction(extraction, onProgress: onProgress);
+    if (run != null) recordOcr(run, extraction, sw.elapsedMilliseconds);
+    return analyzeExtraction(extraction, onProgress: onProgress, debugRun: run, kind: kind);
   }
+
+  /// DEVELOPER ONLY: the OCR / PDF text stage of [run]: the raw text, its
+  /// lines with boxes and ML Kit's own line confidence where reported, and
+  /// the app's text-quality measure (app-calculated, not a model number).
+  static void recordOcr(DebugRunBuilder run, TextExtractionResult e, int ms) {
+    run.record(
+      DebugStage.ocr,
+      durationMs: ms,
+      output: {
+        'method': e.method.name,
+        'pages': e.pageCount,
+        'chars': e.text.length,
+        'lines': e.text.isEmpty ? 0 : e.text.split('\n').length,
+        'layout_rows': e.layout.length,
+        'low_confidence_lines': e.lowConfidenceLines.length,
+      },
+      payload: {
+        'text': e.text,
+        'low_confidence_lines': e.lowConfidenceLines.toList(),
+        'page_start_lines': e.pageStartLines,
+        'rows': [
+          for (final r in e.layout)
+            {
+              'page': r.page,
+              'text': r.text,
+              'confidence': ?r.confidence,
+              'lines': [
+                for (final l in r.lines)
+                  {
+                    'text': l.text,
+                    'box': [l.left, l.top, l.right, l.bottom],
+                    'confidence': ?l.confidence,
+                  },
+              ],
+            },
+        ],
+      },
+      confidence: e.isEmpty ? null : e.quality,
+      confidenceKind: e.isEmpty ? null : 'app',
+    );
+  }
+
+  static String _inputKind(DocumentFileKind? kind, TextExtractionResult? e) => switch (kind) {
+        DocumentFileKind.image => (e?.pageCount ?? 1) > 1 ? 'photos' : 'photo',
+        _ when e?.method == ExtractionMethod.pdfText => 'pdfText',
+        DocumentFileKind.pdf => 'scannedPdf',
+        _ => e?.method == ExtractionMethod.ocr ? 'photos' : 'pdfText',
+      };
 
   /// Reads the text of each photo of a multi-page record separately (on
   /// the phone), in order. A page that cannot be read gives an empty
@@ -380,26 +502,71 @@ class DocumentProcessingService {
   Future<ProcessingOutcome> analyzeExtraction(
     TextExtractionResult extraction, {
     void Function(ProcessingStage stage, String? detail)? onProgress,
+    DebugRunBuilder? debugRun,
+    DocumentFileKind? kind,
   }) async {
+    // Developer runs: pages read one by one arrive here already joined.
+    var run = debugRun;
+    if (run == null) {
+      run = debug.start(DebugRunMode.phone);
+      if (run != null) {
+        run.record(DebugStage.documentInput, durationMs: 0, input: {'pages': extraction.pageCount});
+        recordOcr(run, extraction, 0);
+      }
+    }
+    final inputKind = _inputKind(kind, extraction);
     if (extraction.isEmpty) {
       return ProcessingOutcome(
         record: const ExtractedRecord.empty(),
         extraction: extraction,
         problem: ProcessingProblem.noText,
-      );
+      ).withDebugRun(run?.build(inputKind: inputKind, status: 'failed'));
     }
 
     // Built-in rules.
+    final sw = Stopwatch()..start();
     try {
       onProgress?.call(ProcessingStage.analyzing, null);
       final classification = classifier.classify(extraction.text);
 
       onProgress?.call(ProcessingStage.preparing, null);
       final raw = infoExtractor.extractRecord(extraction.text, classification, context: _context(extraction));
+      run?.record(
+        DebugStage.ruleExtraction,
+        durationMs: sw.elapsedMilliseconds,
+        input: {'chars': extraction.text.length},
+        output: {
+          'type': raw.type.value?.name,
+          'classifier_confident': classification.confident,
+          'fields': raw.fieldCount,
+          'uncertain': raw.uncertainCount,
+          'labs': raw.labResults.length,
+          'medicines': raw.medicines.length,
+          'discharge_items': raw.discharge.items.length,
+        },
+        payload: {
+          'classification': {
+            'type': classification.type.name,
+            'confident': classification.confident,
+            'scores': {for (final e in classification.scores.entries) e.key.name: e.value},
+          },
+          'record': ExtractionJson.serialise('rules', raw, classification: classification),
+        },
+      );
+      sw.reset();
       // Independent local checks; only whitelisted, evidence-backed
       // corrections are applied, each with a review entry.
       final reconciled = const ReconciliationService().reconcile(raw, extraction: extraction);
       final record = reconciled.record;
+      if (run != null) {
+        recordVerification(run, reconciled, sw.elapsedMilliseconds);
+        run.record(
+          DebugStage.finalExtraction,
+          durationMs: 0,
+          output: {'fields': record.fieldCount, 'uncertain': record.uncertainCount},
+          payload: ExtractionJson.serialise('final', record, classification: classification),
+        );
+      }
       onProgress?.call(ProcessingStage.ready, null);
       // Only counts are logged; never the text or values.
       AppLogger.event('document_analyzed engine=rules fields=${record.fieldCount} uncertain=${record.uncertainCount}');
@@ -409,15 +576,68 @@ class DocumentProcessingService {
         engine: ExtractionEngine.rules,
         reviews: reconciled.reviews,
         missing: reconciled.missing,
-      );
+      ).withDebugRun(run?.build(
+        documentType: record.type.value?.name,
+        inputKind: inputKind,
+        fields: const ReconciliationAuditor().audit(
+          rules: raw,
+          finalRecord: record,
+          reviews: reconciled.reviews,
+          findings: reconciled.findings,
+        ),
+        finalJson: jsonEncode(ExtractionJson.serialise('final', record, classification: classification)),
+      ));
     } catch (e) {
       AppLogger.error('information_extraction', e);
+      run?.record(DebugStage.ruleExtraction, durationMs: sw.elapsedMilliseconds, ok: false, error: DebugRunBuilder.safeError(e));
       return ProcessingOutcome(
         record: const ExtractedRecord.empty(),
         extraction: extraction,
         problem: ProcessingProblem.extractionFailed,
-      );
+      ).withDebugRun(run?.build(inputKind: inputKind, status: 'failed'));
     }
+  }
+
+  /// DEVELOPER ONLY: the local verifier's stage: what it corrected,
+  /// flagged or found missing, and why.
+  static void recordVerification(DebugRunBuilder run, ReconciledRecord reconciled, int ms) {
+    final f = reconciled.findings;
+    int count(FieldReviewStatus s) => f.where((x) => x.status == s).length;
+    run.record(
+      DebugStage.localVerification,
+      durationMs: ms,
+      output: {
+        'corrected': count(FieldReviewStatus.autoCorrected),
+        'flagged': count(FieldReviewStatus.needsReview),
+        'not_found': count(FieldReviewStatus.notFound),
+        'reviews': reconciled.reviews.length,
+      },
+      payload: {
+        'findings': [
+          for (final x in f)
+            {
+              'field': x.fieldKey,
+              'status': x.status.dbValue,
+              'rule': x.rule,
+              'part': ?x.part,
+              'original': ?x.original,
+              'corrected': ?x.corrected,
+              'evidence': ?x.evidence,
+              'page': ?x.page,
+            },
+        ],
+        'reviews': {
+          for (final e in reconciled.reviews.entries)
+            e.key: {
+              'status': e.value.status.dbValue,
+              'reason': e.value.reason,
+              'method': e.value.method,
+              'original': e.value.originalValue,
+              'suggested': e.value.suggestedValue,
+            },
+        },
+      },
+    );
   }
 
   /// Reads the document with the app's cloud AI service. Callers MUST have
@@ -438,32 +658,147 @@ class DocumentProcessingService {
     final reader = cloudReader;
     if (reader == null) throw const LlmUnavailableException('Cloud AI is not available in this version of the app');
     final input = cloudInputFor(previous, kind);
-    LlmExtraction x;
+    // Developer run: builds on the phone run's input, OCR, rules and
+    // verification stages (copied; that run is not changed).
+    final run = debug.start(
+      DebugRunMode.hybrid,
+      inherit: [
+        for (final s in previous.debugRuns.where((r) => r.mode == DebugRunMode.phone).lastOrNull?.stages ??
+            const <DebugStageRecord>[])
+          if (s.stage.index <= DebugStage.localVerification.index) s,
+      ],
+    );
+    lastFailedCloudRun = null;
     final CloudReadResult result;
     var pages = const <CloudPage>[];
+    final sw = Stopwatch()..start();
+    Map<String, Object?> sent = {'input': input?.name};
+    try {
+      switch (input) {
+        case null:
+          throw LlmException(currentL10n.rvCloudNoContent);
+        case CloudInput.text:
+          final text = previous.extraction!.text;
+          sent = {'input': input.name, 'chars': text.length, 'bytes': utf8.encode(text).length};
+          result = await reader.readText(text);
+        case CloudInput.image:
+          final Uint8List bytes;
+          try {
+            bytes = await _readFile(path);
+          } catch (e) {
+            AppLogger.error('cloud_read_photo', e);
+            throw LlmException(currentL10n.rvCloudPhotoNotOpened);
+          }
+          pages = <CloudPage>[CloudPage(bytes, _mimeType(path))];
+          // A record made of several photos sends every photo (at most
+          // maxCloudPages), in page order.
+          for (final more in morePaths.take(maxCloudPages - 1)) {
+            try {
+              pages.add(CloudPage(await _readFile(more), _mimeType(more)));
+            } catch (e) {
+              AppLogger.error('cloud_read_photo', e);
+              throw LlmException(currentL10n.rvCloudPhotoNotOpened);
+            }
+          }
+          sent = _sentImages(input, pages);
+          result = pages.length == 1
+              ? await reader.readImage(bytes, pages.single.mimeType)
+              : await reader.readImages(pages);
+        case CloudInput.pages:
+          final List<Uint8List> rendered;
+          try {
+            rendered = await pageRenderer!.renderJpegPages(path);
+          } catch (e) {
+            AppLogger.error('cloud_render_pages', e);
+            throw LlmException(currentL10n.rvCloudPdfNotPrepared);
+          }
+          if (rendered.isEmpty) throw LlmException(currentL10n.rvCloudPdfNotPrepared);
+          pages = [for (final r in rendered) CloudPage(r, 'image/jpeg')];
+          sent = _sentImages(input, pages);
+          result = await reader.readImages(pages);
+      }
+    } catch (e) {
+      if (run != null) {
+        run.record(DebugStage.geminiInvocation,
+            durationMs: sw.elapsedMilliseconds, ok: false, error: DebugRunBuilder.safeError(e), input: sent);
+        lastFailedCloudRun = run.build(inputKind: _inputKind(kind, previous.extraction), status: 'failed');
+      }
+      rethrow;
+    }
+    run?.record(
+      DebugStage.geminiInvocation,
+      durationMs: sw.elapsedMilliseconds,
+      input: sent,
+      output: {'provider': result.provider, 'model': result.model, 'token_usage': 'not reported by the service'},
+    );
+    final c = combineWithCloud(previous, result, input, pages: pages, debugRun: run);
+    // Counts only; never the text, photo or values.
+    AppLogger.event(
+      'document_analyzed engine=cloudAi input=${input.name} pages=${pages.length} fields=${c.extraction.record.fieldCount} '
+      'uncertain=${c.extraction.record.uncertainCount} rejected=${c.extraction.rejectedValues} '
+      'boxes=${c.outcome.evidence.fields.length}',
+    );
+    return c.outcome.withDebugRun(run?.build(
+      documentType: c.outcome.record.type.value?.name,
+      inputKind: _inputKind(kind, previous.extraction),
+      model: result.model,
+      fields: c.provenance,
+      finalJson: jsonEncode(ExtractionJson.serialise('final', c.outcome.record, classification: c.classification)),
+    ));
+  }
+
+  static Map<String, Object?> _sentImages(CloudInput input, List<CloudPage> pages) => {
+        'input': input.name,
+        'images': pages.length,
+        'bytes': pages.fold<int>(0, (n, p) => n + p.bytes.length),
+        'mime': [for (final p in pages) p.mimeType],
+      };
+
+  /// Everything "Read with cloud AI" does with a reply, after the call:
+  /// grounding, the field-by-field merge with the rules' reading,
+  /// medicine cross-check and local reconciliation. Pure; used by
+  /// [analyzeWithCloud] and the PC benchmark runner, so both do the same.
+  static CloudCombination combineWithCloud(
+    ProcessingOutcome previous,
+    CloudReadResult result,
+    CloudInput input, {
+    List<CloudPage> pages = const [],
+    DebugRunBuilder? debugRun,
+  }) {
+    final run = debugRun;
+    run?.record(
+      DebugStage.geminiResponse,
+      durationMs: 0,
+      output: _replySummary(result.reply),
+      payload: {'provider': result.provider, 'model': result.model, 'reply': result.reply},
+    );
+    final sw = Stopwatch()..start();
+    LlmExtraction x;
+    ExtractedRecord cloudRecord;
     var evidence = EvidenceIndex.empty;
+    var decisions = const <String, FieldDecision>{};
+    final extraction = previous.extraction;
     switch (input) {
-      case null:
-        throw LlmException(currentL10n.rvCloudNoContent);
       case CloudInput.text:
-        final extraction = previous.extraction!;
-        result = await reader.readText(extraction.text);
+        final text = extraction!.text;
         final cloud = LlmMedicalExtractor.ground(
           StructuredLlmMedicalExtractor.toGroundingShape(result.reply),
-          extraction.text,
+          text,
           context: _context(extraction),
         );
+        cloudRecord = cloud.record;
         // Rules + cloud AI, merged field by field (HybridMedicalExtractor):
         // agreement is FOUND, a disagreement is decided by the text or left
         // to the user, and no unwritten AI value is ever shown.
         if (previous.engine == ExtractionEngine.rules && previous.problem == null) {
           final merged = HybridMedicalExtractor.merge(
-            extraction.text,
+            text,
             previous.record,
             cloud.record,
             context: _context(extraction),
             llmRejected: cloud.rejectedValues,
           );
+          decisions = merged.decisions;
           x = LlmExtraction(record: merged.record, rejectedValues: merged.rejectedValues, truncated: cloud.truncated);
         } else {
           x = cloud;
@@ -475,56 +810,101 @@ class DocumentProcessingService {
           truncated: x.truncated,
         );
       case CloudInput.image:
-        final Uint8List bytes;
-        try {
-          bytes = await _readFile(path);
-        } catch (e) {
-          AppLogger.error('cloud_read_photo', e);
-          throw LlmException(currentL10n.rvCloudPhotoNotOpened);
-        }
-        pages = <CloudPage>[CloudPage(bytes, _mimeType(path))];
-        // A record made of several photos sends every photo (at most
-        // maxCloudPages), in page order.
-        for (final more in morePaths.take(maxCloudPages - 1)) {
-          try {
-            pages.add(CloudPage(await _readFile(more), _mimeType(more)));
-          } catch (e) {
-            AppLogger.error('cloud_read_photo', e);
-            throw LlmException(currentL10n.rvCloudPhotoNotOpened);
-          }
-        }
-        result = pages.length == 1
-            ? await reader.readImage(bytes, pages.single.mimeType)
-            : await reader.readImages(pages);
-        evidence = EvidenceIndex.fromReply(result.reply, pageCount: pages.length);
-        x = fromImages(result.reply, evidence);
       case CloudInput.pages:
-        final List<Uint8List> rendered;
-        try {
-          rendered = await pageRenderer!.renderJpegPages(path);
-        } catch (e) {
-          AppLogger.error('cloud_render_pages', e);
-          throw LlmException(currentL10n.rvCloudPdfNotPrepared);
-        }
-        if (rendered.isEmpty) throw LlmException(currentL10n.rvCloudPdfNotPrepared);
-        pages = [for (final r in rendered) CloudPage(r, 'image/jpeg')];
-        result = await reader.readImages(pages);
-        evidence = EvidenceIndex.fromReply(result.reply, pageCount: pages.length);
+        evidence = EvidenceIndex.fromReply(result.reply, pageCount: pages.isEmpty ? 1 : pages.length);
         x = fromImages(result.reply, evidence);
+        cloudRecord = x.record;
     }
-    // Counts only; never the text, photo or values.
-    AppLogger.event(
-      'document_analyzed engine=cloudAi input=${input.name} pages=${pages.length} fields=${x.record.fieldCount} '
-      'uncertain=${x.record.uncertainCount} rejected=${x.rejectedValues} boxes=${evidence.fields.length}',
-    );
-    return previous.withAi(
+    final reconciled = previous.reconcileAi(x, input);
+    final outcome = previous.withAiReconciled(
       x,
+      reconciled,
       ExtractionEngine.cloudAi,
       cloudModel: result.model,
       cloudInput: input,
       cloudPages: pages,
       evidence: evidence,
+      decisions: decisions,
     );
+    final classification = extraction == null || extraction.isEmpty
+        ? null
+        : const DocumentClassifier().classify(extraction.text);
+    final provenance = const ReconciliationAuditor().audit(
+      rules: previous.record,
+      gemini: cloudRecord,
+      finalRecord: outcome.record,
+      decisions: decisions,
+      reviews: outcome.reviews,
+      findings: reconciled.findings,
+    );
+    if (run != null) {
+      run.record(
+        DebugStage.reconciliation,
+        durationMs: sw.elapsedMilliseconds,
+        output: {
+          'merge': input == CloudInput.text ? 'field_by_field' : 'image',
+          'rejected': x.rejectedValues,
+          'uncertain': outcome.record.uncertainCount,
+          'reviews': outcome.reviews.length,
+          'conflicts': provenance.where((p) => p.isConflict).length,
+        },
+        payload: {
+          'gemini_as_read': ExtractionJson.serialise('gemini', cloudRecord),
+          'decisions': {for (final e in decisions.entries) e.key: e.value.toString()},
+          'reviews': {
+            for (final e in outcome.reviews.entries)
+              e.key: {
+                'status': e.value.status.dbValue,
+                'reason': e.value.reason,
+                'original': e.value.originalValue,
+                'suggested': e.value.suggestedValue,
+                'source': e.value.suggestionSource?.dbValue,
+              },
+          },
+        },
+      );
+      run.record(
+        DebugStage.finalExtraction,
+        durationMs: 0,
+        output: {'fields': outcome.record.fieldCount, 'uncertain': outcome.record.uncertainCount},
+        payload: ExtractionJson.serialise('final', outcome.record, classification: classification),
+      );
+    }
+    return CloudCombination(
+      outcome: outcome,
+      extraction: x,
+      cloudRecord: cloudRecord,
+      provenance: provenance,
+      classification: classification,
+    );
+  }
+
+  /// Value-free shape of a cloud reply: how many fields have each status.
+  static Map<String, Object?> _replySummary(Map<String, Object?> reply) {
+    var found = 0, uncertain = 0, missing = 0;
+    for (final v in reply.values) {
+      if (v is Map && v['status'] is String) {
+        switch ('${v['status']}'.toUpperCase()) {
+          case 'FOUND':
+            found++;
+          case 'UNCERTAIN':
+            uncertain++;
+          default:
+            missing++;
+        }
+      }
+    }
+    return {
+      'keys': reply.length,
+      'found': found,
+      'uncertain': uncertain,
+      'missing': missing,
+      'medicines': (reply['medicines'] as List?)?.length ?? 0,
+      'lab_results': (reply['lab_results'] as List?)?.length ?? 0,
+      'imaging': reply['imaging'] != null,
+      'discharge': reply['discharge'] != null,
+      'confidence': 'not reported by the model',
+    };
   }
 
   /// A reply read from page images: every value UNCERTAIN (there is no
@@ -574,4 +954,27 @@ class DocumentProcessingService {
 
   static ProcessingOutcome _failed(ProcessingProblem problem) =>
       ProcessingOutcome(record: const ExtractedRecord.empty(), problem: problem);
+}
+
+/// What [DocumentProcessingService.combineWithCloud] produced.
+class CloudCombination {
+  const CloudCombination({
+    required this.outcome,
+    required this.extraction,
+    required this.cloudRecord,
+    required this.provenance,
+    this.classification,
+  });
+
+  /// What the review screen shows.
+  final ProcessingOutcome outcome;
+
+  /// The merged reading before local reconciliation.
+  final LlmExtraction extraction;
+
+  /// The cloud's reading on its own, as the app understood it (grounded
+  /// for text; unverified for images), before merging.
+  final ExtractedRecord cloudRecord;
+  final List<FieldProvenance> provenance;
+  final Classification? classification;
 }

@@ -1,0 +1,293 @@
+{
+ "discharge_phone": {
+  "NAME": [
+   "CORRECT",
+   "CORRECT"
+  ],
+  "AGE/SEX": [
+   "CORRECT",
+   "CORRECT"
+  ],
+  "HOSP NO": [
+   "EXCLUDED",
+   "EXCLUDED"
+  ],
+  "CONSULTANT": [
+   "CORRECT",
+   "CORRECT"
+  ],
+  "Hospital name": [
+   "CORRECT",
+   "CORRECT"
+  ],
+  "Department heading": [
+   "MISSING",
+   "MISSING"
+  ],
+  "Document heading": [
+   "CORRECT",
+   "CORRECT"
+  ],
+  "DEPT": [
+   "CORRECT",
+   "CORRECT"
+  ],
+  "WARD": [
+   "CORRECT",
+   "CORRECT"
+  ],
+  "DOA": [
+   "CORRECT",
+   "CORRECT"
+  ],
+  "CAG": [
+   "MISSING",
+   "MISSING"
+  ],
+  "DOD": [
+   "CORRECT",
+   "CORRECT"
+  ],
+  "Diagnosis 1": [
+   "CORRECT",
+   "INCORRECT"
+  ],
+  "Diagnosis 2": [
+   "INCORRECT",
+   "INCORRECT"
+  ],
+  "Diagnosis 3": [
+   "INCORRECT",
+   "INCORRECT"
+  ],
+  "Procedure name": [
+   "CORRECT",
+   "CORRECT"
+  ],
+  "Procedure date": [
+   "CORRECT",
+   "CORRECT"
+  ],
+  "Procedure findings": [
+   "INCORRECT",
+   "INCORRECT"
+  ],
+  "Brief history": [
+   "CORRECT",
+   "INCORRECT"
+  ],
+  "ON EXAMINATION / O/E": [
+   "CORRECT",
+   "CORRECT"
+  ],
+  "ON EXAMINATION / S/E": [
+   "CORRECT",
+   "CORRECT"
+  ],
+  "ON EXAMINATION / BP": [
+   "INCORRECT",
+   "INCORRECT"
+  ],
+  "ON EXAMINATION / CVS": [
+   "CORRECT",
+   "CORRECT"
+  ],
+  "ON EXAMINATION / RS": [
+   "CORRECT",
+   "CORRECT"
+  ],
+  "ECG date": [
+   "CORRECT",
+   "CORRECT"
+  ],
+  "ECG findings": [
+   "CORRECT",
+   "CORRECT"
+  ],
+  "ECHO date": [
+   "CORRECT",
+   "CORRECT"
+  ],
+  "ECHO findings": [
+   "INCORRECT",
+   "INCORRECT"
+  ]
+ },
+ "lab_phone": {
+  "Patient Name": "CORRECT",
+  "Age/Gender": "CORRECT",
+  "UHID/MR No": "EXCLUDED",
+  "Visit ID": "EXCLUDED",
+  "Ref Doctor": "CORRECT",
+  "Lab name": "CORRECT",
+  "Center location": "CORRECT",
+  "Department": "CORRECT",
+  "Panel heading": "MISSING",
+  "Collected (date)": "CORRECT",
+  "Reported (date)": "CORRECT",
+  "Received": "CORRECT",
+  "Status": "CORRECT",
+  "Client Name": "MISSING",
+  "crea: name": "CORRECT",
+  "crea: value": "CORRECT",
+  "crea: unit": "CORRECT",
+  "crea: range": "CORRECT",
+  "crea: method": "CORRECT",
+  "urea: name": "CORRECT",
+  "urea: value": "CORRECT",
+  "urea: unit": "INCORRECT",
+  "urea: range": "CORRECT",
+  "urea: method": "CORRECT",
+  "na: name": "CORRECT",
+  "na: value": "CORRECT",
+  "na: unit": "CORRECT",
+  "na: range": "CORRECT",
+  "na: method": "MISSING"
+ },
+ "discharge_hybrid": {
+  "NAME": [
+   "CORRECT",
+   "CORRECT"
+  ],
+  "AGE/SEX": [
+   "CORRECT",
+   "CORRECT"
+  ],
+  "HOSP NO": [
+   "EXCLUDED",
+   "EXCLUDED"
+  ],
+  "CONSULTANT": [
+   "CORRECT",
+   "CORRECT"
+  ],
+  "Hospital name": [
+   "CORRECT",
+   "CORRECT"
+  ],
+  "Department heading": [
+   "MISSING",
+   "MISSING"
+  ],
+  "Document heading": [
+   "MISSING",
+   "MISSING"
+  ],
+  "DEPT": [
+   "INCORRECT",
+   "INCORRECT"
+  ],
+  "WARD": [
+   "CORRECT",
+   "CORRECT"
+  ],
+  "DOA": [
+   "CORRECT",
+   "CORRECT"
+  ],
+  "CAG": [
+   "MISSING",
+   "MISSING"
+  ],
+  "DOD": [
+   "CORRECT",
+   "CORRECT"
+  ],
+  "Diagnosis 1": [
+   "CORRECT",
+   "INCORRECT"
+  ],
+  "Diagnosis 2": [
+   "INCORRECT",
+   "INCORRECT"
+  ],
+  "Diagnosis 3": [
+   "INCORRECT",
+   "INCORRECT"
+  ],
+  "Procedure name": [
+   "CORRECT",
+   "CORRECT"
+  ],
+  "Procedure date": [
+   "CORRECT",
+   "CORRECT"
+  ],
+  "Procedure findings": [
+   "CORRECT",
+   "CORRECT"
+  ],
+  "Brief history": [
+   "CORRECT",
+   "INCORRECT"
+  ],
+  "ON EXAMINATION / O/E": [
+   "CORRECT",
+   "CORRECT"
+  ],
+  "ON EXAMINATION / S/E": [
+   "CORRECT",
+   "CORRECT"
+  ],
+  "ON EXAMINATION / BP": [
+   "INCORRECT",
+   "INCORRECT"
+  ],
+  "ON EXAMINATION / CVS": [
+   "CORRECT",
+   "CORRECT"
+  ],
+  "ON EXAMINATION / RS": [
+   "CORRECT",
+   "CORRECT"
+  ],
+  "ECG date": [
+   "CORRECT",
+   "CORRECT"
+  ],
+  "ECG findings": [
+   "CORRECT",
+   "CORRECT"
+  ],
+  "ECHO date": [
+   "CORRECT",
+   "CORRECT"
+  ],
+  "ECHO findings": [
+   "CORRECT",
+   "CORRECT"
+  ]
+ },
+ "lab_hybrid": {
+  "Patient Name": "CORRECT",
+  "Age/Gender": "CORRECT",
+  "UHID/MR No": "EXCLUDED",
+  "Visit ID": "EXCLUDED",
+  "Ref Doctor": "CORRECT",
+  "Lab name": "CORRECT",
+  "Center location": "CORRECT",
+  "Department": "INCORRECT",
+  "Panel heading": "CORRECT",
+  "Collected (date)": "CORRECT",
+  "Reported (date)": "CORRECT",
+  "Received": "CORRECT",
+  "Status": "CORRECT",
+  "Client Name": "MISSING",
+  "crea: name": "CORRECT",
+  "crea: value": "CORRECT",
+  "crea: unit": "CORRECT",
+  "crea: range": "CORRECT",
+  "crea: method": "CORRECT",
+  "urea: name": "CORRECT",
+  "urea: value": "CORRECT",
+  "urea: unit": "CORRECT",
+  "urea: range": "CORRECT",
+  "urea: method": "CORRECT",
+  "na: name": "CORRECT",
+  "na: value": "CORRECT",
+  "na: unit": "CORRECT",
+  "na: range": "CORRECT",
+  "na: method": "CORRECT",
+  "unexpected row: POTASSIUM": "EXTRA"
+ }
+}

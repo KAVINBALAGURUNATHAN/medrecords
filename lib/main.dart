@@ -40,6 +40,9 @@ import 'features/records/data/drift_hospital_visit_repository.dart';
 import 'features/records/data/drift_records_browser.dart';
 import 'features/onboarding/application/onboarding_settings.dart';
 import 'features/settings/application/developer_settings.dart';
+import 'core/database/app_database.dart' show debugRunRetention;
+import 'features/processing/data/drift_debug_run_store.dart';
+import 'features/processing/domain/debug/hybrid_debug.dart';
 import 'features/settings/application/language_settings.dart';
 import 'features/translate/application/document_translation.dart';
 import 'features/translate/data/mlkit_text_translator.dart';
@@ -250,6 +253,14 @@ Future<void> main() async {
   WidgetsBinding.instance.addPostFrameCallback((_) => runCloudChecks());
   AppLifecycleListener(onResume: runCloudChecks);
 
+  // DEVELOPER ONLY: extraction runs recorded with developer options on;
+  // runs older than 30 days are deleted at start.
+  final debugRuns = DriftDebugRunStore(database);
+  unawaited(debugRuns.prune(debugRunRetention).catchError((Object e) {
+    AppLogger.error('debug_runs_prune', e);
+    return 0;
+  }));
+
   final people = DriftPersonRepository(database);
   // A removed family member stops being the active person.
   people.watchAll().listen(activePerson.reconcile, onError: (Object e) => AppLogger.error('active_person_watch', e));
@@ -277,6 +288,7 @@ Future<void> main() async {
     cloudCheck: cloudCheck,
     verification: verification,
     cloudCheckJob: cloudCheckJob,
+    debugRuns: debugRuns,
     doseLog: doseLog,
     doseActions: doseActions,
     language: language,
@@ -299,6 +311,8 @@ Future<void> main() async {
       // (only rendered after consent for that document).
       pageRenderer: AppFeatures.cloudReadingAvailable ? const PdfPageImageRenderer() : null,
       cloudConsent: cloudConsent,
+      // Records extraction runs only while developer options are on.
+      debugLogger: HybridDebugLogger(enabled: () => developer.enabled),
     ),
     // "Share → Medical Records" from WhatsApp, email, Files. Android only
     // for now (iOS needs a Share Extension). Copies stay in the app cache.

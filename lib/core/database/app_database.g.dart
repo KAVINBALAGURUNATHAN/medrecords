@@ -13459,7 +13459,7 @@ class PageVerificationRow extends DataClass
   final String pageHash;
   final int pipelineVersion;
 
-  /// 'page', or 'regions:<what was asked>' (PagePlan.signature).
+  /// 'page', or 'regions:' plus what was asked (PagePlan.signature).
   final String scope;
 
   /// VerificationMode.dbValue the plan was made with.
@@ -13928,6 +13928,2035 @@ class PageVerificationsCompanion extends UpdateCompanion<PageVerificationRow> {
   }
 }
 
+class $DebugRunsTable extends DebugRuns
+    with TableInfo<$DebugRunsTable, DebugRunRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DebugRunsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _runIdMeta = const VerificationMeta('runId');
+  @override
+  late final GeneratedColumn<String> runId = GeneratedColumn<String>(
+    'run_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _documentIdMeta = const VerificationMeta(
+    'documentId',
+  );
+  @override
+  late final GeneratedColumn<int> documentId = GeneratedColumn<int>(
+    'document_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES documents (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _modeMeta = const VerificationMeta('mode');
+  @override
+  late final GeneratedColumn<String> mode = GeneratedColumn<String>(
+    'mode',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _documentTypeMeta = const VerificationMeta(
+    'documentType',
+  );
+  @override
+  late final GeneratedColumn<String> documentType = GeneratedColumn<String>(
+    'document_type',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _inputKindMeta = const VerificationMeta(
+    'inputKind',
+  );
+  @override
+  late final GeneratedColumn<String> inputKind = GeneratedColumn<String>(
+    'input_kind',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _modelMeta = const VerificationMeta('model');
+  @override
+  late final GeneratedColumn<String> model = GeneratedColumn<String>(
+    'model',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _totalMsMeta = const VerificationMeta(
+    'totalMs',
+  );
+  @override
+  late final GeneratedColumn<int> totalMs = GeneratedColumn<int>(
+    'total_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _fieldCountMeta = const VerificationMeta(
+    'fieldCount',
+  );
+  @override
+  late final GeneratedColumn<int> fieldCount = GeneratedColumn<int>(
+    'field_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _uncertainCountMeta = const VerificationMeta(
+    'uncertainCount',
+  );
+  @override
+  late final GeneratedColumn<int> uncertainCount = GeneratedColumn<int>(
+    'uncertain_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _conflictCountMeta = const VerificationMeta(
+    'conflictCount',
+  );
+  @override
+  late final GeneratedColumn<int> conflictCount = GeneratedColumn<int>(
+    'conflict_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _stagesJsonMeta = const VerificationMeta(
+    'stagesJson',
+  );
+  @override
+  late final GeneratedColumn<String> stagesJson = GeneratedColumn<String>(
+    'stages_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _finalJsonMeta = const VerificationMeta(
+    'finalJson',
+  );
+  @override
+  late final GeneratedColumn<String> finalJson = GeneratedColumn<String>(
+    'final_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    runId,
+    documentId,
+    mode,
+    documentType,
+    inputKind,
+    status,
+    model,
+    totalMs,
+    fieldCount,
+    uncertainCount,
+    conflictCount,
+    stagesJson,
+    finalJson,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'debug_runs';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DebugRunRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('run_id')) {
+      context.handle(
+        _runIdMeta,
+        runId.isAcceptableOrUnknown(data['run_id']!, _runIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_runIdMeta);
+    }
+    if (data.containsKey('document_id')) {
+      context.handle(
+        _documentIdMeta,
+        documentId.isAcceptableOrUnknown(data['document_id']!, _documentIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_documentIdMeta);
+    }
+    if (data.containsKey('mode')) {
+      context.handle(
+        _modeMeta,
+        mode.isAcceptableOrUnknown(data['mode']!, _modeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_modeMeta);
+    }
+    if (data.containsKey('document_type')) {
+      context.handle(
+        _documentTypeMeta,
+        documentType.isAcceptableOrUnknown(
+          data['document_type']!,
+          _documentTypeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('input_kind')) {
+      context.handle(
+        _inputKindMeta,
+        inputKind.isAcceptableOrUnknown(data['input_kind']!, _inputKindMeta),
+      );
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    if (data.containsKey('model')) {
+      context.handle(
+        _modelMeta,
+        model.isAcceptableOrUnknown(data['model']!, _modelMeta),
+      );
+    }
+    if (data.containsKey('total_ms')) {
+      context.handle(
+        _totalMsMeta,
+        totalMs.isAcceptableOrUnknown(data['total_ms']!, _totalMsMeta),
+      );
+    }
+    if (data.containsKey('field_count')) {
+      context.handle(
+        _fieldCountMeta,
+        fieldCount.isAcceptableOrUnknown(data['field_count']!, _fieldCountMeta),
+      );
+    }
+    if (data.containsKey('uncertain_count')) {
+      context.handle(
+        _uncertainCountMeta,
+        uncertainCount.isAcceptableOrUnknown(
+          data['uncertain_count']!,
+          _uncertainCountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('conflict_count')) {
+      context.handle(
+        _conflictCountMeta,
+        conflictCount.isAcceptableOrUnknown(
+          data['conflict_count']!,
+          _conflictCountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('stages_json')) {
+      context.handle(
+        _stagesJsonMeta,
+        stagesJson.isAcceptableOrUnknown(data['stages_json']!, _stagesJsonMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_stagesJsonMeta);
+    }
+    if (data.containsKey('final_json')) {
+      context.handle(
+        _finalJsonMeta,
+        finalJson.isAcceptableOrUnknown(data['final_json']!, _finalJsonMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  DebugRunRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DebugRunRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      runId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}run_id'],
+      )!,
+      documentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}document_id'],
+      )!,
+      mode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}mode'],
+      )!,
+      documentType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}document_type'],
+      ),
+      inputKind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}input_kind'],
+      ),
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      model: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}model'],
+      ),
+      totalMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}total_ms'],
+      )!,
+      fieldCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}field_count'],
+      )!,
+      uncertainCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}uncertain_count'],
+      )!,
+      conflictCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}conflict_count'],
+      )!,
+      stagesJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}stages_json'],
+      )!,
+      finalJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}final_json'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $DebugRunsTable createAlias(String alias) {
+    return $DebugRunsTable(attachedDatabase, alias);
+  }
+}
+
+class DebugRunRow extends DataClass implements Insertable<DebugRunRow> {
+  final int id;
+
+  /// Random id of the run ("hybrid-3fa1…").
+  final String runId;
+  final int documentId;
+
+  /// 'phone' or 'hybrid'.
+  final String mode;
+
+  /// DocumentType.name of the final reading.
+  final String? documentType;
+
+  /// 'photo', 'photos', 'pdfText', 'scannedPdf'.
+  final String? inputKind;
+
+  /// 'ok', 'partial' or 'failed'.
+  final String status;
+  final String? model;
+  final int totalMs;
+  final int fieldCount;
+  final int uncertainCount;
+  final int conflictCount;
+
+  /// Every stage (DebugStageRecord JSON list), in order.
+  final String stagesJson;
+
+  /// The final extraction in the PC benchmark's prediction shape.
+  final String? finalJson;
+  final DateTime createdAt;
+  const DebugRunRow({
+    required this.id,
+    required this.runId,
+    required this.documentId,
+    required this.mode,
+    this.documentType,
+    this.inputKind,
+    required this.status,
+    this.model,
+    required this.totalMs,
+    required this.fieldCount,
+    required this.uncertainCount,
+    required this.conflictCount,
+    required this.stagesJson,
+    this.finalJson,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['run_id'] = Variable<String>(runId);
+    map['document_id'] = Variable<int>(documentId);
+    map['mode'] = Variable<String>(mode);
+    if (!nullToAbsent || documentType != null) {
+      map['document_type'] = Variable<String>(documentType);
+    }
+    if (!nullToAbsent || inputKind != null) {
+      map['input_kind'] = Variable<String>(inputKind);
+    }
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || model != null) {
+      map['model'] = Variable<String>(model);
+    }
+    map['total_ms'] = Variable<int>(totalMs);
+    map['field_count'] = Variable<int>(fieldCount);
+    map['uncertain_count'] = Variable<int>(uncertainCount);
+    map['conflict_count'] = Variable<int>(conflictCount);
+    map['stages_json'] = Variable<String>(stagesJson);
+    if (!nullToAbsent || finalJson != null) {
+      map['final_json'] = Variable<String>(finalJson);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  DebugRunsCompanion toCompanion(bool nullToAbsent) {
+    return DebugRunsCompanion(
+      id: Value(id),
+      runId: Value(runId),
+      documentId: Value(documentId),
+      mode: Value(mode),
+      documentType: documentType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(documentType),
+      inputKind: inputKind == null && nullToAbsent
+          ? const Value.absent()
+          : Value(inputKind),
+      status: Value(status),
+      model: model == null && nullToAbsent
+          ? const Value.absent()
+          : Value(model),
+      totalMs: Value(totalMs),
+      fieldCount: Value(fieldCount),
+      uncertainCount: Value(uncertainCount),
+      conflictCount: Value(conflictCount),
+      stagesJson: Value(stagesJson),
+      finalJson: finalJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(finalJson),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory DebugRunRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DebugRunRow(
+      id: serializer.fromJson<int>(json['id']),
+      runId: serializer.fromJson<String>(json['runId']),
+      documentId: serializer.fromJson<int>(json['documentId']),
+      mode: serializer.fromJson<String>(json['mode']),
+      documentType: serializer.fromJson<String?>(json['documentType']),
+      inputKind: serializer.fromJson<String?>(json['inputKind']),
+      status: serializer.fromJson<String>(json['status']),
+      model: serializer.fromJson<String?>(json['model']),
+      totalMs: serializer.fromJson<int>(json['totalMs']),
+      fieldCount: serializer.fromJson<int>(json['fieldCount']),
+      uncertainCount: serializer.fromJson<int>(json['uncertainCount']),
+      conflictCount: serializer.fromJson<int>(json['conflictCount']),
+      stagesJson: serializer.fromJson<String>(json['stagesJson']),
+      finalJson: serializer.fromJson<String?>(json['finalJson']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'runId': serializer.toJson<String>(runId),
+      'documentId': serializer.toJson<int>(documentId),
+      'mode': serializer.toJson<String>(mode),
+      'documentType': serializer.toJson<String?>(documentType),
+      'inputKind': serializer.toJson<String?>(inputKind),
+      'status': serializer.toJson<String>(status),
+      'model': serializer.toJson<String?>(model),
+      'totalMs': serializer.toJson<int>(totalMs),
+      'fieldCount': serializer.toJson<int>(fieldCount),
+      'uncertainCount': serializer.toJson<int>(uncertainCount),
+      'conflictCount': serializer.toJson<int>(conflictCount),
+      'stagesJson': serializer.toJson<String>(stagesJson),
+      'finalJson': serializer.toJson<String?>(finalJson),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  DebugRunRow copyWith({
+    int? id,
+    String? runId,
+    int? documentId,
+    String? mode,
+    Value<String?> documentType = const Value.absent(),
+    Value<String?> inputKind = const Value.absent(),
+    String? status,
+    Value<String?> model = const Value.absent(),
+    int? totalMs,
+    int? fieldCount,
+    int? uncertainCount,
+    int? conflictCount,
+    String? stagesJson,
+    Value<String?> finalJson = const Value.absent(),
+    DateTime? createdAt,
+  }) => DebugRunRow(
+    id: id ?? this.id,
+    runId: runId ?? this.runId,
+    documentId: documentId ?? this.documentId,
+    mode: mode ?? this.mode,
+    documentType: documentType.present ? documentType.value : this.documentType,
+    inputKind: inputKind.present ? inputKind.value : this.inputKind,
+    status: status ?? this.status,
+    model: model.present ? model.value : this.model,
+    totalMs: totalMs ?? this.totalMs,
+    fieldCount: fieldCount ?? this.fieldCount,
+    uncertainCount: uncertainCount ?? this.uncertainCount,
+    conflictCount: conflictCount ?? this.conflictCount,
+    stagesJson: stagesJson ?? this.stagesJson,
+    finalJson: finalJson.present ? finalJson.value : this.finalJson,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  DebugRunRow copyWithCompanion(DebugRunsCompanion data) {
+    return DebugRunRow(
+      id: data.id.present ? data.id.value : this.id,
+      runId: data.runId.present ? data.runId.value : this.runId,
+      documentId: data.documentId.present
+          ? data.documentId.value
+          : this.documentId,
+      mode: data.mode.present ? data.mode.value : this.mode,
+      documentType: data.documentType.present
+          ? data.documentType.value
+          : this.documentType,
+      inputKind: data.inputKind.present ? data.inputKind.value : this.inputKind,
+      status: data.status.present ? data.status.value : this.status,
+      model: data.model.present ? data.model.value : this.model,
+      totalMs: data.totalMs.present ? data.totalMs.value : this.totalMs,
+      fieldCount: data.fieldCount.present
+          ? data.fieldCount.value
+          : this.fieldCount,
+      uncertainCount: data.uncertainCount.present
+          ? data.uncertainCount.value
+          : this.uncertainCount,
+      conflictCount: data.conflictCount.present
+          ? data.conflictCount.value
+          : this.conflictCount,
+      stagesJson: data.stagesJson.present
+          ? data.stagesJson.value
+          : this.stagesJson,
+      finalJson: data.finalJson.present ? data.finalJson.value : this.finalJson,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DebugRunRow(')
+          ..write('id: $id, ')
+          ..write('runId: $runId, ')
+          ..write('documentId: $documentId, ')
+          ..write('mode: $mode, ')
+          ..write('documentType: $documentType, ')
+          ..write('inputKind: $inputKind, ')
+          ..write('status: $status, ')
+          ..write('model: $model, ')
+          ..write('totalMs: $totalMs, ')
+          ..write('fieldCount: $fieldCount, ')
+          ..write('uncertainCount: $uncertainCount, ')
+          ..write('conflictCount: $conflictCount, ')
+          ..write('stagesJson: $stagesJson, ')
+          ..write('finalJson: $finalJson, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    runId,
+    documentId,
+    mode,
+    documentType,
+    inputKind,
+    status,
+    model,
+    totalMs,
+    fieldCount,
+    uncertainCount,
+    conflictCount,
+    stagesJson,
+    finalJson,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DebugRunRow &&
+          other.id == this.id &&
+          other.runId == this.runId &&
+          other.documentId == this.documentId &&
+          other.mode == this.mode &&
+          other.documentType == this.documentType &&
+          other.inputKind == this.inputKind &&
+          other.status == this.status &&
+          other.model == this.model &&
+          other.totalMs == this.totalMs &&
+          other.fieldCount == this.fieldCount &&
+          other.uncertainCount == this.uncertainCount &&
+          other.conflictCount == this.conflictCount &&
+          other.stagesJson == this.stagesJson &&
+          other.finalJson == this.finalJson &&
+          other.createdAt == this.createdAt);
+}
+
+class DebugRunsCompanion extends UpdateCompanion<DebugRunRow> {
+  final Value<int> id;
+  final Value<String> runId;
+  final Value<int> documentId;
+  final Value<String> mode;
+  final Value<String?> documentType;
+  final Value<String?> inputKind;
+  final Value<String> status;
+  final Value<String?> model;
+  final Value<int> totalMs;
+  final Value<int> fieldCount;
+  final Value<int> uncertainCount;
+  final Value<int> conflictCount;
+  final Value<String> stagesJson;
+  final Value<String?> finalJson;
+  final Value<DateTime> createdAt;
+  const DebugRunsCompanion({
+    this.id = const Value.absent(),
+    this.runId = const Value.absent(),
+    this.documentId = const Value.absent(),
+    this.mode = const Value.absent(),
+    this.documentType = const Value.absent(),
+    this.inputKind = const Value.absent(),
+    this.status = const Value.absent(),
+    this.model = const Value.absent(),
+    this.totalMs = const Value.absent(),
+    this.fieldCount = const Value.absent(),
+    this.uncertainCount = const Value.absent(),
+    this.conflictCount = const Value.absent(),
+    this.stagesJson = const Value.absent(),
+    this.finalJson = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  DebugRunsCompanion.insert({
+    this.id = const Value.absent(),
+    required String runId,
+    required int documentId,
+    required String mode,
+    this.documentType = const Value.absent(),
+    this.inputKind = const Value.absent(),
+    required String status,
+    this.model = const Value.absent(),
+    this.totalMs = const Value.absent(),
+    this.fieldCount = const Value.absent(),
+    this.uncertainCount = const Value.absent(),
+    this.conflictCount = const Value.absent(),
+    required String stagesJson,
+    this.finalJson = const Value.absent(),
+    required DateTime createdAt,
+  }) : runId = Value(runId),
+       documentId = Value(documentId),
+       mode = Value(mode),
+       status = Value(status),
+       stagesJson = Value(stagesJson),
+       createdAt = Value(createdAt);
+  static Insertable<DebugRunRow> custom({
+    Expression<int>? id,
+    Expression<String>? runId,
+    Expression<int>? documentId,
+    Expression<String>? mode,
+    Expression<String>? documentType,
+    Expression<String>? inputKind,
+    Expression<String>? status,
+    Expression<String>? model,
+    Expression<int>? totalMs,
+    Expression<int>? fieldCount,
+    Expression<int>? uncertainCount,
+    Expression<int>? conflictCount,
+    Expression<String>? stagesJson,
+    Expression<String>? finalJson,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (runId != null) 'run_id': runId,
+      if (documentId != null) 'document_id': documentId,
+      if (mode != null) 'mode': mode,
+      if (documentType != null) 'document_type': documentType,
+      if (inputKind != null) 'input_kind': inputKind,
+      if (status != null) 'status': status,
+      if (model != null) 'model': model,
+      if (totalMs != null) 'total_ms': totalMs,
+      if (fieldCount != null) 'field_count': fieldCount,
+      if (uncertainCount != null) 'uncertain_count': uncertainCount,
+      if (conflictCount != null) 'conflict_count': conflictCount,
+      if (stagesJson != null) 'stages_json': stagesJson,
+      if (finalJson != null) 'final_json': finalJson,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  DebugRunsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? runId,
+    Value<int>? documentId,
+    Value<String>? mode,
+    Value<String?>? documentType,
+    Value<String?>? inputKind,
+    Value<String>? status,
+    Value<String?>? model,
+    Value<int>? totalMs,
+    Value<int>? fieldCount,
+    Value<int>? uncertainCount,
+    Value<int>? conflictCount,
+    Value<String>? stagesJson,
+    Value<String?>? finalJson,
+    Value<DateTime>? createdAt,
+  }) {
+    return DebugRunsCompanion(
+      id: id ?? this.id,
+      runId: runId ?? this.runId,
+      documentId: documentId ?? this.documentId,
+      mode: mode ?? this.mode,
+      documentType: documentType ?? this.documentType,
+      inputKind: inputKind ?? this.inputKind,
+      status: status ?? this.status,
+      model: model ?? this.model,
+      totalMs: totalMs ?? this.totalMs,
+      fieldCount: fieldCount ?? this.fieldCount,
+      uncertainCount: uncertainCount ?? this.uncertainCount,
+      conflictCount: conflictCount ?? this.conflictCount,
+      stagesJson: stagesJson ?? this.stagesJson,
+      finalJson: finalJson ?? this.finalJson,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (runId.present) {
+      map['run_id'] = Variable<String>(runId.value);
+    }
+    if (documentId.present) {
+      map['document_id'] = Variable<int>(documentId.value);
+    }
+    if (mode.present) {
+      map['mode'] = Variable<String>(mode.value);
+    }
+    if (documentType.present) {
+      map['document_type'] = Variable<String>(documentType.value);
+    }
+    if (inputKind.present) {
+      map['input_kind'] = Variable<String>(inputKind.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (model.present) {
+      map['model'] = Variable<String>(model.value);
+    }
+    if (totalMs.present) {
+      map['total_ms'] = Variable<int>(totalMs.value);
+    }
+    if (fieldCount.present) {
+      map['field_count'] = Variable<int>(fieldCount.value);
+    }
+    if (uncertainCount.present) {
+      map['uncertain_count'] = Variable<int>(uncertainCount.value);
+    }
+    if (conflictCount.present) {
+      map['conflict_count'] = Variable<int>(conflictCount.value);
+    }
+    if (stagesJson.present) {
+      map['stages_json'] = Variable<String>(stagesJson.value);
+    }
+    if (finalJson.present) {
+      map['final_json'] = Variable<String>(finalJson.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DebugRunsCompanion(')
+          ..write('id: $id, ')
+          ..write('runId: $runId, ')
+          ..write('documentId: $documentId, ')
+          ..write('mode: $mode, ')
+          ..write('documentType: $documentType, ')
+          ..write('inputKind: $inputKind, ')
+          ..write('status: $status, ')
+          ..write('model: $model, ')
+          ..write('totalMs: $totalMs, ')
+          ..write('fieldCount: $fieldCount, ')
+          ..write('uncertainCount: $uncertainCount, ')
+          ..write('conflictCount: $conflictCount, ')
+          ..write('stagesJson: $stagesJson, ')
+          ..write('finalJson: $finalJson, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $DebugFieldProvenanceTable extends DebugFieldProvenance
+    with TableInfo<$DebugFieldProvenanceTable, DebugFieldProvenanceRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DebugFieldProvenanceTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _runIdMeta = const VerificationMeta('runId');
+  @override
+  late final GeneratedColumn<int> runId = GeneratedColumn<int>(
+    'run_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES debug_runs (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _documentIdMeta = const VerificationMeta(
+    'documentId',
+  );
+  @override
+  late final GeneratedColumn<int> documentId = GeneratedColumn<int>(
+    'document_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES documents (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _fieldKeyMeta = const VerificationMeta(
+    'fieldKey',
+  );
+  @override
+  late final GeneratedColumn<String> fieldKey = GeneratedColumn<String>(
+    'field_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ruleValueMeta = const VerificationMeta(
+    'ruleValue',
+  );
+  @override
+  late final GeneratedColumn<String> ruleValue = GeneratedColumn<String>(
+    'rule_value',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _ruleStatusMeta = const VerificationMeta(
+    'ruleStatus',
+  );
+  @override
+  late final GeneratedColumn<String> ruleStatus = GeneratedColumn<String>(
+    'rule_status',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _ruleConfidenceMeta = const VerificationMeta(
+    'ruleConfidence',
+  );
+  @override
+  late final GeneratedColumn<double> ruleConfidence = GeneratedColumn<double>(
+    'rule_confidence',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _ruleConfidenceKindMeta =
+      const VerificationMeta('ruleConfidenceKind');
+  @override
+  late final GeneratedColumn<String> ruleConfidenceKind =
+      GeneratedColumn<String>(
+        'rule_confidence_kind',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _verifierResultMeta = const VerificationMeta(
+    'verifierResult',
+  );
+  @override
+  late final GeneratedColumn<String> verifierResult = GeneratedColumn<String>(
+    'verifier_result',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _geminiValueMeta = const VerificationMeta(
+    'geminiValue',
+  );
+  @override
+  late final GeneratedColumn<String> geminiValue = GeneratedColumn<String>(
+    'gemini_value',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _geminiStatusMeta = const VerificationMeta(
+    'geminiStatus',
+  );
+  @override
+  late final GeneratedColumn<String> geminiStatus = GeneratedColumn<String>(
+    'gemini_status',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _geminiConfidenceMeta = const VerificationMeta(
+    'geminiConfidence',
+  );
+  @override
+  late final GeneratedColumn<double> geminiConfidence = GeneratedColumn<double>(
+    'gemini_confidence',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _finalValueMeta = const VerificationMeta(
+    'finalValue',
+  );
+  @override
+  late final GeneratedColumn<String> finalValue = GeneratedColumn<String>(
+    'final_value',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _finalStatusMeta = const VerificationMeta(
+    'finalStatus',
+  );
+  @override
+  late final GeneratedColumn<String> finalStatus = GeneratedColumn<String>(
+    'final_status',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _selectedSourceMeta = const VerificationMeta(
+    'selectedSource',
+  );
+  @override
+  late final GeneratedColumn<String> selectedSource = GeneratedColumn<String>(
+    'selected_source',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _changeKindMeta = const VerificationMeta(
+    'changeKind',
+  );
+  @override
+  late final GeneratedColumn<String> changeKind = GeneratedColumn<String>(
+    'change_kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _decisionMeta = const VerificationMeta(
+    'decision',
+  );
+  @override
+  late final GeneratedColumn<String> decision = GeneratedColumn<String>(
+    'decision',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _reasonMeta = const VerificationMeta('reason');
+  @override
+  late final GeneratedColumn<String> reason = GeneratedColumn<String>(
+    'reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _issuesMeta = const VerificationMeta('issues');
+  @override
+  late final GeneratedColumn<String> issues = GeneratedColumn<String>(
+    'issues',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _detailJsonMeta = const VerificationMeta(
+    'detailJson',
+  );
+  @override
+  late final GeneratedColumn<String> detailJson = GeneratedColumn<String>(
+    'detail_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    runId,
+    documentId,
+    fieldKey,
+    ruleValue,
+    ruleStatus,
+    ruleConfidence,
+    ruleConfidenceKind,
+    verifierResult,
+    geminiValue,
+    geminiStatus,
+    geminiConfidence,
+    finalValue,
+    finalStatus,
+    selectedSource,
+    changeKind,
+    decision,
+    reason,
+    issues,
+    detailJson,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'debug_field_provenance';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DebugFieldProvenanceRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('run_id')) {
+      context.handle(
+        _runIdMeta,
+        runId.isAcceptableOrUnknown(data['run_id']!, _runIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_runIdMeta);
+    }
+    if (data.containsKey('document_id')) {
+      context.handle(
+        _documentIdMeta,
+        documentId.isAcceptableOrUnknown(data['document_id']!, _documentIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_documentIdMeta);
+    }
+    if (data.containsKey('field_key')) {
+      context.handle(
+        _fieldKeyMeta,
+        fieldKey.isAcceptableOrUnknown(data['field_key']!, _fieldKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fieldKeyMeta);
+    }
+    if (data.containsKey('rule_value')) {
+      context.handle(
+        _ruleValueMeta,
+        ruleValue.isAcceptableOrUnknown(data['rule_value']!, _ruleValueMeta),
+      );
+    }
+    if (data.containsKey('rule_status')) {
+      context.handle(
+        _ruleStatusMeta,
+        ruleStatus.isAcceptableOrUnknown(data['rule_status']!, _ruleStatusMeta),
+      );
+    }
+    if (data.containsKey('rule_confidence')) {
+      context.handle(
+        _ruleConfidenceMeta,
+        ruleConfidence.isAcceptableOrUnknown(
+          data['rule_confidence']!,
+          _ruleConfidenceMeta,
+        ),
+      );
+    }
+    if (data.containsKey('rule_confidence_kind')) {
+      context.handle(
+        _ruleConfidenceKindMeta,
+        ruleConfidenceKind.isAcceptableOrUnknown(
+          data['rule_confidence_kind']!,
+          _ruleConfidenceKindMeta,
+        ),
+      );
+    }
+    if (data.containsKey('verifier_result')) {
+      context.handle(
+        _verifierResultMeta,
+        verifierResult.isAcceptableOrUnknown(
+          data['verifier_result']!,
+          _verifierResultMeta,
+        ),
+      );
+    }
+    if (data.containsKey('gemini_value')) {
+      context.handle(
+        _geminiValueMeta,
+        geminiValue.isAcceptableOrUnknown(
+          data['gemini_value']!,
+          _geminiValueMeta,
+        ),
+      );
+    }
+    if (data.containsKey('gemini_status')) {
+      context.handle(
+        _geminiStatusMeta,
+        geminiStatus.isAcceptableOrUnknown(
+          data['gemini_status']!,
+          _geminiStatusMeta,
+        ),
+      );
+    }
+    if (data.containsKey('gemini_confidence')) {
+      context.handle(
+        _geminiConfidenceMeta,
+        geminiConfidence.isAcceptableOrUnknown(
+          data['gemini_confidence']!,
+          _geminiConfidenceMeta,
+        ),
+      );
+    }
+    if (data.containsKey('final_value')) {
+      context.handle(
+        _finalValueMeta,
+        finalValue.isAcceptableOrUnknown(data['final_value']!, _finalValueMeta),
+      );
+    }
+    if (data.containsKey('final_status')) {
+      context.handle(
+        _finalStatusMeta,
+        finalStatus.isAcceptableOrUnknown(
+          data['final_status']!,
+          _finalStatusMeta,
+        ),
+      );
+    }
+    if (data.containsKey('selected_source')) {
+      context.handle(
+        _selectedSourceMeta,
+        selectedSource.isAcceptableOrUnknown(
+          data['selected_source']!,
+          _selectedSourceMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_selectedSourceMeta);
+    }
+    if (data.containsKey('change_kind')) {
+      context.handle(
+        _changeKindMeta,
+        changeKind.isAcceptableOrUnknown(data['change_kind']!, _changeKindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_changeKindMeta);
+    }
+    if (data.containsKey('decision')) {
+      context.handle(
+        _decisionMeta,
+        decision.isAcceptableOrUnknown(data['decision']!, _decisionMeta),
+      );
+    }
+    if (data.containsKey('reason')) {
+      context.handle(
+        _reasonMeta,
+        reason.isAcceptableOrUnknown(data['reason']!, _reasonMeta),
+      );
+    }
+    if (data.containsKey('issues')) {
+      context.handle(
+        _issuesMeta,
+        issues.isAcceptableOrUnknown(data['issues']!, _issuesMeta),
+      );
+    }
+    if (data.containsKey('detail_json')) {
+      context.handle(
+        _detailJsonMeta,
+        detailJson.isAcceptableOrUnknown(data['detail_json']!, _detailJsonMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_detailJsonMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  DebugFieldProvenanceRow map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DebugFieldProvenanceRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      runId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}run_id'],
+      )!,
+      documentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}document_id'],
+      )!,
+      fieldKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}field_key'],
+      )!,
+      ruleValue: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}rule_value'],
+      ),
+      ruleStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}rule_status'],
+      ),
+      ruleConfidence: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}rule_confidence'],
+      ),
+      ruleConfidenceKind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}rule_confidence_kind'],
+      ),
+      verifierResult: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}verifier_result'],
+      ),
+      geminiValue: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}gemini_value'],
+      ),
+      geminiStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}gemini_status'],
+      ),
+      geminiConfidence: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}gemini_confidence'],
+      ),
+      finalValue: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}final_value'],
+      ),
+      finalStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}final_status'],
+      ),
+      selectedSource: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}selected_source'],
+      )!,
+      changeKind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}change_kind'],
+      )!,
+      decision: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}decision'],
+      ),
+      reason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reason'],
+      ),
+      issues: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}issues'],
+      )!,
+      detailJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}detail_json'],
+      )!,
+    );
+  }
+
+  @override
+  $DebugFieldProvenanceTable createAlias(String alias) {
+    return $DebugFieldProvenanceTable(attachedDatabase, alias);
+  }
+}
+
+class DebugFieldProvenanceRow extends DataClass
+    implements Insertable<DebugFieldProvenanceRow> {
+  final int id;
+  final int runId;
+  final int documentId;
+  final String fieldKey;
+  final String? ruleValue;
+  final String? ruleStatus;
+  final double? ruleConfidence;
+  final String? ruleConfidenceKind;
+  final String? verifierResult;
+  final String? geminiValue;
+  final String? geminiStatus;
+  final double? geminiConfidence;
+  final String? finalValue;
+  final String? finalStatus;
+
+  /// ProvenanceSource.name.
+  final String selectedSource;
+
+  /// ProvenanceChange.name (preserved / modified / removed / added / missing).
+  final String changeKind;
+  final String? decision;
+  final String? reason;
+
+  /// AuditIssue names, comma-separated.
+  final String issues;
+
+  /// The whole FieldProvenance JSON (history and alternatives included).
+  final String detailJson;
+  const DebugFieldProvenanceRow({
+    required this.id,
+    required this.runId,
+    required this.documentId,
+    required this.fieldKey,
+    this.ruleValue,
+    this.ruleStatus,
+    this.ruleConfidence,
+    this.ruleConfidenceKind,
+    this.verifierResult,
+    this.geminiValue,
+    this.geminiStatus,
+    this.geminiConfidence,
+    this.finalValue,
+    this.finalStatus,
+    required this.selectedSource,
+    required this.changeKind,
+    this.decision,
+    this.reason,
+    required this.issues,
+    required this.detailJson,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['run_id'] = Variable<int>(runId);
+    map['document_id'] = Variable<int>(documentId);
+    map['field_key'] = Variable<String>(fieldKey);
+    if (!nullToAbsent || ruleValue != null) {
+      map['rule_value'] = Variable<String>(ruleValue);
+    }
+    if (!nullToAbsent || ruleStatus != null) {
+      map['rule_status'] = Variable<String>(ruleStatus);
+    }
+    if (!nullToAbsent || ruleConfidence != null) {
+      map['rule_confidence'] = Variable<double>(ruleConfidence);
+    }
+    if (!nullToAbsent || ruleConfidenceKind != null) {
+      map['rule_confidence_kind'] = Variable<String>(ruleConfidenceKind);
+    }
+    if (!nullToAbsent || verifierResult != null) {
+      map['verifier_result'] = Variable<String>(verifierResult);
+    }
+    if (!nullToAbsent || geminiValue != null) {
+      map['gemini_value'] = Variable<String>(geminiValue);
+    }
+    if (!nullToAbsent || geminiStatus != null) {
+      map['gemini_status'] = Variable<String>(geminiStatus);
+    }
+    if (!nullToAbsent || geminiConfidence != null) {
+      map['gemini_confidence'] = Variable<double>(geminiConfidence);
+    }
+    if (!nullToAbsent || finalValue != null) {
+      map['final_value'] = Variable<String>(finalValue);
+    }
+    if (!nullToAbsent || finalStatus != null) {
+      map['final_status'] = Variable<String>(finalStatus);
+    }
+    map['selected_source'] = Variable<String>(selectedSource);
+    map['change_kind'] = Variable<String>(changeKind);
+    if (!nullToAbsent || decision != null) {
+      map['decision'] = Variable<String>(decision);
+    }
+    if (!nullToAbsent || reason != null) {
+      map['reason'] = Variable<String>(reason);
+    }
+    map['issues'] = Variable<String>(issues);
+    map['detail_json'] = Variable<String>(detailJson);
+    return map;
+  }
+
+  DebugFieldProvenanceCompanion toCompanion(bool nullToAbsent) {
+    return DebugFieldProvenanceCompanion(
+      id: Value(id),
+      runId: Value(runId),
+      documentId: Value(documentId),
+      fieldKey: Value(fieldKey),
+      ruleValue: ruleValue == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ruleValue),
+      ruleStatus: ruleStatus == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ruleStatus),
+      ruleConfidence: ruleConfidence == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ruleConfidence),
+      ruleConfidenceKind: ruleConfidenceKind == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ruleConfidenceKind),
+      verifierResult: verifierResult == null && nullToAbsent
+          ? const Value.absent()
+          : Value(verifierResult),
+      geminiValue: geminiValue == null && nullToAbsent
+          ? const Value.absent()
+          : Value(geminiValue),
+      geminiStatus: geminiStatus == null && nullToAbsent
+          ? const Value.absent()
+          : Value(geminiStatus),
+      geminiConfidence: geminiConfidence == null && nullToAbsent
+          ? const Value.absent()
+          : Value(geminiConfidence),
+      finalValue: finalValue == null && nullToAbsent
+          ? const Value.absent()
+          : Value(finalValue),
+      finalStatus: finalStatus == null && nullToAbsent
+          ? const Value.absent()
+          : Value(finalStatus),
+      selectedSource: Value(selectedSource),
+      changeKind: Value(changeKind),
+      decision: decision == null && nullToAbsent
+          ? const Value.absent()
+          : Value(decision),
+      reason: reason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reason),
+      issues: Value(issues),
+      detailJson: Value(detailJson),
+    );
+  }
+
+  factory DebugFieldProvenanceRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DebugFieldProvenanceRow(
+      id: serializer.fromJson<int>(json['id']),
+      runId: serializer.fromJson<int>(json['runId']),
+      documentId: serializer.fromJson<int>(json['documentId']),
+      fieldKey: serializer.fromJson<String>(json['fieldKey']),
+      ruleValue: serializer.fromJson<String?>(json['ruleValue']),
+      ruleStatus: serializer.fromJson<String?>(json['ruleStatus']),
+      ruleConfidence: serializer.fromJson<double?>(json['ruleConfidence']),
+      ruleConfidenceKind: serializer.fromJson<String?>(
+        json['ruleConfidenceKind'],
+      ),
+      verifierResult: serializer.fromJson<String?>(json['verifierResult']),
+      geminiValue: serializer.fromJson<String?>(json['geminiValue']),
+      geminiStatus: serializer.fromJson<String?>(json['geminiStatus']),
+      geminiConfidence: serializer.fromJson<double?>(json['geminiConfidence']),
+      finalValue: serializer.fromJson<String?>(json['finalValue']),
+      finalStatus: serializer.fromJson<String?>(json['finalStatus']),
+      selectedSource: serializer.fromJson<String>(json['selectedSource']),
+      changeKind: serializer.fromJson<String>(json['changeKind']),
+      decision: serializer.fromJson<String?>(json['decision']),
+      reason: serializer.fromJson<String?>(json['reason']),
+      issues: serializer.fromJson<String>(json['issues']),
+      detailJson: serializer.fromJson<String>(json['detailJson']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'runId': serializer.toJson<int>(runId),
+      'documentId': serializer.toJson<int>(documentId),
+      'fieldKey': serializer.toJson<String>(fieldKey),
+      'ruleValue': serializer.toJson<String?>(ruleValue),
+      'ruleStatus': serializer.toJson<String?>(ruleStatus),
+      'ruleConfidence': serializer.toJson<double?>(ruleConfidence),
+      'ruleConfidenceKind': serializer.toJson<String?>(ruleConfidenceKind),
+      'verifierResult': serializer.toJson<String?>(verifierResult),
+      'geminiValue': serializer.toJson<String?>(geminiValue),
+      'geminiStatus': serializer.toJson<String?>(geminiStatus),
+      'geminiConfidence': serializer.toJson<double?>(geminiConfidence),
+      'finalValue': serializer.toJson<String?>(finalValue),
+      'finalStatus': serializer.toJson<String?>(finalStatus),
+      'selectedSource': serializer.toJson<String>(selectedSource),
+      'changeKind': serializer.toJson<String>(changeKind),
+      'decision': serializer.toJson<String?>(decision),
+      'reason': serializer.toJson<String?>(reason),
+      'issues': serializer.toJson<String>(issues),
+      'detailJson': serializer.toJson<String>(detailJson),
+    };
+  }
+
+  DebugFieldProvenanceRow copyWith({
+    int? id,
+    int? runId,
+    int? documentId,
+    String? fieldKey,
+    Value<String?> ruleValue = const Value.absent(),
+    Value<String?> ruleStatus = const Value.absent(),
+    Value<double?> ruleConfidence = const Value.absent(),
+    Value<String?> ruleConfidenceKind = const Value.absent(),
+    Value<String?> verifierResult = const Value.absent(),
+    Value<String?> geminiValue = const Value.absent(),
+    Value<String?> geminiStatus = const Value.absent(),
+    Value<double?> geminiConfidence = const Value.absent(),
+    Value<String?> finalValue = const Value.absent(),
+    Value<String?> finalStatus = const Value.absent(),
+    String? selectedSource,
+    String? changeKind,
+    Value<String?> decision = const Value.absent(),
+    Value<String?> reason = const Value.absent(),
+    String? issues,
+    String? detailJson,
+  }) => DebugFieldProvenanceRow(
+    id: id ?? this.id,
+    runId: runId ?? this.runId,
+    documentId: documentId ?? this.documentId,
+    fieldKey: fieldKey ?? this.fieldKey,
+    ruleValue: ruleValue.present ? ruleValue.value : this.ruleValue,
+    ruleStatus: ruleStatus.present ? ruleStatus.value : this.ruleStatus,
+    ruleConfidence: ruleConfidence.present
+        ? ruleConfidence.value
+        : this.ruleConfidence,
+    ruleConfidenceKind: ruleConfidenceKind.present
+        ? ruleConfidenceKind.value
+        : this.ruleConfidenceKind,
+    verifierResult: verifierResult.present
+        ? verifierResult.value
+        : this.verifierResult,
+    geminiValue: geminiValue.present ? geminiValue.value : this.geminiValue,
+    geminiStatus: geminiStatus.present ? geminiStatus.value : this.geminiStatus,
+    geminiConfidence: geminiConfidence.present
+        ? geminiConfidence.value
+        : this.geminiConfidence,
+    finalValue: finalValue.present ? finalValue.value : this.finalValue,
+    finalStatus: finalStatus.present ? finalStatus.value : this.finalStatus,
+    selectedSource: selectedSource ?? this.selectedSource,
+    changeKind: changeKind ?? this.changeKind,
+    decision: decision.present ? decision.value : this.decision,
+    reason: reason.present ? reason.value : this.reason,
+    issues: issues ?? this.issues,
+    detailJson: detailJson ?? this.detailJson,
+  );
+  DebugFieldProvenanceRow copyWithCompanion(
+    DebugFieldProvenanceCompanion data,
+  ) {
+    return DebugFieldProvenanceRow(
+      id: data.id.present ? data.id.value : this.id,
+      runId: data.runId.present ? data.runId.value : this.runId,
+      documentId: data.documentId.present
+          ? data.documentId.value
+          : this.documentId,
+      fieldKey: data.fieldKey.present ? data.fieldKey.value : this.fieldKey,
+      ruleValue: data.ruleValue.present ? data.ruleValue.value : this.ruleValue,
+      ruleStatus: data.ruleStatus.present
+          ? data.ruleStatus.value
+          : this.ruleStatus,
+      ruleConfidence: data.ruleConfidence.present
+          ? data.ruleConfidence.value
+          : this.ruleConfidence,
+      ruleConfidenceKind: data.ruleConfidenceKind.present
+          ? data.ruleConfidenceKind.value
+          : this.ruleConfidenceKind,
+      verifierResult: data.verifierResult.present
+          ? data.verifierResult.value
+          : this.verifierResult,
+      geminiValue: data.geminiValue.present
+          ? data.geminiValue.value
+          : this.geminiValue,
+      geminiStatus: data.geminiStatus.present
+          ? data.geminiStatus.value
+          : this.geminiStatus,
+      geminiConfidence: data.geminiConfidence.present
+          ? data.geminiConfidence.value
+          : this.geminiConfidence,
+      finalValue: data.finalValue.present
+          ? data.finalValue.value
+          : this.finalValue,
+      finalStatus: data.finalStatus.present
+          ? data.finalStatus.value
+          : this.finalStatus,
+      selectedSource: data.selectedSource.present
+          ? data.selectedSource.value
+          : this.selectedSource,
+      changeKind: data.changeKind.present
+          ? data.changeKind.value
+          : this.changeKind,
+      decision: data.decision.present ? data.decision.value : this.decision,
+      reason: data.reason.present ? data.reason.value : this.reason,
+      issues: data.issues.present ? data.issues.value : this.issues,
+      detailJson: data.detailJson.present
+          ? data.detailJson.value
+          : this.detailJson,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DebugFieldProvenanceRow(')
+          ..write('id: $id, ')
+          ..write('runId: $runId, ')
+          ..write('documentId: $documentId, ')
+          ..write('fieldKey: $fieldKey, ')
+          ..write('ruleValue: $ruleValue, ')
+          ..write('ruleStatus: $ruleStatus, ')
+          ..write('ruleConfidence: $ruleConfidence, ')
+          ..write('ruleConfidenceKind: $ruleConfidenceKind, ')
+          ..write('verifierResult: $verifierResult, ')
+          ..write('geminiValue: $geminiValue, ')
+          ..write('geminiStatus: $geminiStatus, ')
+          ..write('geminiConfidence: $geminiConfidence, ')
+          ..write('finalValue: $finalValue, ')
+          ..write('finalStatus: $finalStatus, ')
+          ..write('selectedSource: $selectedSource, ')
+          ..write('changeKind: $changeKind, ')
+          ..write('decision: $decision, ')
+          ..write('reason: $reason, ')
+          ..write('issues: $issues, ')
+          ..write('detailJson: $detailJson')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    runId,
+    documentId,
+    fieldKey,
+    ruleValue,
+    ruleStatus,
+    ruleConfidence,
+    ruleConfidenceKind,
+    verifierResult,
+    geminiValue,
+    geminiStatus,
+    geminiConfidence,
+    finalValue,
+    finalStatus,
+    selectedSource,
+    changeKind,
+    decision,
+    reason,
+    issues,
+    detailJson,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DebugFieldProvenanceRow &&
+          other.id == this.id &&
+          other.runId == this.runId &&
+          other.documentId == this.documentId &&
+          other.fieldKey == this.fieldKey &&
+          other.ruleValue == this.ruleValue &&
+          other.ruleStatus == this.ruleStatus &&
+          other.ruleConfidence == this.ruleConfidence &&
+          other.ruleConfidenceKind == this.ruleConfidenceKind &&
+          other.verifierResult == this.verifierResult &&
+          other.geminiValue == this.geminiValue &&
+          other.geminiStatus == this.geminiStatus &&
+          other.geminiConfidence == this.geminiConfidence &&
+          other.finalValue == this.finalValue &&
+          other.finalStatus == this.finalStatus &&
+          other.selectedSource == this.selectedSource &&
+          other.changeKind == this.changeKind &&
+          other.decision == this.decision &&
+          other.reason == this.reason &&
+          other.issues == this.issues &&
+          other.detailJson == this.detailJson);
+}
+
+class DebugFieldProvenanceCompanion
+    extends UpdateCompanion<DebugFieldProvenanceRow> {
+  final Value<int> id;
+  final Value<int> runId;
+  final Value<int> documentId;
+  final Value<String> fieldKey;
+  final Value<String?> ruleValue;
+  final Value<String?> ruleStatus;
+  final Value<double?> ruleConfidence;
+  final Value<String?> ruleConfidenceKind;
+  final Value<String?> verifierResult;
+  final Value<String?> geminiValue;
+  final Value<String?> geminiStatus;
+  final Value<double?> geminiConfidence;
+  final Value<String?> finalValue;
+  final Value<String?> finalStatus;
+  final Value<String> selectedSource;
+  final Value<String> changeKind;
+  final Value<String?> decision;
+  final Value<String?> reason;
+  final Value<String> issues;
+  final Value<String> detailJson;
+  const DebugFieldProvenanceCompanion({
+    this.id = const Value.absent(),
+    this.runId = const Value.absent(),
+    this.documentId = const Value.absent(),
+    this.fieldKey = const Value.absent(),
+    this.ruleValue = const Value.absent(),
+    this.ruleStatus = const Value.absent(),
+    this.ruleConfidence = const Value.absent(),
+    this.ruleConfidenceKind = const Value.absent(),
+    this.verifierResult = const Value.absent(),
+    this.geminiValue = const Value.absent(),
+    this.geminiStatus = const Value.absent(),
+    this.geminiConfidence = const Value.absent(),
+    this.finalValue = const Value.absent(),
+    this.finalStatus = const Value.absent(),
+    this.selectedSource = const Value.absent(),
+    this.changeKind = const Value.absent(),
+    this.decision = const Value.absent(),
+    this.reason = const Value.absent(),
+    this.issues = const Value.absent(),
+    this.detailJson = const Value.absent(),
+  });
+  DebugFieldProvenanceCompanion.insert({
+    this.id = const Value.absent(),
+    required int runId,
+    required int documentId,
+    required String fieldKey,
+    this.ruleValue = const Value.absent(),
+    this.ruleStatus = const Value.absent(),
+    this.ruleConfidence = const Value.absent(),
+    this.ruleConfidenceKind = const Value.absent(),
+    this.verifierResult = const Value.absent(),
+    this.geminiValue = const Value.absent(),
+    this.geminiStatus = const Value.absent(),
+    this.geminiConfidence = const Value.absent(),
+    this.finalValue = const Value.absent(),
+    this.finalStatus = const Value.absent(),
+    required String selectedSource,
+    required String changeKind,
+    this.decision = const Value.absent(),
+    this.reason = const Value.absent(),
+    this.issues = const Value.absent(),
+    required String detailJson,
+  }) : runId = Value(runId),
+       documentId = Value(documentId),
+       fieldKey = Value(fieldKey),
+       selectedSource = Value(selectedSource),
+       changeKind = Value(changeKind),
+       detailJson = Value(detailJson);
+  static Insertable<DebugFieldProvenanceRow> custom({
+    Expression<int>? id,
+    Expression<int>? runId,
+    Expression<int>? documentId,
+    Expression<String>? fieldKey,
+    Expression<String>? ruleValue,
+    Expression<String>? ruleStatus,
+    Expression<double>? ruleConfidence,
+    Expression<String>? ruleConfidenceKind,
+    Expression<String>? verifierResult,
+    Expression<String>? geminiValue,
+    Expression<String>? geminiStatus,
+    Expression<double>? geminiConfidence,
+    Expression<String>? finalValue,
+    Expression<String>? finalStatus,
+    Expression<String>? selectedSource,
+    Expression<String>? changeKind,
+    Expression<String>? decision,
+    Expression<String>? reason,
+    Expression<String>? issues,
+    Expression<String>? detailJson,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (runId != null) 'run_id': runId,
+      if (documentId != null) 'document_id': documentId,
+      if (fieldKey != null) 'field_key': fieldKey,
+      if (ruleValue != null) 'rule_value': ruleValue,
+      if (ruleStatus != null) 'rule_status': ruleStatus,
+      if (ruleConfidence != null) 'rule_confidence': ruleConfidence,
+      if (ruleConfidenceKind != null)
+        'rule_confidence_kind': ruleConfidenceKind,
+      if (verifierResult != null) 'verifier_result': verifierResult,
+      if (geminiValue != null) 'gemini_value': geminiValue,
+      if (geminiStatus != null) 'gemini_status': geminiStatus,
+      if (geminiConfidence != null) 'gemini_confidence': geminiConfidence,
+      if (finalValue != null) 'final_value': finalValue,
+      if (finalStatus != null) 'final_status': finalStatus,
+      if (selectedSource != null) 'selected_source': selectedSource,
+      if (changeKind != null) 'change_kind': changeKind,
+      if (decision != null) 'decision': decision,
+      if (reason != null) 'reason': reason,
+      if (issues != null) 'issues': issues,
+      if (detailJson != null) 'detail_json': detailJson,
+    });
+  }
+
+  DebugFieldProvenanceCompanion copyWith({
+    Value<int>? id,
+    Value<int>? runId,
+    Value<int>? documentId,
+    Value<String>? fieldKey,
+    Value<String?>? ruleValue,
+    Value<String?>? ruleStatus,
+    Value<double?>? ruleConfidence,
+    Value<String?>? ruleConfidenceKind,
+    Value<String?>? verifierResult,
+    Value<String?>? geminiValue,
+    Value<String?>? geminiStatus,
+    Value<double?>? geminiConfidence,
+    Value<String?>? finalValue,
+    Value<String?>? finalStatus,
+    Value<String>? selectedSource,
+    Value<String>? changeKind,
+    Value<String?>? decision,
+    Value<String?>? reason,
+    Value<String>? issues,
+    Value<String>? detailJson,
+  }) {
+    return DebugFieldProvenanceCompanion(
+      id: id ?? this.id,
+      runId: runId ?? this.runId,
+      documentId: documentId ?? this.documentId,
+      fieldKey: fieldKey ?? this.fieldKey,
+      ruleValue: ruleValue ?? this.ruleValue,
+      ruleStatus: ruleStatus ?? this.ruleStatus,
+      ruleConfidence: ruleConfidence ?? this.ruleConfidence,
+      ruleConfidenceKind: ruleConfidenceKind ?? this.ruleConfidenceKind,
+      verifierResult: verifierResult ?? this.verifierResult,
+      geminiValue: geminiValue ?? this.geminiValue,
+      geminiStatus: geminiStatus ?? this.geminiStatus,
+      geminiConfidence: geminiConfidence ?? this.geminiConfidence,
+      finalValue: finalValue ?? this.finalValue,
+      finalStatus: finalStatus ?? this.finalStatus,
+      selectedSource: selectedSource ?? this.selectedSource,
+      changeKind: changeKind ?? this.changeKind,
+      decision: decision ?? this.decision,
+      reason: reason ?? this.reason,
+      issues: issues ?? this.issues,
+      detailJson: detailJson ?? this.detailJson,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (runId.present) {
+      map['run_id'] = Variable<int>(runId.value);
+    }
+    if (documentId.present) {
+      map['document_id'] = Variable<int>(documentId.value);
+    }
+    if (fieldKey.present) {
+      map['field_key'] = Variable<String>(fieldKey.value);
+    }
+    if (ruleValue.present) {
+      map['rule_value'] = Variable<String>(ruleValue.value);
+    }
+    if (ruleStatus.present) {
+      map['rule_status'] = Variable<String>(ruleStatus.value);
+    }
+    if (ruleConfidence.present) {
+      map['rule_confidence'] = Variable<double>(ruleConfidence.value);
+    }
+    if (ruleConfidenceKind.present) {
+      map['rule_confidence_kind'] = Variable<String>(ruleConfidenceKind.value);
+    }
+    if (verifierResult.present) {
+      map['verifier_result'] = Variable<String>(verifierResult.value);
+    }
+    if (geminiValue.present) {
+      map['gemini_value'] = Variable<String>(geminiValue.value);
+    }
+    if (geminiStatus.present) {
+      map['gemini_status'] = Variable<String>(geminiStatus.value);
+    }
+    if (geminiConfidence.present) {
+      map['gemini_confidence'] = Variable<double>(geminiConfidence.value);
+    }
+    if (finalValue.present) {
+      map['final_value'] = Variable<String>(finalValue.value);
+    }
+    if (finalStatus.present) {
+      map['final_status'] = Variable<String>(finalStatus.value);
+    }
+    if (selectedSource.present) {
+      map['selected_source'] = Variable<String>(selectedSource.value);
+    }
+    if (changeKind.present) {
+      map['change_kind'] = Variable<String>(changeKind.value);
+    }
+    if (decision.present) {
+      map['decision'] = Variable<String>(decision.value);
+    }
+    if (reason.present) {
+      map['reason'] = Variable<String>(reason.value);
+    }
+    if (issues.present) {
+      map['issues'] = Variable<String>(issues.value);
+    }
+    if (detailJson.present) {
+      map['detail_json'] = Variable<String>(detailJson.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DebugFieldProvenanceCompanion(')
+          ..write('id: $id, ')
+          ..write('runId: $runId, ')
+          ..write('documentId: $documentId, ')
+          ..write('fieldKey: $fieldKey, ')
+          ..write('ruleValue: $ruleValue, ')
+          ..write('ruleStatus: $ruleStatus, ')
+          ..write('ruleConfidence: $ruleConfidence, ')
+          ..write('ruleConfidenceKind: $ruleConfidenceKind, ')
+          ..write('verifierResult: $verifierResult, ')
+          ..write('geminiValue: $geminiValue, ')
+          ..write('geminiStatus: $geminiStatus, ')
+          ..write('geminiConfidence: $geminiConfidence, ')
+          ..write('finalValue: $finalValue, ')
+          ..write('finalStatus: $finalStatus, ')
+          ..write('selectedSource: $selectedSource, ')
+          ..write('changeKind: $changeKind, ')
+          ..write('decision: $decision, ')
+          ..write('reason: $reason, ')
+          ..write('issues: $issues, ')
+          ..write('detailJson: $detailJson')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -13957,6 +15986,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $FieldReviewsTable fieldReviews = $FieldReviewsTable(this);
   late final $PageVerificationsTable pageVerifications =
       $PageVerificationsTable(this);
+  late final $DebugRunsTable debugRuns = $DebugRunsTable(this);
+  late final $DebugFieldProvenanceTable debugFieldProvenance =
+      $DebugFieldProvenanceTable(this);
   late final Index hospitalVisitsPersonIdIdx = Index(
     'hospital_visits_person_id_idx',
     'CREATE INDEX hospital_visits_person_id_idx ON hospital_visits (person_id)',
@@ -14069,6 +16101,22 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'page_verifications_cache_idx',
     'CREATE INDEX page_verifications_cache_idx ON page_verifications (page_hash, pipeline_version)',
   );
+  late final Index debugRunsDocumentIdIdx = Index(
+    'debug_runs_document_id_idx',
+    'CREATE INDEX debug_runs_document_id_idx ON debug_runs (document_id)',
+  );
+  late final Index debugRunsCreatedAtIdx = Index(
+    'debug_runs_created_at_idx',
+    'CREATE INDEX debug_runs_created_at_idx ON debug_runs (created_at)',
+  );
+  late final Index debugFieldProvenanceRunIdx = Index(
+    'debug_field_provenance_run_idx',
+    'CREATE INDEX debug_field_provenance_run_idx ON debug_field_provenance (run_id)',
+  );
+  late final Index debugFieldProvenanceDocumentIdIdx = Index(
+    'debug_field_provenance_document_id_idx',
+    'CREATE INDEX debug_field_provenance_document_id_idx ON debug_field_provenance (document_id)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -14094,6 +16142,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     documentPages,
     fieldReviews,
     pageVerifications,
+    debugRuns,
+    debugFieldProvenance,
     hospitalVisitsPersonIdIdx,
     hospitalVisitsHospitalIdIdx,
     hospitalVisitsPersonDateIdx,
@@ -14122,6 +16172,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     fieldReviewsDocumentIdIdx,
     pageVerificationsDocumentIdIdx,
     pageVerificationsCacheIdx,
+    debugRunsDocumentIdIdx,
+    debugRunsCreatedAtIdx,
+    debugFieldProvenanceRunIdx,
+    debugFieldProvenanceDocumentIdIdx,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -14320,6 +16374,27 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('page_verifications', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'documents',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('debug_runs', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'debug_runs',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('debug_field_provenance', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'documents',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('debug_field_provenance', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -16806,6 +18881,49 @@ final class $$DocumentsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$DebugRunsTable, List<DebugRunRow>>
+  _debugRunsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.debugRuns,
+    aliasName: 'documents__id__debug_runs__document_id',
+  );
+
+  $$DebugRunsTableProcessedTableManager get debugRunsRefs {
+    final manager = $$DebugRunsTableTableManager(
+      $_db,
+      $_db.debugRuns,
+    ).filter((f) => f.documentId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_debugRunsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $DebugFieldProvenanceTable,
+    List<DebugFieldProvenanceRow>
+  >
+  _debugFieldProvenanceRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.debugFieldProvenance,
+        aliasName: 'documents__id__debug_field_provenance__document_id',
+      );
+
+  $$DebugFieldProvenanceTableProcessedTableManager
+  get debugFieldProvenanceRefs {
+    final manager = $$DebugFieldProvenanceTableTableManager(
+      $_db,
+      $_db.debugFieldProvenance,
+    ).filter((f) => f.documentId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _debugFieldProvenanceRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$DocumentsTableFilterComposer
@@ -17402,6 +19520,56 @@ class $$DocumentsTableFilterComposer
           }) => $$PageVerificationsTableFilterComposer(
             $db: $db,
             $table: $db.pageVerifications,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> debugRunsRefs(
+    Expression<bool> Function($$DebugRunsTableFilterComposer f) f,
+  ) {
+    final $$DebugRunsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.debugRuns,
+      getReferencedColumn: (t) => t.documentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DebugRunsTableFilterComposer(
+            $db: $db,
+            $table: $db.debugRuns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> debugFieldProvenanceRefs(
+    Expression<bool> Function($$DebugFieldProvenanceTableFilterComposer f) f,
+  ) {
+    final $$DebugFieldProvenanceTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.debugFieldProvenance,
+      getReferencedColumn: (t) => t.documentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DebugFieldProvenanceTableFilterComposer(
+            $db: $db,
+            $table: $db.debugFieldProvenance,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -18250,6 +20418,57 @@ class $$DocumentsTableAnnotationComposer
         );
     return f(composer);
   }
+
+  Expression<T> debugRunsRefs<T extends Object>(
+    Expression<T> Function($$DebugRunsTableAnnotationComposer a) f,
+  ) {
+    final $$DebugRunsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.debugRuns,
+      getReferencedColumn: (t) => t.documentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DebugRunsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.debugRuns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> debugFieldProvenanceRefs<T extends Object>(
+    Expression<T> Function($$DebugFieldProvenanceTableAnnotationComposer a) f,
+  ) {
+    final $$DebugFieldProvenanceTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.debugFieldProvenance,
+          getReferencedColumn: (t) => t.documentId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$DebugFieldProvenanceTableAnnotationComposer(
+                $db: $db,
+                $table: $db.debugFieldProvenance,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$DocumentsTableTableManager
@@ -18283,6 +20502,8 @@ class $$DocumentsTableTableManager
             bool documentPagesRefs,
             bool fieldReviewsRefs,
             bool pageVerificationsRefs,
+            bool debugRunsRefs,
+            bool debugFieldProvenanceRefs,
           })
         > {
   $$DocumentsTableTableManager(_$AppDatabase db, $DocumentsTable table)
@@ -18483,6 +20704,8 @@ class $$DocumentsTableTableManager
                 documentPagesRefs = false,
                 fieldReviewsRefs = false,
                 pageVerificationsRefs = false,
+                debugRunsRefs = false,
+                debugFieldProvenanceRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -18501,6 +20724,8 @@ class $$DocumentsTableTableManager
                     if (documentPagesRefs) db.documentPages,
                     if (fieldReviewsRefs) db.fieldReviews,
                     if (pageVerificationsRefs) db.pageVerifications,
+                    if (debugRunsRefs) db.debugRuns,
+                    if (debugFieldProvenanceRefs) db.debugFieldProvenance,
                   ],
                   addJoins:
                       <
@@ -18850,6 +21075,48 @@ class $$DocumentsTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (debugRunsRefs)
+                        await $_getPrefetchedData<
+                          DocumentRow,
+                          $DocumentsTable,
+                          DebugRunRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$DocumentsTableReferences
+                              ._debugRunsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$DocumentsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).debugRunsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.documentId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (debugFieldProvenanceRefs)
+                        await $_getPrefetchedData<
+                          DocumentRow,
+                          $DocumentsTable,
+                          DebugFieldProvenanceRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$DocumentsTableReferences
+                              ._debugFieldProvenanceRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$DocumentsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).debugFieldProvenanceRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.documentId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -18888,6 +21155,8 @@ typedef $$DocumentsTableProcessedTableManager =
         bool documentPagesRefs,
         bool fieldReviewsRefs,
         bool pageVerificationsRefs,
+        bool debugRunsRefs,
+        bool debugFieldProvenanceRefs,
       })
     >;
 typedef $$ReferenceSectionsTableCreateCompanionBuilder =
@@ -26361,6 +28630,1339 @@ typedef $$PageVerificationsTableProcessedTableManager =
       PageVerificationRow,
       PrefetchHooks Function({bool documentId})
     >;
+typedef $$DebugRunsTableCreateCompanionBuilder = DebugRunsCompanion Function({
+  Value<int> id,
+  required String runId,
+  required int documentId,
+  required String mode,
+  Value<String?> documentType,
+  Value<String?> inputKind,
+  required String status,
+  Value<String?> model,
+  Value<int> totalMs,
+  Value<int> fieldCount,
+  Value<int> uncertainCount,
+  Value<int> conflictCount,
+  required String stagesJson,
+  Value<String?> finalJson,
+  required DateTime createdAt,
+});
+typedef $$DebugRunsTableUpdateCompanionBuilder = DebugRunsCompanion Function({
+  Value<int> id,
+  Value<String> runId,
+  Value<int> documentId,
+  Value<String> mode,
+  Value<String?> documentType,
+  Value<String?> inputKind,
+  Value<String> status,
+  Value<String?> model,
+  Value<int> totalMs,
+  Value<int> fieldCount,
+  Value<int> uncertainCount,
+  Value<int> conflictCount,
+  Value<String> stagesJson,
+  Value<String?> finalJson,
+  Value<DateTime> createdAt,
+});
+
+final class $$DebugRunsTableReferences
+    extends BaseReferences<_$AppDatabase, $DebugRunsTable, DebugRunRow> {
+  $$DebugRunsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $DocumentsTable _documentIdTable(_$AppDatabase db) =>
+      db.documents.createAlias('debug_runs__document_id__documents__id');
+
+  $$DocumentsTableProcessedTableManager get documentId {
+    final $_column = $_itemColumn<int>('document_id')!;
+
+    final manager = $$DocumentsTableTableManager(
+      $_db,
+      $_db.documents,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_documentIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $DebugFieldProvenanceTable,
+    List<DebugFieldProvenanceRow>
+  >
+  _debugFieldProvenanceRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.debugFieldProvenance,
+        aliasName: 'debug_runs__id__debug_field_provenance__run_id',
+      );
+
+  $$DebugFieldProvenanceTableProcessedTableManager
+  get debugFieldProvenanceRefs {
+    final manager = $$DebugFieldProvenanceTableTableManager(
+      $_db,
+      $_db.debugFieldProvenance,
+    ).filter((f) => f.runId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _debugFieldProvenanceRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$DebugRunsTableFilterComposer
+    extends Composer<_$AppDatabase, $DebugRunsTable> {
+  $$DebugRunsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get runId => $composableBuilder(
+    column: $table.runId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get mode => $composableBuilder(
+    column: $table.mode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get documentType => $composableBuilder(
+    column: $table.documentType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get inputKind => $composableBuilder(
+    column: $table.inputKind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get model => $composableBuilder(
+    column: $table.model,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get totalMs => $composableBuilder(
+    column: $table.totalMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get fieldCount => $composableBuilder(
+    column: $table.fieldCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get uncertainCount => $composableBuilder(
+    column: $table.uncertainCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get conflictCount => $composableBuilder(
+    column: $table.conflictCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get stagesJson => $composableBuilder(
+    column: $table.stagesJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get finalJson => $composableBuilder(
+    column: $table.finalJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$DocumentsTableFilterComposer get documentId {
+    final $$DocumentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableFilterComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> debugFieldProvenanceRefs(
+    Expression<bool> Function($$DebugFieldProvenanceTableFilterComposer f) f,
+  ) {
+    final $$DebugFieldProvenanceTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.debugFieldProvenance,
+      getReferencedColumn: (t) => t.runId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DebugFieldProvenanceTableFilterComposer(
+            $db: $db,
+            $table: $db.debugFieldProvenance,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$DebugRunsTableOrderingComposer
+    extends Composer<_$AppDatabase, $DebugRunsTable> {
+  $$DebugRunsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get runId => $composableBuilder(
+    column: $table.runId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get mode => $composableBuilder(
+    column: $table.mode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get documentType => $composableBuilder(
+    column: $table.documentType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get inputKind => $composableBuilder(
+    column: $table.inputKind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get model => $composableBuilder(
+    column: $table.model,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get totalMs => $composableBuilder(
+    column: $table.totalMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get fieldCount => $composableBuilder(
+    column: $table.fieldCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get uncertainCount => $composableBuilder(
+    column: $table.uncertainCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get conflictCount => $composableBuilder(
+    column: $table.conflictCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get stagesJson => $composableBuilder(
+    column: $table.stagesJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get finalJson => $composableBuilder(
+    column: $table.finalJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$DocumentsTableOrderingComposer get documentId {
+    final $$DocumentsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableOrderingComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DebugRunsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $DebugRunsTable> {
+  $$DebugRunsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get runId =>
+      $composableBuilder(column: $table.runId, builder: (column) => column);
+
+  GeneratedColumn<String> get mode =>
+      $composableBuilder(column: $table.mode, builder: (column) => column);
+
+  GeneratedColumn<String> get documentType => $composableBuilder(
+    column: $table.documentType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get inputKind =>
+      $composableBuilder(column: $table.inputKind, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get model =>
+      $composableBuilder(column: $table.model, builder: (column) => column);
+
+  GeneratedColumn<int> get totalMs =>
+      $composableBuilder(column: $table.totalMs, builder: (column) => column);
+
+  GeneratedColumn<int> get fieldCount => $composableBuilder(
+    column: $table.fieldCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get uncertainCount => $composableBuilder(
+    column: $table.uncertainCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get conflictCount => $composableBuilder(
+    column: $table.conflictCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get stagesJson => $composableBuilder(
+    column: $table.stagesJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get finalJson =>
+      $composableBuilder(column: $table.finalJson, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$DocumentsTableAnnotationComposer get documentId {
+    final $$DocumentsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> debugFieldProvenanceRefs<T extends Object>(
+    Expression<T> Function($$DebugFieldProvenanceTableAnnotationComposer a) f,
+  ) {
+    final $$DebugFieldProvenanceTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.debugFieldProvenance,
+          getReferencedColumn: (t) => t.runId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$DebugFieldProvenanceTableAnnotationComposer(
+                $db: $db,
+                $table: $db.debugFieldProvenance,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $$DebugRunsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $DebugRunsTable,
+          DebugRunRow,
+          $$DebugRunsTableFilterComposer,
+          $$DebugRunsTableOrderingComposer,
+          $$DebugRunsTableAnnotationComposer,
+          $$DebugRunsTableCreateCompanionBuilder,
+          $$DebugRunsTableUpdateCompanionBuilder,
+          (DebugRunRow, $$DebugRunsTableReferences),
+          DebugRunRow,
+          PrefetchHooks Function({
+            bool documentId,
+            bool debugFieldProvenanceRefs,
+          })
+        > {
+  $$DebugRunsTableTableManager(_$AppDatabase db, $DebugRunsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DebugRunsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DebugRunsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DebugRunsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> runId = const Value.absent(),
+                Value<int> documentId = const Value.absent(),
+                Value<String> mode = const Value.absent(),
+                Value<String?> documentType = const Value.absent(),
+                Value<String?> inputKind = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String?> model = const Value.absent(),
+                Value<int> totalMs = const Value.absent(),
+                Value<int> fieldCount = const Value.absent(),
+                Value<int> uncertainCount = const Value.absent(),
+                Value<int> conflictCount = const Value.absent(),
+                Value<String> stagesJson = const Value.absent(),
+                Value<String?> finalJson = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => DebugRunsCompanion(
+                id: id,
+                runId: runId,
+                documentId: documentId,
+                mode: mode,
+                documentType: documentType,
+                inputKind: inputKind,
+                status: status,
+                model: model,
+                totalMs: totalMs,
+                fieldCount: fieldCount,
+                uncertainCount: uncertainCount,
+                conflictCount: conflictCount,
+                stagesJson: stagesJson,
+                finalJson: finalJson,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String runId,
+                required int documentId,
+                required String mode,
+                Value<String?> documentType = const Value.absent(),
+                Value<String?> inputKind = const Value.absent(),
+                required String status,
+                Value<String?> model = const Value.absent(),
+                Value<int> totalMs = const Value.absent(),
+                Value<int> fieldCount = const Value.absent(),
+                Value<int> uncertainCount = const Value.absent(),
+                Value<int> conflictCount = const Value.absent(),
+                required String stagesJson,
+                Value<String?> finalJson = const Value.absent(),
+                required DateTime createdAt,
+              }) => DebugRunsCompanion.insert(
+                id: id,
+                runId: runId,
+                documentId: documentId,
+                mode: mode,
+                documentType: documentType,
+                inputKind: inputKind,
+                status: status,
+                model: model,
+                totalMs: totalMs,
+                fieldCount: fieldCount,
+                uncertainCount: uncertainCount,
+                conflictCount: conflictCount,
+                stagesJson: stagesJson,
+                finalJson: finalJson,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$DebugRunsTable, DebugRunRow>(table),
+                  $$DebugRunsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({documentId = false, debugFieldProvenanceRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (debugFieldProvenanceRefs) db.debugFieldProvenance,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (documentId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.documentId,
+                            referencedTable: $$DebugRunsTableReferences
+                                ._documentIdTable(db),
+                            referencedColumn: $$DebugRunsTableReferences
+                                ._documentIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (debugFieldProvenanceRefs)
+                        await $_getPrefetchedData<
+                          DebugRunRow,
+                          $DebugRunsTable,
+                          DebugFieldProvenanceRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$DebugRunsTableReferences
+                              ._debugFieldProvenanceRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$DebugRunsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).debugFieldProvenanceRefs,
+                          referencedItemsForCurrentItem: (
+                            item,
+                            referencedItems,
+                          ) => referencedItems.where((e) => e.runId == item.id),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$DebugRunsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $DebugRunsTable,
+      DebugRunRow,
+      $$DebugRunsTableFilterComposer,
+      $$DebugRunsTableOrderingComposer,
+      $$DebugRunsTableAnnotationComposer,
+      $$DebugRunsTableCreateCompanionBuilder,
+      $$DebugRunsTableUpdateCompanionBuilder,
+      (DebugRunRow, $$DebugRunsTableReferences),
+      DebugRunRow,
+      PrefetchHooks Function({bool documentId, bool debugFieldProvenanceRefs})
+    >;
+typedef $$DebugFieldProvenanceTableCreateCompanionBuilder =
+    DebugFieldProvenanceCompanion Function({
+      Value<int> id,
+      required int runId,
+      required int documentId,
+      required String fieldKey,
+      Value<String?> ruleValue,
+      Value<String?> ruleStatus,
+      Value<double?> ruleConfidence,
+      Value<String?> ruleConfidenceKind,
+      Value<String?> verifierResult,
+      Value<String?> geminiValue,
+      Value<String?> geminiStatus,
+      Value<double?> geminiConfidence,
+      Value<String?> finalValue,
+      Value<String?> finalStatus,
+      required String selectedSource,
+      required String changeKind,
+      Value<String?> decision,
+      Value<String?> reason,
+      Value<String> issues,
+      required String detailJson,
+    });
+typedef $$DebugFieldProvenanceTableUpdateCompanionBuilder =
+    DebugFieldProvenanceCompanion Function({
+      Value<int> id,
+      Value<int> runId,
+      Value<int> documentId,
+      Value<String> fieldKey,
+      Value<String?> ruleValue,
+      Value<String?> ruleStatus,
+      Value<double?> ruleConfidence,
+      Value<String?> ruleConfidenceKind,
+      Value<String?> verifierResult,
+      Value<String?> geminiValue,
+      Value<String?> geminiStatus,
+      Value<double?> geminiConfidence,
+      Value<String?> finalValue,
+      Value<String?> finalStatus,
+      Value<String> selectedSource,
+      Value<String> changeKind,
+      Value<String?> decision,
+      Value<String?> reason,
+      Value<String> issues,
+      Value<String> detailJson,
+    });
+
+final class $$DebugFieldProvenanceTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $DebugFieldProvenanceTable,
+          DebugFieldProvenanceRow
+        > {
+  $$DebugFieldProvenanceTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $DebugRunsTable _runIdTable(_$AppDatabase db) => db.debugRuns
+      .createAlias('debug_field_provenance__run_id__debug_runs__id');
+
+  $$DebugRunsTableProcessedTableManager get runId {
+    final $_column = $_itemColumn<int>('run_id')!;
+
+    final manager = $$DebugRunsTableTableManager(
+      $_db,
+      $_db.debugRuns,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_runIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $DocumentsTable _documentIdTable(_$AppDatabase db) => db.documents
+      .createAlias('debug_field_provenance__document_id__documents__id');
+
+  $$DocumentsTableProcessedTableManager get documentId {
+    final $_column = $_itemColumn<int>('document_id')!;
+
+    final manager = $$DocumentsTableTableManager(
+      $_db,
+      $_db.documents,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_documentIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$DebugFieldProvenanceTableFilterComposer
+    extends Composer<_$AppDatabase, $DebugFieldProvenanceTable> {
+  $$DebugFieldProvenanceTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fieldKey => $composableBuilder(
+    column: $table.fieldKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ruleValue => $composableBuilder(
+    column: $table.ruleValue,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ruleStatus => $composableBuilder(
+    column: $table.ruleStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get ruleConfidence => $composableBuilder(
+    column: $table.ruleConfidence,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ruleConfidenceKind => $composableBuilder(
+    column: $table.ruleConfidenceKind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get verifierResult => $composableBuilder(
+    column: $table.verifierResult,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get geminiValue => $composableBuilder(
+    column: $table.geminiValue,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get geminiStatus => $composableBuilder(
+    column: $table.geminiStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get geminiConfidence => $composableBuilder(
+    column: $table.geminiConfidence,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get finalValue => $composableBuilder(
+    column: $table.finalValue,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get finalStatus => $composableBuilder(
+    column: $table.finalStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get selectedSource => $composableBuilder(
+    column: $table.selectedSource,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get changeKind => $composableBuilder(
+    column: $table.changeKind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get decision => $composableBuilder(
+    column: $table.decision,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reason => $composableBuilder(
+    column: $table.reason,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get issues => $composableBuilder(
+    column: $table.issues,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get detailJson => $composableBuilder(
+    column: $table.detailJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$DebugRunsTableFilterComposer get runId {
+    final $$DebugRunsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.runId,
+      referencedTable: $db.debugRuns,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DebugRunsTableFilterComposer(
+            $db: $db,
+            $table: $db.debugRuns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$DocumentsTableFilterComposer get documentId {
+    final $$DocumentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableFilterComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DebugFieldProvenanceTableOrderingComposer
+    extends Composer<_$AppDatabase, $DebugFieldProvenanceTable> {
+  $$DebugFieldProvenanceTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fieldKey => $composableBuilder(
+    column: $table.fieldKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ruleValue => $composableBuilder(
+    column: $table.ruleValue,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ruleStatus => $composableBuilder(
+    column: $table.ruleStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get ruleConfidence => $composableBuilder(
+    column: $table.ruleConfidence,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ruleConfidenceKind => $composableBuilder(
+    column: $table.ruleConfidenceKind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get verifierResult => $composableBuilder(
+    column: $table.verifierResult,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get geminiValue => $composableBuilder(
+    column: $table.geminiValue,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get geminiStatus => $composableBuilder(
+    column: $table.geminiStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get geminiConfidence => $composableBuilder(
+    column: $table.geminiConfidence,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get finalValue => $composableBuilder(
+    column: $table.finalValue,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get finalStatus => $composableBuilder(
+    column: $table.finalStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get selectedSource => $composableBuilder(
+    column: $table.selectedSource,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get changeKind => $composableBuilder(
+    column: $table.changeKind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get decision => $composableBuilder(
+    column: $table.decision,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reason => $composableBuilder(
+    column: $table.reason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get issues => $composableBuilder(
+    column: $table.issues,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get detailJson => $composableBuilder(
+    column: $table.detailJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$DebugRunsTableOrderingComposer get runId {
+    final $$DebugRunsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.runId,
+      referencedTable: $db.debugRuns,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DebugRunsTableOrderingComposer(
+            $db: $db,
+            $table: $db.debugRuns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$DocumentsTableOrderingComposer get documentId {
+    final $$DocumentsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableOrderingComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DebugFieldProvenanceTableAnnotationComposer
+    extends Composer<_$AppDatabase, $DebugFieldProvenanceTable> {
+  $$DebugFieldProvenanceTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get fieldKey =>
+      $composableBuilder(column: $table.fieldKey, builder: (column) => column);
+
+  GeneratedColumn<String> get ruleValue =>
+      $composableBuilder(column: $table.ruleValue, builder: (column) => column);
+
+  GeneratedColumn<String> get ruleStatus => $composableBuilder(
+    column: $table.ruleStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get ruleConfidence => $composableBuilder(
+    column: $table.ruleConfidence,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get ruleConfidenceKind => $composableBuilder(
+    column: $table.ruleConfidenceKind,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get verifierResult => $composableBuilder(
+    column: $table.verifierResult,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get geminiValue => $composableBuilder(
+    column: $table.geminiValue,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get geminiStatus => $composableBuilder(
+    column: $table.geminiStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get geminiConfidence => $composableBuilder(
+    column: $table.geminiConfidence,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get finalValue => $composableBuilder(
+    column: $table.finalValue,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get finalStatus => $composableBuilder(
+    column: $table.finalStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get selectedSource => $composableBuilder(
+    column: $table.selectedSource,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get changeKind => $composableBuilder(
+    column: $table.changeKind,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get decision =>
+      $composableBuilder(column: $table.decision, builder: (column) => column);
+
+  GeneratedColumn<String> get reason =>
+      $composableBuilder(column: $table.reason, builder: (column) => column);
+
+  GeneratedColumn<String> get issues =>
+      $composableBuilder(column: $table.issues, builder: (column) => column);
+
+  GeneratedColumn<String> get detailJson => $composableBuilder(
+    column: $table.detailJson,
+    builder: (column) => column,
+  );
+
+  $$DebugRunsTableAnnotationComposer get runId {
+    final $$DebugRunsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.runId,
+      referencedTable: $db.debugRuns,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DebugRunsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.debugRuns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$DocumentsTableAnnotationComposer get documentId {
+    final $$DocumentsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DebugFieldProvenanceTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $DebugFieldProvenanceTable,
+          DebugFieldProvenanceRow,
+          $$DebugFieldProvenanceTableFilterComposer,
+          $$DebugFieldProvenanceTableOrderingComposer,
+          $$DebugFieldProvenanceTableAnnotationComposer,
+          $$DebugFieldProvenanceTableCreateCompanionBuilder,
+          $$DebugFieldProvenanceTableUpdateCompanionBuilder,
+          (DebugFieldProvenanceRow, $$DebugFieldProvenanceTableReferences),
+          DebugFieldProvenanceRow,
+          PrefetchHooks Function({bool runId, bool documentId})
+        > {
+  $$DebugFieldProvenanceTableTableManager(
+    _$AppDatabase db,
+    $DebugFieldProvenanceTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DebugFieldProvenanceTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DebugFieldProvenanceTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$DebugFieldProvenanceTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> runId = const Value.absent(),
+                Value<int> documentId = const Value.absent(),
+                Value<String> fieldKey = const Value.absent(),
+                Value<String?> ruleValue = const Value.absent(),
+                Value<String?> ruleStatus = const Value.absent(),
+                Value<double?> ruleConfidence = const Value.absent(),
+                Value<String?> ruleConfidenceKind = const Value.absent(),
+                Value<String?> verifierResult = const Value.absent(),
+                Value<String?> geminiValue = const Value.absent(),
+                Value<String?> geminiStatus = const Value.absent(),
+                Value<double?> geminiConfidence = const Value.absent(),
+                Value<String?> finalValue = const Value.absent(),
+                Value<String?> finalStatus = const Value.absent(),
+                Value<String> selectedSource = const Value.absent(),
+                Value<String> changeKind = const Value.absent(),
+                Value<String?> decision = const Value.absent(),
+                Value<String?> reason = const Value.absent(),
+                Value<String> issues = const Value.absent(),
+                Value<String> detailJson = const Value.absent(),
+              }) => DebugFieldProvenanceCompanion(
+                id: id,
+                runId: runId,
+                documentId: documentId,
+                fieldKey: fieldKey,
+                ruleValue: ruleValue,
+                ruleStatus: ruleStatus,
+                ruleConfidence: ruleConfidence,
+                ruleConfidenceKind: ruleConfidenceKind,
+                verifierResult: verifierResult,
+                geminiValue: geminiValue,
+                geminiStatus: geminiStatus,
+                geminiConfidence: geminiConfidence,
+                finalValue: finalValue,
+                finalStatus: finalStatus,
+                selectedSource: selectedSource,
+                changeKind: changeKind,
+                decision: decision,
+                reason: reason,
+                issues: issues,
+                detailJson: detailJson,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int runId,
+                required int documentId,
+                required String fieldKey,
+                Value<String?> ruleValue = const Value.absent(),
+                Value<String?> ruleStatus = const Value.absent(),
+                Value<double?> ruleConfidence = const Value.absent(),
+                Value<String?> ruleConfidenceKind = const Value.absent(),
+                Value<String?> verifierResult = const Value.absent(),
+                Value<String?> geminiValue = const Value.absent(),
+                Value<String?> geminiStatus = const Value.absent(),
+                Value<double?> geminiConfidence = const Value.absent(),
+                Value<String?> finalValue = const Value.absent(),
+                Value<String?> finalStatus = const Value.absent(),
+                required String selectedSource,
+                required String changeKind,
+                Value<String?> decision = const Value.absent(),
+                Value<String?> reason = const Value.absent(),
+                Value<String> issues = const Value.absent(),
+                required String detailJson,
+              }) => DebugFieldProvenanceCompanion.insert(
+                id: id,
+                runId: runId,
+                documentId: documentId,
+                fieldKey: fieldKey,
+                ruleValue: ruleValue,
+                ruleStatus: ruleStatus,
+                ruleConfidence: ruleConfidence,
+                ruleConfidenceKind: ruleConfidenceKind,
+                verifierResult: verifierResult,
+                geminiValue: geminiValue,
+                geminiStatus: geminiStatus,
+                geminiConfidence: geminiConfidence,
+                finalValue: finalValue,
+                finalStatus: finalStatus,
+                selectedSource: selectedSource,
+                changeKind: changeKind,
+                decision: decision,
+                reason: reason,
+                issues: issues,
+                detailJson: detailJson,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $DebugFieldProvenanceTable,
+                    DebugFieldProvenanceRow
+                  >(table),
+                  $$DebugFieldProvenanceTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({runId = false, documentId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (runId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.runId,
+                        referencedTable: $$DebugFieldProvenanceTableReferences
+                            ._runIdTable(db),
+                        referencedColumn: $$DebugFieldProvenanceTableReferences
+                            ._runIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+                    if (documentId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.documentId,
+                        referencedTable: $$DebugFieldProvenanceTableReferences
+                            ._documentIdTable(db),
+                        referencedColumn: $$DebugFieldProvenanceTableReferences
+                            ._documentIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$DebugFieldProvenanceTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $DebugFieldProvenanceTable,
+      DebugFieldProvenanceRow,
+      $$DebugFieldProvenanceTableFilterComposer,
+      $$DebugFieldProvenanceTableOrderingComposer,
+      $$DebugFieldProvenanceTableAnnotationComposer,
+      $$DebugFieldProvenanceTableCreateCompanionBuilder,
+      $$DebugFieldProvenanceTableUpdateCompanionBuilder,
+      (DebugFieldProvenanceRow, $$DebugFieldProvenanceTableReferences),
+      DebugFieldProvenanceRow,
+      PrefetchHooks Function({bool runId, bool documentId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -26405,4 +30007,8 @@ class $AppDatabaseManager {
       $$FieldReviewsTableTableManager(_db, _db.fieldReviews);
   $$PageVerificationsTableTableManager get pageVerifications =>
       $$PageVerificationsTableTableManager(_db, _db.pageVerifications);
+  $$DebugRunsTableTableManager get debugRuns =>
+      $$DebugRunsTableTableManager(_db, _db.debugRuns);
+  $$DebugFieldProvenanceTableTableManager get debugFieldProvenance =>
+      $$DebugFieldProvenanceTableTableManager(_db, _db.debugFieldProvenance);
 }

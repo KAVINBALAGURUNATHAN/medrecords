@@ -1,0 +1,155 @@
+{
+ "document_id": "SYN-D1",
+ "classification": {
+  "type": "dischargeSummary",
+  "confident": true
+ },
+ "document_type": {
+  "value": "dischargeSummary",
+  "status": "found"
+ },
+ "title": {
+  "value": null,
+  "status": "missing"
+ },
+ "document_date": {
+  "value": null,
+  "status": "missing"
+ },
+ "report_date": {
+  "value": null,
+  "status": "missing"
+ },
+ "doctor": {
+  "value": "Dr. SAMPLE DOCTOR",
+  "status": "found"
+ },
+ "hospital": {
+  "value": "SYNTHETIC GENERAL HOSPITAL",
+  "status": "found"
+ },
+ "facility_location": {
+  "value": null,
+  "status": "missing"
+ },
+ "department": {
+  "value": "DEPARTMENT OF MEDICINE",
+  "status": "uncertain"
+ },
+ "patient_name": {
+  "value": "Mr. TEST PATIENT",
+  "status": "found"
+ },
+ "patient_age": {
+  "value": "60Y",
+  "status": "found"
+ },
+ "patient_sex": {
+  "value": "M",
+  "status": "found"
+ },
+ "diagnosis": {
+  "value": null,
+  "status": "missing"
+ },
+ "notes": {
+  "value": null,
+  "status": "missing"
+ },
+ "follow_up_date": {
+  "value": null,
+  "status": "missing"
+ },
+ "follow_up_instructions": {
+  "value": null,
+  "status": "missing"
+ },
+ "tests_ordered": {
+  "value": null,
+  "status": "missing"
+ },
+ "lab_results": [],
+ "medicines": [],
+ "other_details": [],
+ "discharge": {
+  "admission_date": {
+   "value": "2025-02-01",
+   "status": "found"
+  },
+  "discharge_date": {
+   "value": "2025-02-05",
+   "status": "found"
+  },
+  "ward": {
+   "value": "WARD 3",
+   "status": "found"
+  },
+  "brief_history": {
+   "value": "A 60 years old synthetic patient admitted\nwith test symptoms for 3 days.",
+   "status": "found"
+  },
+  "presenting_complaints": {
+   "value": null,
+   "status": "missing"
+  },
+  "past_history": {
+   "value": null,
+   "status": "missing"
+  },
+  "hospital_course": {
+   "value": null,
+   "status": "missing"
+  },
+  "examination": {
+   "value": "O/E - Conscious\nS/E - PR 70bpm\nBP - 120/80 mmHg\nCVS - S1S2+\nRS - NVBS",
+   "status": "found"
+  },
+  "vitals": {
+   "value": null,
+   "status": "missing"
+  },
+  "discharge_condition": {
+   "value": null,
+   "status": "missing"
+  },
+  "items": [
+   {
+    "kind": "ecg",
+    "text": "ECG",
+    "detail": "NSR @ 70bpm",
+    "date": "2024-06-20"
+   },
+   {
+    "kind": "echo",
+    "text": "ECHO",
+    "detail": "Normal LV function, Grade I Diastolic Dysfunction, Grade I AR, Grade II MR",
+    "date": "2024-06-20"
+   },
+   {
+    "kind": "diagnosis",
+    "text": "Synthetic Condition Alpha (02.02.2025)\nNormal synthetic function",
+    "detail": null,
+    "date": null
+   },
+   {
+    "kind": "diagnosis",
+    "text": "Synthetic Condition Beta",
+    "detail": null,
+    "date": null
+   },
+   {
+    "kind": "diagnosis",
+    "text": "Synthetic Condition Gamma",
+    "detail": null,
+    "date": null,
+    "uncertain_reason": "check"
+   },
+   {
+    "kind": "procedure",
+    "text": "Synthetic Scope",
+    "detail": "Mild change in A & B",
+    "date": "2025-02-02"
+   }
+  ]
+ }
+}
