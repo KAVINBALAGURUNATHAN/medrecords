@@ -53,6 +53,7 @@ import 'features/processing/data/drift_page_verification_store.dart';
 import 'features/processing/application/cloud_consent_preference.dart';
 import 'features/processing/application/document_processing_service.dart';
 import 'features/processing/application/examination_repair_job.dart';
+import 'features/documents/data/identifier_redaction_job.dart';
 import 'features/processing/data/cloud_document_reader.dart';
 import 'features/processing/data/file_fingerprint.dart';
 import 'features/processing/data/local_document_text_extractor.dart';
@@ -129,6 +130,12 @@ Future<void> main() async {
   // made, unchanged since; see ExaminationRepair). Repeats nothing.
   unawaited(repairDischargeExaminations(database).catchError((Object e) {
     AppLogger.error('examination_repair', e);
+    return 0;
+  }));
+  // Text saved while identifier removal stopped at a dot inside the value
+  // ("[removed].0029016051") is redacted again. Repeats nothing.
+  unawaited(redactStoredHospitalIdentifiers(database).catchError((Object e) {
+    AppLogger.error('identifier_redaction', e);
     return 0;
   }));
 

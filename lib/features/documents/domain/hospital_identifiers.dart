@@ -33,14 +33,16 @@ final _label = [
 ].join('|');
 
 /// A label, its separator, and a value that holds at least one digit
-/// ("UHID: SYN-0042", "IP No 26/0412", "HOSP NO: 0900 123 456"). Only such
-/// labelled values match. At most two further groups of 3-4 digits (an ID
-/// or phone shape), never a number with a unit after it ("Lab No: 2345
-/// 150 mg/dL" keeps "150 mg/dL").
+/// ("UHID: SYN-0042", "IP No 26/0412", "HOSP NO: 0900 123 456",
+/// "UHID/MR No : APJ1.0029016051"). A dot inside the value is part of it;
+/// a dot at its end (end of a sentence) is not. Only such labelled values
+/// match. At most two further groups of 3-4 digits (an ID or phone shape),
+/// never a number with a unit after it ("Lab No: 2345 150 mg/dL" keeps
+/// "150 mg/dL").
 final _labelled = RegExp(
   '(?<![A-Za-z])($_label)(?![A-Za-z])'
   r'(\s*[:#\-–.]?\s*)'
-  r'((?=[A-Za-z0-9/\-]*\d)[A-Za-z0-9][A-Za-z0-9/\-]*'
+  r'((?=[A-Za-z0-9/\-.]*\d)[A-Za-z0-9](?:[A-Za-z0-9/\-]|\.(?=[A-Za-z0-9]))*'
   r'(?: \d{3,4}(?![A-Za-z0-9/.,%])(?!\s*(?:[%/µ]|x\s*10|[A-Za-z]+/|'
   r'(?:mg|mcg|ng|pg|gm?|kg|ml|dl|l|mmol|meq|iu|u|cells|cumm|mm3?|cm|fl|lakhs?)\b))){0,2})',
   caseSensitive: false,
@@ -59,8 +61,13 @@ bool isHospitalIdentifierLabel(String label) => _wholeLabel.hasMatch(label);
 /// [removedIdentifier]; the labels and all other text are kept as they
 /// are. Conservative: a value is replaced only right after a known label
 /// and only when it contains a digit.
-String redactHospitalIdentifiers(String text) =>
-    text.replaceAllMapped(_labelled, (m) => '${m[1]}${m[2]}$removedIdentifier');
+String redactHospitalIdentifiers(String text) => text
+    .replaceAllMapped(_labelled, (m) => '${m[1]}${m[2]}$removedIdentifier')
+    .replaceAll(_leftAfterRemoved, removedIdentifier);
+
+/// What an earlier, shorter match left of an identifier right after the
+/// placeholder ("[removed].0029016051": the old rule stopped at the dot).
+final _leftAfterRemoved = RegExp(r'\[removed\](?:[.\-/][A-Za-z0-9]+)+');
 
 /// [text] without labelled hospital identifiers (label, separator and
 /// value removed), for fields shown to the user; other text kept.

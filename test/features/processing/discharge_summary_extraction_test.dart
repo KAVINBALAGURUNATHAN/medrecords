@@ -284,5 +284,20 @@ void main() {
       expect(out, contains('UHID: [removed]'));
       expect(redactHospitalIdentifiers('Ward 3 bed 12, no IP mentioned'), 'Ward 3 bed 12, no IP mentioned');
     });
+
+    test('an identifier with dots inside is removed whole; a sentence dot stays', () {
+      expect(redactHospitalIdentifiers('UHID/MR No : SYN1.0042001234\nVisit ID : SYNV47'),
+          'UHID/MR No : [removed]\nVisit ID : [removed]');
+      expect(redactHospitalIdentifiers('Reg. No. A.12.345 Hb 13.2 g/dL'), 'Reg. No. [removed] Hb 13.2 g/dL');
+      expect(redactHospitalIdentifiers('Seen under UHID 12345. Review later.'), 'Seen under UHID [removed]. Review later.');
+      expect(stripHospitalIdentifiers('UHID/MR No : SYN1.0042001234'), isNot(contains('0042001234')));
+    });
+
+    test('a tail left by the old rule after the placeholder is removed; repeat changes nothing', () {
+      const old = 'UHID/MR No : [removed].0042001234\nHb 13.2 g/dL';
+      final once = redactHospitalIdentifiers(old);
+      expect(once, 'UHID/MR No : [removed]\nHb 13.2 g/dL');
+      expect(redactHospitalIdentifiers(once), once);
+    });
   });
 }
