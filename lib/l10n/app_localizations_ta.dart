@@ -6620,6 +6620,41 @@ class AppLocalizationsTa extends AppLocalizations {
       'கோப்பை இந்த போனில் சேமிக்க முடியவில்லை. இடம் உள்ளதா எனப் பார்த்து மீண்டும் முயற்சி செய்யுங்கள்.';
 
   @override
+  String get rfCheckReason =>
+      'கிளவுட் AI இந்த மதிப்பை உறுதிப்படுத்த முடியவில்லை. மூல ஆவணத்துடன் சரிபாருங்கள்.';
+
+  @override
+  String rfSuggestionReason(String value) {
+    return 'கிளவுட் AI வேறு மதிப்பைப் பரிந்துரைக்கிறது: $value. நீங்கள் தேர்வு செய்யும் வரை இந்த போனில் படித்த மதிப்பே வைக்கப்படும்.';
+  }
+
+  @override
+  String get rfFoundReason =>
+      'இந்த போனில் படிக்கப்படவில்லை. கிளவுட் AI இதை ஆவணத்தில் கண்டது. மூலத்துடன் பொருந்தினால் மட்டும் வைத்திருங்கள்.';
+
+  @override
+  String get rfFoundTitle => 'கிளவுட் AI கண்டது';
+
+  @override
+  String get rfAccept => 'ஏற்கவும்';
+
+  @override
+  String get rfDismiss => 'நீக்கு';
+
+  @override
+  String get rfNothingToCheck =>
+      'எல்லா மதிப்புகளும் இந்த போனில் தெளிவாகப் படிக்கப்பட்டன. கிளவுட் AI-க்கு எதுவும் அனுப்பப்படவில்லை.';
+
+  @override
+  String rfSummary(int sent, int confirmed, int suggested, int found) {
+    return 'கிளவுட் AI $sent மதிப்புகளைச் சரிபார்த்தது: $confirmed உறுதி, $suggested பரிந்துரைகள் சரிபார்க்க, $found விடுபட்ட மதிப்புகள் கண்டறியப்பட்டன.';
+  }
+
+  @override
+  String get rfAddedReason =>
+      'ஆவணத்தை கிளவுட் AI தானாகப் படித்ததில் இருந்து சேர்க்கப்பட்டது; இந்த போனில் படிக்கப்படவில்லை. மூலத்துடன் பொருந்தினால் மட்டும் வைத்திருங்கள்.';
+
+  @override
   String get settingsTitle => 'அமைப்புகள்';
 
   @override

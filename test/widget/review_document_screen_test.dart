@@ -25,6 +25,7 @@ import 'package:medrecords/features/people/domain/person_repository.dart';
 import 'package:medrecords/features/processing/application/cloud_consent_preference.dart';
 import 'package:medrecords/features/processing/application/document_processing_service.dart';
 import 'package:medrecords/features/processing/domain/cloud_document_reader.dart';
+import 'package:medrecords/features/processing/domain/verification/field_verification.dart';
 import 'package:medrecords/features/processing/domain/llm_client.dart';
 import 'package:medrecords/features/processing/domain/medical_info_extractor.dart';
 import 'package:medrecords/features/processing/domain/medicine_name_matcher.dart';
@@ -324,6 +325,29 @@ class _FakeCloudReader implements CloudDocumentReader {
   }
 }
 
+/// Rule-first verification fake: a suggestion for the unclear doctor, the
+/// missing hospital found; records what was asked.
+class _FakeFieldVerifier implements FieldVerifier {
+  final asked = <String>[];
+
+  @override
+  Future<FieldVerificationReply> verifyFields(FieldVerificationRequest request, {List<CloudPage> images = const []}) async {
+    asked.addAll(request.fields.map((f) => f.fieldName));
+    return FieldVerificationReply(provider: 'gemini', model: 'gemini-test-verify', results: [
+      for (final f in request.fields)
+        if (f.fieldName == 'doc.doctor')
+          FieldVerificationResult(
+              fieldName: f.fieldName,
+              decision: VerificationDecision.correctionSuggested,
+              existingValue: f.existingValue,
+              suggestedValue: 'Dr. Arun')
+        else if (f.fieldName == 'doc.hospital')
+          FieldVerificationResult(
+              fieldName: f.fieldName, decision: VerificationDecision.missingValueFound, suggestedValue: 'Synthetic Clinic'),
+    ]);
+  }
+}
+
 // ---------------------------------------------------------------- harness
 
 class _Harness {
@@ -338,6 +362,7 @@ Future<_Harness> _pumpReview(
   required _FakeExtractor extractor,
   MedicalDocument? duplicate,
   CloudDocumentReader? cloudReader,
+  FieldVerifier? fieldVerifier,
   PersonRepository? people,
   double textScale = 1,
   Size size = const Size(900, 4000),
@@ -367,6 +392,7 @@ Future<_Harness> _pumpReview(
     documents: repo,
     fingerprinter: (_) async => _hash,
     cloudReader: cloudReader,
+    fieldVerifier: fieldVerifier,
     cloudConsent: cloudConsent,
     readFile: (_) async => Uint8List.fromList(const [9, 9, 9]),
   );
@@ -2152,6 +2178,92 @@ Haemoglobin 131 g/dL 12.0 - 15.0
           ('doc.notes', FieldReviewStatus.userVerified, FieldReviewAction.confirmed, 'Synthetic note'));
     });
 
+  });
+
+  group('Rule-first verification by cloud AI', () {
+    for (final locale in const [Locale('en'), Locale('ta')]) {
+      testWidgets('only unsure / missing values are sent; suggestions wait for the user (${locale.languageCode}, 360 dp, 1.6x)',
+          (tester) async {
+        final verifier = _FakeFieldVerifier();
+        final h = await _pumpReview(
+          tester,
+          extractor: _FakeExtractor(text: _ocrUnclearDoctorText, method: ExtractionMethod.ocr),
+          cloudReader: _FakeCloudReader(),
+          fieldVerifier: verifier,
+          size: const Size(360, 9000),
+          textScale: 1.6,
+          locale: locale,
+        );
+        final l = lookupAppLocalizations(locale);
+        final read = find.text(l.rvReadHandwriting);
+        await tester.ensureVisible(read);
+        await tester.tap(read);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(l.cloudConsentSendPhoto));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(verifier.asked, containsAll(['doc.doctor', 'doc.hospital']));
+        expect(verifier.asked, isNot(contains('doc.patientName')), reason: 'read reliably on the phone');
+        // The phone's doctor stays; cloud AI's reading is offered beside it.
+        expect(find.textContaining('Dr. Arun'), findsWidgets);
+        // The missing hospital is a suggestion, not a value.
+        final card = find.byKey(const ValueKey('suggest:hospital'));
+        expect(card, findsOneWidget);
+        expect(find.descendant(of: card, matching: find.text(l.rfFoundTitle)), findsOneWidget);
+        expect(h.repo.imports, isEmpty);
+        final accept = find.descendant(of: card, matching: find.text(l.rfAccept));
+        await tester.ensureVisible(accept);
+        await tester.tap(accept);
+        await tester.pumpAndSettle();
+        expect(card, findsNothing);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets("accepting a found value and keeping the phone reading are saved as the user's choices", (tester) async {
+      final verifier = _FakeFieldVerifier();
+      final h = await _pumpReview(
+        tester,
+        extractor: _FakeExtractor(text: _ocrUnclearDoctorText, method: ExtractionMethod.ocr),
+        cloudReader: _FakeCloudReader(),
+        fieldVerifier: verifier,
+      );
+      await tester.ensureVisible(find.text('Read handwriting with cloud AI'));
+      await tester.tap(find.text('Read handwriting with cloud AI'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Send photo'));
+      await tester.pumpAndSettle();
+      final accept = find.descendant(of: find.byKey(const ValueKey('suggest:hospital')), matching: find.text('Accept'));
+      await tester.ensureVisible(accept);
+      await tester.tap(accept);
+      await tester.pumpAndSettle();
+      // Doctor: keep what the phone read ("Use this" on the first reading).
+      final useThis = find.widgetWithText(TextButton, 'Use this');
+      await tester.ensureVisible(useThis.first);
+      await tester.tap(useThis.first);
+      await tester.pumpAndSettle();
+      for (var i = 0; i < 40; i++) {
+        final confirm = find.widgetWithText(TextButton, 'Confirm');
+        if (confirm.evaluate().isEmpty) break;
+        await tester.ensureVisible(confirm.first);
+        await tester.tap(confirm.first);
+        await tester.pumpAndSettle();
+      }
+      if (find.text('Keep as Lab Report').evaluate().isNotEmpty) {
+        await tester.ensureVisible(find.text('Keep as Lab Report'));
+        await tester.tap(find.text('Keep as Lab Report'));
+        await tester.pumpAndSettle();
+      }
+      await _tapSave(tester);
+      final m = h.repo.imports.single;
+      expect(m.hospital, 'Synthetic Clinic');
+      expect(m.doctor, 'Dr. Aru?', reason: 'the phone reading the user kept');
+      final hospital = m.fieldReviews.firstWhere((r) => r.fieldKey == 'doc.hospital');
+      expect((hospital.status, hospital.originalValue, hospital.suggestedValue, hospital.userAction),
+          (FieldReviewStatus.userCorrected, null, 'Synthetic Clinic', FieldReviewAction.acceptedSuggestion));
+      final doctor = m.fieldReviews.firstWhere((r) => r.fieldKey == 'doc.doctor');
+      expect((doctor.suggestedValue, doctor.userAction), ('Dr. Arun', FieldReviewAction.rejectedSuggestion));
+    });
   });
 
   group('Read with cloud AI', () {

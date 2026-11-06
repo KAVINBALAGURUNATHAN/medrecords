@@ -181,9 +181,13 @@ class ReadingChoices extends StatelessWidget {
     String sourceName(SuggestionSource? s) => s == SuggestionSource.cloud ? l.frSourceCloud : l.frSourceRules;
     final otherSource = alternativeSource ?? SuggestionSource.cloud;
     final firstSource = otherSource == SuggestionSource.cloud ? SuggestionSource.rules : SuggestionSource.cloud;
-    Widget choice(String value, SuggestionSource source) => Row(
+    // A Wrap, so a long value or a long button label (Tamil at large
+    // text) moves the button to its own line instead of overflowing.
+    Widget choice(String value, SuggestionSource source) => Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Expanded(child: Text(l.frReadBy(sourceName(source), value), style: Theme.of(context).textTheme.bodyMedium)),
+        Text(l.frReadBy(sourceName(source), value), style: Theme.of(context).textTheme.bodyMedium),
         TextButton(
           onPressed: () => onUse(value),
           child: Text(l.frUseThis, semanticsLabel: '${l.frUseThis}: $value'),
@@ -369,6 +373,57 @@ class ReviewHistoryCard extends StatelessWidget {
               ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// A value the phone did not read, found by cloud AI (rule-first
+/// verification): shown as a suggestion with Accept / Dismiss. Nothing is
+/// filled in until the user accepts it.
+class CloudSuggestionCard extends StatelessWidget {
+  const CloudSuggestionCard({super.key, required this.value, required this.onAccept, required this.onDismiss});
+
+  final String value;
+  final VoidCallback? onAccept;
+  final VoidCallback? onDismiss;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final small = Theme.of(context).textTheme.bodySmall;
+    return Container(
+      margin: const EdgeInsets.only(top: 4, bottom: 4),
+      padding: const EdgeInsets.fromLTRB(8, 6, 4, 4),
+      decoration: BoxDecoration(
+        color: AppColors.amberSoft,
+        border: Border.all(color: AppColors.border),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(children: [
+            const Icon(AppIcons.cloud, size: 16, color: AppColors.amber),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(l.rfFoundTitle, style: small?.copyWith(color: AppColors.amber, fontWeight: FontWeight.w600)),
+            ),
+          ]),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: SelectableText(value, style: Theme.of(context).textTheme.bodyMedium),
+          ),
+          Text(l.rfFoundReason, style: small?.copyWith(color: AppColors.textSecondary)),
+          Wrap(
+            alignment: WrapAlignment.end,
+            spacing: 4,
+            children: [
+              TextButton(onPressed: onDismiss, child: Text(l.rfDismiss, semanticsLabel: '${l.rfDismiss}: $value')),
+              TextButton(onPressed: onAccept, child: Text(l.rfAccept, semanticsLabel: '${l.rfAccept}: $value')),
+            ],
+          ),
+        ],
       ),
     );
   }

@@ -6562,6 +6562,41 @@ class AppLocalizationsEn extends AppLocalizations {
       'The file could not be stored on this phone. Check free space and try again.';
 
   @override
+  String get rfCheckReason =>
+      'Cloud AI could not confirm this value. Please check it against the original.';
+
+  @override
+  String rfSuggestionReason(String value) {
+    return 'Cloud AI suggests a different value: $value. The value read on this phone is kept until you choose.';
+  }
+
+  @override
+  String get rfFoundReason =>
+      'Not read on this phone. Cloud AI found this in the document. Keep it only if it matches the original.';
+
+  @override
+  String get rfFoundTitle => 'Found by cloud AI';
+
+  @override
+  String get rfAccept => 'Accept';
+
+  @override
+  String get rfDismiss => 'Dismiss';
+
+  @override
+  String get rfNothingToCheck =>
+      'Every value was read clearly on this phone. Nothing was sent to cloud AI.';
+
+  @override
+  String rfSummary(int sent, int confirmed, int suggested, int found) {
+    return 'Cloud AI checked $sent values: $confirmed confirmed, $suggested suggestions to review, $found missing values found.';
+  }
+
+  @override
+  String get rfAddedReason =>
+      'Added by cloud AI from its own reading of the document; not read on this phone. Keep it only if it matches the original.';
+
+  @override
   String get settingsTitle => 'Settings';
 
   @override

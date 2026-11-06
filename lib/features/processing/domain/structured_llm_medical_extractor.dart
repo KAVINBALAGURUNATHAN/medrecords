@@ -46,6 +46,8 @@ Rules:
 10. Know common abbreviations: Tab, Cap, Syp, Inj, Rx, Pt, OD, BD, TDS, HS, SOS, C/O, O/E, Adv, Imp. Do not expand them in values.
 11. doctor_label: the label written before the doctor's name exactly as in the document (e.g. "Ref Doctor", "Consultant", "Treating doctor"); null when the name has no label. Never guess the doctor's role. patient_age: as written (e.g. "68 Y 10 M 26 D", "34"). patient_sex: only when written as sex/gender (e.g. "F", "M", "Male"); never infer it from a name or a title such as Mr/Ms. facility_location: the branch, centre location or address of the hospital/lab as written. Never copy hospital identifiers (UHID, MR / MRD, IP / OP, hospital, registration, patient, visit or order numbers) into any field. document_date: for lab reports the sample collection date. date_label (optional): the label printed next to document_date, copied exactly as written (e.g. "Collected on", "Visit date", "Study date", "Date"); MISSING when the date has no label. report_date: the "Reported" date when written separately.
 12. document_type: decide from the content even without a heading ("Rx" with medicines = prescription; test rows with units and ranges = lab_report). If the evidence is weak, status UNCERTAIN with value "other".
+13. title (optional): the document's own heading as printed (e.g. "DISCHARGE SUMMARY", "LIPID PROFILE"), never the hospital name or a department heading. department: the value written next to a department label (e.g. "DEPT: CARDIOLOGY" -> "CARDIOLOGY"); a page heading such as "DEPARTMENT OF CARDIOLOGY" only when no labelled value is written.
+14. discharge (optional; only for a discharge summary, otherwise null): every section exactly as printed, keeping line breaks, list numbers and punctuation. admission_date and discharge_date as dates (rule 5); ward and consultant as written; brief_history, presenting_complaints, past_history, examination, hospital_course, condition_at_discharge and advice as the whole section text. items: one entry per listed diagnosis, procedure, ECG, ECHO, other investigation or discharge instruction, in printed order: "kind" is "diagnosis"|"procedure"|"ecg"|"echo"|"investigation"|"follow_up_instruction"; "text" is the item as written (for a procedure its name, for ECG/ECHO the test name); "detail" is its findings as written; "date" is the date printed with it as YYYY-MM-DD, or null.
 Reply with ONLY one JSON object and nothing else.''';
 
   static const schemaDescription = '''
@@ -56,7 +58,10 @@ JSON shape (F means {"status": "FOUND"|"MISSING"|"UNCERTAIN", "value": string or
  "follow_up_date": F, "follow_up_time": F, "follow_up_interval": F, "follow_up_kind": F, "diagnosis": F, "advice": F,
  "medicines": [{"name": string, "strength": string|null, "dosage": string|null, "frequency": string|null, "duration": string|null, "instructions": string|null, "evidence": string, "status": "FOUND"|"UNCERTAIN"}],
  "lab_results": [{"test_name": string, "value": string|null, "unit": string|null, "reference_range": string|null, "method": string|null, "evidence": string, "status": "FOUND"|"UNCERTAIN"}],
- "imaging": null | {"scan_type": string|null, "body_part": string|null, "findings": string|null, "impression": string|null, "status": "FOUND"|"UNCERTAIN"}
+ "imaging": null | {"scan_type": string|null, "body_part": string|null, "findings": string|null, "impression": string|null, "status": "FOUND"|"UNCERTAIN"},
+ "title": F,
+ "discharge": null | {"admission_date": F, "discharge_date": F, "ward": F, "consultant": F, "brief_history": F, "presenting_complaints": F, "past_history": F, "examination": F, "hospital_course": F, "condition_at_discharge": F, "advice": F,
+  "items": [{"kind": "diagnosis"|"procedure"|"ecg"|"echo"|"investigation"|"follow_up_instruction", "text": string, "detail": string|null, "date": string|null, "evidence": string, "status": "FOUND"|"UNCERTAIN"}]}
 }''';
 
   @override
@@ -99,6 +104,7 @@ JSON shape (F means {"status": "FOUND"|"MISSING"|"UNCERTAIN", "value": string or
       'patient_sex': _field(j['patient_sex']),
       'facility_location': _field(j['facility_location']),
       'department': _field(j['department']),
+      if (j.containsKey('title')) 'title': _field(j['title']),
       'report_date': _field(j['report_date']),
       'diagnosis': _field(j['diagnosis']),
       'notes': _field(j['advice']),

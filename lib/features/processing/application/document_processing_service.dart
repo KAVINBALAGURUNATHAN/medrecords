@@ -28,6 +28,10 @@ import '../domain/text_extraction.dart';
 import '../domain/debug/extraction_json.dart';
 import '../domain/debug/field_provenance.dart';
 import '../domain/debug/hybrid_debug.dart';
+import '../domain/verification/field_verification.dart';
+import '../domain/verification/rule_first.dart';
+import '../domain/verification/gemini_full_reading.dart';
+import 'package:crypto/crypto.dart' as crypto;
 import '../../../l10n/l10n.dart';
 
 enum ProcessingStage {
@@ -102,7 +106,12 @@ class ProcessingOutcome {
     this.reviews = const {},
     this.missing = const [],
     this.debugRuns = const [],
+    this.ruleFirst,
   });
+
+  /// Rule-first verification by cloud AI: what was sent and decided.
+  /// Null when the cloud was not used this way.
+  final RuleFirstOutcome? ruleFirst;
 
   /// DEVELOPER ONLY: the extraction runs that led to this outcome (the
   /// phone reading, then each cloud reading), recorded while developer
@@ -171,6 +180,7 @@ class ProcessingOutcome {
         reviews: reviews,
         missing: missing,
         debugRuns: debugRuns,
+        ruleFirst: ruleFirst,
       );
 
   /// The same outcome with one more developer run.
@@ -192,6 +202,7 @@ class ProcessingOutcome {
           reviews: reviews,
           missing: missing,
           debugRuns: [...debugRuns, run],
+          ruleFirst: ruleFirst,
         );
 
   ProcessingOutcome withAi(
@@ -277,13 +288,45 @@ class DocumentProcessingService {
     CloudConsentPreference? cloudConsent,
     Future<Uint8List> Function(String path)? readFile,
     HybridDebugLogger? debugLogger,
-  }) : _readFile = readFile ?? ((path) => File(path).readAsBytes()),
+    FieldVerifier? fieldVerifier,
+    CloudVerificationMode Function()? verificationMode,
+  }) : verificationMode = verificationMode ?? (() => CloudVerificationMode.targeted),
+       _fieldVerifier = fieldVerifier, // ignore: prefer_initializing_formals
+       _readFile = readFile ?? ((path) => File(path).readAsBytes()),
        cloudConsent = cloudConsent ?? CloudConsentPreference.memory(),
        debug = debugLogger ?? HybridDebugLogger.off();
 
   /// DEVELOPER ONLY: records each run stage by stage while the hidden
   /// developer options are on (see HybridDebugLogger); off otherwise.
   final HybridDebugLogger debug;
+
+  final FieldVerifier? _fieldVerifier;
+
+  /// Targeted (only what the phone is unsure of or missed; production) or
+  /// full (also cloud AI's own reading of every field; developer mode).
+  final CloudVerificationMode Function() verificationMode;
+
+  final _fullCache = <String, CloudReadResult>{};
+
+  /// Rule-first verification (POST /v1/verify_fields): the given verifier,
+  /// or the cloud reader when it can verify fields.
+  FieldVerifier? get fieldVerifier => _fieldVerifier ?? (cloudReader is FieldVerifier ? cloudReader as FieldVerifier : null);
+
+  /// Replies by request (fields, evidence and images) and pipeline
+  /// version: the same check is never sent twice in a session.
+  final _verifyCache = <String, FieldVerificationReply>{};
+
+  /// "Read with cloud AI" verifies the rules' reading field by field
+  /// (rule-first) whenever the phone produced one; a reading with nothing
+  /// to protect (no text, unreadable text, no values) still gets a full
+  /// cloud reading, every value of it to check.
+  static bool ruleFirstApplies(ProcessingOutcome o) =>
+      o.problem == null &&
+      o.engine == ExtractionEngine.rules &&
+      o.record.fieldCount > 0 &&
+      o.extraction != null &&
+      !o.extraction!.isEmpty &&
+      !o.poorQuality;
 
   /// DEVELOPER ONLY: the last cloud reading that failed, with the stages
   /// it got through; saved with the record by the review screen.
@@ -657,6 +700,9 @@ class DocumentProcessingService {
   }) async {
     final reader = cloudReader;
     if (reader == null) throw const LlmUnavailableException('Cloud AI is not available in this version of the app');
+    if (fieldVerifier case final v? when ruleFirstApplies(previous)) {
+      return verifyWithCloud(previous, verifier: v, path: path, kind: kind, morePaths: morePaths);
+    }
     final input = cloudInputFor(previous, kind);
     // Developer run: builds on the phone run's input, OCR, rules and
     // verification stages (copied; that run is not changed).
@@ -744,6 +790,220 @@ class DocumentProcessingService {
       model: result.model,
       fields: c.provenance,
       finalJson: jsonEncode(ExtractionJson.serialise('final', c.outcome.record, classification: c.classification)),
+    ));
+  }
+
+  /// RULE-FIRST VERIFICATION ("Read with cloud AI" on a phone reading).
+  /// Only fields the phone is unsure about or did not find are sent, with
+  /// the lines around them (and, for photos and scans, the page images,
+  /// since OCR itself may be wrong). Each answer becomes a suggestion next
+  /// to the phone's value; nothing is replaced (see RuleFirstVerification).
+  /// A failure or malformed reply throws [LlmException] and changes nothing.
+  Future<ProcessingOutcome> verifyWithCloud(
+    ProcessingOutcome previous, {
+    required FieldVerifier verifier,
+    required String path,
+    required DocumentFileKind kind,
+    List<String> morePaths = const [],
+  }) async {
+    final extraction = previous.extraction!;
+    final rf = RuleFirstVerification(previous.record, extraction);
+    final request = rf.request();
+    final run = debug.start(
+      DebugRunMode.hybrid,
+      inherit: [
+        for (final s in previous.debugRuns.where((r) => r.mode == DebugRunMode.phone).lastOrNull?.stages ??
+            const <DebugStageRecord>[])
+          if (s.stage.index <= DebugStage.localVerification.index) s,
+      ],
+    );
+    lastFailedCloudRun = null;
+    // Photos and scans: the page images go along (OCR may be wrong).
+    var pages = const <CloudPage>[];
+    CloudInput input = CloudInput.text;
+    final full = verificationMode() == CloudVerificationMode.full;
+    if (!request.isEmpty || full) {
+      if (kind == DocumentFileKind.image) {
+        input = CloudInput.image;
+        try {
+          pages = [
+            for (final p in [path, ...morePaths.take(maxCloudPages - 1)]) CloudPage(await _readFile(p), _mimeType(p)),
+          ];
+        } catch (e) {
+          AppLogger.error('cloud_read_photo', e);
+          throw LlmException(currentL10n.rvCloudPhotoNotOpened);
+        }
+      } else if (extraction.method == ExtractionMethod.ocr && pageRenderer != null) {
+        input = CloudInput.pages;
+        try {
+          pages = [for (final r in await pageRenderer!.renderJpegPages(path)) CloudPage(r, 'image/jpeg')];
+        } catch (e) {
+          AppLogger.error('cloud_render_pages', e);
+          throw LlmException(currentL10n.rvCloudPdfNotPrepared);
+        }
+      }
+    }
+    final sent = <String, Object?>{
+      'mode': 'rule_first',
+      'fields': request.fields.length,
+      'keys': [for (final f in request.fields) '${f.fieldName} (${f.reason})'],
+      'reliable_not_sent': rf.assessments.where((a) => a.need == VerificationNeed.reliable).length,
+      'source_chars': request.fields.fold<int>(0, (n, f) => n + f.sourceText.length),
+      'images': pages.length,
+      'bytes': pages.fold<int>(0, (n, p) => n + p.bytes.length),
+    };
+    // Full mode: cloud AI's own reading of every field, at the same time.
+    // A failure here only loses the second opinion; nothing changes.
+    String? fullError;
+    CloudReadResult? fullResult;
+    final fullSw = Stopwatch()..start();
+    Future<void> readFull() async {
+      final reader = cloudReader;
+      if (!full || reader == null) return;
+      final key = crypto.sha256
+          .convert(utf8.encode([
+            'full',
+            if (pages.isEmpty) extraction.text,
+            for (final p in pages) crypto.sha256.convert(p.bytes).toString(),
+          ].join('|')))
+          .toString();
+      try {
+        fullResult = _fullCache[key] ??
+            (pages.isEmpty
+                ? await reader.readText(extraction.text)
+                : pages.length == 1
+                    ? await reader.readImage(pages.single.bytes, pages.single.mimeType)
+                    : await reader.readImages(pages));
+        _fullCache[key] = fullResult!;
+      } catch (e) {
+        fullError = DebugRunBuilder.safeError(e);
+      }
+      fullSw.stop();
+    }
+
+    final fullDone = readFull();
+    final FieldVerificationReply reply;
+    final sw = Stopwatch()..start();
+    var cached = false;
+    if (request.isEmpty) {
+      reply = const FieldVerificationReply(provider: '', model: '', results: []);
+    } else {
+      final key = crypto.sha256
+          .convert(utf8.encode([
+            RuleFirstVerification.pipelineVersion,
+            request.signature,
+            for (final p in pages) crypto.sha256.convert(p.bytes).toString(),
+          ].join('|')))
+          .toString();
+      final hit = _verifyCache[key];
+      cached = hit != null;
+      try {
+        reply = hit ?? await verifier.verifyFields(request, images: pages);
+      } catch (e) {
+        if (run != null) {
+          run.record(DebugStage.geminiInvocation,
+              durationMs: sw.elapsedMilliseconds, ok: false, error: DebugRunBuilder.safeError(e), input: sent,
+              payload: {'request': request.toJson()});
+          lastFailedCloudRun = run.build(inputKind: _inputKind(kind, extraction), status: 'failed');
+        }
+        rethrow;
+      }
+      _verifyCache[key] = reply;
+    }
+    run?.record(
+      DebugStage.geminiInvocation,
+      durationMs: sw.elapsedMilliseconds,
+      input: sent,
+      output: {
+        'provider': reply.provider,
+        'model': reply.model,
+        'cached': cached,
+        'token_usage': 'not reported by the service',
+      },
+      payload: {'request': request.toJson()},
+    );
+    run?.record(
+      DebugStage.geminiResponse,
+      durationMs: 0,
+      output: {
+        'results': reply.results.length,
+        for (final d in VerificationDecision.values) d.wire: reply.results.where((r) => r.decision == d).length,
+        'confidence': 'model-reported, never used as proof',
+      },
+      payload: {'results': [for (final r in reply.results) r.toJson()]},
+    );
+    await fullDone;
+    final geminiFull = fullResult == null ? null : GeminiFullReading.toRecord(fullResult!.reply);
+    if (full) {
+      run?.record(
+        DebugStage.geminiInvocation,
+        durationMs: fullSw.elapsedMilliseconds,
+        ok: fullError == null,
+        error: fullError,
+        input: {'mode': 'full_extraction', 'images': pages.length, 'chars': pages.isEmpty ? extraction.text.length : 0},
+        output: {if (fullResult != null) 'model': fullResult!.model},
+      );
+      if (fullResult != null) {
+        run?.record(DebugStage.geminiResponse, durationMs: 0, output: {'mode': 'full_extraction'}, payload: fullResult!.reply);
+      }
+    }
+    sw.reset();
+    final applied = rf.apply(reply, previousReviews: previous.reviews, gemini: geminiFull);
+    final outcome = ProcessingOutcome(
+      record: applied.record,
+      reviews: applied.reviews,
+      missing: previous.missing,
+      extraction: extraction,
+      engine: ExtractionEngine.cloudAi,
+      cloudModel: reply.model.isEmpty ? null : reply.model,
+      cloudInput: input,
+      cloudPages: pages,
+      debugRuns: previous.debugRuns,
+      ruleFirst: applied,
+    );
+    AppLogger.event(
+      'document_verified sent=${request.fields.length} confirmed=${applied.count(VerificationDecision.confirmed)} '
+      'suggested=${applied.count(VerificationDecision.correctionSuggested)} '
+      'found=${applied.count(VerificationDecision.missingValueFound)} images=${pages.length}',
+    );
+    if (run == null) return outcome;
+    final classification = const DocumentClassifier().classify(extraction.text);
+    run.record(
+      DebugStage.reconciliation,
+      durationMs: sw.elapsedMilliseconds,
+      output: {
+        'merge': 'rule_first',
+        'sent': request.fields.length,
+        for (final d in VerificationDecision.values) d.wire: applied.count(d),
+      },
+      payload: {
+        'decisions': {for (final e in applied.decisions.entries) e.key: e.value.wire},
+        'added_by_gemini_full_reading': applied.addedByGemini,
+        'reliable_agrees': applied.reliableAgrees,
+        'reliable_but_gemini_differs': [
+          for (final d in applied.reliableDiffers) {'field': d.key, 'rule': d.rule, 'gemini': d.gemini},
+        ],
+        'gemini_as_read': ExtractionJson.serialise('gemini', acceptAllSuggestions(applied.record)),
+      },
+    );
+    run.record(
+      DebugStage.finalExtraction,
+      durationMs: 0,
+      output: {'fields': outcome.record.fieldCount, 'uncertain': outcome.record.uncertainCount},
+      payload: ExtractionJson.serialise('final', withoutPendingSuggestions(outcome.record), classification: classification),
+    );
+    return outcome.withDebugRun(run.build(
+      documentType: outcome.record.type.value?.name,
+      inputKind: _inputKind(kind, extraction),
+      model: reply.model,
+      fields: const ReconciliationAuditor().audit(
+        rules: previous.record,
+        gemini: applied.gemini ?? acceptAllSuggestions(applied.record),
+        finalRecord: outcome.record,
+        reviews: outcome.reviews,
+      ),
+      finalJson: jsonEncode(ExtractionJson.serialise('final', withoutPendingSuggestions(outcome.record),
+          classification: classification)),
     ));
   }
 

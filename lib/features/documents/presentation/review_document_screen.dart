@@ -40,6 +40,8 @@ import '../../processing/domain/record_checks.dart';
 import '../../processing/domain/section_classifier.dart';
 import '../../processing/domain/text_extraction.dart';
 import '../../processing/domain/debug/hybrid_debug.dart';
+import '../../processing/domain/verification/rule_first.dart';
+import '../../processing/domain/verification/field_verification.dart';
 import '../../processing/presentation/cloud_consent_dialog.dart';
 import '../../processing/presentation/handwriting_consent_sheet.dart';
 import '../data/document_picker.dart';
@@ -1057,15 +1059,16 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
 
   /// Everything that can need checking, in the order it appears on screen.
   List<(_Target, bool)> get _reviewOrder {
-    (_Target, bool) text(_F f) => (_text[f]!.target, _text[f]!.needsReview);
+    (_Target, bool) text(_F f) => (_text[f]!.target, _text[f]!.needsReview || _text[f]!.pendingSuggestion);
+    (_Target, bool) date(_DateState d) => (d.target, d.needsReview || d.pendingSuggestion);
     return [
       (_typeTarget, _typeNeedsReview),
-      (_date.target, _date.needsReview),
+      date(_date),
       for (final f in const [_F.patient, _F.age, _F.sex]) text(f),
       for (final f in const [_F.doctor, _F.hospital, _F.location, _F.department]) text(f),
       if (_showsDischarge) ...[
-        (_admissionDate.target, _admissionDate.needsReview),
-        (_dischargeDate.target, _dischargeDate.needsReview),
+        date(_admissionDate),
+        date(_dischargeDate),
         for (final f in _dischargeTextFields) text(f),
         for (final kind in DischargeItemKind.values)
           for (final r in _dItems)
@@ -1081,7 +1084,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       if (_showsBill) (_billGroup.target, _billGroup.needsReview),
       if (!_showsDischarge) text(_F.diagnosis),
       text(_F.testsOrdered),
-      (_followUpDate.target, _followUpDate.needsReview),
+      date(_followUpDate),
       if (_showsVisitTime) (_followUpTime.target, _followUpTime.needsReview),
       if (!_showsDischarge) text(_F.followUp),
       text(_F.notes),
@@ -1735,6 +1738,21 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     // (checked by cloud AI), text it found that the phone missed (still
     // to check, on the record), and corrections kept as made.
     for (final d in _drafts.values) {
+      if (d.method == ruleFirstMethod && !out.containsKey(d.fieldKey)) {
+        // Rule-first verification: "checked by cloud AI" is kept; a
+        // suggestion for an empty field the user did not take is recorded
+        // as dismissed; other open drafts stay as they are.
+        if (d.status == FieldReviewStatus.geminiVerified) {
+          out[d.fieldKey] = d;
+        } else if (d.originalValue == null && d.suggestedValue != null) {
+          out[d.fieldKey] = d.copyWith(
+            status: FieldReviewStatus.notFound,
+            userAction: FieldReviewAction.rejectedSuggestion,
+            decidedAt: now,
+          );
+        }
+        continue;
+      }
       if (d.method != 'cloud_check' || out.containsKey(d.fieldKey)) continue;
       if (FieldKeys.isPageFinding(d.fieldKey) || d.status == FieldReviewStatus.geminiVerified) {
         out[d.fieldKey] = d;
@@ -1828,7 +1846,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
               examination: t(_F.examination),
               vitals: t(_F.vitals),
               dischargeCondition: t(_F.dischargeCondition),
-              items: [for (final r in _dItems) if (!r.isBlank) r.toItem()],
+              items: [for (final r in _dItems) if (!r.isBlank && !(r.suggested && !r.confirmed)) r.toItem()],
             )
           : null,
       otherDetails: [for (final r in _others) if (!r.isBlank) r.toDetail()],
@@ -2097,10 +2115,20 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
         _cloudBusy = false;
       });
       final omitted = updated.cloudInput == CloudInput.pages ? processing.cloudPageCount(outcome) : null;
+      final rf = updated.ruleFirst;
       _snack(
-        omitted != null && omitted.total > omitted.sent
-            ? context.l10n.rvCloudUpdatedPartial(omitted.sent, omitted.total)
-            : context.l10n.rvCloudUpdated,
+        rf != null
+            ? (rf.sent.isEmpty
+                ? context.l10n.rfNothingToCheck
+                : context.l10n.rfSummary(
+                    rf.sent.length,
+                    rf.count(VerificationDecision.confirmed),
+                    rf.toReview,
+                    rf.count(VerificationDecision.missingValueFound),
+                  ))
+            : omitted != null && omitted.total > omitted.sent
+                ? context.l10n.rvCloudUpdatedPartial(omitted.sent, omitted.total)
+                : context.l10n.rvCloudUpdated,
       );
     } on LlmException catch (e) {
       if (processing.lastFailedCloudRun case final failed?) _failedDebugRuns.add(failed);
@@ -2782,6 +2810,27 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
               s.chosen = v == alternative ? FieldReviewAction.acceptedSuggestion : FieldReviewAction.rejectedSuggestion;
             }),
           ),
+        if (s.pendingSuggestion)
+          CloudSuggestionCard(
+            key: ValueKey('suggest:${_docKeys[f] ?? f.name}'),
+            value: alternative!,
+            onAccept: _saving
+                ? null
+                : () => setState(() {
+                      s.controller.text = alternative;
+                      s.confirmed = true;
+                      s.chosen = FieldReviewAction.acceptedSuggestion;
+                    }),
+            onDismiss: _saving ? null : () => setState(() => s.dismissed = true),
+          ),
+        if (_geminiVerified(review) && !s.needsReview)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: ReviewStateBadge(FieldReviewStatus.geminiVerified, key: ValueKey('verified:${review!.fieldKey}')),
+            ),
+          ),
         if (s.needsReview && _proseFields.contains(f))
           Align(
             alignment: AlignmentDirectional.centerEnd,
@@ -2937,7 +2986,62 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     );
   }
 
+  /// Checked by cloud AI (rule-first verification), value unchanged.
+  bool _geminiVerified(FieldReview? r) =>
+      r != null && r.status == FieldReviewStatus.geminiVerified && r.method == ruleFirstMethod;
+
   Widget _dateField(String label, _DateState s, {required String help}) {
+    final alt = s.alternative;
+    final key = identical(s, _date)
+        ? 'doc.date'
+        : identical(s, _reportDate)
+            ? 'doc.reportDate'
+            : identical(s, _followUpDate)
+                ? 'doc.followUpDate'
+                : identical(s, _admissionDate)
+                    ? 'discharge.admissionDate'
+                    : 'discharge.dischargeDate';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _dateFrame(label, s, help: help),
+        if (s.needsReview && alt != null && s.read != null && alt != s.value)
+          ReadingChoices(
+            current: formatLongDate(s.read!),
+            alternative: formatLongDate(alt),
+            alternativeSource: s.alternativeSource,
+            onUse: (v) => setState(() {
+              s.value = v == formatLongDate(alt) ? alt : s.read;
+              s.confirmed = true;
+              if (identical(s, _date)) _dateChanged(s.value);
+            }),
+          ),
+        if (s.pendingSuggestion)
+          CloudSuggestionCard(
+            key: ValueKey('suggest:$key'),
+            value: formatLongDate(alt!),
+            onAccept: _saving
+                ? null
+                : () => setState(() {
+                      s.value = alt;
+                      s.confirmed = true;
+                      if (identical(s, _date)) _dateChanged(alt);
+                    }),
+            onDismiss: _saving ? null : () => setState(() => s.dismissed = true),
+          ),
+        if (_geminiVerified(_drafts[key]) && !s.needsReview)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: ReviewStateBadge(FieldReviewStatus.geminiVerified, key: ValueKey('verified:$key')),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _dateFrame(String label, _DateState s, {required String help}) {
     s.target.name = label;
     return _StatusFrame(
       label: label,
@@ -3441,12 +3545,28 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
                 _disposeLater(row.dispose);
               }),
               children: [
+                if (row.suggested && !row.confirmed)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: Text(l.rfFoundTitle,
+                        key: ValueKey('suggestedItem:${kind.dbValue}:$i'),
+                        style: const TextStyle(color: AppColors.amber, fontWeight: FontWeight.w600)),
+                  ),
                 _rowField(row.text, l.dsAsWritten, onEdit: () => _itemEdited(row), showSource: true),
+                ..._itemChoices(row, 'text', row.text),
                 if (kind == DischargeItemKind.diagnosis) _stageField(row),
                 if (kind != DischargeItemKind.diagnosis && kind != DischargeItemKind.followUpInstruction) ...[
                   _rowField(row.detail, l.dsFindings, onEdit: () => _itemEdited(row)),
+                  ..._itemChoices(row, 'detail', row.detail),
                   _itemDateField(row),
                 ],
+                if (!row.needsReview && _geminiVerified(_drafts['discharge.${kind.dbValue}#$i.detail'] ??
+                    _drafts['discharge.${kind.dbValue}#$i.text']))
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: ReviewStateBadge(FieldReviewStatus.geminiVerified,
+                        key: ValueKey('verified:discharge.${kind.dbValue}#$i')),
+                  ),
               ],
             ),
           _AddButton(
@@ -3459,6 +3579,24 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
         ],
       ],
     );
+  }
+
+  /// Phone vs cloud AI reading of one part of a discharge item.
+  List<Widget> _itemChoices(_DischargeItemState row, String part, TextEditingController c) {
+    final alt = row.alternatives[part];
+    if (alt == null || !row.needsReview || alt == c.text) return const [];
+    final read = part == 'text' ? row.readText : row.readDetail;
+    return [
+      ReadingChoices(
+        current: read ?? '',
+        alternative: alt,
+        alternativeSource: SuggestionSource.cloud,
+        onUse: (v) => setState(() {
+          c.text = v;
+          row.confirmed = true;
+        }),
+      ),
+    ];
   }
 
   /// "Other details found": shown only when the document has some.
@@ -3668,10 +3806,18 @@ class _TextState {
   /// Which reading the user picked, when there were two.
   FieldReviewAction? chosen;
 
+  /// The user dismissed cloud AI's suggestion for an empty field.
+  bool dismissed = false;
+
   final target = _Target('field');
 
   bool get needsReview => status == ExtractionStatus.uncertain && !confirmed && !leftUnresolved;
   bool get isEmpty => controller.text.trim().isEmpty;
+
+  /// Not read on the phone; cloud AI found a value the user has not yet
+  /// accepted or dismissed (rule-first verification).
+  bool get pendingSuggestion =>
+      status == ExtractionStatus.missing && alternative != null && !dismissed && !confirmed && isEmpty;
   void dispose() {
     controller.dispose();
     target.dispose();
@@ -3696,7 +3842,14 @@ class _DateState {
   final ExtractionStatus status;
   final String? reason;
   bool confirmed = false;
+
+  /// The user dismissed cloud AI's suggestion for an empty date.
+  bool dismissed = false;
   final target = _Target('date');
+
+  /// Not read on the phone; cloud AI found a date (rule-first).
+  bool get pendingSuggestion =>
+      status == ExtractionStatus.missing && alternative != null && !dismissed && !confirmed && value == null;
 
   bool get needsReview => status == ExtractionStatus.uncertain && !confirmed;
   void dispose() => target.dispose();
@@ -3880,16 +4033,33 @@ class _MedRowState {
 
 /// One listed item of a discharge summary being reviewed.
 class _DischargeItemState {
-  _DischargeItemState(DischargeItem i, this.uncertainReason)
+  _DischargeItemState(DischargeItem i, this.uncertainReason, {this.alternatives = const {}, this.suggested = false})
       : kind = i.kind,
         stage = i.stage,
         date = i.date,
         page = i.page,
         text = TextEditingController(text: i.text),
-        detail = TextEditingController(text: i.detail ?? '');
+        detail = TextEditingController(text: i.detail ?? ''),
+        readText = i.text,
+        readDetail = i.detail;
 
-  factory _DischargeItemState.fromExtracted(ExtractedItem<DischargeItem> i) =>
-      _DischargeItemState(i.value, i.uncertainReason);
+  /// As read, before any edit.
+  final String readText;
+  final String? readDetail;
+
+  factory _DischargeItemState.fromExtracted(ExtractedItem<DischargeItem> i) => _DischargeItemState(
+        i.value,
+        i.uncertainReason,
+        alternatives: i.alternativeSource == SuggestionSource.cloud ? i.alternatives : const {},
+        suggested: i.suggested,
+      );
+
+  /// Cloud AI's reading of 'text' / 'detail', shown next to the phone's.
+  final Map<String, String> alternatives;
+
+  /// A row the phone did not read, found by cloud AI; kept only when
+  /// accepted (confirmed).
+  final bool suggested;
 
   factory _DischargeItemState.blank(DischargeItemKind kind) =>
       _DischargeItemState(DischargeItem(kind: kind, text: ''), null)..confirmed = true;

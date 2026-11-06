@@ -1,0 +1,34 @@
+{
+  "rfCheckReason": "Cloud AI could not confirm this value. Please check it against the original.",
+  "rfSuggestionReason": "Cloud AI suggests a different value: {value}. The value read on this phone is kept until you choose.",
+  "@rfSuggestionReason": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "rfFoundReason": "Not read on this phone. Cloud AI found this in the document. Keep it only if it matches the original.",
+  "rfFoundTitle": "Found by cloud AI",
+  "rfAccept": "Accept",
+  "rfDismiss": "Dismiss",
+  "rfNothingToCheck": "Every value was read clearly on this phone. Nothing was sent to cloud AI.",
+  "rfSummary": "Cloud AI checked {sent} values: {confirmed} confirmed, {suggested} suggestions to review, {found} missing values found.",
+  "@rfSummary": {
+    "placeholders": {
+      "sent": {
+        "type": "int"
+      },
+      "confirmed": {
+        "type": "int"
+      },
+      "suggested": {
+        "type": "int"
+      },
+      "found": {
+        "type": "int"
+      }
+    }
+  },
+  "rfAddedReason": "Added by cloud AI from its own reading of the document; not read on this phone. Keep it only if it matches the original."
+}

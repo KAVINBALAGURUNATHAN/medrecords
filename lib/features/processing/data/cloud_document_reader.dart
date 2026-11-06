@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import '../../../core/security/app_logger.dart';
 import '../domain/cloud_document_reader.dart';
 import '../domain/llm_client.dart';
+import '../domain/verification/field_verification.dart';
 import '../../../l10n/l10n.dart';
 
 /// [CloudDocumentReader] over the app's own cloud AI service:
@@ -24,7 +25,7 @@ import '../../../l10n/l10n.dart';
 ///
 /// Error messages are fixed, safe strings: response bodies, document text,
 /// images, replies and the token are never logged or shown.
-class BackendCloudDocumentReader implements CloudDocumentReader {
+class BackendCloudDocumentReader implements CloudDocumentReader, FieldVerifier {
   BackendCloudDocumentReader({
     required String baseUrl,
     required String appToken,
@@ -32,6 +33,7 @@ class BackendCloudDocumentReader implements CloudDocumentReader {
     this.timeout = const Duration(seconds: 120),
   })  : _endpoint = Uri.parse('${baseUrl.trim().replaceFirst(RegExp(r'/+$'), '')}/v1/extract'),
         _health = Uri.parse('${baseUrl.trim().replaceFirst(RegExp(r'/+$'), '')}/healthz'),
+        _fields = Uri.parse('${baseUrl.trim().replaceFirst(RegExp(r'/+$'), '')}/v1/verify_fields'),
         _token = appToken,
         _http = httpClient ?? http.Client();
 
@@ -45,6 +47,7 @@ class BackendCloudDocumentReader implements CloudDocumentReader {
 
   final Uri _endpoint;
   final Uri _health;
+  final Uri _fields;
   final String _token;
   final http.Client _http;
   final Duration timeout;
@@ -102,12 +105,41 @@ class BackendCloudDocumentReader implements CloudDocumentReader {
     }
   }
 
-  Future<CloudReadResult> _send(Map<String, Object?> input) async {
+  /// Rule-first verification of some fields (POST /v1/verify_fields):
+  /// the fields with their evidence and, for photos, the page images.
+  @override
+  Future<FieldVerificationReply> verifyFields(
+    FieldVerificationRequest request, {
+    List<CloudPage> images = const [],
+  }) async {
+    if (request.isEmpty) return const FieldVerificationReply(provider: '', model: '', results: []);
+    if (images.length > maxPages) throw LlmException(currentL10n.rvCloudTooManyPages);
+    var total = 0;
+    for (final p in images) {
+      if (!supportedImageTypes.contains(p.mimeType)) throw LlmException(currentL10n.rvCloudImageKind);
+      total += p.bytes.length;
+    }
+    if (total > maxImageBytes) throw LlmException(currentL10n.rvCloudPagesTooLarge);
+    final result = await _send({
+      ...request.toJson(),
+      if (images.isNotEmpty)
+        'images': [
+          for (final p in images) {'mime_type': p.mimeType, 'data': base64Encode(p.bytes)},
+        ],
+    }, endpoint: _fields);
+    try {
+      return FieldVerificationReply.parse(result.reply, request, provider: result.provider, model: result.model);
+    } on FormatException {
+      throw LlmException(currentL10n.rvCloudUnexpectedReply);
+    }
+  }
+
+  Future<CloudReadResult> _send(Map<String, Object?> input, {Uri? endpoint}) async {
     final http.Response response;
     try {
       response = await _http
           .post(
-            _endpoint,
+            endpoint ?? _endpoint,
             headers: {
               'content-type': 'application/json',
               if (_token.isNotEmpty) 'authorization': 'Bearer $_token',

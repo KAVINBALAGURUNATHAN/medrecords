@@ -43,6 +43,7 @@ import 'features/settings/application/developer_settings.dart';
 import 'core/database/app_database.dart' show debugRunRetention;
 import 'features/processing/data/drift_debug_run_store.dart';
 import 'features/processing/domain/debug/hybrid_debug.dart';
+import 'features/processing/domain/verification/gemini_full_reading.dart';
 import 'features/settings/application/language_settings.dart';
 import 'features/translate/application/document_translation.dart';
 import 'features/translate/data/mlkit_text_translator.dart';
@@ -313,6 +314,9 @@ Future<void> main() async {
       cloudConsent: cloudConsent,
       // Records extraction runs only while developer options are on.
       debugLogger: HybridDebugLogger(enabled: () => developer.enabled),
+      // Read with cloud AI: targeted verification; developer mode also asks
+      // for cloud AI's full reading (suggestions only, for analysis).
+      verificationMode: () => developer.enabled ? CloudVerificationMode.full : CloudVerificationMode.targeted,
     ),
     // "Share → Medical Records" from WhatsApp, email, Files. Android only
     // for now (iOS needs a Share Extension). Copies stay in the app cache.

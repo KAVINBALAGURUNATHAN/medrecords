@@ -26,7 +26,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
 
-from . import prompt, verify
+from . import field_verify, prompt, verify
 from .providers import ImageInput, Provider, ProviderError, build_provider, configured
 from .schema import sanitize_boxes
 
@@ -239,6 +239,57 @@ def _parse_verify(raw: bytes, request: Request) -> tuple[list[dict[str, Any]], l
     return pages, images
 
 
+def _parse_verify_fields(raw: bytes, request: Request) -> tuple[dict[str, Any], list[ImageInput]]:
+    """Validate a /v1/verify_fields body. Returns (fields request, images)."""
+    try:
+        body = json.loads(raw)
+    except ValueError:
+        raise ApiError(400, "bad_request") from None
+    if not isinstance(body, dict) or type(body.get("schema_version")) is not int:
+        raise ApiError(400, "bad_request")
+    if body["schema_version"] != SCHEMA_VERSION:
+        raise ApiError(400, "bad_request")
+    inp = body.get("input")
+    try:
+        req = field_verify.parse_request(inp)
+    except field_verify.FieldRequestTooLarge:
+        raise ApiError(413, "too_large") from None
+    except field_verify.BadFieldRequest:
+        raise ApiError(400, "bad_request") from None
+    raw_images = inp.get("images") or []
+    if not isinstance(raw_images, list):
+        raise ApiError(400, "bad_request")
+    if len(raw_images) > MAX_IMAGES:
+        raise ApiError(413, "too_large")
+    request.state.input_type = f"fields{len(req['fields'])}" + (f"+img{len(raw_images)}" if raw_images else "")
+    images: list[ImageInput] = []
+    total = 0
+    for page in raw_images:
+        if not isinstance(page, dict):
+            raise ApiError(400, "bad_request")
+        mime = page.get("mime_type")
+        data = page.get("data")
+        if mime not in ALLOWED_MIME or not isinstance(data, str) or not data:
+            raise ApiError(400, "bad_request")
+        if total + (len(data) // 4) * 3 > MAX_IMAGE_BYTES + 3:
+            request.state.size_bucket = ">8MB"
+            raise ApiError(413, "too_large")
+        try:
+            decoded = base64.b64decode(data, validate=True)
+        except (binascii.Error, ValueError):
+            raise ApiError(400, "bad_request") from None
+        if not decoded:
+            raise ApiError(400, "bad_request")
+        total += len(decoded)
+        request.state.size_bucket = _bucket(total, "image")
+        if total > MAX_IMAGE_BYTES:
+            raise ApiError(413, "too_large")
+        images.append(ImageInput(mime_type=mime, data=decoded, b64=data))
+    if not images:
+        request.state.size_bucket = _bucket(sum(len(f["source_text"]) for f in req["fields"]), "text")
+    return req, images
+
+
 # --------------------------------------------------------------------------- logging
 
 
@@ -332,6 +383,40 @@ async def verify_pages(request: Request) -> JSONResponse:
         try:
             reply = verify.clean_verify_reply(reply, pages)
         except verify.InvalidVerifyReply:
+            raise ApiError(502, "model_error") from None
+        return JSONResponse({"provider": provider.name, "model": provider.model, "reply": reply})
+    except ApiError as e:
+        return _err(e.status, e.code)
+
+
+@app.post("/v1/verify_fields")
+async def verify_fields(request: Request) -> JSONResponse:
+    if not _authorized(request):
+        return _err(401, "unauthorized")
+    try:
+        raw = await _read_body(request)
+        req, images = _parse_verify_fields(raw, request)
+        del raw
+        try:
+            provider = get_provider()
+        except ProviderError as e:
+            log.error("provider init failed: %s", e.code)
+            raise ApiError(e.status, e.code) from None
+        request.state.provider = provider.name
+        request.state.model = provider.model
+        user_text = field_verify.user_message(req, len(images))
+        try:
+            reply: Any = await run_in_threadpool(
+                provider.verify_fields, field_verify.FIELD_VERIFY_SYSTEM_PROMPT, user_text, images or None
+            )
+        except ProviderError as e:
+            raise ApiError(e.status, e.code) from None
+        except Exception as e:  # noqa: BLE001 - unknown failure; log the class name only
+            log.error("provider failure: %s", type(e).__name__)
+            raise ApiError(502, "model_error") from None
+        try:
+            reply = field_verify.clean_reply(reply, req)
+        except field_verify.InvalidFieldReply:
             raise ApiError(502, "model_error") from None
         return JSONResponse({"provider": provider.name, "model": provider.model, "reply": reply})
     except ApiError as e:

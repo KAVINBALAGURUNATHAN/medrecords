@@ -45,6 +45,17 @@ class ExtractedField<T> {
         alternativeSource = null,
         unreadable = false;
 
+  /// Nothing was read here on the phone, but cloud AI found [suggestion]
+  /// in the document (rule-first verification, MISSING_VALUE_FOUND). The
+  /// field stays MISSING until the user accepts the suggestion.
+  const ExtractedField.suggestedOnly(T suggestion, {this.reason})
+      : value = null,
+        status = ExtractionStatus.missing,
+        confidence = null,
+        alternative = suggestion,
+        alternativeSource = SuggestionSource.cloud,
+        unreadable = false;
+
   /// Missing when [value] is null, otherwise found.
   const ExtractedField.of(this.value)
       : status = value == null ? ExtractionStatus.missing : ExtractionStatus.found,
@@ -88,9 +99,14 @@ class ExtractedItem<T> {
     this.alternatives = const {},
     this.alternativeSource,
     this.unreadable = false,
+    this.suggested = false,
   });
 
   final T value;
+
+  /// A row the phone did not read, suggested by cloud AI (rule-first
+  /// verification); kept only when the user confirms it.
+  final bool suggested;
 
   /// Second readings of parts of the row that are also written in the
   /// document, by part ('value', 'unit', 'range', 'method', 'dosage', ...).
@@ -111,6 +127,7 @@ class ExtractedItem<T> {
         alternatives: alternatives,
         alternativeSource: alternativeSource,
         unreadable: unreadable,
+        suggested: suggested,
       );
 
   /// Non-null when this row was read unclearly.

@@ -91,6 +91,38 @@ _OPT_BOX = {"evidence_box": EVIDENCE_BOX_SCHEMA}
 
 _FIELD = _obj({"status": _STATUS, "value": _NSTR, "evidence": _NSTR, **_OPT_BOX}, optional=("evidence_box",))
 
+DISCHARGE_F_FIELDS = [
+    "admission_date", "discharge_date", "ward", "consultant", "brief_history", "presenting_complaints",
+    "past_history", "examination", "hospital_course", "condition_at_discharge", "advice",
+]
+DISCHARGE_ITEM_KINDS = ["diagnosis", "procedure", "ecg", "echo", "investigation", "follow_up_instruction"]
+
+DISCHARGE_SCHEMA: dict[str, Any] = {
+    "anyOf": [
+        {"type": "null"},
+        _obj(
+            {
+                **{f: _FIELD for f in DISCHARGE_F_FIELDS},
+                "items": {
+                    "type": "array",
+                    "items": _obj(
+                        {
+                            "kind": {"type": "string", "enum": DISCHARGE_ITEM_KINDS},
+                            "text": _STR,
+                            "detail": _NSTR,
+                            "date": _NSTR,
+                            "evidence": _STR,
+                            "status": _ITEM_STATUS,
+                            **_OPT_BOX,
+                        },
+                        optional=("evidence_box",),
+                    ),
+                },
+            }
+        ),
+    ]
+}
+
 REPLY_JSON_SCHEMA: dict[str, Any] = _obj(
     {
         "document_type": _obj(
@@ -148,8 +180,12 @@ REPLY_JSON_SCHEMA: dict[str, Any] = _obj(
                 ),
             ]
         },
+        # Optional (added after schema_version 1 shipped): the document's own
+        # heading and the discharge-summary sections.
+        "title": _FIELD,
+        "discharge": DISCHARGE_SCHEMA,
     },
-    optional=tuple(OPTIONAL_F_FIELDS),
+    optional=tuple(OPTIONAL_F_FIELDS) + ("title", "discharge"),
 )
 
 

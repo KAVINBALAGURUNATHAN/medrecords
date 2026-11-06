@@ -21,6 +21,7 @@ from typing import Any, Optional, Sequence, Union
 
 from .schema import REPLY_JSON_SCHEMA, InvalidReply, validate_reply
 from .verify import VERIFY_JSON_SCHEMA
+from .field_verify import FIELD_VERIFY_JSON_SCHEMA
 
 log = logging.getLogger("backend.providers")
 
@@ -84,6 +85,11 @@ class Provider:
     def verify(self, system: str, user_text: str, images: Images) -> dict:
         """Page verification (/v1/verify): same call, the verification
         schema; returns the parsed JSON object (checked by app/verify.py)."""
+        raise NotImplementedError
+
+    def verify_fields(self, system: str, user_text: str, images: Images) -> dict:
+        """Field verification (/v1/verify_fields): same call, the field
+        verification schema; checked by app/field_verify.py."""
         raise NotImplementedError
 
 
@@ -206,6 +212,9 @@ class GeminiProvider(Provider):
     def verify(self, system: str, user_text: str, images: Images) -> dict:
         return self._generate(system, user_text, images, VERIFY_JSON_SCHEMA, parse_object)
 
+    def verify_fields(self, system: str, user_text: str, images: Images) -> dict:
+        return self._generate(system, user_text, images, FIELD_VERIFY_JSON_SCHEMA, parse_object)
+
     def _generate(self, system: str, user_text: str, images: Images, schema: dict, parse) -> dict:
         with_schema = True
         retried_5xx = False
@@ -277,6 +286,9 @@ class ClaudeProvider(Provider):
 
     def verify(self, system: str, user_text: str, images: Images) -> dict:
         return self._generate(system, user_text, images, VERIFY_JSON_SCHEMA, parse_object)
+
+    def verify_fields(self, system: str, user_text: str, images: Images) -> dict:
+        return self._generate(system, user_text, images, FIELD_VERIFY_JSON_SCHEMA, parse_object)
 
     def _generate(self, system: str, user_text: str, images: Images, schema: dict, parse) -> dict:
         import anthropic

@@ -351,3 +351,32 @@ def test_hospital_identifiers_are_not_asked_for_but_still_accepted():
     # Replies from older prompts that still carry them stay valid.
     assert "patient_id_number" in schema.REPLY_JSON_SCHEMA["properties"]
     assert "discharge_summary" in schema.DOCUMENT_TYPES
+
+
+def test_title_and_discharge_sections_are_optional_and_documented():
+    from app import schema
+
+    props = schema.REPLY_JSON_SCHEMA["properties"]
+    assert "title" in props and "discharge" in props
+    assert "title" not in schema.REPLY_JSON_SCHEMA["required"]
+    assert "discharge" not in schema.REPLY_JSON_SCHEMA["required"]
+    ds = props["discharge"]["anyOf"][1]
+    assert set(schema.DISCHARGE_F_FIELDS) <= set(ds["properties"])
+    assert ds["properties"]["items"]["items"]["properties"]["kind"]["enum"] == schema.DISCHARGE_ITEM_KINDS
+    assert '"discharge": null |' in prompt.SCHEMA_DESCRIPTION and '"title": F' in prompt.SCHEMA_DESCRIPTION
+    assert "never the hospital name or a department heading" in prompt.SYSTEM_PROMPT
+
+
+def test_a_reply_with_discharge_sections_passes_with_boxes_cleaned(fake, client):
+    fake.result = {
+        "document_type": {"status": "FOUND", "value": "discharge_summary"},
+        "title": {"status": "FOUND", "value": "DISCHARGE SUMMARY", "evidence": "DISCHARGE SUMMARY"},
+        "discharge": {
+            "ward": {"status": "FOUND", "value": "WARD 3", "evidence": "WARD: WARD 3"},
+            "items": [{"kind": "echo", "text": "ECHO", "detail": "Grade II MR", "date": "2025-02-02",
+                       "evidence": "ECHO: Grade II MR", "status": "FOUND"}],
+        },
+    }
+    r = client.post("/v1/extract", json={"schema_version": 1, "input": {"type": "text", "text": "x"}}, headers=AUTH)
+    assert r.status_code == 200
+    assert r.json()["reply"]["discharge"]["items"][0]["detail"] == "Grade II MR"

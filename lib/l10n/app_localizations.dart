@@ -10472,6 +10472,60 @@ abstract class AppLocalizations {
   /// **'The file could not be stored on this phone. Check free space and try again.'**
   String get rvSaveStorageFailed;
 
+  /// No description provided for @rfCheckReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud AI could not confirm this value. Please check it against the original.'**
+  String get rfCheckReason;
+
+  /// No description provided for @rfSuggestionReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud AI suggests a different value: {value}. The value read on this phone is kept until you choose.'**
+  String rfSuggestionReason(String value);
+
+  /// No description provided for @rfFoundReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Not read on this phone. Cloud AI found this in the document. Keep it only if it matches the original.'**
+  String get rfFoundReason;
+
+  /// No description provided for @rfFoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Found by cloud AI'**
+  String get rfFoundTitle;
+
+  /// No description provided for @rfAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get rfAccept;
+
+  /// No description provided for @rfDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get rfDismiss;
+
+  /// No description provided for @rfNothingToCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Every value was read clearly on this phone. Nothing was sent to cloud AI.'**
+  String get rfNothingToCheck;
+
+  /// No description provided for @rfSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud AI checked {sent} values: {confirmed} confirmed, {suggested} suggestions to review, {found} missing values found.'**
+  String rfSummary(int sent, int confirmed, int suggested, int found);
+
+  /// No description provided for @rfAddedReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Added by cloud AI from its own reading of the document; not read on this phone. Keep it only if it matches the original.'**
+  String get rfAddedReason;
+
   /// No description provided for @settingsTitle.
   ///
   /// In en, this message translates to:
