@@ -26,7 +26,7 @@ import '../../../l10n/l10n.dart';
 ///
 /// Error messages are fixed, safe strings: response bodies, document text,
 /// images, replies and the token are never logged or shown.
-class BackendCloudDocumentReader implements CloudDocumentReader, FieldVerifier, TranscriptReader, TypeDateReader {
+class BackendCloudDocumentReader implements CloudDocumentReader, FieldVerifier, TranscriptReader, TypeDateReader, InstructionReader {
   BackendCloudDocumentReader({
     required String baseUrl,
     required String appToken,
@@ -38,6 +38,7 @@ class BackendCloudDocumentReader implements CloudDocumentReader, FieldVerifier, 
         _fields = Uri.parse('${baseUrl.trim().replaceFirst(RegExp(r'/+$'), '')}/v1/verify_fields'),
         _transcribe = Uri.parse('${baseUrl.trim().replaceFirst(RegExp(r'/+$'), '')}/v1/transcribe'),
         _classify = Uri.parse('${baseUrl.trim().replaceFirst(RegExp(r'/+$'), '')}/v1/classify'),
+        _instructions = Uri.parse('${baseUrl.trim().replaceFirst(RegExp(r'/+$'), '')}/v1/instructions'),
         _token = appToken,
         _http = httpClient ?? http.Client();
 
@@ -54,6 +55,7 @@ class BackendCloudDocumentReader implements CloudDocumentReader, FieldVerifier, 
   final Uri _fields;
   final Uri _transcribe;
   final Uri _classify;
+  final Uri _instructions;
   final String _token;
   final http.Client _http;
   final Duration timeout;
@@ -133,6 +135,26 @@ class BackendCloudDocumentReader implements CloudDocumentReader, FieldVerifier, 
         for (final p in pages) {'mime_type': p.mimeType, 'data': base64Encode(p.bytes)},
       ],
     }, endpoint: _classify, timeout: typeDateTimeout);
+  }
+
+  /// One batch (at most [maxPages]) of a record's full reading (POST
+  /// /v1/instructions). Same limits and wait as [readTypeAndDate].
+  @override
+  Future<CloudReadResult> readInstructions(List<CloudPage> pages) async {
+    if (pages.isEmpty) throw LlmException(currentL10n.rvCloudNoPages);
+    if (pages.length > maxPages) throw LlmException(currentL10n.rvCloudTooManyPages);
+    var total = 0;
+    for (final p in pages) {
+      if (!supportedImageTypes.contains(p.mimeType)) throw LlmException(currentL10n.rvCloudImageKind);
+      total += p.bytes.length;
+    }
+    if (total > maxImageBytes) throw LlmException(currentL10n.rvCloudPagesTooLarge);
+    return _send({
+      'type': 'image',
+      'images': [
+        for (final p in pages) {'mime_type': p.mimeType, 'data': base64Encode(p.bytes)},
+      ],
+    }, endpoint: _instructions, timeout: typeDateTimeout);
   }
 
   /// DEVELOPER ONLY: every printed line of up to six pages, kept apart from

@@ -37,6 +37,14 @@ abstract interface class TypeDateReader {
   Future<CloudReadResult> readTypeAndDate(List<CloudPage> pages);
 }
 
+/// Background full reading of a stored record, one batch of at most six
+/// pages (backend POST /v1/instructions): medicines, follow-up, other
+/// instructions and return precautions, each with a state, its page within
+/// the batch and the exact printed text that supports it.
+abstract interface class InstructionReader {
+  Future<CloudReadResult> readInstructions(List<CloudPage> pages);
+}
+
 abstract interface class CloudDocumentReader {
   /// Sends only the extracted text.
   Future<CloudReadResult> readText(String text);

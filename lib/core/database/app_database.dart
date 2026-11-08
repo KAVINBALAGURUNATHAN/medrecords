@@ -11,6 +11,7 @@ import 'database_encryption.dart';
 import '../../features/appointments/data/appointments_table.dart';
 import '../../features/appointments/domain/appointment_date_origin.dart';
 import '../../features/documents/data/documents_table.dart';
+import '../../features/documents/data/findings_tables.dart';
 import '../../features/emergency/data/emergency_table.dart';
 import '../../features/medicines/data/medicines_tables.dart';
 import '../../features/records/data/hospitals_table.dart';
@@ -31,6 +32,8 @@ part 'app_database.g.dart';
     PageVerifications,
     // Developer-only (v23); never in backups.
     DebugRuns, DebugFieldProvenance,
+    // Background full reading (v24): unverified findings, internal only.
+    DocumentFindings, DocumentReadingRuns,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -62,7 +65,7 @@ class AppDatabase extends _$AppDatabase {
   /// Bump this and add a step in [migration] for every schema change.
   /// Then run: dart run drift_dev make-migrations
   @override
-  int get schemaVersion => 23;
+  int get schemaVersion => 24;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -288,6 +291,14 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(schema.debugFieldProvenance);
             await m.createIndex(schema.debugFieldProvenanceRunIdx);
             await m.createIndex(schema.debugFieldProvenanceDocumentIdIdx);
+          },
+          from23To24: (m, schema) async {
+            // Background full reading (v24): two new, empty tables for the
+            // unverified findings and each record's reading state. Additive
+            // only: no existing table or row is changed.
+            await m.createTable(schema.documentFindings);
+            await m.createIndex(schema.documentFindingsDocumentIdIdx);
+            await m.createTable(schema.documentReadingRuns);
           },
         ),
         beforeOpen: (details) async {

@@ -8,6 +8,8 @@ import '../../../core/utils/clock_time.dart';
 import '../../people/domain/patient_identity.dart';
 import '../../people/domain/person.dart';
 import '../../records/data/drift_hospital_repository.dart';
+import '../../processing/domain/full_reading_records.dart';
+import '../../processing/domain/instruction_reading.dart';
 import '../../records/data/record_ownership.dart';
 import '../domain/cloud_check_records.dart';
 import '../domain/document_date_kind.dart';
@@ -24,7 +26,7 @@ import '../domain/medical_document.dart';
 import '../domain/verification_status.dart';
 
 class DriftDocumentRepository
-    implements DocumentRepository, DocumentPagesRepository, UnassignedOwnerMatcher, CloudCheckRecords, DocumentReadingRecords {
+    implements DocumentRepository, DocumentPagesRepository, UnassignedOwnerMatcher, CloudCheckRecords, DocumentReadingRecords, FullReadingRecords {
   DriftDocumentRepository(this._db, this._files);
 
   final AppDatabase _db;
@@ -906,6 +908,139 @@ class DriftDocumentRepository
           ),
         );
       });
+
+  // ---- Background full reading (v24): DocumentFindings, DocumentReadingRuns.
+  // Writes only those two tables; never medicines, reminders, appointments
+  // or a record's follow-up columns.
+
+  @override
+  Future<List<MedicalDocument>> awaitingFullReading({required int maxAttempts}) async {
+    final d = _db.documents;
+    final r = _db.documentReadingRuns;
+    final rows = await (_db.select(d).join([leftOuterJoin(r, r.documentId.equalsExp(d.id))])
+          ..where(d.verificationStatus.equals(DocumentVerificationStatus.cloudChecked.dbValue) &
+              d.extractionEngine.equals(ExtractionEngine.cloudAi.name) &
+              d.extractionSource.equals(ExtractionSource.manual.name) &
+              (r.documentId.isNull() |
+                  (r.state.equals(ReadingRunState.done.dbValue).not() & r.attempts.isSmallerThanValue(maxAttempts))))
+          ..orderBy([OrderingTerm.asc(d.createdAt), OrderingTerm.asc(d.id)]))
+        .map((row) => row.readTable(d))
+        .get();
+    return rows.isEmpty ? const [] : _withDetails(rows);
+  }
+
+  @override
+  Future<void> markReadingProcessing(int documentId) => _db.transaction(() async {
+        if (await _documentRow(documentId) == null) return;
+        final run = await (_db.select(_db.documentReadingRuns)..where((r) => r.documentId.equals(documentId))).getSingleOrNull();
+        await _db.into(_db.documentReadingRuns).insertOnConflictUpdate(DocumentReadingRunsCompanion.insert(
+              documentId: Value(documentId),
+              state: ReadingRunState.processing.dbValue,
+              pages: Value(run?.pages ?? 0),
+              attempts: Value(run?.attempts ?? 0),
+              errorCode: Value(run?.errorCode),
+              updatedAt: appNow(),
+            ));
+      });
+
+  @override
+  Future<void> saveFindings(int documentId, List<DocumentFinding> findings, {required int pages, String? model}) =>
+      _db.transaction(() async {
+        if (await _documentRow(documentId) == null) return;
+        final now = appNow();
+        await (_db.delete(_db.documentFindings)..where((f) => f.documentId.equals(documentId))).go();
+        for (final (i, f) in findings.indexed) {
+          await _db.into(_db.documentFindings).insert(DocumentFindingsCompanion.insert(
+                documentId: documentId,
+                kind: f.kind.dbValue,
+                state: f.state.dbValue,
+                position: i,
+                name: Value(f.name),
+                strength: Value(f.strength),
+                frequency: Value(f.frequency),
+                duration: Value(f.duration),
+                route: Value(f.route),
+                startDate: Value(f.startDate),
+                endDate: Value(f.endDate),
+                context: Value(f.context?.dbValue),
+                followUpRequired: Value(f.followUpRequired?.dbValue),
+                department: Value(f.department),
+                doctor: Value(f.doctor),
+                timing: Value(f.timing),
+                body: Value(f.text),
+                page: Value(f.page),
+                evidenceText: Value(f.evidenceText),
+                needsReview: Value(f.needsReview),
+                reviewReason: Value(f.reviewReason?.dbValue),
+                model: Value(model),
+                readAt: now,
+              ));
+        }
+        final run = await (_db.select(_db.documentReadingRuns)..where((r) => r.documentId.equals(documentId))).getSingleOrNull();
+        await _db.into(_db.documentReadingRuns).insertOnConflictUpdate(DocumentReadingRunsCompanion.insert(
+              documentId: Value(documentId),
+              state: ReadingRunState.done.dbValue,
+              pages: Value(pages),
+              attempts: Value(run?.attempts ?? 0),
+              errorCode: const Value(null),
+              updatedAt: now,
+            ));
+      });
+
+  @override
+  Future<void> markReadingFailed(int documentId, String errorCode) => _db.transaction(() async {
+        if (await _documentRow(documentId) == null) return;
+        final run = await (_db.select(_db.documentReadingRuns)..where((r) => r.documentId.equals(documentId))).getSingleOrNull();
+        await _db.into(_db.documentReadingRuns).insertOnConflictUpdate(DocumentReadingRunsCompanion.insert(
+              documentId: Value(documentId),
+              state: ReadingRunState.failed.dbValue,
+              pages: Value(run?.pages ?? 0),
+              attempts: Value((run?.attempts ?? 0) + 1),
+              errorCode: Value(errorCode),
+              updatedAt: appNow(),
+            ));
+      });
+
+  @override
+  Future<ReadingRunState?> readingStateOf(int documentId) async {
+    final run = await (_db.select(_db.documentReadingRuns)..where((r) => r.documentId.equals(documentId))).getSingleOrNull();
+    return ReadingRunState.fromDb(run?.state);
+  }
+
+  @override
+  Future<List<DocumentFinding>> findingsOf(int documentId) async {
+    final rows = await (_db.select(_db.documentFindings)
+          ..where((f) => f.documentId.equals(documentId))
+          ..orderBy([(f) => OrderingTerm.asc(f.position)]))
+        .get();
+    return [
+      for (final r in rows)
+        if (FindingKind.fromDb(r.kind) case final kind?)
+          DocumentFinding(
+            kind: kind,
+            state: FindingState.fromDb(r.state),
+            name: r.name,
+            strength: r.strength,
+            frequency: r.frequency,
+            duration: r.duration,
+            route: r.route,
+            startDate: r.startDate,
+            endDate: r.endDate,
+            context: r.context == null ? null : MedicineContext.fromDb(r.context),
+            followUpRequired: r.followUpRequired == null ? null : FindingState.fromDb(r.followUpRequired),
+            department: r.department,
+            doctor: r.doctor,
+            timing: r.timing,
+            text: r.body,
+            page: r.page,
+            evidenceText: r.evidenceText,
+            needsReview: r.needsReview,
+            reviewReason: ReviewReason.fromDb(r.reviewReason),
+          ),
+    ];
+  }
+
+  Future<DocumentRow?> _documentRow(int id) => (_db.select(_db.documents)..where((d) => d.id.equals(id))).getSingleOrNull();
 
   @override
   Future<Uint8List?> firstPageImage(int documentId) async {

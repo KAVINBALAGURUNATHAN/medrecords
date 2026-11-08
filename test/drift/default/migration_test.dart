@@ -29,6 +29,7 @@ import 'generated/schema_v20.dart' as v20;
 import 'generated/schema_v21.dart' as v21;
 import 'generated/schema_v22.dart' as v22;
 import 'generated/schema_v23.dart' as v23;
+import 'generated/schema_v24.dart' as v24;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -1212,6 +1213,37 @@ void main() {
         expect((d.title, d.extractedText), ('Synthetic DS', 'DEPT: CARDIOLOGY'));
         expect(await newDb.select(newDb.debugRuns).get(), isEmpty);
         expect(await newDb.select(newDb.debugFieldProvenance).get(), isEmpty);
+      },
+    );
+  });
+  test('migration from v23 to v24: two empty reading tables, records unchanged', () async {
+    const docs = [
+      v23.DocumentsData(
+        id: 1, documentType: 'prescription', title: 'Synthetic Rx', filePath: 'medical_records/2026/11/r.jpg', //
+        fileKind: 'image', createdAt: 1790000000, patientName: 'Asha Kumar', verificationStatus: 'cloud_checked',
+        extractionEngine: 'cloudAi', extractionSource: 'manual',
+      ),
+    ];
+    const meds = [
+      v23.MedicinesData(id: 1, documentId: 1, position: 0, name: 'Synthocillin', dosage: '500 mg'),
+    ];
+    await verifier.testWithDataIntegrity(
+      oldVersion: 23,
+      newVersion: 24,
+      createOld: v23.DatabaseAtV23.new,
+      createNew: v24.DatabaseAtV24.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insertAll(oldDb.documents, docs);
+        batch.insertAll(oldDb.medicines, meds);
+      },
+      validateItems: (newDb) async {
+        final d = await newDb.select(newDb.documents).getSingle();
+        expect((d.title, d.patientName, d.verificationStatus), ('Synthetic Rx', 'Asha Kumar', 'cloud_checked'));
+        final m = await newDb.select(newDb.medicines).getSingle();
+        expect((m.name, m.dosage), ('Synthocillin', '500 mg'));
+        expect(await newDb.select(newDb.documentFindings).get(), isEmpty);
+        expect(await newDb.select(newDb.documentReadingRuns).get(), isEmpty);
       },
     );
   });

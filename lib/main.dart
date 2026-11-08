@@ -265,14 +265,21 @@ Future<void> main() async {
   // background (the first pages sent as they are, nothing blacked out; only
   // those three are kept, and the name never assigns a record). At
   // start, when the app comes back, after each upload and on agreeing.
+  final backgroundReader = AppFeatures.cloudReadingAvailable
+      ? BackendCloudDocumentReader(baseUrl: AppFeatures.cloudBackendUrl, appToken: AppFeatures.cloudAppToken)
+      : null;
   final documentReading = DocumentReadingJob(
     records: repository,
-    reader: AppFeatures.cloudReadingAvailable
-        ? BackendCloudDocumentReader(baseUrl: AppFeatures.cloudBackendUrl, appToken: AppFeatures.cloudAppToken)
-        : null,
+    reader: backgroundReader,
     redactedPages: AppFeatures.cloudReadingAvailable ? const PlainPageSource(maxPages: DocumentReadingJob.maxPages) : null,
     consent: readingConsent,
     tempDir: getTemporaryDirectory,
+    // Then the full reading: every page (up to 20, six per request) for
+    // medicines, follow-up, instructions and precautions, stored internally
+    // only (unverified; never reminders or appointments).
+    fullRecords: repository,
+    instructionReader: backgroundReader,
+    fullPages: AppFeatures.cloudReadingAvailable ? const PlainPageSource(maxPages: DocumentReadingJob.maxFullPages) : null,
   );
   void runDocumentReading() {
     if (!AppFeatures.fileOnlyRecords) return;

@@ -23,6 +23,7 @@ from .schema import REPLY_JSON_SCHEMA, TRANSCRIPT_JSON_SCHEMA, InvalidReply, val
 from .verify import VERIFY_JSON_SCHEMA
 from .field_verify import FIELD_VERIFY_JSON_SCHEMA
 from .classify import CLASSIFY_JSON_SCHEMA
+from .instructions import INSTRUCTIONS_JSON_SCHEMA
 
 log = logging.getLogger("backend.providers")
 
@@ -99,6 +100,11 @@ class Provider:
 
     def classify(self, system: str, user_text: str, images: Images) -> dict:
         """Type and printed date only (/v1/classify); checked by app/classify.py."""
+        raise NotImplementedError
+
+    def read_instructions(self, system: str, user_text: str, images: Images) -> dict:
+        """Medicines, follow-up, instructions and precautions (/v1/instructions);
+        checked by app/instructions.py."""
         raise NotImplementedError
 
 
@@ -232,6 +238,10 @@ class GeminiProvider(Provider):
         # rejects costs a whole second request (HTTP 400, then retried).
         return self._generate(system, user_text, images, CLASSIFY_JSON_SCHEMA, parse_object, use_schema=False)
 
+    def read_instructions(self, system: str, user_text: str, images: Images) -> dict:
+        # JSON mode only, like classify: no schema Gemini could reject (400).
+        return self._generate(system, user_text, images, INSTRUCTIONS_JSON_SCHEMA, parse_object, use_schema=False)
+
     def _generate(self, system: str, user_text: str, images: Images, schema: dict, parse,
                   use_schema: bool = True) -> dict:
         with_schema = use_schema
@@ -313,6 +323,9 @@ class ClaudeProvider(Provider):
 
     def classify(self, system: str, user_text: str, images: Images) -> dict:
         return self._generate(system, user_text, images, CLASSIFY_JSON_SCHEMA, parse_object)
+
+    def read_instructions(self, system: str, user_text: str, images: Images) -> dict:
+        return self._generate(system, user_text, images, INSTRUCTIONS_JSON_SCHEMA, parse_object)
 
     def _generate(self, system: str, user_text: str, images: Images, schema: dict, parse) -> dict:
         import anthropic
