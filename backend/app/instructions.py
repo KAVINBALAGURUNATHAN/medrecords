@@ -11,6 +11,7 @@ stored and no content is logged.
 """
 from __future__ import annotations
 
+import re
 from typing import Any
 
 ITEM_STATES = ("FOUND", "UNCLEAR")
@@ -29,7 +30,9 @@ medicines: every medicine mentioned anywhere in the document.
 - "name" exactly as written; "strength" (e.g. "500 mg"); "frequency" (e.g. "1-0-1", "twice daily"); "duration" (e.g. "5 days"); "route" (e.g. "oral", "IV") — each ONLY when written for that medicine, otherwise null. Never invent a dose, frequency or duration, and never assume a medicine is taken daily.
 - "start_date" / "end_date" as YYYY-MM-DD only when a date is explicitly written for that medicine, otherwise null.
 - "context": "new" (prescribed now), "continued" (to continue), "discontinued" (stopped), "historical" (past history, previous medication, given during a past stay) or "unknown" when the document does not make it clear. A medicine in a history section is "historical", not a prescription.
-- "state": FOUND when the name is clearly readable, UNCLEAR when the handwriting or print is unclear.
+- "duration" only when an explicit duration unit is written with it ("5 days", "x 2 weeks", "1 month", "till review"). A bare or circled number next to a medicine, such as (6), (3), (10) or (2), is NOT a duration: it may be a tablet count or something else. Leave "duration" null, keep that number in "evidence" exactly as written, and set needs_review true with review_reason "ambiguous".
+- "name" exactly as written, letter for letter; never correct it to a brand you know.
+- "state": FOUND only when the name is printed or written so clearly that no other reading is possible. For a handwritten name that could be read another way, or any unclear print, use UNCLEAR with needs_review true and review_reason "ambiguous".
 
 follow_up: one object.
 - "required": FOUND when a follow-up / review / next visit is written, NOT_MENTIONED when nothing about follow-up is written (this does NOT mean no follow-up is needed), UNCLEAR when it is written but unreadable or contradictory.
@@ -114,6 +117,19 @@ def _page(v: Any, page_count: int) -> int | None:
     return v if 1 <= v <= page_count else None
 
 
+_DURATION_UNIT = re.compile(
+    r"(?i)\d\s*(?:days?|d|weeks?|wks?|wk|w|months?|mths?|mo|years?|yrs?)\b"
+    r"|\b(?:days?|weeks?|months?|years?)\b"
+    r"|\b(?:till|until|continue|continued|lifelong|life long|long term|review)\b"
+)
+
+
+def _has_duration_unit(duration: str) -> bool:
+    """A duration counts only with a written unit or a written span
+    ("5 days", "x 2 wks", "till review"); "6" or "(6)" alone does not."""
+    return bool(_DURATION_UNIT.search(duration))
+
+
 def _state(v: Any) -> str:
     return v if v in ITEM_STATES else "UNCLEAR"
 
@@ -144,19 +160,27 @@ def clean_reply(reply: Any, page_count: int) -> dict[str, Any]:
         name, evidence = _s(m.get("name")), _s(m.get("evidence"))
         if name is None or evidence is None:
             continue
+        duration = _s(m.get("duration"))
+        unlabelled = duration is not None and not _has_duration_unit(duration)
+        if unlabelled:
+            # A number without a written unit ("6", "(6)") is never a duration.
+            duration = None
+        review = _review(m)
+        if unlabelled and not review["needs_review"]:
+            review = {"needs_review": True, "review_reason": "ambiguous"}
         medicines.append({
             "state": _state(m.get("state")),
             "name": name,
             "strength": _s(m.get("strength")),
             "frequency": _s(m.get("frequency")),
-            "duration": _s(m.get("duration")),
+            "duration": duration,
             "route": _s(m.get("route")),
             "start_date": _date(m.get("start_date")),
             "end_date": _date(m.get("end_date")),
             "context": m.get("context") if m.get("context") in CONTEXTS else "unknown",
             "page": _page(m.get("page"), page_count),
             "evidence": evidence,
-            **_review(m),
+            **review,
         })
     f = reply.get("follow_up") if isinstance(reply.get("follow_up"), dict) else {}
     required = f.get("required") if f.get("required") in FOLLOW_UP_STATES else "NOT_MENTIONED"

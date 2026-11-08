@@ -171,3 +171,26 @@ def test_gemini_asks_for_json_without_a_schema(monkeypatch):
     monkeypatch.setattr(g, "_post", lambda body: Resp())
     assert g.read_instructions("s", "u", None) == {"medicines": []}
     assert len(bodies) == 1 and bodies[0][3] is False
+
+
+def test_prompt_never_reads_a_bare_number_as_days():
+    s = instructions.INSTRUCTIONS_SYSTEM_PROMPT
+    assert "A bare or circled number next to a medicine, such as (6), (3), (10) or (2), is NOT a duration" in s
+    assert "never correct it to a brand you know" in s
+    assert "could be read another way" in s
+
+
+def test_a_number_without_a_unit_is_never_a_duration():
+    out = instructions.clean_reply({"medicines": [
+        {"state": "FOUND", "name": "Synthomed", "frequency": "1-0-1", "duration": "(6)", "evidence": "Synthomed 1-0-1 (6) AF", "page": 1},
+        {"state": "FOUND", "name": "Synthozol", "duration": "6", "evidence": "Synthozol 0-0-1 (6)", "page": 1},
+        {"state": "FOUND", "name": "Synthocin", "duration": "5 days", "evidence": "Synthocin 1-0-1 x 5 days", "page": 1},
+        {"state": "FOUND", "name": "Synthorel", "duration": "till review", "evidence": "Synthorel till review", "page": 1},
+    ]}, page_count=1)
+    a, b, c, d = out["medicines"]
+    for m in (a, b):
+        # Dropped as a duration, kept exactly in the evidence, flagged for a person to check.
+        assert m["duration"] is None and m["needs_review"] is True and m["review_reason"] == "ambiguous"
+    assert a["evidence"] == "Synthomed 1-0-1 (6) AF" and a["frequency"] == "1-0-1"
+    assert c["duration"] == "5 days" and c["needs_review"] is False
+    assert d["duration"] == "till review"
