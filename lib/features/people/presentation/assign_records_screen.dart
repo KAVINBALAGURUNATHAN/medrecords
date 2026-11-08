@@ -48,6 +48,53 @@ Future<bool> assignRecordFlow(BuildContext context, int documentId) async {
   }
 }
 
+/// "Confirm whose record this is" for a record whose patient name was read
+/// by AI (file-only). The picker shows the printed name and lists members
+/// whose name matches it first, as a suggestion only; every member and
+/// "Leave Unassigned" are offered. Nothing changes until the user taps: a
+/// member whose name differs needs the mismatch warning and the explicit
+/// second confirmation ([resolveReassignment]), and the repository checks
+/// the decision again. True when the record's person changed.
+Future<bool> confirmRecordOwnerFlow(BuildContext context, int documentId) async {
+  final scope = AppScope.of(context);
+  final repo = scope.people;
+  if (repo == null) return false;
+  final messenger = ScaffoldMessenger.of(context);
+  final l = context.l10n;
+  final doc = await scope.documents.findById(documentId);
+  if (doc == null || !context.mounted) return false;
+  final choice = await showPersonPicker(
+    context,
+    repository: repo,
+    current: PersonFilter.forDocument(doc),
+    documentName: doc.patientName,
+    confirming: true,
+  );
+  if (choice == null || !context.mounted) return false;
+  final id = choice.personId;
+  if (id == doc.personId) {
+    if (id == null) messenger.showSnackBar(SnackBar(content: Text(l.idKeptUnassigned)));
+    return false;
+  }
+  final people = await repo.watchAll().first;
+  if (!context.mounted) return false;
+  final person = id == null ? null : people.where((p) => p.id == id).firstOrNull;
+  if (id != null && person == null) return false;
+  final identity = await resolveReassignment(context, patientNames: [doc.patientName], person: person);
+  if (identity == null || !context.mounted) return false;
+  try {
+    await scope.documents.assignPerson(doc.id, id, identity: identity);
+    messenger.showSnackBar(SnackBar(
+      content: Text(person == null ? l.idMovedToUnassigned : l.peopleAssigned(1, person.name)),
+    ));
+    return true;
+  } catch (e) {
+    AppLogger.error('confirm_record_owner', e);
+    messenger.showSnackBar(SnackBar(content: Text(l.peopleAssignFailed)));
+    return false;
+  }
+}
+
 /// Quick assign: tick records that are not assigned to anyone, then choose
 /// whose they are.
 class AssignRecordsScreen extends StatefulWidget {

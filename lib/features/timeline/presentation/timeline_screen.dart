@@ -1,3 +1,4 @@
+import '../../../core/config/app_features.dart';
 import 'package:flutter/material.dart';
 
 import '../../../app_scope.dart';
@@ -316,7 +317,7 @@ class _TimelineScreenState extends State<TimelineScreen> with ActivePersonState 
                     title: Text(context.l10n.moreEmergencyCard),
                   ),
                 ),
-              if (hasRecords) ...[
+              if (hasRecords && !AppFeatures.fileOnlyRecords) ...[
                 PopupMenuItem(
                   value: () => _push(TrendsScreen(initialPerson: _person)),
                   child: ListTile(
@@ -334,7 +335,7 @@ class _TimelineScreenState extends State<TimelineScreen> with ActivePersonState 
                   ),
                 ),
               ],
-              if (canEmergency || hasRecords) const PopupMenuDivider(),
+              if (canEmergency || (hasRecords && !AppFeatures.fileOnlyRecords)) const PopupMenuDivider(),
               PopupMenuItem(
                 value: () => _push(const SettingsScreen()),
                 child: ListTile(

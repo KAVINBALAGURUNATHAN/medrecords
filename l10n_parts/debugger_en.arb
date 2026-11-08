@@ -112,5 +112,28 @@
         "type": "int"
       }
     }
-  }
+  },
+  "iaPageHeading": "Page heading",
+  "iaDocumentNote": "Note on the document",
+  "hdTabFields": "Fields",
+  "hdSentToGemini": "What was sent to cloud AI",
+  "hdPhoneValuesSent": "Phone's values sent",
+  "hdIndependentReply": "Cloud AI's independent reply",
+  "hdCleanedReply": "Cleaned reply",
+  "hdCleanupLog": "What the clean-up changed",
+  "hdCompleteness": "Completeness audit",
+  "hdLinesNotCaptured": "Printed lines no field holds",
+  "hdFilterAll": "All",
+  "hdAgreement": "Agreement",
+  "hdPhoneOnly": "Phone only",
+  "hdGeminiOnly": "Cloud AI only",
+  "hdConflict": "Conflict",
+  "hdNotExtracted": "Not extracted",
+  "hdPhoneValue": "Phone reading",
+  "hdGeminiOriginal": "Cloud AI, as received",
+  "hdGeminiCleaned": "Cloud AI, cleaned",
+  "hdEvidence": "Evidence",
+  "hdAction": "Decision",
+  "hdReason": "Reason",
+  "hdSectionName": "Section"
 }

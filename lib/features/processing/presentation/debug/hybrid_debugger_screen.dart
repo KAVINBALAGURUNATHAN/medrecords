@@ -59,7 +59,7 @@ class _HybridDebuggerScreenState extends State<HybridDebuggerScreen> {
     final l = context.l10n;
     final headers = _headers;
     final run = _run;
-    final tabs = [l.hdTabOverview, l.hdTabOcr, l.hdTabRules, l.hdTabVerification, l.hdTabGemini, l.hdTabReconciliation];
+    final tabs = [l.hdTabOverview, l.hdTabOcr, l.hdTabRules, l.hdTabVerification, l.hdTabGemini, l.hdTabFields, l.hdTabReconciliation];
     return DefaultTabController(
       length: tabs.length,
       child: Scaffold(
@@ -113,6 +113,7 @@ class _HybridDebuggerScreenState extends State<HybridDebuggerScreen> {
                               _RulesTab(run: run),
                               _VerificationTab(run: run),
                               _GeminiTab(run: run),
+                              _FieldsTab(run: run),
                               _ReconciliationTab(run: run),
                             ],
                           ),
@@ -371,11 +372,106 @@ class _GeminiTab extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.lg),
       children: [
-        _Section(l.hdRequest, [_StageSummary(call), Text(l.hdTokenUsage)]),
+        _Section(l.hdSentToGemini, [
+          _StageSummary(call),
+          Text(l.hdTokenUsage),
+          if (call?.payloadJson case final Map p? when p.containsKey('phone_values_sent')) ...[
+            _KeyValue(l.hdPhoneValuesSent, '${p['phone_values_sent']}'),
+            SelectableText(_pretty(p['pages']), style: _mono),
+            ExpansionTile(
+              tilePadding: EdgeInsets.zero,
+              title: Text(l.hdRequest),
+              children: [SelectableText('${p['system_prompt']}\n\n${p['schema']}', style: _mono)],
+            ),
+          ],
+        ]),
         _Section(l.hdRawResponse, [
           if (reply == null) Text(l.hdNotRecorded) else SelectableText(_pretty(reply.payloadJson), style: _mono),
         ]),
+        if (rec is Map && rec['cleaned'] != null) ...[
+          _Section(l.hdCleanedReply, [SelectableText(_pretty(rec['cleaned']), style: _mono)]),
+          _Section(l.hdCleanupLog, [SelectableText(_pretty(rec['cleanup_log']), style: _mono)]),
+        ],
         if (rec is Map) _Section(l.hdParsed, [SelectableText(_pretty(rec['gemini_as_read']), style: _mono)]),
+        if (rec is Map && rec['completeness_audit'] is Map)
+          _Section(l.hdCompleteness, [
+            _KeyValue(
+              l.hdFields,
+              '${rec['completeness_audit']['lines_captured']} / ${rec['completeness_audit']['lines_total']}',
+            ),
+            Text(l.hdLinesNotCaptured, style: const TextStyle(color: AppColors.textSecondary)),
+            SelectableText(_pretty(rec['completeness_audit']['lines_not_captured']), style: _mono),
+          ]),
+      ],
+    );
+  }
+}
+
+/// Independent reading: every field on its own, with both readings, the
+/// decision and the reason.
+class _FieldsTab extends StatefulWidget {
+  const _FieldsTab({required this.run});
+
+  final DebugRun run;
+
+  @override
+  State<_FieldsTab> createState() => _FieldsTabState();
+}
+
+class _FieldsTabState extends State<_FieldsTab> {
+  String? _filter;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final rec = widget.run.stage(DebugStage.reconciliation)?.payloadJson;
+    final fields = [
+      for (final f in (rec is Map ? rec['fields'] as List? : null) ?? const [])
+        if (f is Map) f,
+    ];
+    if (fields.isEmpty) return Padding(padding: const EdgeInsets.all(AppSpacing.lg), child: Text(l.hdNotRecorded));
+    final names = <String?, String>{
+      null: l.hdFilterAll,
+      'agreement': l.hdAgreement,
+      'phoneOnly': l.hdPhoneOnly,
+      'geminiOnly': l.hdGeminiOnly,
+      'conflict': l.hdConflict,
+      'notExtracted': l.hdNotExtracted,
+    };
+    int count(String? a) => a == null ? fields.length : fields.where((f) => f['agreement'] == a).length;
+    String show(Object? v) => v == null || '$v'.trim().isEmpty ? '—' : '$v';
+    return ListView(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      children: [
+        Wrap(
+          spacing: AppSpacing.xs,
+          children: [
+            for (final e in names.entries)
+              ChoiceChip(
+                key: ValueKey('fieldFilter:${e.key}'),
+                label: Text('${e.value} (${count(e.key)})'),
+                selected: _filter == e.key,
+                onSelected: (_) => setState(() => _filter = e.key),
+              ),
+          ],
+        ),
+        for (final f in fields)
+          if (_filter == null || f['agreement'] == _filter)
+            ExpansionTile(
+              key: ValueKey('reconciled:${f['field']}'),
+              tilePadding: EdgeInsets.zero,
+              title: Text('${f['label']}'),
+              subtitle: Text('${names[f['agreement']] ?? f['agreement']} · ${f['action']}'), // l10n-ignore: developer trace
+              children: [
+                _KeyValue(l.hdPhoneValue, show(f['phone'])),
+                _KeyValue(l.hdGeminiOriginal, show(f['gemini_original'])),
+                _KeyValue(l.hdGeminiCleaned, show(f['gemini_cleaned'])),
+                _KeyValue(l.hdEvidence, show(f['evidence'])),
+                if (f['section'] != null) _KeyValue(l.hdSectionName, '${f['section']}'),
+                _KeyValue(l.hdAction, show(f['action'])),
+                _KeyValue(l.hdReason, show(f['reason'])),
+              ],
+            ),
       ],
     );
   }

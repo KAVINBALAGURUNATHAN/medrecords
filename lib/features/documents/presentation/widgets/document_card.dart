@@ -1,3 +1,4 @@
+import '../../../../core/config/app_features.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
@@ -14,6 +15,7 @@ import '../../domain/medical_document.dart';
 import '../../domain/medicine_readable.dart';
 import '../../../records/domain/record_category.dart';
 import '../../../records/presentation/record_labels.dart';
+import '../analyze_document_flow.dart';
 
 extension DocumentTypeIcon on DocumentType {
   IconData get icon => switch (this) {
@@ -93,18 +95,22 @@ class DocumentCardContent {
     required this.uploaded,
     required this.summary,
     required this.semanticLabel,
+    this.aiRead = false,
   });
 
   factory DocumentCardContent.of(MedicalDocument document) {
     final cached = _cache[document];
     // Texts depend on the language: recompute after a language change.
-    if (cached != null && cached._locale == currentLocaleName) return cached;
+    if (cached != null && cached._locale == _cacheKey) return cached;
     return _cache[document] = DocumentCardContent._compute(document);
   }
 
   static final _cache = Expando<DocumentCardContent>('DocumentCardContent');
 
+  static String get _cacheKey => '$currentLocaleName|${AppFeatures.fileOnlyRecords}';
+
   factory DocumentCardContent._compute(MedicalDocument document) {
+    if (AppFeatures.fileOnlyRecords) return DocumentCardContent._fileOnly(document);
     // When it happened (never the upload date), and which date that is.
     final relevant = relevantDateOfDocument(document);
     final eventDate = relevant.date;
@@ -122,7 +128,7 @@ class DocumentCardContent {
     final details = [if (!genericTitle && hasHospital) hospital, ?doctor].join(' · ');
     final summaryLines = documentSummaryLines(document);
     return DocumentCardContent._(
-      currentLocaleName,
+      _cacheKey,
       title: title,
       details: details,
       date: date,
@@ -141,7 +147,35 @@ class DocumentCardContent {
     );
   }
 
+  /// File-only records: what the file is, when, and when it was added.
+  factory DocumentCardContent._fileOnly(MedicalDocument document) {
+    final eventDate = relevantDateOfDocument(document).date;
+    final date = eventDate == null ? currentL10n.recDateUnknown : formatLongDate(eventDate);
+    final uploaded = currentL10n.recAddedOn(formatShortDate(document.createdAt));
+    final aiRead = showsAiReadLabel(document);
+    return DocumentCardContent._(
+      _cacheKey,
+      title: document.type.displayLabel,
+      details: '',
+      date: date,
+      eventDate: eventDate,
+      uploaded: uploaded,
+      summary: const [],
+      aiRead: aiRead,
+      semanticLabel: [
+        document.type.displayLabel,
+        date,
+        if (aiRead) currentL10n.foAiRead,
+        if (document.pageCount > 1) currentL10n.pagesCount(document.pageCount),
+        uploaded,
+      ].join(', '),
+    );
+  }
+
   final String _locale;
+
+  /// The type or date shown was read by AI, and is labelled so.
+  final bool aiRead;
 
   final String title;
 
@@ -163,6 +197,10 @@ class DocumentCardContent {
   /// Screen-reader label, without the family member.
   final String semanticLabel;
 }
+
+/// A file-only record has something read by AI to label: a type or a date.
+bool showsAiReadLabel(MedicalDocument document) =>
+    document.type != DocumentType.other || relevantDateOfDocument(document).date != null;
 
 /// One record in a list (timeline or search results). Shows only metadata
 /// that actually exists: no placeholder doctor or hospital.
@@ -213,7 +251,11 @@ class DocumentCard extends StatelessWidget {
 
     return PressScale(
       child: Card(
-      child: Semantics(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+      Semantics(
         button: true,
         label: personName != null
             ? context.l10n.docCardSemanticsPerson(content.semanticLabel, personName)
@@ -257,19 +299,22 @@ class DocumentCard extends StatelessWidget {
                             ),
                           ),
                           date,
+                          if (content.aiRead) Text(context.l10n.foAiRead, key: const ValueKey('aiReadLabel'), style: muted),
                         ],
                       ),
                     ),
                     Icon(AppIcons.chevronRight, color: scheme.primary),
                   ],
                 ),
-                const SizedBox(height: AppSpacing.md),
-                Text(
-                  content.title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: AppColors.navy),
-                ),
+                if (!AppFeatures.fileOnlyRecords) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  Text(
+                    content.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: AppColors.navy),
+                  ),
+                ],
                 if (content.details.isNotEmpty) ...[
                   const SizedBox(height: 2),
                   Text(content.details, maxLines: 2, overflow: TextOverflow.ellipsis, style: muted),
@@ -304,6 +349,12 @@ class DocumentCard extends StatelessWidget {
             ),
           ),
         ),
+      ),
+      DocumentAnalysisBar(
+        document: document,
+        padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.md, AppSpacing.md),
+      ),
+        ],
       ),
       ),
     );

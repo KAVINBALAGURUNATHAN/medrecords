@@ -239,12 +239,12 @@ abstract final class BenchmarkEvaluator {
     add('Patient information', 'HOSP NO', p['HOSP NO'], null, 'excluded');
     add('Doctor information', 'CONSULTANT', p['CONSULTANT'], _val(pred['doctor']), 'text', _unc(pred['doctor']));
     add('Hospital information', 'Hospital name', header['hospital_name'], _val(pred['hospital']), 'text', _unc(pred['hospital']));
-    add('Hospital information', 'Department heading', header['department_heading'], null, 'text');
+    add('Hospital information', 'Department heading', header['department_heading'], _other(pred, 'page heading'), 'text');
     add('Hospital information', 'Document heading', header['document_heading'], _val(pred['title']), 'text', _unc(pred['title']));
     add('Hospital information', 'DEPT', p['DEPT'], _val(pred['department']), 'text', _unc(pred['department']));
     add('Hospital information', 'WARD', p['WARD'], _val(pd['ward']), 'text', _unc(pd['ward']));
     add('Dates', 'DOA', p['DOA'], _val(pd['admission_date']), 'date', _unc(pd['admission_date']));
-    add('Dates', 'CAG', p['CAG'], null, 'date');
+    add('Dates', 'CAG', p['CAG'], _printedDate(_other(pred, 'cag') ?? _other(pred, 'cag date')), 'date');
     add('Dates', 'DOD', p['DOD'], _val(pd['discharge_date']), 'date', _unc(pd['discharge_date']));
     if (gtDiag.length >= 4) {
       final d1 = '${gtDiag[0]}\n${gtDiag[1]}';
@@ -413,4 +413,21 @@ abstract final class BenchmarkEvaluator {
       classificationCorrect: _m(pred['classification'])['type'] == 'labReport',
     );
   }
+}
+
+/// A detail by its printed label (the department heading and CAG date are
+/// discovered, not named fields).
+String? _other(Object? pred, String label) {
+  final list = pred is Map ? pred['other_details'] : null;
+  for (final o in list is List ? list : const <Object?>[]) {
+    if (o is Map && '${o['label']}'.replaceAll(RegExp(r'[\s:]+'), ' ').trim().toLowerCase() == label) return o['value'] as String?;
+  }
+  return null;
+}
+
+/// A date as printed (20.06.2024) as YYYY-MM-DD; other text unchanged.
+String? _printedDate(String? v) {
+  if (v == null) return null;
+  final m = RegExp(r'^\s*(\d{2})[./-](\d{2})[./-](\d{4})\s*$').firstMatch(v);
+  return m == null ? v.trim() : '${m[3]}-${m[2]}-${m[1]}';
 }

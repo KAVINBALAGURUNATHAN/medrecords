@@ -1,3 +1,4 @@
+import '../../../core/config/app_features.dart';
 import 'package:flutter/material.dart';
 
 import '../../../app_scope.dart';
@@ -207,7 +208,7 @@ class _AppointmentDetailsScreenState extends State<AppointmentDetailsScreen> {
           const Divider(),
           const SizedBox(height: AppSpacing.sm),
           _sourceBlock(context, a),
-          if (AppScope.of(context).hospitalVisits != null) ...[
+          if (AppScope.of(context).hospitalVisits != null && !AppFeatures.fileOnlyRecords) ...[
             const SizedBox(height: AppSpacing.sm),
             RecordVisitSection(
               key: ValueKey('visitSection-appt-${a.id}-${a.personId}-${a.hospitalVisitId}'),

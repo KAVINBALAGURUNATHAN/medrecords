@@ -1,3 +1,4 @@
+import '../../../core/config/app_features.dart';
 import 'package:flutter/material.dart';
 
 import '../../../app_scope.dart';
@@ -64,7 +65,7 @@ class MoreScreen extends StatelessWidget {
           if (emergency)
             item(AppIcons.emergency, l.moreEmergencyCard, () => _push(context, EmergencyCardScreen(initialPersonId: scope.activePerson.value.personId)),
                 color: AppColors.coral, background: AppColors.coralSoft),
-          item(AppIcons.share, l.moreShareWithDoctor, () => _shareWithDoctor(context)),
+          if (!AppFeatures.fileOnlyRecords) item(AppIcons.share, l.moreShareWithDoctor, () => _shareWithDoctor(context)),
           item(AppIcons.settings, l.settingsTitle, () => _push(context, const SettingsScreen())),
     ];
     return Scaffold(

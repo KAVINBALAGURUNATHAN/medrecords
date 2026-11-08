@@ -58,6 +58,10 @@ import 'features/processing/application/cloud_consent_preference.dart';
 import 'features/processing/application/document_processing_service.dart';
 import 'features/processing/application/examination_repair_job.dart';
 import 'features/documents/data/identifier_redaction_job.dart';
+import 'features/processing/application/document_reading_consent.dart';
+import 'features/processing/application/document_reading_job.dart';
+import 'features/processing/data/ocr_redacted_page_source.dart';
+import 'features/processing/data/plain_page_source.dart';
 import 'features/processing/data/cloud_document_reader.dart';
 import 'features/processing/data/file_fingerprint.dart';
 import 'features/processing/data/local_document_text_extractor.dart';
@@ -101,6 +105,8 @@ Future<void> main() async {
   // Cloud check: the agreement asked once at setup, and the mode (a
   // developer option; Balanced by default). No off switch.
   final cloudCheck = CloudCheckSettings(OsSecretStore());
+  // File-only records: "Read type and date with AI?", asked once.
+  final readingConsent = DocumentReadingConsent(OsSecretStore());
   final settingsLoaded = Future.wait([
     initAppDateFormatting().then((_) => language.load()),
     lock.load(),
@@ -111,6 +117,7 @@ Future<void> main() async {
     recordsView.load(),
     developer.load(),
     cloudCheck.load(),
+    readingConsent.load(),
   ]);
   // Tamil names of medical words + names kept as written in translations
   // (bundled, offline). Read while the storage opens.
@@ -244,7 +251,7 @@ Future<void> main() async {
     tempDir: getTemporaryDirectory,
   );
   void runCloudChecks() {
-    if (!cloudCheck.agreed) return;
+    if (AppFeatures.fileOnlyRecords || !cloudCheck.agreed) return;
     unawaited(cloudCheckJob.run().catchError((Object e) {
       AppLogger.error('cloud_check_job', e);
       return 0;
@@ -253,6 +260,31 @@ Future<void> main() async {
 
   WidgetsBinding.instance.addPostFrameCallback((_) => runCloudChecks());
   AppLifecycleListener(onResume: runCloudChecks);
+
+  // File-only records: type, date and printed patient name read in the
+  // background (the first pages sent as they are, nothing blacked out; only
+  // those three are kept, and the name never assigns a record). At
+  // start, when the app comes back, after each upload and on agreeing.
+  final documentReading = DocumentReadingJob(
+    records: repository,
+    reader: AppFeatures.cloudReadingAvailable
+        ? BackendCloudDocumentReader(baseUrl: AppFeatures.cloudBackendUrl, appToken: AppFeatures.cloudAppToken)
+        : null,
+    redactedPages: AppFeatures.cloudReadingAvailable ? const PlainPageSource(maxPages: DocumentReadingJob.maxPages) : null,
+    consent: readingConsent,
+    tempDir: getTemporaryDirectory,
+  );
+  void runDocumentReading() {
+    if (!AppFeatures.fileOnlyRecords) return;
+    unawaited(documentReading.run().catchError((Object e) {
+      AppLogger.error('document_reading_job', e);
+      return 0;
+    }));
+  }
+
+  WidgetsBinding.instance.addPostFrameCallback((_) => runDocumentReading());
+  AppLifecycleListener(onResume: runDocumentReading);
+  readingConsent.addListener(runDocumentReading);
 
   // DEVELOPER ONLY: extraction runs recorded with developer options on;
   // runs older than 30 days are deleted at start.
@@ -268,7 +300,8 @@ Future<void> main() async {
   // Records saved Unassigned (e.g. before the person was added) whose printed
   // name matches one member are suggested on Records (never linked until the
   // user confirms each): at start and whenever a member is added or renamed.
-  final ownerBackfill = OwnerBackfill(matcher: repository, people: people, store: OsSecretStore())..start();
+  final ownerBackfill = OwnerBackfill(matcher: repository, people: people, store: OsSecretStore());
+  if (!AppFeatures.fileOnlyRecords) ownerBackfill.start();
 
   Widget app = AppScope(
     documents: repository,
@@ -289,6 +322,7 @@ Future<void> main() async {
     cloudCheck: cloudCheck,
     verification: verification,
     cloudCheckJob: cloudCheckJob,
+    documentReading: documentReading,
     debugRuns: debugRuns,
     doseLog: doseLog,
     doseActions: doseActions,
@@ -317,6 +351,9 @@ Future<void> main() async {
       // Read with cloud AI: targeted verification; developer mode also asks
       // for cloud AI's full reading (suggestions only, for analysis).
       verificationMode: () => developer.enabled ? CloudVerificationMode.full : CloudVerificationMode.targeted,
+      // Independent reading: every original page, identifiers blacked out.
+      redactedPages:
+          AppFeatures.cloudReadingAvailable ? OcrRedactedPageSource(MlKitOcrEngine(), getTemporaryDirectory) : null,
     ),
     // "Share → Medical Records" from WhatsApp, email, Files. Android only
     // for now (iOS needs a Share Extension). Copies stay in the app cache.
@@ -330,6 +367,7 @@ Future<void> main() async {
         lock: lock,
         onboarding: onboarding,
         cloudCheck: cloudCheck,
+        readingConsent: readingConsent,
         // Set up before this version: the agreement is asked as "New: ...".
         cloudCheckIsUpdate: onboarding.done,
       ),

@@ -54,7 +54,7 @@ class SettingsScreen extends StatelessWidget {
             ],
             const SizedBox(height: AppSpacing.xxl),
           ],
-          if (AppScope.of(context).hospitals != null) ...[
+          if (AppScope.of(context).hospitals != null && !AppFeatures.fileOnlyRecords) ...[
             SectionHeader(l.recHospitalsTitle),
             Card(
               margin: EdgeInsets.zero,
@@ -82,7 +82,23 @@ class SettingsScreen extends StatelessWidget {
             SectionHeader(l.settingsSecurityHeader),
             const SecuritySection(),
           ],
-          if (AppFeatures.cloudReadingAvailable) ...[
+          if (AppFeatures.cloudReadingAvailable && AppFeatures.fileOnlyRecords)
+            if (AppScope.of(context).documentReading case final job?) ...[
+              const SizedBox(height: AppSpacing.xxl),
+              SectionHeader(l.settingsCloudHeader),
+              ListenableBuilder(
+                listenable: job.consent,
+                builder: (context, _) => SwitchListTile(
+                  key: const ValueKey('documentReadingSwitch'),
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l.foReadSetting),
+                  subtitle: Text(l.foReadSettingHint),
+                  value: job.consent.agreed,
+                  onChanged: (on) => on ? job.consent.agree() : job.consent.decline(),
+                ),
+              ),
+            ],
+          if (AppFeatures.cloudReadingAvailable && !AppFeatures.fileOnlyRecords) ...[
             const SizedBox(height: AppSpacing.xxl),
             SectionHeader(l.settingsCloudHeader),
             CloudAiSection(consent: AppScope.of(context).processing?.cloudConsent),
@@ -138,7 +154,7 @@ class _PrivacyCard extends StatelessWidget {
         (AppIcons.cloudOff, l.privacyPointNoBackups),
         (
           AppIcons.upload,
-          AppFeatures.cloudReadingAvailable ? l.privacyPointUploadCloud : l.privacyPointUploadNone,
+          AppFeatures.cloudReadingAvailable && !AppFeatures.fileOnlyRecords ? l.privacyPointUploadCloud : l.privacyPointUploadNone,
         ),
         (AppIcons.key, l.privacyPointBackupPassword),
         (AppIcons.warning, l.privacyPointRooted),

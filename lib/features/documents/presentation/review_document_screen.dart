@@ -81,6 +81,7 @@ class ReviewDocumentScreen extends StatefulWidget {
     this.onSaved,
     this.onSaveSeparately,
     this.discardOnClose = true,
+    this.onAnalysisResult,
   }) : existing = null;
 
   /// Edit a saved record. Nothing is re-extracted; the stored original file
@@ -91,7 +92,25 @@ class ReviewDocumentScreen extends StatefulWidget {
         initialPerson = null,
         onSaved = null,
         onSaveSeparately = null,
+        onAnalysisResult = null,
         discardOnClose = true;
+
+  /// Analyze a saved record: [document] and [morePages] are temporary copies
+  /// of its pages, read and reviewed like a new file; what is confirmed is
+  /// saved onto [existing]. The stored original file is never changed.
+  const ReviewDocumentScreen.analyze({
+    super.key,
+    required MedicalDocument this.existing,
+    required PickedDocument this.document,
+    this.morePages = const [],
+    this.onAnalysisResult,
+  })  : initialPerson = null,
+        onSaved = null,
+        onSaveSeparately = null,
+        discardOnClose = true;
+
+  /// [ReviewDocumentScreen.analyze]: whether the latest reading failed.
+  final ValueChanged<bool>? onAnalysisResult;
 
   final PickedDocument? document;
 
@@ -306,9 +325,10 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
   void initState() {
     super.initState();
     _personId = widget.existing?.personId ?? widget.initialPerson?.personId;
-    _personAnswered = widget.existing != null || _personId != null;
-    _checkInitialPerson = widget.existing == null && _personId != null;
-    if (widget.existing case final doc?) {
+    _personAnswered = _editing || _personId != null;
+    _checkInitialPerson = !_editing && _personId != null;
+    if (_editing) {
+      final doc = widget.existing!;
       _seed(_recordFrom(doc), typeFromRecord: true);
       for (final row in _labs.skip(doc.labResults.length)) {
         row.leftUnresolved = true;
@@ -338,7 +358,11 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     }
   }
 
-  bool get _editing => widget.existing != null;
+  bool get _editing => widget.existing != null && widget.document == null;
+
+  /// Reading a saved record ([ReviewDocumentScreen.analyze]): like a new
+  /// import, except that it is saved onto that record.
+  bool get _analyzing => widget.existing != null && widget.document != null;
 
   void _loadMatcher() {
     if (_matcher != null) return;
@@ -526,47 +550,69 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     }
 
     _setStage(ProcessingStage.importing);
-    try {
-      _pageHashes = [for (final p in _pages) await processing.fingerprint(p.path)];
-      // One page: its file hash, as always; several: all pages together.
-      _contentHash = combinedPagesHash(_pageHashes);
-      final copies = await processing.findDuplicates(_contentHash!);
-      if (copies.isNotEmpty && mounted) {
-        final proceed = await _askAboutDuplicate(copies);
-        if (!proceed) {
-          // Stopped here: nothing was read or saved.
-          if (mounted && ModalRoute.of(context)?.isCurrent == true) Navigator.of(context).pop(false);
-          return;
+    // A saved record was checked for duplicates when its file was stored.
+    if (!_analyzing) {
+      try {
+        _pageHashes = [for (final p in _pages) await processing.fingerprint(p.path)];
+        // One page: its file hash, as always; several: all pages together.
+        _contentHash = combinedPagesHash(_pageHashes);
+        final copies = await processing.findDuplicates(_contentHash!);
+        if (copies.isNotEmpty && mounted) {
+          final proceed = await _askAboutDuplicate(copies);
+          if (!proceed) {
+            // Stopped here: nothing was read or saved.
+            if (mounted && ModalRoute.of(context)?.isCurrent == true) Navigator.of(context).pop(false);
+            return;
+          }
         }
+      } catch (e) {
+        // Duplicate detection is a convenience; never block the import on it
+        // (the repository checks again when saving).
+        AppLogger.error('duplicate_check', e);
       }
-    } catch (e) {
-      // Duplicate detection is a convenience; never block the import on it
-      // (the repository checks again when saving).
-      AppLogger.error('duplicate_check', e);
     }
 
     ProcessingOutcome outcome;
-    if (_pages.length > 1) {
-      // Several photos: each is read on its own, then checked (repeated
-      // pages, pages of different documents) before the details are read
-      // from all pages together.
-      final read = await processing.readPages([for (final p in _pages) p.path], onProgress: _setStage);
-      if (!mounted) return;
-      if (!await _checkPages(read) || !mounted) return;
-      outcome = await processing.analyzeExtraction(
-        read.length == 1 ? read.single : DocumentProcessingService.joinExtractions(read),
-        onProgress: _setStage,
-      );
-    } else {
-      outcome = await processing.analyze(
-        widget.document!.path,
-        widget.document!.kind,
-        onProgress: _setStage,
-      );
+    try {
+      if (_pages.length > 1) {
+        // Several photos: each is read on its own, then checked (repeated
+        // pages, pages of different documents) before the details are read
+        // from all pages together. The pages of a saved record stay as saved.
+        final read = await processing.readPages([for (final p in _pages) p.path], onProgress: _setStage);
+        if (!mounted) return;
+        if (!_analyzing && (!await _checkPages(read) || !mounted)) return;
+        outcome = await processing.analyzeExtraction(
+          read.length == 1 ? read.single : DocumentProcessingService.joinExtractions(read),
+          onProgress: _setStage,
+        );
+      } else {
+        outcome = await processing.analyze(
+          widget.document!.path,
+          widget.document!.kind,
+          onProgress: _setStage,
+        );
+      }
+    } catch (e) {
+      if (!_analyzing) rethrow;
+      AppLogger.error('document_analyze', e);
+      if (mounted) await _analysisFailed(context.l10n.anzFailedBody);
+      return;
     }
     if (!mounted) return;
     outcome = await _cloudCheck(outcome);
     if (!mounted) return;
+    if (_analyzing) {
+      final problem = outcome.problem;
+      widget.onAnalysisResult?.call(problem != null);
+      if (problem != null) {
+        _outcome = outcome;
+        // Reading with cloud AI may still help: that stays on the form.
+        if (_cloudOffer == null) {
+          await _analysisFailed(_problemTextOf(context.l10n, problem));
+          return;
+        }
+      }
+    }
     _setStage(ProcessingStage.ready);
     setState(() {
       _outcome = outcome;
@@ -574,6 +620,19 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       _phase = _Phase.review;
       _applyAutoOwner();
     });
+  }
+
+  /// The reading of a saved record failed: the error, with Try Again. The
+  /// record and its original stay as they are.
+  Future<void> _analysisFailed(String message) async {
+    widget.onAnalysisResult?.call(true);
+    final retry = await showErrorDialog(context, title: context.l10n.anzFailed, message: message);
+    if (!mounted) return;
+    if (retry) {
+      await _process();
+    } else {
+      Navigator.of(context).pop(false);
+    }
   }
 
   // ------------------------------------------------------------ pages
@@ -842,6 +901,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     final documents = AppScope.of(context).documents;
     final hash = _contentHash;
     try {
+      // Null when analyzing: the record's own file is not a duplicate.
       if (hash != null) {
         final copies = await documents.findAllByContentHash(hash);
         if (!mounted) return false;
@@ -856,7 +916,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
           documentDate: _date.value,
           text: text,
         ))
-          if (hash == null || d.contentHash != hash) d,
+          if ((hash == null || d.contentHash != hash) && d.id != widget.existing?.id) d,
       ];
       if (similar.isEmpty || !mounted) return mounted;
       final existing = similar.first;
@@ -975,10 +1035,9 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     };
     _imagingGroup = _GroupState(r.imaging.reason);
     _billGroup = _GroupState(r.bill.reason);
-    _drafts = switch (widget.existing) {
-      final doc? => {for (final x in doc.fieldReviews) x.fieldKey: x},
-      null => _outcome?.reviews ?? const {},
-    };
+    _drafts = _editing
+        ? {for (final x in widget.existing!.fieldReviews) x.fieldKey: x}
+        : _outcome?.reviews ?? const {};
     _labs
       ..clear()
       ..addAll(r.labResults.map(_LabRowState.fromExtracted));
@@ -1238,6 +1297,10 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
     final people = _peopleNow;
     if (people == null) return;
     _autoOwnerDone = true;
+    // A saved record already filed for someone stays with them: reading it
+    // never moves it. [_identity] still checks the printed name against them
+    // and Save waits for the user if it differs or could not be read.
+    if (_analyzing && widget.existing!.personId != null) return;
     _checkInitialPerson = false;
     _proposedOwner = autoOwner(_docName, people, uncertain: !_docNameFound);
     _personId = null;
@@ -1312,7 +1375,8 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
         uncertain: _nameUncertain,
         person: person,
         resolved: _identityResolution != null,
-        editing: _editing,
+        // The file is already saved during Analyze: nothing is "imported".
+        editing: _editing || _analyzing,
         enabled: !_saving,
         onChooseAnother: _choosePerson,
         onAddMember: _addMemberForIdentity,
@@ -1393,6 +1457,8 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
         saved = await documents.updateDocument(doc, _buildMetadata());
       } else {
         saved = await _importNew(documents, _buildMetadata());
+      }
+      if (!_editing) {
         if ((verification, _cloudRun) case (final service?, final run?)) {
           // Finished pages become the cache; the rest are queued and
           // finished in the background (never changing saved values).
@@ -1410,7 +1476,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       // Developer options: the extraction runs of this reading are kept
       // with the record (encrypted database; never in backups).
       final runs = [...?_outcome?.debugRuns, ..._failedDebugRuns];
-      if (debugStore != null && runs.isNotEmpty && widget.existing == null) {
+      if (debugStore != null && runs.isNotEmpty && !_editing) {
         unawaited(debugStore.saveRuns(saved.id, runs).then((_) {}, onError: (Object e) {
           AppLogger.error('debug_runs_save', e);
         }));
@@ -1799,17 +1865,18 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       followUpTime: _followUpDate.value == null ? null : _followUpTime.value,
       followUpInstructions: _showsDischarge ? _joined(DischargeItemKind.followUpInstruction) : t(_F.followUp),
       testsOrdered: _showsTestsOrdered ? t(_F.testsOrdered) : null,
-      extractedText: widget.existing?.extractedText ?? outcome?.extraction?.text,
-      extractionSource: widget.existing != null
+      replacesReading: _analyzing,
+      extractedText: _editing ? widget.existing!.extractedText ?? outcome?.extraction?.text : outcome?.extraction?.text,
+      extractionSource: _editing
           ? widget.existing!.extractionSource
           : outcome?.source ?? ExtractionSource.manual,
-      extractionEngine: widget.existing != null
+      extractionEngine: _editing
           ? widget.existing!.extractionEngine
           : (outcome == null || outcome.problem != null || outcome.record.fieldCount == 0)
               ? null
               : outcome.engine,
       contentHash: _contentHash,
-      verificationStatus: widget.existing != null ? null : _cloudRun?.status,
+      verificationStatus: _editing ? null : _cloudRun?.status,
       // Pre-selected from the saved record when editing.
       personId: _personId,
       identity: _identityResolution,
@@ -1849,7 +1916,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
               items: [for (final r in _dItems) if (!r.isBlank && !(r.suggested && !r.confirmed)) r.toItem()],
             )
           : null,
-      otherDetails: [for (final r in _others) if (!r.isBlank) r.toDetail()],
+      otherDetails: [for (final r in _others) if (!r.isBlank && !(r.suggested && !r.confirmed)) r.toDetail()],
     );
   }
 
@@ -1909,7 +1976,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
       final discard = await showConfirmationDialog(
         context,
         title: context.l10n.rvDiscardTitle,
-        message: _editing
+        message: _editing || _analyzing
             ? context.l10n.rvDiscardEditBody
             : context.l10n.rvDiscardNewBody,
         cancelLabel: context.l10n.rvKeepEditing,
@@ -2487,7 +2554,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
               ),
             ],
           ),
-          if (picked != null) ...[
+          if (picked != null && !_analyzing) ...[
             const Divider(height: 16),
             Align(
               alignment: Alignment.centerLeft,
@@ -2950,7 +3017,7 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
   // ------------------------------------------------------------ evidence
 
   /// The document text the values were read from (import or saved record).
-  String? get _sourceText => widget.existing?.extractedText ?? _outcome?.extraction?.text;
+  String? get _sourceText => _analyzing ? _outcome?.extraction?.text : widget.existing?.extractedText ?? _outcome?.extraction?.text;
 
   /// "Where is this in the document?" for a filled field.
   Widget? _sourceButton(String label, TextEditingController c) {
@@ -3626,6 +3693,11 @@ class _ReviewDocumentScreenState extends State<ReviewDocumentScreen> {
               _disposeLater(row.dispose);
             }),
             children: [
+              if (row.suggested && !row.confirmed)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Text(l.rfFoundTitle, style: const TextStyle(color: AppColors.amber, fontWeight: FontWeight.w600)),
+                ),
               _rowField(row.label, l.odLabel, onEdit: () {
                 row.confirmed = true;
                 touched();
@@ -4094,8 +4166,9 @@ class _DischargeItemState {
 
 /// One "Other details found" row being reviewed.
 class _OtherDetailState {
-  _OtherDetailState(OtherDetail o, this.uncertainReason)
+  _OtherDetailState(OtherDetail o, this.uncertainReason, {this.suggested = false})
       : page = o.page,
+        section = o.section,
         label = TextEditingController(text: o.label),
         value = TextEditingController(text: o.value) {
     // The check's name follows the label as it is edited.
@@ -4104,13 +4177,15 @@ class _OtherDetailState {
   }
 
   factory _OtherDetailState.fromExtracted(ExtractedItem<OtherDetail> i) =>
-      _OtherDetailState(i.value, i.uncertainReason);
+      _OtherDetailState(i.value, i.uncertainReason, suggested: i.suggested);
 
   factory _OtherDetailState.blank() =>
       _OtherDetailState(const OtherDetail(label: '', value: ''), null)..confirmed = true;
 
   final TextEditingController label, value;
   final int? page;
+  final String? section;
+  final bool suggested;
   final String? uncertainReason;
   bool confirmed = false;
   final target = _Target('other detail');
@@ -4118,7 +4193,7 @@ class _OtherDetailState {
   bool get needsReview => uncertainReason != null && !confirmed;
   bool get isBlank => label.text.trim().isEmpty || value.text.trim().isEmpty;
 
-  OtherDetail toDetail() => OtherDetail(label: label.text.trim(), value: value.text.trim(), page: page);
+  OtherDetail toDetail() => OtherDetail(label: label.text.trim(), value: value.text.trim(), page: page, section: section);
 
   void dispose() {
     label.dispose();
@@ -4785,6 +4860,14 @@ class _EmptyListHint extends StatelessWidget {
 
 /// One line saying what to do, plus a "Details" expander with how the
 /// document was read. A failed reading says so in the headline.
+String _problemTextOf(AppLocalizations l, ProcessingProblem problem) => switch (problem) {
+      ProcessingProblem.unreadable => l.rvProblemUnreadable,
+      ProcessingProblem.empty => l.rvProblemEmpty,
+      ProcessingProblem.noText => l.rvProblemNoText,
+      ProcessingProblem.ocrFailed => l.rvProblemOcrFailed,
+      ProcessingProblem.extractionFailed => l.rvEnterManually,
+    };
+
 class _VerifyBanner extends StatefulWidget {
   const _VerifyBanner({required this.outcome});
 
@@ -4802,11 +4885,7 @@ class _VerifyBannerState extends State<_VerifyBanner> {
   /// What went wrong, after the "Could not automatically extract
   /// information." headline.
   String? get _problemText => switch (outcome?.problem) {
-        ProcessingProblem.unreadable => context.l10n.rvProblemUnreadable,
-        ProcessingProblem.empty => context.l10n.rvProblemEmpty,
-        ProcessingProblem.noText => context.l10n.rvProblemNoText,
-        ProcessingProblem.ocrFailed => context.l10n.rvProblemOcrFailed,
-        ProcessingProblem.extractionFailed => context.l10n.rvEnterManually,
+        final problem? => _problemTextOf(context.l10n, problem),
         null => null,
       };
 

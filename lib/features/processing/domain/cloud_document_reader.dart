@@ -28,6 +28,15 @@ class CloudReadResult {
 /// Implementations throw LlmException (llm_client.dart) with a safe,
 /// non-medical message, and must never log document text, images, replies
 /// or tokens.
+/// Background reading of a stored record: only its document type, its
+/// printed medical date and the printed patient name (backend POST
+/// /v1/classify). The reply has the extraction reply's `document_type`,
+/// `document_date` and `date_label` shapes plus `patient_name`, and nothing
+/// else.
+abstract interface class TypeDateReader {
+  Future<CloudReadResult> readTypeAndDate(List<CloudPage> pages);
+}
+
 abstract interface class CloudDocumentReader {
   /// Sends only the extracted text.
   Future<CloudReadResult> readText(String text);

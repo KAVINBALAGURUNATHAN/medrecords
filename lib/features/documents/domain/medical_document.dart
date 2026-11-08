@@ -299,7 +299,12 @@ class NewDocumentMetadata {
     this.unresolvedLabResults = const [],
     this.fieldReviews = const [],
     this.verificationStatus,
+    this.replacesReading = false,
   });
+
+  /// Analyzing a saved record: an update also stores [extractedText],
+  /// [extractionSource] and [extractionEngine]. An ordinary edit never does.
+  final bool replacesReading;
 
   /// Cloud check state to save (v22); null keeps the saved one (editing)
   /// or leaves it "not checked".

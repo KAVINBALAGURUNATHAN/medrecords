@@ -297,11 +297,17 @@ Future<void> showManagePeopleSheet(BuildContext context, {required PersonReposit
 /// With [documentName] (the patient name on the record), members whose
 /// name matches it are listed first with "Name matches" — a suggestion
 /// only; nothing is chosen for the user.
+///
+/// [confirming]: the "Confirm whose record this is" step for a record whose
+/// patient name was read by AI. Its title says so, the printed name is
+/// shown ("The document says: …") so the user can check it, and the
+/// Unassigned choice reads "Leave Unassigned".
 Future<PersonFilter?> showPersonPicker(
   BuildContext context, {
   required PersonRepository repository,
   required PersonFilter current,
   String? documentName,
+  bool confirming = false,
 }) {
   return showModalBottomSheet<PersonFilter>(sheetAnimationStyle: AppMotion.sheetStyle, 
     context: context,
@@ -336,11 +342,23 @@ Future<PersonFilter?> showPersonPicker(
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: Semantics(header: true, child: Text(l.peopleWhoseRecord, style: theme.textTheme.titleLarge)),
+                child: Semantics(
+                  header: true,
+                  child: Text(confirming ? l.idConfirmOwner : l.peopleWhoseRecord, style: theme.textTheme.titleLarge),
+                ),
               ),
+              if (confirming && documentName != null && documentName.trim().isNotEmpty)
+                Padding(
+                  key: const ValueKey('printedPatientName'),
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  child: Text(
+                    l.idDocumentSays(documentName.trim()),
+                    style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+                  ),
+                ),
               for (final p in people)
                 option(PersonFilter.person(p.id), p.displayName, AppIcons.person, nameMatches: matching.contains(p)),
-              option(PersonFilter.unassigned, l.peopleUnassigned, AppIcons.help),
+              option(PersonFilter.unassigned, confirming ? l.idLeaveUnassigned : l.peopleUnassigned, AppIcons.help),
               ListTile(
                 minTileHeight: 56,
                 leading: const Icon(AppIcons.add, color: AppColors.primary),

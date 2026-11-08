@@ -55,6 +55,47 @@ void main() {
         hospital: '',
       );
 
+  group('analyzing a saved record', () {
+    Future<MedicalDocument> fileOnly() async => repo.importDocument(
+          sourcePath: (await sourceFile('synthetic.pdf')).path,
+          metadata: const NewDocumentMetadata(
+            type: DocumentType.other,
+            title: 'Other',
+            extractionSource: ExtractionSource.manual,
+          ),
+        );
+
+    test('stores the reading, with hospital identifiers removed', () async {
+      final saved = await fileOnly();
+      final after = await repo.updateDocument(
+        saved,
+        const NewDocumentMetadata(
+          type: DocumentType.labReport,
+          title: 'Synthetic',
+          replacesReading: true,
+          extractedText: 'UHID: SYN12345\nHaemoglobin 13.5',
+          extractionSource: ExtractionSource.ocr,
+          extractionEngine: ExtractionEngine.rules,
+        ),
+      );
+      expect(after.extractionSource, ExtractionSource.ocr);
+      expect(after.extractionEngine, ExtractionEngine.rules);
+      expect(after.extractedText, contains('Haemoglobin 13.5'));
+      expect(after.extractedText, isNot(contains('SYN12345')));
+      expect(after.fileRef, saved.fileRef);
+    });
+
+    test('an ordinary edit still leaves the reading alone', () async {
+      final saved = await fileOnly();
+      final after = await repo.updateDocument(
+        saved,
+        const NewDocumentMetadata(type: DocumentType.other, title: 'Renamed', extractedText: 'changed', extractionSource: ExtractionSource.ocr),
+      );
+      expect(after.extractedText, saved.extractedText);
+      expect(after.extractionSource, ExtractionSource.manual);
+    });
+  });
+
   test('import copies file privately, leaves source unchanged, saves row',
       () async {
     final source = await sourceFile('Patient_Name_report.pdf');

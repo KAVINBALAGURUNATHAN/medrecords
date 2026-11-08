@@ -1,3 +1,4 @@
+import '../../../core/config/app_features.dart';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -156,7 +157,7 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
       return PagesViewer(document: widget.document, initialPage: widget.document.pageIndexOf(widget.page) ?? 0);
     }
     return Scaffold(
-      appBar: AppBar(title: Text(widget.document.title, overflow: TextOverflow.ellipsis)),
+      appBar: AppBar(title: Text(AppFeatures.fileOnlyRecords ? widget.document.type.displayLabel : widget.document.title, overflow: TextOverflow.ellipsis)),
       body: FutureBuilder<Uint8List>(
         future: _bytes,
         builder: (context, snapshot) {

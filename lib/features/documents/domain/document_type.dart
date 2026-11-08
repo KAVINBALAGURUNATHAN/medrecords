@@ -1,3 +1,4 @@
+import '../../../core/config/app_features.dart';
 import '../../../l10n/l10n.dart';
 
 /// Kind of medical document. Persisted by [name], so renaming a value
@@ -40,7 +41,7 @@ enum DocumentType {
   /// ("Lab Report", the default) is shown in the user's language; a blank
   /// title shows the type name. Never a test group or panel name.
   String displayTitle(String title) =>
-      title.trim().isEmpty || title.trim().toLowerCase() == label.toLowerCase() ? displayLabel : title;
+      AppFeatures.fileOnlyRecords || title.trim().isEmpty || title.trim().toLowerCase() == label.toLowerCase() ? displayLabel : title;
 
   static DocumentType fromName(String name) => DocumentType.values.firstWhere(
         (t) => t.name == name,

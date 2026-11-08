@@ -1,3 +1,5 @@
+import '../../../core/config/app_features.dart';
+import '../../documents/presentation/add_record_flow.dart';
 import 'dart:async';
 import 'dart:collection';
 
@@ -97,7 +99,9 @@ class _IncomingShareHandlerState extends State<IncomingShareHandler> {
     final documents = share.documents;
     if (documents.isEmpty) return;
     var saved = 0;
-    if (documents.length == 1) {
+    if (AppFeatures.fileOnlyRecords) {
+      saved = await _storeAll(documents, picker);
+    } else if (documents.length == 1) {
       if (await _review(documents.single)) saved++;
     } else {
       saved = await _reviewSeveral(documents, picker);
@@ -110,6 +114,23 @@ class _IncomingShareHandlerState extends State<IncomingShareHandler> {
           : currentL10n.shareSaved(saved);
       messenger.showSnackBar(SnackBar(content: Text(message)));
     }
+  }
+
+  /// Stores each shared file as its own record, without reading it.
+  Future<int> _storeAll(List<PickedDocument> documents, DocumentPicker picker) async {
+    var saved = 0;
+    for (final d in documents) {
+      if (!mounted) {
+        await picker.discard(d);
+        continue;
+      }
+      final record = await storeRecordFile(context, [d], announce: false);
+      if (record != null) {
+        _lastSaved = record;
+        saved++;
+      }
+    }
+    return saved;
   }
 
   /// The record saved by the last review.

@@ -12,6 +12,7 @@ import '../../records/data/record_ownership.dart';
 import '../domain/cloud_check_records.dart';
 import '../domain/document_date_kind.dart';
 import '../domain/document_pages.dart';
+import '../domain/document_reading_records.dart';
 import '../domain/document_repository.dart';
 import '../domain/document_similarity.dart';
 import '../domain/document_type.dart';
@@ -23,7 +24,7 @@ import '../domain/medical_document.dart';
 import '../domain/verification_status.dart';
 
 class DriftDocumentRepository
-    implements DocumentRepository, DocumentPagesRepository, UnassignedOwnerMatcher, CloudCheckRecords {
+    implements DocumentRepository, DocumentPagesRepository, UnassignedOwnerMatcher, CloudCheckRecords, DocumentReadingRecords {
   DriftDocumentRepository(this._db, this._files);
 
   final AppDatabase _db;
@@ -407,6 +408,10 @@ class DriftDocumentRepository
               followUpIntervalUnit: Value(_followUpOf(metadata).intervalUnit?.dbValue),
               testsOrdered: Value(_blankToNull(metadata.testsOrdered)),
               personId: Value(metadata.personId),
+              // Labelled hospital identifiers are never stored (v19).
+              extractedText: metadata.replacesReading ? Value(_redacted(metadata.extractedText)) : const Value.absent(),
+              extractionSource: metadata.replacesReading ? Value(metadata.extractionSource?.name) : const Value.absent(),
+              extractionEngine: metadata.replacesReading ? Value(metadata.extractionEngine?.name) : const Value.absent(),
               verificationStatus: metadata.verificationStatus == null
                   ? const Value.absent()
                   : Value(metadata.verificationStatus!.dbValue),
@@ -635,6 +640,7 @@ class DriftDocumentRepository
             position: position++,
             itemText: label,
             detail: Value(value),
+            qualifier: Value(_blankToNull(o.section ?? '')),
             page: Value(o.page),
           ));
     }
@@ -858,6 +864,48 @@ class DriftDocumentRepository
 
   @override
   Future<Uint8List> readPage(DocumentPage page) => _files.read(page.fileRef);
+
+  @override
+  Future<List<MedicalDocument>> awaitingReading() async {
+    final rows = await (_db.select(_db.documents)
+          ..where((d) =>
+              d.verificationStatus.equals(DocumentVerificationStatus.pending.dbValue) & d.extractionEngine.isNull())
+          ..orderBy([(d) => OrderingTerm.asc(d.createdAt), (d) => OrderingTerm.asc(d.id)]))
+        .get();
+    return rows.isEmpty ? const [] : _withDetails(rows);
+  }
+
+  @override
+  Future<void> saveTypeAndDate(
+    int documentId, {
+    DocumentType? type,
+    DateTime? date,
+    DocumentDateKind? dateKind,
+    String? patientName,
+  }) =>
+      _db.transaction(() async {
+        final row = await (_db.select(_db.documents)..where((d) => d.id.equals(documentId))).getSingleOrNull();
+        // Read before (or removed): nothing to do, never a second write.
+        if (row == null || row.extractionEngine != null) return;
+        final setType = type != null && type != DocumentType.other && row.documentType == DocumentType.other.name;
+        final setDate = date != null && row.documentDate == null;
+        final name = patientName?.trim();
+        final setName = name != null && name.isNotEmpty && (row.patientName?.trim().isEmpty ?? true);
+        // personId is never written here: whose record it is changes only
+        // through assignPerson, after the user confirms.
+        await (_db.update(_db.documents)..where((d) => d.id.equals(documentId))).write(
+          DocumentsCompanion(
+            documentType: setType ? Value(type.name) : const Value.absent(),
+            title: setType ? Value(type.label) : const Value.absent(),
+            documentDate: setDate ? Value(_dateOnlyOrNull(date)) : const Value.absent(),
+            documentDateKind: setDate ? Value(dateKind?.dbValue) : const Value.absent(),
+            patientName: setName ? Value(name) : const Value.absent(),
+            extractionEngine: Value(ExtractionEngine.cloudAi.name),
+            verificationStatus: Value(DocumentVerificationStatus.cloudChecked.dbValue),
+            verifiedAt: Value(appNow()),
+          ),
+        );
+      });
 
   @override
   Future<Uint8List?> firstPageImage(int documentId) async {
@@ -1281,7 +1329,7 @@ class DriftDocumentRepository
               ),
         otherDetails: [
           for (final i in dischargeItems)
-            if (i.kind == OtherDetail.dbKind) OtherDetail(label: i.itemText, value: i.detail ?? '', page: i.page),
+            if (i.kind == OtherDetail.dbKind) OtherDetail(label: i.itemText, value: i.detail ?? '', page: i.page, section: i.qualifier),
         ],
       );
 

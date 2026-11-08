@@ -22,6 +22,7 @@ import 'features/settings/application/developer_settings.dart';
 import 'features/processing/domain/debug/debug_run_store.dart';
 import 'features/settings/application/language_settings.dart';
 import 'features/processing/application/cloud_check_job.dart';
+import 'features/processing/application/document_reading_job.dart';
 import 'features/processing/application/cloud_check_settings.dart';
 import 'features/processing/application/document_processing_service.dart';
 import 'features/processing/application/page_verification_service.dart';
@@ -58,6 +59,7 @@ class AppScope extends InheritedWidget {
     this.cloudCheck,
     this.verification,
     this.cloudCheckJob,
+    this.documentReading,
     this.debugRuns,
     this.picker = const DocumentPicker(),
     this._activePerson,
@@ -145,6 +147,10 @@ class AppScope extends InheritedWidget {
   /// Finishes cloud checks of saved records in the background.
   final CloudCheckJob? cloudCheckJob;
 
+  /// File-only records: reads type and date in the background (null: not
+  /// in this build / tests).
+  final DocumentReadingJob? documentReading;
+
   /// DEVELOPER ONLY: saved extraction runs (v23 debug tables); null in
   /// tests and when there is no database.
   final DebugRunStore? debugRuns;
@@ -191,6 +197,7 @@ class AppScope extends InheritedWidget {
       cloudCheck != oldWidget.cloudCheck ||
       verification != oldWidget.verification ||
       cloudCheckJob != oldWidget.cloudCheckJob ||
+      documentReading != oldWidget.documentReading ||
       debugRuns != oldWidget.debugRuns ||
       processing != oldWidget.processing ||
       shares != oldWidget.shares ||

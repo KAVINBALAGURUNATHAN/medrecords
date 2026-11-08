@@ -780,6 +780,29 @@
       }
     }
   },
+  "iaPageHeading": "Page heading",
+  "iaDocumentNote": "Note on the document",
+  "hdTabFields": "Fields",
+  "hdSentToGemini": "What was sent to cloud AI",
+  "hdPhoneValuesSent": "Phone's values sent",
+  "hdIndependentReply": "Cloud AI's independent reply",
+  "hdCleanedReply": "Cleaned reply",
+  "hdCleanupLog": "What the clean-up changed",
+  "hdCompleteness": "Completeness audit",
+  "hdLinesNotCaptured": "Printed lines no field holds",
+  "hdFilterAll": "All",
+  "hdAgreement": "Agreement",
+  "hdPhoneOnly": "Phone only",
+  "hdGeminiOnly": "Cloud AI only",
+  "hdConflict": "Conflict",
+  "hdNotExtracted": "Not extracted",
+  "hdPhoneValue": "Phone reading",
+  "hdGeminiOriginal": "Cloud AI, as received",
+  "hdGeminiCleaned": "Cloud AI, cleaned",
+  "hdEvidence": "Evidence",
+  "hdAction": "Decision",
+  "hdReason": "Reason",
+  "hdSectionName": "Section",
   "addRecordImportFailed": "Unable to import this file.",
   "addRecordUnsupportedFormat": "Only PDF files and images (JPG, PNG or WebP) are supported.",
   "addRecordCameraFailed": "Unable to open the camera.",
@@ -1600,6 +1623,34 @@
   "detShowLess": "Show less",
   "detKindEcg": "ECG",
   "detKindEcho": "ECHO",
+  "anzAnalyze": "Analyze",
+  "anzNotAnalyzed": "Not analyzed",
+  "anzProcessing": "Processing…",
+  "anzCompleted": "Analysis completed",
+  "anzFailed": "Analysis failed",
+  "anzFailedBody": "The details could not be read from this document. Your original file is safe.",
+  "anzFileMissing": "The saved file could not be opened. It may be missing or damaged.",
+  "anzSavedHint": "Tap Analyze to read the details.",
+  "anzSavedForOther": "This exact file is already saved for someone else, or for no one. Add it again?",
+  "foAiRead": "AI-read",
+  "foSearchHint": "Search by type of record or date.",
+  "foReading": "Reading type and date…",
+  "foReadRetry": "Couldn’t read type and date yet. Will try again.",
+  "foReadConsentTitle": "Read type and date with AI?",
+  "foReadConsentIntro": "{appName} can send each document you add to a cloud AI service (Google Gemini) to find what kind of document it is and its date.",
+  "@foReadConsentIntro": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "foReadConsentWhat": "What is sent: the first pages of each document you add, as they are. Nothing is blacked out: names, hospital numbers and test results on the page are sent.",
+  "foReadConsentKept": "Only the type, the date and the patient name printed on it are kept, on this phone. The name is used only to ask you whose record it is; nothing is assigned until you confirm. Nothing else the AI reads is saved or shown. Your original file is never changed.",
+  "foReadConsentLimits": "AI can be wrong. A type or date it reads is marked “AI-read”. When it is not sure, the record stays “Other” or “Date not known”.",
+  "foReadConsentNotNow": "Not now",
+  "foReadSetting": "Read type and date with AI",
+  "foReadSettingHint": "Sends the first pages of each document you add to Google Gemini, as they are. Only the type, date and printed patient name are kept.",
   "frCheckValue": "Please check this value.",
   "frUnreadable": "We couldn't read this. Try a clearer photo, or type the value.",
   "frReasonNoRowEvidence": "Please check this value. It is not printed next to its test name.",
@@ -1764,9 +1815,24 @@
   "idMatchesProfile": "Matches the profile name",
   "idMismatchTitle": "Patient name mismatch",
   "idMismatchBody": "This document seems to be for someone else. Choose the right family member before saving.",
-  "idChooseAnother": "Choose another patient",
+  "idChooseAnother": "Assign to another family member",
   "idCancelImport": "Cancel import",
-  "idConfirmDespite": "Confirm identity despite mismatch",
+  "idConfirmDespite": "Keep it for {name} anyway",
+  "@idConfirmDespite": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "idMoveAnyway": "Move to {name} anyway",
+  "@idMoveAnyway": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "idConfirmTitle": "Save under {name}?",
   "@idConfirmTitle": {
     "placeholders": {
@@ -1936,6 +2002,28 @@
   },
   "idOwnerChooseAnother": "Choose another person",
   "idOwnerConfirmNeeded": "Confirm who this record is for",
+  "idConfirmOwner": "Confirm whose record this is",
+  "idDocumentSays": "The document says: {name}",
+  "@idDocumentSays": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "idLeaveUnassigned": "Leave Unassigned",
+  "idOwnerMismatchFlag": "Name on document doesn’t match {name} — check",
+  "@idOwnerMismatchFlag": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "idOwnerNameFound": "A patient name was found on this document. Nothing is assigned until you confirm.",
+  "idKeptUnassigned": "Kept in Unassigned",
+  "idMovedToUnassigned": "Moved to Unassigned",
+  "foSavedUnassigned": "Saved to Unassigned. After it is read, you’ll be asked to confirm whose record it is.",
   "medDoseStatusTaken": "Taken",
   "medDoseStatusSkipped": "Skipped",
   "medDoseStatusMissed": "Missed",

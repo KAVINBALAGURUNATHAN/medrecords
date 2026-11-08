@@ -2174,6 +2174,144 @@ abstract class AppLocalizations {
   /// **'Uncertain: phone {phone}, hybrid {hybrid}'**
   String evUncertainCounts(int phone, int hybrid);
 
+  /// No description provided for @iaPageHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Page heading'**
+  String get iaPageHeading;
+
+  /// No description provided for @iaDocumentNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note on the document'**
+  String get iaDocumentNote;
+
+  /// No description provided for @hdTabFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Fields'**
+  String get hdTabFields;
+
+  /// No description provided for @hdSentToGemini.
+  ///
+  /// In en, this message translates to:
+  /// **'What was sent to cloud AI'**
+  String get hdSentToGemini;
+
+  /// No description provided for @hdPhoneValuesSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone\'s values sent'**
+  String get hdPhoneValuesSent;
+
+  /// No description provided for @hdIndependentReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud AI\'s independent reply'**
+  String get hdIndependentReply;
+
+  /// No description provided for @hdCleanedReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleaned reply'**
+  String get hdCleanedReply;
+
+  /// No description provided for @hdCleanupLog.
+  ///
+  /// In en, this message translates to:
+  /// **'What the clean-up changed'**
+  String get hdCleanupLog;
+
+  /// No description provided for @hdCompleteness.
+  ///
+  /// In en, this message translates to:
+  /// **'Completeness audit'**
+  String get hdCompleteness;
+
+  /// No description provided for @hdLinesNotCaptured.
+  ///
+  /// In en, this message translates to:
+  /// **'Printed lines no field holds'**
+  String get hdLinesNotCaptured;
+
+  /// No description provided for @hdFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get hdFilterAll;
+
+  /// No description provided for @hdAgreement.
+  ///
+  /// In en, this message translates to:
+  /// **'Agreement'**
+  String get hdAgreement;
+
+  /// No description provided for @hdPhoneOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone only'**
+  String get hdPhoneOnly;
+
+  /// No description provided for @hdGeminiOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud AI only'**
+  String get hdGeminiOnly;
+
+  /// No description provided for @hdConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Conflict'**
+  String get hdConflict;
+
+  /// No description provided for @hdNotExtracted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not extracted'**
+  String get hdNotExtracted;
+
+  /// No description provided for @hdPhoneValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone reading'**
+  String get hdPhoneValue;
+
+  /// No description provided for @hdGeminiOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud AI, as received'**
+  String get hdGeminiOriginal;
+
+  /// No description provided for @hdGeminiCleaned.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud AI, cleaned'**
+  String get hdGeminiCleaned;
+
+  /// No description provided for @hdEvidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Evidence'**
+  String get hdEvidence;
+
+  /// No description provided for @hdAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Decision'**
+  String get hdAction;
+
+  /// No description provided for @hdReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get hdReason;
+
+  /// No description provided for @hdSectionName.
+  ///
+  /// In en, this message translates to:
+  /// **'Section'**
+  String get hdSectionName;
+
   /// No description provided for @addRecordImportFailed.
   ///
   /// In en, this message translates to:
@@ -3770,6 +3908,132 @@ abstract class AppLocalizations {
   /// **'ECHO'**
   String get detKindEcho;
 
+  /// No description provided for @anzAnalyze.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyze'**
+  String get anzAnalyze;
+
+  /// No description provided for @anzNotAnalyzed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not analyzed'**
+  String get anzNotAnalyzed;
+
+  /// No description provided for @anzProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing…'**
+  String get anzProcessing;
+
+  /// No description provided for @anzCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Analysis completed'**
+  String get anzCompleted;
+
+  /// No description provided for @anzFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Analysis failed'**
+  String get anzFailed;
+
+  /// No description provided for @anzFailedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The details could not be read from this document. Your original file is safe.'**
+  String get anzFailedBody;
+
+  /// No description provided for @anzFileMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'The saved file could not be opened. It may be missing or damaged.'**
+  String get anzFileMissing;
+
+  /// No description provided for @anzSavedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Analyze to read the details.'**
+  String get anzSavedHint;
+
+  /// No description provided for @anzSavedForOther.
+  ///
+  /// In en, this message translates to:
+  /// **'This exact file is already saved for someone else, or for no one. Add it again?'**
+  String get anzSavedForOther;
+
+  /// No description provided for @foAiRead.
+  ///
+  /// In en, this message translates to:
+  /// **'AI-read'**
+  String get foAiRead;
+
+  /// No description provided for @foSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by type of record or date.'**
+  String get foSearchHint;
+
+  /// No description provided for @foReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading type and date…'**
+  String get foReading;
+
+  /// No description provided for @foReadRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t read type and date yet. Will try again.'**
+  String get foReadRetry;
+
+  /// No description provided for @foReadConsentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Read type and date with AI?'**
+  String get foReadConsentTitle;
+
+  /// No description provided for @foReadConsentIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'{appName} can send each document you add to a cloud AI service (Google Gemini) to find what kind of document it is and its date.'**
+  String foReadConsentIntro(String appName);
+
+  /// No description provided for @foReadConsentWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'What is sent: the first pages of each document you add, as they are. Nothing is blacked out: names, hospital numbers and test results on the page are sent.'**
+  String get foReadConsentWhat;
+
+  /// No description provided for @foReadConsentKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the type, the date and the patient name printed on it are kept, on this phone. The name is used only to ask you whose record it is; nothing is assigned until you confirm. Nothing else the AI reads is saved or shown. Your original file is never changed.'**
+  String get foReadConsentKept;
+
+  /// No description provided for @foReadConsentLimits.
+  ///
+  /// In en, this message translates to:
+  /// **'AI can be wrong. A type or date it reads is marked “AI-read”. When it is not sure, the record stays “Other” or “Date not known”.'**
+  String get foReadConsentLimits;
+
+  /// No description provided for @foReadConsentNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get foReadConsentNotNow;
+
+  /// No description provided for @foReadSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Read type and date with AI'**
+  String get foReadSetting;
+
+  /// No description provided for @foReadSettingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sends the first pages of each document you add to Google Gemini, as they are. Only the type, date and printed patient name are kept.'**
+  String get foReadSettingHint;
+
   /// No description provided for @frCheckValue.
   ///
   /// In en, this message translates to:
@@ -4169,7 +4433,7 @@ abstract class AppLocalizations {
   /// No description provided for @idChooseAnother.
   ///
   /// In en, this message translates to:
-  /// **'Choose another patient'**
+  /// **'Assign to another family member'**
   String get idChooseAnother;
 
   /// No description provided for @idCancelImport.
@@ -4181,8 +4445,14 @@ abstract class AppLocalizations {
   /// No description provided for @idConfirmDespite.
   ///
   /// In en, this message translates to:
-  /// **'Confirm identity despite mismatch'**
-  String get idConfirmDespite;
+  /// **'Keep it for {name} anyway'**
+  String idConfirmDespite(String name);
+
+  /// No description provided for @idMoveAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to {name} anyway'**
+  String idMoveAnyway(String name);
 
   /// No description provided for @idConfirmTitle.
   ///
@@ -4375,6 +4645,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Confirm who this record is for'**
   String get idOwnerConfirmNeeded;
+
+  /// No description provided for @idConfirmOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm whose record this is'**
+  String get idConfirmOwner;
+
+  /// No description provided for @idDocumentSays.
+  ///
+  /// In en, this message translates to:
+  /// **'The document says: {name}'**
+  String idDocumentSays(String name);
+
+  /// No description provided for @idLeaveUnassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave Unassigned'**
+  String get idLeaveUnassigned;
+
+  /// No description provided for @idOwnerMismatchFlag.
+  ///
+  /// In en, this message translates to:
+  /// **'Name on document doesn’t match {name} — check'**
+  String idOwnerMismatchFlag(String name);
+
+  /// No description provided for @idOwnerNameFound.
+  ///
+  /// In en, this message translates to:
+  /// **'A patient name was found on this document. Nothing is assigned until you confirm.'**
+  String get idOwnerNameFound;
+
+  /// No description provided for @idKeptUnassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept in Unassigned'**
+  String get idKeptUnassigned;
+
+  /// No description provided for @idMovedToUnassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to Unassigned'**
+  String get idMovedToUnassigned;
+
+  /// No description provided for @foSavedUnassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to Unassigned. After it is read, you’ll be asked to confirm whose record it is.'**
+  String get foSavedUnassigned;
 
   /// No description provided for @medDoseStatusTaken.
   ///

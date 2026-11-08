@@ -1,3 +1,4 @@
+import '../../../core/config/app_features.dart';
 import 'package:flutter/material.dart';
 
 import '../../../app_scope.dart';
@@ -79,7 +80,7 @@ class _EmergencyCardScreenState extends State<EmergencyCardScreen> {
     if (_documents == null || _documentsFor != personId) {
       _documentsFor = personId;
       // No people: no card, so no records are needed.
-      _documents = personId == null
+      _documents = personId == null || AppFeatures.fileOnlyRecords
           ? Stream.value(const [])
           : AppScope.of(context).documents.watchSummaries(person: PersonFilter.person(personId));
     }

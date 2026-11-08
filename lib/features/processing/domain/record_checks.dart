@@ -232,7 +232,7 @@ abstract final class RecordChecks {
         for (final o in r.otherDetails)
           if (!FieldRelevanceClassifier.field(o.value.label, o.value.value).excluded)
             if (candidate(o.value.value) case final v?)
-              ExtractedItem(OtherDetail(label: o.value.label, value: v, page: o.value.page),
+              ExtractedItem(OtherDetail(label: o.value.label, value: v, page: o.value.page, section: o.value.section),
                   uncertainReason: o.uncertainReason),
       ],
     );

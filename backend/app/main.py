@@ -26,7 +26,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
 
-from . import field_verify, prompt, verify
+from . import classify, field_verify, prompt, verify
 from .providers import ImageInput, Provider, ProviderError, build_provider, configured
 from .schema import sanitize_boxes
 
@@ -417,6 +417,81 @@ async def verify_fields(request: Request) -> JSONResponse:
         try:
             reply = field_verify.clean_reply(reply, req)
         except field_verify.InvalidFieldReply:
+            raise ApiError(502, "model_error") from None
+        return JSONResponse({"provider": provider.name, "model": provider.model, "reply": reply})
+    except ApiError as e:
+        return _err(e.status, e.code)
+
+
+@app.post("/v1/transcribe")
+async def transcribe(request: Request) -> JSONResponse:
+    """Developer-only completeness audit: every printed line of up to
+    MAX_IMAGES page images, kept apart from the extraction reply. Nothing is
+    stored; no content is logged."""
+    if not _authorized(request):
+        return _err(401, "unauthorized")
+    try:
+        raw = await _read_body(request)
+        _, _, images = _parse(raw, request)
+        del raw
+        if not images:
+            raise ApiError(400, "bad_request")
+        try:
+            provider = get_provider()
+        except ProviderError as e:
+            log.error("provider init failed: %s", e.code)
+            raise ApiError(e.status, e.code) from None
+        request.state.provider = provider.name
+        request.state.model = provider.model
+        try:
+            reply: Any = await run_in_threadpool(
+                provider.transcribe, prompt.TRANSCRIBE_SYSTEM_PROMPT, prompt.transcribe_user_message(len(images)), images
+            )
+        except ProviderError as e:
+            raise ApiError(e.status, e.code) from None
+        except Exception as e:  # noqa: BLE001 - unknown failure; log the class name only
+            log.error("provider failure: %s", type(e).__name__)
+            raise ApiError(502, "model_error") from None
+        if not isinstance(reply, dict) or not isinstance(reply.get("pages"), list):
+            raise ApiError(502, "model_error")
+        return JSONResponse({"provider": provider.name, "model": provider.model, "reply": reply})
+    except ApiError as e:
+        return _err(e.status, e.code)
+
+
+@app.post("/v1/classify")
+async def classify_document(request: Request) -> JSONResponse:
+    """Document type, printed medical date and printed patient name only,
+    from up to MAX_IMAGES page images (background reading). No medical
+    values are asked for or returned; nothing is stored; no content is
+    logged."""
+    if not _authorized(request):
+        return _err(401, "unauthorized")
+    try:
+        raw = await _read_body(request)
+        _, _, images = _parse(raw, request)
+        del raw
+        if not images:
+            raise ApiError(400, "bad_request")
+        try:
+            provider = get_provider()
+        except ProviderError as e:
+            log.error("provider init failed: %s", e.code)
+            raise ApiError(e.status, e.code) from None
+        request.state.provider = provider.name
+        request.state.model = provider.model
+        try:
+            reply: Any = await run_in_threadpool(
+                provider.classify, classify.CLASSIFY_SYSTEM_PROMPT, classify.user_message(len(images)), images
+            )
+        except ProviderError as e:
+            raise ApiError(e.status, e.code) from None
+        except Exception as e:  # noqa: BLE001 - unknown failure; log the class name only
+            log.error("provider failure: %s", type(e).__name__)
+            raise ApiError(502, "model_error") from None
+        try:
+            reply = classify.clean_reply(reply)
+        except classify.InvalidClassifyReply:
             raise ApiError(502, "model_error") from None
         return JSONResponse({"provider": provider.name, "model": provider.model, "reply": reply})
     except ApiError as e:

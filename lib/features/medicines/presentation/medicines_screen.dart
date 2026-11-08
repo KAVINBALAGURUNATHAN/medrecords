@@ -1,3 +1,4 @@
+import '../../../core/config/app_features.dart';
 import 'package:flutter/material.dart';
 
 import '../../../app_scope.dart';
@@ -57,7 +58,10 @@ class _MedicinesScreenState extends State<MedicinesScreen> with ActivePersonStat
   Stream<List<MedicalDocument>> _documentsOf(PersonFilter person) {
     if (_documents == null || _documentsFor != person) {
       _documentsFor = person;
-      _documents = AppScope.of(context).documents.watchSummaries(person: person);
+      // File-only records offer no medicines or prescriber to show here.
+      _documents = AppFeatures.fileOnlyRecords
+          ? Stream.value(const [])
+          : AppScope.of(context).documents.watchSummaries(person: person);
     }
     return _documents!;
   }

@@ -79,4 +79,25 @@ void main() {
     expect(providerDisplayName('gemini'), 'Google Gemini');
     expect(providerDisplayName('claude'), 'Anthropic Claude');
   });
+  test('type and date: POST /v1/classify with the page images; background timeout is 5 minutes', () async {
+    late http.Request seen;
+    final r = _reader(MockClient((req) async {
+      seen = req;
+      return _json({
+        'provider': 'gemini',
+        'model': 'g',
+        'reply': {
+          'document_type': {'status': 'FOUND', 'value': 'lab_report'},
+        },
+      });
+    }));
+    final result = await r.readTypeAndDate([_page(10), _page(11)]);
+    expect(seen.url.toString(), 'https://cloud.example.test/v1/classify');
+    expect(seen.headers['authorization'], 'Bearer $_token');
+    expect((jsonDecode(seen.body) as Map)['input']['images'], hasLength(2));
+    expect(result.reply['document_type'], {'status': 'FOUND', 'value': 'lab_report'});
+    expect(r.typeDateTimeout, const Duration(seconds: 300));
+    expect(r.timeout, const Duration(seconds: 120), reason: 'on-screen reading keeps its timeout');
+    await expectLater(r.readTypeAndDate(const []), throwsA(isA<LlmException>()));
+  });
 }

@@ -5,6 +5,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../../l10n/l10n.dart';
 import '../application/cloud_check_settings.dart';
+import '../application/document_reading_consent.dart';
 
 /// Shows [CloudCheckConsentScreen] until the person agrees, then [child].
 /// Only in builds with the cloud service ([cloudAvailable]); there is no
@@ -41,10 +42,27 @@ class CloudCheckConsentGate extends StatelessWidget {
 /// "Agree and continue" is the only way on (records the consent version
 /// and time).
 class CloudCheckConsentScreen extends StatefulWidget {
-  const CloudCheckConsentScreen({super.key, required this.isUpdate, required this.onAgree});
+  const CloudCheckConsentScreen({
+    super.key,
+    required this.isUpdate,
+    required this.onAgree,
+    this.title,
+    this.intro,
+    this.points,
+    this.onDecline,
+    this.declineLabel,
+  });
 
   final bool isUpdate;
   final Future<void> Function() onAgree;
+
+  /// Another question on the same screen (file-only reading): its own
+  /// title, intro and points, and a way to say no ([onDecline]).
+  final String? title;
+  final String? intro;
+  final List<(IconData, String)>? points;
+  final Future<void> Function()? onDecline;
+  final String? declineLabel;
 
   @override
   State<CloudCheckConsentScreen> createState() => _CloudCheckConsentScreenState();
@@ -64,7 +82,7 @@ class _CloudCheckConsentScreenState extends State<CloudCheckConsentScreen> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final theme = Theme.of(context);
-    final points = [
+    final points = widget.points ?? [
       (AppIcons.help, l.cvConsentWhen),
       (AppIcons.cloudUpload, l.cvConsentWhat),
       (AppIcons.privacyTip, l.cvConsentFreeTier),
@@ -102,12 +120,12 @@ class _CloudCheckConsentScreenState extends State<CloudCheckConsentScreen> {
                       Semantics(
                         header: true,
                         child: Text(
-                          widget.isUpdate ? l.cvConsentUpdateTitle : l.cvConsentTitle,
+                          widget.title ?? (widget.isUpdate ? l.cvConsentUpdateTitle : l.cvConsentTitle),
                           style: theme.textTheme.headlineSmall,
                         ),
                       ),
                       const SizedBox(height: 12),
-                      Text(l.cvConsentIntro(AppInfo.name), style: theme.textTheme.bodyLarge),
+                      Text(widget.intro ?? l.cvConsentIntro(AppInfo.name), style: theme.textTheme.bodyLarge),
                       const SizedBox(height: 16),
                       for (final (icon, text) in points)
                         Padding(
@@ -127,17 +145,69 @@ class _CloudCheckConsentScreenState extends State<CloudCheckConsentScreen> {
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                child: PrimaryButton(
-                  key: const ValueKey('cloudCheckAgree'),
-                  label: l.cvConsentAgree,
-                  loading: _saving,
-                  onPressed: _agree,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    PrimaryButton(
+                      key: const ValueKey('cloudCheckAgree'),
+                      label: l.cvConsentAgree,
+                      loading: _saving,
+                      onPressed: _agree,
+                    ),
+                    if (widget.onDecline case final decline?) ...[
+                      const SizedBox(height: 8),
+                      SecondaryButton(
+                        key: const ValueKey('cloudCheckDecline'),
+                        label: widget.declineLabel ?? l.cancel,
+                        onPressed: _saving ? null : () => decline(),
+                      ),
+                    ],
+                  ],
                 ),
               ),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+/// File-only records: asks once whether type and date may be read with
+/// cloud AI ([DocumentReadingConsent]), after onboarding, then shows
+/// [child]. "Not now" is a real choice: nothing is sent, and it can be
+/// changed in Settings. Only in builds with the cloud service.
+class DocumentReadingConsentGate extends StatelessWidget {
+  const DocumentReadingConsentGate({super.key, required this.consent, required this.cloudAvailable, required this.child});
+
+  final DocumentReadingConsent consent;
+  final bool cloudAvailable;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!cloudAvailable) return child;
+    return ListenableBuilder(
+      listenable: consent,
+      builder: (context, _) {
+        if (!consent.undecided) return child;
+        final l = context.l10n;
+        return CloudCheckConsentScreen(
+          isUpdate: false,
+          title: l.foReadConsentTitle,
+          intro: l.foReadConsentIntro(AppInfo.name),
+          points: [
+            (AppIcons.cloudUpload, l.foReadConsentWhat),
+            (AppIcons.lock, l.foReadConsentKept),
+            (AppIcons.privacyTip, l.cvConsentFreeTier),
+            (AppIcons.warning, l.foReadConsentLimits),
+          ],
+          onAgree: consent.agree,
+          onDecline: consent.decline,
+          declineLabel: l.foReadConsentNotNow,
+        );
+      },
     );
   }
 }

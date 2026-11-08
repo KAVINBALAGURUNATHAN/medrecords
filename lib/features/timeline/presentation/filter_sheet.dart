@@ -1,3 +1,4 @@
+import '../../../core/config/app_features.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/utils/app_clock.dart';
@@ -182,7 +183,7 @@ class _FilterSheetState extends State<_FilterSheet> {
                         ),
                     ],
                   ),
-                  if (!widget.lockCategory) ...[
+                  if (!widget.lockCategory && !AppFeatures.fileOnlyRecords) ...[
                     const SizedBox(height: 20),
                     SectionHeader(context.l10n.recFilterCategory),
                     Wrap(
@@ -204,7 +205,7 @@ class _FilterSheetState extends State<_FilterSheet> {
                       ],
                     ),
                   ],
-                  if (_hospitals != null && !widget.lockHospital)
+                  if (_hospitals != null && !widget.lockHospital && !AppFeatures.fileOnlyRecords)
                     StreamBuilder<List<Hospital>>(
                       stream: _hospitals,
                       builder: (context, snap) {

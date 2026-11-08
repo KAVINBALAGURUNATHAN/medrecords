@@ -60,7 +60,7 @@ void main() {
     expect(find.text("Patient name couldn't be read clearly"), findsOneWidget);
     expect(find.text('Read as: T3STA?'), findsOneWidget);
     expect(find.text('This is for Sample Mother'), findsOneWidget);
-    expect(find.text('Choose another patient'), findsOneWidget);
+    expect(find.text('Assign to another family member'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

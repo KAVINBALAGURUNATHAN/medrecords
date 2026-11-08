@@ -1,3 +1,5 @@
+import '../../../core/config/app_features.dart';
+import '../../../core/utils/date_format.dart';
 import '../../../core/utils/app_clock.dart';
 import '../../../l10n/l10n.dart';
 import '../../people/domain/person.dart';
@@ -168,7 +170,13 @@ class DocumentQuery {
   /// extracted text only when [doc] was loaded with it.
   static String searchableTextOf(MedicalDocument doc) => _searchableFields(doc).join('\n').toLowerCase();
 
-  static Iterable<String> _searchableFields(MedicalDocument doc) => [
+  static Iterable<String> _searchableFields(MedicalDocument doc) => AppFeatures.fileOnlyRecords
+      ? [
+          doc.type.label,
+          doc.type.displayLabel,
+          if (relevantDateOfDocument(doc).date case final date?) formatLongDate(date),
+        ]
+      : [
         doc.title,
         doc.type.label,
         ?doc.doctor,

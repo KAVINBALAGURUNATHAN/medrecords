@@ -1,3 +1,4 @@
+import '../../../core/config/app_features.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -185,7 +186,7 @@ class _SearchScreenState extends State<SearchScreen> {
       return EmptyState(
         icon: AppIcons.manageSearch,
         title: context.l10n.srchEmptyTitle,
-        message: context.l10n.srchEmptyHint,
+        message: AppFeatures.fileOnlyRecords ? context.l10n.foSearchHint : context.l10n.srchEmptyHint,
       );
     }
     return StreamBuilder<List<MedicalDocument>>(

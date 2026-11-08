@@ -1185,6 +1185,75 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get iaPageHeading => 'Page heading';
+
+  @override
+  String get iaDocumentNote => 'Note on the document';
+
+  @override
+  String get hdTabFields => 'Fields';
+
+  @override
+  String get hdSentToGemini => 'What was sent to cloud AI';
+
+  @override
+  String get hdPhoneValuesSent => 'Phone\'s values sent';
+
+  @override
+  String get hdIndependentReply => 'Cloud AI\'s independent reply';
+
+  @override
+  String get hdCleanedReply => 'Cleaned reply';
+
+  @override
+  String get hdCleanupLog => 'What the clean-up changed';
+
+  @override
+  String get hdCompleteness => 'Completeness audit';
+
+  @override
+  String get hdLinesNotCaptured => 'Printed lines no field holds';
+
+  @override
+  String get hdFilterAll => 'All';
+
+  @override
+  String get hdAgreement => 'Agreement';
+
+  @override
+  String get hdPhoneOnly => 'Phone only';
+
+  @override
+  String get hdGeminiOnly => 'Cloud AI only';
+
+  @override
+  String get hdConflict => 'Conflict';
+
+  @override
+  String get hdNotExtracted => 'Not extracted';
+
+  @override
+  String get hdPhoneValue => 'Phone reading';
+
+  @override
+  String get hdGeminiOriginal => 'Cloud AI, as received';
+
+  @override
+  String get hdGeminiCleaned => 'Cloud AI, cleaned';
+
+  @override
+  String get hdEvidence => 'Evidence';
+
+  @override
+  String get hdAction => 'Decision';
+
+  @override
+  String get hdReason => 'Reason';
+
+  @override
+  String get hdSectionName => 'Section';
+
+  @override
   String get addRecordImportFailed => 'Unable to import this file.';
 
   @override
@@ -2236,6 +2305,78 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detKindEcho => 'ECHO';
 
   @override
+  String get anzAnalyze => 'Analyze';
+
+  @override
+  String get anzNotAnalyzed => 'Not analyzed';
+
+  @override
+  String get anzProcessing => 'Processing…';
+
+  @override
+  String get anzCompleted => 'Analysis completed';
+
+  @override
+  String get anzFailed => 'Analysis failed';
+
+  @override
+  String get anzFailedBody =>
+      'The details could not be read from this document. Your original file is safe.';
+
+  @override
+  String get anzFileMissing =>
+      'The saved file could not be opened. It may be missing or damaged.';
+
+  @override
+  String get anzSavedHint => 'Tap Analyze to read the details.';
+
+  @override
+  String get anzSavedForOther =>
+      'This exact file is already saved for someone else, or for no one. Add it again?';
+
+  @override
+  String get foAiRead => 'AI-read';
+
+  @override
+  String get foSearchHint => 'Search by type of record or date.';
+
+  @override
+  String get foReading => 'Reading type and date…';
+
+  @override
+  String get foReadRetry => 'Couldn’t read type and date yet. Will try again.';
+
+  @override
+  String get foReadConsentTitle => 'Read type and date with AI?';
+
+  @override
+  String foReadConsentIntro(String appName) {
+    return '$appName can send each document you add to a cloud AI service (Google Gemini) to find what kind of document it is and its date.';
+  }
+
+  @override
+  String get foReadConsentWhat =>
+      'What is sent: the first pages of each document you add, as they are. Nothing is blacked out: names, hospital numbers and test results on the page are sent.';
+
+  @override
+  String get foReadConsentKept =>
+      'Only the type, the date and the patient name printed on it are kept, on this phone. The name is used only to ask you whose record it is; nothing is assigned until you confirm. Nothing else the AI reads is saved or shown. Your original file is never changed.';
+
+  @override
+  String get foReadConsentLimits =>
+      'AI can be wrong. A type or date it reads is marked “AI-read”. When it is not sure, the record stays “Other” or “Date not known”.';
+
+  @override
+  String get foReadConsentNotNow => 'Not now';
+
+  @override
+  String get foReadSetting => 'Read type and date with AI';
+
+  @override
+  String get foReadSettingHint =>
+      'Sends the first pages of each document you add to Google Gemini, as they are. Only the type, date and printed patient name are kept.';
+
+  @override
   String get frCheckValue => 'Please check this value.';
 
   @override
@@ -2471,13 +2612,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'This document seems to be for someone else. Choose the right family member before saving.';
 
   @override
-  String get idChooseAnother => 'Choose another patient';
+  String get idChooseAnother => 'Assign to another family member';
 
   @override
   String get idCancelImport => 'Cancel import';
 
   @override
-  String get idConfirmDespite => 'Confirm identity despite mismatch';
+  String idConfirmDespite(String name) {
+    return 'Keep it for $name anyway';
+  }
+
+  @override
+  String idMoveAnyway(String name) {
+    return 'Move to $name anyway';
+  }
 
   @override
   String idConfirmTitle(String name) {
@@ -2618,6 +2766,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get idOwnerConfirmNeeded => 'Confirm who this record is for';
+
+  @override
+  String get idConfirmOwner => 'Confirm whose record this is';
+
+  @override
+  String idDocumentSays(String name) {
+    return 'The document says: $name';
+  }
+
+  @override
+  String get idLeaveUnassigned => 'Leave Unassigned';
+
+  @override
+  String idOwnerMismatchFlag(String name) {
+    return 'Name on document doesn’t match $name — check';
+  }
+
+  @override
+  String get idOwnerNameFound =>
+      'A patient name was found on this document. Nothing is assigned until you confirm.';
+
+  @override
+  String get idKeptUnassigned => 'Kept in Unassigned';
+
+  @override
+  String get idMovedToUnassigned => 'Moved to Unassigned';
+
+  @override
+  String get foSavedUnassigned =>
+      'Saved to Unassigned. After it is read, you’ll be asked to confirm whose record it is.';
 
   @override
   String get medDoseStatusTaken => 'Taken';

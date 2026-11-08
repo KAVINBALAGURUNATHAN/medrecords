@@ -19,9 +19,10 @@ import threading
 from dataclasses import dataclass
 from typing import Any, Optional, Sequence, Union
 
-from .schema import REPLY_JSON_SCHEMA, InvalidReply, validate_reply
+from .schema import REPLY_JSON_SCHEMA, TRANSCRIPT_JSON_SCHEMA, InvalidReply, validate_reply
 from .verify import VERIFY_JSON_SCHEMA
 from .field_verify import FIELD_VERIFY_JSON_SCHEMA
+from .classify import CLASSIFY_JSON_SCHEMA
 
 log = logging.getLogger("backend.providers")
 
@@ -90,6 +91,14 @@ class Provider:
     def verify_fields(self, system: str, user_text: str, images: Images) -> dict:
         """Field verification (/v1/verify_fields): same call, the field
         verification schema; checked by app/field_verify.py."""
+        raise NotImplementedError
+
+    def transcribe(self, system: str, user_text: str, images: Images) -> dict:
+        """Developer-only completeness audit (/v1/transcribe): every printed line."""
+        raise NotImplementedError
+
+    def classify(self, system: str, user_text: str, images: Images) -> dict:
+        """Type and printed date only (/v1/classify); checked by app/classify.py."""
         raise NotImplementedError
 
 
@@ -215,8 +224,17 @@ class GeminiProvider(Provider):
     def verify_fields(self, system: str, user_text: str, images: Images) -> dict:
         return self._generate(system, user_text, images, FIELD_VERIFY_JSON_SCHEMA, parse_object)
 
-    def _generate(self, system: str, user_text: str, images: Images, schema: dict, parse) -> dict:
-        with_schema = True
+    def transcribe(self, system: str, user_text: str, images: Images) -> dict:
+        return self._generate(system, user_text, images, TRANSCRIPT_JSON_SCHEMA, parse_object)
+
+    def classify(self, system: str, user_text: str, images: Images) -> dict:
+        # JSON mode without responseJsonSchema from the start: a schema Gemini
+        # rejects costs a whole second request (HTTP 400, then retried).
+        return self._generate(system, user_text, images, CLASSIFY_JSON_SCHEMA, parse_object, use_schema=False)
+
+    def _generate(self, system: str, user_text: str, images: Images, schema: dict, parse,
+                  use_schema: bool = True) -> dict:
+        with_schema = use_schema
         retried_5xx = False
         while True:
             resp = self._post(self._body(system, user_text, images, with_schema, schema))
@@ -290,6 +308,12 @@ class ClaudeProvider(Provider):
     def verify_fields(self, system: str, user_text: str, images: Images) -> dict:
         return self._generate(system, user_text, images, FIELD_VERIFY_JSON_SCHEMA, parse_object)
 
+    def transcribe(self, system: str, user_text: str, images: Images) -> dict:
+        return self._generate(system, user_text, images, TRANSCRIPT_JSON_SCHEMA, parse_object)
+
+    def classify(self, system: str, user_text: str, images: Images) -> dict:
+        return self._generate(system, user_text, images, CLASSIFY_JSON_SCHEMA, parse_object)
+
     def _generate(self, system: str, user_text: str, images: Images, schema: dict, parse) -> dict:
         import anthropic
 
@@ -357,6 +381,8 @@ def build_provider() -> Provider:
             project=os.environ.get("GCP_PROJECT"),
             location=os.environ.get("GCP_LOCATION") or "asia-south1",
             max_output_tokens=int(os.environ.get("GEMINI_MAX_OUTPUT_TOKENS") or 32768),
+            # Seconds to wait for Gemini; the free tier can take over 100 s.
+            timeout=float(os.environ.get("GEMINI_TIMEOUT") or 120),
         )
     if cfg.provider == "claude":
         return ClaudeProvider(

@@ -1,3 +1,4 @@
+import '../../../core/config/app_features.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -108,7 +109,7 @@ class ReminderSync {
     for (final MapEntry(key: id, value: owner) in planOwners.entries) {
       try {
         final doc = await documents.findOwned(id, PersonFilter.ofOwner(owner));
-        if (doc != null) sources[id] = PrescriptionSource(doctor: doc.doctor, date: doc.documentDate);
+        if (doc != null && !AppFeatures.fileOnlyRecords) sources[id] = PrescriptionSource(doctor: doc.doctor, date: doc.documentDate);
       } catch (e) {
         AppLogger.error('reminders_source', e);
       }
@@ -127,7 +128,9 @@ class ReminderSync {
       try {
         final doc = await documents.findOwned(id, PersonFilter.ofOwner(owner));
         if (doc?.followUpDate case final date?) {
-          visits[id] = VisitSource(date: date, time: doc!.followUpTime, doctor: doc.doctor, hospital: doc.hospital);
+          visits[id] = VisitSource(date: date, time: doc!.followUpTime,
+              doctor: AppFeatures.fileOnlyRecords ? null : doc.doctor,
+              hospital: AppFeatures.fileOnlyRecords ? null : doc.hospital);
         }
       } catch (e) {
         AppLogger.error('reminders_visit', e);

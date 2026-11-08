@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:medrecords/app_scope.dart';
@@ -6,6 +8,7 @@ import 'package:medrecords/features/documents/data/document_picker.dart';
 import 'package:medrecords/features/documents/data/local_document_search.dart';
 import 'package:medrecords/features/documents/domain/document_type.dart';
 import 'package:medrecords/features/documents/domain/medical_document.dart';
+import 'package:medrecords/features/documents/presentation/review_document_screen.dart';
 import 'package:medrecords/features/appointments/presentation/appointments_screen.dart';
 import 'package:medrecords/features/emergency/presentation/emergency_card_screen.dart';
 import 'package:medrecords/features/home/presentation/app_navigation_bar.dart';
@@ -120,12 +123,23 @@ Future<void> _settle(WidgetTester tester) async {
   }
 }
 
+/// Review of a newly picked file, as several pages still get straight away
+/// (one file is stored first: see analyze_document_test.dart).
 Future<void> _addRecordFor(WidgetTester tester, FakePicker picker) async {
-  await tester.tap(find.text('Add record').first);
-  await _settle(tester);
-  await tester.tap(find.text('Choose PDF'));
-  await tester.pump();
-  picker.next.complete(PickedDocument.ownedCopy('/cache/synthetic.pdf', DocumentFileKind.pdf));
+  final context = tester.element(find.byType(TimelineScreen));
+  final scope = AppScope.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  unawaited(Navigator.of(context).push<bool>(MaterialPageRoute(
+    fullscreenDialog: true,
+    builder: (_) => ReviewDocumentScreen(
+      document: PickedDocument.ownedCopy('/cache/synthetic.pdf', DocumentFileKind.pdf),
+      initialPerson: scope.activePerson.value,
+      onSaved: (d) async {
+        final message = await savedToMessageFor(scope, d.personId, currentL10n);
+        messenger.showSnackBar(SnackBar(content: Text(message)));
+      },
+    ),
+  )));
   await _settle(tester);
 }
 
@@ -615,7 +629,7 @@ void main() {
       await tester.tap(find.text('Loose report D')); // clear the selection
       await tester.pumpAndSettle();
       await pickKanimozhi();
-      await tester.tap(find.text('Confirm identity despite mismatch'));
+      await tester.tap(find.text('Move to Kanimozhi anyway'));
       await tester.pumpAndSettle();
       expect(env.docs.assignments, isEmpty, reason: 'second step still to come');
       await tester.tap(find.text("Yes, it is Kanimozhi's record"));
@@ -670,12 +684,7 @@ void main() {
           size: const Size(360, 2400),
           locale: AppLanguages.tamil,
         );
-        await tester.tap(find.byType(FloatingActionButton));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text(lookupAppLocalizations(AppLanguages.tamil).addRecordChoosePdf));
-        await tester.pump();
-        picker.next.complete(PickedDocument.ownedCopy('/cache/synthetic.pdf', DocumentFileKind.pdf));
-        await _settle(tester);
+        await _addRecordFor(tester, picker);
         expect(tester.takeException(), isNull);
         expect(find.text('இது யாருக்கு?'), findsOneWidget);
         await tester.tap(find.textContaining('கனிமொழி செல்வராஜ்'));
@@ -684,6 +693,42 @@ void main() {
         expect(find.text('யாருக்கு: கனிமொழி செல்வராஜ்'), findsOneWidget);
       });
     }
+  });
+
+  group('one new file is stored first', () {
+    Future<void> upload(WidgetTester tester, FakePicker picker) async {
+      await tester.tap(find.byType(FloatingActionButton));
+      await _settle(tester);
+      await tester.tap(find.text('Choose PDF'));
+      await tester.pump();
+      picker.next.complete(PickedDocument.ownedCopy('/cache/synthetic.pdf', DocumentFileKind.pdf));
+      await _settle(tester);
+    }
+
+    testWidgets("under the active person, so it shows in that person's list", (tester) async {
+      final picker = FakePicker();
+      final active = ActivePerson.inMemory();
+      await active.select(const PersonFilter.person(1));
+      final env = await _pump(tester, home: const TimelineScreen(), active: active, picker: picker);
+
+      await upload(tester, picker);
+
+      expect(env.docs.imports.single.personId, 1);
+      expect(find.textContaining("Saved to Kanimozhi's records"), findsOneWidget);
+      expect(find.byType(ReviewDocumentScreen), findsNothing);
+    });
+
+    testWidgets('unassigned when no one person is active', (tester) async {
+      final picker = FakePicker();
+      final active = ActivePerson.inMemory();
+      await active.select(PersonFilter.unassigned);
+      final env = await _pump(tester, home: const TimelineScreen(), active: active, picker: picker);
+
+      await upload(tester, picker);
+
+      expect(env.docs.imports.single.personId, isNull);
+      expect(find.textContaining('not assigned to anyone yet'), findsOneWidget);
+    });
   });
 
   testWidgets('savedToMessage names the person or says it is unassigned', (tester) async {

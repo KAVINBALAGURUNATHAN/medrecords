@@ -1,3 +1,4 @@
+import '../../../core/config/app_features.dart';
 import 'dart:async';
 
 import '../domain/document_query.dart';
@@ -33,7 +34,7 @@ class LocalDocumentSearch implements DocumentSearch {
 
   Future<List<MedicalDocument>> _filter(List<MedicalDocument> all, DocumentQuery query) async {
     final hits = <String, Set<int>>{};
-    for (final term in query.terms) {
+    for (final term in AppFeatures.fileOnlyRecords ? const <String>[] : query.terms) {
       hits[term] ??= await _documents.idsWithExtractedTextContaining(term, person: query.person);
     }
     return [

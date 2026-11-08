@@ -631,7 +631,7 @@ class DischargeSummaryDetails {
 /// FieldRelevanceClassifier). Stored as a discharge_items row of kind
 /// [dbKind] (label in item_text, value in detail), for any document type.
 class OtherDetail {
-  const OtherDetail({required this.label, required this.value, this.page});
+  const OtherDetail({required this.label, required this.value, this.page, this.section});
 
   /// discharge_items.kind of these rows. Not a [DischargeItemKind]: the
   /// discharge details never read them.
@@ -642,6 +642,10 @@ class OtherDetail {
 
   /// The value as printed ("B+").
   final String value;
+
+  /// The printed heading it sits under, when known. Stored in
+  /// discharge_items.qualifier.
+  final String? section;
 
   /// Page of the original (1-based), when known.
   final int? page;

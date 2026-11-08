@@ -1,3 +1,8 @@
+import '../../../core/config/app_features.dart';
+import '../domain/document_pages.dart';
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
 import '../../../app_scope.dart';
@@ -6,16 +11,22 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/confirmation_dialog.dart';
 import '../data/document_picker.dart';
 import '../../people/presentation/active_person_widgets.dart';
+import '../../people/domain/patient_identity.dart';
 import '../domain/document_repository.dart';
+import '../domain/document_type.dart';
+import '../domain/medical_details.dart';
 import '../domain/medical_document.dart';
+import '../domain/verification_status.dart';
 import '../../../l10n/l10n.dart';
+import 'document_details_screen.dart';
 import 'pages_screen.dart';
 import 'review_document_screen.dart';
 
-/// Add Medical Record: choose a source, pick the file, review, save.
-/// The record is for the app's active person (the review screen asks
-/// "Who is this for?" when everyone is shown). After saving, a message says
-/// whose records it went to. Resolves to true if a record was saved.
+/// Add Medical Record: choose a source and pick the file. One file is stored
+/// at once and its record offers Analyze; several pages go through review
+/// first. The record is for the app's active person (review asks "Who is
+/// this for?" when everyone is shown). After saving, a message says whose
+/// records it went to. Resolves to true if a record was saved.
 Future<bool> startAddRecordFlow(BuildContext context) async {
   final scope = AppScope.of(context);
   final picker = scope.picker;
@@ -76,6 +87,21 @@ Future<bool> startAddRecordFlow(BuildContext context) async {
       if (combined == null || combined.isEmpty || !context.mounted) return false;
       pages = combined;
     }
+    // Nothing is read: the pages are stored as one record, and the list shows it.
+    if (AppFeatures.fileOnlyRecords) return await storeRecordFile(context, pages) != null;
+    // One file: stored now; the record then offers Analyze. Several pages are
+    // read straight away, because repeated pages and pages of different
+    // documents can only be sorted out before they are stored together.
+    if (pages.length == 1) {
+      final stored = await storeRecordFile(context, pages);
+      if (stored == null) return false;
+      // Opened at once: the record list may be showing categories, where a
+      // new record would be out of sight, and its Analyze action with it.
+      if (context.mounted) {
+        await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => DocumentDetailsScreen(document: stored)));
+      }
+      return true;
+    }
     List<PickedDocument>? separate;
     MedicalDocument? record;
     final saved = await Navigator.of(context).push<bool>(
@@ -97,6 +123,99 @@ Future<bool> startAddRecordFlow(BuildContext context) async {
     }
     if (separate case final list? when context.mounted) return _reviewSeparately(context, list);
     return saved ?? false;
+  }
+}
+
+/// Stores [pages] encrypted as one record with no details yet. File-only: it
+/// is ALWAYS saved Unassigned; the app's selected (active) person is never
+/// used as whose record it is. Once the printed patient name is read in the
+/// background, the record asks the user to confirm the family member
+/// (nothing is assigned without that tap). Otherwise (the older flow): for
+/// the active person, with the real check at Analyze against the name read
+/// from the document. [announce] says where it was saved. The temporary
+/// copies are discarded.
+Future<MedicalDocument?> storeRecordFile(BuildContext context, List<PickedDocument> pages, {bool announce = true}) async {
+  final scope = AppScope.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  final int? personId = AppFeatures.fileOnlyRecords ? null : scope.activePerson.value.personId;
+  var shared = false;
+  try {
+    while (true) {
+      try {
+        final processing = scope.processing;
+        final hashes = processing == null ? const <String>[] : [for (final p in pages) await processing.fingerprint(p.path)];
+        final hash = hashes.isEmpty ? null : (hashes.length == 1 ? hashes.single : combinedPagesHash(hashes));
+        final documents = scope.documents;
+        final metadata = NewDocumentMetadata(
+            type: DocumentType.other,
+            title: DocumentType.other.label,
+            extractionSource: ExtractionSource.manual,
+            contentHash: hash,
+            personId: personId,
+            identity: IdentityResolution(
+              personId == null ? IdentityDecision.autoUnassigned : IdentityDecision.manualEntry,
+              personId: personId,
+            ),
+            sharedFileConfirmed: shared,
+            // File-only: waits for background reading of its type and date.
+            verificationStatus: AppFeatures.fileOnlyRecords ? DocumentVerificationStatus.pending : null,
+        );
+        final saved = pages.length > 1 && documents is DocumentPagesRepository
+            ? await (documents as DocumentPagesRepository).importPages(
+                pages: [
+                  for (final (i, p) in pages.indexed)
+                    NewPage(sourcePath: p.path, contentHash: i < hashes.length ? hashes[i] : null),
+                ],
+                metadata: metadata,
+              )
+            : await documents.importDocument(sourcePath: pages.first.path, metadata: metadata);
+        // Type and date are read in the background (once agreed).
+        if (AppFeatures.fileOnlyRecords) unawaited(scope.documentReading?.run());
+        if (announce) {
+          final l = currentL10n;
+          final message = await savedToMessageFor(scope, saved.personId, l);
+          messenger.showSnackBar(
+            SnackBar(content: Text(AppFeatures.fileOnlyRecords ? l.foSavedUnassigned : '$message ${l.anzSavedHint}')),
+          );
+        }
+        return saved;
+      } on DuplicateDocumentException catch (e) {
+        if (!context.mounted) return null;
+        if (e.samePerson) {
+          await showErrorDialog(context, title: context.l10n.dupAlreadySavedTitle, canRetry: false);
+          return null;
+        }
+        shared = await showConfirmationDialog(
+          context,
+          title: context.l10n.rvDuplicateTitle,
+          message: context.l10n.anzSavedForOther,
+          confirmLabel: context.l10n.rvAddAnyway,
+        );
+        if (!shared) return null;
+      } on UnsupportedDocumentFormatException {
+        if (!context.mounted) return null;
+        await showErrorDialog(
+          context,
+          title: context.l10n.addRecordImportFailed,
+          message: context.l10n.addRecordUnsupportedFormat,
+          canRetry: false,
+        );
+        return null;
+      } catch (e) {
+        AppLogger.error('document_store', e);
+        if (!context.mounted) return null;
+        final retry = await showErrorDialog(
+          context,
+          title: context.l10n.addRecordImportFailed,
+          message: e is FileSystemException ? context.l10n.rvSaveStorageFailed : context.l10n.rvNotSavedTryAgain,
+        );
+        if (!retry) return null;
+      }
+    }
+  } finally {
+    for (final p in pages) {
+      await scope.picker.discard(p);
+    }
   }
 }
 

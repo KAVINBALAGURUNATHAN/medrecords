@@ -8,6 +8,7 @@ import '../../../core/security/app_logger.dart';
 import '../domain/cloud_document_reader.dart';
 import '../domain/llm_client.dart';
 import '../domain/verification/field_verification.dart';
+import '../domain/verification/independent_pages.dart';
 import '../../../l10n/l10n.dart';
 
 /// [CloudDocumentReader] over the app's own cloud AI service:
@@ -25,15 +26,18 @@ import '../../../l10n/l10n.dart';
 ///
 /// Error messages are fixed, safe strings: response bodies, document text,
 /// images, replies and the token are never logged or shown.
-class BackendCloudDocumentReader implements CloudDocumentReader, FieldVerifier {
+class BackendCloudDocumentReader implements CloudDocumentReader, FieldVerifier, TranscriptReader, TypeDateReader {
   BackendCloudDocumentReader({
     required String baseUrl,
     required String appToken,
     http.Client? httpClient,
     this.timeout = const Duration(seconds: 120),
+    this.typeDateTimeout = const Duration(seconds: 300),
   })  : _endpoint = Uri.parse('${baseUrl.trim().replaceFirst(RegExp(r'/+$'), '')}/v1/extract'),
         _health = Uri.parse('${baseUrl.trim().replaceFirst(RegExp(r'/+$'), '')}/healthz'),
         _fields = Uri.parse('${baseUrl.trim().replaceFirst(RegExp(r'/+$'), '')}/v1/verify_fields'),
+        _transcribe = Uri.parse('${baseUrl.trim().replaceFirst(RegExp(r'/+$'), '')}/v1/transcribe'),
+        _classify = Uri.parse('${baseUrl.trim().replaceFirst(RegExp(r'/+$'), '')}/v1/classify'),
         _token = appToken,
         _http = httpClient ?? http.Client();
 
@@ -48,9 +52,15 @@ class BackendCloudDocumentReader implements CloudDocumentReader, FieldVerifier {
   final Uri _endpoint;
   final Uri _health;
   final Uri _fields;
+  final Uri _transcribe;
+  final Uri _classify;
   final String _token;
   final http.Client _http;
   final Duration timeout;
+
+  /// Background type-and-date reading: nobody is waiting on a screen, and a
+  /// slow free-tier answer is still worth keeping.
+  final Duration typeDateTimeout;
 
   @override
   Future<CloudReadResult> readText(String text) async {
@@ -105,6 +115,40 @@ class BackendCloudDocumentReader implements CloudDocumentReader, FieldVerifier {
     }
   }
 
+  /// Only the document type and printed date of up to six page images
+  /// (POST /v1/classify), for background reading.
+  @override
+  Future<CloudReadResult> readTypeAndDate(List<CloudPage> pages) async {
+    if (pages.isEmpty) throw LlmException(currentL10n.rvCloudNoPages);
+    if (pages.length > maxPages) throw LlmException(currentL10n.rvCloudTooManyPages);
+    var total = 0;
+    for (final p in pages) {
+      if (!supportedImageTypes.contains(p.mimeType)) throw LlmException(currentL10n.rvCloudImageKind);
+      total += p.bytes.length;
+    }
+    if (total > maxImageBytes) throw LlmException(currentL10n.rvCloudPagesTooLarge);
+    return _send({
+      'type': 'image',
+      'images': [
+        for (final p in pages) {'mime_type': p.mimeType, 'data': base64Encode(p.bytes)},
+      ],
+    }, endpoint: _classify, timeout: typeDateTimeout);
+  }
+
+  /// DEVELOPER ONLY: every printed line of up to six pages, kept apart from
+  /// the extraction (POST /v1/transcribe).
+  @override
+  Future<CloudReadResult> transcribe(List<CloudPage> pages) {
+    if (pages.isEmpty) throw LlmException(currentL10n.rvCloudNoPages);
+    if (pages.length > maxPages) throw LlmException(currentL10n.rvCloudTooManyPages);
+    return _send({
+      'type': 'image',
+      'images': [
+        for (final p in pages) {'mime_type': p.mimeType, 'data': base64Encode(p.bytes)},
+      ],
+    }, endpoint: _transcribe);
+  }
+
   /// Rule-first verification of some fields (POST /v1/verify_fields):
   /// the fields with their evidence and, for photos, the page images.
   @override
@@ -134,7 +178,7 @@ class BackendCloudDocumentReader implements CloudDocumentReader, FieldVerifier {
     }
   }
 
-  Future<CloudReadResult> _send(Map<String, Object?> input, {Uri? endpoint}) async {
+  Future<CloudReadResult> _send(Map<String, Object?> input, {Uri? endpoint, Duration? timeout}) async {
     final http.Response response;
     try {
       response = await _http
@@ -146,7 +190,7 @@ class BackendCloudDocumentReader implements CloudDocumentReader, FieldVerifier {
             },
             body: jsonEncode({'schema_version': 1, 'input': input}),
           )
-          .timeout(timeout);
+          .timeout(timeout ?? this.timeout);
     } on TimeoutException {
       throw const LlmException('Cloud AI took too long to answer. Please try again later');
     } catch (e) {

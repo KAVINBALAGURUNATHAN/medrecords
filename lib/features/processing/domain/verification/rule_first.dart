@@ -578,6 +578,16 @@ class RuleFirstVerification {
     );
   }
 
+  /// [r] with [d] applied to one field (independent reconciliation; the
+  /// decision comes from the app's own comparison). [auto]: a discovery with
+  /// enough evidence goes in as a value, not a suggestion. Null when the
+  /// suggestion cannot be placed.
+  ExtractedRecord? applyDecision(ExtractedRecord r, FieldAssessment a, VerificationDecision d, String? suggestion,
+          {bool auto = false}) =>
+      _applyOne(r, a, d, suggestion, auto: auto);
+
+  static String suggestionReason(String v) => _suggestReason(v);
+
   static String get _checkReason => currentL10n.rfCheckReason;
   static String _suggestReason(String v) => currentL10n.rfSuggestionReason(v);
   static String get _foundReason => currentL10n.rfFoundReason;
@@ -603,14 +613,16 @@ class RuleFirstVerification {
 
   /// [r] with decision [d] applied to field [a]; null when a suggestion
   /// cannot be placed.
-  ExtractedRecord? _applyOne(ExtractedRecord r, FieldAssessment a, VerificationDecision d, String? suggestion) {
+  ExtractedRecord? _applyOne(ExtractedRecord r, FieldAssessment a, VerificationDecision d, String? suggestion,
+      {bool auto = false}) {
     ExtractedField<String> text(ExtractedField<String> f) => switch (d) {
           VerificationDecision.confirmed => f.value == null ? f : ExtractedField.found(f.value!, confidence: f.confidence),
           VerificationDecision.correctionSuggested => ExtractedField.uncertain(f.value!,
               reason: _suggestReason(suggestion!), alternative: suggestion, alternativeSource: SuggestionSource.cloud),
           VerificationDecision.insufficientEvidence =>
             f.value == null ? f : ExtractedField.uncertain(f.value!, reason: f.reason ?? _checkReason),
-          VerificationDecision.missingValueFound => ExtractedField.suggestedOnly(suggestion!, reason: _foundReason),
+          VerificationDecision.missingValueFound =>
+            auto ? ExtractedField.found(suggestion!) : ExtractedField.suggestedOnly(suggestion!, reason: _foundReason),
         };
     ExtractedField<DateTime>? date(ExtractedField<DateTime> f) {
       final s = suggestion == null ? null : _parseDate(suggestion);
@@ -622,7 +634,11 @@ class RuleFirstVerification {
                 reason: _suggestReason(_dmy(s)), alternative: s, alternativeSource: SuggestionSource.cloud),
         VerificationDecision.insufficientEvidence =>
           f.value == null ? f : ExtractedField.uncertain(f.value!, reason: f.reason ?? _checkReason),
-        VerificationDecision.missingValueFound => s == null ? null : ExtractedField.suggestedOnly(s, reason: _foundReason),
+        VerificationDecision.missingValueFound => s == null
+            ? null
+            : auto
+                ? ExtractedField.found(s)
+                : ExtractedField.suggestedOnly(s, reason: _foundReason),
       };
     }
 
@@ -672,12 +688,13 @@ class RuleFirstVerification {
       final f = date(_dsDate(n));
       return f == null ? null : r.copyWith(discharge: with_(dt: f));
     }
-    if (k.startsWith('discharge.')) return _applyItem(r, a, d, suggestion);
-    if (k.startsWith('lab:')) return _applyLab(r, a, d, suggestion);
+    if (k.startsWith('discharge.')) return _applyItem(r, a, d, suggestion, auto: auto);
+    if (k.startsWith('lab:')) return _applyLab(r, a, d, suggestion, auto: auto);
     return r;
   }
 
-  ExtractedRecord? _applyItem(ExtractedRecord r, FieldAssessment a, VerificationDecision d, String? suggestion) {
+  ExtractedRecord? _applyItem(ExtractedRecord r, FieldAssessment a, VerificationDecision d, String? suggestion,
+      {bool auto = false}) {
     final m = RegExp(r'^discharge\.(\w+)#(\d+)\.(text|detail|date)$').firstMatch(a.key);
     final kind = DischargeItemKind.fromDb(m?[1]);
     if (m == null || kind == null) return null;
@@ -717,13 +734,28 @@ class RuleFirstVerification {
               text: part == 'text' ? l : _kindLabel(kind),
               detail: part == 'detail' ? l : null,
             ),
-            uncertainReason: _foundReason,
-            suggested: true,
+            uncertainReason: auto ? null : _foundReason,
+            suggested: !auto,
           ),
       ]);
     }
     final item = items[at];
     final v = item.value;
+    if (auto && d == VerificationDecision.missingValueFound) {
+      // The row's empty part, from the same printed row.
+      items[at] = item.withValue(
+        DischargeItem(
+          kind: v.kind,
+          text: v.text,
+          detail: part == 'detail' ? suggestion : v.detail,
+          date: part == 'date' ? DateTime.tryParse(suggestion ?? '') ?? v.date : v.date,
+          stage: v.stage,
+          page: v.page,
+        ),
+        uncertainReason: item.uncertainReason,
+      );
+      return withItems(items);
+    }
     switch (d) {
       case VerificationDecision.confirmed:
         items[at] = ExtractedItem(v, alternatives: item.alternatives, alternativeSource: item.alternativeSource);
@@ -742,7 +774,8 @@ class RuleFirstVerification {
     return withItems(items);
   }
 
-  ExtractedRecord? _applyLab(ExtractedRecord r, FieldAssessment a, VerificationDecision d, String? suggestion) {
+  ExtractedRecord? _applyLab(ExtractedRecord r, FieldAssessment a, VerificationDecision d, String? suggestion,
+      {bool auto = false}) {
     final labs = [...r.labResults];
     final keys = FieldKeys.labRowKeys(labs.map((l) => l.value.testName));
     final dot = a.key.lastIndexOf('.');
@@ -750,6 +783,22 @@ class RuleFirstVerification {
     if (i < 0) return null;
     final part = a.key.substring(dot + 1);
     final item = labs[i];
+    if (auto && d == VerificationDecision.missingValueFound) {
+      final v = item.value;
+      labs[i] = item.withValue(
+        LabResult(
+          testName: v.testName,
+          value: part == 'value' ? suggestion : v.value,
+          unit: part == 'unit' ? suggestion : v.unit,
+          referenceRange: part == 'range' ? suggestion : v.referenceRange,
+          flag: v.flag,
+          method: part == 'method' ? suggestion : v.method,
+          page: v.page,
+        ),
+        uncertainReason: item.uncertainReason,
+      );
+      return r.copyWith(labResults: labs);
+    }
     switch (d) {
       case VerificationDecision.confirmed:
         // The row stays to check until both its result and unit are
@@ -863,12 +912,23 @@ ExtractedRecord acceptAllSuggestions(ExtractedRecord r) {
                 testName: l.value.testName,
                 value: l.alternatives['value'] ?? l.value.value,
                 unit: l.alternatives['unit'] ?? l.value.unit,
-                referenceRange: l.value.referenceRange,
+                referenceRange: l.alternatives['range'] ?? l.value.referenceRange,
                 flag: l.value.flag,
-                method: l.value.method,
+                method: l.alternatives['method'] ?? l.value.method,
                 page: l.value.page,
               ))
-            : l,
+            : l.suggested
+                ? ExtractedItem(l.value)
+                : l,
+    ],
+    medicines: [for (final m in r.medicines) m.suggested ? ExtractedItem(m.value) : m],
+    otherDetails: [
+      for (final o in r.otherDetails)
+        o.alternativeSource == SuggestionSource.cloud && o.alternatives['value'] != null
+            ? ExtractedItem(OtherDetail(label: o.value.label, value: o.alternatives['value']!, section: o.value.section, page: o.value.page))
+            : o.suggested
+                ? ExtractedItem(o.value)
+                : o,
     ],
     discharge: ExtractedDischarge(
       admissionDate: f(d.admissionDate),
@@ -889,6 +949,9 @@ ExtractedRecord acceptAllSuggestions(ExtractedRecord r) {
 /// [r] as the review screen shows it before the user decides anything:
 /// suggested rows not yet confirmed are not values (benchmark scoring).
 ExtractedRecord withoutPendingSuggestions(ExtractedRecord r) => r.copyWith(
+      labResults: [for (final l in r.labResults) if (!l.suggested) l],
+      medicines: [for (final m in r.medicines) if (!m.suggested) m],
+      otherDetails: [for (final o in r.otherDetails) if (!o.suggested) o],
       discharge: r.discharge.mapText((t) => t, items: [for (final i in r.discharge.items) if (!i.suggested) i]),
     );
 

@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from app import main, prompt
+from app import main, prompt, schema
 from app.providers import ModelError, Provider, RateLimited, parse_reply
 
 TOKEN = "test-token-123"
@@ -380,3 +380,43 @@ def test_a_reply_with_discharge_sections_passes_with_boxes_cleaned(fake, client)
     r = client.post("/v1/extract", json={"schema_version": 1, "input": {"type": "text", "text": "x"}}, headers=AUTH)
     assert r.status_code == 200
     assert r.json()["reply"]["discharge"]["items"][0]["detail"] == "Grade II MR"
+
+
+# ---------------------------------------------------------------- open discovery and transcript
+
+
+def test_reply_schema_has_an_open_discovery_list_and_stays_optional():
+    props = schema.REPLY_JSON_SCHEMA["properties"]
+    item = props["discovered_fields"]["items"]["properties"]
+    assert "discovered_fields" not in schema.REPLY_JSON_SCHEMA["required"]
+    assert item["label"]["type"] == ["string", "null"], "an unlabelled discovery has no label"
+    assert item["category"]["enum"] == ["labelled", "unlabelled", "heading"]
+    assert {"section", "date", "page", "evidence"} <= set(item)
+    assert '"discovered_fields": [{' in prompt.SCHEMA_DESCRIPTION
+    assert "you are not limited to the named fields" in prompt.SYSTEM_PROMPT
+    assert "Never list hospital identifiers" in prompt.SYSTEM_PROMPT
+
+
+def test_extraction_prompt_never_mentions_existing_values():
+    text = (prompt.SYSTEM_PROMPT + prompt.SCHEMA_DESCRIPTION).lower()
+    assert "existing_value" not in text and "existing value" not in text
+
+
+# SHA-256 of lower-cased words from real documents (names, hospitals, an
+# identifier): the test must not hold the real values themselves.
+_REAL_WORD_HASHES = {
+    "452f77c7cd8f6e2c9fa08e81c398d5278b623eb78c6ec27bfb9e52b57ffae473",
+    "19404ce9e897c60dde098e25d85dece4f4a6f36b4cc58d805f582d9cea14e6eb",
+    "d82522a21faca18db4daae78f23831601d0770b8b0089f7e7a4591862cf810c7",
+    "8d3aa1a6f227d714692a9d5a7fbbda496fb09f17f7207a11ffd0a4cca6cf35b7",
+    "34efec25bba49b05cf76afd660e9cc4a844d676110f5bd6df102a4481758e061",
+}
+
+
+def test_prompt_examples_are_synthetic():
+    import hashlib
+    import re
+
+    words = set(re.findall(r"[a-z0-9]+", prompt.SYSTEM_PROMPT.lower()))
+    found = {hashlib.sha256(w.encode()).hexdigest() for w in words} & _REAL_WORD_HASHES
+    assert not found

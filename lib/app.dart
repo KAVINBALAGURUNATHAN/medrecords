@@ -6,6 +6,7 @@ import 'features/onboarding/application/onboarding_settings.dart';
 import 'features/onboarding/presentation/onboarding_gate.dart';
 import 'core/config/app_features.dart';
 import 'features/processing/application/cloud_check_settings.dart';
+import 'features/processing/application/document_reading_consent.dart';
 import 'features/processing/presentation/cloud_check_consent.dart';
 import 'features/security/application/app_lock_controller.dart';
 import 'features/security/presentation/lock_screen.dart';
@@ -14,7 +15,14 @@ import 'features/home/presentation/home_shell.dart';
 import 'l10n/l10n.dart';
 
 class MedRecordsApp extends StatelessWidget {
-  const MedRecordsApp({super.key, this.lock, this.onboarding, this.cloudCheck, this.cloudCheckIsUpdate = false});
+  const MedRecordsApp({
+    super.key,
+    this.lock,
+    this.onboarding,
+    this.cloudCheck,
+    this.readingConsent,
+    this.cloudCheckIsUpdate = false,
+  });
 
   /// Optional app lock. It wraps the navigator (MaterialApp.builder), so it
   /// covers every route, including the import flow opened by a share.
@@ -27,6 +35,10 @@ class MedRecordsApp extends StatelessWidget {
   /// it (tests, builds without the cloud service).
   final CloudCheckSettings? cloudCheck;
   final bool cloudCheckIsUpdate;
+
+  /// File-only records: "Read type and date with AI?" (asked once, after
+  /// onboarding). Null skips it (tests).
+  final DocumentReadingConsent? readingConsent;
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +54,16 @@ class MedRecordsApp extends StatelessWidget {
     // Records (timeline), Appointments, Medicines and More.
     const shell = IncomingShareHandler(child: HomeShell());
     final check = cloudCheck;
-    final home = check == null
+    final reading = readingConsent;
+    final home = AppFeatures.fileOnlyRecords
+        ? (reading == null
+            ? shell
+            : DocumentReadingConsentGate(
+                consent: reading,
+                cloudAvailable: AppFeatures.cloudReadingAvailable,
+                child: shell,
+              ))
+        : check == null
         ? shell
         : CloudCheckConsentGate(
             settings: check,

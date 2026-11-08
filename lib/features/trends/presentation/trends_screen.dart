@@ -1,3 +1,4 @@
+import '../../../core/config/app_features.dart';
 import 'package:flutter/material.dart';
 
 import '../../../app_scope.dart';
@@ -175,6 +176,14 @@ class _TrendsScreenState extends State<TrendsScreen> with ActivePersonState {
   @override
   Widget build(BuildContext context) {
     final scope = AppScope.of(context);
+    if (AppFeatures.fileOnlyRecords) {
+      return Scaffold(
+        appBar: AppBar(title: Text(context.l10n.trendsTitle)),
+        body: scope.doseLog == null || scope.medicines == null
+            ? Center(child: Text(context.l10n.trendsMedicinesTakenTab))
+            : const MedicinesTakenView(),
+      );
+    }
     if (scope.doseLog == null || scope.medicines == null) {
       return Scaffold(appBar: AppBar(title: Text(context.l10n.trendsTitle)), body: _labBody(context));
     }

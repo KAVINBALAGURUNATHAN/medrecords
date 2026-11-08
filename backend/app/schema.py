@@ -91,6 +91,8 @@ _OPT_BOX = {"evidence_box": EVIDENCE_BOX_SCHEMA}
 
 _FIELD = _obj({"status": _STATUS, "value": _NSTR, "evidence": _NSTR, **_OPT_BOX}, optional=("evidence_box",))
 
+DISCOVERED_CATEGORIES = ["labelled", "unlabelled", "heading"]
+
 DISCHARGE_F_FIELDS = [
     "admission_date", "discharge_date", "ward", "consultant", "brief_history", "presenting_complaints",
     "past_history", "examination", "hospital_course", "condition_at_discharge", "advice",
@@ -159,11 +161,13 @@ REPLY_JSON_SCHEMA: dict[str, Any] = _obj(
                     "unit": _NSTR,
                     "reference_range": _NSTR,
                     "method": _NSTR,
+                    # The date printed for this row or column, when a table has several.
+                    "result_date": _NSTR,
                     "evidence": _STR,
                     "status": _ITEM_STATUS,
                     **_OPT_BOX,
                 },
-                optional=("evidence_box",),
+                optional=("evidence_box", "result_date"),
             ),
         },
         "imaging": {
@@ -184,8 +188,38 @@ REPLY_JSON_SCHEMA: dict[str, Any] = _obj(
         # heading and the discharge-summary sections.
         "title": _FIELD,
         "discharge": DISCHARGE_SCHEMA,
+        # Optional and open: anything else printed, under its own printed label.
+        # New kinds of information need no new field here or in the database.
+        "discovered_fields": {
+            "type": "array",
+            "items": _obj(
+                {
+                    "label": _NSTR,
+                    "value": _STR,
+                    "section": _NSTR,
+                    "category": {"type": "string", "enum": DISCOVERED_CATEGORIES},
+                    "date": _NSTR,
+                    "page": {"type": ["integer", "null"]},
+                    "evidence": _STR,
+                    "status": _ITEM_STATUS,
+                    **_OPT_BOX,
+                },
+                optional=("evidence_box",),
+            ),
+        },
     },
-    optional=tuple(OPTIONAL_F_FIELDS) + ("title", "discharge"),
+    optional=tuple(OPTIONAL_F_FIELDS) + ("title", "discharge", "discovered_fields"),
+)
+
+
+# Developer-only completeness audit (POST /v1/transcribe).
+TRANSCRIPT_JSON_SCHEMA: dict[str, Any] = _obj(
+    {
+        "pages": {
+            "type": "array",
+            "items": _obj({"page": {"type": "integer"}, "lines": {"type": "array", "items": _STR}}),
+        }
+    }
 )
 
 

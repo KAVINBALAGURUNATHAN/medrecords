@@ -1392,8 +1392,8 @@ G2 60-89
       expect(find.textContaining('TESTA'), findsWidgets);
       expect(find.text('Selected: Sample Mother (Mother)'), findsOneWidget);
       expect(saveButton(tester).onPressed, isNull);
-      expect(find.textContaining('anyway'), findsNothing);
-      for (final label in ['Choose another patient', 'Add family member', 'Cancel import', 'Confirm identity despite mismatch']) {
+      expect(find.textContaining('Save anyway'), findsNothing);
+      for (final label in ['Assign to another family member', 'Add family member', 'Cancel import', 'Keep it for Sample Mother anyway']) {
         expect(find.text(label), findsOneWidget, reason: label);
       }
       // "Save file only" is held back too.
@@ -1405,7 +1405,7 @@ G2 60-89
     testWidgets('choose another patient: matching members first with "Name matches"; the check runs again',
         (tester) async {
       final h = await pumpMismatch(tester);
-      await tester.tap(find.text('Choose another patient'));
+      await tester.tap(find.text('Assign to another family member'));
       await tester.pumpAndSettle();
       final tiles = find.descendant(of: find.byType(BottomSheet), matching: find.byType(ListTile));
       expect(find.descendant(of: tiles.first, matching: find.text('Testa')), findsOneWidget, reason: 'candidate first');
@@ -1425,7 +1425,7 @@ G2 60-89
 
     testWidgets('choosing another member who also mismatches keeps Save disabled', (tester) async {
       final h = await pumpMismatch(tester);
-      await tester.tap(find.text('Choose another patient'));
+      await tester.tap(find.text('Assign to another family member'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Sample Son (Son)'));
       await tester.pumpAndSettle();
@@ -1467,14 +1467,14 @@ G2 60-89
 
     testWidgets('confirm despite mismatch takes two explicit steps', (tester) async {
       final h = await pumpMismatch(tester);
-      await tester.tap(find.text('Confirm identity despite mismatch'));
+      await tester.tap(find.text('Keep it for Sample Mother anyway'));
       await tester.pumpAndSettle();
       expect(find.text('Save under Sample Mother?'), findsOneWidget);
       await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Cancel')));
       await tester.pumpAndSettle();
       expect(saveButton(tester).onPressed, isNull, reason: 'backing out changes nothing');
 
-      await tester.tap(find.text('Confirm identity despite mismatch'));
+      await tester.tap(find.text('Keep it for Sample Mother anyway'));
       await tester.pumpAndSettle();
       await tester.tap(find.text("Yes, it is Sample Mother's record"));
       await tester.pumpAndSettle();
@@ -1707,7 +1707,7 @@ G2 60-89
         await tester.pumpAndSettle();
         expect(find.byKey(const ValueKey('identityMismatch')), findsOneWidget);
         expect(saveButton(tester).onPressed, isNull);
-        await tester.tap(find.text('Confirm identity despite mismatch'));
+        await tester.tap(find.text('Keep it for Sample Son anyway'));
         await tester.pumpAndSettle();
         await tester.tap(find.text("Yes, it is Sample Son's record"));
         await tester.pumpAndSettle();
@@ -1784,7 +1784,7 @@ G2 60-89
       final save = find.widgetWithText(PrimaryButton, 'Save changes');
       expect(tester.widget<PrimaryButton>(save).onPressed, isNull);
 
-      await tester.tap(find.text('Confirm identity despite mismatch'));
+      await tester.tap(find.text('Keep it for Sample Mother anyway'));
       await tester.pumpAndSettle();
       await tester.tap(find.text("Yes, it is Sample Mother's record"));
       await tester.pumpAndSettle();

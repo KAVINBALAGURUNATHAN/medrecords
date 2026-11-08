@@ -1,11 +1,16 @@
+import 'dart:async';
+
+import '../../../core/config/app_features.dart';
 import '../../processing/presentation/debug/hybrid_debugger_screen.dart';
 import '../domain/cloud_check_records.dart';
+import 'analyze_document_flow.dart';
 import 'cloud_check_panel.dart';
 import '../domain/field_review.dart';
 import 'field_review_card.dart';
 import 'package:flutter/material.dart';
 
 import '../../../app_scope.dart';
+import '../../processing/application/document_reading_job.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/security/app_logger.dart';
 import '../../../core/utils/date_format.dart';
@@ -94,10 +99,29 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
   /// is loaded once when the screen opens.
   Future<void>? _fullRecord;
 
+  /// File-only: the background reading of type and date, followed so the
+  /// header shows them as soon as they are read.
+  DocumentReadingJob? _reading;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _fullRecord ??= _loadFullRecord();
+    final job = AppFeatures.fileOnlyRecords ? AppScope.of(context).documentReading : null;
+    if (job != _reading) {
+      _reading?.removeListener(_readingChanged);
+      _reading = job?..addListener(_readingChanged);
+    }
+  }
+
+  @override
+  void dispose() {
+    _reading?.removeListener(_readingChanged);
+    super.dispose();
+  }
+
+  void _readingChanged() {
+    if (DocumentReadingJob.waiting(_doc)) unawaited(_loadFullRecord());
   }
 
   Future<void> _loadFullRecord() async {
@@ -137,7 +161,10 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
       context,
       repository: people,
       current: PersonFilter.forDocument(_doc),
+      // Matching members are only suggested; the printed name is shown so
+      // the user can check it. Nothing is chosen for them.
       documentName: _doc.patientName,
+      confirming: AppFeatures.fileOnlyRecords && _doc.patientName != null,
     );
     if (choice == null || !mounted || choice.personId == _doc.personId) return;
     final everyone = await people.watchAll().first;
@@ -228,8 +255,31 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
     ));
   }
 
+  Widget _fileOnlyBody(MedicalDocument doc) => ListView(
+        padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.xs, AppSpacing.screen, AppSpacing.xxl),
+        children: [
+          _FileOnlyHeader(doc: doc),
+          DocumentAnalysisBar(
+            document: doc,
+            padding: const EdgeInsets.only(top: AppSpacing.md),
+            onAnalyzed: () async {
+              final updated = await AppScope.of(context).documents.findById(_doc.id);
+              if (updated != null && mounted) setState(() => _doc = updated);
+            },
+          ),
+          if (AppScope.of(context).people case final people?) ...[
+            const SizedBox(height: AppSpacing.md),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: _PersonChip(doc: doc, people: people.watchAll(), onChange: _changePerson),
+            ),
+          ],
+        ],
+      );
+
   @override
   Widget build(BuildContext context) {
+    final fileOnly = AppFeatures.fileOnlyRecords;
     final doc = _doc;
     final imaging = doc.imaging;
     final bill = doc.bill;
@@ -255,7 +305,7 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
               child: SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)),
             )
           else ...[
-            Tooltip(
+            if (!fileOnly) Tooltip(
               message: context.l10n.detEditRecord,
               excludeFromSemantics: true,
               child: TextButton.icon(
@@ -275,7 +325,7 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
               },
               itemBuilder: (context) => [
                 // Hidden developer options only: the text saved with the record.
-                if (AppScope.of(context).developer?.enabled ?? false)
+                if (!fileOnly && (AppScope.of(context).developer?.enabled ?? false))
                   PopupMenuItem<String>(
                     value: 'readText',
                     child: Row(
@@ -286,7 +336,7 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
                       ],
                     ),
                   ),
-                if ((AppScope.of(context).developer?.enabled ?? false) && AppScope.of(context).debugRuns != null)
+                if (!fileOnly && (AppScope.of(context).developer?.enabled ?? false) && AppScope.of(context).debugRuns != null)
                   PopupMenuItem<String>(
                     value: 'debugger',
                     child: Row(
@@ -323,10 +373,18 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
           ],
         ],
       ),
-      body: ListView(
+      body: fileOnly ? _fileOnlyBody(doc) : ListView(
         padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.xs, AppSpacing.screen, AppSpacing.xxl),
         children: [
           _Header(doc: doc),
+          DocumentAnalysisBar(
+            document: doc,
+            padding: const EdgeInsets.only(top: AppSpacing.md),
+            onAnalyzed: () async {
+              final updated = await AppScope.of(context).documents.findById(_doc.id);
+              if (updated != null && mounted) setState(() => _doc = updated);
+            },
+          ),
           CloudCheckPanel(
             doc: doc,
             records: switch (AppScope.of(context).documents) {
@@ -494,6 +552,38 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
 }
 
 bool _hasText(String? s) => s != null && s.trim().isNotEmpty;
+
+/// File-only records: what the file is, when, and how many pages.
+class _FileOnlyHeader extends StatelessWidget {
+  const _FileOnlyHeader({required this.doc});
+
+  final MedicalDocument doc;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l = context.l10n;
+    final secondary = theme.textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary);
+    final date = relevantDateOfDocument(doc).date;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            doc.type.displayLabel,
+            style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700, color: AppColors.navy),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Text(date == null ? l.recDateUnknown : formatLongDate(date), style: secondary),
+        if (showsAiReadLabel(doc)) Text(l.foAiRead, key: const ValueKey('aiReadLabel'), style: secondary),
+        if (doc.pageCount > 1) Text(l.pagesCount(doc.pageCount), style: secondary),
+        Text(l.recAddedOn(formatShortDate(doc.createdAt)), style: secondary),
+      ],
+    );
+  }
+}
 
 /// Records read mainly for their medicines.
 const _medicinesFirstTypes = {DocumentType.prescription, DocumentType.doctorVisit, DocumentType.dischargeSummary};

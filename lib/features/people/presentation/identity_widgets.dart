@@ -7,7 +7,7 @@ import '../../../l10n/l10n.dart';
 import '../domain/patient_identity.dart';
 import '../domain/person.dart';
 
-/// Second step of "Confirm identity despite mismatch": says plainly that the
+/// Second step of "Keep it for (person) anyway": says plainly that the
 /// document names someone else. True only on the explicit "Yes, it is ..."
 /// (Cancel, Back and tapping outside are no).
 Future<bool> confirmIdentityDespiteMismatch(
@@ -89,7 +89,7 @@ Future<IdentityResolution?> resolveReassignment(
           key: const ValueKey('identityConfirmDespite'),
           style: TextButton.styleFrom(minimumSize: const Size(64, 48)),
           onPressed: () => Navigator.pop(context, true),
-          child: Text(l.idConfirmDespite),
+          child: Text(l.idMoveAnyway(person.name)),
         ),
       ],
     ),
@@ -245,7 +245,7 @@ class IdentityCheckCard extends StatelessWidget {
               icon: AppIcons.close,
               onPressed: enabled ? onCancel : null,
             ),
-            if (!resolved) ...[
+            if (!resolved && p != null) ...[
               const SizedBox(height: 4),
               Align(
                 alignment: Alignment.center,
@@ -253,7 +253,7 @@ class IdentityCheckCard extends StatelessWidget {
                   key: const ValueKey('identityConfirmDespite'),
                   style: TextButton.styleFrom(minimumSize: const Size(48, 48), foregroundColor: AppColors.textSecondary),
                   onPressed: enabled ? onConfirmDespite : null,
-                  child: Text(l.idConfirmDespite, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16)),
+                  child: Text(l.idConfirmDespite(p.name), textAlign: TextAlign.center, style: const TextStyle(fontSize: 16)),
                 ),
               ),
             ],

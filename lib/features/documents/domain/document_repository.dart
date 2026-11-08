@@ -107,8 +107,9 @@ abstract interface class DocumentRepository {
   /// Replaces the user-verified information of an existing record with
   /// [metadata] (all fields, including the person, and structured details,
   /// in one transaction).
-  /// The stored original file, import date, extracted text and duplicate
-  /// fingerprint are never changed.
+  /// The stored original file, import date and duplicate fingerprint are
+  /// never changed; the extracted text only with
+  /// [NewDocumentMetadata.replacesReading].
   Future<MedicalDocument> updateDocument(MedicalDocument document, NewDocumentMetadata metadata);
 
   /// Sets (or with null, clears) the family member a record belongs to.

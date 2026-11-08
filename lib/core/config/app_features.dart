@@ -1,6 +1,12 @@
 /// Build-time feature switches. Compile-time constants, so a disabled
 /// feature's code paths are dropped from the build.
 abstract final class AppFeatures {
+  /// The app stores and shows original files only: nothing is read on upload,
+  /// and values read from or typed into a record are not shown. Stored data is
+  /// left as it is. Not a compile-time constant: test/flutter_test_config.dart
+  /// turns it off so the retained reading code stays tested.
+  static bool fileOnlyRecords = true;
+
   /// Optional per-document "Read with cloud AI". OFF by default: production
   /// extraction stays local. Enable with --dart-define=CLOUD_AI=true (and
   /// set [cloudBackendUrl]).

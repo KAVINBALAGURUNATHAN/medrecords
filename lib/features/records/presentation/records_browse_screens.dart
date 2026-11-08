@@ -1,3 +1,4 @@
+import '../../../core/config/app_features.dart';
 import 'package:flutter/material.dart';
 
 import '../../../app_scope.dart';
@@ -32,7 +33,8 @@ class RecordsTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scope = AppScope.of(context);
-    if (scope.recordsBrowser == null) return const TimelineScreen();
+    // The category view files records by hospital: file-only records have none.
+    if (scope.recordsBrowser == null || AppFeatures.fileOnlyRecords) return const TimelineScreen();
     return ListenableBuilder(
       listenable: scope.recordsView,
       builder: (context, _) => scope.recordsView.value == RecordsView.timeline

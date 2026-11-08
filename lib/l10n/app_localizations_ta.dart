@@ -1193,6 +1193,75 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
+  String get iaPageHeading => 'பக்கத் தலைப்பு';
+
+  @override
+  String get iaDocumentNote => 'ஆவணத்தில் உள்ள குறிப்பு';
+
+  @override
+  String get hdTabFields => 'புலங்கள்';
+
+  @override
+  String get hdSentToGemini => 'கிளவுட் AI-க்கு அனுப்பியது';
+
+  @override
+  String get hdPhoneValuesSent => 'போனின் மதிப்புகள் அனுப்பப்பட்டதா';
+
+  @override
+  String get hdIndependentReply => 'கிளவுட் AI-இன் தனி பதில்';
+
+  @override
+  String get hdCleanedReply => 'சுத்தம் செய்த பதில்';
+
+  @override
+  String get hdCleanupLog => 'சுத்தம் செய்ததில் மாறியவை';
+
+  @override
+  String get hdCompleteness => 'முழுமைச் சரிபார்ப்பு';
+
+  @override
+  String get hdLinesNotCaptured => 'எந்தப் புலத்திலும் இல்லாத அச்சிட்ட வரிகள்';
+
+  @override
+  String get hdFilterAll => 'அனைத்தும்';
+
+  @override
+  String get hdAgreement => 'ஒத்துப்போகிறது';
+
+  @override
+  String get hdPhoneOnly => 'போனில் மட்டும்';
+
+  @override
+  String get hdGeminiOnly => 'கிளவுட் AI மட்டும்';
+
+  @override
+  String get hdConflict => 'முரண்பாடு';
+
+  @override
+  String get hdNotExtracted => 'எடுக்கப்படவில்லை';
+
+  @override
+  String get hdPhoneValue => 'போன் வாசிப்பு';
+
+  @override
+  String get hdGeminiOriginal => 'கிளவுட் AI, வந்தபடி';
+
+  @override
+  String get hdGeminiCleaned => 'கிளவுட் AI, சுத்தம் செய்தது';
+
+  @override
+  String get hdEvidence => 'ஆதாரம்';
+
+  @override
+  String get hdAction => 'முடிவு';
+
+  @override
+  String get hdReason => 'காரணம்';
+
+  @override
+  String get hdSectionName => 'பிரிவு';
+
+  @override
   String get addRecordImportFailed => 'இந்தக் கோப்பைச் சேர்க்க முடியவில்லை.';
 
   @override
@@ -2249,6 +2318,80 @@ class AppLocalizationsTa extends AppLocalizations {
   String get detKindEcho => 'ECHO';
 
   @override
+  String get anzAnalyze => 'பகுப்பாய்வு செய்யுங்கள்';
+
+  @override
+  String get anzNotAnalyzed => 'பகுப்பாய்வு செய்யப்படவில்லை';
+
+  @override
+  String get anzProcessing => 'பகுப்பாய்வு நடக்கிறது…';
+
+  @override
+  String get anzCompleted => 'பகுப்பாய்வு முடிந்தது';
+
+  @override
+  String get anzFailed => 'பகுப்பாய்வு தோல்வியடைந்தது';
+
+  @override
+  String get anzFailedBody =>
+      'இந்த ஆவணத்திலிருந்து விவரங்களைப் படிக்க முடியவில்லை. உங்கள் அசல் கோப்பு பாதுகாப்பாக உள்ளது.';
+
+  @override
+  String get anzFileMissing =>
+      'சேமித்த கோப்பைத் திறக்க முடியவில்லை. அது காணாமல் போயிருக்கலாம் அல்லது சேதமடைந்திருக்கலாம்.';
+
+  @override
+  String get anzSavedHint =>
+      'விவரங்களைப் படிக்க பகுப்பாய்வு செய்யுங்கள் என்பதைத் தட்டுங்கள்.';
+
+  @override
+  String get anzSavedForOther =>
+      'இதே கோப்பு வேறொருவருக்காக அல்லது யாருக்கும் ஒதுக்கப்படாமல் ஏற்கெனவே சேமிக்கப்பட்டுள்ளது. மீண்டும் சேர்க்கவா?';
+
+  @override
+  String get foAiRead => 'AI படித்தது';
+
+  @override
+  String get foSearchHint => 'பதிவின் வகை அல்லது தேதியைக் கொண்டு தேடுங்கள்.';
+
+  @override
+  String get foReading => 'வகையும் தேதியும் படிக்கப்படுகின்றன…';
+
+  @override
+  String get foReadRetry =>
+      'வகையையும் தேதியையும் இன்னும் படிக்க முடியவில்லை. மீண்டும் முயற்சிக்கப்படும்.';
+
+  @override
+  String get foReadConsentTitle => 'வகையையும் தேதியையும் AI மூலம் படிக்கவா?';
+
+  @override
+  String foReadConsentIntro(String appName) {
+    return 'நீங்கள் சேர்க்கும் ஒவ்வொரு ஆவணமும் எந்த வகை, அதன் தேதி என்ன என்பதைக் கண்டறிய $appName அதை ஒரு கிளவுட் AI சேவைக்கு (Google Gemini) அனுப்பலாம்.';
+  }
+
+  @override
+  String get foReadConsentWhat =>
+      'அனுப்பப்படுவது: நீங்கள் சேர்க்கும் ஒவ்வொரு ஆவணத்தின் முதல் பக்கங்கள், உள்ளபடியே. எதுவும் மறைக்கப்படாது: பக்கத்தில் உள்ள பெயர்கள், மருத்துவமனை எண்கள், பரிசோதனை முடிவுகள் அனுப்பப்படும்.';
+
+  @override
+  String get foReadConsentKept =>
+      'வகை, தேதி, அதில் அச்சிடப்பட்ட நோயாளியின் பெயர் ஆகியவை மட்டுமே இந்தத் தொலைபேசியில் சேமிக்கப்படும். பெயர் இது யாருடைய பதிவு எனக் கேட்க மட்டுமே பயன்படும்; நீங்கள் உறுதிசெய்யும் வரை எதுவும் ஒதுக்கப்படாது. AI படிக்கும் வேறு எதுவும் சேமிக்கப்படவோ காட்டப்படவோ மாட்டாது. உங்கள் அசல் கோப்பு ஒருபோதும் மாற்றப்படாது.';
+
+  @override
+  String get foReadConsentLimits =>
+      'AI தவறு செய்யலாம். அது படிக்கும் வகை அல்லது தேதி “AI படித்தது” எனக் குறிக்கப்படும். உறுதியாகத் தெரியாதபோது பதிவு “மற்றவை” அல்லது “தேதி தெரியவில்லை” என்றே இருக்கும்.';
+
+  @override
+  String get foReadConsentNotNow => 'இப்போது வேண்டாம்';
+
+  @override
+  String get foReadSetting => 'வகையையும் தேதியையும் AI மூலம் படி';
+
+  @override
+  String get foReadSettingHint =>
+      'நீங்கள் சேர்க்கும் ஒவ்வொரு ஆவணத்தின் முதல் பக்கங்களையும் உள்ளபடியே Google Gemini-க்கு அனுப்பும். வகை, தேதி, அச்சிடப்பட்ட நோயாளியின் பெயர் மட்டுமே சேமிக்கப்படும்.';
+
+  @override
   String get frCheckValue => 'இந்த மதிப்பைச் சரிபாருங்கள்.';
 
   @override
@@ -2484,13 +2627,20 @@ class AppLocalizationsTa extends AppLocalizations {
       'இந்த ஆவணம் வேறொருவருடையதாகத் தெரிகிறது. சேமிப்பதற்கு முன் சரியான குடும்ப உறுப்பினரைத் தேர்ந்தெடுங்கள்.';
 
   @override
-  String get idChooseAnother => 'வேறு நோயாளியைத் தேர்ந்தெடு';
+  String get idChooseAnother => 'வேறு குடும்ப உறுப்பினருக்கு ஒதுக்கு';
 
   @override
   String get idCancelImport => 'சேர்ப்பதை ரத்து செய்';
 
   @override
-  String get idConfirmDespite => 'பெயர் வேறுபட்டாலும் உறுதிசெய்';
+  String idConfirmDespite(String name) {
+    return 'பெயர் வேறுபட்டாலும் $name அவர்களுக்கே வைத்திரு';
+  }
+
+  @override
+  String idMoveAnyway(String name) {
+    return 'பெயர் வேறுபட்டாலும் $name அவர்களுக்கு நகர்த்து';
+  }
 
   @override
   String idConfirmTitle(String name) {
@@ -2635,6 +2785,36 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get idOwnerConfirmNeeded =>
       'இந்தப் பதிவு யாருக்கானது என்று உறுதிசெய்யுங்கள்';
+
+  @override
+  String get idConfirmOwner => 'இது யாருடைய பதிவு என உறுதிசெய்யவும்';
+
+  @override
+  String idDocumentSays(String name) {
+    return 'ஆவணத்தில் உள்ள பெயர்: $name';
+  }
+
+  @override
+  String get idLeaveUnassigned => 'ஒதுக்காமல் விடு';
+
+  @override
+  String idOwnerMismatchFlag(String name) {
+    return 'ஆவணத்தில் உள்ள பெயர் $name அவர்களுடன் பொருந்தவில்லை — சரிபார்க்கவும்';
+  }
+
+  @override
+  String get idOwnerNameFound =>
+      'இந்த ஆவணத்தில் நோயாளியின் பெயர் உள்ளது. நீங்கள் உறுதிசெய்யும் வரை எதுவும் ஒதுக்கப்படாது.';
+
+  @override
+  String get idKeptUnassigned => 'ஒதுக்கப்படாதவை பகுதியிலேயே வைக்கப்பட்டது';
+
+  @override
+  String get idMovedToUnassigned => 'ஒதுக்கப்படாதவை பகுதிக்கு நகர்த்தப்பட்டது';
+
+  @override
+  String get foSavedUnassigned =>
+      'ஒதுக்கப்படாதவை பகுதியில் சேமிக்கப்பட்டது. படிக்கப்பட்ட பிறகு, இது யாருடைய பதிவு என உறுதிசெய்யக் கேட்கப்படும்.';
 
   @override
   String get medDoseStatusTaken => 'எடுக்கப்பட்டது';
