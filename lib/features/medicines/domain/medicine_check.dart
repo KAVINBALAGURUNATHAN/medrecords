@@ -2,9 +2,10 @@
 /// screen and the repository both use it, so the screen can never allow
 /// what the stored data would refuse.
 ///
-/// - Name, dose and how often must be filled in.
-/// - Strength and duration are optional: blank is stored as null, never
-///   guessed (a circled number is not a duration).
+/// - Name and how often must be filled in.
+/// - Strength, dose and duration are optional: blank is stored as null and
+///   never guessed or filled in automatically (a circled number is not a
+///   duration).
 /// - The user chooses the start date.
 /// - The user ticks ONE box: "I checked all the above details against the
 ///   original prescription." It starts unticked, for every medicine, and is
@@ -19,7 +20,7 @@ class MedicineCheck {
   const MedicineCheck({
     required this.name,
     this.strength,
-    required this.dose,
+    this.dose,
     required this.frequency,
     this.duration,
     required this.startDate,
@@ -28,7 +29,7 @@ class MedicineCheck {
 
   final String name;
   final String? strength;
-  final String dose;
+  final String? dose;
   final String frequency;
   final String? duration;
   final DateTime? startDate;
@@ -42,7 +43,6 @@ enum MedicineCheckProblem {
   notAssigned,
   pastMedicine,
   missingName,
-  missingDose,
   missingFrequency,
   missingStartDate,
   notVerified,
@@ -61,7 +61,6 @@ List<MedicineCheckProblem> medicineCheckProblems(
       if (!assigned) MedicineCheckProblem.notAssigned,
       if (pastMedicine) MedicineCheckProblem.pastMedicine,
       if (check.name.trim().isEmpty) MedicineCheckProblem.missingName,
-      if (check.dose.trim().isEmpty) MedicineCheckProblem.missingDose,
       if (check.frequency.trim().isEmpty) MedicineCheckProblem.missingFrequency,
       if (check.startDate == null) MedicineCheckProblem.missingStartDate,
       if (!check.verified) MedicineCheckProblem.notVerified,

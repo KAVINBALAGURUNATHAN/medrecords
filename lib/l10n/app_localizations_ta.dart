@@ -2663,8 +2663,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get fndFieldDuration => 'எத்தனை நாள் (விருப்பத்தேர்வு)';
 
   @override
-  String get fndDurationOptional =>
-      'மருந்துச்சீட்டில் எத்தனை நாள் என்று குறிப்பிடவில்லை என்றால் காலியாக விடவும்.';
+  String get fndDurationOptional => 'எழுதப்படவில்லை என்றால் காலியாக விடவும்';
 
   @override
   String get fndStrengthOptional =>
@@ -2682,7 +2681,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get fndFillRequired =>
-      'நினைவூட்டலை அமைக்க, மருந்தின் பெயர், அளவு, எத்தனை முறை என்பதை நிரப்பி, தொடங்கும் தேதியைத் தேர்வு செய்து, மேலே உள்ள பெட்டியைக் குறிக்கவும்.';
+      'நினைவூட்டலை அமைக்க, மருந்தின் பெயர், எத்தனை முறை என்பதை நிரப்பி, தொடங்கும் தேதியைத் தேர்வு செய்து, மேலே உள்ள பெட்டியைக் குறிக்கவும்.';
 
   @override
   String get fndCheckedAll =>
@@ -2691,6 +2690,69 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get fndCheckedAllUnverified =>
       'கையெழுத்து அல்லது தெளிவில்லாத எழுத்திலிருந்து படிக்கப்பட்டது: மூல ஆவணத்தில் சரிபார்த்து இந்தப் பெட்டியைக் குறிக்கும் வரை இது சரிபார்க்கப்படாததாகவே இருக்கும்.';
+
+  @override
+  String get fndSectionSource => 'மூல ஆவணம்';
+
+  @override
+  String get fndSectionRead => 'AI படித்தது';
+
+  @override
+  String get fndSectionReminder => 'நினைவூட்டல் விவரங்கள்';
+
+  @override
+  String fndSourceTitle(String type, String date) {
+    return '$type · $date';
+  }
+
+  @override
+  String fndOwnerAndPage(String owner, int page) {
+    return '$owner · பக்கம் $page';
+  }
+
+  @override
+  String get fndViewOriginal => 'அசலைப் பார்';
+
+  @override
+  String fndViewOriginalPage(int page) {
+    return 'அசலைப் பார் (பக்கம் $page)';
+  }
+
+  @override
+  String get fndWrittenOnPrescription => 'மருந்துச்சீட்டில் எழுதப்பட்டது';
+
+  @override
+  String get fndFieldNameRequired => 'மருந்தின் பெயர் (கட்டாயம்)';
+
+  @override
+  String get fndFieldStrengthOptional => 'வலிமை (விருப்பத்தேர்வு)';
+
+  @override
+  String get fndFieldDoseRequired => 'அளவு (கட்டாயம்)';
+
+  @override
+  String get fndFieldDoseOptional => 'மருந்து அளவு (விருப்பப்பட்டால்)';
+
+  @override
+  String get fndFieldFrequencyRequired => 'எத்தனை முறை (கட்டாயம்)';
+
+  @override
+  String get fndFieldDurationShort => 'எத்தனை நாள்';
+
+  @override
+  String get fndStartDateRequired => 'தொடங்கும் தேதி (கட்டாயம்)';
+
+  @override
+  String get fndChooseDate => 'தேதியைத் தேர்ந்தெடுங்கள்';
+
+  @override
+  String get fndCheckedAllHint =>
+      'குறிப்பதற்கு முன் ஒவ்வொரு விவரத்தையும் மூல ஆவணத்துடன் ஒப்பிடவும்.';
+
+  @override
+  String fndCheckedFields(String fields) {
+    return 'சரிபார்த்தவை: $fields';
+  }
 
   @override
   String get fndNotWritten => 'எழுதப்படவில்லை';

@@ -217,10 +217,21 @@ void main() {
     expect(find.textContaining('Timing written: after 7 days'), findsOneWidget);
 
     await _tapText(tester, 'Synthocillin');
-    // The record it belongs to: type, date, page, whose record, uploaded on.
-    expect(find.text('From: Prescription, 1 November 2026, page 2'), findsOneWidget);
-    expect(find.textContaining('For: Asha Kumar (Mother)'), findsOneWidget);
-    expect(find.textContaining('Uploaded on'), findsOneWidget);
+    // A. Source document: type and date, whose record and the page.
+    expect(find.text('Source document'), findsOneWidget);
+    expect(find.text('Prescription · 1 November 2026'), findsOneWidget);
+    expect(find.text('For: Asha Kumar (Mother) · Page 2'), findsOneWidget);
+    expect(find.text('View original (page 2)'), findsOneWidget);
+    // B. What the AI read, apart from the editable details, with the exact text.
+    expect(find.text('Read by AI'), findsOneWidget);
+    expect(find.text('Written on the prescription'), findsOneWidget);
+    expect(find.text('“Synthocillin 500 mg 1-0-1 (6)”'), findsOneWidget);
+    // C. Reminder details, each labelled required or optional.
+    await _reveal(tester, find.text('Reminder details'));
+    for (final label in ['Medicine name (required)', 'Strength (optional)', 'Dose (optional)', 'How often (required)']) {
+      await _reveal(tester, find.text(label));
+      expect(find.text(label), findsOneWidget);
+    }
     // "View source (page 2)" opens the original at that page.
     await _tapKey(tester, 'findingViewPage-1-2');
     final viewer = tester.widget<DocumentViewerScreen>(find.byType(DocumentViewerScreen));
@@ -262,6 +273,8 @@ void main() {
     expect(find.text('I checked all the above details against the original prescription.'), findsOneWidget);
     expect(await _enabled(tester, 'fndActivate'), isFalse, reason: 'handwritten stays unverified until ticked');
     await _tickVerified(tester);
+    // It says which details the tick covers.
+    expect(find.text('Checked: Medicine name, Strength, Dose, How often, Start date'), findsOneWidget);
     // No date on the document: "is it still current?" must be answered.
     expect(await _enabled(tester, 'fndActivate'), isFalse);
     await _tapKey(tester, 'fndStillCurrent');
@@ -329,7 +342,7 @@ void main() {
     expect(docs.statuses[10], FindingReviewStatus.confirmed);
   });
 
-  testWidgets('name, dose and how often are required; strength and duration may stay blank', (tester) async {
+  testWidgets('name and how often are required; strength, dose and duration may stay blank', (tester) async {
     final docs = _Docs([_doc(1, personId: 1, date: DateTime.now())], [_med(10, 1)]);
     await _pump(tester, docs, MedicineVerifyScreen(item: FindingForReview(docs.findings.first, docs.docs.first)));
     await _fillRequired(tester);
@@ -343,11 +356,16 @@ void main() {
     await set('strength', '');
     await _tickVerified(tester);
     expect(await _enabled(tester, 'fndActivate'), isTrue);
-    for (final key in ['name', 'dose', 'frequency']) {
+    // Dose blank: allowed, never filled in for the user.
+    await set('dose', '');
+    await _tickVerified(tester);
+    expect(await _enabled(tester, 'fndActivate'), isTrue, reason: 'dose is optional');
+    expect(tester.widget<TextField>(find.byKey(const ValueKey('fndField-dose'))).controller!.text, isEmpty);
+    for (final key in ['name', 'frequency']) {
       await set(key, '');
       await _tickVerified(tester);
       expect(await _enabled(tester, 'fndActivate'), isFalse, reason: '$key is required');
-      await set(key, key == 'name' ? 'Synthocillin' : key == 'dose' ? '1 tablet' : '1-0-1');
+      await set(key, key == 'name' ? 'Synthocillin' : '1-0-1');
       await _tickVerified(tester);
       expect(await _enabled(tester, 'fndActivate'), isTrue);
     }

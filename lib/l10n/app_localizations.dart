@@ -4475,7 +4475,7 @@ abstract class AppLocalizations {
   /// No description provided for @fndDurationOptional.
   ///
   /// In en, this message translates to:
-  /// **'Leave blank if the prescription doesn’t say how long.'**
+  /// **'Leave blank if not written'**
   String get fndDurationOptional;
 
   /// No description provided for @fndStrengthOptional.
@@ -4505,7 +4505,7 @@ abstract class AppLocalizations {
   /// No description provided for @fndFillRequired.
   ///
   /// In en, this message translates to:
-  /// **'To set up a reminder, fill in the medicine name, dose and how often, choose a start date, and tick the box above.'**
+  /// **'To set up a reminder, fill in the medicine name and how often, choose a start date, and tick the box above.'**
   String get fndFillRequired;
 
   /// No description provided for @fndCheckedAll.
@@ -4519,6 +4519,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Read from handwriting or unclear text: it stays unverified until you check it in the original and tick this box.'**
   String get fndCheckedAllUnverified;
+
+  /// No description provided for @fndSectionSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source document'**
+  String get fndSectionSource;
+
+  /// No description provided for @fndSectionRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read by AI'**
+  String get fndSectionRead;
+
+  /// No description provided for @fndSectionReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder details'**
+  String get fndSectionReminder;
+
+  /// No description provided for @fndSourceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{type} · {date}'**
+  String fndSourceTitle(String type, String date);
+
+  /// No description provided for @fndOwnerAndPage.
+  ///
+  /// In en, this message translates to:
+  /// **'{owner} · Page {page}'**
+  String fndOwnerAndPage(String owner, int page);
+
+  /// No description provided for @fndViewOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'View original'**
+  String get fndViewOriginal;
+
+  /// No description provided for @fndViewOriginalPage.
+  ///
+  /// In en, this message translates to:
+  /// **'View original (page {page})'**
+  String fndViewOriginalPage(int page);
+
+  /// No description provided for @fndWrittenOnPrescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Written on the prescription'**
+  String get fndWrittenOnPrescription;
+
+  /// No description provided for @fndFieldNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine name (required)'**
+  String get fndFieldNameRequired;
+
+  /// No description provided for @fndFieldStrengthOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength (optional)'**
+  String get fndFieldStrengthOptional;
+
+  /// No description provided for @fndFieldDoseRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Dose (required)'**
+  String get fndFieldDoseRequired;
+
+  /// No description provided for @fndFieldDoseOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Dose (optional)'**
+  String get fndFieldDoseOptional;
+
+  /// No description provided for @fndFieldFrequencyRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'How often (required)'**
+  String get fndFieldFrequencyRequired;
+
+  /// No description provided for @fndFieldDurationShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get fndFieldDurationShort;
+
+  /// No description provided for @fndStartDateRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Start date (required)'**
+  String get fndStartDateRequired;
+
+  /// No description provided for @fndChooseDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a date'**
+  String get fndChooseDate;
+
+  /// No description provided for @fndCheckedAllHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare each detail with the original before ticking.'**
+  String get fndCheckedAllHint;
+
+  /// No description provided for @fndCheckedFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked: {fields}'**
+  String fndCheckedFields(String fields);
 
   /// No description provided for @fndNotWritten.
   ///

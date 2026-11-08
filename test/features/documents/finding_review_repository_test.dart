@@ -126,14 +126,13 @@ void main() {
     await assign(id);
     // Not ticked (handwritten stays unverified), no dose, no frequency, no start date: refused.
     expect(await problems(withStart(ok, verified: false)), [MedicineCheckProblem.notVerified]);
-    expect(await problems(withStart(ok, dose: ' ')), [MedicineCheckProblem.missingDose]);
     expect(await problems(withStart(ok, frequency: '')), [MedicineCheckProblem.missingFrequency]);
     expect(await problems(ok), [MedicineCheckProblem.missingStartDate]);
     // Undated prescription: "still current" must be confirmed.
     expect(await problems(withStart(ok), current: false), [MedicineCheckProblem.notConfirmedCurrent]);
     expect((await repo.findingsOf(id)).single.reviewStatus, FindingReviewStatus.pending);
-    // Strength and duration blank, everything else given: confirmed.
-    expect(await problems(withStart(ok)), isEmpty);
+    // Strength, dose and duration blank, name, how often and start given: confirmed.
+    expect(await problems(withStart(ok, dose: '')), isEmpty);
     expect((await repo.findingsOf(id)).single.reviewStatus, FindingReviewStatus.confirmed);
   });
 

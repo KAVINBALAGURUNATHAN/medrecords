@@ -2647,8 +2647,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fndFieldDuration => 'Duration (optional)';
 
   @override
-  String get fndDurationOptional =>
-      'Leave blank if the prescription doesn’t say how long.';
+  String get fndDurationOptional => 'Leave blank if not written';
 
   @override
   String get fndStrengthOptional =>
@@ -2665,7 +2664,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fndFillRequired =>
-      'To set up a reminder, fill in the medicine name, dose and how often, choose a start date, and tick the box above.';
+      'To set up a reminder, fill in the medicine name and how often, choose a start date, and tick the box above.';
 
   @override
   String get fndCheckedAll =>
@@ -2674,6 +2673,69 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get fndCheckedAllUnverified =>
       'Read from handwriting or unclear text: it stays unverified until you check it in the original and tick this box.';
+
+  @override
+  String get fndSectionSource => 'Source document';
+
+  @override
+  String get fndSectionRead => 'Read by AI';
+
+  @override
+  String get fndSectionReminder => 'Reminder details';
+
+  @override
+  String fndSourceTitle(String type, String date) {
+    return '$type · $date';
+  }
+
+  @override
+  String fndOwnerAndPage(String owner, int page) {
+    return '$owner · Page $page';
+  }
+
+  @override
+  String get fndViewOriginal => 'View original';
+
+  @override
+  String fndViewOriginalPage(int page) {
+    return 'View original (page $page)';
+  }
+
+  @override
+  String get fndWrittenOnPrescription => 'Written on the prescription';
+
+  @override
+  String get fndFieldNameRequired => 'Medicine name (required)';
+
+  @override
+  String get fndFieldStrengthOptional => 'Strength (optional)';
+
+  @override
+  String get fndFieldDoseRequired => 'Dose (required)';
+
+  @override
+  String get fndFieldDoseOptional => 'Dose (optional)';
+
+  @override
+  String get fndFieldFrequencyRequired => 'How often (required)';
+
+  @override
+  String get fndFieldDurationShort => 'Duration';
+
+  @override
+  String get fndStartDateRequired => 'Start date (required)';
+
+  @override
+  String get fndChooseDate => 'Choose a date';
+
+  @override
+  String get fndCheckedAllHint =>
+      'Compare each detail with the original before ticking.';
+
+  @override
+  String fndCheckedFields(String fields) {
+    return 'Checked: $fields';
+  }
 
   @override
   String get fndNotWritten => 'Not written';

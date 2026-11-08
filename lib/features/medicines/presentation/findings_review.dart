@@ -424,7 +424,7 @@ class _MedicineVerifyScreenState extends State<MedicineVerifyScreen> {
   MedicineCheck get _check => MedicineCheck(
         name: _name.text,
         strength: _orNull(_strength),
-        dose: _dose.text,
+        dose: _orNull(_dose),
         frequency: _frequency.text,
         duration: _orNull(_duration),
         startDate: _start,
@@ -441,13 +441,6 @@ class _MedicineVerifyScreenState extends State<MedicineVerifyScreen> {
       );
 
   bool get _canActivate => _problems.isEmpty && !_saving;
-
-  static const _fillProblems = {
-    MedicineCheckProblem.missingName,
-    MedicineCheckProblem.missingDose,
-    MedicineCheckProblem.missingFrequency,
-    MedicineCheckProblem.missingStartDate,
-  };
 
   Future<void> _activate() async {
     final scope = AppScope.of(context);
@@ -492,106 +485,379 @@ class _MedicineVerifyScreenState extends State<MedicineVerifyScreen> {
     }
   }
 
-  Widget _field(String key, String label, TextEditingController c, {String? helper}) {
+  /// One input style for every reminder detail: same height, label above.
+  Widget _field(String key, String label, TextEditingController c, {String? hint}) {
     final l = context.l10n;
     return Padding(
-      padding: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
       child: TextField(
         key: ValueKey('fndField-$key'),
         controller: c,
+        textInputAction: TextInputAction.next,
         // A changed detail has not been checked yet.
         onChanged: (_) => setState(() => _verified = false),
-        decoration: InputDecoration(labelText: label, hintText: l.fndNotWritten, helperText: helper),
+        decoration: InputDecoration(
+          labelText: label,
+          hintText: hint ?? l.fndNotWritten,
+          isDense: true,
+          floatingLabelBehavior: FloatingLabelBehavior.always,
+          border: const OutlineInputBorder(),
+        ),
       ),
     );
+  }
+
+  Widget _startDateField() {
+    final l = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: InkWell(
+        key: const ValueKey('fndStartDate'),
+        borderRadius: BorderRadius.circular(4),
+        onTap: _pickStart,
+        child: InputDecorator(
+          isEmpty: _start == null,
+          decoration: InputDecoration(
+            labelText: l.fndStartDateRequired,
+            hintText: l.fndChooseDate,
+            isDense: true,
+            floatingLabelBehavior: FloatingLabelBehavior.always,
+            border: const OutlineInputBorder(),
+            suffixIcon: const Icon(AppIcons.event, color: AppColors.primary),
+          ),
+          child: _start == null ? null : Text(formatLongDate(_start!)),
+        ),
+      ),
+    );
+  }
+
+  /// The details the single box covers, named so it is clear what was checked.
+  String _coveredFields(AppLocalizations l) => [
+        if (_name.text.trim().isNotEmpty) l.fndFieldName,
+        if (_strength.text.trim().isNotEmpty) l.fndFieldStrength,
+        if (_dose.text.trim().isNotEmpty) l.fndFieldDose,
+        if (_frequency.text.trim().isNotEmpty) l.fndFieldFrequency,
+        if (_duration.text.trim().isNotEmpty) l.fndFieldDurationShort,
+        if (_start != null) l.fndStartDate,
+      ].join(', ');
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    final f = _f;
+    final doc = _item.document;
+    return Scaffold(
+      appBar: AppBar(title: Text(l.fndMedicineTitle)),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.lg),
+        children: [
+          // A. Source document.
+          _SectionLabel(l.fndSectionSource),
+          _SourceCard(
+            document: doc,
+            page: f.page,
+            onOwnerConfirmed: () async {
+              final fresh = await _reload(context, _item);
+              if (mounted && fresh != null) setState(() => _item = fresh);
+            },
+          ),
+          // B. What the AI read: shown apart from the editable details.
+          _SectionLabel(l.fndSectionRead),
+          _ReadByAiCard(finding: f),
+          if (_past)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.md),
+              child: Text(l.fndPastNote, key: const ValueKey('fndPastNote'), style: theme.textTheme.bodyLarge),
+            )
+          else ...[
+            // C. Reminder details: what the user checks and confirms.
+            _SectionLabel(l.fndSectionReminder),
+            Card(
+              margin: EdgeInsets.zero,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.sm),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _field('name', l.fndFieldNameRequired, _name),
+                    _field('strength', l.fndFieldStrengthOptional, _strength),
+                    _field('dose', l.fndFieldDoseOptional, _dose),
+                    _field('frequency', l.fndFieldFrequencyRequired, _frequency),
+                    _field('duration', l.fndFieldDuration, _duration, hint: l.fndDurationOptional),
+                    _startDateField(),
+                    const Divider(height: AppSpacing.lg),
+                    // One box for the whole medicine, after all its details.
+                    CheckboxListTile(
+                      key: const ValueKey('fndVerifiedAll'),
+                      contentPadding: EdgeInsets.zero,
+                      controlAffinity: ListTileControlAffinity.leading,
+                      value: _verified,
+                      title: Text(l.fndCheckedAll, style: theme.textTheme.titleSmall),
+                      subtitle: Text(
+                        _verified
+                            ? l.fndCheckedFields(_coveredFields(l))
+                            : (f.unverified ? l.fndCheckedAllUnverified : l.fndCheckedAllHint),
+                        key: const ValueKey('fndVerifiedState'),
+                        style: theme.textTheme.bodySmall
+                            ?.copyWith(color: _verified ? AppColors.primary : AppColors.textSecondary),
+                      ),
+                      onChanged: (v) => setState(() => _verified = v == true),
+                    ),
+                    if (_stale)
+                      CheckboxListTile(
+                        key: const ValueKey('fndStillCurrent'),
+                        contentPadding: EdgeInsets.zero,
+                        controlAffinity: ListTileControlAffinity.leading,
+                        value: _current,
+                        title: Text(l.fndOldDocument(_docDate(doc, l)), style: theme.textTheme.titleSmall),
+                        subtitle: Text(l.fndStillCurrent, style: theme.textTheme.bodySmall),
+                        onChanged: (v) => setState(() => _current = v == true),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+      // Always in reach, whatever the screen size.
+      bottomNavigationBar: SafeArea(
+        child: Container(
+          decoration: const BoxDecoration(
+            color: AppColors.card,
+            border: Border(top: BorderSide(color: AppColors.border)),
+          ),
+          padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.xs),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (!_past && _problems.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                  child: Text(
+                    l.fndFillRequired,
+                    key: const ValueKey('fndFillRequired'),
+                    style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+                  ),
+                ),
+              if (!_past)
+                PrimaryButton(
+                  key: const ValueKey('fndActivate'),
+                  label: l.fndSetUpReminder,
+                  icon: AppIcons.alarmAdd,
+                  loading: _saving,
+                  onPressed: _canActivate ? _activate : null,
+                ),
+              TextButton.icon(
+                key: const ValueKey('fndDismiss'),
+                icon: const Icon(AppIcons.close),
+                label: Text(l.fndDismiss),
+                onPressed: _saving
+                    ? null
+                    : () async {
+                        final navigator = Navigator.of(context);
+                        if (await _dismiss(context, _item)) navigator.pop();
+                      },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A small heading above each section of the medicine check.
+class _SectionLabel extends StatelessWidget {
+  const _SectionLabel(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(AppSpacing.xs, AppSpacing.lg, 0, AppSpacing.sm),
+        child: Semantics(
+          header: true,
+          child: Text(
+            text,
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(color: AppColors.textSecondary),
+          ),
+        ),
+      );
+}
+
+/// A. The record the medicine was read from: type, date, whose record and
+/// page. Tap to open the record; "View original" opens it at the page.
+class _SourceCard extends StatefulWidget {
+  const _SourceCard({required this.document, required this.page, required this.onOwnerConfirmed});
+
+  final MedicalDocument document;
+  final int? page;
+  final VoidCallback onOwnerConfirmed;
+
+  @override
+  State<_SourceCard> createState() => _SourceCardState();
+}
+
+class _SourceCardState extends State<_SourceCard> {
+  Stream<List<Person>>? _people;
+  bool _started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    _people = AppScope.of(context).people?.watchAll();
   }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final theme = Theme.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(l.fndMedicineTitle)),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
-        children: [
-          _ReviewHeader(
-            item: _item,
-            onOwnerConfirmed: () async {
-              final fresh = await _reload(context, _item);
-              if (mounted && fresh != null) setState(() => _item = fresh);
-            },
-          ),
-          if (_past)
-            Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: Text(l.fndPastNote, key: const ValueKey('fndPastNote'), style: theme.textTheme.bodyLarge),
-            )
-          else ...[
-            _field('name', l.fndFieldName, _name),
-            _field('strength', l.fndFieldStrength, _strength, helper: l.fndStrengthOptional),
-            _field('dose', l.fndFieldDose, _dose, helper: l.fndRequired),
-            _field('frequency', l.fndFieldFrequency, _frequency, helper: l.fndRequired),
-            _field('duration', l.fndFieldDuration, _duration, helper: l.fndDurationOptional),
-            Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: ListTile(
-                key: const ValueKey('fndStartDate'),
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(AppIcons.event, color: AppColors.primary),
-                title: Text(l.fndStartDate),
-                subtitle: Text(_start == null ? l.fndChooseStart : formatLongDate(_start!)),
-                trailing: const Icon(AppIcons.chevronRight, color: AppColors.primary),
-                onTap: _pickStart,
+    final doc = widget.document;
+    final page = widget.page;
+    return StreamBuilder<List<Person>>(
+      stream: _people,
+      builder: (context, snapshot) {
+        final id = doc.personId;
+        final person = id == null ? null : snapshot.data?.where((p) => p.id == id).firstOrNull;
+        final owner = id == null ? l.fndUnassignedGroup : l.detForName(person?.displayName ?? '');
+        return Card(
+          key: ValueKey('findingSource-${doc.id}-${page ?? 0}'),
+          margin: EdgeInsets.zero,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              InkWell(
+                key: ValueKey('findingRecord-${doc.id}'),
+                onTap: () => Navigator.of(context)
+                    .push(MaterialPageRoute<void>(builder: (_) => DocumentDetailsScreen(document: doc))),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.sm, AppSpacing.sm),
+                  child: Row(
+                    children: [
+                      const Icon(AppIcons.description, color: AppColors.primary),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(l.fndSourceTitle(doc.type.displayLabel, _docDate(doc, l)), style: theme.textTheme.titleSmall),
+                            const SizedBox(height: 2),
+                            Text(
+                              page == null ? owner : l.fndOwnerAndPage(owner, page),
+                              style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Icon(AppIcons.chevronRight, color: AppColors.primary),
+                    ],
+                  ),
+                ),
               ),
-            ),
-            // One box for the whole medicine, after all its details.
-            CheckboxListTile(
-              key: const ValueKey('fndVerifiedAll'),
-              contentPadding: EdgeInsets.zero,
-              controlAffinity: ListTileControlAffinity.leading,
-              value: _verified,
-              title: Text(l.fndCheckedAll),
-              subtitle: _f.unverified ? Text(l.fndCheckedAllUnverified) : null,
-              onChanged: (v) => setState(() => _verified = v == true),
-            ),
-            if (_problems.any(_fillProblems.contains))
               Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(l.fndFillRequired, key: const ValueKey('fndFillRequired'),
-                    style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary)),
+                padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.md),
+                child: OutlinedButton.icon(
+                  key: ValueKey('findingViewPage-${doc.id}-${page ?? 0}'),
+                  icon: const Icon(AppIcons.openInNew, size: 18),
+                  label: Text(page == null ? l.fndViewOriginal : l.fndViewOriginalPage(page)),
+                  onPressed: () => Navigator.of(context)
+                      .push(MaterialPageRoute<void>(builder: (_) => DocumentViewerScreen(document: doc, page: page))),
+                ),
               ),
-            if (_stale)
-              CheckboxListTile(
-                key: const ValueKey('fndStillCurrent'),
-                contentPadding: EdgeInsets.zero,
-                controlAffinity: ListTileControlAffinity.leading,
-                value: _current,
-                title: Text(l.fndOldDocument(_docDate(_item.document, l))),
-                subtitle: Text(l.fndStillCurrent),
-                onChanged: (v) => setState(() => _current = v == true),
+              if (id == null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.md),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(l.fndOwnerFirst, key: const ValueKey('fndOwnerFirst'), style: theme.textTheme.titleSmall),
+                      const SizedBox(height: AppSpacing.xs),
+                      SecondaryButton(
+                        label: l.idConfirmOwner,
+                        icon: AppIcons.person,
+                        onPressed: () async {
+                          if (await confirmRecordOwnerFlow(context, doc.id)) widget.onOwnerConfirmed();
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// B. What the AI read, kept apart from the editable details: the name as
+/// read, the exact text it came from, and why it needs checking.
+class _ReadByAiCard extends StatelessWidget {
+  const _ReadByAiCard({required this.finding});
+
+  final DocumentFinding finding;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    final f = finding;
+    final flags = _flags(f, l);
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      decoration: BoxDecoration(
+        color: AppColors.lightBlue,
+        borderRadius: BorderRadius.circular(AppTheme.radius),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(AppIcons.warning, size: 18, color: AppColors.coral),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(child: Text(l.fndAiLabel, key: const ValueKey('fndAiLabel'), style: theme.textTheme.labelLarge)),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(f.name ?? l.fndNotWritten, style: theme.textTheme.titleMedium),
+          if (f.evidenceText case final e?) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(l.fndWrittenOnPrescription, style: theme.textTheme.labelSmall?.copyWith(color: AppColors.textSecondary)),
+            const SizedBox(height: 2),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+              decoration: BoxDecoration(
+                color: AppColors.card,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: AppColors.border),
               ),
-            const SizedBox(height: 16),
-            PrimaryButton(
-              key: const ValueKey('fndActivate'),
-              label: l.fndSetUpReminder,
-              icon: AppIcons.alarmAdd,
-              loading: _saving,
-              onPressed: _canActivate ? _activate : null,
+              child: Text('“$e”', style: theme.textTheme.bodyMedium?.copyWith(fontStyle: FontStyle.italic)),
             ),
           ],
-          const SizedBox(height: 8),
-          SecondaryButton(
-            key: const ValueKey('fndDismiss'),
-            label: l.fndDismiss,
-            icon: AppIcons.close,
-            onPressed: _saving
-                ? null
-                : () async {
-                    final navigator = Navigator.of(context);
-                    if (await _dismiss(context, _item)) navigator.pop();
-                  },
-          ),
+          if (flags.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.xs,
+              children: [
+                for (final flag in flags)
+                  Chip(
+                    label: Text(flag),
+                    labelStyle: theme.textTheme.labelMedium?.copyWith(color: AppColors.coral),
+                    visualDensity: VisualDensity.compact,
+                    backgroundColor: AppColors.card,
+                    side: const BorderSide(color: AppColors.border),
+                  ),
+              ],
+            ),
+          ],
         ],
       ),
     );

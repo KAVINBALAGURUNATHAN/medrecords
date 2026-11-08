@@ -1836,14 +1836,66 @@
   "fndFieldDose": "Dose",
   "fndFieldFrequency": "How often",
   "fndFieldDuration": "Duration (optional)",
-  "fndDurationOptional": "Leave blank if the prescription doesn’t say how long.",
+  "fndDurationOptional": "Leave blank if not written",
   "fndStrengthOptional": "Optional. Leave blank if it isn’t written.",
   "fndRequired": "Required",
   "fndStartDate": "Start date",
   "fndChooseStart": "Choose when to start (required)",
-  "fndFillRequired": "To set up a reminder, fill in the medicine name, dose and how often, choose a start date, and tick the box above.",
+  "fndFillRequired": "To set up a reminder, fill in the medicine name and how often, choose a start date, and tick the box above.",
   "fndCheckedAll": "I checked all the above details against the original prescription.",
   "fndCheckedAllUnverified": "Read from handwriting or unclear text: it stays unverified until you check it in the original and tick this box.",
+  "fndSectionSource": "Source document",
+  "fndSectionRead": "Read by AI",
+  "fndSectionReminder": "Reminder details",
+  "fndSourceTitle": "{type} · {date}",
+  "fndOwnerAndPage": "{owner} · Page {page}",
+  "fndViewOriginal": "View original",
+  "fndViewOriginalPage": "View original (page {page})",
+  "fndWrittenOnPrescription": "Written on the prescription",
+  "fndFieldNameRequired": "Medicine name (required)",
+  "fndFieldStrengthOptional": "Strength (optional)",
+  "fndFieldDoseRequired": "Dose (required)",
+  "fndFieldDoseOptional": "Dose (optional)",
+  "fndFieldFrequencyRequired": "How often (required)",
+  "fndFieldDurationShort": "Duration",
+  "fndStartDateRequired": "Start date (required)",
+  "fndChooseDate": "Choose a date",
+  "fndCheckedAllHint": "Compare each detail with the original before ticking.",
+  "fndCheckedFields": "Checked: {fields}",
+  "@fndCheckedFields": {
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
+  "@fndViewOriginalPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "@fndOwnerAndPage": {
+    "placeholders": {
+      "owner": {
+        "type": "String"
+      },
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "@fndSourceTitle": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "fndNotWritten": "Not written",
   "fndMatchesOriginal": "I checked this against the original",
   "fndCheckAllFirst": "Check every field against the original before setting up a reminder.",
