@@ -1,4 +1,5 @@
 import '../../documents/domain/medical_document.dart';
+import '../../medicines/domain/medicine_check.dart';
 import 'instruction_reading.dart';
 
 /// What the background full reading needs from saved records (v24 tables
@@ -54,4 +55,11 @@ abstract interface class FindingReviewRecords {
   /// The user's decision. Confirming needs the record's person to be
   /// confirmed first (throws [StateError] for an unassigned record).
   Future<void> setFindingReviewStatus(int findingId, FindingReviewStatus status);
+
+  /// Confirms medicine finding [findingId] with the details the user checked.
+  /// Applies [medicineCheckProblems] to the stored record (whose record it
+  /// is, its date, the finding's context) and throws
+  /// [MedicineCheckException] when anything is missing: the same rule the
+  /// check screen shows, so nothing unchecked is ever confirmed.
+  Future<void> confirmMedicineFinding(int findingId, MedicineCheck check, {required bool confirmedCurrent});
 }

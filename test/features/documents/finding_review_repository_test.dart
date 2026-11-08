@@ -16,6 +16,7 @@ import 'package:medrecords/features/documents/domain/verification_status.dart';
 import 'package:medrecords/features/medicines/data/drift_medicines_repository.dart';
 import 'package:medrecords/features/medicines/domain/dose_time.dart';
 import 'package:medrecords/features/medicines/domain/medication_plan.dart';
+import 'package:medrecords/features/medicines/domain/medicine_check.dart';
 import 'package:medrecords/features/people/domain/patient_identity.dart';
 import 'package:medrecords/features/processing/domain/instruction_reading.dart';
 
@@ -102,6 +103,53 @@ void main() {
     expect((back[1].followUpDateKind, back[1].timing, back[1].hospital, back[1].followUpDate),
         (FollowUpDateKind.relative, 'after 7 days', 'Synth Clinic', null));
     expect(back.every((f) => f.id != null && f.documentId == id), isTrue);
+  });
+
+  test('confirming a medicine enforces the same rule as the check screen', () async {
+    final id = await upload('rule');
+    await repo.saveFindings(id, [_med('Synthocillin', handwritten: true)], pages: 1);
+    final f = (await repo.findingsOf(id)).single;
+    const ok = MedicineCheck(name: 'Synthocillin', dose: '1 tablet', frequency: '1-0-1', startDate: null, verified: true);
+    MedicineCheck withStart(MedicineCheck c, {bool verified = true, String dose = '1 tablet', String frequency = '1-0-1'}) =>
+        MedicineCheck(name: c.name, dose: dose, frequency: frequency, startDate: DateTime(2026, 11, 9), verified: verified);
+    Future<List<MedicineCheckProblem>> problems(MedicineCheck c, {bool current = true}) async {
+      try {
+        await repo.confirmMedicineFinding(f.id!, c, confirmedCurrent: current);
+        return const [];
+      } on MedicineCheckException catch (e) {
+        return e.problems;
+      }
+    }
+
+    // Unassigned record: refused.
+    expect(await problems(withStart(ok)), contains(MedicineCheckProblem.notAssigned));
+    await assign(id);
+    // Not ticked (handwritten stays unverified), no dose, no frequency, no start date: refused.
+    expect(await problems(withStart(ok, verified: false)), [MedicineCheckProblem.notVerified]);
+    expect(await problems(withStart(ok, dose: ' ')), [MedicineCheckProblem.missingDose]);
+    expect(await problems(withStart(ok, frequency: '')), [MedicineCheckProblem.missingFrequency]);
+    expect(await problems(ok), [MedicineCheckProblem.missingStartDate]);
+    // Undated prescription: "still current" must be confirmed.
+    expect(await problems(withStart(ok), current: false), [MedicineCheckProblem.notConfirmedCurrent]);
+    expect((await repo.findingsOf(id)).single.reviewStatus, FindingReviewStatus.pending);
+    // Strength and duration blank, everything else given: confirmed.
+    expect(await problems(withStart(ok)), isEmpty);
+    expect((await repo.findingsOf(id)).single.reviewStatus, FindingReviewStatus.confirmed);
+  });
+
+  test('a past or stopped medicine can never be confirmed', () async {
+    final id = await upload('past');
+    await assign(id);
+    await repo.saveFindings(id, [_med('Oldamine', context: MedicineContext.historical)], pages: 1);
+    final f = (await repo.findingsOf(id)).single;
+    expect(
+      () => repo.confirmMedicineFinding(
+        f.id!,
+        MedicineCheck(name: 'Oldamine', dose: '1', frequency: '1-0-1', startDate: DateTime(2026, 11, 9), verified: true),
+        confirmedCurrent: true,
+      ),
+      throwsA(isA<MedicineCheckException>()),
+    );
   });
 
   test('only pending medicines and written follow-ups are offered for review', () async {

@@ -4469,13 +4469,13 @@ abstract class AppLocalizations {
   /// No description provided for @fndFieldDuration.
   ///
   /// In en, this message translates to:
-  /// **'Duration'**
+  /// **'Duration (optional)'**
   String get fndFieldDuration;
 
   /// No description provided for @fndDurationOptional.
   ///
   /// In en, this message translates to:
-  /// **'Optional. Leave blank if the prescription doesn’t say how long.'**
+  /// **'Leave blank if the prescription doesn’t say how long.'**
   String get fndDurationOptional;
 
   /// No description provided for @fndStrengthOptional.
@@ -4505,8 +4505,20 @@ abstract class AppLocalizations {
   /// No description provided for @fndFillRequired.
   ///
   /// In en, this message translates to:
-  /// **'To set up a reminder, fill in the dose and how often, and choose a start date.'**
+  /// **'To set up a reminder, fill in the medicine name, dose and how often, choose a start date, and tick the box above.'**
   String get fndFillRequired;
+
+  /// No description provided for @fndCheckedAll.
+  ///
+  /// In en, this message translates to:
+  /// **'I checked all the above details against the original prescription.'**
+  String get fndCheckedAll;
+
+  /// No description provided for @fndCheckedAllUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'Read from handwriting or unclear text: it stays unverified until you check it in the original and tick this box.'**
+  String get fndCheckedAllUnverified;
 
   /// No description provided for @fndNotWritten.
   ///

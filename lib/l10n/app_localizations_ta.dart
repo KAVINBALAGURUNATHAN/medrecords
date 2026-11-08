@@ -2660,11 +2660,11 @@ class AppLocalizationsTa extends AppLocalizations {
   String get fndFieldFrequency => 'எத்தனை முறை';
 
   @override
-  String get fndFieldDuration => 'எத்தனை நாள்';
+  String get fndFieldDuration => 'எத்தனை நாள் (விருப்பத்தேர்வு)';
 
   @override
   String get fndDurationOptional =>
-      'விருப்பத்தேர்வு. மருந்துச்சீட்டில் எத்தனை நாள் என்று குறிப்பிடவில்லை என்றால் காலியாக விடவும்.';
+      'மருந்துச்சீட்டில் எத்தனை நாள் என்று குறிப்பிடவில்லை என்றால் காலியாக விடவும்.';
 
   @override
   String get fndStrengthOptional =>
@@ -2682,7 +2682,15 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get fndFillRequired =>
-      'நினைவூட்டலை அமைக்க, அளவு மற்றும் எத்தனை முறை என்பதை நிரப்பி, தொடங்கும் தேதியைத் தேர்வு செய்யவும்.';
+      'நினைவூட்டலை அமைக்க, மருந்தின் பெயர், அளவு, எத்தனை முறை என்பதை நிரப்பி, தொடங்கும் தேதியைத் தேர்வு செய்து, மேலே உள்ள பெட்டியைக் குறிக்கவும்.';
+
+  @override
+  String get fndCheckedAll =>
+      'மேலே உள்ள எல்லா விவரங்களையும் மூல மருந்துச்சீட்டுடன் சரிபார்த்தேன்.';
+
+  @override
+  String get fndCheckedAllUnverified =>
+      'கையெழுத்து அல்லது தெளிவில்லாத எழுத்திலிருந்து படிக்கப்பட்டது: மூல ஆவணத்தில் சரிபார்த்து இந்தப் பெட்டியைக் குறிக்கும் வரை இது சரிபார்க்கப்படாததாகவே இருக்கும்.';
 
   @override
   String get fndNotWritten => 'எழுதப்படவில்லை';

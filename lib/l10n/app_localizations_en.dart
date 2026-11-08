@@ -2644,11 +2644,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fndFieldFrequency => 'How often';
 
   @override
-  String get fndFieldDuration => 'Duration';
+  String get fndFieldDuration => 'Duration (optional)';
 
   @override
   String get fndDurationOptional =>
-      'Optional. Leave blank if the prescription doesn’t say how long.';
+      'Leave blank if the prescription doesn’t say how long.';
 
   @override
   String get fndStrengthOptional =>
@@ -2665,7 +2665,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fndFillRequired =>
-      'To set up a reminder, fill in the dose and how often, and choose a start date.';
+      'To set up a reminder, fill in the medicine name, dose and how often, choose a start date, and tick the box above.';
+
+  @override
+  String get fndCheckedAll =>
+      'I checked all the above details against the original prescription.';
+
+  @override
+  String get fndCheckedAllUnverified =>
+      'Read from handwriting or unclear text: it stays unverified until you check it in the original and tick this box.';
 
   @override
   String get fndNotWritten => 'Not written';

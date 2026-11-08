@@ -19,6 +19,7 @@ import '../../people/presentation/assign_records_screen.dart';
 import '../../processing/domain/full_reading_records.dart';
 import '../../processing/domain/instruction_reading.dart';
 import '../domain/medication_plan.dart';
+import '../domain/medicine_check.dart';
 import 'plan_setup_sheet.dart';
 
 /// The family review workflow (v25) for what the background reading found
@@ -32,8 +33,6 @@ FindingReviewRecords? findingReviewRecordsOf(BuildContext context) => switch (Ap
       _ => null,
     };
 
-/// A prescription older than this asks "is it still current?" first.
-const staleDocumentAge = Duration(days: 30);
 
 String _docDate(MedicalDocument doc, AppLocalizations l) {
   final d = doc.documentDate;
@@ -387,32 +386,11 @@ class _MedicineVerifyScreenState extends State<MedicineVerifyScreen> {
   late final _dose = TextEditingController(text: _f.dose ?? '');
   late final _frequency = TextEditingController(text: _f.frequency ?? '');
   late final _duration = TextEditingController(text: _f.duration ?? '');
-  final _checked = <String>{};
+  /// The single "I checked all the above details" box. Unticked to start,
+  /// for every medicine, and cleared when a detail changes afterwards.
+  bool _verified = false;
   bool _current = false;
   bool _saving = false;
-
-  static const _fields = ['name', 'strength', 'dose', 'frequency', 'duration'];
-
-  /// What a reminder needs (the user's rules): a name, a dose and how often
-  /// must be filled in; strength and duration are optional (blank is stored
-  /// as null, never guessed). Every field that is filled in goes into the
-  /// reminder, so for an unverified item each of those is checked against
-  /// the original; a blank optional field has nothing to check.
-  static const _mustFill = ['name', 'dose', 'frequency'];
-
-  TextEditingController _controller(String key) => switch (key) {
-        'name' => _name,
-        'strength' => _strength,
-        'dose' => _dose,
-        'frequency' => _frequency,
-        _ => _duration,
-      };
-
-  bool _filled(String key) => _controller(key).text.trim().isNotEmpty;
-
-  List<String> get _required => [for (final f in _fields) if (_filled(f)) f];
-
-  bool get _allFilled => _mustFill.every(_filled);
 
   /// When to start: chosen by the user, never assumed.
   DateTime? _start;
@@ -439,26 +417,45 @@ class _MedicineVerifyScreenState extends State<MedicineVerifyScreen> {
 
   bool get _past => _f.context == MedicineContext.historical || _f.context == MedicineContext.discontinued;
 
-  bool get _stale {
-    final d = _item.document.documentDate;
-    return d == null || appNow().difference(d) > staleDocumentAge;
-  }
+  bool get _stale => isOldPrescription(_item.document.documentDate, appNow());
 
-  bool get _canActivate =>
-      !_past &&
-      _item.document.personId != null &&
-      _allFilled &&
-      _start != null &&
-      (!_f.unverified || _required.every(_checked.contains)) &&
-      (!_stale || _current) &&
-      !_saving;
+  String? _orNull(TextEditingController c) => c.text.trim().isEmpty ? null : c.text.trim();
+
+  MedicineCheck get _check => MedicineCheck(
+        name: _name.text,
+        strength: _orNull(_strength),
+        dose: _dose.text,
+        frequency: _frequency.text,
+        duration: _orNull(_duration),
+        startDate: _start,
+        verified: _verified,
+      );
+
+  /// The same rule the repository enforces when confirming.
+  List<MedicineCheckProblem> get _problems => medicineCheckProblems(
+        _check,
+        assigned: _item.document.personId != null,
+        pastMedicine: _past,
+        oldPrescription: _stale,
+        confirmedCurrent: _current,
+      );
+
+  bool get _canActivate => _problems.isEmpty && !_saving;
+
+  static const _fillProblems = {
+    MedicineCheckProblem.missingName,
+    MedicineCheckProblem.missingDose,
+    MedicineCheckProblem.missingFrequency,
+    MedicineCheckProblem.missingStartDate,
+  };
 
   Future<void> _activate() async {
     final scope = AppScope.of(context);
     final medicines = scope.medicines;
     final repo = findingReviewRecordsOf(context);
     final doc = _item.document;
-    if (medicines == null || repo == null || doc.personId == null) return;
+    if (medicines == null || repo == null || doc.personId == null || _problems.isNotEmpty) return;
+    final check = _check;
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     final l = context.l10n;
@@ -478,14 +475,14 @@ class _MedicineVerifyScreenState extends State<MedicineVerifyScreen> {
       ),
       suggestion: PlanSuggestionInfo(
         writtenFrequency: _frequency.text.trim().isEmpty ? null : _frequency.text.trim(),
-        writtenDuration: _duration.text.trim().isEmpty ? null : _duration.text.trim(),
+        writtenDuration: check.duration,
       ),
     );
     if (draft == null || !mounted) return;
     setState(() => _saving = true);
     try {
       await medicines.addPlan(draft.withSource(personId: doc.personId, documentId: doc.id, findingId: _f.id!, page: _f.page));
-      await repo.setFindingReviewStatus(_f.id!, FindingReviewStatus.confirmed);
+      await repo.confirmMedicineFinding(_f.id!, check, confirmedCurrent: _current);
       messenger.showSnackBar(SnackBar(content: Text(l.fndReminderSet)));
       navigator.pop();
     } catch (e) {
@@ -499,26 +496,12 @@ class _MedicineVerifyScreenState extends State<MedicineVerifyScreen> {
     final l = context.l10n;
     return Padding(
       padding: const EdgeInsets.only(top: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          TextField(
-            key: ValueKey('fndField-$key'),
-            controller: c,
-            onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(labelText: label, hintText: l.fndNotWritten, helperText: helper),
-          ),
-          // A blank optional field has nothing to check.
-          if (_f.unverified && c.text.trim().isNotEmpty)
-            CheckboxListTile(
-              key: ValueKey('fndCheck-$key'),
-              contentPadding: EdgeInsets.zero,
-              controlAffinity: ListTileControlAffinity.leading,
-              value: _checked.contains(key),
-              title: Text(l.fndMatchesOriginal),
-              onChanged: (v) => setState(() => v == true ? _checked.add(key) : _checked.remove(key)),
-            ),
-        ],
+      child: TextField(
+        key: ValueKey('fndField-$key'),
+        controller: c,
+        // A changed detail has not been checked yet.
+        onChanged: (_) => setState(() => _verified = false),
+        decoration: InputDecoration(labelText: label, hintText: l.fndNotWritten, helperText: helper),
       ),
     );
   }
@@ -562,16 +545,21 @@ class _MedicineVerifyScreenState extends State<MedicineVerifyScreen> {
                 onTap: _pickStart,
               ),
             ),
-            if (!_allFilled || _start == null)
+            // One box for the whole medicine, after all its details.
+            CheckboxListTile(
+              key: const ValueKey('fndVerifiedAll'),
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              value: _verified,
+              title: Text(l.fndCheckedAll),
+              subtitle: _f.unverified ? Text(l.fndCheckedAllUnverified) : null,
+              onChanged: (v) => setState(() => _verified = v == true),
+            ),
+            if (_problems.any(_fillProblems.contains))
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(l.fndFillRequired, key: const ValueKey('fndFillRequired'),
                     style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary)),
-              ),
-            if (_f.unverified && !_required.every(_checked.contains))
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(l.fndCheckAllFirst, style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary)),
               ),
             if (_stale)
               CheckboxListTile(

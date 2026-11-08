@@ -11,6 +11,7 @@ import '../../records/data/drift_hospital_repository.dart';
 import '../../processing/domain/full_reading_records.dart';
 import '../../processing/domain/instruction_reading.dart';
 import '../../records/data/record_ownership.dart';
+import '../../medicines/domain/medicine_check.dart';
 import '../domain/cloud_check_records.dart';
 import '../domain/date_suggestion.dart';
 import '../domain/document_date_kind.dart';
@@ -1123,6 +1124,27 @@ class DriftDocumentRepository
               reviewedAt: Value(status == FindingReviewStatus.pending ? null : appNow()),
             ));
         AppLogger.event('finding_reviewed status=${status.dbValue}');
+      });
+
+  @override
+  Future<void> confirmMedicineFinding(int findingId, MedicineCheck check, {required bool confirmedCurrent}) =>
+      _db.transaction(() async {
+        final r = await (_db.select(_db.documentFindings)..where((f) => f.id.equals(findingId))).getSingleOrNull();
+        if (r == null) throw StateError('finding not found');
+        final doc = await _documentRow(r.documentId);
+        final problems = medicineCheckProblems(
+          check,
+          assigned: doc?.personId != null,
+          pastMedicine: r.context == MedicineContext.historical.dbValue || r.context == MedicineContext.discontinued.dbValue,
+          oldPrescription: isOldPrescription(doc?.documentDate, appNow()),
+          confirmedCurrent: confirmedCurrent,
+        );
+        if (problems.isNotEmpty) throw MedicineCheckException(problems);
+        await (_db.update(_db.documentFindings)..where((f) => f.id.equals(findingId))).write(DocumentFindingsCompanion(
+              reviewStatus: Value(FindingReviewStatus.confirmed.dbValue),
+              reviewedAt: Value(appNow()),
+            ));
+        AppLogger.event('finding_reviewed status=confirmed kind=medicine');
       });
 
   // ---- Date suggestions (kind document_date in DocumentFindings, no
