@@ -2660,7 +2660,29 @@ class AppLocalizationsTa extends AppLocalizations {
   String get fndFieldFrequency => 'எத்தனை முறை';
 
   @override
-  String get fndFieldDuration => 'எவ்வளவு காலம்';
+  String get fndFieldDuration => 'எத்தனை நாள்';
+
+  @override
+  String get fndDurationOptional =>
+      'விருப்பத்தேர்வு. மருந்துச்சீட்டில் எத்தனை நாள் என்று குறிப்பிடவில்லை என்றால் காலியாக விடவும்.';
+
+  @override
+  String get fndStrengthOptional =>
+      'விருப்பத்தேர்வு. எழுதப்படவில்லை என்றால் காலியாக விடவும்.';
+
+  @override
+  String get fndRequired => 'தேவை';
+
+  @override
+  String get fndStartDate => 'தொடங்கும் தேதி';
+
+  @override
+  String get fndChooseStart =>
+      'எப்போது தொடங்குவது என்று தேர்வு செய்யவும் (தேவை)';
+
+  @override
+  String get fndFillRequired =>
+      'நினைவூட்டலை அமைக்க, அளவு மற்றும் எத்தனை முறை என்பதை நிரப்பி, தொடங்கும் தேதியைத் தேர்வு செய்யவும்.';
 
   @override
   String get fndNotWritten => 'எழுதப்படவில்லை';
@@ -2745,6 +2767,48 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get fndSaveFailed =>
+      'சேமிக்க முடியவில்லை. மீண்டும் முயற்சி செய்யுங்கள்.';
+
+  @override
+  String dsPrompt(String date) {
+    return 'தேதி உறுதிசெய்யப்படவில்லை — $date தானா?';
+  }
+
+  @override
+  String dsWritten(String text) {
+    return 'ஆவணத்தில் எழுதப்பட்டது: “$text”';
+  }
+
+  @override
+  String dsWrittenByHand(String text) {
+    return 'ஆவணத்தில் கையால் எழுதப்பட்டது: “$text”';
+  }
+
+  @override
+  String get dsYes => 'ஆம்';
+
+  @override
+  String dsYesSemantics(String date) {
+    return 'ஆம், தேதி $date';
+  }
+
+  @override
+  String get dsChange => 'மாற்று';
+
+  @override
+  String get dsNotKnown => 'தெரியாது';
+
+  @override
+  String get dsPickTitle => 'இந்த ஆவணத்தின் தேதி';
+
+  @override
+  String get dsSaved => 'தேதி சேமிக்கப்பட்டது';
+
+  @override
+  String get dsKeptUnknown => '“தேதி தெரியவில்லை” என்றே வைக்கப்பட்டது';
+
+  @override
+  String get dsSaveFailed =>
       'சேமிக்க முடியவில்லை. மீண்டும் முயற்சி செய்யுங்கள்.';
 
   @override

@@ -393,6 +393,42 @@ class _MedicineVerifyScreenState extends State<MedicineVerifyScreen> {
 
   static const _fields = ['name', 'strength', 'dose', 'frequency', 'duration'];
 
+  /// What a reminder needs (the user's rules): a name, a dose and how often
+  /// must be filled in; strength and duration are optional (blank is stored
+  /// as null, never guessed). Every field that is filled in goes into the
+  /// reminder, so for an unverified item each of those is checked against
+  /// the original; a blank optional field has nothing to check.
+  static const _mustFill = ['name', 'dose', 'frequency'];
+
+  TextEditingController _controller(String key) => switch (key) {
+        'name' => _name,
+        'strength' => _strength,
+        'dose' => _dose,
+        'frequency' => _frequency,
+        _ => _duration,
+      };
+
+  bool _filled(String key) => _controller(key).text.trim().isNotEmpty;
+
+  List<String> get _required => [for (final f in _fields) if (_filled(f)) f];
+
+  bool get _allFilled => _mustFill.every(_filled);
+
+  /// When to start: chosen by the user, never assumed.
+  DateTime? _start;
+
+  Future<void> _pickStart() async {
+    final now = appNow();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _start ?? DateTime(now.year, now.month, now.day),
+      firstDate: DateTime(now.year - 1),
+      lastDate: DateTime(now.year + 1, 12, 31),
+      helpText: context.l10n.fndStartDate,
+    );
+    if (picked != null && mounted) setState(() => _start = picked);
+  }
+
   @override
   void dispose() {
     for (final c in [_name, _strength, _dose, _frequency, _duration]) {
@@ -411,8 +447,9 @@ class _MedicineVerifyScreenState extends State<MedicineVerifyScreen> {
   bool get _canActivate =>
       !_past &&
       _item.document.personId != null &&
-      _name.text.trim().isNotEmpty &&
-      (!_f.unverified || _fields.every(_checked.contains)) &&
+      _allFilled &&
+      _start != null &&
+      (!_f.unverified || _required.every(_checked.contains)) &&
       (!_stale || _current) &&
       !_saving;
 
@@ -434,7 +471,7 @@ class _MedicineVerifyScreenState extends State<MedicineVerifyScreen> {
       context,
       initial: MedicationPlanDraft(
         medicineName: _name.text.trim(),
-        startDate: appNow(),
+        startDate: _start ?? appNow(),
         personId: doc.personId,
         documentId: doc.id,
         dosage: join([_strength.text, _dose.text]),
@@ -458,7 +495,7 @@ class _MedicineVerifyScreenState extends State<MedicineVerifyScreen> {
     }
   }
 
-  Widget _field(String key, String label, TextEditingController c) {
+  Widget _field(String key, String label, TextEditingController c, {String? helper}) {
     final l = context.l10n;
     return Padding(
       padding: const EdgeInsets.only(top: 12),
@@ -469,9 +506,10 @@ class _MedicineVerifyScreenState extends State<MedicineVerifyScreen> {
             key: ValueKey('fndField-$key'),
             controller: c,
             onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(labelText: label, hintText: l.fndNotWritten),
+            decoration: InputDecoration(labelText: label, hintText: l.fndNotWritten, helperText: helper),
           ),
-          if (_f.unverified)
+          // A blank optional field has nothing to check.
+          if (_f.unverified && c.text.trim().isNotEmpty)
             CheckboxListTile(
               key: ValueKey('fndCheck-$key'),
               contentPadding: EdgeInsets.zero,
@@ -508,11 +546,29 @@ class _MedicineVerifyScreenState extends State<MedicineVerifyScreen> {
             )
           else ...[
             _field('name', l.fndFieldName, _name),
-            _field('strength', l.fndFieldStrength, _strength),
-            _field('dose', l.fndFieldDose, _dose),
-            _field('frequency', l.fndFieldFrequency, _frequency),
-            _field('duration', l.fndFieldDuration, _duration),
-            if (_f.unverified && !_fields.every(_checked.contains))
+            _field('strength', l.fndFieldStrength, _strength, helper: l.fndStrengthOptional),
+            _field('dose', l.fndFieldDose, _dose, helper: l.fndRequired),
+            _field('frequency', l.fndFieldFrequency, _frequency, helper: l.fndRequired),
+            _field('duration', l.fndFieldDuration, _duration, helper: l.fndDurationOptional),
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: ListTile(
+                key: const ValueKey('fndStartDate'),
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(AppIcons.event, color: AppColors.primary),
+                title: Text(l.fndStartDate),
+                subtitle: Text(_start == null ? l.fndChooseStart : formatLongDate(_start!)),
+                trailing: const Icon(AppIcons.chevronRight, color: AppColors.primary),
+                onTap: _pickStart,
+              ),
+            ),
+            if (!_allFilled || _start == null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(l.fndFillRequired, key: const ValueKey('fndFillRequired'),
+                    style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary)),
+              ),
+            if (_f.unverified && !_required.every(_checked.contains))
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(l.fndCheckAllFirst, style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary)),

@@ -9,6 +9,8 @@ document_date, date_label) so the app maps both the same way.
 """
 from __future__ import annotations
 
+import re
+from datetime import date
 from typing import Any
 
 from .schema import DOCUMENT_TYPES
@@ -31,6 +33,12 @@ document_date:
 date_label:
 - The label printed next to that date exactly as written (e.g. "Report Date", "Date of Discharge"); status FOUND with the label, or UNCERTAIN with null when there is none.
 
+date_suggestion:
+- Only when document_date is UNCERTAIN but a medical date is written on the document, for example handwritten or hard to read (such as "25/11/25" written by hand next to "Date").
+- "evidence": that date exactly as written, letter for letter; "label": the label written next to it exactly as written, or null; "handwritten": true when the date is handwritten.
+- "value": leave null. The app works out the date from the evidence itself and asks the user to confirm it.
+- Never a print or generation timestamp ("Printed on", "Generated"), a date of birth, or a follow-up or next-visit date. When nothing like that is written, give null for the whole date_suggestion.
+
 patient_name:
 - The patient's name exactly as printed next to a patient-name label (e.g. "Patient Name", "Name of the Patient", "Pt. Name"), letter for letter, including any title.
 - FOUND only when such a label and the name next to it are printed clearly. Never a doctor's, hospital's, lab's, client's, referrer's or relative's name. Never inferred from anything else.
@@ -40,6 +48,7 @@ Reply with JSON only, exactly:
 {"document_type": {"status": "FOUND"|"UNCERTAIN", "value": "<type>"},
  "document_date": {"status": "FOUND"|"UNCERTAIN", "value": "YYYY-MM-DD"|null, "evidence": "<printed text>"|null},
  "date_label": {"status": "FOUND"|"UNCERTAIN", "value": "<printed label>"|null},
+ "date_suggestion": {"evidence": "<date as written>", "label": "<label as written>"|null, "handwritten": true|false}|null,
  "patient_name": {"status": "FOUND"|"UNCERTAIN", "value": "<printed name>"|null}}
 """
 
@@ -66,6 +75,10 @@ CLASSIFY_JSON_SCHEMA: dict[str, Any] = _obj(
         "document_date": _obj({"status": _STATUS, "value": _NSTR, "evidence": _NSTR}),
         "date_label": _obj({"status": _STATUS, "value": _NSTR}),
         "patient_name": _obj({"status": _STATUS, "value": _NSTR}),
+        "date_suggestion": {
+            "type": ["object", "null"],
+            "properties": {"evidence": _NSTR, "label": _NSTR, "handwritten": {"type": "boolean"}},
+        },
     }
 )
 
@@ -83,9 +96,12 @@ def _str(v: Any) -> Any:
     return v if isinstance(v, str) and v.strip() else None
 
 
-def clean_reply(reply: Any) -> dict[str, Any]:
-    """Only the four fields, in their shapes; anything missing or not FOUND
-    becomes UNCERTAIN (never a guess). Extra keys are dropped."""
+def clean_reply(reply: Any, today: date | None = None) -> dict[str, Any]:
+    """Only the five fields, in their shapes; anything missing or not FOUND
+    becomes UNCERTAIN (never a guess). Extra keys are dropped. A date
+    suggestion is kept only when no date was FOUND, and its value is worked
+    out here from the written text ([suggested_date]), never taken from the
+    model."""
     if not isinstance(reply, dict):
         raise InvalidClassifyReply("not an object")
     t = _field(reply, "document_type")
@@ -109,4 +125,76 @@ def clean_reply(reply: Any) -> dict[str, Any]:
         },
         "date_label": {"status": "FOUND" if lab_found else "UNCERTAIN", "value": lab_value if lab_found else None},
         "patient_name": {"status": "FOUND" if n_found else "UNCERTAIN", "value": n_value.strip() if n_found else None},
+        "date_suggestion": None if d_found else _suggestion(reply.get("date_suggestion"), today or date.today()),
+    }
+
+
+# Labels of dates that are never the document's medical date.
+_NOT_MEDICAL_DATE = re.compile(
+    r"(?i)print|generat|download|birth|\bd\.?\s?o\.?\s?b\b|next\s+visit|follow|review|revisit|valid|expir"
+)
+
+_MONTHS = {m: i + 1 for i, m in enumerate(
+    ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"])}
+
+_NUMERIC = re.compile(r"(?<!\d)(\d{1,2})\s*[/\-.|]\s*(\d{1,2})\s*[/\-.|]\s*(\d{4}|\d{2})(?!\d)")
+_DAY_MONTH_NAME = re.compile(r"(?i)(?<!\d)(\d{1,2})(?:st|nd|rd|th)?[\s\-/.,]*([a-z]{3,9})[\s\-/.,']*(\d{4}|\d{2})(?!\d)")
+_MONTH_NAME_DAY = re.compile(r"(?i)\b([a-z]{3,9})[\s\-/.]*(\d{1,2})(?:st|nd|rd|th)?[\s,\-/.']*(\d{4}|\d{2})(?!\d)")
+
+
+def _year(text: str, today: date) -> int | None:
+    y = int(text)
+    if len(text) == 2:
+        y += 2000
+    return y if 1900 <= y <= today.year else None
+
+
+def _valid(y: int | None, m: int, d: int, today: date) -> date | None:
+    if y is None:
+        return None
+    try:
+        out = date(y, m, d)
+    except ValueError:
+        return None
+    return out if out <= today else None
+
+
+def suggested_date(evidence: str, today: date) -> date | None:
+    """The date in [evidence] when only one reading is possible: a written
+    month name, or a day above 12 that fixes the order. "05/06/24" (day and
+    month could be swapped) gives None, and so does a date in the future,
+    including a two-digit year that would be in the future."""
+    m = _DAY_MONTH_NAME.search(evidence) or None
+    if m and m.group(2)[:3].lower() in _MONTHS:
+        return _valid(_year(m.group(3), today), _MONTHS[m.group(2)[:3].lower()], int(m.group(1)), today)
+    m = _MONTH_NAME_DAY.search(evidence)
+    if m and m.group(1)[:3].lower() in _MONTHS:
+        return _valid(_year(m.group(3), today), _MONTHS[m.group(1)[:3].lower()], int(m.group(2)), today)
+    m = _NUMERIC.search(evidence)
+    if not m:
+        return None
+    a, b, y = int(m.group(1)), int(m.group(2)), _year(m.group(3), today)
+    if a > 12 and 1 <= b <= 12:
+        return _valid(y, b, a, today)          # day first (25/11/25)
+    if b > 12 and 1 <= a <= 12:
+        return _valid(y, a, b, today)          # month first (11/25/25)
+    if a == b:
+        return _valid(y, a, b, today)          # the same either way
+    return None
+
+
+def _suggestion(v: Any, today: date) -> dict[str, Any] | None:
+    if not isinstance(v, dict):
+        return None
+    evidence, label = _str(v.get("evidence")), _str(v.get("label"))
+    if evidence is None or not re.search(r"\d", evidence):
+        return None
+    if _NOT_MEDICAL_DATE.search(evidence) or (label is not None and _NOT_MEDICAL_DATE.search(label)):
+        return None
+    value = suggested_date(evidence, today)
+    return {
+        "value": value.isoformat() if value else None,
+        "evidence": evidence.strip(),
+        "label": label.strip() if label else None,
+        "handwritten": v.get("handwritten") is True,
     }

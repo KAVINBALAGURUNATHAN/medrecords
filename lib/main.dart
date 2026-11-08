@@ -278,6 +278,7 @@ Future<void> main() async {
     // medicines, follow-up, instructions and precautions, stored internally
     // only (unverified; never reminders or appointments).
     fullRecords: repository,
+    dateSuggestions: repository,
     instructionReader: backgroundReader,
     fullPages: AppFeatures.cloudReadingAvailable ? const PlainPageSource(maxPages: DocumentReadingJob.maxFullPages) : null,
   );

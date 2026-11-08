@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:medrecords/app_scope.dart';
+import 'package:medrecords/core/utils/app_clock.dart';
 import 'package:medrecords/core/theme/app_theme.dart';
 import 'package:medrecords/features/documents/data/local_document_search.dart';
 import 'package:medrecords/features/documents/domain/document_type.dart';
@@ -171,6 +172,16 @@ Future<bool> _enabled(WidgetTester tester, String key) async {
   return tester.widget<ButtonStyleButton>(button.first).onPressed != null;
 }
 
+/// Fills the dose and chooses today as the start date (both required).
+Future<void> _fillRequired(WidgetTester tester, {String dose = '1 tablet'}) async {
+  await _reveal(tester, find.byKey(const ValueKey('fndField-dose')));
+  await tester.enterText(find.byKey(const ValueKey('fndField-dose')), dose);
+  await tester.pumpAndSettle();
+  await _tapKey(tester, 'fndStartDate');
+  await tester.tap(find.text('OK'));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('the review list groups by person and document, labels AI and links the source page', (tester) async {
     final docs = _Docs([_doc(1, personId: 1, date: DateTime(2026, 11, 1))], [_med(10, 1), _followUp(11, 1)]);
@@ -219,11 +230,12 @@ void main() {
     await _pump(tester, docs, MedicineVerifyScreen(item: FindingForReview(docs.findings.first, docs.docs.first)), meds: meds);
     expect(find.text('Handwritten — not verified'), findsOneWidget);
     expect(await _enabled(tester, 'fndActivate'), isFalse);
+    await _fillRequired(tester);
     for (final f in ['name', 'strength', 'dose', 'frequency']) {
       await _tapKey(tester, 'fndCheck-$f');
     }
-    expect(await _enabled(tester, 'fndActivate'), isFalse, reason: 'duration not checked yet');
-    await _tapKey(tester, 'fndCheck-duration');
+    // Duration is blank (not written): optional, nothing to check.
+    expect(find.byKey(const ValueKey('fndCheck-duration')), findsNothing);
     // No date on the document: "is it still current?" must be answered.
     expect(await _enabled(tester, 'fndActivate'), isFalse);
     await _tapKey(tester, 'fndStillCurrent');
@@ -232,11 +244,42 @@ void main() {
     expect(docs.statuses, isEmpty);
   });
 
+  testWidgets('Duration is optional: blank needs no check, a filled-in duration is checked like the other fields',
+      (tester) async {
+    final docs = _Docs([_doc(1, personId: 1, date: DateTime.now())], [_med(10, 1, handwritten: true)]);
+    await _pump(tester, docs, MedicineVerifyScreen(item: FindingForReview(docs.findings.first, docs.docs.first)));
+    await _reveal(tester, find.text('Duration'));
+    expect(find.text('Duration'), findsOneWidget);
+    expect(find.text('How long'), findsNothing);
+    expect(find.textContaining('Leave blank if the prescription'), findsOneWidget);
+    await _fillRequired(tester);
+    for (final f in ['name', 'strength', 'dose', 'frequency']) {
+      await _tapKey(tester, 'fndCheck-$f');
+    }
+    expect(await _enabled(tester, 'fndActivate'), isTrue, reason: 'blank duration is allowed');
+    // Typing a duration makes it part of the reminder: it must be checked too.
+    await _reveal(tester, find.byKey(const ValueKey('fndField-duration')));
+    await tester.enterText(find.byKey(const ValueKey('fndField-duration')), '5 days');
+    await tester.pumpAndSettle();
+    expect(await _enabled(tester, 'fndActivate'), isFalse);
+    await _tapKey(tester, 'fndCheck-duration');
+    expect(await _enabled(tester, 'fndActivate'), isTrue);
+    // Cleared again: back to optional.
+    await tester.enterText(find.byKey(const ValueKey('fndField-duration')), '');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('fndCheck-duration')), findsNothing);
+    expect(await _enabled(tester, 'fndActivate'), isTrue);
+  });
+
   testWidgets('Activate opens the usual setup; cancelling creates nothing; saving links the plan to the source',
       (tester) async {
     final meds = _Meds();
     final docs = _Docs([_doc(1, personId: 1, date: DateTime.now().subtract(const Duration(days: 2)))], [_med(10, 1)]);
     await _pump(tester, docs, MedicineVerifyScreen(item: FindingForReview(docs.findings.first, docs.docs.first)), meds: meds);
+    // Dose and start date are required before a reminder can be set up.
+    expect(await _enabled(tester, 'fndActivate'), isFalse);
+    expect(find.byKey(const ValueKey('fndFillRequired')), findsOneWidget);
+    await _fillRequired(tester);
     expect(await _enabled(tester, 'fndActivate'), isTrue);
     await _tapKey(tester, 'fndActivate');
     // Cancel the sheet: nothing created, still pending.
@@ -261,7 +304,32 @@ void main() {
     expect(meds.drafts, hasLength(1));
     final d = meds.drafts.single;
     expect((d.medicineName, d.personId, d.documentId, d.sourceFindingId, d.sourcePage), ('Synthocillin', 1, 1, 10, 2));
+    final today = appNow(); // the date chosen in the picker (its default)
+    expect((d.startDate.year, d.startDate.month, d.startDate.day), (today.year, today.month, today.day));
     expect(docs.statuses[10], FindingReviewStatus.confirmed);
+  });
+
+  testWidgets('name, dose and how often are required; strength and duration may stay blank', (tester) async {
+    final docs = _Docs([_doc(1, personId: 1, date: DateTime.now())], [_med(10, 1)]);
+    await _pump(tester, docs, MedicineVerifyScreen(item: FindingForReview(docs.findings.first, docs.docs.first)));
+    await _fillRequired(tester);
+    expect(await _enabled(tester, 'fndActivate'), isTrue);
+    // Strength blank: still allowed.
+    await _reveal(tester, find.byKey(const ValueKey('fndField-strength')));
+    await tester.enterText(find.byKey(const ValueKey('fndField-strength')), '');
+    await tester.pumpAndSettle();
+    expect(await _enabled(tester, 'fndActivate'), isTrue);
+    // How often blank: not allowed.
+    await _reveal(tester, find.byKey(const ValueKey('fndField-frequency')));
+    await tester.enterText(find.byKey(const ValueKey('fndField-frequency')), '');
+    await tester.pumpAndSettle();
+    expect(await _enabled(tester, 'fndActivate'), isFalse);
+    await tester.enterText(find.byKey(const ValueKey('fndField-frequency')), '1-0-1');
+    await tester.pumpAndSettle();
+    // Dose blank: not allowed.
+    await tester.enterText(find.byKey(const ValueKey('fndField-dose')), '');
+    await tester.pumpAndSettle();
+    expect(await _enabled(tester, 'fndActivate'), isFalse);
   });
 
   testWidgets('a past or stopped medicine can only be dismissed', (tester) async {

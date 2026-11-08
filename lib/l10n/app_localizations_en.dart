@@ -2644,7 +2644,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fndFieldFrequency => 'How often';
 
   @override
-  String get fndFieldDuration => 'How long';
+  String get fndFieldDuration => 'Duration';
+
+  @override
+  String get fndDurationOptional =>
+      'Optional. Leave blank if the prescription doesn’t say how long.';
+
+  @override
+  String get fndStrengthOptional =>
+      'Optional. Leave blank if it isn’t written.';
+
+  @override
+  String get fndRequired => 'Required';
+
+  @override
+  String get fndStartDate => 'Start date';
+
+  @override
+  String get fndChooseStart => 'Choose when to start (required)';
+
+  @override
+  String get fndFillRequired =>
+      'To set up a reminder, fill in the dose and how often, and choose a start date.';
 
   @override
   String get fndNotWritten => 'Not written';
@@ -2728,6 +2749,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fndSaveFailed => 'Couldn\'t save. Please try again.';
+
+  @override
+  String dsPrompt(String date) {
+    return 'Date not confirmed — is it $date?';
+  }
+
+  @override
+  String dsWritten(String text) {
+    return 'Written on the document: “$text”';
+  }
+
+  @override
+  String dsWrittenByHand(String text) {
+    return 'Handwritten on the document: “$text”';
+  }
+
+  @override
+  String get dsYes => 'Yes';
+
+  @override
+  String dsYesSemantics(String date) {
+    return 'Yes, the date is $date';
+  }
+
+  @override
+  String get dsChange => 'Change';
+
+  @override
+  String get dsNotKnown => 'Not known';
+
+  @override
+  String get dsPickTitle => 'Date of this document';
+
+  @override
+  String get dsSaved => 'Date saved';
+
+  @override
+  String get dsKeptUnknown => 'Kept as “Date not known”';
+
+  @override
+  String get dsSaveFailed => 'Couldn\'t save. Please try again.';
 
   @override
   String get navToday => 'Today';

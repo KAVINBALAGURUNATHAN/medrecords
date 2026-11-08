@@ -19,6 +19,7 @@ import '../domain/document_analysis.dart';
 import '../domain/document_pages.dart';
 import '../domain/medical_document.dart';
 import '../../processing/application/document_reading_job.dart';
+import 'date_suggestion_prompt.dart';
 import 'review_document_screen.dart';
 
 /// Writes one decrypted page where the reader can open it. Replaced in tests.
@@ -126,7 +127,16 @@ class DocumentAnalysisBar extends StatelessWidget {
       // File-only: no Analyze; while its type and date are read in the
       // background, say so (no values).
       final job = AppScope.of(context).documentReading;
-      final owner = RecordOwnerCheck(document: document, onChanged: onAnalyzed, padding: padding);
+      // Whose record it is, and a written date to confirm: both only on
+      // the user's answer.
+      final owner = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          RecordOwnerCheck(document: document, onChanged: onAnalyzed, padding: padding),
+          DateSuggestionPrompt(document: document, onChanged: onAnalyzed, padding: padding),
+        ],
+      );
       if (job == null) return owner;
       return ListenableBuilder(
         listenable: job,

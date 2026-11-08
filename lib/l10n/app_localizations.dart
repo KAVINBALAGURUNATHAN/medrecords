@@ -4469,8 +4469,44 @@ abstract class AppLocalizations {
   /// No description provided for @fndFieldDuration.
   ///
   /// In en, this message translates to:
-  /// **'How long'**
+  /// **'Duration'**
   String get fndFieldDuration;
+
+  /// No description provided for @fndDurationOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Leave blank if the prescription doesn’t say how long.'**
+  String get fndDurationOptional;
+
+  /// No description provided for @fndStrengthOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Leave blank if it isn’t written.'**
+  String get fndStrengthOptional;
+
+  /// No description provided for @fndRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get fndRequired;
+
+  /// No description provided for @fndStartDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Start date'**
+  String get fndStartDate;
+
+  /// No description provided for @fndChooseStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose when to start (required)'**
+  String get fndChooseStart;
+
+  /// No description provided for @fndFillRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'To set up a reminder, fill in the dose and how often, and choose a start date.'**
+  String get fndFillRequired;
 
   /// No description provided for @fndNotWritten.
   ///
@@ -4621,6 +4657,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t save. Please try again.'**
   String get fndSaveFailed;
+
+  /// No description provided for @dsPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Date not confirmed — is it {date}?'**
+  String dsPrompt(String date);
+
+  /// No description provided for @dsWritten.
+  ///
+  /// In en, this message translates to:
+  /// **'Written on the document: “{text}”'**
+  String dsWritten(String text);
+
+  /// No description provided for @dsWrittenByHand.
+  ///
+  /// In en, this message translates to:
+  /// **'Handwritten on the document: “{text}”'**
+  String dsWrittenByHand(String text);
+
+  /// No description provided for @dsYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get dsYes;
+
+  /// No description provided for @dsYesSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, the date is {date}'**
+  String dsYesSemantics(String date);
+
+  /// No description provided for @dsChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get dsChange;
+
+  /// No description provided for @dsNotKnown.
+  ///
+  /// In en, this message translates to:
+  /// **'Not known'**
+  String get dsNotKnown;
+
+  /// No description provided for @dsPickTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of this document'**
+  String get dsPickTitle;
+
+  /// No description provided for @dsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Date saved'**
+  String get dsSaved;
+
+  /// No description provided for @dsKeptUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept as “Date not known”'**
+  String get dsKeptUnknown;
+
+  /// No description provided for @dsSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save. Please try again.'**
+  String get dsSaveFailed;
 
   /// Bottom tab. Must fit 5 tabs at 360dp: keep very short.
   ///

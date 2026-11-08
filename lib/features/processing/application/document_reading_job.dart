@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../../core/security/app_logger.dart';
 import '../../../core/utils/app_clock.dart';
+import '../../documents/domain/date_suggestion.dart';
 import '../../documents/domain/document_reading_records.dart';
 import '../../documents/domain/medical_document.dart';
 import '../../documents/domain/verification_status.dart';
@@ -48,6 +49,7 @@ class DocumentReadingJob extends ChangeNotifier {
     this.fullRecords,
     this.instructionReader,
     this.fullPages,
+    this.dateSuggestions,
     @visibleForTesting Timer Function(Duration delay, void Function() callback)? startTimer,
   }) : _startTimer = startTimer ?? Timer.new;
 
@@ -61,6 +63,11 @@ class DocumentReadingJob extends ChangeNotifier {
   final FullReadingRecords? fullRecords;
   final InstructionReader? instructionReader;
   final RedactedPageSource? fullPages;
+
+  /// Where a date written on a record but not read for sure is kept for the
+  /// user to confirm ([DateSuggestion]); off when null. Records read before
+  /// this existed are read once more for it.
+  final DateSuggestionRecords? dateSuggestions;
 
   /// Pages read in the full reading (a longer record: its first pages).
   static const maxFullPages = 20;
@@ -83,6 +90,8 @@ class DocumentReadingJob extends ChangeNotifier {
   final _notBefore = <int, DateTime>{};
   final _fullTries = <int, int>{};
   final _fullNotBefore = <int, DateTime>{};
+  final _dateTries = <int, int>{};
+  final _dateNotBefore = <int, DateTime>{};
   bool _running = false;
   final Timer Function(Duration delay, void Function() callback) _startTimer;
   Timer? _retry;
@@ -125,6 +134,15 @@ class DocumentReadingJob extends ChangeNotifier {
           if (_notBefore[doc.id]?.isAfter(now) ?? false) continue;
           if (await _readOne(doc)) n++;
         }
+        if (active && dateSuggestions != null) {
+          final at = appNow();
+          for (final doc in await dateSuggestions!.awaitingDateSuggestion()) {
+            if (!active) break;
+            if ((_dateTries[doc.id] ?? 0) >= maxTries) continue;
+            if (_dateNotBefore[doc.id]?.isAfter(at) ?? false) continue;
+            await _readDateOnce(doc);
+          }
+        }
         if (_fullActive) {
           final at = appNow();
           for (final doc in await fullRecords!.awaitingFullReading(maxAttempts: maxFullAttempts)) {
@@ -152,6 +170,12 @@ class DocumentReadingJob extends ChangeNotifier {
     if (active) {
       for (final MapEntry(key: id, value: at) in _notBefore.entries) {
         if ((_tries[id] ?? 0) >= maxTries) continue;
+        if (next == null || at.isBefore(next)) next = at;
+      }
+    }
+    if (active) {
+      for (final MapEntry(key: id, value: at) in _dateNotBefore.entries) {
+        if ((_dateTries[id] ?? 0) >= maxTries) continue;
         if (next == null || at.isBefore(next)) next = at;
       }
     }
@@ -244,9 +268,9 @@ class DocumentReadingJob extends ChangeNotifier {
     }
   }
 
-  Future<bool> _readOne(MedicalDocument doc) async {
-    _reading.add(doc.id);
-    notifyListeners();
+  /// Sends the first [maxPages] pages of [doc] for its type and date. The
+  /// decrypted copies are deleted straight after, whatever happens.
+  Future<TypeAndDate> _classify(MedicalDocument doc) async {
     final dir = await tempDir();
     final files = <File>[];
     try {
@@ -266,7 +290,60 @@ class DocumentReadingJob extends ChangeNotifier {
       );
       if (redacted.isEmpty) throw StateError('no pages');
       final result = await reader!.readTypeAndDate([for (final r in redacted.take(maxPages)) r.page]);
-      final found = typeAndDateFromReply(result.reply, today: appNow());
+      return typeAndDateFromReply(result.reply, today: appNow());
+    } finally {
+      for (final f in files) {
+        try {
+          if (await f.exists()) await f.delete();
+        } catch (e) {
+          AppLogger.error('document_type_date_temp', e);
+        }
+      }
+    }
+  }
+
+  /// Keeps [found]'s date suggestion (or a "nothing to suggest" marker) for
+  /// a record that has no date. Never sets the record's date.
+  Future<void> _keepDateSuggestion(MedicalDocument doc, TypeAndDate found) async {
+    final store = dateSuggestions;
+    if (store == null || doc.documentDate != null || found.date != null) return;
+    await store.saveDateSuggestion(
+      doc.id,
+      date: found.suggestedDate,
+      evidence: found.suggestionEvidence,
+      handwritten: found.suggestionHandwritten,
+    );
+  }
+
+  /// A record read before date suggestions existed, still without a date:
+  /// read once more, only for a date to suggest. Its type, date and name
+  /// are left as they are; even a date read for sure is only suggested.
+  Future<void> _readDateOnce(MedicalDocument doc) async {
+    try {
+      final found = await _classify(doc);
+      final date = found.date ?? found.suggestedDate;
+      await dateSuggestions!.saveDateSuggestion(
+        doc.id,
+        date: date,
+        evidence: found.date != null ? null : found.suggestionEvidence,
+        handwritten: found.date == null && found.suggestionHandwritten,
+      );
+      _dateTries.remove(doc.id);
+      _dateNotBefore.remove(doc.id);
+      AppLogger.event('document_date_suggestion_read suggested=${date != null}');
+    } catch (e) {
+      final tries = (_dateTries[doc.id] ?? 0) + 1;
+      _dateTries[doc.id] = tries;
+      _dateNotBefore[doc.id] = appNow().add(Duration(minutes: 1 << (2 * (tries - 1)))); // 1, 4, 16 min
+      AppLogger.error('document_date_suggestion_read', e);
+    }
+  }
+
+  Future<bool> _readOne(MedicalDocument doc) async {
+    _reading.add(doc.id);
+    notifyListeners();
+    try {
+      final found = await _classify(doc);
       // The printed name is stored for the user to confirm; the record's
       // person is never changed here.
       await records.saveTypeAndDate(
@@ -276,6 +353,7 @@ class DocumentReadingJob extends ChangeNotifier {
         dateKind: found.dateKind,
         patientName: found.patientName,
       );
+      await _keepDateSuggestion(doc, found);
       _tries.remove(doc.id);
       _notBefore.remove(doc.id);
       // Counts only; never the type, date, name, text or images.
@@ -290,13 +368,6 @@ class DocumentReadingJob extends ChangeNotifier {
       AppLogger.error('document_type_date_read', e);
       return false;
     } finally {
-      for (final f in files) {
-        try {
-          if (await f.exists()) await f.delete();
-        } catch (e) {
-          AppLogger.error('document_type_date_temp', e);
-        }
-      }
       _reading.remove(doc.id);
       notifyListeners();
     }

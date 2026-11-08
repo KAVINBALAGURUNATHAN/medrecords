@@ -12,6 +12,7 @@ import '../../processing/domain/full_reading_records.dart';
 import '../../processing/domain/instruction_reading.dart';
 import '../../records/data/record_ownership.dart';
 import '../domain/cloud_check_records.dart';
+import '../domain/date_suggestion.dart';
 import '../domain/document_date_kind.dart';
 import '../domain/document_pages.dart';
 import '../domain/document_reading_records.dart';
@@ -26,7 +27,7 @@ import '../domain/medical_document.dart';
 import '../domain/verification_status.dart';
 
 class DriftDocumentRepository
-    implements DocumentRepository, DocumentPagesRepository, UnassignedOwnerMatcher, CloudCheckRecords, DocumentReadingRecords, FullReadingRecords, FindingReviewRecords {
+    implements DocumentRepository, DocumentPagesRepository, UnassignedOwnerMatcher, CloudCheckRecords, DocumentReadingRecords, FullReadingRecords, FindingReviewRecords, DateSuggestionRecords {
   DriftDocumentRepository(this._db, this._files);
 
   final AppDatabase _db;
@@ -954,8 +955,13 @@ class DriftDocumentRepository
               ..where((f) => f.documentId.equals(documentId) & f.reviewStatus.isNotValue(FindingReviewStatus.pending.dbValue)))
             .get();
         final reviewedKeys = {for (final r in reviewed) _findingKey(r.kind, r.name ?? r.body, r.evidenceText)};
+        // A date suggestion (kind document_date) is not the full reading's:
+        // never replaced here.
         await (_db.delete(_db.documentFindings)
-              ..where((f) => f.documentId.equals(documentId) & f.reviewStatus.equals(FindingReviewStatus.pending.dbValue)))
+              ..where((f) =>
+                  f.documentId.equals(documentId) &
+                  f.reviewStatus.equals(FindingReviewStatus.pending.dbValue) &
+                  f.kind.isNotValue(documentDateFindingKind)))
             .go();
         var position = reviewed.isEmpty ? 0 : reviewed.map((r) => r.position).reduce((a, b) => a > b ? a : b) + 1;
         for (final f in findings) {
@@ -1118,6 +1124,109 @@ class DriftDocumentRepository
             ));
         AppLogger.event('finding_reviewed status=${status.dbValue}');
       });
+
+  // ---- Date suggestions (kind document_date in DocumentFindings, no
+  // schema change). Never change a record's date without the user's answer.
+
+  @override
+  Future<List<MedicalDocument>> awaitingDateSuggestion() async {
+    final d = _db.documents;
+    final f = _db.documentFindings;
+    final asked = _db.selectOnly(f)
+      ..addColumns([f.documentId])
+      ..where(f.kind.equals(documentDateFindingKind));
+    final rows = await (_db.select(d)
+          ..where((r) =>
+              r.verificationStatus.equals(DocumentVerificationStatus.cloudChecked.dbValue) &
+              r.extractionEngine.equals(ExtractionEngine.cloudAi.name) &
+              r.extractionSource.equals(ExtractionSource.manual.name) &
+              r.documentDate.isNull() &
+              r.id.isNotInQuery(asked))
+          ..orderBy([(r) => OrderingTerm.asc(r.createdAt), (r) => OrderingTerm.asc(r.id)]))
+        .get();
+    return rows.isEmpty ? const [] : _withDetails(rows);
+  }
+
+  @override
+  Future<void> saveDateSuggestion(int documentId, {DateTime? date, String? evidence, int? page, bool handwritten = false}) =>
+      _db.transaction(() async {
+        final doc = await _documentRow(documentId);
+        if (doc == null || doc.documentDate != null) return;
+        final existing = await (_db.select(_db.documentFindings)
+              ..where((f) => f.documentId.equals(documentId) & f.kind.equals(documentDateFindingKind)))
+            .get();
+        // The user's answer stays; an unanswered one is replaced.
+        if (existing.any((r) => r.reviewStatus != FindingReviewStatus.pending.dbValue && r.state != FindingState.notMentioned.dbValue)) {
+          return;
+        }
+        await (_db.delete(_db.documentFindings)
+              ..where((f) => f.documentId.equals(documentId) & f.kind.equals(documentDateFindingKind)))
+            .go();
+        final day = _dateOnlyOrNull(date);
+        await _db.into(_db.documentFindings).insert(DocumentFindingsCompanion.insert(
+              documentId: documentId,
+              kind: documentDateFindingKind,
+              // A reading to confirm, or a marker: nothing to suggest.
+              state: day == null ? FindingState.notMentioned.dbValue : FindingState.unclear.dbValue,
+              position: 0,
+              followUpDate: Value(day),
+              evidenceText: Value(day == null ? null : evidence),
+              page: Value(day == null ? null : page),
+              handwritten: Value(day != null && handwritten),
+              needsReview: Value(day != null),
+              reviewStatus: Value(day == null ? FindingReviewStatus.dismissed.dbValue : FindingReviewStatus.pending.dbValue),
+              readAt: appNow(),
+            ));
+        AppLogger.event('document_date_suggestion saved=${day != null}');
+      });
+
+  @override
+  Stream<Map<int, DateSuggestion>> watchDateSuggestions() {
+    final q = _db.select(_db.documentFindings)
+      ..where((f) =>
+          f.kind.equals(documentDateFindingKind) &
+          f.reviewStatus.equals(FindingReviewStatus.pending.dbValue) &
+          f.followUpDate.isNotNull());
+    return q.watch().map((rows) => {
+          for (final r in rows)
+            r.documentId: DateSuggestion(
+              id: r.id,
+              documentId: r.documentId,
+              date: r.followUpDate!,
+              evidence: r.evidenceText,
+              page: r.page,
+              handwritten: r.handwritten,
+            ),
+        });
+  }
+
+  @override
+  Future<void> confirmDateSuggestion(int suggestionId, DateTime date) => _db.transaction(() async {
+        final r = await (_db.select(_db.documentFindings)
+              ..where((f) => f.id.equals(suggestionId) & f.kind.equals(documentDateFindingKind)))
+            .getSingleOrNull();
+        if (r == null) return;
+        await (_db.update(_db.documents)..where((d) => d.id.equals(r.documentId))).write(DocumentsCompanion(
+              documentDate: Value(_dateOnlyOrNull(date)),
+              documentDateKind: const Value(null),
+            ));
+        await (_db.update(_db.documentFindings)..where((f) => f.id.equals(suggestionId))).write(DocumentFindingsCompanion(
+              reviewStatus: Value(FindingReviewStatus.confirmed.dbValue),
+              reviewedAt: Value(appNow()),
+            ));
+        AppLogger.event('document_date_confirmed');
+      });
+
+  @override
+  Future<void> dismissDateSuggestion(int suggestionId) async {
+    await (_db.update(_db.documentFindings)
+          ..where((f) => f.id.equals(suggestionId) & f.kind.equals(documentDateFindingKind)))
+        .write(DocumentFindingsCompanion(
+      reviewStatus: Value(FindingReviewStatus.dismissed.dbValue),
+      reviewedAt: Value(appNow()),
+    ));
+    AppLogger.event('document_date_dismissed');
+  }
 
   Future<DocumentRow?> _documentRow(int id) => (_db.select(_db.documents)..where((d) => d.id.equals(id))).getSingleOrNull();
 

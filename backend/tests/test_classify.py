@@ -54,7 +54,8 @@ def test_returns_only_type_date_and_printed_name(monkeypatch):
     r = client(monkeypatch, p).post("/v1/classify", json=body(2), headers=AUTH)
     assert r.status_code == 200
     reply = r.json()["reply"]
-    assert set(reply) == {"document_type", "document_date", "date_label", "patient_name"}
+    assert set(reply) == {"document_type", "document_date", "date_label", "patient_name", "date_suggestion"}
+    assert reply["date_suggestion"] is None  # a date was FOUND: no suggestion
     assert reply["patient_name"] == {"status": "FOUND", "value": NAME}
     assert reply["document_type"] == {"status": "FOUND", "value": "lab_report"}
     assert reply["document_date"]["value"] == "2026-09-14"
@@ -135,3 +136,56 @@ def test_gemini_asks_for_json_without_a_schema_so_no_400_retry(monkeypatch):
     out = g.classify("s", "u", None)
     assert out["document_type"]["value"] == "bill"
     assert len(bodies) == 1 and bodies[0][3] is False  # with_schema off on the first request
+
+
+TODAY = __import__("datetime").date(2026, 11, 8)
+
+
+def _uncertain(suggestion):
+    return {
+        "document_type": {"status": "FOUND", "value": "prescription"},
+        "document_date": {"status": "UNCERTAIN", "value": None, "evidence": None},
+        "date_label": {"status": "UNCERTAIN", "value": None},
+        "patient_name": {"status": "UNCERTAIN", "value": None},
+        "date_suggestion": suggestion,
+    }
+
+
+def test_a_handwritten_date_is_suggested_only_when_unambiguous():
+    def value(evidence, label="Date/Time"):
+        out = classify.clean_reply(_uncertain({"evidence": evidence, "label": label, "handwritten": True}), today=TODAY)
+        return out["date_suggestion"]
+
+    s = value("25/11/25")
+    assert s == {"value": "2025-11-25", "evidence": "25/11/25", "label": "Date/Time", "handwritten": True}
+    assert value("05/06/24")["value"] is None          # day and month could be swapped
+    assert value("05/06/24")["evidence"] == "05/06/24"  # kept as written for the user
+    assert value("25/11/27")["value"] is None          # a two-digit year in the future
+    assert value("18/3/24")["value"] == "2024-03-18"
+    assert value("25 Nov 2025")["value"] == "2025-11-25"
+    assert value("31/02/24")["value"] is None          # not a real day
+
+
+def test_print_birth_and_next_visit_dates_are_never_suggested():
+    for evidence, label in (
+        ("21/11/2025 12:26:20", "Printed On"),
+        ("14/03/1956", "DOB"),
+        ("25/12/25", "Next visit"),
+        ("Generated: 21/11/2025", None),
+    ):
+        out = classify.clean_reply(_uncertain({"evidence": evidence, "label": label, "handwritten": False}), today=TODAY)
+        assert out["date_suggestion"] is None, (evidence, label)
+
+
+def test_a_suggestion_needs_written_digits_and_never_replaces_a_found_date():
+    assert classify.clean_reply(_uncertain({"evidence": "late November", "label": None}), today=TODAY)["date_suggestion"] is None
+    assert classify.clean_reply(_uncertain("25/11/25"), today=TODAY)["date_suggestion"] is None
+    found = dict(GOOD, date_suggestion={"evidence": "25/11/25", "label": None, "handwritten": True})
+    assert classify.clean_reply(found, today=TODAY)["date_suggestion"] is None
+
+
+def test_prompt_asks_for_the_written_date_not_a_guess():
+    s = classify.CLASSIFY_SYSTEM_PROMPT
+    assert "date_suggestion" in s and "letter for letter" in s
+    assert "The app works out the date from the evidence itself" in s
+    assert "Never a print or generation timestamp" in s

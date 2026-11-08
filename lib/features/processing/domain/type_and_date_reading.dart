@@ -8,7 +8,15 @@ import '../../documents/domain/document_type.dart';
 /// The printed name is only ever used to SUGGEST whose record it is; the
 /// record stays Unassigned until the user confirms (never assigned here).
 class TypeAndDate {
-  const TypeAndDate({this.type, this.date, this.dateKind, this.patientName});
+  const TypeAndDate({
+    this.type,
+    this.date,
+    this.dateKind,
+    this.patientName,
+    this.suggestedDate,
+    this.suggestionEvidence,
+    this.suggestionHandwritten = false,
+  });
 
   /// A type other than Other, stated by cloud AI as FOUND.
   final DocumentType? type;
@@ -22,6 +30,15 @@ class TypeAndDate {
   /// The patient name exactly as printed (FOUND, not blank). Personal data:
   /// never log it.
   final String? patientName;
+
+  /// When no date was read for sure: the one possible reading of a date
+  /// written on it (often by hand), for the user to confirm. Never applied
+  /// to the record by itself. Null when there is none or [date] is set.
+  final DateTime? suggestedDate;
+
+  /// That date exactly as written.
+  final String? suggestionEvidence;
+  final bool suggestionHandwritten;
 
   bool get isEmpty => type == null && date == null;
 }
@@ -46,7 +63,19 @@ TypeAndDate typeAndDateFromReply(Map<String, Object?> reply, {required DateTime 
       if (date != null) kind = DocumentDateKind.discharge;
     }
   }
-  return TypeAndDate(type: type, date: date, dateKind: kind, patientName: _name(reply['patient_name']));
+  final suggestion = date == null ? reply['date_suggestion'] : null;
+  final suggestedDate = suggestion is Map ? _isoDay(suggestion['value'], today) : null;
+  final evidence = suggestion is Map && suggestion['evidence'] is String ? (suggestion['evidence'] as String).trim() : null;
+  final hasSuggestion = suggestedDate != null && evidence != null && evidence.isNotEmpty;
+  return TypeAndDate(
+    type: type,
+    date: date,
+    dateKind: kind,
+    patientName: _name(reply['patient_name']),
+    suggestedDate: hasSuggestion ? suggestedDate : null,
+    suggestionEvidence: hasSuggestion ? evidence : null,
+    suggestionHandwritten: hasSuggestion && suggestion is Map && suggestion['handwritten'] == true,
+  );
 }
 
 String? _name(Object? field) {
@@ -74,6 +103,13 @@ DateTime? _date(Object? field, DateTime today) {
   final value = field['value'];
   final evidence = field['evidence'];
   if (value is! String || evidence is! String || !RegExp(r'\d').hasMatch(evidence)) return null;
+  return _isoDay(value, today);
+}
+
+/// A YYYY-MM-DD string as a real calendar day, not in the future, not
+/// before 1900.
+DateTime? _isoDay(Object? value, DateTime today) {
+  if (value is! String) return null;
   final m = _isoDate.firstMatch(value.trim());
   if (m == null) return null;
   final y = int.parse(m[1]!), mo = int.parse(m[2]!), d = int.parse(m[3]!);
