@@ -19,6 +19,7 @@ import '../../records/presentation/visit_flows.dart';
 import '../domain/appointment.dart';
 import '../domain/appointment_date_origin.dart';
 import '../domain/appointment_prefill.dart' show sourceDocumentLabel, suggestionBasisOf;
+import '../../medicines/presentation/findings_review.dart';
 import 'appointment_form_screen.dart';
 
 /// One appointment: every field, its source document, Edit, reminder and
@@ -288,6 +289,8 @@ class _AppointmentDetailsScreenState extends State<AppointmentDetailsScreen> {
               const SizedBox(height: AppSpacing.xs),
               Text(origin, style: muted),
             ],
+            // Scheduled from a confirmed reading: the record and page.
+            if (doc != null && a.sourceFindingId != null) FindingSourceLink(document: doc, page: a.sourcePage),
             if (doc != null)
               Wrap(
                 spacing: AppSpacing.sm,

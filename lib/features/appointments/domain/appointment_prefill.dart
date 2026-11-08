@@ -20,7 +20,13 @@ class AppointmentPrefill {
     this.sourceDocumentId,
     this.sourceDocumentLabel,
     this.suggestionNote,
+    this.sourceFindingId,
+    this.sourcePage,
   });
+
+  /// v25: the confirmed reading finding (follow-up) and its page.
+  final int? sourceFindingId;
+  final int? sourcePage;
 
   /// The written next-visit date, or the suggested date for an interval.
   /// Null when the document gives neither (the user must choose).

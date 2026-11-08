@@ -194,3 +194,43 @@ def test_a_number_without_a_unit_is_never_a_duration():
     assert a["evidence"] == "Synthomed 1-0-1 (6) AF" and a["frequency"] == "1-0-1"
     assert c["duration"] == "5 days" and c["needs_review"] is False
     assert d["duration"] == "till review"
+
+
+def test_prompt_states_v25_rules():
+    s = instructions.INSTRUCTIONS_SYSTEM_PROMPT
+    for rule in ('"date_kind"', '"explicit"', '"relative"', '"hospital"', '"dose"', '"handwritten"',
+                 "Never assume a prescription is current", "never pick one"):
+        assert rule in s, rule
+
+
+def test_handwritten_medicine_is_never_found():
+    out = instructions.clean_reply({"medicines": [
+        {"state": "FOUND", "name": "Synthomed", "handwritten": True, "dose": "1 tab", "strength": "5 mg",
+         "evidence": "Synthomed 5 mg 1 tab", "page": 1},
+        {"state": "FOUND", "name": "Synthozol", "handwritten": False, "evidence": "Synthozol", "page": 1},
+    ]}, page_count=1)
+    a, b = out["medicines"]
+    assert a["state"] == "UNCLEAR" and a["handwritten"] is True and a["needs_review"] is True
+    assert a["dose"] == "1 tab" and a["strength"] == "5 mg"
+    assert b["state"] == "FOUND" and b["handwritten"] is False and b["needs_review"] is False
+
+
+def _fu(**kw):
+    base = {"required": "FOUND", "evidence": "Review after 7 days", "page": 1}
+    base.update(kw)
+    return instructions.clean_reply({"follow_up": base}, page_count=1)["follow_up"]
+
+
+def test_follow_up_date_kinds():
+    explicit = _fu(date_kind="explicit", date="2026-12-01", timing="01/12/2026", hospital="Synth Clinic")
+    assert explicit["date_kind"] == "explicit" and explicit["date"] == "2026-12-01" and explicit["hospital"] == "Synth Clinic"
+    # A claimed calendar date that is not valid is never guessed.
+    bad = _fu(date_kind="explicit", date="01/12/2026")
+    assert bad["date_kind"] == "unclear" and bad["date"] is None
+    rel = _fu(date_kind="relative", date="2026-12-01", timing="after 7 days")
+    assert rel["date_kind"] == "relative" and rel["date"] is None and rel["timing"] == "after 7 days"
+    assert _fu(date_kind="relative")["date_kind"] == "unclear"  # relative without timing
+    assert _fu(date_kind="none")["date_kind"] == "none"
+    assert _fu(date_kind="soon")["date_kind"] == "unclear"
+    nm = instructions.clean_reply({"follow_up": {"required": "NOT_MENTIONED", "date_kind": "explicit", "date": "2026-12-01"}}, 1)["follow_up"]
+    assert nm["required"] == "NOT_MENTIONED" and nm["date_kind"] is None and nm["date"] is None and nm["hospital"] is None

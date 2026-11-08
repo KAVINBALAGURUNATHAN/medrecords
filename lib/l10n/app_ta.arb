@@ -646,7 +646,7 @@
   "anzSavedForOther": "இதே கோப்பு வேறொருவருக்காக அல்லது யாருக்கும் ஒதுக்கப்படாமல் ஏற்கெனவே சேமிக்கப்பட்டுள்ளது. மீண்டும் சேர்க்கவா?",
   "foAiRead": "AI படித்தது",
   "foSearchHint": "பதிவின் வகை அல்லது தேதியைக் கொண்டு தேடுங்கள்.",
-  "foReading": "வகையும் தேதியும் படிக்கப்படுகின்றன…",
+  "foReading": "வகையும் தேதியும் படிக்கப்படுகின்றன… இதற்கு ஓரிரு நிமிடங்கள் ஆகலாம்.",
   "foReadRetry": "வகையையும் தேதியையும் இன்னும் படிக்க முடியவில்லை. மீண்டும் முயற்சிக்கப்படும்.",
   "foReadConsentTitle": "வகையையும் தேதியையும் AI மூலம் படிக்கவா?",
   "foReadConsentIntro": "நீங்கள் சேர்க்கும் ஒவ்வொரு ஆவணமும் எந்த வகை, அதன் தேதி என்ன என்பதைக் கண்டறிய {appName} அதை ஒரு கிளவுட் AI சேவைக்கு (Google Gemini) அனுப்பலாம்.",
@@ -705,6 +705,113 @@
   "frFieldLabValue": "{test}: முடிவு",
   "frFieldLabUnit": "{test}: அலகு",
   "frFieldLabRow": "{test}",
+  "fndBannerTitle": "{count, plural, =1{சரிபார்க்க 1 உருப்படி} other{சரிபார்க்க {count} உருப்படிகள்}}",
+  "@fndBannerTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fndBannerBody": "உங்கள் ஆவணங்களிலிருந்து AI படித்த மருந்துகளும் மறு வருகைகளும். நீங்கள் சரிபார்த்து உறுதிசெய்யும் வரை எதுவும் அமைக்கப்படாது.",
+  "fndScreenTitle": "சரிபார்க்க வேண்டியவை",
+  "fndScreenIntro": "மூல ஆவணங்களிலிருந்து AI படித்தவை. எதையும் அமைப்பதற்கு முன் ஒவ்வொன்றையும் மூல ஆவணத்துடன் ஒப்பிட்டுப் பாருங்கள். நீங்கள் உறுதிசெய்யும் வரை எதுவும் உருவாக்கப்படாது.",
+  "fndEmptyTitle": "சரிபார்க்க எதுவும் இல்லை",
+  "fndEmptyMessage": "புதிய ஆவணங்களிலிருந்து படிக்கப்பட்ட மருந்துகளும் மறு வருகைகளும் நீங்கள் சரிபார்க்க இங்கே தோன்றும்.",
+  "fndUnassignedGroup": "குடும்ப உறுப்பினருக்கு ஒதுக்கப்படவில்லை",
+  "fndViewSource": "மூலத்தைப் பார் (பக்கம் {page})",
+  "@fndViewSource": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "fndViewSourceNoPage": "மூலத்தைப் பார்",
+  "fndFrom": "மூலம்: {type}, {date}",
+  "@fndFrom": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "fndFromPage": "மூலம்: {type}, {date}, பக்கம் {page}",
+  "@fndFromPage": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "fndDateUnknown": "தேதி தெரியவில்லை",
+  "fndAiLabel": "AI படித்தது — மூல ஆவணத்துடன் சரிபார்க்கவும்",
+  "fndHandwritten": "கையால் எழுதப்பட்டது — சரிபார்க்கப்படவில்லை",
+  "fndUnclear": "தெளிவில்லை — சரிபார்க்கப்படவில்லை",
+  "fndConflict": "ஆவணத்தில் முரண்பட்ட அறிவுரைகள்",
+  "fndHistorical": "முன்பு எடுத்த மருந்தாகக் குறிப்பிடப்பட்டுள்ளது",
+  "fndDiscontinued": "ஆவணத்தில் நிறுத்தப்பட்டதாகக் குறிக்கப்பட்டுள்ளது",
+  "fndPastNote": "இந்த மருந்து தற்போதைய பரிந்துரையாக அல்ல, முன்பு எடுத்தது அல்லது நிறுத்தப்பட்டது எனக் குறிப்பிடப்பட்டுள்ளது. எனவே இதிலிருந்து நினைவூட்டல் அமைக்க முடியாது. இதை நிராகரிக்கலாம்.",
+  "fndFieldName": "மருந்தின் பெயர்",
+  "fndFieldStrength": "வலிமை",
+  "fndFieldDose": "அளவு",
+  "fndFieldFrequency": "எத்தனை முறை",
+  "fndFieldDuration": "எவ்வளவு காலம்",
+  "fndNotWritten": "எழுதப்படவில்லை",
+  "fndMatchesOriginal": "மூல ஆவணத்துடன் இதைச் சரிபார்த்தேன்",
+  "fndCheckAllFirst": "நினைவூட்டல் அமைப்பதற்கு முன் ஒவ்வொரு விவரத்தையும் மூல ஆவணத்துடன் சரிபார்க்கவும்.",
+  "fndOldDocument": "இந்தப் பரிந்துரை {date} தேதியிட்டது — இது இன்னும் நடைமுறையில் உள்ளதா?",
+  "@fndOldDocument": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "fndStillCurrent": "ஆம், இதை இப்போது எடுக்க வேண்டும்",
+  "fndOwnerFirst": "முதலில் இது யாருடைய பதிவு என உறுதிசெய்யவும்",
+  "fndSetUpReminder": "மருந்து நினைவூட்டல் அமை",
+  "fndDismiss": "நீக்கு",
+  "fndDismissed": "நிராகரிக்கப்பட்டது",
+  "fndReminderSet": "மருந்து நினைவூட்டல் அமைக்கப்பட்டது",
+  "fndMedicineTitle": "மருந்தைச் சரிபார்",
+  "fndFollowUpTitle": "மறு வருகையைச் சரிபார்",
+  "fndFollowUpLabel": "மறு வருகை",
+  "fndFollowUpExplicit": "எழுதப்பட்ட தேதி: {date}",
+  "@fndFollowUpExplicit": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "fndFollowUpRelative": "எழுதப்பட்ட காலம்: {timing}",
+  "@fndFollowUpRelative": {
+    "placeholders": {
+      "timing": {
+        "type": "String"
+      }
+    }
+  },
+  "fndFollowUpNoDate": "தேதி இல்லாமல் மறு வருகை எழுதப்பட்டுள்ளது",
+  "fndFollowUpUnclear": "தேதி அல்லது காலத்தைத் தெளிவாகப் படிக்க முடியவில்லை",
+  "fndPickDateNote": "தேதி எழுதப்படவில்லை. அடுத்த படியில் நீங்கள் தேதியைத் தேர்வுசெய்வீர்கள்.",
+  "fndFieldDoctor": "டாக்டர்",
+  "fndFieldDepartment": "பிரிவு",
+  "fndFieldHospital": "மருத்துவமனை அல்லது கிளினிக்",
+  "fndFieldInstructions": "அறிவுரைகள்",
+  "fndScheduleVisit": "சந்திப்பை அமை",
+  "fndScheduled": "சந்திப்பு அமைக்கப்பட்டது",
+  "fndSaveFailed": "சேமிக்க முடியவில்லை. மீண்டும் முயற்சி செய்யுங்கள்.",
   "navToday": "இன்று",
   "navRecords": "பதிவுகள்",
   "navReminders": "நினைவூட்டல்",

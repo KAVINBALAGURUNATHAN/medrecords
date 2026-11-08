@@ -1634,7 +1634,7 @@
   "anzSavedForOther": "This exact file is already saved for someone else, or for no one. Add it again?",
   "foAiRead": "AI-read",
   "foSearchHint": "Search by type of record or date.",
-  "foReading": "Reading type and date…",
+  "foReading": "Reading type and date… This can take a minute or two.",
   "foReadRetry": "Couldn’t read type and date yet. Will try again.",
   "foReadConsentTitle": "Read type and date with AI?",
   "foReadConsentIntro": "{appName} can send each document you add to a cloud AI service (Google Gemini) to find what kind of document it is and its date.",
@@ -1775,6 +1775,113 @@
       }
     }
   },
+  "fndBannerTitle": "{count, plural, =1{1 item to review} other{{count} items to review}}",
+  "@fndBannerTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fndBannerBody": "Medicines and follow-ups read by AI from your documents. Nothing is set up until you check and confirm.",
+  "fndScreenTitle": "To review",
+  "fndScreenIntro": "Read by AI from the original documents. Check each one against the original before you set anything up. Nothing is created until you confirm.",
+  "fndEmptyTitle": "Nothing to review",
+  "fndEmptyMessage": "Medicines and follow-ups read from new documents appear here for you to check.",
+  "fndUnassignedGroup": "Not assigned to a family member",
+  "fndViewSource": "View source (page {page})",
+  "@fndViewSource": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "fndViewSourceNoPage": "View source",
+  "fndFrom": "From: {type}, {date}",
+  "@fndFrom": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "fndFromPage": "From: {type}, {date}, page {page}",
+  "@fndFromPage": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "fndDateUnknown": "date not known",
+  "fndAiLabel": "Read by AI — check against the original",
+  "fndHandwritten": "Handwritten — not verified",
+  "fndUnclear": "Unclear — not verified",
+  "fndConflict": "Conflicting instructions in the document",
+  "fndHistorical": "Mentioned as a past medicine",
+  "fndDiscontinued": "Marked as stopped in the document",
+  "fndPastNote": "This medicine is mentioned as past or stopped, not as a current prescription, so a reminder can't be set up from it. You can dismiss it.",
+  "fndFieldName": "Medicine name",
+  "fndFieldStrength": "Strength",
+  "fndFieldDose": "Dose",
+  "fndFieldFrequency": "How often",
+  "fndFieldDuration": "How long",
+  "fndNotWritten": "Not written",
+  "fndMatchesOriginal": "I checked this against the original",
+  "fndCheckAllFirst": "Check every field against the original before setting up a reminder.",
+  "fndOldDocument": "This prescription is from {date} — is it still current?",
+  "@fndOldDocument": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "fndStillCurrent": "Yes, it is to be taken now",
+  "fndOwnerFirst": "Confirm whose record this is first",
+  "fndSetUpReminder": "Set up medicine reminder",
+  "fndDismiss": "Dismiss",
+  "fndDismissed": "Dismissed",
+  "fndReminderSet": "Medicine reminder set up",
+  "fndMedicineTitle": "Check medicine",
+  "fndFollowUpTitle": "Check follow-up",
+  "fndFollowUpLabel": "Follow-up",
+  "fndFollowUpExplicit": "Date written: {date}",
+  "@fndFollowUpExplicit": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "fndFollowUpRelative": "Timing written: {timing}",
+  "@fndFollowUpRelative": {
+    "placeholders": {
+      "timing": {
+        "type": "String"
+      }
+    }
+  },
+  "fndFollowUpNoDate": "Follow-up written without a date",
+  "fndFollowUpUnclear": "The date or timing can't be read clearly",
+  "fndPickDateNote": "No date is written. You choose the date in the next step.",
+  "fndFieldDoctor": "Doctor",
+  "fndFieldDepartment": "Department",
+  "fndFieldHospital": "Hospital or clinic",
+  "fndFieldInstructions": "Instructions",
+  "fndScheduleVisit": "Schedule appointment",
+  "fndScheduled": "Appointment scheduled",
+  "fndSaveFailed": "Couldn't save. Please try again.",
   "navToday": "Today",
   "@navToday": {
     "description": "Bottom tab. Must fit 5 tabs at 360dp: keep very short."

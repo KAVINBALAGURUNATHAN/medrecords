@@ -65,7 +65,7 @@ class AppDatabase extends _$AppDatabase {
   /// Bump this and add a step in [migration] for every schema change.
   /// Then run: dart run drift_dev make-migrations
   @override
-  int get schemaVersion => 24;
+  int get schemaVersion => 25;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -299,6 +299,25 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(schema.documentFindings);
             await m.createIndex(schema.documentFindingsDocumentIdIdx);
             await m.createTable(schema.documentReadingRuns);
+          },
+          from24To25: (m, schema) async {
+            // Family review of the reading (v25): new nullable or defaulted
+            // columns only. Existing findings become "pending"; no existing
+            // row or value is changed.
+            final f = schema.documentFindings;
+            await m.addColumn(f, f.reviewStatus);
+            await m.addColumn(f, f.reviewedAt);
+            await m.addColumn(f, f.dose);
+            await m.addColumn(f, f.followUpDate);
+            await m.addColumn(f, f.followUpDateKind);
+            await m.addColumn(f, f.hospital);
+            await m.addColumn(f, f.handwritten);
+            await m.addColumn(schema.medicationPlans, schema.medicationPlans.sourceFindingId);
+            await m.addColumn(schema.medicationPlans, schema.medicationPlans.sourcePage);
+            await m.addColumn(schema.reminders, schema.reminders.sourceFindingId);
+            await m.addColumn(schema.reminders, schema.reminders.sourcePage);
+            await m.addColumn(schema.appointments, schema.appointments.sourceFindingId);
+            await m.addColumn(schema.appointments, schema.appointments.sourcePage);
           },
         ),
         beforeOpen: (details) async {

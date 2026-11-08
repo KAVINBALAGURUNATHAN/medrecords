@@ -831,7 +831,7 @@
   "anzSavedForOther": "This exact file is already saved for someone else, or for no one. Add it again?",
   "foAiRead": "AI-read",
   "foSearchHint": "Search by type of record or date.",
-  "foReading": "Reading type and date…",
+  "foReading": "Reading type and date… This can take a minute or two.",
   "foReadRetry": "Couldn’t read type and date yet. Will try again.",
   "foReadConsentTitle": "Read type and date with AI?",
   "foReadConsentIntro": "{appName} can send each document you add to a cloud AI service (Google Gemini) to find what kind of document it is and its date.",

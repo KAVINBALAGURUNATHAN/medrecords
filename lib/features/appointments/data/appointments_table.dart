@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../documents/data/documents_table.dart';
+import '../../documents/data/findings_tables.dart';
 import '../../records/data/hospitals_table.dart';
 
 /// A doctor appointment the user scheduled (v12). The one appointment
@@ -75,4 +76,11 @@ class Appointments extends Table {
   /// v15: the hospital visit (same person) it belongs to; set by the user.
   IntColumn get hospitalVisitId =>
       integer().nullable().references(HospitalVisits, #id, onDelete: KeyAction.setNull)();
+
+  /// v25: the reading finding (follow-up) the user confirmed to schedule
+  /// this appointment, and the page of [sourceDocumentId] it is on.
+  IntColumn get sourceFindingId => integer()
+      .nullable()
+      .references(DocumentFindings, #id, onDelete: KeyAction.setNull)();
+  IntColumn get sourcePage => integer().nullable()();
 }

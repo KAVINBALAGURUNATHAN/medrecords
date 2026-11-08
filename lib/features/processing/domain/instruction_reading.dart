@@ -82,10 +82,45 @@ enum ReviewReason {
   static ReviewReason? fromDb(Object? v) => values.where((r) => r.dbValue == v).firstOrNull;
 }
 
+/// The family's decision on a finding (v25). A re-read keeps confirmed and
+/// dismissed findings; only pending ones are replaced.
+enum FindingReviewStatus {
+  pending('pending'),
+  confirmed('confirmed'),
+  dismissed('dismissed');
+
+  const FindingReviewStatus(this.dbValue);
+  final String dbValue;
+
+  static FindingReviewStatus fromDb(Object? v) => values.where((s) => s.dbValue == v).firstOrNull ?? pending;
+}
+
+/// How a follow-up's timing is written (v25).
+enum FollowUpDateKind {
+  /// A calendar date is written ([DocumentFinding.followUpDate]).
+  explicit('explicit'),
+
+  /// Only relative timing ("after 7 days", [DocumentFinding.timing]).
+  relative('relative'),
+
+  /// A follow-up is written without any date or timing.
+  none('none'),
+
+  /// The date or timing cannot be read.
+  unclear('unclear');
+
+  const FollowUpDateKind(this.dbValue);
+  final String dbValue;
+
+  static FollowUpDateKind? fromDb(Object? v) => values.where((k) => k.dbValue == v).firstOrNull;
+}
+
 /// One item the full reading found. [page] is the record's page (1-based,
 /// across batches); [evidenceText] the exact printed text behind it.
 class DocumentFinding {
   const DocumentFinding({
+    this.id,
+    this.documentId,
     required this.kind,
     required this.state,
     this.name,
@@ -105,7 +140,17 @@ class DocumentFinding {
     this.evidenceText,
     this.needsReview = false,
     this.reviewReason,
+    this.reviewStatus = FindingReviewStatus.pending,
+    this.dose,
+    this.followUpDate,
+    this.followUpDateKind,
+    this.hospital,
+    this.handwritten = false,
   });
+
+  /// Set once stored (null for a fresh reading).
+  final int? id;
+  final int? documentId;
 
   final FindingKind kind;
   final FindingState state;
@@ -126,8 +171,29 @@ class DocumentFinding {
   final String? evidenceText;
   final bool needsReview;
   final ReviewReason? reviewReason;
+  final FindingReviewStatus reviewStatus;
+  final String? dose;
+
+  /// Only when a calendar date is written ([FollowUpDateKind.explicit]).
+  final DateTime? followUpDate;
+  final FollowUpDateKind? followUpDateKind;
+  final String? hospital;
+
+  /// The medicine name is handwritten: unverified until confirmed.
+  final bool handwritten;
+
+  /// Must every field be confirmed one by one before it can be activated?
+  bool get unverified => handwritten || state == FindingState.unclear || needsReview;
 
   DocumentFinding flagged(ReviewReason reason) => DocumentFinding(
+        id: id,
+        documentId: documentId,
+        reviewStatus: reviewStatus,
+        dose: dose,
+        followUpDate: followUpDate,
+        followUpDateKind: followUpDateKind,
+        hospital: hospital,
+        handwritten: handwritten,
         kind: kind,
         state: state,
         name: name,
@@ -191,11 +257,15 @@ List<DocumentFinding> findingsFromReply(Map<String, Object?> reply, {int pageOff
   for (final m in _items(reply, 'medicines')) {
     final name = _s(m['name']), evidence = _s(m['evidence']);
     if (name == null || evidence == null) continue;
+    final handwritten = m['handwritten'] == true;
     out.add(DocumentFinding(
       kind: FindingKind.medicine,
-      state: FindingState.fromReply(m['state']),
+      // A handwritten name is never "found": unverified until confirmed.
+      state: handwritten ? FindingState.unclear : FindingState.fromReply(m['state']),
+      handwritten: handwritten,
       name: name,
       strength: _s(m['strength']),
+      dose: _s(m['dose']),
       frequency: _s(m['frequency']),
       duration: _s(m['duration']),
       route: _s(m['route']),
@@ -204,8 +274,8 @@ List<DocumentFinding> findingsFromReply(Map<String, Object?> reply, {int pageOff
       context: MedicineContext.fromDb(m['context']),
       page: _page(m['page'], pageOffset),
       evidenceText: evidence,
-      needsReview: _needsReview(m),
-      reviewReason: _reason(m),
+      needsReview: handwritten || _needsReview(m),
+      reviewReason: _reason(m) ?? (handwritten ? ReviewReason.ambiguous : null),
     ));
   }
   final f = reply['follow_up'] is Map ? (reply['follow_up'] as Map).map((k, v) => MapEntry('$k', v)) : <String, Object?>{};
@@ -214,13 +284,27 @@ List<DocumentFinding> findingsFromReply(Map<String, Object?> reply, {int pageOff
   final fEvidence = _s(f['evidence']);
   if (required != FindingState.notMentioned && fEvidence == null) required = FindingState.unclear;
   final mentioned = required != FindingState.notMentioned;
+  final timing = mentioned ? _s(f['timing']) : null;
+  FollowUpDateKind? dateKind;
+  DateTime? date;
+  if (mentioned) {
+    dateKind = FollowUpDateKind.fromDb(f['date_kind']) ?? FollowUpDateKind.unclear;
+    date = _date(f['date']);
+    // A claimed written date that is not valid is never guessed.
+    if (dateKind == FollowUpDateKind.explicit && date == null) dateKind = FollowUpDateKind.unclear;
+    if (dateKind != FollowUpDateKind.explicit) date = null;
+    if (dateKind == FollowUpDateKind.relative && timing == null) dateKind = FollowUpDateKind.unclear;
+  }
   out.add(DocumentFinding(
     kind: FindingKind.followUp,
     state: required,
     followUpRequired: required,
+    followUpDateKind: dateKind,
+    followUpDate: date,
+    hospital: mentioned ? _s(f['hospital']) : null,
     department: mentioned ? _s(f['department']) : null,
     doctor: mentioned ? _s(f['doctor']) : null,
-    timing: mentioned ? _s(f['timing']) : null,
+    timing: timing,
     text: mentioned ? _s(f['instructions']) : null,
     page: mentioned ? _page(f['page'], pageOffset) : null,
     evidenceText: mentioned ? fEvidence : null,

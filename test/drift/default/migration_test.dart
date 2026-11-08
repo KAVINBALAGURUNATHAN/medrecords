@@ -30,6 +30,7 @@ import 'generated/schema_v21.dart' as v21;
 import 'generated/schema_v22.dart' as v22;
 import 'generated/schema_v23.dart' as v23;
 import 'generated/schema_v24.dart' as v24;
+import 'generated/schema_v25.dart' as v25;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -1244,6 +1245,68 @@ void main() {
         expect((m.name, m.dosage), ('Synthocillin', '500 mg'));
         expect(await newDb.select(newDb.documentFindings).get(), isEmpty);
         expect(await newDb.select(newDb.documentReadingRuns).get(), isEmpty);
+      },
+    );
+  });
+
+  test('migration from v24 to v25: review and source columns added, every row unchanged', () async {
+    const docs = [
+      v24.DocumentsData(
+        id: 1, documentType: 'prescription', title: 'Synthetic Rx', filePath: 'medical_records/2026/11/r.jpg', //
+        fileKind: 'image', createdAt: 1790000000, patientName: 'Asha Kumar', verificationStatus: 'cloud_checked',
+        extractionEngine: 'cloudAi', extractionSource: 'manual',
+      ),
+    ];
+    const findings = [
+      v24.DocumentFindingsData(
+        id: 1, documentId: 1, kind: 'medicine', state: 'found', position: 0, name: 'Synthocillin', //
+        frequency: '1-0-1', page: 1, evidenceText: 'Synthocillin 1-0-1', needsReview: 0, readAt: 1790000000,
+      ),
+    ];
+    const plans = [
+      v24.MedicationPlansData(
+        id: 1, documentId: 1, medicineName: 'Synthomed', startDate: 1790000000, times: '08:00', //
+        asNeeded: 0, active: 1, createdAt: 1790000000,
+      ),
+    ];
+    const appts = [
+      v24.AppointmentsData(
+        id: 1, date: 1790000000, sourceDocumentId: 1, reminderEnabled: 0, createdAt: 1790000000, //
+        updatedAt: 1790000000, reminderMorningOf: 0,
+      ),
+    ];
+    const reminders = [
+      v24.RemindersData(
+        id: 1, kind: 'custom', title: 'Synthetic', dueAt: 1790000000, notify: 1, done: 0, createdAt: 1790000000, hasTime: 1,
+      ),
+    ];
+    await verifier.testWithDataIntegrity(
+      oldVersion: 24,
+      newVersion: 25,
+      createOld: v24.DatabaseAtV24.new,
+      createNew: v25.DatabaseAtV25.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insertAll(oldDb.documents, docs);
+        batch.insertAll(oldDb.documentFindings, findings);
+        batch.insertAll(oldDb.medicationPlans, plans);
+        batch.insertAll(oldDb.appointments, appts);
+        batch.insertAll(oldDb.reminders, reminders);
+      },
+      validateItems: (newDb) async {
+        final f = await newDb.select(newDb.documentFindings).getSingle();
+        expect((f.name, f.frequency, f.evidenceText), ('Synthocillin', '1-0-1', 'Synthocillin 1-0-1'));
+        // Existing findings start as pending; the new fields are empty.
+        expect((f.reviewStatus, f.reviewedAt, f.dose, f.followUpDate, f.followUpDateKind, f.hospital, f.handwritten),
+            ('pending', null, null, null, null, null, 0));
+        final p = await newDb.select(newDb.medicationPlans).getSingle();
+        expect((p.medicineName, p.documentId, p.sourceFindingId, p.sourcePage), ('Synthomed', 1, null, null));
+        final a = await newDb.select(newDb.appointments).getSingle();
+        expect((a.sourceDocumentId, a.sourceFindingId, a.sourcePage), (1, null, null));
+        final r = await newDb.select(newDb.reminders).getSingle();
+        expect((r.title, r.sourceFindingId, r.sourcePage), ('Synthetic', null, null));
+        final d = await newDb.select(newDb.documents).getSingle();
+        expect((d.title, d.patientName), ('Synthetic Rx', 'Asha Kumar'));
       },
     );
   });

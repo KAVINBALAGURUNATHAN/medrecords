@@ -10,6 +10,7 @@ import '../../people/presentation/active_person_widgets.dart';
 import '../domain/dose_log.dart';
 import '../domain/medication_plan.dart';
 import '../domain/reminder.dart';
+import 'findings_review.dart';
 import 'medicines_tab.dart';
 import 'reminders_tab.dart';
 import '../../../l10n/l10n.dart';
@@ -131,6 +132,9 @@ class _MedicinesScreenState extends State<MedicinesScreen> with ActivePersonStat
                             padding: const EdgeInsets.only(top: 8),
                             child: ActivePersonBar(people: people, selected: _person, onSelected: (p) => _person = p),
                           ),
+                        // What the reading found in documents, to check
+                        // before anything is set up (never automatic).
+                        FindingsReviewBanner(person: _person),
                         Expanded(
                           child: TabBarView(
                             children: [

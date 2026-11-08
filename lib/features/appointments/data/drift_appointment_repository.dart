@@ -36,6 +36,9 @@ class DriftAppointmentRepository implements AppointmentRepository {
             createdAt: Value(now),
             updatedAt: Value(now),
             hospitalId: Value(hospitalId),
+            // Source finding: only when added, never changed by an edit.
+            sourceFindingId: Value(draft.sourceFindingId),
+            sourcePage: Value(draft.sourcePage),
           ));
     });
     AppLogger.event('appointment_added');
@@ -109,6 +112,8 @@ class DriftAppointmentRepository implements AppointmentRepository {
         reminderMorningOf: r.reminderMorningOf,
         hospitalId: r.hospitalId,
         hospitalVisitId: r.hospitalVisitId,
+        sourceFindingId: r.sourceFindingId,
+        sourcePage: r.sourcePage,
         createdAt: r.createdAt,
         updatedAt: r.updatedAt,
       );

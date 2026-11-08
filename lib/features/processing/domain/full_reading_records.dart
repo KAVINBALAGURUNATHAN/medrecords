@@ -16,8 +16,10 @@ abstract interface class FullReadingRecords {
   /// The reading of [documentId] started (state processing).
   Future<void> markReadingProcessing(int documentId);
 
-  /// Replaces [documentId]'s findings with [findings] and marks its reading
-  /// done, in one transaction. [pages] is how many pages were read. Nothing
+  /// Replaces [documentId]'s PENDING findings with [findings] and marks its
+  /// reading done, in one transaction. Findings the user already confirmed
+  /// or dismissed are kept as they are, and a new finding matching one of
+  /// them (same kind, name or text, and evidence) is not added again. [pages] is how many pages were read. Nothing
   /// happens when the record no longer exists.
   Future<void> saveFindings(int documentId, List<DocumentFinding> findings, {required int pages, String? model});
 
@@ -28,6 +30,28 @@ abstract interface class FullReadingRecords {
   /// Null when the record was never read.
   Future<ReadingRunState?> readingStateOf(int documentId);
 
-  /// Internal use only (later AI summaries); never shown as confirmed.
+  /// Internal use only; never shown as confirmed.
   Future<List<DocumentFinding>> findingsOf(int documentId);
+}
+
+/// A finding waiting for the family's review, with its record.
+class FindingForReview {
+  const FindingForReview(this.finding, this.document);
+  final DocumentFinding finding;
+  final MedicalDocument document;
+}
+
+/// The family review workflow (v25): only medicines and written follow-ups
+/// are offered. Nothing is created here: a plan or appointment is made by
+/// the user's own Save, and only then is the finding marked confirmed.
+abstract interface class FindingReviewRecords {
+  /// Pending medicine findings and pending follow-ups that are written
+  /// (found or unclear), with their records. Emits again on every change.
+  Stream<List<FindingForReview>> watchPendingReview();
+
+  Future<FindingForReview?> findingForReview(int findingId);
+
+  /// The user's decision. Confirming needs the record's person to be
+  /// confirmed first (throws [StateError] for an unassigned record).
+  Future<void> setFindingReviewStatus(int findingId, FindingReviewStatus status);
 }

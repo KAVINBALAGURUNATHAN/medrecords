@@ -63,6 +63,29 @@ class DocumentFindings extends Table {
   TextColumn get reviewReason => text().nullable()();
   TextColumn get model => text().nullable()();
   DateTimeColumn get readAt => dateTime()();
+
+  // v25: the family review workflow and finer follow-up / medicine fields.
+
+  /// FindingReviewStatus.dbValue: pending (default), confirmed (the user
+  /// checked it against the original and acted on it) or dismissed. A
+  /// re-read keeps confirmed and dismissed findings as they are.
+  TextColumn get reviewStatus => text().withDefault(const Constant('pending'))();
+  DateTimeColumn get reviewedAt => dateTime().nullable()();
+
+  /// Medicine: how much per time ("1 tablet"), apart from [strength].
+  TextColumn get dose => text().nullable()();
+
+  /// Follow-up: a calendar date, only when one is explicitly written.
+  DateTimeColumn get followUpDate => dateTime().nullable()();
+
+  /// FollowUpDateKind.dbValue: explicit, relative, none, unclear.
+  TextColumn get followUpDateKind => text().nullable()();
+
+  /// Follow-up: hospital or clinic as written.
+  TextColumn get hospital => text().nullable()();
+
+  /// Medicine name handwritten: unverified until the user confirms it.
+  BoolColumn get handwritten => boolean().withDefault(const Constant(false))();
 }
 
 /// v24: the full reading's state per record: processing / done / failed,

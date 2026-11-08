@@ -2355,7 +2355,8 @@ class AppLocalizationsTa extends AppLocalizations {
   String get foSearchHint => 'பதிவின் வகை அல்லது தேதியைக் கொண்டு தேடுங்கள்.';
 
   @override
-  String get foReading => 'வகையும் தேதியும் படிக்கப்படுகின்றன…';
+  String get foReading =>
+      'வகையும் தேதியும் படிக்கப்படுகின்றன… இதற்கு ஓரிரு நிமிடங்கள் ஆகலாம்.';
 
   @override
   String get foReadRetry =>
@@ -2569,6 +2570,182 @@ class AppLocalizationsTa extends AppLocalizations {
   String frFieldLabRow(String test) {
     return '$test';
   }
+
+  @override
+  String fndBannerTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'சரிபார்க்க $count உருப்படிகள்',
+      one: 'சரிபார்க்க 1 உருப்படி',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fndBannerBody =>
+      'உங்கள் ஆவணங்களிலிருந்து AI படித்த மருந்துகளும் மறு வருகைகளும். நீங்கள் சரிபார்த்து உறுதிசெய்யும் வரை எதுவும் அமைக்கப்படாது.';
+
+  @override
+  String get fndScreenTitle => 'சரிபார்க்க வேண்டியவை';
+
+  @override
+  String get fndScreenIntro =>
+      'மூல ஆவணங்களிலிருந்து AI படித்தவை. எதையும் அமைப்பதற்கு முன் ஒவ்வொன்றையும் மூல ஆவணத்துடன் ஒப்பிட்டுப் பாருங்கள். நீங்கள் உறுதிசெய்யும் வரை எதுவும் உருவாக்கப்படாது.';
+
+  @override
+  String get fndEmptyTitle => 'சரிபார்க்க எதுவும் இல்லை';
+
+  @override
+  String get fndEmptyMessage =>
+      'புதிய ஆவணங்களிலிருந்து படிக்கப்பட்ட மருந்துகளும் மறு வருகைகளும் நீங்கள் சரிபார்க்க இங்கே தோன்றும்.';
+
+  @override
+  String get fndUnassignedGroup => 'குடும்ப உறுப்பினருக்கு ஒதுக்கப்படவில்லை';
+
+  @override
+  String fndViewSource(int page) {
+    return 'மூலத்தைப் பார் (பக்கம் $page)';
+  }
+
+  @override
+  String get fndViewSourceNoPage => 'மூலத்தைப் பார்';
+
+  @override
+  String fndFrom(String type, String date) {
+    return 'மூலம்: $type, $date';
+  }
+
+  @override
+  String fndFromPage(String type, String date, int page) {
+    return 'மூலம்: $type, $date, பக்கம் $page';
+  }
+
+  @override
+  String get fndDateUnknown => 'தேதி தெரியவில்லை';
+
+  @override
+  String get fndAiLabel => 'AI படித்தது — மூல ஆவணத்துடன் சரிபார்க்கவும்';
+
+  @override
+  String get fndHandwritten => 'கையால் எழுதப்பட்டது — சரிபார்க்கப்படவில்லை';
+
+  @override
+  String get fndUnclear => 'தெளிவில்லை — சரிபார்க்கப்படவில்லை';
+
+  @override
+  String get fndConflict => 'ஆவணத்தில் முரண்பட்ட அறிவுரைகள்';
+
+  @override
+  String get fndHistorical => 'முன்பு எடுத்த மருந்தாகக் குறிப்பிடப்பட்டுள்ளது';
+
+  @override
+  String get fndDiscontinued =>
+      'ஆவணத்தில் நிறுத்தப்பட்டதாகக் குறிக்கப்பட்டுள்ளது';
+
+  @override
+  String get fndPastNote =>
+      'இந்த மருந்து தற்போதைய பரிந்துரையாக அல்ல, முன்பு எடுத்தது அல்லது நிறுத்தப்பட்டது எனக் குறிப்பிடப்பட்டுள்ளது. எனவே இதிலிருந்து நினைவூட்டல் அமைக்க முடியாது. இதை நிராகரிக்கலாம்.';
+
+  @override
+  String get fndFieldName => 'மருந்தின் பெயர்';
+
+  @override
+  String get fndFieldStrength => 'வலிமை';
+
+  @override
+  String get fndFieldDose => 'அளவு';
+
+  @override
+  String get fndFieldFrequency => 'எத்தனை முறை';
+
+  @override
+  String get fndFieldDuration => 'எவ்வளவு காலம்';
+
+  @override
+  String get fndNotWritten => 'எழுதப்படவில்லை';
+
+  @override
+  String get fndMatchesOriginal => 'மூல ஆவணத்துடன் இதைச் சரிபார்த்தேன்';
+
+  @override
+  String get fndCheckAllFirst =>
+      'நினைவூட்டல் அமைப்பதற்கு முன் ஒவ்வொரு விவரத்தையும் மூல ஆவணத்துடன் சரிபார்க்கவும்.';
+
+  @override
+  String fndOldDocument(String date) {
+    return 'இந்தப் பரிந்துரை $date தேதியிட்டது — இது இன்னும் நடைமுறையில் உள்ளதா?';
+  }
+
+  @override
+  String get fndStillCurrent => 'ஆம், இதை இப்போது எடுக்க வேண்டும்';
+
+  @override
+  String get fndOwnerFirst => 'முதலில் இது யாருடைய பதிவு என உறுதிசெய்யவும்';
+
+  @override
+  String get fndSetUpReminder => 'மருந்து நினைவூட்டல் அமை';
+
+  @override
+  String get fndDismiss => 'நீக்கு';
+
+  @override
+  String get fndDismissed => 'நிராகரிக்கப்பட்டது';
+
+  @override
+  String get fndReminderSet => 'மருந்து நினைவூட்டல் அமைக்கப்பட்டது';
+
+  @override
+  String get fndMedicineTitle => 'மருந்தைச் சரிபார்';
+
+  @override
+  String get fndFollowUpTitle => 'மறு வருகையைச் சரிபார்';
+
+  @override
+  String get fndFollowUpLabel => 'மறு வருகை';
+
+  @override
+  String fndFollowUpExplicit(String date) {
+    return 'எழுதப்பட்ட தேதி: $date';
+  }
+
+  @override
+  String fndFollowUpRelative(String timing) {
+    return 'எழுதப்பட்ட காலம்: $timing';
+  }
+
+  @override
+  String get fndFollowUpNoDate => 'தேதி இல்லாமல் மறு வருகை எழுதப்பட்டுள்ளது';
+
+  @override
+  String get fndFollowUpUnclear =>
+      'தேதி அல்லது காலத்தைத் தெளிவாகப் படிக்க முடியவில்லை';
+
+  @override
+  String get fndPickDateNote =>
+      'தேதி எழுதப்படவில்லை. அடுத்த படியில் நீங்கள் தேதியைத் தேர்வுசெய்வீர்கள்.';
+
+  @override
+  String get fndFieldDoctor => 'டாக்டர்';
+
+  @override
+  String get fndFieldDepartment => 'பிரிவு';
+
+  @override
+  String get fndFieldHospital => 'மருத்துவமனை அல்லது கிளினிக்';
+
+  @override
+  String get fndFieldInstructions => 'அறிவுரைகள்';
+
+  @override
+  String get fndScheduleVisit => 'சந்திப்பை அமை';
+
+  @override
+  String get fndScheduled => 'சந்திப்பு அமைக்கப்பட்டது';
+
+  @override
+  String get fndSaveFailed =>
+      'சேமிக்க முடியவில்லை. மீண்டும் முயற்சி செய்யுங்கள்.';
 
   @override
   String get navToday => 'இன்று';

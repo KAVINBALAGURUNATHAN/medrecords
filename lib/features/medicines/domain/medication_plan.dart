@@ -22,7 +22,14 @@ class MedicationPlan {
     this.asNeeded = false,
     this.active = true,
     this.doseLogFrom,
+    this.sourceFindingId,
+    this.sourcePage,
   });
+
+  /// v25: the reading finding the user confirmed to start this plan, and
+  /// the page of [documentId] it is on. Null for a plan added by hand.
+  final int? sourceFindingId;
+  final int? sourcePage;
 
   final int id;
   final int? personId;
@@ -78,6 +85,8 @@ class MedicationPlan {
         endDate: endDate,
         times: times,
         asNeeded: asNeeded,
+        sourceFindingId: sourceFindingId,
+        sourcePage: sourcePage,
       );
 }
 
@@ -93,10 +102,17 @@ class MedicationPlanDraft {
     this.endDate,
     this.times = const [],
     this.asNeeded = false,
+    this.sourceFindingId,
+    this.sourcePage,
   });
 
   final int? personId;
   final int? documentId;
+
+  /// v25: set only when the plan is started from a confirmed reading
+  /// finding; written when the plan is added and never changed after.
+  final int? sourceFindingId;
+  final int? sourcePage;
   final String medicineName;
   final String? dosage;
   final String? instructions;
@@ -104,4 +120,21 @@ class MedicationPlanDraft {
   final DateTime? endDate;
   final List<DoseTime> times;
   final bool asNeeded;
+
+  /// This draft for [personId], linked to record [documentId] and the
+  /// confirmed finding [findingId] on [page].
+  MedicationPlanDraft withSource({required int? personId, required int documentId, required int findingId, int? page}) =>
+      MedicationPlanDraft(
+        medicineName: medicineName,
+        startDate: startDate,
+        personId: personId,
+        documentId: documentId,
+        dosage: dosage,
+        instructions: instructions,
+        endDate: endDate,
+        times: times,
+        asNeeded: asNeeded,
+        sourceFindingId: findingId,
+        sourcePage: page,
+      );
 }

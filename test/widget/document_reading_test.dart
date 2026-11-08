@@ -461,7 +461,7 @@ void main() {
       );
       expect(find.text('Other'), findsOneWidget);
       expect(find.text('Date not known'), findsWidgets);
-      expect(find.text('Reading type and date…'), findsOneWidget);
+      expect(find.text('Reading type and date… This can take a minute or two.'), findsOneWidget);
 
       await tester.runAsync(() => j.run());
       await settle(tester);
@@ -470,7 +470,7 @@ void main() {
       expect(find.text('Lab Report'), findsOneWidget);
       expect(find.textContaining('12 March 2026'), findsOneWidget);
       expect(find.text('AI-read'), findsOneWidget);
-      expect(find.text('Reading type and date…'), findsNothing);
+      expect(find.text('Reading type and date… This can take a minute or two.'), findsNothing);
       for (final hidden in ['Synthetic Patient', 'Dr. Synthetic', 'Synthetic Hospital', 'Haemoglobin']) {
         expect(find.textContaining(hidden), findsNothing, reason: hidden);
       }
@@ -488,7 +488,7 @@ void main() {
         ),
       );
       expect(find.text('Other'), findsOneWidget);
-      expect(find.text('Reading type and date…'), findsNothing);
+      expect(find.text('Reading type and date… This can take a minute or two.'), findsNothing);
     });
 
     testWidgets('a new upload waits for reading and starts it', (tester) async {

@@ -26,7 +26,7 @@ import '../domain/medical_document.dart';
 import '../domain/verification_status.dart';
 
 class DriftDocumentRepository
-    implements DocumentRepository, DocumentPagesRepository, UnassignedOwnerMatcher, CloudCheckRecords, DocumentReadingRecords, FullReadingRecords {
+    implements DocumentRepository, DocumentPagesRepository, UnassignedOwnerMatcher, CloudCheckRecords, DocumentReadingRecords, FullReadingRecords, FindingReviewRecords {
   DriftDocumentRepository(this._db, this._files);
 
   final AppDatabase _db;
@@ -948,13 +948,23 @@ class DriftDocumentRepository
       _db.transaction(() async {
         if (await _documentRow(documentId) == null) return;
         final now = appNow();
-        await (_db.delete(_db.documentFindings)..where((f) => f.documentId.equals(documentId))).go();
-        for (final (i, f) in findings.indexed) {
+        // The family's decisions survive a re-read: confirmed and dismissed
+        // findings stay; only pending ones are replaced.
+        final reviewed = await (_db.select(_db.documentFindings)
+              ..where((f) => f.documentId.equals(documentId) & f.reviewStatus.isNotValue(FindingReviewStatus.pending.dbValue)))
+            .get();
+        final reviewedKeys = {for (final r in reviewed) _findingKey(r.kind, r.name ?? r.body, r.evidenceText)};
+        await (_db.delete(_db.documentFindings)
+              ..where((f) => f.documentId.equals(documentId) & f.reviewStatus.equals(FindingReviewStatus.pending.dbValue)))
+            .go();
+        var position = reviewed.isEmpty ? 0 : reviewed.map((r) => r.position).reduce((a, b) => a > b ? a : b) + 1;
+        for (final f in findings) {
+          if (reviewedKeys.contains(_findingKey(f.kind.dbValue, f.name ?? f.text, f.evidenceText))) continue;
           await _db.into(_db.documentFindings).insert(DocumentFindingsCompanion.insert(
                 documentId: documentId,
                 kind: f.kind.dbValue,
                 state: f.state.dbValue,
-                position: i,
+                position: position++,
                 name: Value(f.name),
                 strength: Value(f.strength),
                 frequency: Value(f.frequency),
@@ -974,6 +984,11 @@ class DriftDocumentRepository
                 reviewReason: Value(f.reviewReason?.dbValue),
                 model: Value(model),
                 readAt: now,
+                dose: Value(f.dose),
+                followUpDate: Value(f.followUpDate),
+                followUpDateKind: Value(f.followUpDateKind?.dbValue),
+                hospital: Value(f.hospital),
+                handwritten: Value(f.handwritten),
               ));
         }
         final run = await (_db.select(_db.documentReadingRuns)..where((r) => r.documentId.equals(documentId))).getSingleOrNull();
@@ -1014,9 +1029,27 @@ class DriftDocumentRepository
           ..orderBy([(f) => OrderingTerm.asc(f.position)]))
         .get();
     return [
-      for (final r in rows)
-        if (FindingKind.fromDb(r.kind) case final kind?)
-          DocumentFinding(
+      for (final r in rows) ?_finding(r),
+    ];
+  }
+
+  static String _findingKey(String kind, String? nameOrText, String? evidence) {
+    String n(String? s) => (s ?? '').toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
+    return '$kind|${n(nameOrText)}|${n(evidence)}';
+  }
+
+  static DocumentFinding? _finding(DocumentFindingRow r) {
+    final kind = FindingKind.fromDb(r.kind);
+    if (kind == null) return null;
+    return DocumentFinding(
+            id: r.id,
+            documentId: r.documentId,
+            reviewStatus: FindingReviewStatus.fromDb(r.reviewStatus),
+            dose: r.dose,
+            followUpDate: r.followUpDate,
+            followUpDateKind: FollowUpDateKind.fromDb(r.followUpDateKind),
+            hospital: r.hospital,
+            handwritten: r.handwritten,
             kind: kind,
             state: FindingState.fromDb(r.state),
             name: r.name,
@@ -1036,9 +1069,55 @@ class DriftDocumentRepository
             evidenceText: r.evidenceText,
             needsReview: r.needsReview,
             reviewReason: ReviewReason.fromDb(r.reviewReason),
-          ),
-    ];
+          );
   }
+
+  @override
+  Stream<List<FindingForReview>> watchPendingReview() {
+    final f = _db.documentFindings;
+    final q = _db.select(f)
+      ..where((r) =>
+          r.reviewStatus.equals(FindingReviewStatus.pending.dbValue) &
+          (r.kind.equals(FindingKind.medicine.dbValue) |
+              (r.kind.equals(FindingKind.followUp.dbValue) & r.state.isNotValue(FindingState.notMentioned.dbValue))))
+      ..orderBy([(r) => OrderingTerm.asc(r.documentId), (r) => OrderingTerm.asc(r.position)]);
+    return q.watch().asyncMap((rows) async {
+      final docs = <int, MedicalDocument?>{};
+      final out = <FindingForReview>[];
+      for (final r in rows) {
+        final finding = _finding(r);
+        if (finding == null) continue;
+        final doc = docs.containsKey(r.documentId) ? docs[r.documentId] : (docs[r.documentId] = await findById(r.documentId));
+        if (doc != null) out.add(FindingForReview(finding, doc));
+      }
+      return out;
+    });
+  }
+
+  @override
+  Future<FindingForReview?> findingForReview(int findingId) async {
+    final r = await (_db.select(_db.documentFindings)..where((f) => f.id.equals(findingId))).getSingleOrNull();
+    final finding = r == null ? null : _finding(r);
+    if (finding == null) return null;
+    final doc = await findById(r!.documentId);
+    return doc == null ? null : FindingForReview(finding, doc);
+  }
+
+  @override
+  Future<void> setFindingReviewStatus(int findingId, FindingReviewStatus status) => _db.transaction(() async {
+        final r = await (_db.select(_db.documentFindings)..where((f) => f.id.equals(findingId))).getSingleOrNull();
+        if (r == null) return;
+        if (status == FindingReviewStatus.confirmed) {
+          final doc = await _documentRow(r.documentId);
+          // Whose record it is must be confirmed before anything is acted on.
+          if (doc == null || doc.personId == null) throw StateError('record not assigned');
+        }
+        await (_db.update(_db.documentFindings)..where((f) => f.id.equals(findingId))).write(DocumentFindingsCompanion(
+              reviewStatus: Value(status.dbValue),
+              reviewedAt: Value(status == FindingReviewStatus.pending ? null : appNow()),
+            ));
+        AppLogger.event('finding_reviewed status=${status.dbValue}');
+      });
 
   Future<DocumentRow?> _documentRow(int id) => (_db.select(_db.documents)..where((d) => d.id.equals(id))).getSingleOrNull();
 

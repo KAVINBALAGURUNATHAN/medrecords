@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../documents/data/documents_table.dart';
+import '../../documents/data/findings_tables.dart';
 import '../../records/data/hospitals_table.dart';
 
 /// A medicine the user chose to be reminded about (v7). Every value was
@@ -45,6 +46,13 @@ class MedicationPlans extends Table {
   /// that existed before the dose log) the upgrade to v13. Null = use
   /// [createdAt].
   DateTimeColumn get doseLogFrom => dateTime().nullable()();
+
+  /// v25: the reading finding the user confirmed to start this plan (null
+  /// for a plan added by hand) and the page of [documentId] it is on.
+  IntColumn get sourceFindingId => integer()
+      .nullable()
+      .references(DocumentFindings, #id, onDelete: KeyAction.setNull)();
+  IntColumn get sourcePage => integer().nullable()();
 }
 
 /// One-off reminders: follow-up visits, repeat tests, anything else (v7).
@@ -90,6 +98,13 @@ class Reminders extends Table {
   /// date is not changed. Cleared when the due date/time is edited or the
   /// reminder is completed.
   DateTimeColumn get snoozedUntil => dateTime().nullable()();
+
+  /// v25: the reading finding the user confirmed (null otherwise) and the
+  /// page of [documentId] it is on.
+  IntColumn get sourceFindingId => integer()
+      .nullable()
+      .references(DocumentFindings, #id, onDelete: KeyAction.setNull)();
+  IntColumn get sourcePage => integer().nullable()();
 }
 
 /// What happened to one planned dose (v13): the user marked it taken or

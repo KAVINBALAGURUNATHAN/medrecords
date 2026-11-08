@@ -151,6 +151,8 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
       dateOrigin: _dateOrigin,
       reminderMorningOf: _reminderOn && _offset != ReminderOffset.sameDay && _morningOf,
       hospitalId: _hospitalId,
+      sourceFindingId: _prefill?.sourceFindingId,
+      sourcePage: _prefill?.sourcePage,
     );
   }
 

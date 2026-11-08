@@ -7470,6 +7470,1696 @@ class DischargeItemsCompanion extends UpdateCompanion<DischargeItemRow> {
   }
 }
 
+class $DocumentFindingsTable extends DocumentFindings
+    with TableInfo<$DocumentFindingsTable, DocumentFindingRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DocumentFindingsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _documentIdMeta = const VerificationMeta(
+    'documentId',
+  );
+  @override
+  late final GeneratedColumn<int> documentId = GeneratedColumn<int>(
+    'document_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES documents (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _stateMeta = const VerificationMeta('state');
+  @override
+  late final GeneratedColumn<String> state = GeneratedColumn<String>(
+    'state',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _positionMeta = const VerificationMeta(
+    'position',
+  );
+  @override
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _strengthMeta = const VerificationMeta(
+    'strength',
+  );
+  @override
+  late final GeneratedColumn<String> strength = GeneratedColumn<String>(
+    'strength',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _frequencyMeta = const VerificationMeta(
+    'frequency',
+  );
+  @override
+  late final GeneratedColumn<String> frequency = GeneratedColumn<String>(
+    'frequency',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _durationMeta = const VerificationMeta(
+    'duration',
+  );
+  @override
+  late final GeneratedColumn<String> duration = GeneratedColumn<String>(
+    'duration',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _routeMeta = const VerificationMeta('route');
+  @override
+  late final GeneratedColumn<String> route = GeneratedColumn<String>(
+    'route',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _startDateMeta = const VerificationMeta(
+    'startDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> startDate = GeneratedColumn<DateTime>(
+    'start_date',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _endDateMeta = const VerificationMeta(
+    'endDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> endDate = GeneratedColumn<DateTime>(
+    'end_date',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _contextMeta = const VerificationMeta(
+    'context',
+  );
+  @override
+  late final GeneratedColumn<String> context = GeneratedColumn<String>(
+    'context',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _followUpRequiredMeta = const VerificationMeta(
+    'followUpRequired',
+  );
+  @override
+  late final GeneratedColumn<String> followUpRequired = GeneratedColumn<String>(
+    'follow_up_required',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _departmentMeta = const VerificationMeta(
+    'department',
+  );
+  @override
+  late final GeneratedColumn<String> department = GeneratedColumn<String>(
+    'department',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _doctorMeta = const VerificationMeta('doctor');
+  @override
+  late final GeneratedColumn<String> doctor = GeneratedColumn<String>(
+    'doctor',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _timingMeta = const VerificationMeta('timing');
+  @override
+  late final GeneratedColumn<String> timing = GeneratedColumn<String>(
+    'timing',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _bodyMeta = const VerificationMeta('body');
+  @override
+  late final GeneratedColumn<String> body = GeneratedColumn<String>(
+    'body',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _pageMeta = const VerificationMeta('page');
+  @override
+  late final GeneratedColumn<int> page = GeneratedColumn<int>(
+    'page',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _evidenceTextMeta = const VerificationMeta(
+    'evidenceText',
+  );
+  @override
+  late final GeneratedColumn<String> evidenceText = GeneratedColumn<String>(
+    'evidence_text',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _needsReviewMeta = const VerificationMeta(
+    'needsReview',
+  );
+  @override
+  late final GeneratedColumn<bool> needsReview = GeneratedColumn<bool>(
+    'needs_review',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("needs_review" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _reviewReasonMeta = const VerificationMeta(
+    'reviewReason',
+  );
+  @override
+  late final GeneratedColumn<String> reviewReason = GeneratedColumn<String>(
+    'review_reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _modelMeta = const VerificationMeta('model');
+  @override
+  late final GeneratedColumn<String> model = GeneratedColumn<String>(
+    'model',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _readAtMeta = const VerificationMeta('readAt');
+  @override
+  late final GeneratedColumn<DateTime> readAt = GeneratedColumn<DateTime>(
+    'read_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _reviewStatusMeta = const VerificationMeta(
+    'reviewStatus',
+  );
+  @override
+  late final GeneratedColumn<String> reviewStatus = GeneratedColumn<String>(
+    'review_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('pending'),
+  );
+  static const VerificationMeta _reviewedAtMeta = const VerificationMeta(
+    'reviewedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> reviewedAt = GeneratedColumn<DateTime>(
+    'reviewed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _doseMeta = const VerificationMeta('dose');
+  @override
+  late final GeneratedColumn<String> dose = GeneratedColumn<String>(
+    'dose',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _followUpDateMeta = const VerificationMeta(
+    'followUpDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> followUpDate = GeneratedColumn<DateTime>(
+    'follow_up_date',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _followUpDateKindMeta = const VerificationMeta(
+    'followUpDateKind',
+  );
+  @override
+  late final GeneratedColumn<String> followUpDateKind = GeneratedColumn<String>(
+    'follow_up_date_kind',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _hospitalMeta = const VerificationMeta(
+    'hospital',
+  );
+  @override
+  late final GeneratedColumn<String> hospital = GeneratedColumn<String>(
+    'hospital',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _handwrittenMeta = const VerificationMeta(
+    'handwritten',
+  );
+  @override
+  late final GeneratedColumn<bool> handwritten = GeneratedColumn<bool>(
+    'handwritten',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("handwritten" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    documentId,
+    kind,
+    state,
+    position,
+    name,
+    strength,
+    frequency,
+    duration,
+    route,
+    startDate,
+    endDate,
+    context,
+    followUpRequired,
+    department,
+    doctor,
+    timing,
+    body,
+    page,
+    evidenceText,
+    needsReview,
+    reviewReason,
+    model,
+    readAt,
+    reviewStatus,
+    reviewedAt,
+    dose,
+    followUpDate,
+    followUpDateKind,
+    hospital,
+    handwritten,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'document_findings';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DocumentFindingRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('document_id')) {
+      context.handle(
+        _documentIdMeta,
+        documentId.isAcceptableOrUnknown(data['document_id']!, _documentIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_documentIdMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('state')) {
+      context.handle(
+        _stateMeta,
+        state.isAcceptableOrUnknown(data['state']!, _stateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_stateMeta);
+    }
+    if (data.containsKey('position')) {
+      context.handle(
+        _positionMeta,
+        position.isAcceptableOrUnknown(data['position']!, _positionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_positionMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    }
+    if (data.containsKey('strength')) {
+      context.handle(
+        _strengthMeta,
+        strength.isAcceptableOrUnknown(data['strength']!, _strengthMeta),
+      );
+    }
+    if (data.containsKey('frequency')) {
+      context.handle(
+        _frequencyMeta,
+        frequency.isAcceptableOrUnknown(data['frequency']!, _frequencyMeta),
+      );
+    }
+    if (data.containsKey('duration')) {
+      context.handle(
+        _durationMeta,
+        duration.isAcceptableOrUnknown(data['duration']!, _durationMeta),
+      );
+    }
+    if (data.containsKey('route')) {
+      context.handle(
+        _routeMeta,
+        route.isAcceptableOrUnknown(data['route']!, _routeMeta),
+      );
+    }
+    if (data.containsKey('start_date')) {
+      context.handle(
+        _startDateMeta,
+        startDate.isAcceptableOrUnknown(data['start_date']!, _startDateMeta),
+      );
+    }
+    if (data.containsKey('end_date')) {
+      context.handle(
+        _endDateMeta,
+        endDate.isAcceptableOrUnknown(data['end_date']!, _endDateMeta),
+      );
+    }
+    if (data.containsKey('context')) {
+      context.handle(
+        _contextMeta,
+        this.context.isAcceptableOrUnknown(data['context']!, _contextMeta),
+      );
+    }
+    if (data.containsKey('follow_up_required')) {
+      context.handle(
+        _followUpRequiredMeta,
+        followUpRequired.isAcceptableOrUnknown(
+          data['follow_up_required']!,
+          _followUpRequiredMeta,
+        ),
+      );
+    }
+    if (data.containsKey('department')) {
+      context.handle(
+        _departmentMeta,
+        department.isAcceptableOrUnknown(data['department']!, _departmentMeta),
+      );
+    }
+    if (data.containsKey('doctor')) {
+      context.handle(
+        _doctorMeta,
+        doctor.isAcceptableOrUnknown(data['doctor']!, _doctorMeta),
+      );
+    }
+    if (data.containsKey('timing')) {
+      context.handle(
+        _timingMeta,
+        timing.isAcceptableOrUnknown(data['timing']!, _timingMeta),
+      );
+    }
+    if (data.containsKey('body')) {
+      context.handle(
+        _bodyMeta,
+        body.isAcceptableOrUnknown(data['body']!, _bodyMeta),
+      );
+    }
+    if (data.containsKey('page')) {
+      context.handle(
+        _pageMeta,
+        page.isAcceptableOrUnknown(data['page']!, _pageMeta),
+      );
+    }
+    if (data.containsKey('evidence_text')) {
+      context.handle(
+        _evidenceTextMeta,
+        evidenceText.isAcceptableOrUnknown(
+          data['evidence_text']!,
+          _evidenceTextMeta,
+        ),
+      );
+    }
+    if (data.containsKey('needs_review')) {
+      context.handle(
+        _needsReviewMeta,
+        needsReview.isAcceptableOrUnknown(
+          data['needs_review']!,
+          _needsReviewMeta,
+        ),
+      );
+    }
+    if (data.containsKey('review_reason')) {
+      context.handle(
+        _reviewReasonMeta,
+        reviewReason.isAcceptableOrUnknown(
+          data['review_reason']!,
+          _reviewReasonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('model')) {
+      context.handle(
+        _modelMeta,
+        model.isAcceptableOrUnknown(data['model']!, _modelMeta),
+      );
+    }
+    if (data.containsKey('read_at')) {
+      context.handle(
+        _readAtMeta,
+        readAt.isAcceptableOrUnknown(data['read_at']!, _readAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_readAtMeta);
+    }
+    if (data.containsKey('review_status')) {
+      context.handle(
+        _reviewStatusMeta,
+        reviewStatus.isAcceptableOrUnknown(
+          data['review_status']!,
+          _reviewStatusMeta,
+        ),
+      );
+    }
+    if (data.containsKey('reviewed_at')) {
+      context.handle(
+        _reviewedAtMeta,
+        reviewedAt.isAcceptableOrUnknown(data['reviewed_at']!, _reviewedAtMeta),
+      );
+    }
+    if (data.containsKey('dose')) {
+      context.handle(
+        _doseMeta,
+        dose.isAcceptableOrUnknown(data['dose']!, _doseMeta),
+      );
+    }
+    if (data.containsKey('follow_up_date')) {
+      context.handle(
+        _followUpDateMeta,
+        followUpDate.isAcceptableOrUnknown(
+          data['follow_up_date']!,
+          _followUpDateMeta,
+        ),
+      );
+    }
+    if (data.containsKey('follow_up_date_kind')) {
+      context.handle(
+        _followUpDateKindMeta,
+        followUpDateKind.isAcceptableOrUnknown(
+          data['follow_up_date_kind']!,
+          _followUpDateKindMeta,
+        ),
+      );
+    }
+    if (data.containsKey('hospital')) {
+      context.handle(
+        _hospitalMeta,
+        hospital.isAcceptableOrUnknown(data['hospital']!, _hospitalMeta),
+      );
+    }
+    if (data.containsKey('handwritten')) {
+      context.handle(
+        _handwrittenMeta,
+        handwritten.isAcceptableOrUnknown(
+          data['handwritten']!,
+          _handwrittenMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  DocumentFindingRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DocumentFindingRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      documentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}document_id'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      state: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}state'],
+      )!,
+      position: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      ),
+      strength: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}strength'],
+      ),
+      frequency: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}frequency'],
+      ),
+      duration: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}duration'],
+      ),
+      route: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}route'],
+      ),
+      startDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}start_date'],
+      ),
+      endDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}end_date'],
+      ),
+      context: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}context'],
+      ),
+      followUpRequired: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}follow_up_required'],
+      ),
+      department: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}department'],
+      ),
+      doctor: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}doctor'],
+      ),
+      timing: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}timing'],
+      ),
+      body: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}body'],
+      ),
+      page: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}page'],
+      ),
+      evidenceText: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}evidence_text'],
+      ),
+      needsReview: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}needs_review'],
+      )!,
+      reviewReason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}review_reason'],
+      ),
+      model: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}model'],
+      ),
+      readAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}read_at'],
+      )!,
+      reviewStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}review_status'],
+      )!,
+      reviewedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}reviewed_at'],
+      ),
+      dose: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}dose'],
+      ),
+      followUpDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}follow_up_date'],
+      ),
+      followUpDateKind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}follow_up_date_kind'],
+      ),
+      hospital: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hospital'],
+      ),
+      handwritten: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}handwritten'],
+      )!,
+    );
+  }
+
+  @override
+  $DocumentFindingsTable createAlias(String alias) {
+    return $DocumentFindingsTable(attachedDatabase, alias);
+  }
+}
+
+class DocumentFindingRow extends DataClass
+    implements Insertable<DocumentFindingRow> {
+  final int id;
+  final int documentId;
+
+  /// FindingKind.dbValue: medicine, follow_up, diet, activity, wound_care,
+  /// other_instruction, return_precaution.
+  final String kind;
+
+  /// FindingState.dbValue: found, not_mentioned, unclear.
+  final String state;
+
+  /// Order within the record.
+  final int position;
+  final String? name;
+  final String? strength;
+  final String? frequency;
+  final String? duration;
+  final String? route;
+
+  /// Only when a date is explicitly printed for the medicine.
+  final DateTime? startDate;
+  final DateTime? endDate;
+
+  /// MedicineContext.dbValue: new, continued, discontinued, historical, unknown.
+  final String? context;
+
+  /// FindingState.dbValue of "is a follow-up written": found, not_mentioned
+  /// (never means "not needed"), unclear.
+  final String? followUpRequired;
+  final String? department;
+  final String? doctor;
+
+  /// A date as printed, or relative timing ("after 1 week").
+  final String? timing;
+
+  /// The instruction or precaution (or the follow-up instructions).
+  final String? body;
+
+  /// 1-based page of the record (across reading batches).
+  final int? page;
+
+  /// The exact printed text that supports the item.
+  final String? evidenceText;
+  final bool needsReview;
+
+  /// ambiguous / conflict.
+  final String? reviewReason;
+  final String? model;
+  final DateTime readAt;
+
+  /// FindingReviewStatus.dbValue: pending (default), confirmed (the user
+  /// checked it against the original and acted on it) or dismissed. A
+  /// re-read keeps confirmed and dismissed findings as they are.
+  final String reviewStatus;
+  final DateTime? reviewedAt;
+
+  /// Medicine: how much per time ("1 tablet"), apart from [strength].
+  final String? dose;
+
+  /// Follow-up: a calendar date, only when one is explicitly written.
+  final DateTime? followUpDate;
+
+  /// FollowUpDateKind.dbValue: explicit, relative, none, unclear.
+  final String? followUpDateKind;
+
+  /// Follow-up: hospital or clinic as written.
+  final String? hospital;
+
+  /// Medicine name handwritten: unverified until the user confirms it.
+  final bool handwritten;
+  const DocumentFindingRow({
+    required this.id,
+    required this.documentId,
+    required this.kind,
+    required this.state,
+    required this.position,
+    this.name,
+    this.strength,
+    this.frequency,
+    this.duration,
+    this.route,
+    this.startDate,
+    this.endDate,
+    this.context,
+    this.followUpRequired,
+    this.department,
+    this.doctor,
+    this.timing,
+    this.body,
+    this.page,
+    this.evidenceText,
+    required this.needsReview,
+    this.reviewReason,
+    this.model,
+    required this.readAt,
+    required this.reviewStatus,
+    this.reviewedAt,
+    this.dose,
+    this.followUpDate,
+    this.followUpDateKind,
+    this.hospital,
+    required this.handwritten,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['document_id'] = Variable<int>(documentId);
+    map['kind'] = Variable<String>(kind);
+    map['state'] = Variable<String>(state);
+    map['position'] = Variable<int>(position);
+    if (!nullToAbsent || name != null) {
+      map['name'] = Variable<String>(name);
+    }
+    if (!nullToAbsent || strength != null) {
+      map['strength'] = Variable<String>(strength);
+    }
+    if (!nullToAbsent || frequency != null) {
+      map['frequency'] = Variable<String>(frequency);
+    }
+    if (!nullToAbsent || duration != null) {
+      map['duration'] = Variable<String>(duration);
+    }
+    if (!nullToAbsent || route != null) {
+      map['route'] = Variable<String>(route);
+    }
+    if (!nullToAbsent || startDate != null) {
+      map['start_date'] = Variable<DateTime>(startDate);
+    }
+    if (!nullToAbsent || endDate != null) {
+      map['end_date'] = Variable<DateTime>(endDate);
+    }
+    if (!nullToAbsent || context != null) {
+      map['context'] = Variable<String>(context);
+    }
+    if (!nullToAbsent || followUpRequired != null) {
+      map['follow_up_required'] = Variable<String>(followUpRequired);
+    }
+    if (!nullToAbsent || department != null) {
+      map['department'] = Variable<String>(department);
+    }
+    if (!nullToAbsent || doctor != null) {
+      map['doctor'] = Variable<String>(doctor);
+    }
+    if (!nullToAbsent || timing != null) {
+      map['timing'] = Variable<String>(timing);
+    }
+    if (!nullToAbsent || body != null) {
+      map['body'] = Variable<String>(body);
+    }
+    if (!nullToAbsent || page != null) {
+      map['page'] = Variable<int>(page);
+    }
+    if (!nullToAbsent || evidenceText != null) {
+      map['evidence_text'] = Variable<String>(evidenceText);
+    }
+    map['needs_review'] = Variable<bool>(needsReview);
+    if (!nullToAbsent || reviewReason != null) {
+      map['review_reason'] = Variable<String>(reviewReason);
+    }
+    if (!nullToAbsent || model != null) {
+      map['model'] = Variable<String>(model);
+    }
+    map['read_at'] = Variable<DateTime>(readAt);
+    map['review_status'] = Variable<String>(reviewStatus);
+    if (!nullToAbsent || reviewedAt != null) {
+      map['reviewed_at'] = Variable<DateTime>(reviewedAt);
+    }
+    if (!nullToAbsent || dose != null) {
+      map['dose'] = Variable<String>(dose);
+    }
+    if (!nullToAbsent || followUpDate != null) {
+      map['follow_up_date'] = Variable<DateTime>(followUpDate);
+    }
+    if (!nullToAbsent || followUpDateKind != null) {
+      map['follow_up_date_kind'] = Variable<String>(followUpDateKind);
+    }
+    if (!nullToAbsent || hospital != null) {
+      map['hospital'] = Variable<String>(hospital);
+    }
+    map['handwritten'] = Variable<bool>(handwritten);
+    return map;
+  }
+
+  DocumentFindingsCompanion toCompanion(bool nullToAbsent) {
+    return DocumentFindingsCompanion(
+      id: Value(id),
+      documentId: Value(documentId),
+      kind: Value(kind),
+      state: Value(state),
+      position: Value(position),
+      name: name == null && nullToAbsent ? const Value.absent() : Value(name),
+      strength: strength == null && nullToAbsent
+          ? const Value.absent()
+          : Value(strength),
+      frequency: frequency == null && nullToAbsent
+          ? const Value.absent()
+          : Value(frequency),
+      duration: duration == null && nullToAbsent
+          ? const Value.absent()
+          : Value(duration),
+      route: route == null && nullToAbsent
+          ? const Value.absent()
+          : Value(route),
+      startDate: startDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(startDate),
+      endDate: endDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(endDate),
+      context: context == null && nullToAbsent
+          ? const Value.absent()
+          : Value(context),
+      followUpRequired: followUpRequired == null && nullToAbsent
+          ? const Value.absent()
+          : Value(followUpRequired),
+      department: department == null && nullToAbsent
+          ? const Value.absent()
+          : Value(department),
+      doctor: doctor == null && nullToAbsent
+          ? const Value.absent()
+          : Value(doctor),
+      timing: timing == null && nullToAbsent
+          ? const Value.absent()
+          : Value(timing),
+      body: body == null && nullToAbsent ? const Value.absent() : Value(body),
+      page: page == null && nullToAbsent ? const Value.absent() : Value(page),
+      evidenceText: evidenceText == null && nullToAbsent
+          ? const Value.absent()
+          : Value(evidenceText),
+      needsReview: Value(needsReview),
+      reviewReason: reviewReason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reviewReason),
+      model: model == null && nullToAbsent
+          ? const Value.absent()
+          : Value(model),
+      readAt: Value(readAt),
+      reviewStatus: Value(reviewStatus),
+      reviewedAt: reviewedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reviewedAt),
+      dose: dose == null && nullToAbsent ? const Value.absent() : Value(dose),
+      followUpDate: followUpDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(followUpDate),
+      followUpDateKind: followUpDateKind == null && nullToAbsent
+          ? const Value.absent()
+          : Value(followUpDateKind),
+      hospital: hospital == null && nullToAbsent
+          ? const Value.absent()
+          : Value(hospital),
+      handwritten: Value(handwritten),
+    );
+  }
+
+  factory DocumentFindingRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DocumentFindingRow(
+      id: serializer.fromJson<int>(json['id']),
+      documentId: serializer.fromJson<int>(json['documentId']),
+      kind: serializer.fromJson<String>(json['kind']),
+      state: serializer.fromJson<String>(json['state']),
+      position: serializer.fromJson<int>(json['position']),
+      name: serializer.fromJson<String?>(json['name']),
+      strength: serializer.fromJson<String?>(json['strength']),
+      frequency: serializer.fromJson<String?>(json['frequency']),
+      duration: serializer.fromJson<String?>(json['duration']),
+      route: serializer.fromJson<String?>(json['route']),
+      startDate: serializer.fromJson<DateTime?>(json['startDate']),
+      endDate: serializer.fromJson<DateTime?>(json['endDate']),
+      context: serializer.fromJson<String?>(json['context']),
+      followUpRequired: serializer.fromJson<String?>(json['followUpRequired']),
+      department: serializer.fromJson<String?>(json['department']),
+      doctor: serializer.fromJson<String?>(json['doctor']),
+      timing: serializer.fromJson<String?>(json['timing']),
+      body: serializer.fromJson<String?>(json['body']),
+      page: serializer.fromJson<int?>(json['page']),
+      evidenceText: serializer.fromJson<String?>(json['evidenceText']),
+      needsReview: serializer.fromJson<bool>(json['needsReview']),
+      reviewReason: serializer.fromJson<String?>(json['reviewReason']),
+      model: serializer.fromJson<String?>(json['model']),
+      readAt: serializer.fromJson<DateTime>(json['readAt']),
+      reviewStatus: serializer.fromJson<String>(json['reviewStatus']),
+      reviewedAt: serializer.fromJson<DateTime?>(json['reviewedAt']),
+      dose: serializer.fromJson<String?>(json['dose']),
+      followUpDate: serializer.fromJson<DateTime?>(json['followUpDate']),
+      followUpDateKind: serializer.fromJson<String?>(json['followUpDateKind']),
+      hospital: serializer.fromJson<String?>(json['hospital']),
+      handwritten: serializer.fromJson<bool>(json['handwritten']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'documentId': serializer.toJson<int>(documentId),
+      'kind': serializer.toJson<String>(kind),
+      'state': serializer.toJson<String>(state),
+      'position': serializer.toJson<int>(position),
+      'name': serializer.toJson<String?>(name),
+      'strength': serializer.toJson<String?>(strength),
+      'frequency': serializer.toJson<String?>(frequency),
+      'duration': serializer.toJson<String?>(duration),
+      'route': serializer.toJson<String?>(route),
+      'startDate': serializer.toJson<DateTime?>(startDate),
+      'endDate': serializer.toJson<DateTime?>(endDate),
+      'context': serializer.toJson<String?>(context),
+      'followUpRequired': serializer.toJson<String?>(followUpRequired),
+      'department': serializer.toJson<String?>(department),
+      'doctor': serializer.toJson<String?>(doctor),
+      'timing': serializer.toJson<String?>(timing),
+      'body': serializer.toJson<String?>(body),
+      'page': serializer.toJson<int?>(page),
+      'evidenceText': serializer.toJson<String?>(evidenceText),
+      'needsReview': serializer.toJson<bool>(needsReview),
+      'reviewReason': serializer.toJson<String?>(reviewReason),
+      'model': serializer.toJson<String?>(model),
+      'readAt': serializer.toJson<DateTime>(readAt),
+      'reviewStatus': serializer.toJson<String>(reviewStatus),
+      'reviewedAt': serializer.toJson<DateTime?>(reviewedAt),
+      'dose': serializer.toJson<String?>(dose),
+      'followUpDate': serializer.toJson<DateTime?>(followUpDate),
+      'followUpDateKind': serializer.toJson<String?>(followUpDateKind),
+      'hospital': serializer.toJson<String?>(hospital),
+      'handwritten': serializer.toJson<bool>(handwritten),
+    };
+  }
+
+  DocumentFindingRow copyWith({
+    int? id,
+    int? documentId,
+    String? kind,
+    String? state,
+    int? position,
+    Value<String?> name = const Value.absent(),
+    Value<String?> strength = const Value.absent(),
+    Value<String?> frequency = const Value.absent(),
+    Value<String?> duration = const Value.absent(),
+    Value<String?> route = const Value.absent(),
+    Value<DateTime?> startDate = const Value.absent(),
+    Value<DateTime?> endDate = const Value.absent(),
+    Value<String?> context = const Value.absent(),
+    Value<String?> followUpRequired = const Value.absent(),
+    Value<String?> department = const Value.absent(),
+    Value<String?> doctor = const Value.absent(),
+    Value<String?> timing = const Value.absent(),
+    Value<String?> body = const Value.absent(),
+    Value<int?> page = const Value.absent(),
+    Value<String?> evidenceText = const Value.absent(),
+    bool? needsReview,
+    Value<String?> reviewReason = const Value.absent(),
+    Value<String?> model = const Value.absent(),
+    DateTime? readAt,
+    String? reviewStatus,
+    Value<DateTime?> reviewedAt = const Value.absent(),
+    Value<String?> dose = const Value.absent(),
+    Value<DateTime?> followUpDate = const Value.absent(),
+    Value<String?> followUpDateKind = const Value.absent(),
+    Value<String?> hospital = const Value.absent(),
+    bool? handwritten,
+  }) => DocumentFindingRow(
+    id: id ?? this.id,
+    documentId: documentId ?? this.documentId,
+    kind: kind ?? this.kind,
+    state: state ?? this.state,
+    position: position ?? this.position,
+    name: name.present ? name.value : this.name,
+    strength: strength.present ? strength.value : this.strength,
+    frequency: frequency.present ? frequency.value : this.frequency,
+    duration: duration.present ? duration.value : this.duration,
+    route: route.present ? route.value : this.route,
+    startDate: startDate.present ? startDate.value : this.startDate,
+    endDate: endDate.present ? endDate.value : this.endDate,
+    context: context.present ? context.value : this.context,
+    followUpRequired: followUpRequired.present
+        ? followUpRequired.value
+        : this.followUpRequired,
+    department: department.present ? department.value : this.department,
+    doctor: doctor.present ? doctor.value : this.doctor,
+    timing: timing.present ? timing.value : this.timing,
+    body: body.present ? body.value : this.body,
+    page: page.present ? page.value : this.page,
+    evidenceText: evidenceText.present ? evidenceText.value : this.evidenceText,
+    needsReview: needsReview ?? this.needsReview,
+    reviewReason: reviewReason.present ? reviewReason.value : this.reviewReason,
+    model: model.present ? model.value : this.model,
+    readAt: readAt ?? this.readAt,
+    reviewStatus: reviewStatus ?? this.reviewStatus,
+    reviewedAt: reviewedAt.present ? reviewedAt.value : this.reviewedAt,
+    dose: dose.present ? dose.value : this.dose,
+    followUpDate: followUpDate.present ? followUpDate.value : this.followUpDate,
+    followUpDateKind: followUpDateKind.present
+        ? followUpDateKind.value
+        : this.followUpDateKind,
+    hospital: hospital.present ? hospital.value : this.hospital,
+    handwritten: handwritten ?? this.handwritten,
+  );
+  DocumentFindingRow copyWithCompanion(DocumentFindingsCompanion data) {
+    return DocumentFindingRow(
+      id: data.id.present ? data.id.value : this.id,
+      documentId: data.documentId.present
+          ? data.documentId.value
+          : this.documentId,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      state: data.state.present ? data.state.value : this.state,
+      position: data.position.present ? data.position.value : this.position,
+      name: data.name.present ? data.name.value : this.name,
+      strength: data.strength.present ? data.strength.value : this.strength,
+      frequency: data.frequency.present ? data.frequency.value : this.frequency,
+      duration: data.duration.present ? data.duration.value : this.duration,
+      route: data.route.present ? data.route.value : this.route,
+      startDate: data.startDate.present ? data.startDate.value : this.startDate,
+      endDate: data.endDate.present ? data.endDate.value : this.endDate,
+      context: data.context.present ? data.context.value : this.context,
+      followUpRequired: data.followUpRequired.present
+          ? data.followUpRequired.value
+          : this.followUpRequired,
+      department: data.department.present
+          ? data.department.value
+          : this.department,
+      doctor: data.doctor.present ? data.doctor.value : this.doctor,
+      timing: data.timing.present ? data.timing.value : this.timing,
+      body: data.body.present ? data.body.value : this.body,
+      page: data.page.present ? data.page.value : this.page,
+      evidenceText: data.evidenceText.present
+          ? data.evidenceText.value
+          : this.evidenceText,
+      needsReview: data.needsReview.present
+          ? data.needsReview.value
+          : this.needsReview,
+      reviewReason: data.reviewReason.present
+          ? data.reviewReason.value
+          : this.reviewReason,
+      model: data.model.present ? data.model.value : this.model,
+      readAt: data.readAt.present ? data.readAt.value : this.readAt,
+      reviewStatus: data.reviewStatus.present
+          ? data.reviewStatus.value
+          : this.reviewStatus,
+      reviewedAt: data.reviewedAt.present
+          ? data.reviewedAt.value
+          : this.reviewedAt,
+      dose: data.dose.present ? data.dose.value : this.dose,
+      followUpDate: data.followUpDate.present
+          ? data.followUpDate.value
+          : this.followUpDate,
+      followUpDateKind: data.followUpDateKind.present
+          ? data.followUpDateKind.value
+          : this.followUpDateKind,
+      hospital: data.hospital.present ? data.hospital.value : this.hospital,
+      handwritten: data.handwritten.present
+          ? data.handwritten.value
+          : this.handwritten,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DocumentFindingRow(')
+          ..write('id: $id, ')
+          ..write('documentId: $documentId, ')
+          ..write('kind: $kind, ')
+          ..write('state: $state, ')
+          ..write('position: $position, ')
+          ..write('name: $name, ')
+          ..write('strength: $strength, ')
+          ..write('frequency: $frequency, ')
+          ..write('duration: $duration, ')
+          ..write('route: $route, ')
+          ..write('startDate: $startDate, ')
+          ..write('endDate: $endDate, ')
+          ..write('context: $context, ')
+          ..write('followUpRequired: $followUpRequired, ')
+          ..write('department: $department, ')
+          ..write('doctor: $doctor, ')
+          ..write('timing: $timing, ')
+          ..write('body: $body, ')
+          ..write('page: $page, ')
+          ..write('evidenceText: $evidenceText, ')
+          ..write('needsReview: $needsReview, ')
+          ..write('reviewReason: $reviewReason, ')
+          ..write('model: $model, ')
+          ..write('readAt: $readAt, ')
+          ..write('reviewStatus: $reviewStatus, ')
+          ..write('reviewedAt: $reviewedAt, ')
+          ..write('dose: $dose, ')
+          ..write('followUpDate: $followUpDate, ')
+          ..write('followUpDateKind: $followUpDateKind, ')
+          ..write('hospital: $hospital, ')
+          ..write('handwritten: $handwritten')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+    id,
+    documentId,
+    kind,
+    state,
+    position,
+    name,
+    strength,
+    frequency,
+    duration,
+    route,
+    startDate,
+    endDate,
+    context,
+    followUpRequired,
+    department,
+    doctor,
+    timing,
+    body,
+    page,
+    evidenceText,
+    needsReview,
+    reviewReason,
+    model,
+    readAt,
+    reviewStatus,
+    reviewedAt,
+    dose,
+    followUpDate,
+    followUpDateKind,
+    hospital,
+    handwritten,
+  ]);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DocumentFindingRow &&
+          other.id == this.id &&
+          other.documentId == this.documentId &&
+          other.kind == this.kind &&
+          other.state == this.state &&
+          other.position == this.position &&
+          other.name == this.name &&
+          other.strength == this.strength &&
+          other.frequency == this.frequency &&
+          other.duration == this.duration &&
+          other.route == this.route &&
+          other.startDate == this.startDate &&
+          other.endDate == this.endDate &&
+          other.context == this.context &&
+          other.followUpRequired == this.followUpRequired &&
+          other.department == this.department &&
+          other.doctor == this.doctor &&
+          other.timing == this.timing &&
+          other.body == this.body &&
+          other.page == this.page &&
+          other.evidenceText == this.evidenceText &&
+          other.needsReview == this.needsReview &&
+          other.reviewReason == this.reviewReason &&
+          other.model == this.model &&
+          other.readAt == this.readAt &&
+          other.reviewStatus == this.reviewStatus &&
+          other.reviewedAt == this.reviewedAt &&
+          other.dose == this.dose &&
+          other.followUpDate == this.followUpDate &&
+          other.followUpDateKind == this.followUpDateKind &&
+          other.hospital == this.hospital &&
+          other.handwritten == this.handwritten);
+}
+
+class DocumentFindingsCompanion extends UpdateCompanion<DocumentFindingRow> {
+  final Value<int> id;
+  final Value<int> documentId;
+  final Value<String> kind;
+  final Value<String> state;
+  final Value<int> position;
+  final Value<String?> name;
+  final Value<String?> strength;
+  final Value<String?> frequency;
+  final Value<String?> duration;
+  final Value<String?> route;
+  final Value<DateTime?> startDate;
+  final Value<DateTime?> endDate;
+  final Value<String?> context;
+  final Value<String?> followUpRequired;
+  final Value<String?> department;
+  final Value<String?> doctor;
+  final Value<String?> timing;
+  final Value<String?> body;
+  final Value<int?> page;
+  final Value<String?> evidenceText;
+  final Value<bool> needsReview;
+  final Value<String?> reviewReason;
+  final Value<String?> model;
+  final Value<DateTime> readAt;
+  final Value<String> reviewStatus;
+  final Value<DateTime?> reviewedAt;
+  final Value<String?> dose;
+  final Value<DateTime?> followUpDate;
+  final Value<String?> followUpDateKind;
+  final Value<String?> hospital;
+  final Value<bool> handwritten;
+  const DocumentFindingsCompanion({
+    this.id = const Value.absent(),
+    this.documentId = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.state = const Value.absent(),
+    this.position = const Value.absent(),
+    this.name = const Value.absent(),
+    this.strength = const Value.absent(),
+    this.frequency = const Value.absent(),
+    this.duration = const Value.absent(),
+    this.route = const Value.absent(),
+    this.startDate = const Value.absent(),
+    this.endDate = const Value.absent(),
+    this.context = const Value.absent(),
+    this.followUpRequired = const Value.absent(),
+    this.department = const Value.absent(),
+    this.doctor = const Value.absent(),
+    this.timing = const Value.absent(),
+    this.body = const Value.absent(),
+    this.page = const Value.absent(),
+    this.evidenceText = const Value.absent(),
+    this.needsReview = const Value.absent(),
+    this.reviewReason = const Value.absent(),
+    this.model = const Value.absent(),
+    this.readAt = const Value.absent(),
+    this.reviewStatus = const Value.absent(),
+    this.reviewedAt = const Value.absent(),
+    this.dose = const Value.absent(),
+    this.followUpDate = const Value.absent(),
+    this.followUpDateKind = const Value.absent(),
+    this.hospital = const Value.absent(),
+    this.handwritten = const Value.absent(),
+  });
+  DocumentFindingsCompanion.insert({
+    this.id = const Value.absent(),
+    required int documentId,
+    required String kind,
+    required String state,
+    required int position,
+    this.name = const Value.absent(),
+    this.strength = const Value.absent(),
+    this.frequency = const Value.absent(),
+    this.duration = const Value.absent(),
+    this.route = const Value.absent(),
+    this.startDate = const Value.absent(),
+    this.endDate = const Value.absent(),
+    this.context = const Value.absent(),
+    this.followUpRequired = const Value.absent(),
+    this.department = const Value.absent(),
+    this.doctor = const Value.absent(),
+    this.timing = const Value.absent(),
+    this.body = const Value.absent(),
+    this.page = const Value.absent(),
+    this.evidenceText = const Value.absent(),
+    this.needsReview = const Value.absent(),
+    this.reviewReason = const Value.absent(),
+    this.model = const Value.absent(),
+    required DateTime readAt,
+    this.reviewStatus = const Value.absent(),
+    this.reviewedAt = const Value.absent(),
+    this.dose = const Value.absent(),
+    this.followUpDate = const Value.absent(),
+    this.followUpDateKind = const Value.absent(),
+    this.hospital = const Value.absent(),
+    this.handwritten = const Value.absent(),
+  }) : documentId = Value(documentId),
+       kind = Value(kind),
+       state = Value(state),
+       position = Value(position),
+       readAt = Value(readAt);
+  static Insertable<DocumentFindingRow> custom({
+    Expression<int>? id,
+    Expression<int>? documentId,
+    Expression<String>? kind,
+    Expression<String>? state,
+    Expression<int>? position,
+    Expression<String>? name,
+    Expression<String>? strength,
+    Expression<String>? frequency,
+    Expression<String>? duration,
+    Expression<String>? route,
+    Expression<DateTime>? startDate,
+    Expression<DateTime>? endDate,
+    Expression<String>? context,
+    Expression<String>? followUpRequired,
+    Expression<String>? department,
+    Expression<String>? doctor,
+    Expression<String>? timing,
+    Expression<String>? body,
+    Expression<int>? page,
+    Expression<String>? evidenceText,
+    Expression<bool>? needsReview,
+    Expression<String>? reviewReason,
+    Expression<String>? model,
+    Expression<DateTime>? readAt,
+    Expression<String>? reviewStatus,
+    Expression<DateTime>? reviewedAt,
+    Expression<String>? dose,
+    Expression<DateTime>? followUpDate,
+    Expression<String>? followUpDateKind,
+    Expression<String>? hospital,
+    Expression<bool>? handwritten,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (documentId != null) 'document_id': documentId,
+      if (kind != null) 'kind': kind,
+      if (state != null) 'state': state,
+      if (position != null) 'position': position,
+      if (name != null) 'name': name,
+      if (strength != null) 'strength': strength,
+      if (frequency != null) 'frequency': frequency,
+      if (duration != null) 'duration': duration,
+      if (route != null) 'route': route,
+      if (startDate != null) 'start_date': startDate,
+      if (endDate != null) 'end_date': endDate,
+      if (context != null) 'context': context,
+      if (followUpRequired != null) 'follow_up_required': followUpRequired,
+      if (department != null) 'department': department,
+      if (doctor != null) 'doctor': doctor,
+      if (timing != null) 'timing': timing,
+      if (body != null) 'body': body,
+      if (page != null) 'page': page,
+      if (evidenceText != null) 'evidence_text': evidenceText,
+      if (needsReview != null) 'needs_review': needsReview,
+      if (reviewReason != null) 'review_reason': reviewReason,
+      if (model != null) 'model': model,
+      if (readAt != null) 'read_at': readAt,
+      if (reviewStatus != null) 'review_status': reviewStatus,
+      if (reviewedAt != null) 'reviewed_at': reviewedAt,
+      if (dose != null) 'dose': dose,
+      if (followUpDate != null) 'follow_up_date': followUpDate,
+      if (followUpDateKind != null) 'follow_up_date_kind': followUpDateKind,
+      if (hospital != null) 'hospital': hospital,
+      if (handwritten != null) 'handwritten': handwritten,
+    });
+  }
+
+  DocumentFindingsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? documentId,
+    Value<String>? kind,
+    Value<String>? state,
+    Value<int>? position,
+    Value<String?>? name,
+    Value<String?>? strength,
+    Value<String?>? frequency,
+    Value<String?>? duration,
+    Value<String?>? route,
+    Value<DateTime?>? startDate,
+    Value<DateTime?>? endDate,
+    Value<String?>? context,
+    Value<String?>? followUpRequired,
+    Value<String?>? department,
+    Value<String?>? doctor,
+    Value<String?>? timing,
+    Value<String?>? body,
+    Value<int?>? page,
+    Value<String?>? evidenceText,
+    Value<bool>? needsReview,
+    Value<String?>? reviewReason,
+    Value<String?>? model,
+    Value<DateTime>? readAt,
+    Value<String>? reviewStatus,
+    Value<DateTime?>? reviewedAt,
+    Value<String?>? dose,
+    Value<DateTime?>? followUpDate,
+    Value<String?>? followUpDateKind,
+    Value<String?>? hospital,
+    Value<bool>? handwritten,
+  }) {
+    return DocumentFindingsCompanion(
+      id: id ?? this.id,
+      documentId: documentId ?? this.documentId,
+      kind: kind ?? this.kind,
+      state: state ?? this.state,
+      position: position ?? this.position,
+      name: name ?? this.name,
+      strength: strength ?? this.strength,
+      frequency: frequency ?? this.frequency,
+      duration: duration ?? this.duration,
+      route: route ?? this.route,
+      startDate: startDate ?? this.startDate,
+      endDate: endDate ?? this.endDate,
+      context: context ?? this.context,
+      followUpRequired: followUpRequired ?? this.followUpRequired,
+      department: department ?? this.department,
+      doctor: doctor ?? this.doctor,
+      timing: timing ?? this.timing,
+      body: body ?? this.body,
+      page: page ?? this.page,
+      evidenceText: evidenceText ?? this.evidenceText,
+      needsReview: needsReview ?? this.needsReview,
+      reviewReason: reviewReason ?? this.reviewReason,
+      model: model ?? this.model,
+      readAt: readAt ?? this.readAt,
+      reviewStatus: reviewStatus ?? this.reviewStatus,
+      reviewedAt: reviewedAt ?? this.reviewedAt,
+      dose: dose ?? this.dose,
+      followUpDate: followUpDate ?? this.followUpDate,
+      followUpDateKind: followUpDateKind ?? this.followUpDateKind,
+      hospital: hospital ?? this.hospital,
+      handwritten: handwritten ?? this.handwritten,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (documentId.present) {
+      map['document_id'] = Variable<int>(documentId.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (state.present) {
+      map['state'] = Variable<String>(state.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (strength.present) {
+      map['strength'] = Variable<String>(strength.value);
+    }
+    if (frequency.present) {
+      map['frequency'] = Variable<String>(frequency.value);
+    }
+    if (duration.present) {
+      map['duration'] = Variable<String>(duration.value);
+    }
+    if (route.present) {
+      map['route'] = Variable<String>(route.value);
+    }
+    if (startDate.present) {
+      map['start_date'] = Variable<DateTime>(startDate.value);
+    }
+    if (endDate.present) {
+      map['end_date'] = Variable<DateTime>(endDate.value);
+    }
+    if (context.present) {
+      map['context'] = Variable<String>(context.value);
+    }
+    if (followUpRequired.present) {
+      map['follow_up_required'] = Variable<String>(followUpRequired.value);
+    }
+    if (department.present) {
+      map['department'] = Variable<String>(department.value);
+    }
+    if (doctor.present) {
+      map['doctor'] = Variable<String>(doctor.value);
+    }
+    if (timing.present) {
+      map['timing'] = Variable<String>(timing.value);
+    }
+    if (body.present) {
+      map['body'] = Variable<String>(body.value);
+    }
+    if (page.present) {
+      map['page'] = Variable<int>(page.value);
+    }
+    if (evidenceText.present) {
+      map['evidence_text'] = Variable<String>(evidenceText.value);
+    }
+    if (needsReview.present) {
+      map['needs_review'] = Variable<bool>(needsReview.value);
+    }
+    if (reviewReason.present) {
+      map['review_reason'] = Variable<String>(reviewReason.value);
+    }
+    if (model.present) {
+      map['model'] = Variable<String>(model.value);
+    }
+    if (readAt.present) {
+      map['read_at'] = Variable<DateTime>(readAt.value);
+    }
+    if (reviewStatus.present) {
+      map['review_status'] = Variable<String>(reviewStatus.value);
+    }
+    if (reviewedAt.present) {
+      map['reviewed_at'] = Variable<DateTime>(reviewedAt.value);
+    }
+    if (dose.present) {
+      map['dose'] = Variable<String>(dose.value);
+    }
+    if (followUpDate.present) {
+      map['follow_up_date'] = Variable<DateTime>(followUpDate.value);
+    }
+    if (followUpDateKind.present) {
+      map['follow_up_date_kind'] = Variable<String>(followUpDateKind.value);
+    }
+    if (hospital.present) {
+      map['hospital'] = Variable<String>(hospital.value);
+    }
+    if (handwritten.present) {
+      map['handwritten'] = Variable<bool>(handwritten.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DocumentFindingsCompanion(')
+          ..write('id: $id, ')
+          ..write('documentId: $documentId, ')
+          ..write('kind: $kind, ')
+          ..write('state: $state, ')
+          ..write('position: $position, ')
+          ..write('name: $name, ')
+          ..write('strength: $strength, ')
+          ..write('frequency: $frequency, ')
+          ..write('duration: $duration, ')
+          ..write('route: $route, ')
+          ..write('startDate: $startDate, ')
+          ..write('endDate: $endDate, ')
+          ..write('context: $context, ')
+          ..write('followUpRequired: $followUpRequired, ')
+          ..write('department: $department, ')
+          ..write('doctor: $doctor, ')
+          ..write('timing: $timing, ')
+          ..write('body: $body, ')
+          ..write('page: $page, ')
+          ..write('evidenceText: $evidenceText, ')
+          ..write('needsReview: $needsReview, ')
+          ..write('reviewReason: $reviewReason, ')
+          ..write('model: $model, ')
+          ..write('readAt: $readAt, ')
+          ..write('reviewStatus: $reviewStatus, ')
+          ..write('reviewedAt: $reviewedAt, ')
+          ..write('dose: $dose, ')
+          ..write('followUpDate: $followUpDate, ')
+          ..write('followUpDateKind: $followUpDateKind, ')
+          ..write('hospital: $hospital, ')
+          ..write('handwritten: $handwritten')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $MedicationPlansTable extends MedicationPlans
     with TableInfo<$MedicationPlansTable, MedicationPlanRow> {
   @override
@@ -7635,6 +9325,31 @@ class $MedicationPlansTable extends MedicationPlans
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _sourceFindingIdMeta = const VerificationMeta(
+    'sourceFindingId',
+  );
+  @override
+  late final GeneratedColumn<int> sourceFindingId = GeneratedColumn<int>(
+    'source_finding_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES document_findings (id) ON DELETE SET NULL',
+    ),
+  );
+  static const VerificationMeta _sourcePageMeta = const VerificationMeta(
+    'sourcePage',
+  );
+  @override
+  late final GeneratedColumn<int> sourcePage = GeneratedColumn<int>(
+    'source_page',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -7650,6 +9365,8 @@ class $MedicationPlansTable extends MedicationPlans
     active,
     createdAt,
     doseLogFrom,
+    sourceFindingId,
+    sourcePage,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -7751,6 +9468,21 @@ class $MedicationPlansTable extends MedicationPlans
         ),
       );
     }
+    if (data.containsKey('source_finding_id')) {
+      context.handle(
+        _sourceFindingIdMeta,
+        sourceFindingId.isAcceptableOrUnknown(
+          data['source_finding_id']!,
+          _sourceFindingIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('source_page')) {
+      context.handle(
+        _sourcePageMeta,
+        sourcePage.isAcceptableOrUnknown(data['source_page']!, _sourcePageMeta),
+      );
+    }
     return context;
   }
 
@@ -7812,6 +9544,14 @@ class $MedicationPlansTable extends MedicationPlans
         DriftSqlType.dateTime,
         data['${effectivePrefix}dose_log_from'],
       ),
+      sourceFindingId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}source_finding_id'],
+      ),
+      sourcePage: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}source_page'],
+      ),
     );
   }
 
@@ -7855,6 +9595,11 @@ class MedicationPlanRow extends DataClass
   /// that existed before the dose log) the upgrade to v13. Null = use
   /// [createdAt].
   final DateTime? doseLogFrom;
+
+  /// v25: the reading finding the user confirmed to start this plan (null
+  /// for a plan added by hand) and the page of [documentId] it is on.
+  final int? sourceFindingId;
+  final int? sourcePage;
   const MedicationPlanRow({
     required this.id,
     this.personId,
@@ -7869,6 +9614,8 @@ class MedicationPlanRow extends DataClass
     required this.active,
     required this.createdAt,
     this.doseLogFrom,
+    this.sourceFindingId,
+    this.sourcePage,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -7897,6 +9644,12 @@ class MedicationPlanRow extends DataClass
     map['created_at'] = Variable<DateTime>(createdAt);
     if (!nullToAbsent || doseLogFrom != null) {
       map['dose_log_from'] = Variable<DateTime>(doseLogFrom);
+    }
+    if (!nullToAbsent || sourceFindingId != null) {
+      map['source_finding_id'] = Variable<int>(sourceFindingId);
+    }
+    if (!nullToAbsent || sourcePage != null) {
+      map['source_page'] = Variable<int>(sourcePage);
     }
     return map;
   }
@@ -7928,6 +9681,12 @@ class MedicationPlanRow extends DataClass
       doseLogFrom: doseLogFrom == null && nullToAbsent
           ? const Value.absent()
           : Value(doseLogFrom),
+      sourceFindingId: sourceFindingId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceFindingId),
+      sourcePage: sourcePage == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourcePage),
     );
   }
 
@@ -7950,6 +9709,8 @@ class MedicationPlanRow extends DataClass
       active: serializer.fromJson<bool>(json['active']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       doseLogFrom: serializer.fromJson<DateTime?>(json['doseLogFrom']),
+      sourceFindingId: serializer.fromJson<int?>(json['sourceFindingId']),
+      sourcePage: serializer.fromJson<int?>(json['sourcePage']),
     );
   }
   @override
@@ -7969,6 +9730,8 @@ class MedicationPlanRow extends DataClass
       'active': serializer.toJson<bool>(active),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'doseLogFrom': serializer.toJson<DateTime?>(doseLogFrom),
+      'sourceFindingId': serializer.toJson<int?>(sourceFindingId),
+      'sourcePage': serializer.toJson<int?>(sourcePage),
     };
   }
 
@@ -7986,6 +9749,8 @@ class MedicationPlanRow extends DataClass
     bool? active,
     DateTime? createdAt,
     Value<DateTime?> doseLogFrom = const Value.absent(),
+    Value<int?> sourceFindingId = const Value.absent(),
+    Value<int?> sourcePage = const Value.absent(),
   }) => MedicationPlanRow(
     id: id ?? this.id,
     personId: personId.present ? personId.value : this.personId,
@@ -8000,6 +9765,10 @@ class MedicationPlanRow extends DataClass
     active: active ?? this.active,
     createdAt: createdAt ?? this.createdAt,
     doseLogFrom: doseLogFrom.present ? doseLogFrom.value : this.doseLogFrom,
+    sourceFindingId: sourceFindingId.present
+        ? sourceFindingId.value
+        : this.sourceFindingId,
+    sourcePage: sourcePage.present ? sourcePage.value : this.sourcePage,
   );
   MedicationPlanRow copyWithCompanion(MedicationPlansCompanion data) {
     return MedicationPlanRow(
@@ -8024,6 +9793,12 @@ class MedicationPlanRow extends DataClass
       doseLogFrom: data.doseLogFrom.present
           ? data.doseLogFrom.value
           : this.doseLogFrom,
+      sourceFindingId: data.sourceFindingId.present
+          ? data.sourceFindingId.value
+          : this.sourceFindingId,
+      sourcePage: data.sourcePage.present
+          ? data.sourcePage.value
+          : this.sourcePage,
     );
   }
 
@@ -8042,7 +9817,9 @@ class MedicationPlanRow extends DataClass
           ..write('asNeeded: $asNeeded, ')
           ..write('active: $active, ')
           ..write('createdAt: $createdAt, ')
-          ..write('doseLogFrom: $doseLogFrom')
+          ..write('doseLogFrom: $doseLogFrom, ')
+          ..write('sourceFindingId: $sourceFindingId, ')
+          ..write('sourcePage: $sourcePage')
           ..write(')'))
         .toString();
   }
@@ -8062,6 +9839,8 @@ class MedicationPlanRow extends DataClass
     active,
     createdAt,
     doseLogFrom,
+    sourceFindingId,
+    sourcePage,
   );
   @override
   bool operator ==(Object other) =>
@@ -8079,7 +9858,9 @@ class MedicationPlanRow extends DataClass
           other.asNeeded == this.asNeeded &&
           other.active == this.active &&
           other.createdAt == this.createdAt &&
-          other.doseLogFrom == this.doseLogFrom);
+          other.doseLogFrom == this.doseLogFrom &&
+          other.sourceFindingId == this.sourceFindingId &&
+          other.sourcePage == this.sourcePage);
 }
 
 class MedicationPlansCompanion extends UpdateCompanion<MedicationPlanRow> {
@@ -8096,6 +9877,8 @@ class MedicationPlansCompanion extends UpdateCompanion<MedicationPlanRow> {
   final Value<bool> active;
   final Value<DateTime> createdAt;
   final Value<DateTime?> doseLogFrom;
+  final Value<int?> sourceFindingId;
+  final Value<int?> sourcePage;
   const MedicationPlansCompanion({
     this.id = const Value.absent(),
     this.personId = const Value.absent(),
@@ -8110,6 +9893,8 @@ class MedicationPlansCompanion extends UpdateCompanion<MedicationPlanRow> {
     this.active = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.doseLogFrom = const Value.absent(),
+    this.sourceFindingId = const Value.absent(),
+    this.sourcePage = const Value.absent(),
   });
   MedicationPlansCompanion.insert({
     this.id = const Value.absent(),
@@ -8125,6 +9910,8 @@ class MedicationPlansCompanion extends UpdateCompanion<MedicationPlanRow> {
     this.active = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.doseLogFrom = const Value.absent(),
+    this.sourceFindingId = const Value.absent(),
+    this.sourcePage = const Value.absent(),
   }) : medicineName = Value(medicineName),
        startDate = Value(startDate);
   static Insertable<MedicationPlanRow> custom({
@@ -8141,6 +9928,8 @@ class MedicationPlansCompanion extends UpdateCompanion<MedicationPlanRow> {
     Expression<bool>? active,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? doseLogFrom,
+    Expression<int>? sourceFindingId,
+    Expression<int>? sourcePage,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -8156,6 +9945,8 @@ class MedicationPlansCompanion extends UpdateCompanion<MedicationPlanRow> {
       if (active != null) 'active': active,
       if (createdAt != null) 'created_at': createdAt,
       if (doseLogFrom != null) 'dose_log_from': doseLogFrom,
+      if (sourceFindingId != null) 'source_finding_id': sourceFindingId,
+      if (sourcePage != null) 'source_page': sourcePage,
     });
   }
 
@@ -8173,6 +9964,8 @@ class MedicationPlansCompanion extends UpdateCompanion<MedicationPlanRow> {
     Value<bool>? active,
     Value<DateTime>? createdAt,
     Value<DateTime?>? doseLogFrom,
+    Value<int?>? sourceFindingId,
+    Value<int?>? sourcePage,
   }) {
     return MedicationPlansCompanion(
       id: id ?? this.id,
@@ -8188,6 +9981,8 @@ class MedicationPlansCompanion extends UpdateCompanion<MedicationPlanRow> {
       active: active ?? this.active,
       createdAt: createdAt ?? this.createdAt,
       doseLogFrom: doseLogFrom ?? this.doseLogFrom,
+      sourceFindingId: sourceFindingId ?? this.sourceFindingId,
+      sourcePage: sourcePage ?? this.sourcePage,
     );
   }
 
@@ -8233,6 +10028,12 @@ class MedicationPlansCompanion extends UpdateCompanion<MedicationPlanRow> {
     if (doseLogFrom.present) {
       map['dose_log_from'] = Variable<DateTime>(doseLogFrom.value);
     }
+    if (sourceFindingId.present) {
+      map['source_finding_id'] = Variable<int>(sourceFindingId.value);
+    }
+    if (sourcePage.present) {
+      map['source_page'] = Variable<int>(sourcePage.value);
+    }
     return map;
   }
 
@@ -8251,7 +10052,9 @@ class MedicationPlansCompanion extends UpdateCompanion<MedicationPlanRow> {
           ..write('asNeeded: $asNeeded, ')
           ..write('active: $active, ')
           ..write('createdAt: $createdAt, ')
-          ..write('doseLogFrom: $doseLogFrom')
+          ..write('doseLogFrom: $doseLogFrom, ')
+          ..write('sourceFindingId: $sourceFindingId, ')
+          ..write('sourcePage: $sourcePage')
           ..write(')'))
         .toString();
   }
@@ -8424,6 +10227,31 @@ class $RemindersTable extends Reminders
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _sourceFindingIdMeta = const VerificationMeta(
+    'sourceFindingId',
+  );
+  @override
+  late final GeneratedColumn<int> sourceFindingId = GeneratedColumn<int>(
+    'source_finding_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES document_findings (id) ON DELETE SET NULL',
+    ),
+  );
+  static const VerificationMeta _sourcePageMeta = const VerificationMeta(
+    'sourcePage',
+  );
+  @override
+  late final GeneratedColumn<int> sourcePage = GeneratedColumn<int>(
+    'source_page',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -8439,6 +10267,8 @@ class $RemindersTable extends Reminders
     hasTime,
     hospitalId,
     snoozedUntil,
+    sourceFindingId,
+    sourcePage,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -8539,6 +10369,21 @@ class $RemindersTable extends Reminders
         ),
       );
     }
+    if (data.containsKey('source_finding_id')) {
+      context.handle(
+        _sourceFindingIdMeta,
+        sourceFindingId.isAcceptableOrUnknown(
+          data['source_finding_id']!,
+          _sourceFindingIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('source_page')) {
+      context.handle(
+        _sourcePageMeta,
+        sourcePage.isAcceptableOrUnknown(data['source_page']!, _sourcePageMeta),
+      );
+    }
     return context;
   }
 
@@ -8600,6 +10445,14 @@ class $RemindersTable extends Reminders
         DriftSqlType.dateTime,
         data['${effectivePrefix}snoozed_until'],
       ),
+      sourceFindingId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}source_finding_id'],
+      ),
+      sourcePage: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}source_page'],
+      ),
     );
   }
 
@@ -8642,6 +10495,11 @@ class ReminderRow extends DataClass implements Insertable<ReminderRow> {
   /// date is not changed. Cleared when the due date/time is edited or the
   /// reminder is completed.
   final DateTime? snoozedUntil;
+
+  /// v25: the reading finding the user confirmed (null otherwise) and the
+  /// page of [documentId] it is on.
+  final int? sourceFindingId;
+  final int? sourcePage;
   const ReminderRow({
     required this.id,
     this.personId,
@@ -8656,6 +10514,8 @@ class ReminderRow extends DataClass implements Insertable<ReminderRow> {
     required this.hasTime,
     this.hospitalId,
     this.snoozedUntil,
+    this.sourceFindingId,
+    this.sourcePage,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -8682,6 +10542,12 @@ class ReminderRow extends DataClass implements Insertable<ReminderRow> {
     }
     if (!nullToAbsent || snoozedUntil != null) {
       map['snoozed_until'] = Variable<DateTime>(snoozedUntil);
+    }
+    if (!nullToAbsent || sourceFindingId != null) {
+      map['source_finding_id'] = Variable<int>(sourceFindingId);
+    }
+    if (!nullToAbsent || sourcePage != null) {
+      map['source_page'] = Variable<int>(sourcePage);
     }
     return map;
   }
@@ -8711,6 +10577,12 @@ class ReminderRow extends DataClass implements Insertable<ReminderRow> {
       snoozedUntil: snoozedUntil == null && nullToAbsent
           ? const Value.absent()
           : Value(snoozedUntil),
+      sourceFindingId: sourceFindingId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceFindingId),
+      sourcePage: sourcePage == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourcePage),
     );
   }
 
@@ -8733,6 +10605,8 @@ class ReminderRow extends DataClass implements Insertable<ReminderRow> {
       hasTime: serializer.fromJson<bool>(json['hasTime']),
       hospitalId: serializer.fromJson<int?>(json['hospitalId']),
       snoozedUntil: serializer.fromJson<DateTime?>(json['snoozedUntil']),
+      sourceFindingId: serializer.fromJson<int?>(json['sourceFindingId']),
+      sourcePage: serializer.fromJson<int?>(json['sourcePage']),
     );
   }
   @override
@@ -8752,6 +10626,8 @@ class ReminderRow extends DataClass implements Insertable<ReminderRow> {
       'hasTime': serializer.toJson<bool>(hasTime),
       'hospitalId': serializer.toJson<int?>(hospitalId),
       'snoozedUntil': serializer.toJson<DateTime?>(snoozedUntil),
+      'sourceFindingId': serializer.toJson<int?>(sourceFindingId),
+      'sourcePage': serializer.toJson<int?>(sourcePage),
     };
   }
 
@@ -8769,6 +10645,8 @@ class ReminderRow extends DataClass implements Insertable<ReminderRow> {
     bool? hasTime,
     Value<int?> hospitalId = const Value.absent(),
     Value<DateTime?> snoozedUntil = const Value.absent(),
+    Value<int?> sourceFindingId = const Value.absent(),
+    Value<int?> sourcePage = const Value.absent(),
   }) => ReminderRow(
     id: id ?? this.id,
     personId: personId.present ? personId.value : this.personId,
@@ -8783,6 +10661,10 @@ class ReminderRow extends DataClass implements Insertable<ReminderRow> {
     hasTime: hasTime ?? this.hasTime,
     hospitalId: hospitalId.present ? hospitalId.value : this.hospitalId,
     snoozedUntil: snoozedUntil.present ? snoozedUntil.value : this.snoozedUntil,
+    sourceFindingId: sourceFindingId.present
+        ? sourceFindingId.value
+        : this.sourceFindingId,
+    sourcePage: sourcePage.present ? sourcePage.value : this.sourcePage,
   );
   ReminderRow copyWithCompanion(RemindersCompanion data) {
     return ReminderRow(
@@ -8807,6 +10689,12 @@ class ReminderRow extends DataClass implements Insertable<ReminderRow> {
       snoozedUntil: data.snoozedUntil.present
           ? data.snoozedUntil.value
           : this.snoozedUntil,
+      sourceFindingId: data.sourceFindingId.present
+          ? data.sourceFindingId.value
+          : this.sourceFindingId,
+      sourcePage: data.sourcePage.present
+          ? data.sourcePage.value
+          : this.sourcePage,
     );
   }
 
@@ -8825,7 +10713,9 @@ class ReminderRow extends DataClass implements Insertable<ReminderRow> {
           ..write('description: $description, ')
           ..write('hasTime: $hasTime, ')
           ..write('hospitalId: $hospitalId, ')
-          ..write('snoozedUntil: $snoozedUntil')
+          ..write('snoozedUntil: $snoozedUntil, ')
+          ..write('sourceFindingId: $sourceFindingId, ')
+          ..write('sourcePage: $sourcePage')
           ..write(')'))
         .toString();
   }
@@ -8845,6 +10735,8 @@ class ReminderRow extends DataClass implements Insertable<ReminderRow> {
     hasTime,
     hospitalId,
     snoozedUntil,
+    sourceFindingId,
+    sourcePage,
   );
   @override
   bool operator ==(Object other) =>
@@ -8862,7 +10754,9 @@ class ReminderRow extends DataClass implements Insertable<ReminderRow> {
           other.description == this.description &&
           other.hasTime == this.hasTime &&
           other.hospitalId == this.hospitalId &&
-          other.snoozedUntil == this.snoozedUntil);
+          other.snoozedUntil == this.snoozedUntil &&
+          other.sourceFindingId == this.sourceFindingId &&
+          other.sourcePage == this.sourcePage);
 }
 
 class RemindersCompanion extends UpdateCompanion<ReminderRow> {
@@ -8879,6 +10773,8 @@ class RemindersCompanion extends UpdateCompanion<ReminderRow> {
   final Value<bool> hasTime;
   final Value<int?> hospitalId;
   final Value<DateTime?> snoozedUntil;
+  final Value<int?> sourceFindingId;
+  final Value<int?> sourcePage;
   const RemindersCompanion({
     this.id = const Value.absent(),
     this.personId = const Value.absent(),
@@ -8893,6 +10789,8 @@ class RemindersCompanion extends UpdateCompanion<ReminderRow> {
     this.hasTime = const Value.absent(),
     this.hospitalId = const Value.absent(),
     this.snoozedUntil = const Value.absent(),
+    this.sourceFindingId = const Value.absent(),
+    this.sourcePage = const Value.absent(),
   });
   RemindersCompanion.insert({
     this.id = const Value.absent(),
@@ -8908,6 +10806,8 @@ class RemindersCompanion extends UpdateCompanion<ReminderRow> {
     this.hasTime = const Value.absent(),
     this.hospitalId = const Value.absent(),
     this.snoozedUntil = const Value.absent(),
+    this.sourceFindingId = const Value.absent(),
+    this.sourcePage = const Value.absent(),
   }) : kind = Value(kind),
        title = Value(title),
        dueAt = Value(dueAt);
@@ -8925,6 +10825,8 @@ class RemindersCompanion extends UpdateCompanion<ReminderRow> {
     Expression<bool>? hasTime,
     Expression<int>? hospitalId,
     Expression<DateTime>? snoozedUntil,
+    Expression<int>? sourceFindingId,
+    Expression<int>? sourcePage,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -8940,6 +10842,8 @@ class RemindersCompanion extends UpdateCompanion<ReminderRow> {
       if (hasTime != null) 'has_time': hasTime,
       if (hospitalId != null) 'hospital_id': hospitalId,
       if (snoozedUntil != null) 'snoozed_until': snoozedUntil,
+      if (sourceFindingId != null) 'source_finding_id': sourceFindingId,
+      if (sourcePage != null) 'source_page': sourcePage,
     });
   }
 
@@ -8957,6 +10861,8 @@ class RemindersCompanion extends UpdateCompanion<ReminderRow> {
     Value<bool>? hasTime,
     Value<int?>? hospitalId,
     Value<DateTime?>? snoozedUntil,
+    Value<int?>? sourceFindingId,
+    Value<int?>? sourcePage,
   }) {
     return RemindersCompanion(
       id: id ?? this.id,
@@ -8972,6 +10878,8 @@ class RemindersCompanion extends UpdateCompanion<ReminderRow> {
       hasTime: hasTime ?? this.hasTime,
       hospitalId: hospitalId ?? this.hospitalId,
       snoozedUntil: snoozedUntil ?? this.snoozedUntil,
+      sourceFindingId: sourceFindingId ?? this.sourceFindingId,
+      sourcePage: sourcePage ?? this.sourcePage,
     );
   }
 
@@ -9017,6 +10925,12 @@ class RemindersCompanion extends UpdateCompanion<ReminderRow> {
     if (snoozedUntil.present) {
       map['snoozed_until'] = Variable<DateTime>(snoozedUntil.value);
     }
+    if (sourceFindingId.present) {
+      map['source_finding_id'] = Variable<int>(sourceFindingId.value);
+    }
+    if (sourcePage.present) {
+      map['source_page'] = Variable<int>(sourcePage.value);
+    }
     return map;
   }
 
@@ -9035,7 +10949,9 @@ class RemindersCompanion extends UpdateCompanion<ReminderRow> {
           ..write('description: $description, ')
           ..write('hasTime: $hasTime, ')
           ..write('hospitalId: $hospitalId, ')
-          ..write('snoozedUntil: $snoozedUntil')
+          ..write('snoozedUntil: $snoozedUntil, ')
+          ..write('sourceFindingId: $sourceFindingId, ')
+          ..write('sourcePage: $sourcePage')
           ..write(')'))
         .toString();
   }
@@ -10260,6 +12176,31 @@ class $AppointmentsTable extends Appointments
       'REFERENCES hospital_visits (id) ON DELETE SET NULL',
     ),
   );
+  static const VerificationMeta _sourceFindingIdMeta = const VerificationMeta(
+    'sourceFindingId',
+  );
+  @override
+  late final GeneratedColumn<int> sourceFindingId = GeneratedColumn<int>(
+    'source_finding_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES document_findings (id) ON DELETE SET NULL',
+    ),
+  );
+  static const VerificationMeta _sourcePageMeta = const VerificationMeta(
+    'sourcePage',
+  );
+  @override
+  late final GeneratedColumn<int> sourcePage = GeneratedColumn<int>(
+    'source_page',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -10281,6 +12222,8 @@ class $AppointmentsTable extends Appointments
     reminderMorningOf,
     hospitalId,
     hospitalVisitId,
+    sourceFindingId,
+    sourcePage,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -10428,6 +12371,21 @@ class $AppointmentsTable extends Appointments
         ),
       );
     }
+    if (data.containsKey('source_finding_id')) {
+      context.handle(
+        _sourceFindingIdMeta,
+        sourceFindingId.isAcceptableOrUnknown(
+          data['source_finding_id']!,
+          _sourceFindingIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('source_page')) {
+      context.handle(
+        _sourcePageMeta,
+        sourcePage.isAcceptableOrUnknown(data['source_page']!, _sourcePageMeta),
+      );
+    }
     return context;
   }
 
@@ -10513,6 +12471,14 @@ class $AppointmentsTable extends Appointments
         DriftSqlType.int,
         data['${effectivePrefix}hospital_visit_id'],
       ),
+      sourceFindingId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}source_finding_id'],
+      ),
+      sourcePage: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}source_page'],
+      ),
     );
   }
 
@@ -10578,6 +12544,11 @@ class AppointmentRow extends DataClass implements Insertable<AppointmentRow> {
 
   /// v15: the hospital visit (same person) it belongs to; set by the user.
   final int? hospitalVisitId;
+
+  /// v25: the reading finding (follow-up) the user confirmed to schedule
+  /// this appointment, and the page of [sourceDocumentId] it is on.
+  final int? sourceFindingId;
+  final int? sourcePage;
   const AppointmentRow({
     required this.id,
     this.personId,
@@ -10598,6 +12569,8 @@ class AppointmentRow extends DataClass implements Insertable<AppointmentRow> {
     required this.reminderMorningOf,
     this.hospitalId,
     this.hospitalVisitId,
+    this.sourceFindingId,
+    this.sourcePage,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -10647,6 +12620,12 @@ class AppointmentRow extends DataClass implements Insertable<AppointmentRow> {
     if (!nullToAbsent || hospitalVisitId != null) {
       map['hospital_visit_id'] = Variable<int>(hospitalVisitId);
     }
+    if (!nullToAbsent || sourceFindingId != null) {
+      map['source_finding_id'] = Variable<int>(sourceFindingId);
+    }
+    if (!nullToAbsent || sourcePage != null) {
+      map['source_page'] = Variable<int>(sourcePage);
+    }
     return map;
   }
 
@@ -10695,6 +12674,12 @@ class AppointmentRow extends DataClass implements Insertable<AppointmentRow> {
       hospitalVisitId: hospitalVisitId == null && nullToAbsent
           ? const Value.absent()
           : Value(hospitalVisitId),
+      sourceFindingId: sourceFindingId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceFindingId),
+      sourcePage: sourcePage == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourcePage),
     );
   }
 
@@ -10725,6 +12710,8 @@ class AppointmentRow extends DataClass implements Insertable<AppointmentRow> {
       reminderMorningOf: serializer.fromJson<bool>(json['reminderMorningOf']),
       hospitalId: serializer.fromJson<int?>(json['hospitalId']),
       hospitalVisitId: serializer.fromJson<int?>(json['hospitalVisitId']),
+      sourceFindingId: serializer.fromJson<int?>(json['sourceFindingId']),
+      sourcePage: serializer.fromJson<int?>(json['sourcePage']),
     );
   }
   @override
@@ -10750,6 +12737,8 @@ class AppointmentRow extends DataClass implements Insertable<AppointmentRow> {
       'reminderMorningOf': serializer.toJson<bool>(reminderMorningOf),
       'hospitalId': serializer.toJson<int?>(hospitalId),
       'hospitalVisitId': serializer.toJson<int?>(hospitalVisitId),
+      'sourceFindingId': serializer.toJson<int?>(sourceFindingId),
+      'sourcePage': serializer.toJson<int?>(sourcePage),
     };
   }
 
@@ -10773,6 +12762,8 @@ class AppointmentRow extends DataClass implements Insertable<AppointmentRow> {
     bool? reminderMorningOf,
     Value<int?> hospitalId = const Value.absent(),
     Value<int?> hospitalVisitId = const Value.absent(),
+    Value<int?> sourceFindingId = const Value.absent(),
+    Value<int?> sourcePage = const Value.absent(),
   }) => AppointmentRow(
     id: id ?? this.id,
     personId: personId.present ? personId.value : this.personId,
@@ -10801,6 +12792,10 @@ class AppointmentRow extends DataClass implements Insertable<AppointmentRow> {
     hospitalVisitId: hospitalVisitId.present
         ? hospitalVisitId.value
         : this.hospitalVisitId,
+    sourceFindingId: sourceFindingId.present
+        ? sourceFindingId.value
+        : this.sourceFindingId,
+    sourcePage: sourcePage.present ? sourcePage.value : this.sourcePage,
   );
   AppointmentRow copyWithCompanion(AppointmentsCompanion data) {
     return AppointmentRow(
@@ -10843,6 +12838,12 @@ class AppointmentRow extends DataClass implements Insertable<AppointmentRow> {
       hospitalVisitId: data.hospitalVisitId.present
           ? data.hospitalVisitId.value
           : this.hospitalVisitId,
+      sourceFindingId: data.sourceFindingId.present
+          ? data.sourceFindingId.value
+          : this.sourceFindingId,
+      sourcePage: data.sourcePage.present
+          ? data.sourcePage.value
+          : this.sourcePage,
     );
   }
 
@@ -10867,13 +12868,15 @@ class AppointmentRow extends DataClass implements Insertable<AppointmentRow> {
           ..write('dateOrigin: $dateOrigin, ')
           ..write('reminderMorningOf: $reminderMorningOf, ')
           ..write('hospitalId: $hospitalId, ')
-          ..write('hospitalVisitId: $hospitalVisitId')
+          ..write('hospitalVisitId: $hospitalVisitId, ')
+          ..write('sourceFindingId: $sourceFindingId, ')
+          ..write('sourcePage: $sourcePage')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     personId,
     date,
@@ -10893,7 +12896,9 @@ class AppointmentRow extends DataClass implements Insertable<AppointmentRow> {
     reminderMorningOf,
     hospitalId,
     hospitalVisitId,
-  );
+    sourceFindingId,
+    sourcePage,
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -10916,7 +12921,9 @@ class AppointmentRow extends DataClass implements Insertable<AppointmentRow> {
           other.dateOrigin == this.dateOrigin &&
           other.reminderMorningOf == this.reminderMorningOf &&
           other.hospitalId == this.hospitalId &&
-          other.hospitalVisitId == this.hospitalVisitId);
+          other.hospitalVisitId == this.hospitalVisitId &&
+          other.sourceFindingId == this.sourceFindingId &&
+          other.sourcePage == this.sourcePage);
 }
 
 class AppointmentsCompanion extends UpdateCompanion<AppointmentRow> {
@@ -10939,6 +12946,8 @@ class AppointmentsCompanion extends UpdateCompanion<AppointmentRow> {
   final Value<bool> reminderMorningOf;
   final Value<int?> hospitalId;
   final Value<int?> hospitalVisitId;
+  final Value<int?> sourceFindingId;
+  final Value<int?> sourcePage;
   const AppointmentsCompanion({
     this.id = const Value.absent(),
     this.personId = const Value.absent(),
@@ -10959,6 +12968,8 @@ class AppointmentsCompanion extends UpdateCompanion<AppointmentRow> {
     this.reminderMorningOf = const Value.absent(),
     this.hospitalId = const Value.absent(),
     this.hospitalVisitId = const Value.absent(),
+    this.sourceFindingId = const Value.absent(),
+    this.sourcePage = const Value.absent(),
   });
   AppointmentsCompanion.insert({
     this.id = const Value.absent(),
@@ -10980,6 +12991,8 @@ class AppointmentsCompanion extends UpdateCompanion<AppointmentRow> {
     this.reminderMorningOf = const Value.absent(),
     this.hospitalId = const Value.absent(),
     this.hospitalVisitId = const Value.absent(),
+    this.sourceFindingId = const Value.absent(),
+    this.sourcePage = const Value.absent(),
   }) : date = Value(date);
   static Insertable<AppointmentRow> custom({
     Expression<int>? id,
@@ -11001,6 +13014,8 @@ class AppointmentsCompanion extends UpdateCompanion<AppointmentRow> {
     Expression<bool>? reminderMorningOf,
     Expression<int>? hospitalId,
     Expression<int>? hospitalVisitId,
+    Expression<int>? sourceFindingId,
+    Expression<int>? sourcePage,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -11023,6 +13038,8 @@ class AppointmentsCompanion extends UpdateCompanion<AppointmentRow> {
       if (reminderMorningOf != null) 'reminder_morning_of': reminderMorningOf,
       if (hospitalId != null) 'hospital_id': hospitalId,
       if (hospitalVisitId != null) 'hospital_visit_id': hospitalVisitId,
+      if (sourceFindingId != null) 'source_finding_id': sourceFindingId,
+      if (sourcePage != null) 'source_page': sourcePage,
     });
   }
 
@@ -11046,6 +13063,8 @@ class AppointmentsCompanion extends UpdateCompanion<AppointmentRow> {
     Value<bool>? reminderMorningOf,
     Value<int?>? hospitalId,
     Value<int?>? hospitalVisitId,
+    Value<int?>? sourceFindingId,
+    Value<int?>? sourcePage,
   }) {
     return AppointmentsCompanion(
       id: id ?? this.id,
@@ -11067,6 +13086,8 @@ class AppointmentsCompanion extends UpdateCompanion<AppointmentRow> {
       reminderMorningOf: reminderMorningOf ?? this.reminderMorningOf,
       hospitalId: hospitalId ?? this.hospitalId,
       hospitalVisitId: hospitalVisitId ?? this.hospitalVisitId,
+      sourceFindingId: sourceFindingId ?? this.sourceFindingId,
+      sourcePage: sourcePage ?? this.sourcePage,
     );
   }
 
@@ -11132,6 +13153,12 @@ class AppointmentsCompanion extends UpdateCompanion<AppointmentRow> {
     if (hospitalVisitId.present) {
       map['hospital_visit_id'] = Variable<int>(hospitalVisitId.value);
     }
+    if (sourceFindingId.present) {
+      map['source_finding_id'] = Variable<int>(sourceFindingId.value);
+    }
+    if (sourcePage.present) {
+      map['source_page'] = Variable<int>(sourcePage.value);
+    }
     return map;
   }
 
@@ -11156,7 +13183,9 @@ class AppointmentsCompanion extends UpdateCompanion<AppointmentRow> {
           ..write('dateOrigin: $dateOrigin, ')
           ..write('reminderMorningOf: $reminderMorningOf, ')
           ..write('hospitalId: $hospitalId, ')
-          ..write('hospitalVisitId: $hospitalVisitId')
+          ..write('hospitalVisitId: $hospitalVisitId, ')
+          ..write('sourceFindingId: $sourceFindingId, ')
+          ..write('sourcePage: $sourcePage')
           ..write(')'))
         .toString();
   }
@@ -15957,1322 +17986,6 @@ class DebugFieldProvenanceCompanion
   }
 }
 
-class $DocumentFindingsTable extends DocumentFindings
-    with TableInfo<$DocumentFindingsTable, DocumentFindingRow> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  $DocumentFindingsTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _idMeta = const VerificationMeta('id');
-  @override
-  late final GeneratedColumn<int> id = GeneratedColumn<int>(
-    'id',
-    aliasedName,
-    false,
-    hasAutoIncrement: true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'PRIMARY KEY AUTOINCREMENT',
-    ),
-  );
-  static const VerificationMeta _documentIdMeta = const VerificationMeta(
-    'documentId',
-  );
-  @override
-  late final GeneratedColumn<int> documentId = GeneratedColumn<int>(
-    'document_id',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES documents (id) ON DELETE CASCADE',
-    ),
-  );
-  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
-  @override
-  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
-    'kind',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _stateMeta = const VerificationMeta('state');
-  @override
-  late final GeneratedColumn<String> state = GeneratedColumn<String>(
-    'state',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _positionMeta = const VerificationMeta(
-    'position',
-  );
-  @override
-  late final GeneratedColumn<int> position = GeneratedColumn<int>(
-    'position',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _nameMeta = const VerificationMeta('name');
-  @override
-  late final GeneratedColumn<String> name = GeneratedColumn<String>(
-    'name',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _strengthMeta = const VerificationMeta(
-    'strength',
-  );
-  @override
-  late final GeneratedColumn<String> strength = GeneratedColumn<String>(
-    'strength',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _frequencyMeta = const VerificationMeta(
-    'frequency',
-  );
-  @override
-  late final GeneratedColumn<String> frequency = GeneratedColumn<String>(
-    'frequency',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _durationMeta = const VerificationMeta(
-    'duration',
-  );
-  @override
-  late final GeneratedColumn<String> duration = GeneratedColumn<String>(
-    'duration',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _routeMeta = const VerificationMeta('route');
-  @override
-  late final GeneratedColumn<String> route = GeneratedColumn<String>(
-    'route',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _startDateMeta = const VerificationMeta(
-    'startDate',
-  );
-  @override
-  late final GeneratedColumn<DateTime> startDate = GeneratedColumn<DateTime>(
-    'start_date',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _endDateMeta = const VerificationMeta(
-    'endDate',
-  );
-  @override
-  late final GeneratedColumn<DateTime> endDate = GeneratedColumn<DateTime>(
-    'end_date',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _contextMeta = const VerificationMeta(
-    'context',
-  );
-  @override
-  late final GeneratedColumn<String> context = GeneratedColumn<String>(
-    'context',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _followUpRequiredMeta = const VerificationMeta(
-    'followUpRequired',
-  );
-  @override
-  late final GeneratedColumn<String> followUpRequired = GeneratedColumn<String>(
-    'follow_up_required',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _departmentMeta = const VerificationMeta(
-    'department',
-  );
-  @override
-  late final GeneratedColumn<String> department = GeneratedColumn<String>(
-    'department',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _doctorMeta = const VerificationMeta('doctor');
-  @override
-  late final GeneratedColumn<String> doctor = GeneratedColumn<String>(
-    'doctor',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _timingMeta = const VerificationMeta('timing');
-  @override
-  late final GeneratedColumn<String> timing = GeneratedColumn<String>(
-    'timing',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _bodyMeta = const VerificationMeta('body');
-  @override
-  late final GeneratedColumn<String> body = GeneratedColumn<String>(
-    'body',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _pageMeta = const VerificationMeta('page');
-  @override
-  late final GeneratedColumn<int> page = GeneratedColumn<int>(
-    'page',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _evidenceTextMeta = const VerificationMeta(
-    'evidenceText',
-  );
-  @override
-  late final GeneratedColumn<String> evidenceText = GeneratedColumn<String>(
-    'evidence_text',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _needsReviewMeta = const VerificationMeta(
-    'needsReview',
-  );
-  @override
-  late final GeneratedColumn<bool> needsReview = GeneratedColumn<bool>(
-    'needs_review',
-    aliasedName,
-    false,
-    type: DriftSqlType.bool,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("needs_review" IN (0, 1))',
-    ),
-    defaultValue: const Constant(false),
-  );
-  static const VerificationMeta _reviewReasonMeta = const VerificationMeta(
-    'reviewReason',
-  );
-  @override
-  late final GeneratedColumn<String> reviewReason = GeneratedColumn<String>(
-    'review_reason',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _modelMeta = const VerificationMeta('model');
-  @override
-  late final GeneratedColumn<String> model = GeneratedColumn<String>(
-    'model',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _readAtMeta = const VerificationMeta('readAt');
-  @override
-  late final GeneratedColumn<DateTime> readAt = GeneratedColumn<DateTime>(
-    'read_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
-  @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    documentId,
-    kind,
-    state,
-    position,
-    name,
-    strength,
-    frequency,
-    duration,
-    route,
-    startDate,
-    endDate,
-    context,
-    followUpRequired,
-    department,
-    doctor,
-    timing,
-    body,
-    page,
-    evidenceText,
-    needsReview,
-    reviewReason,
-    model,
-    readAt,
-  ];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'document_findings';
-  @override
-  VerificationContext validateIntegrity(
-    Insertable<DocumentFindingRow> instance, {
-    bool isInserting = false,
-  }) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('id')) {
-      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
-    }
-    if (data.containsKey('document_id')) {
-      context.handle(
-        _documentIdMeta,
-        documentId.isAcceptableOrUnknown(data['document_id']!, _documentIdMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_documentIdMeta);
-    }
-    if (data.containsKey('kind')) {
-      context.handle(
-        _kindMeta,
-        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_kindMeta);
-    }
-    if (data.containsKey('state')) {
-      context.handle(
-        _stateMeta,
-        state.isAcceptableOrUnknown(data['state']!, _stateMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_stateMeta);
-    }
-    if (data.containsKey('position')) {
-      context.handle(
-        _positionMeta,
-        position.isAcceptableOrUnknown(data['position']!, _positionMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_positionMeta);
-    }
-    if (data.containsKey('name')) {
-      context.handle(
-        _nameMeta,
-        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
-      );
-    }
-    if (data.containsKey('strength')) {
-      context.handle(
-        _strengthMeta,
-        strength.isAcceptableOrUnknown(data['strength']!, _strengthMeta),
-      );
-    }
-    if (data.containsKey('frequency')) {
-      context.handle(
-        _frequencyMeta,
-        frequency.isAcceptableOrUnknown(data['frequency']!, _frequencyMeta),
-      );
-    }
-    if (data.containsKey('duration')) {
-      context.handle(
-        _durationMeta,
-        duration.isAcceptableOrUnknown(data['duration']!, _durationMeta),
-      );
-    }
-    if (data.containsKey('route')) {
-      context.handle(
-        _routeMeta,
-        route.isAcceptableOrUnknown(data['route']!, _routeMeta),
-      );
-    }
-    if (data.containsKey('start_date')) {
-      context.handle(
-        _startDateMeta,
-        startDate.isAcceptableOrUnknown(data['start_date']!, _startDateMeta),
-      );
-    }
-    if (data.containsKey('end_date')) {
-      context.handle(
-        _endDateMeta,
-        endDate.isAcceptableOrUnknown(data['end_date']!, _endDateMeta),
-      );
-    }
-    if (data.containsKey('context')) {
-      context.handle(
-        _contextMeta,
-        this.context.isAcceptableOrUnknown(data['context']!, _contextMeta),
-      );
-    }
-    if (data.containsKey('follow_up_required')) {
-      context.handle(
-        _followUpRequiredMeta,
-        followUpRequired.isAcceptableOrUnknown(
-          data['follow_up_required']!,
-          _followUpRequiredMeta,
-        ),
-      );
-    }
-    if (data.containsKey('department')) {
-      context.handle(
-        _departmentMeta,
-        department.isAcceptableOrUnknown(data['department']!, _departmentMeta),
-      );
-    }
-    if (data.containsKey('doctor')) {
-      context.handle(
-        _doctorMeta,
-        doctor.isAcceptableOrUnknown(data['doctor']!, _doctorMeta),
-      );
-    }
-    if (data.containsKey('timing')) {
-      context.handle(
-        _timingMeta,
-        timing.isAcceptableOrUnknown(data['timing']!, _timingMeta),
-      );
-    }
-    if (data.containsKey('body')) {
-      context.handle(
-        _bodyMeta,
-        body.isAcceptableOrUnknown(data['body']!, _bodyMeta),
-      );
-    }
-    if (data.containsKey('page')) {
-      context.handle(
-        _pageMeta,
-        page.isAcceptableOrUnknown(data['page']!, _pageMeta),
-      );
-    }
-    if (data.containsKey('evidence_text')) {
-      context.handle(
-        _evidenceTextMeta,
-        evidenceText.isAcceptableOrUnknown(
-          data['evidence_text']!,
-          _evidenceTextMeta,
-        ),
-      );
-    }
-    if (data.containsKey('needs_review')) {
-      context.handle(
-        _needsReviewMeta,
-        needsReview.isAcceptableOrUnknown(
-          data['needs_review']!,
-          _needsReviewMeta,
-        ),
-      );
-    }
-    if (data.containsKey('review_reason')) {
-      context.handle(
-        _reviewReasonMeta,
-        reviewReason.isAcceptableOrUnknown(
-          data['review_reason']!,
-          _reviewReasonMeta,
-        ),
-      );
-    }
-    if (data.containsKey('model')) {
-      context.handle(
-        _modelMeta,
-        model.isAcceptableOrUnknown(data['model']!, _modelMeta),
-      );
-    }
-    if (data.containsKey('read_at')) {
-      context.handle(
-        _readAtMeta,
-        readAt.isAcceptableOrUnknown(data['read_at']!, _readAtMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_readAtMeta);
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => {id};
-  @override
-  DocumentFindingRow map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return DocumentFindingRow(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}id'],
-      )!,
-      documentId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}document_id'],
-      )!,
-      kind: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}kind'],
-      )!,
-      state: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}state'],
-      )!,
-      position: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}position'],
-      )!,
-      name: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}name'],
-      ),
-      strength: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}strength'],
-      ),
-      frequency: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}frequency'],
-      ),
-      duration: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}duration'],
-      ),
-      route: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}route'],
-      ),
-      startDate: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}start_date'],
-      ),
-      endDate: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}end_date'],
-      ),
-      context: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}context'],
-      ),
-      followUpRequired: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}follow_up_required'],
-      ),
-      department: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}department'],
-      ),
-      doctor: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}doctor'],
-      ),
-      timing: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}timing'],
-      ),
-      body: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}body'],
-      ),
-      page: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}page'],
-      ),
-      evidenceText: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}evidence_text'],
-      ),
-      needsReview: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}needs_review'],
-      )!,
-      reviewReason: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}review_reason'],
-      ),
-      model: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}model'],
-      ),
-      readAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}read_at'],
-      )!,
-    );
-  }
-
-  @override
-  $DocumentFindingsTable createAlias(String alias) {
-    return $DocumentFindingsTable(attachedDatabase, alias);
-  }
-}
-
-class DocumentFindingRow extends DataClass
-    implements Insertable<DocumentFindingRow> {
-  final int id;
-  final int documentId;
-
-  /// FindingKind.dbValue: medicine, follow_up, diet, activity, wound_care,
-  /// other_instruction, return_precaution.
-  final String kind;
-
-  /// FindingState.dbValue: found, not_mentioned, unclear.
-  final String state;
-
-  /// Order within the record.
-  final int position;
-  final String? name;
-  final String? strength;
-  final String? frequency;
-  final String? duration;
-  final String? route;
-
-  /// Only when a date is explicitly printed for the medicine.
-  final DateTime? startDate;
-  final DateTime? endDate;
-
-  /// MedicineContext.dbValue: new, continued, discontinued, historical, unknown.
-  final String? context;
-
-  /// FindingState.dbValue of "is a follow-up written": found, not_mentioned
-  /// (never means "not needed"), unclear.
-  final String? followUpRequired;
-  final String? department;
-  final String? doctor;
-
-  /// A date as printed, or relative timing ("after 1 week").
-  final String? timing;
-
-  /// The instruction or precaution (or the follow-up instructions).
-  final String? body;
-
-  /// 1-based page of the record (across reading batches).
-  final int? page;
-
-  /// The exact printed text that supports the item.
-  final String? evidenceText;
-  final bool needsReview;
-
-  /// ambiguous / conflict.
-  final String? reviewReason;
-  final String? model;
-  final DateTime readAt;
-  const DocumentFindingRow({
-    required this.id,
-    required this.documentId,
-    required this.kind,
-    required this.state,
-    required this.position,
-    this.name,
-    this.strength,
-    this.frequency,
-    this.duration,
-    this.route,
-    this.startDate,
-    this.endDate,
-    this.context,
-    this.followUpRequired,
-    this.department,
-    this.doctor,
-    this.timing,
-    this.body,
-    this.page,
-    this.evidenceText,
-    required this.needsReview,
-    this.reviewReason,
-    this.model,
-    required this.readAt,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['id'] = Variable<int>(id);
-    map['document_id'] = Variable<int>(documentId);
-    map['kind'] = Variable<String>(kind);
-    map['state'] = Variable<String>(state);
-    map['position'] = Variable<int>(position);
-    if (!nullToAbsent || name != null) {
-      map['name'] = Variable<String>(name);
-    }
-    if (!nullToAbsent || strength != null) {
-      map['strength'] = Variable<String>(strength);
-    }
-    if (!nullToAbsent || frequency != null) {
-      map['frequency'] = Variable<String>(frequency);
-    }
-    if (!nullToAbsent || duration != null) {
-      map['duration'] = Variable<String>(duration);
-    }
-    if (!nullToAbsent || route != null) {
-      map['route'] = Variable<String>(route);
-    }
-    if (!nullToAbsent || startDate != null) {
-      map['start_date'] = Variable<DateTime>(startDate);
-    }
-    if (!nullToAbsent || endDate != null) {
-      map['end_date'] = Variable<DateTime>(endDate);
-    }
-    if (!nullToAbsent || context != null) {
-      map['context'] = Variable<String>(context);
-    }
-    if (!nullToAbsent || followUpRequired != null) {
-      map['follow_up_required'] = Variable<String>(followUpRequired);
-    }
-    if (!nullToAbsent || department != null) {
-      map['department'] = Variable<String>(department);
-    }
-    if (!nullToAbsent || doctor != null) {
-      map['doctor'] = Variable<String>(doctor);
-    }
-    if (!nullToAbsent || timing != null) {
-      map['timing'] = Variable<String>(timing);
-    }
-    if (!nullToAbsent || body != null) {
-      map['body'] = Variable<String>(body);
-    }
-    if (!nullToAbsent || page != null) {
-      map['page'] = Variable<int>(page);
-    }
-    if (!nullToAbsent || evidenceText != null) {
-      map['evidence_text'] = Variable<String>(evidenceText);
-    }
-    map['needs_review'] = Variable<bool>(needsReview);
-    if (!nullToAbsent || reviewReason != null) {
-      map['review_reason'] = Variable<String>(reviewReason);
-    }
-    if (!nullToAbsent || model != null) {
-      map['model'] = Variable<String>(model);
-    }
-    map['read_at'] = Variable<DateTime>(readAt);
-    return map;
-  }
-
-  DocumentFindingsCompanion toCompanion(bool nullToAbsent) {
-    return DocumentFindingsCompanion(
-      id: Value(id),
-      documentId: Value(documentId),
-      kind: Value(kind),
-      state: Value(state),
-      position: Value(position),
-      name: name == null && nullToAbsent ? const Value.absent() : Value(name),
-      strength: strength == null && nullToAbsent
-          ? const Value.absent()
-          : Value(strength),
-      frequency: frequency == null && nullToAbsent
-          ? const Value.absent()
-          : Value(frequency),
-      duration: duration == null && nullToAbsent
-          ? const Value.absent()
-          : Value(duration),
-      route: route == null && nullToAbsent
-          ? const Value.absent()
-          : Value(route),
-      startDate: startDate == null && nullToAbsent
-          ? const Value.absent()
-          : Value(startDate),
-      endDate: endDate == null && nullToAbsent
-          ? const Value.absent()
-          : Value(endDate),
-      context: context == null && nullToAbsent
-          ? const Value.absent()
-          : Value(context),
-      followUpRequired: followUpRequired == null && nullToAbsent
-          ? const Value.absent()
-          : Value(followUpRequired),
-      department: department == null && nullToAbsent
-          ? const Value.absent()
-          : Value(department),
-      doctor: doctor == null && nullToAbsent
-          ? const Value.absent()
-          : Value(doctor),
-      timing: timing == null && nullToAbsent
-          ? const Value.absent()
-          : Value(timing),
-      body: body == null && nullToAbsent ? const Value.absent() : Value(body),
-      page: page == null && nullToAbsent ? const Value.absent() : Value(page),
-      evidenceText: evidenceText == null && nullToAbsent
-          ? const Value.absent()
-          : Value(evidenceText),
-      needsReview: Value(needsReview),
-      reviewReason: reviewReason == null && nullToAbsent
-          ? const Value.absent()
-          : Value(reviewReason),
-      model: model == null && nullToAbsent
-          ? const Value.absent()
-          : Value(model),
-      readAt: Value(readAt),
-    );
-  }
-
-  factory DocumentFindingRow.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return DocumentFindingRow(
-      id: serializer.fromJson<int>(json['id']),
-      documentId: serializer.fromJson<int>(json['documentId']),
-      kind: serializer.fromJson<String>(json['kind']),
-      state: serializer.fromJson<String>(json['state']),
-      position: serializer.fromJson<int>(json['position']),
-      name: serializer.fromJson<String?>(json['name']),
-      strength: serializer.fromJson<String?>(json['strength']),
-      frequency: serializer.fromJson<String?>(json['frequency']),
-      duration: serializer.fromJson<String?>(json['duration']),
-      route: serializer.fromJson<String?>(json['route']),
-      startDate: serializer.fromJson<DateTime?>(json['startDate']),
-      endDate: serializer.fromJson<DateTime?>(json['endDate']),
-      context: serializer.fromJson<String?>(json['context']),
-      followUpRequired: serializer.fromJson<String?>(json['followUpRequired']),
-      department: serializer.fromJson<String?>(json['department']),
-      doctor: serializer.fromJson<String?>(json['doctor']),
-      timing: serializer.fromJson<String?>(json['timing']),
-      body: serializer.fromJson<String?>(json['body']),
-      page: serializer.fromJson<int?>(json['page']),
-      evidenceText: serializer.fromJson<String?>(json['evidenceText']),
-      needsReview: serializer.fromJson<bool>(json['needsReview']),
-      reviewReason: serializer.fromJson<String?>(json['reviewReason']),
-      model: serializer.fromJson<String?>(json['model']),
-      readAt: serializer.fromJson<DateTime>(json['readAt']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'id': serializer.toJson<int>(id),
-      'documentId': serializer.toJson<int>(documentId),
-      'kind': serializer.toJson<String>(kind),
-      'state': serializer.toJson<String>(state),
-      'position': serializer.toJson<int>(position),
-      'name': serializer.toJson<String?>(name),
-      'strength': serializer.toJson<String?>(strength),
-      'frequency': serializer.toJson<String?>(frequency),
-      'duration': serializer.toJson<String?>(duration),
-      'route': serializer.toJson<String?>(route),
-      'startDate': serializer.toJson<DateTime?>(startDate),
-      'endDate': serializer.toJson<DateTime?>(endDate),
-      'context': serializer.toJson<String?>(context),
-      'followUpRequired': serializer.toJson<String?>(followUpRequired),
-      'department': serializer.toJson<String?>(department),
-      'doctor': serializer.toJson<String?>(doctor),
-      'timing': serializer.toJson<String?>(timing),
-      'body': serializer.toJson<String?>(body),
-      'page': serializer.toJson<int?>(page),
-      'evidenceText': serializer.toJson<String?>(evidenceText),
-      'needsReview': serializer.toJson<bool>(needsReview),
-      'reviewReason': serializer.toJson<String?>(reviewReason),
-      'model': serializer.toJson<String?>(model),
-      'readAt': serializer.toJson<DateTime>(readAt),
-    };
-  }
-
-  DocumentFindingRow copyWith({
-    int? id,
-    int? documentId,
-    String? kind,
-    String? state,
-    int? position,
-    Value<String?> name = const Value.absent(),
-    Value<String?> strength = const Value.absent(),
-    Value<String?> frequency = const Value.absent(),
-    Value<String?> duration = const Value.absent(),
-    Value<String?> route = const Value.absent(),
-    Value<DateTime?> startDate = const Value.absent(),
-    Value<DateTime?> endDate = const Value.absent(),
-    Value<String?> context = const Value.absent(),
-    Value<String?> followUpRequired = const Value.absent(),
-    Value<String?> department = const Value.absent(),
-    Value<String?> doctor = const Value.absent(),
-    Value<String?> timing = const Value.absent(),
-    Value<String?> body = const Value.absent(),
-    Value<int?> page = const Value.absent(),
-    Value<String?> evidenceText = const Value.absent(),
-    bool? needsReview,
-    Value<String?> reviewReason = const Value.absent(),
-    Value<String?> model = const Value.absent(),
-    DateTime? readAt,
-  }) => DocumentFindingRow(
-    id: id ?? this.id,
-    documentId: documentId ?? this.documentId,
-    kind: kind ?? this.kind,
-    state: state ?? this.state,
-    position: position ?? this.position,
-    name: name.present ? name.value : this.name,
-    strength: strength.present ? strength.value : this.strength,
-    frequency: frequency.present ? frequency.value : this.frequency,
-    duration: duration.present ? duration.value : this.duration,
-    route: route.present ? route.value : this.route,
-    startDate: startDate.present ? startDate.value : this.startDate,
-    endDate: endDate.present ? endDate.value : this.endDate,
-    context: context.present ? context.value : this.context,
-    followUpRequired: followUpRequired.present
-        ? followUpRequired.value
-        : this.followUpRequired,
-    department: department.present ? department.value : this.department,
-    doctor: doctor.present ? doctor.value : this.doctor,
-    timing: timing.present ? timing.value : this.timing,
-    body: body.present ? body.value : this.body,
-    page: page.present ? page.value : this.page,
-    evidenceText: evidenceText.present ? evidenceText.value : this.evidenceText,
-    needsReview: needsReview ?? this.needsReview,
-    reviewReason: reviewReason.present ? reviewReason.value : this.reviewReason,
-    model: model.present ? model.value : this.model,
-    readAt: readAt ?? this.readAt,
-  );
-  DocumentFindingRow copyWithCompanion(DocumentFindingsCompanion data) {
-    return DocumentFindingRow(
-      id: data.id.present ? data.id.value : this.id,
-      documentId: data.documentId.present
-          ? data.documentId.value
-          : this.documentId,
-      kind: data.kind.present ? data.kind.value : this.kind,
-      state: data.state.present ? data.state.value : this.state,
-      position: data.position.present ? data.position.value : this.position,
-      name: data.name.present ? data.name.value : this.name,
-      strength: data.strength.present ? data.strength.value : this.strength,
-      frequency: data.frequency.present ? data.frequency.value : this.frequency,
-      duration: data.duration.present ? data.duration.value : this.duration,
-      route: data.route.present ? data.route.value : this.route,
-      startDate: data.startDate.present ? data.startDate.value : this.startDate,
-      endDate: data.endDate.present ? data.endDate.value : this.endDate,
-      context: data.context.present ? data.context.value : this.context,
-      followUpRequired: data.followUpRequired.present
-          ? data.followUpRequired.value
-          : this.followUpRequired,
-      department: data.department.present
-          ? data.department.value
-          : this.department,
-      doctor: data.doctor.present ? data.doctor.value : this.doctor,
-      timing: data.timing.present ? data.timing.value : this.timing,
-      body: data.body.present ? data.body.value : this.body,
-      page: data.page.present ? data.page.value : this.page,
-      evidenceText: data.evidenceText.present
-          ? data.evidenceText.value
-          : this.evidenceText,
-      needsReview: data.needsReview.present
-          ? data.needsReview.value
-          : this.needsReview,
-      reviewReason: data.reviewReason.present
-          ? data.reviewReason.value
-          : this.reviewReason,
-      model: data.model.present ? data.model.value : this.model,
-      readAt: data.readAt.present ? data.readAt.value : this.readAt,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('DocumentFindingRow(')
-          ..write('id: $id, ')
-          ..write('documentId: $documentId, ')
-          ..write('kind: $kind, ')
-          ..write('state: $state, ')
-          ..write('position: $position, ')
-          ..write('name: $name, ')
-          ..write('strength: $strength, ')
-          ..write('frequency: $frequency, ')
-          ..write('duration: $duration, ')
-          ..write('route: $route, ')
-          ..write('startDate: $startDate, ')
-          ..write('endDate: $endDate, ')
-          ..write('context: $context, ')
-          ..write('followUpRequired: $followUpRequired, ')
-          ..write('department: $department, ')
-          ..write('doctor: $doctor, ')
-          ..write('timing: $timing, ')
-          ..write('body: $body, ')
-          ..write('page: $page, ')
-          ..write('evidenceText: $evidenceText, ')
-          ..write('needsReview: $needsReview, ')
-          ..write('reviewReason: $reviewReason, ')
-          ..write('model: $model, ')
-          ..write('readAt: $readAt')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hashAll([
-    id,
-    documentId,
-    kind,
-    state,
-    position,
-    name,
-    strength,
-    frequency,
-    duration,
-    route,
-    startDate,
-    endDate,
-    context,
-    followUpRequired,
-    department,
-    doctor,
-    timing,
-    body,
-    page,
-    evidenceText,
-    needsReview,
-    reviewReason,
-    model,
-    readAt,
-  ]);
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is DocumentFindingRow &&
-          other.id == this.id &&
-          other.documentId == this.documentId &&
-          other.kind == this.kind &&
-          other.state == this.state &&
-          other.position == this.position &&
-          other.name == this.name &&
-          other.strength == this.strength &&
-          other.frequency == this.frequency &&
-          other.duration == this.duration &&
-          other.route == this.route &&
-          other.startDate == this.startDate &&
-          other.endDate == this.endDate &&
-          other.context == this.context &&
-          other.followUpRequired == this.followUpRequired &&
-          other.department == this.department &&
-          other.doctor == this.doctor &&
-          other.timing == this.timing &&
-          other.body == this.body &&
-          other.page == this.page &&
-          other.evidenceText == this.evidenceText &&
-          other.needsReview == this.needsReview &&
-          other.reviewReason == this.reviewReason &&
-          other.model == this.model &&
-          other.readAt == this.readAt);
-}
-
-class DocumentFindingsCompanion extends UpdateCompanion<DocumentFindingRow> {
-  final Value<int> id;
-  final Value<int> documentId;
-  final Value<String> kind;
-  final Value<String> state;
-  final Value<int> position;
-  final Value<String?> name;
-  final Value<String?> strength;
-  final Value<String?> frequency;
-  final Value<String?> duration;
-  final Value<String?> route;
-  final Value<DateTime?> startDate;
-  final Value<DateTime?> endDate;
-  final Value<String?> context;
-  final Value<String?> followUpRequired;
-  final Value<String?> department;
-  final Value<String?> doctor;
-  final Value<String?> timing;
-  final Value<String?> body;
-  final Value<int?> page;
-  final Value<String?> evidenceText;
-  final Value<bool> needsReview;
-  final Value<String?> reviewReason;
-  final Value<String?> model;
-  final Value<DateTime> readAt;
-  const DocumentFindingsCompanion({
-    this.id = const Value.absent(),
-    this.documentId = const Value.absent(),
-    this.kind = const Value.absent(),
-    this.state = const Value.absent(),
-    this.position = const Value.absent(),
-    this.name = const Value.absent(),
-    this.strength = const Value.absent(),
-    this.frequency = const Value.absent(),
-    this.duration = const Value.absent(),
-    this.route = const Value.absent(),
-    this.startDate = const Value.absent(),
-    this.endDate = const Value.absent(),
-    this.context = const Value.absent(),
-    this.followUpRequired = const Value.absent(),
-    this.department = const Value.absent(),
-    this.doctor = const Value.absent(),
-    this.timing = const Value.absent(),
-    this.body = const Value.absent(),
-    this.page = const Value.absent(),
-    this.evidenceText = const Value.absent(),
-    this.needsReview = const Value.absent(),
-    this.reviewReason = const Value.absent(),
-    this.model = const Value.absent(),
-    this.readAt = const Value.absent(),
-  });
-  DocumentFindingsCompanion.insert({
-    this.id = const Value.absent(),
-    required int documentId,
-    required String kind,
-    required String state,
-    required int position,
-    this.name = const Value.absent(),
-    this.strength = const Value.absent(),
-    this.frequency = const Value.absent(),
-    this.duration = const Value.absent(),
-    this.route = const Value.absent(),
-    this.startDate = const Value.absent(),
-    this.endDate = const Value.absent(),
-    this.context = const Value.absent(),
-    this.followUpRequired = const Value.absent(),
-    this.department = const Value.absent(),
-    this.doctor = const Value.absent(),
-    this.timing = const Value.absent(),
-    this.body = const Value.absent(),
-    this.page = const Value.absent(),
-    this.evidenceText = const Value.absent(),
-    this.needsReview = const Value.absent(),
-    this.reviewReason = const Value.absent(),
-    this.model = const Value.absent(),
-    required DateTime readAt,
-  }) : documentId = Value(documentId),
-       kind = Value(kind),
-       state = Value(state),
-       position = Value(position),
-       readAt = Value(readAt);
-  static Insertable<DocumentFindingRow> custom({
-    Expression<int>? id,
-    Expression<int>? documentId,
-    Expression<String>? kind,
-    Expression<String>? state,
-    Expression<int>? position,
-    Expression<String>? name,
-    Expression<String>? strength,
-    Expression<String>? frequency,
-    Expression<String>? duration,
-    Expression<String>? route,
-    Expression<DateTime>? startDate,
-    Expression<DateTime>? endDate,
-    Expression<String>? context,
-    Expression<String>? followUpRequired,
-    Expression<String>? department,
-    Expression<String>? doctor,
-    Expression<String>? timing,
-    Expression<String>? body,
-    Expression<int>? page,
-    Expression<String>? evidenceText,
-    Expression<bool>? needsReview,
-    Expression<String>? reviewReason,
-    Expression<String>? model,
-    Expression<DateTime>? readAt,
-  }) {
-    return RawValuesInsertable({
-      if (id != null) 'id': id,
-      if (documentId != null) 'document_id': documentId,
-      if (kind != null) 'kind': kind,
-      if (state != null) 'state': state,
-      if (position != null) 'position': position,
-      if (name != null) 'name': name,
-      if (strength != null) 'strength': strength,
-      if (frequency != null) 'frequency': frequency,
-      if (duration != null) 'duration': duration,
-      if (route != null) 'route': route,
-      if (startDate != null) 'start_date': startDate,
-      if (endDate != null) 'end_date': endDate,
-      if (context != null) 'context': context,
-      if (followUpRequired != null) 'follow_up_required': followUpRequired,
-      if (department != null) 'department': department,
-      if (doctor != null) 'doctor': doctor,
-      if (timing != null) 'timing': timing,
-      if (body != null) 'body': body,
-      if (page != null) 'page': page,
-      if (evidenceText != null) 'evidence_text': evidenceText,
-      if (needsReview != null) 'needs_review': needsReview,
-      if (reviewReason != null) 'review_reason': reviewReason,
-      if (model != null) 'model': model,
-      if (readAt != null) 'read_at': readAt,
-    });
-  }
-
-  DocumentFindingsCompanion copyWith({
-    Value<int>? id,
-    Value<int>? documentId,
-    Value<String>? kind,
-    Value<String>? state,
-    Value<int>? position,
-    Value<String?>? name,
-    Value<String?>? strength,
-    Value<String?>? frequency,
-    Value<String?>? duration,
-    Value<String?>? route,
-    Value<DateTime?>? startDate,
-    Value<DateTime?>? endDate,
-    Value<String?>? context,
-    Value<String?>? followUpRequired,
-    Value<String?>? department,
-    Value<String?>? doctor,
-    Value<String?>? timing,
-    Value<String?>? body,
-    Value<int?>? page,
-    Value<String?>? evidenceText,
-    Value<bool>? needsReview,
-    Value<String?>? reviewReason,
-    Value<String?>? model,
-    Value<DateTime>? readAt,
-  }) {
-    return DocumentFindingsCompanion(
-      id: id ?? this.id,
-      documentId: documentId ?? this.documentId,
-      kind: kind ?? this.kind,
-      state: state ?? this.state,
-      position: position ?? this.position,
-      name: name ?? this.name,
-      strength: strength ?? this.strength,
-      frequency: frequency ?? this.frequency,
-      duration: duration ?? this.duration,
-      route: route ?? this.route,
-      startDate: startDate ?? this.startDate,
-      endDate: endDate ?? this.endDate,
-      context: context ?? this.context,
-      followUpRequired: followUpRequired ?? this.followUpRequired,
-      department: department ?? this.department,
-      doctor: doctor ?? this.doctor,
-      timing: timing ?? this.timing,
-      body: body ?? this.body,
-      page: page ?? this.page,
-      evidenceText: evidenceText ?? this.evidenceText,
-      needsReview: needsReview ?? this.needsReview,
-      reviewReason: reviewReason ?? this.reviewReason,
-      model: model ?? this.model,
-      readAt: readAt ?? this.readAt,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (id.present) {
-      map['id'] = Variable<int>(id.value);
-    }
-    if (documentId.present) {
-      map['document_id'] = Variable<int>(documentId.value);
-    }
-    if (kind.present) {
-      map['kind'] = Variable<String>(kind.value);
-    }
-    if (state.present) {
-      map['state'] = Variable<String>(state.value);
-    }
-    if (position.present) {
-      map['position'] = Variable<int>(position.value);
-    }
-    if (name.present) {
-      map['name'] = Variable<String>(name.value);
-    }
-    if (strength.present) {
-      map['strength'] = Variable<String>(strength.value);
-    }
-    if (frequency.present) {
-      map['frequency'] = Variable<String>(frequency.value);
-    }
-    if (duration.present) {
-      map['duration'] = Variable<String>(duration.value);
-    }
-    if (route.present) {
-      map['route'] = Variable<String>(route.value);
-    }
-    if (startDate.present) {
-      map['start_date'] = Variable<DateTime>(startDate.value);
-    }
-    if (endDate.present) {
-      map['end_date'] = Variable<DateTime>(endDate.value);
-    }
-    if (context.present) {
-      map['context'] = Variable<String>(context.value);
-    }
-    if (followUpRequired.present) {
-      map['follow_up_required'] = Variable<String>(followUpRequired.value);
-    }
-    if (department.present) {
-      map['department'] = Variable<String>(department.value);
-    }
-    if (doctor.present) {
-      map['doctor'] = Variable<String>(doctor.value);
-    }
-    if (timing.present) {
-      map['timing'] = Variable<String>(timing.value);
-    }
-    if (body.present) {
-      map['body'] = Variable<String>(body.value);
-    }
-    if (page.present) {
-      map['page'] = Variable<int>(page.value);
-    }
-    if (evidenceText.present) {
-      map['evidence_text'] = Variable<String>(evidenceText.value);
-    }
-    if (needsReview.present) {
-      map['needs_review'] = Variable<bool>(needsReview.value);
-    }
-    if (reviewReason.present) {
-      map['review_reason'] = Variable<String>(reviewReason.value);
-    }
-    if (model.present) {
-      map['model'] = Variable<String>(model.value);
-    }
-    if (readAt.present) {
-      map['read_at'] = Variable<DateTime>(readAt.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('DocumentFindingsCompanion(')
-          ..write('id: $id, ')
-          ..write('documentId: $documentId, ')
-          ..write('kind: $kind, ')
-          ..write('state: $state, ')
-          ..write('position: $position, ')
-          ..write('name: $name, ')
-          ..write('strength: $strength, ')
-          ..write('frequency: $frequency, ')
-          ..write('duration: $duration, ')
-          ..write('route: $route, ')
-          ..write('startDate: $startDate, ')
-          ..write('endDate: $endDate, ')
-          ..write('context: $context, ')
-          ..write('followUpRequired: $followUpRequired, ')
-          ..write('department: $department, ')
-          ..write('doctor: $doctor, ')
-          ..write('timing: $timing, ')
-          ..write('body: $body, ')
-          ..write('page: $page, ')
-          ..write('evidenceText: $evidenceText, ')
-          ..write('needsReview: $needsReview, ')
-          ..write('reviewReason: $reviewReason, ')
-          ..write('model: $model, ')
-          ..write('readAt: $readAt')
-          ..write(')'))
-        .toString();
-  }
-}
-
 class $DocumentReadingRunsTable extends DocumentReadingRuns
     with TableInfo<$DocumentReadingRunsTable, DocumentReadingRunRow> {
   @override
@@ -17698,6 +18411,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this,
   );
   late final $DischargeItemsTable dischargeItems = $DischargeItemsTable(this);
+  late final $DocumentFindingsTable documentFindings = $DocumentFindingsTable(
+    this,
+  );
   late final $MedicationPlansTable medicationPlans = $MedicationPlansTable(
     this,
   );
@@ -17712,9 +18428,6 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $DebugRunsTable debugRuns = $DebugRunsTable(this);
   late final $DebugFieldProvenanceTable debugFieldProvenance =
       $DebugFieldProvenanceTable(this);
-  late final $DocumentFindingsTable documentFindings = $DocumentFindingsTable(
-    this,
-  );
   late final $DocumentReadingRunsTable documentReadingRuns =
       $DocumentReadingRunsTable(this);
   late final Index hospitalVisitsPersonIdIdx = Index(
@@ -17866,6 +18579,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     billItems,
     dischargeDetails,
     dischargeItems,
+    documentFindings,
     medicationPlans,
     reminders,
     emergencyInfo,
@@ -17876,7 +18590,6 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     pageVerifications,
     debugRuns,
     debugFieldProvenance,
-    documentFindings,
     documentReadingRuns,
     hospitalVisitsPersonIdIdx,
     hospitalVisitsHospitalIdIdx,
@@ -18007,6 +18720,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
+        'documents',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('document_findings', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
         'people',
         limitUpdateKind: UpdateKind.delete,
       ),
@@ -18015,6 +18735,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     WritePropagation(
       on: TableUpdateQuery.onTableName(
         'documents',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('medication_plans', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'document_findings',
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('medication_plans', kind: UpdateKind.update)],
@@ -18036,6 +18763,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     WritePropagation(
       on: TableUpdateQuery.onTableName(
         'hospitals',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('reminders', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'document_findings',
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('reminders', kind: UpdateKind.update)],
@@ -18071,6 +18805,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     WritePropagation(
       on: TableUpdateQuery.onTableName(
         'hospital_visits',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('appointments', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'document_findings',
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('appointments', kind: UpdateKind.update)],
@@ -18130,13 +18871,6 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('debug_field_provenance', kind: UpdateKind.delete)],
-    ),
-    WritePropagation(
-      on: TableUpdateQuery.onTableName(
-        'documents',
-        limitUpdateKind: UpdateKind.delete,
-      ),
-      result: [TableUpdate('document_findings', kind: UpdateKind.delete)],
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
@@ -20518,6 +21252,26 @@ final class $$DocumentsTableReferences
     );
   }
 
+  static MultiTypedResultKey<$DocumentFindingsTable, List<DocumentFindingRow>>
+  _documentFindingsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.documentFindings,
+    aliasName: 'documents__id__document_findings__document_id',
+  );
+
+  $$DocumentFindingsTableProcessedTableManager get documentFindingsRefs {
+    final manager = $$DocumentFindingsTableTableManager(
+      $_db,
+      $_db.documentFindings,
+    ).filter((f) => f.documentId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _documentFindingsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
   static MultiTypedResultKey<$MedicationPlansTable, List<MedicationPlanRow>>
   _medicationPlansRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.medicationPlans,
@@ -20668,26 +21422,6 @@ final class $$DocumentsTableReferences
 
     final cache = $_typedResult.readTableOrNull(
       _debugFieldProvenanceRefsTable($_db),
-    );
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
-    );
-  }
-
-  static MultiTypedResultKey<$DocumentFindingsTable, List<DocumentFindingRow>>
-  _documentFindingsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
-    db.documentFindings,
-    aliasName: 'documents__id__document_findings__document_id',
-  );
-
-  $$DocumentFindingsTableProcessedTableManager get documentFindingsRefs {
-    final manager = $$DocumentFindingsTableTableManager(
-      $_db,
-      $_db.documentFindings,
-    ).filter((f) => f.documentId.id.sqlEquals($_itemColumn<int>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(
-      _documentFindingsRefsTable($_db),
     );
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
@@ -21172,6 +21906,31 @@ class $$DocumentsTableFilterComposer
     return f(composer);
   }
 
+  Expression<bool> documentFindingsRefs(
+    Expression<bool> Function($$DocumentFindingsTableFilterComposer f) f,
+  ) {
+    final $$DocumentFindingsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.documentFindings,
+      getReferencedColumn: (t) => t.documentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentFindingsTableFilterComposer(
+            $db: $db,
+            $table: $db.documentFindings,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<bool> medicationPlansRefs(
     Expression<bool> Function($$MedicationPlansTableFilterComposer f) f,
   ) {
@@ -21363,31 +22122,6 @@ class $$DocumentsTableFilterComposer
           }) => $$DebugFieldProvenanceTableFilterComposer(
             $db: $db,
             $table: $db.debugFieldProvenance,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-
-  Expression<bool> documentFindingsRefs(
-    Expression<bool> Function($$DocumentFindingsTableFilterComposer f) f,
-  ) {
-    final $$DocumentFindingsTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.documentFindings,
-      getReferencedColumn: (t) => t.documentId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$DocumentFindingsTableFilterComposer(
-            $db: $db,
-            $table: $db.documentFindings,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -22111,6 +22845,31 @@ class $$DocumentsTableAnnotationComposer
     return f(composer);
   }
 
+  Expression<T> documentFindingsRefs<T extends Object>(
+    Expression<T> Function($$DocumentFindingsTableAnnotationComposer a) f,
+  ) {
+    final $$DocumentFindingsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.documentFindings,
+      getReferencedColumn: (t) => t.documentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentFindingsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.documentFindings,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> medicationPlansRefs<T extends Object>(
     Expression<T> Function($$MedicationPlansTableAnnotationComposer a) f,
   ) {
@@ -22313,31 +23072,6 @@ class $$DocumentsTableAnnotationComposer
     return f(composer);
   }
 
-  Expression<T> documentFindingsRefs<T extends Object>(
-    Expression<T> Function($$DocumentFindingsTableAnnotationComposer a) f,
-  ) {
-    final $$DocumentFindingsTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.documentFindings,
-      getReferencedColumn: (t) => t.documentId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$DocumentFindingsTableAnnotationComposer(
-            $db: $db,
-            $table: $db.documentFindings,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-
   Expression<T> documentReadingRunsRefs<T extends Object>(
     Expression<T> Function($$DocumentReadingRunsTableAnnotationComposer a) f,
   ) {
@@ -22390,6 +23124,7 @@ class $$DocumentsTableTableManager
             bool billItemsRefs,
             bool dischargeDetailsRefs,
             bool dischargeItemsRefs,
+            bool documentFindingsRefs,
             bool medicationPlansRefs,
             bool remindersRefs,
             bool appointmentsRefs,
@@ -22398,7 +23133,6 @@ class $$DocumentsTableTableManager
             bool pageVerificationsRefs,
             bool debugRunsRefs,
             bool debugFieldProvenanceRefs,
-            bool documentFindingsRefs,
             bool documentReadingRunsRefs,
           })
         > {
@@ -22594,6 +23328,7 @@ class $$DocumentsTableTableManager
                 billItemsRefs = false,
                 dischargeDetailsRefs = false,
                 dischargeItemsRefs = false,
+                documentFindingsRefs = false,
                 medicationPlansRefs = false,
                 remindersRefs = false,
                 appointmentsRefs = false,
@@ -22602,7 +23337,6 @@ class $$DocumentsTableTableManager
                 pageVerificationsRefs = false,
                 debugRunsRefs = false,
                 debugFieldProvenanceRefs = false,
-                documentFindingsRefs = false,
                 documentReadingRunsRefs = false,
               }) {
                 return PrefetchHooks(
@@ -22616,6 +23350,7 @@ class $$DocumentsTableTableManager
                     if (billItemsRefs) db.billItems,
                     if (dischargeDetailsRefs) db.dischargeDetails,
                     if (dischargeItemsRefs) db.dischargeItems,
+                    if (documentFindingsRefs) db.documentFindings,
                     if (medicationPlansRefs) db.medicationPlans,
                     if (remindersRefs) db.reminders,
                     if (appointmentsRefs) db.appointments,
@@ -22624,7 +23359,6 @@ class $$DocumentsTableTableManager
                     if (pageVerificationsRefs) db.pageVerifications,
                     if (debugRunsRefs) db.debugRuns,
                     if (debugFieldProvenanceRefs) db.debugFieldProvenance,
-                    if (documentFindingsRefs) db.documentFindings,
                     if (documentReadingRunsRefs) db.documentReadingRuns,
                   ],
                   addJoins:
@@ -22849,6 +23583,27 @@ class $$DocumentsTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (documentFindingsRefs)
+                        await $_getPrefetchedData<
+                          DocumentRow,
+                          $DocumentsTable,
+                          DocumentFindingRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$DocumentsTableReferences
+                              ._documentFindingsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$DocumentsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).documentFindingsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.documentId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                       if (medicationPlansRefs)
                         await $_getPrefetchedData<
                           DocumentRow,
@@ -23017,27 +23772,6 @@ class $$DocumentsTableTableManager
                               ),
                           typedResults: items,
                         ),
-                      if (documentFindingsRefs)
-                        await $_getPrefetchedData<
-                          DocumentRow,
-                          $DocumentsTable,
-                          DocumentFindingRow
-                        >(
-                          currentTable: table,
-                          referencedTable: $$DocumentsTableReferences
-                              ._documentFindingsRefsTable(db),
-                          managerFromTypedResult: (p0) =>
-                              $$DocumentsTableReferences(
-                                db,
-                                table,
-                                p0,
-                              ).documentFindingsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.documentId == item.id,
-                              ),
-                          typedResults: items,
-                        ),
                       if (documentReadingRunsRefs)
                         await $_getPrefetchedData<
                           DocumentRow,
@@ -23091,6 +23825,7 @@ typedef $$DocumentsTableProcessedTableManager =
         bool billItemsRefs,
         bool dischargeDetailsRefs,
         bool dischargeItemsRefs,
+        bool documentFindingsRefs,
         bool medicationPlansRefs,
         bool remindersRefs,
         bool appointmentsRefs,
@@ -23099,7 +23834,6 @@ typedef $$DocumentsTableProcessedTableManager =
         bool pageVerificationsRefs,
         bool debugRunsRefs,
         bool debugFieldProvenanceRefs,
-        bool documentFindingsRefs,
         bool documentReadingRunsRefs,
       })
     >;
@@ -26058,6 +26792,1132 @@ typedef $$DischargeItemsTableProcessedTableManager =
       DischargeItemRow,
       PrefetchHooks Function({bool documentId})
     >;
+typedef $$DocumentFindingsTableCreateCompanionBuilder =
+    DocumentFindingsCompanion Function({
+      Value<int> id,
+      required int documentId,
+      required String kind,
+      required String state,
+      required int position,
+      Value<String?> name,
+      Value<String?> strength,
+      Value<String?> frequency,
+      Value<String?> duration,
+      Value<String?> route,
+      Value<DateTime?> startDate,
+      Value<DateTime?> endDate,
+      Value<String?> context,
+      Value<String?> followUpRequired,
+      Value<String?> department,
+      Value<String?> doctor,
+      Value<String?> timing,
+      Value<String?> body,
+      Value<int?> page,
+      Value<String?> evidenceText,
+      Value<bool> needsReview,
+      Value<String?> reviewReason,
+      Value<String?> model,
+      required DateTime readAt,
+      Value<String> reviewStatus,
+      Value<DateTime?> reviewedAt,
+      Value<String?> dose,
+      Value<DateTime?> followUpDate,
+      Value<String?> followUpDateKind,
+      Value<String?> hospital,
+      Value<bool> handwritten,
+    });
+typedef $$DocumentFindingsTableUpdateCompanionBuilder =
+    DocumentFindingsCompanion Function({
+      Value<int> id,
+      Value<int> documentId,
+      Value<String> kind,
+      Value<String> state,
+      Value<int> position,
+      Value<String?> name,
+      Value<String?> strength,
+      Value<String?> frequency,
+      Value<String?> duration,
+      Value<String?> route,
+      Value<DateTime?> startDate,
+      Value<DateTime?> endDate,
+      Value<String?> context,
+      Value<String?> followUpRequired,
+      Value<String?> department,
+      Value<String?> doctor,
+      Value<String?> timing,
+      Value<String?> body,
+      Value<int?> page,
+      Value<String?> evidenceText,
+      Value<bool> needsReview,
+      Value<String?> reviewReason,
+      Value<String?> model,
+      Value<DateTime> readAt,
+      Value<String> reviewStatus,
+      Value<DateTime?> reviewedAt,
+      Value<String?> dose,
+      Value<DateTime?> followUpDate,
+      Value<String?> followUpDateKind,
+      Value<String?> hospital,
+      Value<bool> handwritten,
+    });
+
+final class $$DocumentFindingsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $DocumentFindingsTable,
+          DocumentFindingRow
+        > {
+  $$DocumentFindingsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $DocumentsTable _documentIdTable(_$AppDatabase db) =>
+      db.documents.createAlias('document_findings__document_id__documents__id');
+
+  $$DocumentsTableProcessedTableManager get documentId {
+    final $_column = $_itemColumn<int>('document_id')!;
+
+    final manager = $$DocumentsTableTableManager(
+      $_db,
+      $_db.documents,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_documentIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$MedicationPlansTable, List<MedicationPlanRow>>
+  _medicationPlansRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.medicationPlans,
+    aliasName: 'document_findings__id__medication_plans__source_finding_id',
+  );
+
+  $$MedicationPlansTableProcessedTableManager get medicationPlansRefs {
+    final manager = $$MedicationPlansTableTableManager(
+      $_db,
+      $_db.medicationPlans,
+    ).filter((f) => f.sourceFindingId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _medicationPlansRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$RemindersTable, List<ReminderRow>>
+  _remindersRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.reminders,
+    aliasName: 'document_findings__id__reminders__source_finding_id',
+  );
+
+  $$RemindersTableProcessedTableManager get remindersRefs {
+    final manager = $$RemindersTableTableManager(
+      $_db,
+      $_db.reminders,
+    ).filter((f) => f.sourceFindingId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_remindersRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$AppointmentsTable, List<AppointmentRow>>
+  _appointmentsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.appointments,
+    aliasName: 'document_findings__id__appointments__source_finding_id',
+  );
+
+  $$AppointmentsTableProcessedTableManager get appointmentsRefs {
+    final manager = $$AppointmentsTableTableManager(
+      $_db,
+      $_db.appointments,
+    ).filter((f) => f.sourceFindingId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_appointmentsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$DocumentFindingsTableFilterComposer
+    extends Composer<_$AppDatabase, $DocumentFindingsTable> {
+  $$DocumentFindingsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get state => $composableBuilder(
+    column: $table.state,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get strength => $composableBuilder(
+    column: $table.strength,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get frequency => $composableBuilder(
+    column: $table.frequency,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get duration => $composableBuilder(
+    column: $table.duration,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get route => $composableBuilder(
+    column: $table.route,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get startDate => $composableBuilder(
+    column: $table.startDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get endDate => $composableBuilder(
+    column: $table.endDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get context => $composableBuilder(
+    column: $table.context,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get followUpRequired => $composableBuilder(
+    column: $table.followUpRequired,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get department => $composableBuilder(
+    column: $table.department,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get doctor => $composableBuilder(
+    column: $table.doctor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get timing => $composableBuilder(
+    column: $table.timing,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get page => $composableBuilder(
+    column: $table.page,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get evidenceText => $composableBuilder(
+    column: $table.evidenceText,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get needsReview => $composableBuilder(
+    column: $table.needsReview,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reviewReason => $composableBuilder(
+    column: $table.reviewReason,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get model => $composableBuilder(
+    column: $table.model,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get readAt => $composableBuilder(
+    column: $table.readAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reviewStatus => $composableBuilder(
+    column: $table.reviewStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get reviewedAt => $composableBuilder(
+    column: $table.reviewedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get dose => $composableBuilder(
+    column: $table.dose,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get followUpDate => $composableBuilder(
+    column: $table.followUpDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get followUpDateKind => $composableBuilder(
+    column: $table.followUpDateKind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get hospital => $composableBuilder(
+    column: $table.hospital,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get handwritten => $composableBuilder(
+    column: $table.handwritten,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$DocumentsTableFilterComposer get documentId {
+    final $$DocumentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableFilterComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> medicationPlansRefs(
+    Expression<bool> Function($$MedicationPlansTableFilterComposer f) f,
+  ) {
+    final $$MedicationPlansTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.medicationPlans,
+      getReferencedColumn: (t) => t.sourceFindingId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MedicationPlansTableFilterComposer(
+            $db: $db,
+            $table: $db.medicationPlans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> remindersRefs(
+    Expression<bool> Function($$RemindersTableFilterComposer f) f,
+  ) {
+    final $$RemindersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.reminders,
+      getReferencedColumn: (t) => t.sourceFindingId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RemindersTableFilterComposer(
+            $db: $db,
+            $table: $db.reminders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> appointmentsRefs(
+    Expression<bool> Function($$AppointmentsTableFilterComposer f) f,
+  ) {
+    final $$AppointmentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.appointments,
+      getReferencedColumn: (t) => t.sourceFindingId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AppointmentsTableFilterComposer(
+            $db: $db,
+            $table: $db.appointments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$DocumentFindingsTableOrderingComposer
+    extends Composer<_$AppDatabase, $DocumentFindingsTable> {
+  $$DocumentFindingsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get state => $composableBuilder(
+    column: $table.state,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get strength => $composableBuilder(
+    column: $table.strength,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get frequency => $composableBuilder(
+    column: $table.frequency,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get duration => $composableBuilder(
+    column: $table.duration,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get route => $composableBuilder(
+    column: $table.route,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get startDate => $composableBuilder(
+    column: $table.startDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get endDate => $composableBuilder(
+    column: $table.endDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get context => $composableBuilder(
+    column: $table.context,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get followUpRequired => $composableBuilder(
+    column: $table.followUpRequired,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get department => $composableBuilder(
+    column: $table.department,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get doctor => $composableBuilder(
+    column: $table.doctor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get timing => $composableBuilder(
+    column: $table.timing,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get page => $composableBuilder(
+    column: $table.page,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get evidenceText => $composableBuilder(
+    column: $table.evidenceText,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get needsReview => $composableBuilder(
+    column: $table.needsReview,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reviewReason => $composableBuilder(
+    column: $table.reviewReason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get model => $composableBuilder(
+    column: $table.model,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get readAt => $composableBuilder(
+    column: $table.readAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reviewStatus => $composableBuilder(
+    column: $table.reviewStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get reviewedAt => $composableBuilder(
+    column: $table.reviewedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get dose => $composableBuilder(
+    column: $table.dose,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get followUpDate => $composableBuilder(
+    column: $table.followUpDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get followUpDateKind => $composableBuilder(
+    column: $table.followUpDateKind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get hospital => $composableBuilder(
+    column: $table.hospital,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get handwritten => $composableBuilder(
+    column: $table.handwritten,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$DocumentsTableOrderingComposer get documentId {
+    final $$DocumentsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableOrderingComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DocumentFindingsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $DocumentFindingsTable> {
+  $$DocumentFindingsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get state =>
+      $composableBuilder(column: $table.state, builder: (column) => column);
+
+  GeneratedColumn<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get strength =>
+      $composableBuilder(column: $table.strength, builder: (column) => column);
+
+  GeneratedColumn<String> get frequency =>
+      $composableBuilder(column: $table.frequency, builder: (column) => column);
+
+  GeneratedColumn<String> get duration =>
+      $composableBuilder(column: $table.duration, builder: (column) => column);
+
+  GeneratedColumn<String> get route =>
+      $composableBuilder(column: $table.route, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get startDate =>
+      $composableBuilder(column: $table.startDate, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get endDate =>
+      $composableBuilder(column: $table.endDate, builder: (column) => column);
+
+  GeneratedColumn<String> get context =>
+      $composableBuilder(column: $table.context, builder: (column) => column);
+
+  GeneratedColumn<String> get followUpRequired => $composableBuilder(
+    column: $table.followUpRequired,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get department => $composableBuilder(
+    column: $table.department,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get doctor =>
+      $composableBuilder(column: $table.doctor, builder: (column) => column);
+
+  GeneratedColumn<String> get timing =>
+      $composableBuilder(column: $table.timing, builder: (column) => column);
+
+  GeneratedColumn<String> get body =>
+      $composableBuilder(column: $table.body, builder: (column) => column);
+
+  GeneratedColumn<int> get page =>
+      $composableBuilder(column: $table.page, builder: (column) => column);
+
+  GeneratedColumn<String> get evidenceText => $composableBuilder(
+    column: $table.evidenceText,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get needsReview => $composableBuilder(
+    column: $table.needsReview,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get reviewReason => $composableBuilder(
+    column: $table.reviewReason,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get model =>
+      $composableBuilder(column: $table.model, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get readAt =>
+      $composableBuilder(column: $table.readAt, builder: (column) => column);
+
+  GeneratedColumn<String> get reviewStatus => $composableBuilder(
+    column: $table.reviewStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get reviewedAt => $composableBuilder(
+    column: $table.reviewedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get dose =>
+      $composableBuilder(column: $table.dose, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get followUpDate => $composableBuilder(
+    column: $table.followUpDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get followUpDateKind => $composableBuilder(
+    column: $table.followUpDateKind,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get hospital =>
+      $composableBuilder(column: $table.hospital, builder: (column) => column);
+
+  GeneratedColumn<bool> get handwritten => $composableBuilder(
+    column: $table.handwritten,
+    builder: (column) => column,
+  );
+
+  $$DocumentsTableAnnotationComposer get documentId {
+    final $$DocumentsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> medicationPlansRefs<T extends Object>(
+    Expression<T> Function($$MedicationPlansTableAnnotationComposer a) f,
+  ) {
+    final $$MedicationPlansTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.medicationPlans,
+      getReferencedColumn: (t) => t.sourceFindingId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MedicationPlansTableAnnotationComposer(
+            $db: $db,
+            $table: $db.medicationPlans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> remindersRefs<T extends Object>(
+    Expression<T> Function($$RemindersTableAnnotationComposer a) f,
+  ) {
+    final $$RemindersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.reminders,
+      getReferencedColumn: (t) => t.sourceFindingId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RemindersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.reminders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> appointmentsRefs<T extends Object>(
+    Expression<T> Function($$AppointmentsTableAnnotationComposer a) f,
+  ) {
+    final $$AppointmentsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.appointments,
+      getReferencedColumn: (t) => t.sourceFindingId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AppointmentsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.appointments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$DocumentFindingsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $DocumentFindingsTable,
+          DocumentFindingRow,
+          $$DocumentFindingsTableFilterComposer,
+          $$DocumentFindingsTableOrderingComposer,
+          $$DocumentFindingsTableAnnotationComposer,
+          $$DocumentFindingsTableCreateCompanionBuilder,
+          $$DocumentFindingsTableUpdateCompanionBuilder,
+          (DocumentFindingRow, $$DocumentFindingsTableReferences),
+          DocumentFindingRow,
+          PrefetchHooks Function({
+            bool documentId,
+            bool medicationPlansRefs,
+            bool remindersRefs,
+            bool appointmentsRefs,
+          })
+        > {
+  $$DocumentFindingsTableTableManager(
+    _$AppDatabase db,
+    $DocumentFindingsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DocumentFindingsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DocumentFindingsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DocumentFindingsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> documentId = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String> state = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                Value<String?> name = const Value.absent(),
+                Value<String?> strength = const Value.absent(),
+                Value<String?> frequency = const Value.absent(),
+                Value<String?> duration = const Value.absent(),
+                Value<String?> route = const Value.absent(),
+                Value<DateTime?> startDate = const Value.absent(),
+                Value<DateTime?> endDate = const Value.absent(),
+                Value<String?> context = const Value.absent(),
+                Value<String?> followUpRequired = const Value.absent(),
+                Value<String?> department = const Value.absent(),
+                Value<String?> doctor = const Value.absent(),
+                Value<String?> timing = const Value.absent(),
+                Value<String?> body = const Value.absent(),
+                Value<int?> page = const Value.absent(),
+                Value<String?> evidenceText = const Value.absent(),
+                Value<bool> needsReview = const Value.absent(),
+                Value<String?> reviewReason = const Value.absent(),
+                Value<String?> model = const Value.absent(),
+                Value<DateTime> readAt = const Value.absent(),
+                Value<String> reviewStatus = const Value.absent(),
+                Value<DateTime?> reviewedAt = const Value.absent(),
+                Value<String?> dose = const Value.absent(),
+                Value<DateTime?> followUpDate = const Value.absent(),
+                Value<String?> followUpDateKind = const Value.absent(),
+                Value<String?> hospital = const Value.absent(),
+                Value<bool> handwritten = const Value.absent(),
+              }) => DocumentFindingsCompanion(
+                id: id,
+                documentId: documentId,
+                kind: kind,
+                state: state,
+                position: position,
+                name: name,
+                strength: strength,
+                frequency: frequency,
+                duration: duration,
+                route: route,
+                startDate: startDate,
+                endDate: endDate,
+                context: context,
+                followUpRequired: followUpRequired,
+                department: department,
+                doctor: doctor,
+                timing: timing,
+                body: body,
+                page: page,
+                evidenceText: evidenceText,
+                needsReview: needsReview,
+                reviewReason: reviewReason,
+                model: model,
+                readAt: readAt,
+                reviewStatus: reviewStatus,
+                reviewedAt: reviewedAt,
+                dose: dose,
+                followUpDate: followUpDate,
+                followUpDateKind: followUpDateKind,
+                hospital: hospital,
+                handwritten: handwritten,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int documentId,
+                required String kind,
+                required String state,
+                required int position,
+                Value<String?> name = const Value.absent(),
+                Value<String?> strength = const Value.absent(),
+                Value<String?> frequency = const Value.absent(),
+                Value<String?> duration = const Value.absent(),
+                Value<String?> route = const Value.absent(),
+                Value<DateTime?> startDate = const Value.absent(),
+                Value<DateTime?> endDate = const Value.absent(),
+                Value<String?> context = const Value.absent(),
+                Value<String?> followUpRequired = const Value.absent(),
+                Value<String?> department = const Value.absent(),
+                Value<String?> doctor = const Value.absent(),
+                Value<String?> timing = const Value.absent(),
+                Value<String?> body = const Value.absent(),
+                Value<int?> page = const Value.absent(),
+                Value<String?> evidenceText = const Value.absent(),
+                Value<bool> needsReview = const Value.absent(),
+                Value<String?> reviewReason = const Value.absent(),
+                Value<String?> model = const Value.absent(),
+                required DateTime readAt,
+                Value<String> reviewStatus = const Value.absent(),
+                Value<DateTime?> reviewedAt = const Value.absent(),
+                Value<String?> dose = const Value.absent(),
+                Value<DateTime?> followUpDate = const Value.absent(),
+                Value<String?> followUpDateKind = const Value.absent(),
+                Value<String?> hospital = const Value.absent(),
+                Value<bool> handwritten = const Value.absent(),
+              }) => DocumentFindingsCompanion.insert(
+                id: id,
+                documentId: documentId,
+                kind: kind,
+                state: state,
+                position: position,
+                name: name,
+                strength: strength,
+                frequency: frequency,
+                duration: duration,
+                route: route,
+                startDate: startDate,
+                endDate: endDate,
+                context: context,
+                followUpRequired: followUpRequired,
+                department: department,
+                doctor: doctor,
+                timing: timing,
+                body: body,
+                page: page,
+                evidenceText: evidenceText,
+                needsReview: needsReview,
+                reviewReason: reviewReason,
+                model: model,
+                readAt: readAt,
+                reviewStatus: reviewStatus,
+                reviewedAt: reviewedAt,
+                dose: dose,
+                followUpDate: followUpDate,
+                followUpDateKind: followUpDateKind,
+                hospital: hospital,
+                handwritten: handwritten,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$DocumentFindingsTable, DocumentFindingRow>(
+                    table,
+                  ),
+                  $$DocumentFindingsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                documentId = false,
+                medicationPlansRefs = false,
+                remindersRefs = false,
+                appointmentsRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (medicationPlansRefs) db.medicationPlans,
+                    if (remindersRefs) db.reminders,
+                    if (appointmentsRefs) db.appointments,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (documentId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.documentId,
+                            referencedTable: $$DocumentFindingsTableReferences
+                                ._documentIdTable(db),
+                            referencedColumn: $$DocumentFindingsTableReferences
+                                ._documentIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (medicationPlansRefs)
+                        await $_getPrefetchedData<
+                          DocumentFindingRow,
+                          $DocumentFindingsTable,
+                          MedicationPlanRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$DocumentFindingsTableReferences
+                              ._medicationPlansRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$DocumentFindingsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).medicationPlansRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.sourceFindingId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (remindersRefs)
+                        await $_getPrefetchedData<
+                          DocumentFindingRow,
+                          $DocumentFindingsTable,
+                          ReminderRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$DocumentFindingsTableReferences
+                              ._remindersRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$DocumentFindingsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).remindersRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.sourceFindingId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (appointmentsRefs)
+                        await $_getPrefetchedData<
+                          DocumentFindingRow,
+                          $DocumentFindingsTable,
+                          AppointmentRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$DocumentFindingsTableReferences
+                              ._appointmentsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$DocumentFindingsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).appointmentsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.sourceFindingId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$DocumentFindingsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $DocumentFindingsTable,
+      DocumentFindingRow,
+      $$DocumentFindingsTableFilterComposer,
+      $$DocumentFindingsTableOrderingComposer,
+      $$DocumentFindingsTableAnnotationComposer,
+      $$DocumentFindingsTableCreateCompanionBuilder,
+      $$DocumentFindingsTableUpdateCompanionBuilder,
+      (DocumentFindingRow, $$DocumentFindingsTableReferences),
+      DocumentFindingRow,
+      PrefetchHooks Function({
+        bool documentId,
+        bool medicationPlansRefs,
+        bool remindersRefs,
+        bool appointmentsRefs,
+      })
+    >;
 typedef $$MedicationPlansTableCreateCompanionBuilder =
     MedicationPlansCompanion Function({
       Value<int> id,
@@ -26073,6 +27933,8 @@ typedef $$MedicationPlansTableCreateCompanionBuilder =
       Value<bool> active,
       Value<DateTime> createdAt,
       Value<DateTime?> doseLogFrom,
+      Value<int?> sourceFindingId,
+      Value<int?> sourcePage,
     });
 typedef $$MedicationPlansTableUpdateCompanionBuilder =
     MedicationPlansCompanion Function({
@@ -26089,6 +27951,8 @@ typedef $$MedicationPlansTableUpdateCompanionBuilder =
       Value<bool> active,
       Value<DateTime> createdAt,
       Value<DateTime?> doseLogFrom,
+      Value<int?> sourceFindingId,
+      Value<int?> sourcePage,
     });
 
 final class $$MedicationPlansTableReferences
@@ -26132,6 +27996,25 @@ final class $$MedicationPlansTableReferences
       $_db.documents,
     ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_documentIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $DocumentFindingsTable _sourceFindingIdTable(_$AppDatabase db) =>
+      db.documentFindings.createAlias(
+        'medication_plans__source_finding_id__document_findings__id',
+      );
+
+  $$DocumentFindingsTableProcessedTableManager? get sourceFindingId {
+    final $_column = $_itemColumn<int>('source_finding_id');
+    if ($_column == null) return null;
+    final manager = $$DocumentFindingsTableTableManager(
+      $_db,
+      $_db.documentFindings,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_sourceFindingIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
@@ -26222,6 +28105,11 @@ class $$MedicationPlansTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<int> get sourcePage => $composableBuilder(
+    column: $table.sourcePage,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$PeopleTableFilterComposer get personId {
     final $$PeopleTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -26259,6 +28147,29 @@ class $$MedicationPlansTableFilterComposer
           }) => $$DocumentsTableFilterComposer(
             $db: $db,
             $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$DocumentFindingsTableFilterComposer get sourceFindingId {
+    final $$DocumentFindingsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sourceFindingId,
+      referencedTable: $db.documentFindings,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentFindingsTableFilterComposer(
+            $db: $db,
+            $table: $db.documentFindings,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -26358,6 +28269,11 @@ class $$MedicationPlansTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get sourcePage => $composableBuilder(
+    column: $table.sourcePage,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$PeopleTableOrderingComposer get personId {
     final $$PeopleTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -26395,6 +28311,29 @@ class $$MedicationPlansTableOrderingComposer
           }) => $$DocumentsTableOrderingComposer(
             $db: $db,
             $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$DocumentFindingsTableOrderingComposer get sourceFindingId {
+    final $$DocumentFindingsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sourceFindingId,
+      referencedTable: $db.documentFindings,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentFindingsTableOrderingComposer(
+            $db: $db,
+            $table: $db.documentFindings,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -26453,6 +28392,11 @@ class $$MedicationPlansTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<int> get sourcePage => $composableBuilder(
+    column: $table.sourcePage,
+    builder: (column) => column,
+  );
+
   $$PeopleTableAnnotationComposer get personId {
     final $$PeopleTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -26490,6 +28434,29 @@ class $$MedicationPlansTableAnnotationComposer
           }) => $$DocumentsTableAnnotationComposer(
             $db: $db,
             $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$DocumentFindingsTableAnnotationComposer get sourceFindingId {
+    final $$DocumentFindingsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sourceFindingId,
+      referencedTable: $db.documentFindings,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentFindingsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.documentFindings,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -26541,6 +28508,7 @@ class $$MedicationPlansTableTableManager
           PrefetchHooks Function({
             bool personId,
             bool documentId,
+            bool sourceFindingId,
             bool doseLogRefs,
           })
         > {
@@ -26572,6 +28540,8 @@ class $$MedicationPlansTableTableManager
                 Value<bool> active = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime?> doseLogFrom = const Value.absent(),
+                Value<int?> sourceFindingId = const Value.absent(),
+                Value<int?> sourcePage = const Value.absent(),
               }) => MedicationPlansCompanion(
                 id: id,
                 personId: personId,
@@ -26586,6 +28556,8 @@ class $$MedicationPlansTableTableManager
                 active: active,
                 createdAt: createdAt,
                 doseLogFrom: doseLogFrom,
+                sourceFindingId: sourceFindingId,
+                sourcePage: sourcePage,
               ),
           createCompanionCallback:
               ({
@@ -26602,6 +28574,8 @@ class $$MedicationPlansTableTableManager
                 Value<bool> active = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime?> doseLogFrom = const Value.absent(),
+                Value<int?> sourceFindingId = const Value.absent(),
+                Value<int?> sourcePage = const Value.absent(),
               }) => MedicationPlansCompanion.insert(
                 id: id,
                 personId: personId,
@@ -26616,6 +28590,8 @@ class $$MedicationPlansTableTableManager
                 active: active,
                 createdAt: createdAt,
                 doseLogFrom: doseLogFrom,
+                sourceFindingId: sourceFindingId,
+                sourcePage: sourcePage,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -26626,7 +28602,12 @@ class $$MedicationPlansTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({personId = false, documentId = false, doseLogRefs = false}) {
+              ({
+                personId = false,
+                documentId = false,
+                sourceFindingId = false,
+                doseLogRefs = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [if (doseLogRefs) db.doseLog],
@@ -26665,6 +28646,17 @@ class $$MedicationPlansTableTableManager
                                 ._documentIdTable(db),
                             referencedColumn: $$MedicationPlansTableReferences
                                 ._documentIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+                        if (sourceFindingId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.sourceFindingId,
+                            referencedTable: $$MedicationPlansTableReferences
+                                ._sourceFindingIdTable(db),
+                            referencedColumn: $$MedicationPlansTableReferences
+                                ._sourceFindingIdTable(db)
                                 .id,
                           ) as T;
                         }
@@ -26714,7 +28706,12 @@ typedef $$MedicationPlansTableProcessedTableManager =
       $$MedicationPlansTableUpdateCompanionBuilder,
       (MedicationPlanRow, $$MedicationPlansTableReferences),
       MedicationPlanRow,
-      PrefetchHooks Function({bool personId, bool documentId, bool doseLogRefs})
+      PrefetchHooks Function({
+        bool personId,
+        bool documentId,
+        bool sourceFindingId,
+        bool doseLogRefs,
+      })
     >;
 typedef $$RemindersTableCreateCompanionBuilder = RemindersCompanion Function({
   Value<int> id,
@@ -26730,6 +28727,8 @@ typedef $$RemindersTableCreateCompanionBuilder = RemindersCompanion Function({
   Value<bool> hasTime,
   Value<int?> hospitalId,
   Value<DateTime?> snoozedUntil,
+  Value<int?> sourceFindingId,
+  Value<int?> sourcePage,
 });
 typedef $$RemindersTableUpdateCompanionBuilder = RemindersCompanion Function({
   Value<int> id,
@@ -26745,6 +28744,8 @@ typedef $$RemindersTableUpdateCompanionBuilder = RemindersCompanion Function({
   Value<bool> hasTime,
   Value<int?> hospitalId,
   Value<DateTime?> snoozedUntil,
+  Value<int?> sourceFindingId,
+  Value<int?> sourcePage,
 });
 
 final class $$RemindersTableReferences
@@ -26796,6 +28797,24 @@ final class $$RemindersTableReferences
       $_db.hospitals,
     ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_hospitalIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $DocumentFindingsTable _sourceFindingIdTable(_$AppDatabase db) => db
+      .documentFindings
+      .createAlias('reminders__source_finding_id__document_findings__id');
+
+  $$DocumentFindingsTableProcessedTableManager? get sourceFindingId {
+    final $_column = $_itemColumn<int>('source_finding_id');
+    if ($_column == null) return null;
+    final manager = $$DocumentFindingsTableTableManager(
+      $_db,
+      $_db.documentFindings,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_sourceFindingIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
@@ -26859,6 +28878,11 @@ class $$RemindersTableFilterComposer
 
   ColumnFilters<DateTime> get snoozedUntil => $composableBuilder(
     column: $table.snoozedUntil,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sourcePage => $composableBuilder(
+    column: $table.sourcePage,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -26930,6 +28954,29 @@ class $$RemindersTableFilterComposer
     );
     return composer;
   }
+
+  $$DocumentFindingsTableFilterComposer get sourceFindingId {
+    final $$DocumentFindingsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sourceFindingId,
+      referencedTable: $db.documentFindings,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentFindingsTableFilterComposer(
+            $db: $db,
+            $table: $db.documentFindings,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$RemindersTableOrderingComposer
@@ -26988,6 +29035,11 @@ class $$RemindersTableOrderingComposer
 
   ColumnOrderings<DateTime> get snoozedUntil => $composableBuilder(
     column: $table.snoozedUntil,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sourcePage => $composableBuilder(
+    column: $table.sourcePage,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -27059,6 +29111,29 @@ class $$RemindersTableOrderingComposer
     );
     return composer;
   }
+
+  $$DocumentFindingsTableOrderingComposer get sourceFindingId {
+    final $$DocumentFindingsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sourceFindingId,
+      referencedTable: $db.documentFindings,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentFindingsTableOrderingComposer(
+            $db: $db,
+            $table: $db.documentFindings,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$RemindersTableAnnotationComposer
@@ -27101,6 +29176,11 @@ class $$RemindersTableAnnotationComposer
 
   GeneratedColumn<DateTime> get snoozedUntil => $composableBuilder(
     column: $table.snoozedUntil,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get sourcePage => $composableBuilder(
+    column: $table.sourcePage,
     builder: (column) => column,
   );
 
@@ -27172,6 +29252,29 @@ class $$RemindersTableAnnotationComposer
     );
     return composer;
   }
+
+  $$DocumentFindingsTableAnnotationComposer get sourceFindingId {
+    final $$DocumentFindingsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sourceFindingId,
+      referencedTable: $db.documentFindings,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentFindingsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.documentFindings,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$RemindersTableTableManager
@@ -27191,6 +29294,7 @@ class $$RemindersTableTableManager
             bool personId,
             bool documentId,
             bool hospitalId,
+            bool sourceFindingId,
           })
         > {
   $$RemindersTableTableManager(_$AppDatabase db, $RemindersTable table)
@@ -27219,6 +29323,8 @@ class $$RemindersTableTableManager
                 Value<bool> hasTime = const Value.absent(),
                 Value<int?> hospitalId = const Value.absent(),
                 Value<DateTime?> snoozedUntil = const Value.absent(),
+                Value<int?> sourceFindingId = const Value.absent(),
+                Value<int?> sourcePage = const Value.absent(),
               }) => RemindersCompanion(
                 id: id,
                 personId: personId,
@@ -27233,6 +29339,8 @@ class $$RemindersTableTableManager
                 hasTime: hasTime,
                 hospitalId: hospitalId,
                 snoozedUntil: snoozedUntil,
+                sourceFindingId: sourceFindingId,
+                sourcePage: sourcePage,
               ),
           createCompanionCallback:
               ({
@@ -27249,6 +29357,8 @@ class $$RemindersTableTableManager
                 Value<bool> hasTime = const Value.absent(),
                 Value<int?> hospitalId = const Value.absent(),
                 Value<DateTime?> snoozedUntil = const Value.absent(),
+                Value<int?> sourceFindingId = const Value.absent(),
+                Value<int?> sourcePage = const Value.absent(),
               }) => RemindersCompanion.insert(
                 id: id,
                 personId: personId,
@@ -27263,6 +29373,8 @@ class $$RemindersTableTableManager
                 hasTime: hasTime,
                 hospitalId: hospitalId,
                 snoozedUntil: snoozedUntil,
+                sourceFindingId: sourceFindingId,
+                sourcePage: sourcePage,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -27273,7 +29385,12 @@ class $$RemindersTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({personId = false, documentId = false, hospitalId = false}) {
+              ({
+                personId = false,
+                documentId = false,
+                hospitalId = false,
+                sourceFindingId = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [],
@@ -27326,6 +29443,17 @@ class $$RemindersTableTableManager
                                 .id,
                           ) as T;
                         }
+                        if (sourceFindingId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.sourceFindingId,
+                            referencedTable: $$RemindersTableReferences
+                                ._sourceFindingIdTable(db),
+                            referencedColumn: $$RemindersTableReferences
+                                ._sourceFindingIdTable(db)
+                                .id,
+                          ) as T;
+                        }
 
                         return state;
                       },
@@ -27350,7 +29478,12 @@ typedef $$RemindersTableProcessedTableManager =
       $$RemindersTableUpdateCompanionBuilder,
       (ReminderRow, $$RemindersTableReferences),
       ReminderRow,
-      PrefetchHooks Function({bool personId, bool documentId, bool hospitalId})
+      PrefetchHooks Function({
+        bool personId,
+        bool documentId,
+        bool hospitalId,
+        bool sourceFindingId,
+      })
     >;
 typedef $$EmergencyInfoTableCreateCompanionBuilder =
     EmergencyInfoCompanion Function({
@@ -27899,6 +30032,8 @@ typedef $$AppointmentsTableCreateCompanionBuilder =
       Value<bool> reminderMorningOf,
       Value<int?> hospitalId,
       Value<int?> hospitalVisitId,
+      Value<int?> sourceFindingId,
+      Value<int?> sourcePage,
     });
 typedef $$AppointmentsTableUpdateCompanionBuilder =
     AppointmentsCompanion Function({
@@ -27921,6 +30056,8 @@ typedef $$AppointmentsTableUpdateCompanionBuilder =
       Value<bool> reminderMorningOf,
       Value<int?> hospitalId,
       Value<int?> hospitalVisitId,
+      Value<int?> sourceFindingId,
+      Value<int?> sourcePage,
     });
 
 final class $$AppointmentsTableReferences
@@ -27991,6 +30128,24 @@ final class $$AppointmentsTableReferences
       $_db.hospitalVisits,
     ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_hospitalVisitIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $DocumentFindingsTable _sourceFindingIdTable(_$AppDatabase db) => db
+      .documentFindings
+      .createAlias('appointments__source_finding_id__document_findings__id');
+
+  $$DocumentFindingsTableProcessedTableManager? get sourceFindingId {
+    final $_column = $_itemColumn<int>('source_finding_id');
+    if ($_column == null) return null;
+    final manager = $$DocumentFindingsTableTableManager(
+      $_db,
+      $_db.documentFindings,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_sourceFindingIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
@@ -28079,6 +30234,11 @@ class $$AppointmentsTableFilterComposer
 
   ColumnFilters<bool> get reminderMorningOf => $composableBuilder(
     column: $table.reminderMorningOf,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sourcePage => $composableBuilder(
+    column: $table.sourcePage,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -28173,6 +30333,29 @@ class $$AppointmentsTableFilterComposer
     );
     return composer;
   }
+
+  $$DocumentFindingsTableFilterComposer get sourceFindingId {
+    final $$DocumentFindingsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sourceFindingId,
+      referencedTable: $db.documentFindings,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentFindingsTableFilterComposer(
+            $db: $db,
+            $table: $db.documentFindings,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$AppointmentsTableOrderingComposer
@@ -28256,6 +30439,11 @@ class $$AppointmentsTableOrderingComposer
 
   ColumnOrderings<bool> get reminderMorningOf => $composableBuilder(
     column: $table.reminderMorningOf,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sourcePage => $composableBuilder(
+    column: $table.sourcePage,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -28350,6 +30538,29 @@ class $$AppointmentsTableOrderingComposer
     );
     return composer;
   }
+
+  $$DocumentFindingsTableOrderingComposer get sourceFindingId {
+    final $$DocumentFindingsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sourceFindingId,
+      referencedTable: $db.documentFindings,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentFindingsTableOrderingComposer(
+            $db: $db,
+            $table: $db.documentFindings,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$AppointmentsTableAnnotationComposer
@@ -28417,6 +30628,11 @@ class $$AppointmentsTableAnnotationComposer
 
   GeneratedColumn<bool> get reminderMorningOf => $composableBuilder(
     column: $table.reminderMorningOf,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get sourcePage => $composableBuilder(
+    column: $table.sourcePage,
     builder: (column) => column,
   );
 
@@ -28511,6 +30727,29 @@ class $$AppointmentsTableAnnotationComposer
     );
     return composer;
   }
+
+  $$DocumentFindingsTableAnnotationComposer get sourceFindingId {
+    final $$DocumentFindingsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sourceFindingId,
+      referencedTable: $db.documentFindings,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentFindingsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.documentFindings,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$AppointmentsTableTableManager
@@ -28531,6 +30770,7 @@ class $$AppointmentsTableTableManager
             bool sourceDocumentId,
             bool hospitalId,
             bool hospitalVisitId,
+            bool sourceFindingId,
           })
         > {
   $$AppointmentsTableTableManager(_$AppDatabase db, $AppointmentsTable table)
@@ -28565,6 +30805,8 @@ class $$AppointmentsTableTableManager
                 Value<bool> reminderMorningOf = const Value.absent(),
                 Value<int?> hospitalId = const Value.absent(),
                 Value<int?> hospitalVisitId = const Value.absent(),
+                Value<int?> sourceFindingId = const Value.absent(),
+                Value<int?> sourcePage = const Value.absent(),
               }) => AppointmentsCompanion(
                 id: id,
                 personId: personId,
@@ -28585,6 +30827,8 @@ class $$AppointmentsTableTableManager
                 reminderMorningOf: reminderMorningOf,
                 hospitalId: hospitalId,
                 hospitalVisitId: hospitalVisitId,
+                sourceFindingId: sourceFindingId,
+                sourcePage: sourcePage,
               ),
           createCompanionCallback:
               ({
@@ -28607,6 +30851,8 @@ class $$AppointmentsTableTableManager
                 Value<bool> reminderMorningOf = const Value.absent(),
                 Value<int?> hospitalId = const Value.absent(),
                 Value<int?> hospitalVisitId = const Value.absent(),
+                Value<int?> sourceFindingId = const Value.absent(),
+                Value<int?> sourcePage = const Value.absent(),
               }) => AppointmentsCompanion.insert(
                 id: id,
                 personId: personId,
@@ -28627,6 +30873,8 @@ class $$AppointmentsTableTableManager
                 reminderMorningOf: reminderMorningOf,
                 hospitalId: hospitalId,
                 hospitalVisitId: hospitalVisitId,
+                sourceFindingId: sourceFindingId,
+                sourcePage: sourcePage,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -28642,6 +30890,7 @@ class $$AppointmentsTableTableManager
                 sourceDocumentId = false,
                 hospitalId = false,
                 hospitalVisitId = false,
+                sourceFindingId = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -28706,6 +30955,17 @@ class $$AppointmentsTableTableManager
                                 .id,
                           ) as T;
                         }
+                        if (sourceFindingId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.sourceFindingId,
+                            referencedTable: $$AppointmentsTableReferences
+                                ._sourceFindingIdTable(db),
+                            referencedColumn: $$AppointmentsTableReferences
+                                ._sourceFindingIdTable(db)
+                                .id,
+                          ) as T;
+                        }
 
                         return state;
                       },
@@ -28735,6 +30995,7 @@ typedef $$AppointmentsTableProcessedTableManager =
         bool sourceDocumentId,
         bool hospitalId,
         bool hospitalVisitId,
+        bool sourceFindingId,
       })
     >;
 typedef $$DoseLogTableCreateCompanionBuilder = DoseLogCompanion Function({
@@ -31907,699 +34168,6 @@ typedef $$DebugFieldProvenanceTableProcessedTableManager =
       DebugFieldProvenanceRow,
       PrefetchHooks Function({bool runId, bool documentId})
     >;
-typedef $$DocumentFindingsTableCreateCompanionBuilder =
-    DocumentFindingsCompanion Function({
-      Value<int> id,
-      required int documentId,
-      required String kind,
-      required String state,
-      required int position,
-      Value<String?> name,
-      Value<String?> strength,
-      Value<String?> frequency,
-      Value<String?> duration,
-      Value<String?> route,
-      Value<DateTime?> startDate,
-      Value<DateTime?> endDate,
-      Value<String?> context,
-      Value<String?> followUpRequired,
-      Value<String?> department,
-      Value<String?> doctor,
-      Value<String?> timing,
-      Value<String?> body,
-      Value<int?> page,
-      Value<String?> evidenceText,
-      Value<bool> needsReview,
-      Value<String?> reviewReason,
-      Value<String?> model,
-      required DateTime readAt,
-    });
-typedef $$DocumentFindingsTableUpdateCompanionBuilder =
-    DocumentFindingsCompanion Function({
-      Value<int> id,
-      Value<int> documentId,
-      Value<String> kind,
-      Value<String> state,
-      Value<int> position,
-      Value<String?> name,
-      Value<String?> strength,
-      Value<String?> frequency,
-      Value<String?> duration,
-      Value<String?> route,
-      Value<DateTime?> startDate,
-      Value<DateTime?> endDate,
-      Value<String?> context,
-      Value<String?> followUpRequired,
-      Value<String?> department,
-      Value<String?> doctor,
-      Value<String?> timing,
-      Value<String?> body,
-      Value<int?> page,
-      Value<String?> evidenceText,
-      Value<bool> needsReview,
-      Value<String?> reviewReason,
-      Value<String?> model,
-      Value<DateTime> readAt,
-    });
-
-final class $$DocumentFindingsTableReferences
-    extends
-        BaseReferences<
-          _$AppDatabase,
-          $DocumentFindingsTable,
-          DocumentFindingRow
-        > {
-  $$DocumentFindingsTableReferences(
-    super.$_db,
-    super.$_table,
-    super.$_typedResult,
-  );
-
-  static $DocumentsTable _documentIdTable(_$AppDatabase db) =>
-      db.documents.createAlias('document_findings__document_id__documents__id');
-
-  $$DocumentsTableProcessedTableManager get documentId {
-    final $_column = $_itemColumn<int>('document_id')!;
-
-    final manager = $$DocumentsTableTableManager(
-      $_db,
-      $_db.documents,
-    ).filter((f) => f.id.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_documentIdTable($_db));
-    if (item == null) return manager;
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: [item]),
-    );
-  }
-}
-
-class $$DocumentFindingsTableFilterComposer
-    extends Composer<_$AppDatabase, $DocumentFindingsTable> {
-  $$DocumentFindingsTableFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnFilters<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get kind => $composableBuilder(
-    column: $table.kind,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get state => $composableBuilder(
-    column: $table.state,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get position => $composableBuilder(
-    column: $table.position,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get name => $composableBuilder(
-    column: $table.name,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get strength => $composableBuilder(
-    column: $table.strength,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get frequency => $composableBuilder(
-    column: $table.frequency,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get duration => $composableBuilder(
-    column: $table.duration,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get route => $composableBuilder(
-    column: $table.route,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get startDate => $composableBuilder(
-    column: $table.startDate,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get endDate => $composableBuilder(
-    column: $table.endDate,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get context => $composableBuilder(
-    column: $table.context,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get followUpRequired => $composableBuilder(
-    column: $table.followUpRequired,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get department => $composableBuilder(
-    column: $table.department,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get doctor => $composableBuilder(
-    column: $table.doctor,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get timing => $composableBuilder(
-    column: $table.timing,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get body => $composableBuilder(
-    column: $table.body,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get page => $composableBuilder(
-    column: $table.page,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get evidenceText => $composableBuilder(
-    column: $table.evidenceText,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<bool> get needsReview => $composableBuilder(
-    column: $table.needsReview,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get reviewReason => $composableBuilder(
-    column: $table.reviewReason,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get model => $composableBuilder(
-    column: $table.model,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get readAt => $composableBuilder(
-    column: $table.readAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  $$DocumentsTableFilterComposer get documentId {
-    final $$DocumentsTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.documentId,
-      referencedTable: $db.documents,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$DocumentsTableFilterComposer(
-            $db: $db,
-            $table: $db.documents,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-}
-
-class $$DocumentFindingsTableOrderingComposer
-    extends Composer<_$AppDatabase, $DocumentFindingsTable> {
-  $$DocumentFindingsTableOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get kind => $composableBuilder(
-    column: $table.kind,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get state => $composableBuilder(
-    column: $table.state,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get position => $composableBuilder(
-    column: $table.position,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get name => $composableBuilder(
-    column: $table.name,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get strength => $composableBuilder(
-    column: $table.strength,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get frequency => $composableBuilder(
-    column: $table.frequency,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get duration => $composableBuilder(
-    column: $table.duration,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get route => $composableBuilder(
-    column: $table.route,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get startDate => $composableBuilder(
-    column: $table.startDate,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get endDate => $composableBuilder(
-    column: $table.endDate,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get context => $composableBuilder(
-    column: $table.context,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get followUpRequired => $composableBuilder(
-    column: $table.followUpRequired,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get department => $composableBuilder(
-    column: $table.department,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get doctor => $composableBuilder(
-    column: $table.doctor,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get timing => $composableBuilder(
-    column: $table.timing,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get body => $composableBuilder(
-    column: $table.body,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get page => $composableBuilder(
-    column: $table.page,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get evidenceText => $composableBuilder(
-    column: $table.evidenceText,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<bool> get needsReview => $composableBuilder(
-    column: $table.needsReview,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get reviewReason => $composableBuilder(
-    column: $table.reviewReason,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get model => $composableBuilder(
-    column: $table.model,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get readAt => $composableBuilder(
-    column: $table.readAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  $$DocumentsTableOrderingComposer get documentId {
-    final $$DocumentsTableOrderingComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.documentId,
-      referencedTable: $db.documents,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$DocumentsTableOrderingComposer(
-            $db: $db,
-            $table: $db.documents,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-}
-
-class $$DocumentFindingsTableAnnotationComposer
-    extends Composer<_$AppDatabase, $DocumentFindingsTable> {
-  $$DocumentFindingsTableAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<int> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
-
-  GeneratedColumn<String> get kind =>
-      $composableBuilder(column: $table.kind, builder: (column) => column);
-
-  GeneratedColumn<String> get state =>
-      $composableBuilder(column: $table.state, builder: (column) => column);
-
-  GeneratedColumn<int> get position =>
-      $composableBuilder(column: $table.position, builder: (column) => column);
-
-  GeneratedColumn<String> get name =>
-      $composableBuilder(column: $table.name, builder: (column) => column);
-
-  GeneratedColumn<String> get strength =>
-      $composableBuilder(column: $table.strength, builder: (column) => column);
-
-  GeneratedColumn<String> get frequency =>
-      $composableBuilder(column: $table.frequency, builder: (column) => column);
-
-  GeneratedColumn<String> get duration =>
-      $composableBuilder(column: $table.duration, builder: (column) => column);
-
-  GeneratedColumn<String> get route =>
-      $composableBuilder(column: $table.route, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get startDate =>
-      $composableBuilder(column: $table.startDate, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get endDate =>
-      $composableBuilder(column: $table.endDate, builder: (column) => column);
-
-  GeneratedColumn<String> get context =>
-      $composableBuilder(column: $table.context, builder: (column) => column);
-
-  GeneratedColumn<String> get followUpRequired => $composableBuilder(
-    column: $table.followUpRequired,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get department => $composableBuilder(
-    column: $table.department,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get doctor =>
-      $composableBuilder(column: $table.doctor, builder: (column) => column);
-
-  GeneratedColumn<String> get timing =>
-      $composableBuilder(column: $table.timing, builder: (column) => column);
-
-  GeneratedColumn<String> get body =>
-      $composableBuilder(column: $table.body, builder: (column) => column);
-
-  GeneratedColumn<int> get page =>
-      $composableBuilder(column: $table.page, builder: (column) => column);
-
-  GeneratedColumn<String> get evidenceText => $composableBuilder(
-    column: $table.evidenceText,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<bool> get needsReview => $composableBuilder(
-    column: $table.needsReview,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get reviewReason => $composableBuilder(
-    column: $table.reviewReason,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get model =>
-      $composableBuilder(column: $table.model, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get readAt =>
-      $composableBuilder(column: $table.readAt, builder: (column) => column);
-
-  $$DocumentsTableAnnotationComposer get documentId {
-    final $$DocumentsTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.documentId,
-      referencedTable: $db.documents,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$DocumentsTableAnnotationComposer(
-            $db: $db,
-            $table: $db.documents,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-}
-
-class $$DocumentFindingsTableTableManager
-    extends
-        RootTableManager<
-          _$AppDatabase,
-          $DocumentFindingsTable,
-          DocumentFindingRow,
-          $$DocumentFindingsTableFilterComposer,
-          $$DocumentFindingsTableOrderingComposer,
-          $$DocumentFindingsTableAnnotationComposer,
-          $$DocumentFindingsTableCreateCompanionBuilder,
-          $$DocumentFindingsTableUpdateCompanionBuilder,
-          (DocumentFindingRow, $$DocumentFindingsTableReferences),
-          DocumentFindingRow,
-          PrefetchHooks Function({bool documentId})
-        > {
-  $$DocumentFindingsTableTableManager(
-    _$AppDatabase db,
-    $DocumentFindingsTable table,
-  ) : super(
-        TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () =>
-              $$DocumentFindingsTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$DocumentFindingsTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$DocumentFindingsTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<int> id = const Value.absent(),
-                Value<int> documentId = const Value.absent(),
-                Value<String> kind = const Value.absent(),
-                Value<String> state = const Value.absent(),
-                Value<int> position = const Value.absent(),
-                Value<String?> name = const Value.absent(),
-                Value<String?> strength = const Value.absent(),
-                Value<String?> frequency = const Value.absent(),
-                Value<String?> duration = const Value.absent(),
-                Value<String?> route = const Value.absent(),
-                Value<DateTime?> startDate = const Value.absent(),
-                Value<DateTime?> endDate = const Value.absent(),
-                Value<String?> context = const Value.absent(),
-                Value<String?> followUpRequired = const Value.absent(),
-                Value<String?> department = const Value.absent(),
-                Value<String?> doctor = const Value.absent(),
-                Value<String?> timing = const Value.absent(),
-                Value<String?> body = const Value.absent(),
-                Value<int?> page = const Value.absent(),
-                Value<String?> evidenceText = const Value.absent(),
-                Value<bool> needsReview = const Value.absent(),
-                Value<String?> reviewReason = const Value.absent(),
-                Value<String?> model = const Value.absent(),
-                Value<DateTime> readAt = const Value.absent(),
-              }) => DocumentFindingsCompanion(
-                id: id,
-                documentId: documentId,
-                kind: kind,
-                state: state,
-                position: position,
-                name: name,
-                strength: strength,
-                frequency: frequency,
-                duration: duration,
-                route: route,
-                startDate: startDate,
-                endDate: endDate,
-                context: context,
-                followUpRequired: followUpRequired,
-                department: department,
-                doctor: doctor,
-                timing: timing,
-                body: body,
-                page: page,
-                evidenceText: evidenceText,
-                needsReview: needsReview,
-                reviewReason: reviewReason,
-                model: model,
-                readAt: readAt,
-              ),
-          createCompanionCallback:
-              ({
-                Value<int> id = const Value.absent(),
-                required int documentId,
-                required String kind,
-                required String state,
-                required int position,
-                Value<String?> name = const Value.absent(),
-                Value<String?> strength = const Value.absent(),
-                Value<String?> frequency = const Value.absent(),
-                Value<String?> duration = const Value.absent(),
-                Value<String?> route = const Value.absent(),
-                Value<DateTime?> startDate = const Value.absent(),
-                Value<DateTime?> endDate = const Value.absent(),
-                Value<String?> context = const Value.absent(),
-                Value<String?> followUpRequired = const Value.absent(),
-                Value<String?> department = const Value.absent(),
-                Value<String?> doctor = const Value.absent(),
-                Value<String?> timing = const Value.absent(),
-                Value<String?> body = const Value.absent(),
-                Value<int?> page = const Value.absent(),
-                Value<String?> evidenceText = const Value.absent(),
-                Value<bool> needsReview = const Value.absent(),
-                Value<String?> reviewReason = const Value.absent(),
-                Value<String?> model = const Value.absent(),
-                required DateTime readAt,
-              }) => DocumentFindingsCompanion.insert(
-                id: id,
-                documentId: documentId,
-                kind: kind,
-                state: state,
-                position: position,
-                name: name,
-                strength: strength,
-                frequency: frequency,
-                duration: duration,
-                route: route,
-                startDate: startDate,
-                endDate: endDate,
-                context: context,
-                followUpRequired: followUpRequired,
-                department: department,
-                doctor: doctor,
-                timing: timing,
-                body: body,
-                page: page,
-                evidenceText: evidenceText,
-                needsReview: needsReview,
-                reviewReason: reviewReason,
-                model: model,
-                readAt: readAt,
-              ),
-          withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<$DocumentFindingsTable, DocumentFindingRow>(
-                    table,
-                  ),
-                  $$DocumentFindingsTableReferences(db, table, e),
-                ),
-              )
-              .toList(),
-          prefetchHooksCallback: ({documentId = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (documentId) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.documentId,
-                        referencedTable: $$DocumentFindingsTableReferences
-                            ._documentIdTable(db),
-                        referencedColumn: $$DocumentFindingsTableReferences
-                            ._documentIdTable(db)
-                            .id,
-                      ) as T;
-                    }
-
-                    return state;
-                  },
-              getPrefetchedDataCallback: (items) async {
-                return [];
-              },
-            );
-          },
-        ),
-      );
-}
-
-typedef $$DocumentFindingsTableProcessedTableManager =
-    ProcessedTableManager<
-      _$AppDatabase,
-      $DocumentFindingsTable,
-      DocumentFindingRow,
-      $$DocumentFindingsTableFilterComposer,
-      $$DocumentFindingsTableOrderingComposer,
-      $$DocumentFindingsTableAnnotationComposer,
-      $$DocumentFindingsTableCreateCompanionBuilder,
-      $$DocumentFindingsTableUpdateCompanionBuilder,
-      (DocumentFindingRow, $$DocumentFindingsTableReferences),
-      DocumentFindingRow,
-      PrefetchHooks Function({bool documentId})
-    >;
 typedef $$DocumentReadingRunsTableCreateCompanionBuilder =
     DocumentReadingRunsCompanion Function({
       Value<int> documentId,
@@ -32975,6 +34543,8 @@ class $AppDatabaseManager {
       $$DischargeDetailsTableTableManager(_db, _db.dischargeDetails);
   $$DischargeItemsTableTableManager get dischargeItems =>
       $$DischargeItemsTableTableManager(_db, _db.dischargeItems);
+  $$DocumentFindingsTableTableManager get documentFindings =>
+      $$DocumentFindingsTableTableManager(_db, _db.documentFindings);
   $$MedicationPlansTableTableManager get medicationPlans =>
       $$MedicationPlansTableTableManager(_db, _db.medicationPlans);
   $$RemindersTableTableManager get reminders =>
@@ -32995,8 +34565,6 @@ class $AppDatabaseManager {
       $$DebugRunsTableTableManager(_db, _db.debugRuns);
   $$DebugFieldProvenanceTableTableManager get debugFieldProvenance =>
       $$DebugFieldProvenanceTableTableManager(_db, _db.debugFieldProvenance);
-  $$DocumentFindingsTableTableManager get documentFindings =>
-      $$DocumentFindingsTableTableManager(_db, _db.documentFindings);
   $$DocumentReadingRunsTableTableManager get documentReadingRuns =>
       $$DocumentReadingRunsTableTableManager(_db, _db.documentReadingRuns);
 }

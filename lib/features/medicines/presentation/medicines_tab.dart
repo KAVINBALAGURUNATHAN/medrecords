@@ -18,6 +18,7 @@ import '../domain/medication_plan.dart';
 import '../domain/prescription_prefill.dart';
 import 'dose_history_screen.dart';
 import 'missed_doses_screen.dart';
+import 'findings_review.dart';
 import 'reminder_flows.dart';
 import 'reminder_widgets.dart';
 import '../../../l10n/l10n.dart';
@@ -281,6 +282,9 @@ class PlanCard extends StatelessWidget {
                         if (schedule != null) Text(dates, style: muted),
                         if (planInstructionsText(plan.instructions, l) case final i?) Text(i, style: muted),
                         if (origin != null) Text(origin, style: muted),
+                        // Set up from a confirmed reading: the record and page.
+                        if ((plan.sourceFindingId, plan.documentId) case (_?, final docId?))
+                          StoredFindingSourceLink(documentId: docId, page: plan.sourcePage),
                         if (status == PlanStatus.paused)
                           Padding(
                             padding: const EdgeInsets.only(top: 6),

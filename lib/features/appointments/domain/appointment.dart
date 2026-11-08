@@ -69,7 +69,14 @@ class AppointmentDraft {
     this.dateOrigin,
     this.reminderMorningOf = false,
     this.hospitalId,
+    this.sourceFindingId,
+    this.sourcePage,
   });
+
+  /// v25: the confirmed reading finding (follow-up) it was scheduled from,
+  /// and the page of [sourceDocumentId]. Written when added, never changed.
+  final int? sourceFindingId;
+  final int? sourcePage;
 
   /// The hospital the user chose in the hospital picker; null = file it
   /// by the typed [hospital] text (same name key). (v15)
@@ -155,9 +162,15 @@ class Appointment {
     this.reminderMorningOf = false,
     this.hospitalId,
     this.hospitalVisitId,
+    this.sourceFindingId,
+    this.sourcePage,
   });
 
   final int id;
+
+  /// v25: see [AppointmentDraft.sourceFindingId].
+  final int? sourceFindingId;
+  final int? sourcePage;
 
   /// The hospital matched from [hospital]; null = unknown. (v15)
   final int? hospitalId;

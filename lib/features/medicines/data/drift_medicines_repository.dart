@@ -33,6 +33,8 @@ class DriftMedicinesRepository implements MedicinesRepository {
           times: Value(_times(draft)),
           asNeeded: Value(draft.asNeeded),
           doseLogFrom: Value(appNow()),
+          sourceFindingId: Value(draft.sourceFindingId),
+          sourcePage: Value(draft.sourcePage),
         ));
     AppLogger.event('medication_plan_added');
     return _plan(await (_db.select(_db.medicationPlans)..where((p) => p.id.equals(id))).getSingle());
@@ -167,6 +169,8 @@ class DriftMedicinesRepository implements MedicinesRepository {
         active: r.active,
         createdAt: r.createdAt,
         doseLogFrom: r.doseLogFrom,
+        sourceFindingId: r.sourceFindingId,
+        sourcePage: r.sourcePage,
       );
 
   static Reminder _reminder(ReminderRow r) => Reminder(

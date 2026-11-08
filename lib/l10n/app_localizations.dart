@@ -3977,7 +3977,7 @@ abstract class AppLocalizations {
   /// No description provided for @foReading.
   ///
   /// In en, this message translates to:
-  /// **'Reading type and date…'**
+  /// **'Reading type and date… This can take a minute or two.'**
   String get foReading;
 
   /// No description provided for @foReadRetry.
@@ -4327,6 +4327,300 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{test}'**
   String frFieldLabRow(String test);
+
+  /// No description provided for @fndBannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item to review} other{{count} items to review}}'**
+  String fndBannerTitle(int count);
+
+  /// No description provided for @fndBannerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicines and follow-ups read by AI from your documents. Nothing is set up until you check and confirm.'**
+  String get fndBannerBody;
+
+  /// No description provided for @fndScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'To review'**
+  String get fndScreenTitle;
+
+  /// No description provided for @fndScreenIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Read by AI from the original documents. Check each one against the original before you set anything up. Nothing is created until you confirm.'**
+  String get fndScreenIntro;
+
+  /// No description provided for @fndEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to review'**
+  String get fndEmptyTitle;
+
+  /// No description provided for @fndEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicines and follow-ups read from new documents appear here for you to check.'**
+  String get fndEmptyMessage;
+
+  /// No description provided for @fndUnassignedGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Not assigned to a family member'**
+  String get fndUnassignedGroup;
+
+  /// No description provided for @fndViewSource.
+  ///
+  /// In en, this message translates to:
+  /// **'View source (page {page})'**
+  String fndViewSource(int page);
+
+  /// No description provided for @fndViewSourceNoPage.
+  ///
+  /// In en, this message translates to:
+  /// **'View source'**
+  String get fndViewSourceNoPage;
+
+  /// No description provided for @fndFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From: {type}, {date}'**
+  String fndFrom(String type, String date);
+
+  /// No description provided for @fndFromPage.
+  ///
+  /// In en, this message translates to:
+  /// **'From: {type}, {date}, page {page}'**
+  String fndFromPage(String type, String date, int page);
+
+  /// No description provided for @fndDateUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'date not known'**
+  String get fndDateUnknown;
+
+  /// No description provided for @fndAiLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Read by AI — check against the original'**
+  String get fndAiLabel;
+
+  /// No description provided for @fndHandwritten.
+  ///
+  /// In en, this message translates to:
+  /// **'Handwritten — not verified'**
+  String get fndHandwritten;
+
+  /// No description provided for @fndUnclear.
+  ///
+  /// In en, this message translates to:
+  /// **'Unclear — not verified'**
+  String get fndUnclear;
+
+  /// No description provided for @fndConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Conflicting instructions in the document'**
+  String get fndConflict;
+
+  /// No description provided for @fndHistorical.
+  ///
+  /// In en, this message translates to:
+  /// **'Mentioned as a past medicine'**
+  String get fndHistorical;
+
+  /// No description provided for @fndDiscontinued.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked as stopped in the document'**
+  String get fndDiscontinued;
+
+  /// No description provided for @fndPastNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This medicine is mentioned as past or stopped, not as a current prescription, so a reminder can\'t be set up from it. You can dismiss it.'**
+  String get fndPastNote;
+
+  /// No description provided for @fndFieldName.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine name'**
+  String get fndFieldName;
+
+  /// No description provided for @fndFieldStrength.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength'**
+  String get fndFieldStrength;
+
+  /// No description provided for @fndFieldDose.
+  ///
+  /// In en, this message translates to:
+  /// **'Dose'**
+  String get fndFieldDose;
+
+  /// No description provided for @fndFieldFrequency.
+  ///
+  /// In en, this message translates to:
+  /// **'How often'**
+  String get fndFieldFrequency;
+
+  /// No description provided for @fndFieldDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'How long'**
+  String get fndFieldDuration;
+
+  /// No description provided for @fndNotWritten.
+  ///
+  /// In en, this message translates to:
+  /// **'Not written'**
+  String get fndNotWritten;
+
+  /// No description provided for @fndMatchesOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'I checked this against the original'**
+  String get fndMatchesOriginal;
+
+  /// No description provided for @fndCheckAllFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Check every field against the original before setting up a reminder.'**
+  String get fndCheckAllFirst;
+
+  /// No description provided for @fndOldDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'This prescription is from {date} — is it still current?'**
+  String fndOldDocument(String date);
+
+  /// No description provided for @fndStillCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, it is to be taken now'**
+  String get fndStillCurrent;
+
+  /// No description provided for @fndOwnerFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm whose record this is first'**
+  String get fndOwnerFirst;
+
+  /// No description provided for @fndSetUpReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up medicine reminder'**
+  String get fndSetUpReminder;
+
+  /// No description provided for @fndDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get fndDismiss;
+
+  /// No description provided for @fndDismissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismissed'**
+  String get fndDismissed;
+
+  /// No description provided for @fndReminderSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine reminder set up'**
+  String get fndReminderSet;
+
+  /// No description provided for @fndMedicineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check medicine'**
+  String get fndMedicineTitle;
+
+  /// No description provided for @fndFollowUpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check follow-up'**
+  String get fndFollowUpTitle;
+
+  /// No description provided for @fndFollowUpLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow-up'**
+  String get fndFollowUpLabel;
+
+  /// No description provided for @fndFollowUpExplicit.
+  ///
+  /// In en, this message translates to:
+  /// **'Date written: {date}'**
+  String fndFollowUpExplicit(String date);
+
+  /// No description provided for @fndFollowUpRelative.
+  ///
+  /// In en, this message translates to:
+  /// **'Timing written: {timing}'**
+  String fndFollowUpRelative(String timing);
+
+  /// No description provided for @fndFollowUpNoDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow-up written without a date'**
+  String get fndFollowUpNoDate;
+
+  /// No description provided for @fndFollowUpUnclear.
+  ///
+  /// In en, this message translates to:
+  /// **'The date or timing can\'t be read clearly'**
+  String get fndFollowUpUnclear;
+
+  /// No description provided for @fndPickDateNote.
+  ///
+  /// In en, this message translates to:
+  /// **'No date is written. You choose the date in the next step.'**
+  String get fndPickDateNote;
+
+  /// No description provided for @fndFieldDoctor.
+  ///
+  /// In en, this message translates to:
+  /// **'Doctor'**
+  String get fndFieldDoctor;
+
+  /// No description provided for @fndFieldDepartment.
+  ///
+  /// In en, this message translates to:
+  /// **'Department'**
+  String get fndFieldDepartment;
+
+  /// No description provided for @fndFieldHospital.
+  ///
+  /// In en, this message translates to:
+  /// **'Hospital or clinic'**
+  String get fndFieldHospital;
+
+  /// No description provided for @fndFieldInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Instructions'**
+  String get fndFieldInstructions;
+
+  /// No description provided for @fndScheduleVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule appointment'**
+  String get fndScheduleVisit;
+
+  /// No description provided for @fndScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment scheduled'**
+  String get fndScheduled;
+
+  /// No description provided for @fndSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save. Please try again.'**
+  String get fndSaveFailed;
 
   /// Bottom tab. Must fit 5 tabs at 360dp: keep very short.
   ///

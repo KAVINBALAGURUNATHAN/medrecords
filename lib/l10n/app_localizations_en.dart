@@ -2341,7 +2341,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get foSearchHint => 'Search by type of record or date.';
 
   @override
-  String get foReading => 'Reading type and date…';
+  String get foReading =>
+      'Reading type and date… This can take a minute or two.';
 
   @override
   String get foReadRetry => 'Couldn’t read type and date yet. Will try again.';
@@ -2554,6 +2555,179 @@ class AppLocalizationsEn extends AppLocalizations {
   String frFieldLabRow(String test) {
     return '$test';
   }
+
+  @override
+  String fndBannerTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items to review',
+      one: '1 item to review',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fndBannerBody =>
+      'Medicines and follow-ups read by AI from your documents. Nothing is set up until you check and confirm.';
+
+  @override
+  String get fndScreenTitle => 'To review';
+
+  @override
+  String get fndScreenIntro =>
+      'Read by AI from the original documents. Check each one against the original before you set anything up. Nothing is created until you confirm.';
+
+  @override
+  String get fndEmptyTitle => 'Nothing to review';
+
+  @override
+  String get fndEmptyMessage =>
+      'Medicines and follow-ups read from new documents appear here for you to check.';
+
+  @override
+  String get fndUnassignedGroup => 'Not assigned to a family member';
+
+  @override
+  String fndViewSource(int page) {
+    return 'View source (page $page)';
+  }
+
+  @override
+  String get fndViewSourceNoPage => 'View source';
+
+  @override
+  String fndFrom(String type, String date) {
+    return 'From: $type, $date';
+  }
+
+  @override
+  String fndFromPage(String type, String date, int page) {
+    return 'From: $type, $date, page $page';
+  }
+
+  @override
+  String get fndDateUnknown => 'date not known';
+
+  @override
+  String get fndAiLabel => 'Read by AI — check against the original';
+
+  @override
+  String get fndHandwritten => 'Handwritten — not verified';
+
+  @override
+  String get fndUnclear => 'Unclear — not verified';
+
+  @override
+  String get fndConflict => 'Conflicting instructions in the document';
+
+  @override
+  String get fndHistorical => 'Mentioned as a past medicine';
+
+  @override
+  String get fndDiscontinued => 'Marked as stopped in the document';
+
+  @override
+  String get fndPastNote =>
+      'This medicine is mentioned as past or stopped, not as a current prescription, so a reminder can\'t be set up from it. You can dismiss it.';
+
+  @override
+  String get fndFieldName => 'Medicine name';
+
+  @override
+  String get fndFieldStrength => 'Strength';
+
+  @override
+  String get fndFieldDose => 'Dose';
+
+  @override
+  String get fndFieldFrequency => 'How often';
+
+  @override
+  String get fndFieldDuration => 'How long';
+
+  @override
+  String get fndNotWritten => 'Not written';
+
+  @override
+  String get fndMatchesOriginal => 'I checked this against the original';
+
+  @override
+  String get fndCheckAllFirst =>
+      'Check every field against the original before setting up a reminder.';
+
+  @override
+  String fndOldDocument(String date) {
+    return 'This prescription is from $date — is it still current?';
+  }
+
+  @override
+  String get fndStillCurrent => 'Yes, it is to be taken now';
+
+  @override
+  String get fndOwnerFirst => 'Confirm whose record this is first';
+
+  @override
+  String get fndSetUpReminder => 'Set up medicine reminder';
+
+  @override
+  String get fndDismiss => 'Dismiss';
+
+  @override
+  String get fndDismissed => 'Dismissed';
+
+  @override
+  String get fndReminderSet => 'Medicine reminder set up';
+
+  @override
+  String get fndMedicineTitle => 'Check medicine';
+
+  @override
+  String get fndFollowUpTitle => 'Check follow-up';
+
+  @override
+  String get fndFollowUpLabel => 'Follow-up';
+
+  @override
+  String fndFollowUpExplicit(String date) {
+    return 'Date written: $date';
+  }
+
+  @override
+  String fndFollowUpRelative(String timing) {
+    return 'Timing written: $timing';
+  }
+
+  @override
+  String get fndFollowUpNoDate => 'Follow-up written without a date';
+
+  @override
+  String get fndFollowUpUnclear => 'The date or timing can\'t be read clearly';
+
+  @override
+  String get fndPickDateNote =>
+      'No date is written. You choose the date in the next step.';
+
+  @override
+  String get fndFieldDoctor => 'Doctor';
+
+  @override
+  String get fndFieldDepartment => 'Department';
+
+  @override
+  String get fndFieldHospital => 'Hospital or clinic';
+
+  @override
+  String get fndFieldInstructions => 'Instructions';
+
+  @override
+  String get fndScheduleVisit => 'Schedule appointment';
+
+  @override
+  String get fndScheduled => 'Appointment scheduled';
+
+  @override
+  String get fndSaveFailed => 'Couldn\'t save. Please try again.';
 
   @override
   String get navToday => 'Today';
