@@ -19,9 +19,10 @@ void main() {
         // 27 Sep: one taken, one missed (not marked).
         entry(1, DateTime(2026, 9, 27, 8), DoseStatus.taken),
         // 28 Sep: none marked -> all missed.
-        // 29 Sep: one taken, one skipped -> none missed.
+        // 29 Sep: one taken, one saved as 'skipped' by an older version ->
+        // that one reads as missed.
         entry(1, DateTime(2026, 9, 29, 8), DoseStatus.taken),
-        entry(1, DateTime(2026, 9, 29, 21), DoseStatus.skipped),
+        entry(1, DateTime(2026, 9, 29, 21), DoseStatus.fromDb('skipped')),
         // 30 Sep, 1 Oct: all taken.
         entry(1, DateTime(2026, 9, 30, 8), DoseStatus.taken),
         entry(1, DateTime(2026, 9, 30, 21), DoseStatus.taken),
@@ -40,7 +41,7 @@ void main() {
         DayDoseStatus.allTaken,
         DayDoseStatus.someMissed,
         DayDoseStatus.allMissed,
-        DayDoseStatus.noneMissed,
+        DayDoseStatus.someMissed,
         DayDoseStatus.allTaken,
         DayDoseStatus.allTaken,
         DayDoseStatus.inProgress,
@@ -48,7 +49,8 @@ void main() {
       expect(days[1].description, 'Some missed: 1 taken, 1 missed');
       expect(days.last.description, 'In progress: 1 taken, 1 still due');
       final total = DoseTrends.total(days);
-      expect((total.taken, total.skipped, total.missed), (9, 1, 3));
+      expect((total.taken, total.missed), (9, 4));
+      expect(days[3].description, 'Some missed: 1 taken, 1 missed');
     });
 
     test('grace window: a dose stays "in progress" for 2 hours, then counts as missed', () {
@@ -91,9 +93,9 @@ void main() {
 
     test('a deleted plan (not in the list) is not counted, even with log rows', () {
       final kept = plan(id: 1, times: const [DoseTime(8, 0)]);
-      final entries = [entry(99, DateTime(2026, 10, 1, 8), DoseStatus.skipped)];
+      final entries = [entry(99, DateTime(2026, 10, 1, 8), DoseStatus.taken)];
       final days = DoseTrends.days([kept], entries, now);
-      expect(DoseTrends.total(days).skipped, 0);
+      expect(DoseTrends.total(days).taken, 0);
     });
 
     test('person filtering is done by the plans passed in', () {
@@ -108,17 +110,17 @@ void main() {
     });
   });
 
-  group('missed and skipped list, per-medicine counts', () {
-    test('newest first; only missed and skipped', () {
+  group('missed list, per-medicine counts', () {
+    test('newest first; only missed (an old skipped row counts as missed)', () {
       final p = plan(id: 1, times: const [DoseTime(8, 0)]);
       final entries = [
-        entry(1, DateTime(2026, 9, 30, 8), DoseStatus.skipped),
+        entry(1, DateTime(2026, 9, 30, 8), DoseStatus.fromDb('skipped')),
         entry(1, DateTime(2026, 9, 29, 8), DoseStatus.taken),
       ];
       final list = DoseTrends.notTaken([p], entries, now, days: 4);
       expect(list.map((d) => (d.scheduledAt, d.stateAt(now))), [
         (DateTime(2026, 10, 1, 8), DoseState.missed),
-        (DateTime(2026, 9, 30, 8), DoseState.skipped),
+        (DateTime(2026, 9, 30, 8), DoseState.missed),
       ]);
     });
 
@@ -173,8 +175,8 @@ void main() {
     expect(missedThisWeekLine(2), '2 doses missed this week');
     expect(missedInLastDaysLine(2), '2 missed in the last 7 days');
     expect(missedInLastDaysLine(0), 'None missed in the last 7 days');
-    expect(doseChartSummary(const DoseCounts(taken: 12, missed: 2, skipped: 1), days: 7),
-        'Last 7 days: 12 taken, 2 missed, 1 skipped');
+    expect(doseChartSummary(const DoseCounts(taken: 12, missed: 2), days: 7),
+        'Last 7 days: 12 taken, 2 missed');
     expect(planCountsText(const DoseCounts(taken: 14)), '14 of 14 taken');
     expect(noMissedLine(7), 'No missed doses in the last 7 days.');
   });

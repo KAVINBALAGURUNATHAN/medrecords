@@ -84,19 +84,6 @@
       }
     }
   },
-  "todayTakenButton": "Taken",
-  "todayMarkSkipped": "Mark {name} at {time} as skipped",
-  "@todayMarkSkipped": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "todaySkipButton": "Skip",
   "todayUndoDose": "Undo {name} at {time}",
   "@todayUndoDose": {
     "placeholders": {
@@ -172,5 +159,6 @@
   "@todayViewDetails": {
     "description": "Button on the Today Next Appointment card; opens the appointment details."
   },
-  "todayViewAllMedicinesSemantics": "View all medicine reminders"
+  "todayViewAllMedicinesSemantics": "View all medicine reminders",
+  "todayMarkTakenButton": "Mark as taken"
 }

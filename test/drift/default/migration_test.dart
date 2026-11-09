@@ -31,6 +31,7 @@ import 'generated/schema_v22.dart' as v22;
 import 'generated/schema_v23.dart' as v23;
 import 'generated/schema_v24.dart' as v24;
 import 'generated/schema_v25.dart' as v25;
+import 'generated/schema_v26.dart' as v26;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -1307,6 +1308,52 @@ void main() {
         expect((r.title, r.sourceFindingId, r.sourcePage), ('Synthetic', null, null));
         final d = await newDb.select(newDb.documents).getSingle();
         expect((d.title, d.patientName), ('Synthetic Rx', 'Asha Kumar'));
+      },
+    );
+  });
+
+  test('migration from v25 to v26: name keys added, existing duplicates kept unchanged', () async {
+    const people = [
+      v25.PeopleData(id: 1, name: 'Asha Kumar', relation: 'Mother', createdAt: 1790000000),
+      v25.PeopleData(id: 2, name: '  asha   kumar ', relation: 'Aunt', createdAt: 1790000001),
+      v25.PeopleData(id: 3, name: 'Ravi Kumar', createdAt: 1790000002),
+    ];
+    const docs = [
+      v25.DocumentsData(
+        id: 1, documentType: 'prescription', title: 'Synthetic Rx', filePath: 'medical_records/2026/11/r.jpg', //
+        fileKind: 'image', createdAt: 1790000000, personId: 2,
+      ),
+    ];
+    const plans = [
+      v25.MedicationPlansData(
+        id: 1, personId: 2, medicineName: 'Synthomed', startDate: 1790000000, times: '08:00', //
+        asNeeded: 0, active: 1, createdAt: 1790000000,
+      ),
+    ];
+    await verifier.testWithDataIntegrity(
+      oldVersion: 25,
+      newVersion: 26,
+      createOld: v25.DatabaseAtV25.new,
+      createNew: v26.DatabaseAtV26.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insertAll(oldDb.people, people);
+        batch.insertAll(oldDb.documents, docs);
+        batch.insertAll(oldDb.medicationPlans, plans);
+      },
+      validateItems: (newDb) async {
+        final rows = await (newDb.select(newDb.people)..orderBy([(p) => OrderingTerm.asc(p.id)])).get();
+        // Names, ids and relations unchanged; nobody merged or deleted.
+        expect([for (final r in rows) (r.id, r.name, r.relation)],
+            [(1, 'Asha Kumar', 'Mother'), (2, '  asha   kumar ', 'Aunt'), (3, 'Ravi Kumar', null)]);
+        // The oldest of the two duplicates holds the key; the other keeps NULL.
+        expect([for (final r in rows) r.nameKey], ['asha kumar', null, 'ravi kumar']);
+        // Their records stay with them.
+        expect((await newDb.select(newDb.documents).getSingle()).personId, 2);
+        expect((await newDb.select(newDb.medicationPlans).getSingle()).personId, 2);
+        // The unique index exists.
+        final idx = await newDb.customSelect("SELECT sql FROM sqlite_master WHERE name = 'people_name_key_idx'").getSingle();
+        expect(idx.read<String>('sql'), contains('UNIQUE'));
       },
     );
   });

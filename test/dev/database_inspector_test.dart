@@ -187,6 +187,8 @@ void main() {
       'debug_field_provenance.debug_field_provenance_document_id_idx',
       // v24
       'document_findings.document_findings_document_id_idx',
+      // v26: one person per normalized name
+      'people.people_name_key_idx',
     });
     final appointments = (await inspector.tables()).firstWhere((t) => t.name == 'appointments');
     expect(appointments.rowCount, 0);

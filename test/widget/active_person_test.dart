@@ -20,6 +20,7 @@ import 'package:medrecords/features/people/domain/person.dart';
 import 'package:medrecords/features/people/presentation/active_person_widgets.dart';
 import 'package:medrecords/features/people/presentation/assign_records_screen.dart';
 import 'package:medrecords/features/timeline/presentation/timeline_screen.dart';
+import 'package:medrecords/features/trends/presentation/trends_screen.dart';
 import 'package:medrecords/l10n/l10n.dart';
 
 import '../helpers/fake_appointments.dart';
@@ -113,6 +114,18 @@ Future<_Env> _pump(
 
 Future<void> _tab(WidgetTester tester, String label) async {
   await tester.tap(find.descendant(of: find.byType(AppNavigationBar), matching: find.text(label)));
+  await tester.pumpAndSettle();
+}
+
+/// The Health (trends) screen is no longer a tab: open it as a page over
+/// the home screen, as the records screens do.
+Future<void> _openHealth(WidgetTester tester) async {
+  Navigator.of(tester.element(find.byType(HomeShell))).push(MaterialPageRoute<void>(builder: (_) => const TrendsScreen()));
+  await tester.pumpAndSettle();
+}
+
+Future<void> _closeHealth(WidgetTester tester) async {
+  Navigator.of(tester.element(find.byType(TrendsScreen))).pop();
   await tester.pumpAndSettle();
 }
 
@@ -258,9 +271,10 @@ void main() {
       expect(find.text('Viewing: $name'), findsOneWidget);
       expect(find.text('Viewing: Everyone'), findsNothing);
       expect(find.text('Viewing: Unknown'), findsNothing);
-      await _tab(tester, 'Health');
+      await _openHealth(tester);
       expect(find.textContaining('Viewing: Everyone'), findsNothing);
       expect(find.textContaining('Viewing: Unknown'), findsNothing);
+      await _closeHealth(tester);
     }
 
     testWidgets('stored person no longer exists and no family: every tab shows Unassigned', (tester) async {
@@ -298,7 +312,7 @@ void main() {
           doc(1, 'Synthetic lab', DateTime(2026, 9, 1), personId: 1),
           doc(2, 'Loose report', DateTime(2026, 9, 2)),
         ]);
-        for (final tab in [l.navToday, l.navRecords, l.navReminders, l.navHealth]) {
+        for (final tab in [l.navToday, l.navRecords, l.navReminders]) {
           await _tab(tester, tab);
           expect(find.textContaining(everyone), findsNothing, reason: tab);
           if (activePersonPill.evaluate().isNotEmpty) {
@@ -312,6 +326,10 @@ void main() {
             await tester.pumpAndSettle();
           }
         }
+        // The trends screen (no longer a tab) never offers Everyone either.
+        await _openHealth(tester);
+        expect(find.textContaining(everyone), findsNothing, reason: 'trends');
+        await _closeHealth(tester);
         // Today's Family chips: members and Unassigned only.
         await _tab(tester, l.navToday);
         expect(find.byKey(const ValueKey('familyChip-all')), findsNothing);
@@ -321,7 +339,7 @@ void main() {
   });
 
   group('one person for every tab', () {
-    testWidgets('choosing a person on Records changes Today, Medicines and Health', (tester) async {
+    testWidgets('choosing a person on Records changes Today, Medicines and the trends screen', (tester) async {
       final store = MemorySecretStore();
       final active = ActivePerson(store);
       await _pump(tester, active: active);
@@ -338,8 +356,9 @@ void main() {
       expect(find.text('Today — Test Son'), findsOneWidget);
       await _tab(tester, 'Reminders');
       expect(find.text('Viewing: Test Son'), findsOneWidget);
-      await _tab(tester, 'Health');
+      await _openHealth(tester);
       expect(find.text('Viewing: Test Son'), findsOneWidget);
+      await _closeHealth(tester);
 
       // Back to Kanimozhi from another tab: Records follows.
       await switchPerson(tester, 'Kanimozhi');
@@ -362,15 +381,20 @@ void main() {
         expect(find.byKey(const ValueKey('familyChip-all')), findsNothing);
         expect(find.byKey(const ValueKey('familyChip-1')), findsOneWidget);
         expect(tester.takeException(), isNull);
-        for (final tab in [l.navRecords, l.navReminders, l.navHealth]) {
+        for (final tab in [l.navRecords, l.navReminders]) {
           await _tab(tester, tab);
           final pill = find.byKey(const ValueKey('activePersonPill'));
           expect(pill, findsOneWidget, reason: tab);
           final rect = tester.getRect(pill);
           expect(rect.right, moreOrLessEquals(360 - AppSpacing.screen, epsilon: 0.5), reason: tab);
           expect(rect.height, greaterThanOrEqualTo(48), reason: tab);
-          expect(rect.top, greaterThanOrEqualTo(tester.getRect(find.byType(AppBar).hitTestable().first).bottom),
-              reason: '$tab: under the title, on its own row');
+          final appBar = tester.getRect(find.byType(AppBar).hitTestable().first);
+          if (tab == l.navReminders) {
+            // Reminders: on the title row, right of "Reminders".
+            expect(rect.top >= appBar.top && rect.bottom <= appBar.bottom, isTrue, reason: '$tab: on the title row');
+          } else {
+            expect(rect.top, greaterThanOrEqualTo(appBar.bottom), reason: '$tab: under the title, on its own row');
+          }
           expect(tester.takeException(), isNull, reason: tab);
         }
       });

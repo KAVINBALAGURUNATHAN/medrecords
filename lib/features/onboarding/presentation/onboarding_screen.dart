@@ -7,6 +7,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/label_above.dart';
 import '../../../core/widgets/buttons.dart';
 import '../../people/domain/person.dart';
+import '../../people/domain/person_name_key.dart';
 import '../../security/application/app_lock_controller.dart';
 import '../../security/presentation/security_scope.dart';
 import '../../security/presentation/security_section.dart';
@@ -124,6 +125,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       // language.
       final me = await people.add(name: typed.isEmpty ? context.l10n.onboardingDefaultMeName : typed, relation: 'Me');
       if (mounted) setState(() => _addedMe = me);
+    } on DuplicatePersonNameException {
+      if (mounted) {
+        ScaffoldMessenger.maybeOf(context)
+            ?.showSnackBar(SnackBar(content: Text(context.l10n.peopleDuplicateName)));
+      }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.maybeOf(context)

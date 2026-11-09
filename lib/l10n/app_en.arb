@@ -268,6 +268,17 @@
   "relationBrother": "Brother",
   "relationSister": "Sister",
   "peopleAddFailed": "Unable to add this person. Please try again.",
+  "peopleDuplicateName": "This person already exists. Please select the existing family member instead.",
+  "peopleDuplicatesTitle": "Family members with the same name",
+  "peopleDuplicatesGroup": "Same name: {names}",
+  "@peopleDuplicatesGroup": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "peopleDuplicatesHint": "Rename or remove one of them. Their records are kept.",
   "peopleFamilyMembers": "Family members",
   "peopleRemovingNote": "Removing a person keeps their records; they move to Unassigned.",
   "peopleRename": "Rename {name}",
@@ -1783,7 +1794,8 @@
       }
     }
   },
-  "fndBannerBody": "Medicines and follow-ups read by AI from your documents. Nothing is set up until you check and confirm.",
+  "fndBannerBody": "Medicines and follow-ups read by AI from your documents.",
+  "fndSectionToReview": "Items to review",
   "fndScreenTitle": "To review",
   "fndScreenIntro": "Read by AI from the original documents. Check each one against the original before you set anything up. Nothing is created until you confirm.",
   "fndEmptyTitle": "Nothing to review",
@@ -1987,10 +1999,6 @@
   },
   "navRecords": "Records",
   "navReminders": "Reminders",
-  "navHealth": "Health",
-  "@navHealth": {
-    "description": "Bottom tab: test-result trends and medicines taken. Keep very short."
-  },
   "navMore": "More",
   "moreTitle": "More",
   "moreTrends": "Health",
@@ -2231,7 +2239,6 @@
   "idMovedToUnassigned": "Moved to Unassigned",
   "foSavedUnassigned": "Saved to Unassigned. After it is read, you’ll be asked to confirm whose record it is.",
   "medDoseStatusTaken": "Taken",
-  "medDoseStatusSkipped": "Skipped",
   "medDoseStatusMissed": "Missed",
   "medDayPartMorning": "Morning",
   "medDayPartAfternoon": "Afternoon",
@@ -2274,21 +2281,12 @@
     }
   },
   "medDayStatusAllTaken": "All taken",
-  "medDayStatusNoneMissed": "None missed",
   "medDayStatusSomeMissed": "Some missed",
   "medDayStatusAllMissed": "All missed",
   "medDayStatusNothingDue": "Nothing due",
   "medDayStatusInProgress": "In progress",
   "medCountTaken": "{count} taken",
   "@medCountTaken": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "medCountSkipped": "{count} skipped",
-  "@medCountSkipped": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -2352,7 +2350,7 @@
       }
     }
   },
-  "medDoseChartSummary": "Last {days} days: {taken} taken, {missed} missed, {skipped} skipped",
+  "medDoseChartSummary": "Last {days} days: {taken} taken, {missed} missed",
   "@medDoseChartSummary": {
     "placeholders": {
       "days": {
@@ -2362,9 +2360,6 @@
         "type": "int"
       },
       "missed": {
-        "type": "int"
-      },
-      "skipped": {
         "type": "int"
       }
     }
@@ -2538,7 +2533,6 @@
     }
   },
   "medNotifActionTaken": "Taken",
-  "medNotifActionSkip": "Skip",
   "medNotifChannelReminders": "Reminders",
   "medNotifChannelRemindersDescription": "Medicine, follow-up and repeat-test reminders you set up",
   "medNotifChannelAlarms": "Medicine alarms",
@@ -2741,6 +2735,45 @@
     }
   },
   "medDoseHistory": "Dose history",
+  "medNoDosesDueLastDays": "No doses due in the last {days} days",
+  "medDoseTrackingError": "Couldn't load dose tracking",
+  "medDoseTrackingLoading": "Loading…",
+  "medDoseHistoryHint": "Taken and skipped doses for each medicine",
+  "medStartedOn": "Started {date}",
+  "medEndsOn": "until {date}",
+  "@medEndsOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "medStatusActive": "Active",
+  "medStatusPaused": "Paused",
+  "medViewPdf": "View PDF",
+  "medSourcePage": "Page {page}",
+  "medDoseTrackingSection": "Dose tracking",
+  "@medSourcePage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "@medStartedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@medNoDosesDueLastDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "medOptionsFor": "Options for {name}",
   "@medOptionsFor": {
     "placeholders": {
@@ -3008,7 +3041,6 @@
     }
   },
   "medByMedicine": "By medicine",
-  "medMissedAndSkipped": "Missed and skipped",
   "medMissedListEmpty": "Doses that were missed or skipped will be listed here by day.",
   "medSetRemindersError": "Unable to set reminders. Please try again.",
   "medNotificationsOffListed": " Notifications are off for this app, so they are only listed.",
@@ -3063,7 +3095,6 @@
   "medSetTimes": "Set times",
   "medStatTaken": "Taken",
   "medStatMissed": "Missed",
-  "medStatSkipped": "Skipped",
   "medPercentTaken": "{percent}% of doses taken",
   "@medPercentTaken": {
     "placeholders": {
@@ -3072,7 +3103,6 @@
       }
     }
   },
-  "medSkippedMeaning": "Skipped: you chose Skip.",
   "medMissedMeaning": "{hours, plural, =1{Missed: not marked within 1 hour of the time.} other{Missed: not marked within {hours} hours of the time.}}",
   "@medMissedMeaning": {
     "placeholders": {
@@ -3091,7 +3121,6 @@
     }
   },
   "medShowFewer": "Show fewer",
-  "medTapBarHint": "Tap a day to see its doses.",
   "medDayDetailsHint": "Show this day's doses",
   "medWhenTakeIt": "When do you take it?",
   "medSlotTileSemantics": "{part}, {time}",
@@ -3252,6 +3281,61 @@
     "placeholders": {
       "time": {
         "type": "String"
+      }
+    }
+  },
+  "medMissedByDay": "Missed, by day",
+  "dhSubtitle": "Your medication activity · Last {days} days",
+  "@dhSubtitle": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "dhViewByMedicine": "View by medicine",
+  "dhLegendTaken": "Taken (dose completed)",
+  "dhLegendMissed": "Missed (dose not taken)",
+  "dhScheduledDoses": "{count, plural, =1{1 scheduled dose} other{{count} scheduled doses}}",
+  "@dhScheduledDoses": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dhDayCounts": "{taken} Taken · {missed} Missed",
+  "@dhDayCounts": {
+    "placeholders": {
+      "taken": {
+        "type": "int"
+      },
+      "missed": {
+        "type": "int"
+      }
+    }
+  },
+  "dhNothingWasDue": "Nothing was due on this day.",
+  "dhLastDaysParen": "(Last {days} days)",
+  "@dhLastDaysParen": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "dhNoDosesDue": "No doses due",
+  "dhTakenOfTotal": "{taken} of {total} doses taken ({percent}%)",
+  "@dhTakenOfTotal": {
+    "placeholders": {
+      "taken": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "int"
       }
     }
   },
@@ -5147,19 +5231,6 @@
       }
     }
   },
-  "todayTakenButton": "Taken",
-  "todayMarkSkipped": "Mark {name} at {time} as skipped",
-  "@todayMarkSkipped": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "todaySkipButton": "Skip",
   "todayUndoDose": "Undo {name} at {time}",
   "@todayUndoDose": {
     "placeholders": {
@@ -5236,6 +5307,7 @@
     "description": "Button on the Today Next Appointment card; opens the appointment details."
   },
   "todayViewAllMedicinesSemantics": "View all medicine reminders",
+  "todayMarkTakenButton": "Mark as taken",
   "trShowInTamil": "Show in Tamil",
   "@trShowInTamil": {
     "description": "Button under free text from a document (Tamil mode only)."
@@ -5341,6 +5413,9 @@
   "trendsDoseHistoryLoadError": "Unable to load the dose history.",
   "trendsNoDosesTitle": "No doses to show yet",
   "trendsNoDosesMessage": "Each medicine with reminder times shows here, with how many doses were taken each week.",
+  "trendsNoDosesDueTitle": "No doses due yet",
+  "trendsNoDosesDueMessage": "Your medicines appear here after their first dose is due. See your reminders under Reminders.",
+  "trendsSeeReminders": "See reminders",
   "trendsDosesEachWeek": "Doses taken each week (Monday to Sunday)",
   "trendsWeeksFootnote": "Weeks with no doses due are left out. A dose not marked within {hours} hours of its time counts as missed.",
   "@trendsWeeksFootnote": {

@@ -423,6 +423,22 @@ class AppLocalizationsTa extends AppLocalizations {
       'இவரைச் சேர்க்க முடியவில்லை. மீண்டும் முயற்சி செய்யுங்கள்.';
 
   @override
+  String get peopleDuplicateName =>
+      'இந்த நபர் ஏற்கெனவே உள்ளார். ஏற்கெனவே உள்ள குடும்ப உறுப்பினரைத் தேர்வு செய்யவும்.';
+
+  @override
+  String get peopleDuplicatesTitle => 'ஒரே பெயருள்ள குடும்ப உறுப்பினர்கள்';
+
+  @override
+  String peopleDuplicatesGroup(String names) {
+    return 'ஒரே பெயர்: $names';
+  }
+
+  @override
+  String get peopleDuplicatesHint =>
+      'அவர்களில் ஒருவரின் பெயரை மாற்றவும் அல்லது நீக்கவும். அவர்களின் பதிவுகள் வைக்கப்படும்.';
+
+  @override
   String get peopleFamilyMembers => 'குடும்ப உறுப்பினர்கள்';
 
   @override
@@ -2584,7 +2600,10 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get fndBannerBody =>
-      'உங்கள் ஆவணங்களிலிருந்து AI படித்த மருந்துகளும் மறு வருகைகளும். நீங்கள் சரிபார்த்து உறுதிசெய்யும் வரை எதுவும் அமைக்கப்படாது.';
+      'உங்கள் ஆவணங்களிலிருந்து AI படித்த மருந்துகளும் மறு வருகைகளும்.';
+
+  @override
+  String get fndSectionToReview => 'சரிபார்க்க வேண்டியவை';
 
   @override
   String get fndScreenTitle => 'சரிபார்க்க வேண்டியவை';
@@ -2891,9 +2910,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get navReminders => 'நினைவூட்டல்';
 
   @override
-  String get navHealth => 'உடல்நலம்';
-
-  @override
   String get navMore => 'மேலும்';
 
   @override
@@ -3131,9 +3147,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get medDoseStatusTaken => 'எடுக்கப்பட்டது';
 
   @override
-  String get medDoseStatusSkipped => 'தவிர்க்கப்பட்டது';
-
-  @override
   String get medDoseStatusMissed => 'தவறியது';
 
   @override
@@ -3172,9 +3185,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get medDayStatusAllTaken => 'எல்லாம் எடுக்கப்பட்டது';
 
   @override
-  String get medDayStatusNoneMissed => 'எதுவும் தவறவில்லை';
-
-  @override
   String get medDayStatusSomeMissed => 'சில தவறின';
 
   @override
@@ -3189,11 +3199,6 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String medCountTaken(int count) {
     return '$count எடுக்கப்பட்டது';
-  }
-
-  @override
-  String medCountSkipped(int count) {
-    return '$count தவிர்க்கப்பட்டது';
   }
 
   @override
@@ -3240,8 +3245,8 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String medDoseChartSummary(int days, int taken, int missed, int skipped) {
-    return 'கடந்த $days நாட்கள்: $taken எடுக்கப்பட்டது, $missed தவறியது, $skipped தவிர்க்கப்பட்டது';
+  String medDoseChartSummary(int days, int taken, int missed) {
+    return 'கடந்த $days நாட்கள்: $taken எடுக்கப்பட்டது, $missed தவறியது';
   }
 
   @override
@@ -3389,9 +3394,6 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get medNotifActionTaken => 'எடுத்தேன்';
-
-  @override
-  String get medNotifActionSkip => 'தவிர்';
 
   @override
   String get medNotifChannelReminders => 'நினைவூட்டல்கள்';
@@ -3647,6 +3649,48 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get medDoseHistory => 'டோஸ் வரலாறு';
+
+  @override
+  String medNoDosesDueLastDays(int days) {
+    return 'கடந்த $days நாட்களில் எந்த டோஸும் வரவில்லை';
+  }
+
+  @override
+  String get medDoseTrackingError => 'டோஸ் பதிவுகளை ஏற்ற முடியவில்லை';
+
+  @override
+  String get medDoseTrackingLoading => 'ஏற்றுகிறது…';
+
+  @override
+  String get medDoseHistoryHint =>
+      'ஒவ்வொரு மருந்தின் எடுத்த மற்றும் தவிர்த்த டோஸ்கள்';
+
+  @override
+  String medStartedOn(String date) {
+    return '$date முதல்';
+  }
+
+  @override
+  String medEndsOn(String date) {
+    return '$date வரை';
+  }
+
+  @override
+  String get medStatusActive => 'செயலில்';
+
+  @override
+  String get medStatusPaused => 'நிறுத்திவைக்கப்பட்டது';
+
+  @override
+  String get medViewPdf => 'PDF-ஐப் பார்';
+
+  @override
+  String medSourcePage(int page) {
+    return 'பக்கம் $page';
+  }
+
+  @override
+  String get medDoseTrackingSection => 'டோஸ் கண்காணிப்பு';
 
   @override
   String medOptionsFor(String name) {
@@ -3996,9 +4040,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get medByMedicine => 'மருந்து வாரியாக';
 
   @override
-  String get medMissedAndSkipped => 'தவறியவை, தவிர்த்தவை';
-
-  @override
   String get medMissedListEmpty =>
       'தவறிய அல்லது தவிர்த்த டோஸ் நாள் வாரியாக இங்கே காட்டப்படும்.';
 
@@ -4096,15 +4137,9 @@ class AppLocalizationsTa extends AppLocalizations {
   String get medStatMissed => 'தவறியவை';
 
   @override
-  String get medStatSkipped => 'தவிர்த்தவை';
-
-  @override
   String medPercentTaken(int percent) {
     return '$percent% டோஸ் எடுக்கப்பட்டது';
   }
-
-  @override
-  String get medSkippedMeaning => 'தவிர்த்தவை: நீங்கள் “தவிர்” என்று தட்டியவை.';
 
   @override
   String medMissedMeaning(int hours) {
@@ -4134,9 +4169,6 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get medShowFewer => 'குறைவாகக் காட்டு';
-
-  @override
-  String get medTapBarHint => 'ஒரு நாளின் டோஸ்களைப் பார்க்க அதைத் தட்டுங்கள்.';
 
   @override
   String get medDayDetailsHint => 'இந்த நாளின் டோஸ்களைக் காட்டு';
@@ -4332,6 +4364,55 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String medUntimedAlertSetTo(String time) {
     return 'கெடு தேதியன்று $time.';
+  }
+
+  @override
+  String get medMissedByDay => 'தவறியவை, நாள் வாரியாக';
+
+  @override
+  String dhSubtitle(int days) {
+    return 'உங்கள் மருந்து பதிவு · கடந்த $days நாட்கள்';
+  }
+
+  @override
+  String get dhViewByMedicine => 'மருந்து வாரியாகப் பார்';
+
+  @override
+  String get dhLegendTaken => 'எடுத்தது (டோஸ் எடுக்கப்பட்டது)';
+
+  @override
+  String get dhLegendMissed => 'தவறியது (டோஸ் எடுக்கப்படவில்லை)';
+
+  @override
+  String dhScheduledDoses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count திட்டமிட்ட டோஸ்கள்',
+      one: '1 திட்டமிட்ட டோஸ்',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dhDayCounts(int taken, int missed) {
+    return '$taken எடுத்தது · $missed தவறியது';
+  }
+
+  @override
+  String get dhNothingWasDue => 'இந்த நாளில் எந்த டோஸும் இல்லை.';
+
+  @override
+  String dhLastDaysParen(int days) {
+    return '(கடந்த $days நாட்கள்)';
+  }
+
+  @override
+  String get dhNoDosesDue => 'டோஸ் எதுவும் இல்லை';
+
+  @override
+  String dhTakenOfTotal(int taken, int total, int percent) {
+    return '$total டோஸ்களில் $taken எடுக்கப்பட்டது ($percent%)';
   }
 
   @override
@@ -7364,17 +7445,6 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get todayTakenButton => 'எடுத்தேன்';
-
-  @override
-  String todayMarkSkipped(String name, String time) {
-    return '$time மணிக்கான $name: தவிர்த்ததாகக் குறி';
-  }
-
-  @override
-  String get todaySkipButton => 'தவிர்';
-
-  @override
   String todayUndoDose(String name, String time) {
     return '$time மணிக்கான $name: செயல்தவிர்';
   }
@@ -7457,6 +7527,9 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get todayViewAllMedicinesSemantics =>
       'எல்லா மருந்து நினைவூட்டல்களையும் பார்';
+
+  @override
+  String get todayMarkTakenButton => 'எடுத்ததாகக் குறி';
 
   @override
   String get trShowInTamil => 'தமிழில் காட்டு';
@@ -7655,6 +7728,16 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get trendsNoDosesMessage =>
       'நினைவூட்டல் நேரம் உள்ள ஒவ்வொரு மருந்தும், ஒவ்வொரு வாரமும் எத்தனை டோஸ் எடுத்தீர்கள் என்பதுடன் இங்கே தோன்றும்.';
+
+  @override
+  String get trendsNoDosesDueTitle => 'இன்னும் எந்த மருந்து அளவும் வரவில்லை';
+
+  @override
+  String get trendsNoDosesDueMessage =>
+      'முதல் மருந்து நேரம் வந்த பிறகு உங்கள் மருந்துகள் இங்கே தோன்றும். உங்கள் நினைவூட்டல்களை நினைவூட்டல்கள் பகுதியில் பார்க்கவும்.';
+
+  @override
+  String get trendsSeeReminders => 'நினைவூட்டல்களைப் பார்';
 
   @override
   String get trendsDosesEachWeek =>

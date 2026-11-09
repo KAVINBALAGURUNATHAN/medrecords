@@ -9,9 +9,6 @@ enum DayDoseStatus {
   /// Every dose due that day was marked taken.
   allTaken,
 
-  /// None missed, but some were skipped.
-  noneMissed,
-
   /// At least one dose missed, but not all.
   someMissed,
 
@@ -28,7 +25,6 @@ enum DayDoseStatus {
 
   String labelIn(AppLocalizations l) => switch (this) {
         allTaken => l.medDayStatusAllTaken,
-        noneMissed => l.medDayStatusNoneMissed,
         someMissed => l.medDayStatusSomeMissed,
         allMissed => l.medDayStatusAllMissed,
         nothingDue => l.medDayStatusNothingDue,
@@ -36,7 +32,7 @@ enum DayDoseStatus {
       };
 }
 
-/// The doses of one day: what was taken, skipped or missed, and how many
+/// The doses of one day: what was taken or missed, and how many
 /// are still due (only ever today).
 class DayDoses {
   const DayDoses({required this.day, required this.counts, this.due = 0});
@@ -50,11 +46,11 @@ class DayDoses {
   DayDoseStatus get status {
     final c = counts;
     if (c.missed > 0) {
-      return c.taken == 0 && c.skipped == 0 && due == 0 ? DayDoseStatus.allMissed : DayDoseStatus.someMissed;
+      return c.taken == 0 && due == 0 ? DayDoseStatus.allMissed : DayDoseStatus.someMissed;
     }
     if (due > 0) return DayDoseStatus.inProgress;
     if (c.isEmpty) return DayDoseStatus.nothingDue;
-    return c.skipped > 0 ? DayDoseStatus.noneMissed : DayDoseStatus.allTaken;
+    return DayDoseStatus.allTaken;
   }
 
   /// "All taken, 2 of 2" / "Some missed: 1 taken, 1 missed" / "Nothing due"
@@ -66,7 +62,6 @@ class DayDoses {
     if (s == DayDoseStatus.nothingDue) return s.labelIn(l);
     final parts = [
       if (counts.taken > 0) l.medCountTaken(counts.taken),
-      if (counts.skipped > 0) l.medCountSkipped(counts.skipped),
       if (counts.missed > 0) l.medCountMissed(counts.missed),
       if (due > 0) l.medCountStillDue(due),
     ];
@@ -74,7 +69,7 @@ class DayDoses {
   }
 }
 
-/// Taken / skipped / missed of one plan.
+/// Taken / missed of one plan.
 class PlanDoses {
   const PlanDoses({required this.plan, required this.counts});
 
@@ -82,7 +77,7 @@ class PlanDoses {
   final DoseCounts counts;
 }
 
-/// Taken / skipped / missed of one week (Monday to Sunday).
+/// Taken / missed of one week (Monday to Sunday).
 class WeekDoses {
   const WeekDoses({required this.weekStart, required this.counts});
 
@@ -122,21 +117,19 @@ abstract final class DoseTrends {
 
   /// Totals of [days].
   static DoseCounts total(Iterable<DayDoses> days) {
-    var taken = 0, skipped = 0, missed = 0;
+    var taken = 0, missed = 0;
     for (final d in days) {
       taken += d.counts.taken;
-      skipped += d.counts.skipped;
       missed += d.counts.missed;
     }
-    return DoseCounts(taken: taken, skipped: skipped, missed: missed);
+    return DoseCounts(taken: taken, missed: missed);
   }
 
-  /// Missed and skipped doses of the last [days] days, newest first.
+  /// Missed doses of the last [days] days, newest first.
   static List<PlannedDose> notTaken(List<MedicationPlan> plans, List<DoseEntry> entries, DateTime now, {int days = 7}) {
-    final out = DoseSchedule.history(plans, entries, now, days: days).where((d) {
-      final s = d.stateAt(now);
-      return s == DoseState.missed || s == DoseState.skipped;
-    }).toList();
+    final out = DoseSchedule.history(plans, entries, now, days: days)
+        .where((d) => d.stateAt(now) == DoseState.missed)
+        .toList();
     out.sort((a, b) {
       final t = b.scheduledAt.compareTo(a.scheduledAt);
       return t != 0 ? t : a.plan.medicineName.toLowerCase().compareTo(b.plan.medicineName.toLowerCase());
@@ -208,16 +201,15 @@ String missedThisWeekLine(int missed, {AppLocalizations? l10n}) => (l10n ?? curr
 String missedInLastDaysLine(int missed, {int days = 7, AppLocalizations? l10n}) =>
     (l10n ?? currentL10n).medMissedInLastDays(missed, days);
 
-/// "Last 7 days: 12 taken, 2 missed, 1 skipped".
+/// "Last 7 days: 12 taken, 2 missed".
 String doseChartSummary(DoseCounts c, {required int days, AppLocalizations? l10n}) =>
-    (l10n ?? currentL10n).medDoseChartSummary(days, c.taken, c.missed, c.skipped);
+    (l10n ?? currentL10n).medDoseChartSummary(days, c.taken, c.missed);
 
 /// "12 of 14 taken (2 missed)" / "14 of 14 taken".
 String planCountsText(DoseCounts c, {AppLocalizations? l10n}) {
   final l = l10n ?? currentL10n;
   final extra = [
     if (c.missed > 0) l.medCountMissed(c.missed),
-    if (c.skipped > 0) l.medCountSkipped(c.skipped),
   ];
   final base = l.medTakenOfTotal(c.taken, c.total);
   return extra.isEmpty ? base : l.medWithBrackets(base, extra.join(', '));

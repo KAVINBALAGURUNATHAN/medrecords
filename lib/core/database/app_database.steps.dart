@@ -12350,6 +12350,796 @@ class Shape46 extends i0.VersionedTable {
       columnsByName['source_page']! as i1.GeneratedColumn<int>;
 }
 
+final class Schema26 extends i0.VersionedSchema {
+  Schema26({required super.database}) : super(version: 26);
+  @override
+  late final List<i1.DatabaseSchemaEntity> entities = [
+    people,
+    hospitals,
+    hospitalVisits,
+    documents,
+    referenceSections,
+    labResults,
+    medicines,
+    imagingReports,
+    medicalBills,
+    billItems,
+    dischargeDetails,
+    dischargeItems,
+    documentFindings,
+    medicationPlans,
+    reminders,
+    emergencyInfo,
+    appointments,
+    doseLog,
+    documentPages,
+    fieldReviews,
+    pageVerifications,
+    debugRuns,
+    debugFieldProvenance,
+    documentReadingRuns,
+    peopleNameKeyIdx,
+    hospitalVisitsPersonIdIdx,
+    hospitalVisitsHospitalIdIdx,
+    hospitalVisitsPersonDateIdx,
+    documentsTimelineIdx,
+    documentsContentHashIdx,
+    documentsPersonIdIdx,
+    documentsHospitalIdIdx,
+    documentsHospitalVisitIdIdx,
+    referenceSectionsDocumentIdIdx,
+    labResultsDocumentIdIdx,
+    medicinesDocumentIdIdx,
+    billItemsDocumentIdIdx,
+    dischargeItemsDocumentIdIdx,
+    medicationPlansPersonIdIdx,
+    medicationPlansDocumentIdIdx,
+    remindersPersonIdIdx,
+    remindersDocumentIdIdx,
+    appointmentsDateIdx,
+    appointmentsPersonIdIdx,
+    appointmentsSourceDocumentIdIdx,
+    appointmentsHospitalIdIdx,
+    appointmentsHospitalVisitIdIdx,
+    doseLogScheduledAtIdx,
+    doseLogPersonIdIdx,
+    documentPagesDocumentIdIdx,
+    fieldReviewsDocumentIdIdx,
+    pageVerificationsDocumentIdIdx,
+    pageVerificationsCacheIdx,
+    debugRunsDocumentIdIdx,
+    debugRunsCreatedAtIdx,
+    debugFieldProvenanceRunIdx,
+    debugFieldProvenanceDocumentIdIdx,
+    documentFindingsDocumentIdIdx,
+  ];
+  late final Shape47 people = Shape47(
+    source: i0.VersionedTable(
+      entityName: 'people',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [_column_0, _column_26, _column_49, _column_8, _column_194],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape23 hospitals = Shape23(
+    source: i0.VersionedTable(
+      entityName: 'hospitals',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_26,
+        _column_97,
+        _column_98,
+        _column_8,
+        _column_89,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape24 hospitalVisits = Shape24(
+    source: i0.VersionedTable(
+      entityName: 'hospital_visits',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_62,
+        _column_99,
+        _column_100,
+        _column_12,
+        _column_8,
+        _column_89,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape36 documents = Shape36(
+    source: i0.VersionedTable(
+      entityName: 'documents',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_5,
+        _column_6,
+        _column_7,
+        _column_8,
+        _column_9,
+        _column_10,
+        _column_11,
+        _column_12,
+        _column_13,
+        _column_14,
+        _column_15,
+        _column_16,
+        _column_17,
+        _column_18,
+        _column_39,
+        _column_40,
+        _column_41,
+        _column_42,
+        _column_43,
+        _column_44,
+        _column_45,
+        _column_47,
+        _column_48,
+        _column_50,
+        _column_76,
+        _column_78,
+        _column_79,
+        _column_80,
+        _column_99,
+        _column_101,
+        _column_109,
+        _column_138,
+        _column_139,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape28 referenceSections = Shape28(
+    source: i0.VersionedTable(
+      entityName: 'reference_sections',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_19,
+        _column_20,
+        _column_105,
+        _column_106,
+        _column_107,
+        _column_77,
+        _column_108,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape34 labResults = Shape34(
+    source: i0.VersionedTable(
+      entityName: 'lab_results',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_19,
+        _column_20,
+        _column_21,
+        _column_22,
+        _column_23,
+        _column_24,
+        _column_25,
+        _column_46,
+        _column_77,
+        _column_126,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape30 medicines = Shape30(
+    source: i0.VersionedTable(
+      entityName: 'medicines',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_19,
+        _column_20,
+        _column_26,
+        _column_27,
+        _column_28,
+        _column_29,
+        _column_30,
+        _column_77,
+        _column_110,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape3 imagingReports = Shape3(
+    source: i0.VersionedTable(
+      entityName: 'imaging_reports',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(document_id)'],
+      columns: [_column_19, _column_31, _column_32, _column_33, _column_34],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape4 medicalBills = Shape4(
+    source: i0.VersionedTable(
+      entityName: 'medical_bills',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(document_id)'],
+      columns: [_column_19, _column_35, _column_36],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape5 billItems = Shape5(
+    source: i0.VersionedTable(
+      entityName: 'bill_items',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [_column_0, _column_19, _column_20, _column_37, _column_38],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape31 dischargeDetails = Shape31(
+    source: i0.VersionedTable(
+      entityName: 'discharge_details',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(document_id)'],
+      columns: [
+        _column_19,
+        _column_111,
+        _column_112,
+        _column_113,
+        _column_114,
+        _column_115,
+        _column_116,
+        _column_117,
+        _column_118,
+        _column_119,
+        _column_120,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape32 dischargeItems = Shape32(
+    source: i0.VersionedTable(
+      entityName: 'discharge_items',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_19,
+        _column_58,
+        _column_20,
+        _column_121,
+        _column_122,
+        _column_123,
+        _column_124,
+        _column_77,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape43 documentFindings = Shape43(
+    source: i0.VersionedTable(
+      entityName: 'document_findings',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_19,
+        _column_58,
+        _column_175,
+        _column_20,
+        _column_176,
+        _column_177,
+        _column_28,
+        _column_29,
+        _column_110,
+        _column_178,
+        _column_54,
+        _column_179,
+        _column_180,
+        _column_10,
+        _column_4,
+        _column_181,
+        _column_182,
+        _column_77,
+        _column_133,
+        _column_183,
+        _column_184,
+        _column_148,
+        _column_185,
+        _column_187,
+        _column_188,
+        _column_189,
+        _column_13,
+        _column_190,
+        _column_5,
+        _column_191,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape44 medicationPlans = Shape44(
+    source: i0.VersionedTable(
+      entityName: 'medication_plans',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_50,
+        _column_51,
+        _column_52,
+        _column_27,
+        _column_30,
+        _column_53,
+        _column_54,
+        _column_55,
+        _column_56,
+        _column_57,
+        _column_8,
+        _column_90,
+        _column_192,
+        _column_193,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape45 reminders = Shape45(
+    source: i0.VersionedTable(
+      entityName: 'reminders',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_50,
+        _column_51,
+        _column_58,
+        _column_2,
+        _column_59,
+        _column_60,
+        _column_61,
+        _column_8,
+        _column_102,
+        _column_103,
+        _column_99,
+        _column_104,
+        _column_192,
+        _column_193,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape14 emergencyInfo = Shape14(
+    source: i0.VersionedTable(
+      entityName: 'emergency_info',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(person_id)'],
+      columns: [
+        _column_62,
+        _column_63,
+        _column_64,
+        _column_65,
+        _column_66,
+        _column_67,
+        _column_68,
+        _column_69,
+        _column_70,
+        _column_71,
+        _column_72,
+        _column_73,
+        _column_74,
+        _column_12,
+        _column_75,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape46 appointments = Shape46(
+    source: i0.VersionedTable(
+      entityName: 'appointments',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_50,
+        _column_81,
+        _column_82,
+        _column_4,
+        _column_5,
+        _column_12,
+        _column_83,
+        _column_84,
+        _column_85,
+        _column_86,
+        _column_87,
+        _column_88,
+        _column_8,
+        _column_89,
+        _column_95,
+        _column_96,
+        _column_99,
+        _column_101,
+        _column_192,
+        _column_193,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape21 doseLog = Shape21(
+    source: i0.VersionedTable(
+      entityName: 'dose_log',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['UNIQUE(plan_id, scheduled_at)'],
+      columns: [
+        _column_0,
+        _column_91,
+        _column_50,
+        _column_92,
+        _column_93,
+        _column_94,
+        _column_8,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape33 documentPages = Shape33(
+    source: i0.VersionedTable(
+      entityName: 'document_pages',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_19,
+        _column_20,
+        _column_6,
+        _column_7,
+        _column_125,
+        _column_18,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape37 fieldReviews = Shape37(
+    source: i0.VersionedTable(
+      entityName: 'field_reviews',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['UNIQUE(document_id, field_key)'],
+      columns: [
+        _column_0,
+        _column_19,
+        _column_127,
+        _column_128,
+        _column_129,
+        _column_130,
+        _column_131,
+        _column_132,
+        _column_133,
+        _column_77,
+        _column_134,
+        _column_46,
+        _column_135,
+        _column_136,
+        _column_137,
+        _column_140,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape38 pageVerifications = Shape38(
+    source: i0.VersionedTable(
+      entityName: 'page_verifications',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['UNIQUE(document_id, page, pipeline_version, scope)'],
+      columns: [
+        _column_0,
+        _column_19,
+        _column_141,
+        _column_142,
+        _column_143,
+        _column_144,
+        _column_145,
+        _column_128,
+        _column_146,
+        _column_147,
+        _column_148,
+        _column_149,
+        _column_150,
+        _column_137,
+        _column_75,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape39 debugRuns = Shape39(
+    source: i0.VersionedTable(
+      entityName: 'debug_runs',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_151,
+        _column_19,
+        _column_145,
+        _column_152,
+        _column_153,
+        _column_128,
+        _column_148,
+        _column_154,
+        _column_155,
+        _column_156,
+        _column_157,
+        _column_158,
+        _column_159,
+        _column_137,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape40 debugFieldProvenance = Shape40(
+    source: i0.VersionedTable(
+      entityName: 'debug_field_provenance',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_160,
+        _column_19,
+        _column_127,
+        _column_161,
+        _column_162,
+        _column_163,
+        _column_164,
+        _column_165,
+        _column_166,
+        _column_167,
+        _column_168,
+        _column_132,
+        _column_169,
+        _column_170,
+        _column_171,
+        _column_172,
+        _column_134,
+        _column_173,
+        _column_174,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape42 documentReadingRuns = Shape42(
+    source: i0.VersionedTable(
+      entityName: 'document_reading_runs',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(document_id)'],
+      columns: [
+        _column_19,
+        _column_175,
+        _column_186,
+        _column_146,
+        _column_147,
+        _column_75,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Index peopleNameKeyIdx = i1.Index(
+    'people_name_key_idx',
+    'CREATE UNIQUE INDEX people_name_key_idx ON people (name_key)',
+  );
+  final i1.Index hospitalVisitsPersonIdIdx = i1.Index(
+    'hospital_visits_person_id_idx',
+    'CREATE INDEX hospital_visits_person_id_idx ON hospital_visits (person_id)',
+  );
+  final i1.Index hospitalVisitsHospitalIdIdx = i1.Index(
+    'hospital_visits_hospital_id_idx',
+    'CREATE INDEX hospital_visits_hospital_id_idx ON hospital_visits (hospital_id)',
+  );
+  final i1.Index hospitalVisitsPersonDateIdx = i1.Index(
+    'hospital_visits_person_date_idx',
+    'CREATE INDEX hospital_visits_person_date_idx ON hospital_visits (person_id, visit_date)',
+  );
+  final i1.Index documentsTimelineIdx = i1.Index(
+    'documents_timeline_idx',
+    'CREATE INDEX documents_timeline_idx ON documents (document_date, created_at)',
+  );
+  final i1.Index documentsContentHashIdx = i1.Index(
+    'documents_content_hash_idx',
+    'CREATE INDEX documents_content_hash_idx ON documents (content_hash)',
+  );
+  final i1.Index documentsPersonIdIdx = i1.Index(
+    'documents_person_id_idx',
+    'CREATE INDEX documents_person_id_idx ON documents (person_id)',
+  );
+  final i1.Index documentsHospitalIdIdx = i1.Index(
+    'documents_hospital_id_idx',
+    'CREATE INDEX documents_hospital_id_idx ON documents (hospital_id)',
+  );
+  final i1.Index documentsHospitalVisitIdIdx = i1.Index(
+    'documents_hospital_visit_id_idx',
+    'CREATE INDEX documents_hospital_visit_id_idx ON documents (hospital_visit_id)',
+  );
+  final i1.Index referenceSectionsDocumentIdIdx = i1.Index(
+    'reference_sections_document_id_idx',
+    'CREATE INDEX reference_sections_document_id_idx ON reference_sections (document_id)',
+  );
+  final i1.Index labResultsDocumentIdIdx = i1.Index(
+    'lab_results_document_id_idx',
+    'CREATE INDEX lab_results_document_id_idx ON lab_results (document_id)',
+  );
+  final i1.Index medicinesDocumentIdIdx = i1.Index(
+    'medicines_document_id_idx',
+    'CREATE INDEX medicines_document_id_idx ON medicines (document_id)',
+  );
+  final i1.Index billItemsDocumentIdIdx = i1.Index(
+    'bill_items_document_id_idx',
+    'CREATE INDEX bill_items_document_id_idx ON bill_items (document_id)',
+  );
+  final i1.Index dischargeItemsDocumentIdIdx = i1.Index(
+    'discharge_items_document_id_idx',
+    'CREATE INDEX discharge_items_document_id_idx ON discharge_items (document_id)',
+  );
+  final i1.Index medicationPlansPersonIdIdx = i1.Index(
+    'medication_plans_person_id_idx',
+    'CREATE INDEX medication_plans_person_id_idx ON medication_plans (person_id)',
+  );
+  final i1.Index medicationPlansDocumentIdIdx = i1.Index(
+    'medication_plans_document_id_idx',
+    'CREATE INDEX medication_plans_document_id_idx ON medication_plans (document_id)',
+  );
+  final i1.Index remindersPersonIdIdx = i1.Index(
+    'reminders_person_id_idx',
+    'CREATE INDEX reminders_person_id_idx ON reminders (person_id)',
+  );
+  final i1.Index remindersDocumentIdIdx = i1.Index(
+    'reminders_document_id_idx',
+    'CREATE INDEX reminders_document_id_idx ON reminders (document_id)',
+  );
+  final i1.Index appointmentsDateIdx = i1.Index(
+    'appointments_date_idx',
+    'CREATE INDEX appointments_date_idx ON appointments (date)',
+  );
+  final i1.Index appointmentsPersonIdIdx = i1.Index(
+    'appointments_person_id_idx',
+    'CREATE INDEX appointments_person_id_idx ON appointments (person_id)',
+  );
+  final i1.Index appointmentsSourceDocumentIdIdx = i1.Index(
+    'appointments_source_document_id_idx',
+    'CREATE INDEX appointments_source_document_id_idx ON appointments (source_document_id)',
+  );
+  final i1.Index appointmentsHospitalIdIdx = i1.Index(
+    'appointments_hospital_id_idx',
+    'CREATE INDEX appointments_hospital_id_idx ON appointments (hospital_id)',
+  );
+  final i1.Index appointmentsHospitalVisitIdIdx = i1.Index(
+    'appointments_hospital_visit_id_idx',
+    'CREATE INDEX appointments_hospital_visit_id_idx ON appointments (hospital_visit_id)',
+  );
+  final i1.Index doseLogScheduledAtIdx = i1.Index(
+    'dose_log_scheduled_at_idx',
+    'CREATE INDEX dose_log_scheduled_at_idx ON dose_log (scheduled_at)',
+  );
+  final i1.Index doseLogPersonIdIdx = i1.Index(
+    'dose_log_person_id_idx',
+    'CREATE INDEX dose_log_person_id_idx ON dose_log (person_id)',
+  );
+  final i1.Index documentPagesDocumentIdIdx = i1.Index(
+    'document_pages_document_id_idx',
+    'CREATE INDEX document_pages_document_id_idx ON document_pages (document_id, position)',
+  );
+  final i1.Index fieldReviewsDocumentIdIdx = i1.Index(
+    'field_reviews_document_id_idx',
+    'CREATE INDEX field_reviews_document_id_idx ON field_reviews (document_id)',
+  );
+  final i1.Index pageVerificationsDocumentIdIdx = i1.Index(
+    'page_verifications_document_id_idx',
+    'CREATE INDEX page_verifications_document_id_idx ON page_verifications (document_id)',
+  );
+  final i1.Index pageVerificationsCacheIdx = i1.Index(
+    'page_verifications_cache_idx',
+    'CREATE INDEX page_verifications_cache_idx ON page_verifications (page_hash, pipeline_version)',
+  );
+  final i1.Index debugRunsDocumentIdIdx = i1.Index(
+    'debug_runs_document_id_idx',
+    'CREATE INDEX debug_runs_document_id_idx ON debug_runs (document_id)',
+  );
+  final i1.Index debugRunsCreatedAtIdx = i1.Index(
+    'debug_runs_created_at_idx',
+    'CREATE INDEX debug_runs_created_at_idx ON debug_runs (created_at)',
+  );
+  final i1.Index debugFieldProvenanceRunIdx = i1.Index(
+    'debug_field_provenance_run_idx',
+    'CREATE INDEX debug_field_provenance_run_idx ON debug_field_provenance (run_id)',
+  );
+  final i1.Index debugFieldProvenanceDocumentIdIdx = i1.Index(
+    'debug_field_provenance_document_id_idx',
+    'CREATE INDEX debug_field_provenance_document_id_idx ON debug_field_provenance (document_id)',
+  );
+  final i1.Index documentFindingsDocumentIdIdx = i1.Index(
+    'document_findings_document_id_idx',
+    'CREATE INDEX document_findings_document_id_idx ON document_findings (document_id)',
+  );
+}
+
+class Shape47 extends i0.VersionedTable {
+  Shape47({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<int> get id =>
+      columnsByName['id']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get name =>
+      columnsByName['name']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get relation =>
+      columnsByName['relation']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get createdAt =>
+      columnsByName['created_at']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get nameKey =>
+      columnsByName['name_key']! as i1.GeneratedColumn<String>;
+}
+
+i1.GeneratedColumn<String> _column_194(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'name_key',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NULL',
+    );
 i0.MigrationStepWithVersion migrationSteps({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
   required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
@@ -12375,6 +13165,7 @@ i0.MigrationStepWithVersion migrationSteps({
   required Future<void> Function(i1.Migrator m, Schema23 schema) from22To23,
   required Future<void> Function(i1.Migrator m, Schema24 schema) from23To24,
   required Future<void> Function(i1.Migrator m, Schema25 schema) from24To25,
+  required Future<void> Function(i1.Migrator m, Schema26 schema) from25To26,
 }) {
   return (currentVersion, database) async {
     switch (currentVersion) {
@@ -12498,6 +13289,11 @@ i0.MigrationStepWithVersion migrationSteps({
         final migrator = i1.Migrator(database, schema);
         await from24To25(migrator, schema);
         return 25;
+      case 25:
+        final schema = Schema26(database: database);
+        final migrator = i1.Migrator(database, schema);
+        await from25To26(migrator, schema);
+        return 26;
       default:
         throw ArgumentError.value('Unknown migration from $currentVersion');
     }
@@ -12529,6 +13325,7 @@ i1.OnUpgrade stepByStep({
   required Future<void> Function(i1.Migrator m, Schema23 schema) from22To23,
   required Future<void> Function(i1.Migrator m, Schema24 schema) from23To24,
   required Future<void> Function(i1.Migrator m, Schema25 schema) from24To25,
+  required Future<void> Function(i1.Migrator m, Schema26 schema) from25To26,
 }) => i0.VersionedSchema.stepByStepHelper(
   step: migrationSteps(
     from1To2: from1To2,
@@ -12555,5 +13352,6 @@ i1.OnUpgrade stepByStep({
     from22To23: from22To23,
     from23To24: from23To24,
     from24To25: from24To25,
+    from25To26: from25To26,
   ),
 );

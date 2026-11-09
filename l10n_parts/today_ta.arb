@@ -20,9 +20,6 @@
   "todaySaveError": "சேமிக்க முடியவில்லை. மீண்டும் முயற்சி செய்யுங்கள்.",
   "todayUndoError": "செயல்தவிர்க்க முடியவில்லை. மீண்டும் முயற்சி செய்யுங்கள்.",
   "todayMarkTaken": "{time} மணிக்கான {name}: எடுத்ததாகக் குறி",
-  "todayTakenButton": "எடுத்தேன்",
-  "todayMarkSkipped": "{time} மணிக்கான {name}: தவிர்த்ததாகக் குறி",
-  "todaySkipButton": "தவிர்",
   "todayUndoDose": "{time} மணிக்கான {name}: செயல்தவிர்",
   "todayUndoButton": "செயல்தவிர்",
   "todayTimeNotSet": "நேரம் அமைக்கவில்லை",
@@ -46,5 +43,6 @@
   "todayAddMember": "உறுப்பினரைச் சேர்",
   "todayDosePending": "எடுக்க வேண்டியது",
   "todayViewDetails": "விவரங்களைப் பார்",
-  "todayViewAllMedicinesSemantics": "எல்லா மருந்து நினைவூட்டல்களையும் பார்"
+  "todayViewAllMedicinesSemantics": "எல்லா மருந்து நினைவூட்டல்களையும் பார்",
+  "todayMarkTakenButton": "எடுத்ததாகக் குறி"
 }

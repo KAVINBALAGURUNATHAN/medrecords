@@ -43,7 +43,7 @@ class ReminderSync {
   /// Appointment reminders; null when appointments are not available.
   final AppointmentRepository? appointments;
 
-  /// Doses already marked taken / skipped are not notified again; null
+  /// Doses already marked taken are not notified again; null
   /// when the dose log is not available.
   final DoseLogRepository? doseLog;
 

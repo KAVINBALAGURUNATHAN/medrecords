@@ -48,7 +48,7 @@ const adherenceDays = 7;
 const dueSoonDays = 14;
 
 /// The first screen (Home): a Family card to choose whose items to show,
-/// today's medicine reminders (tap a dose for Taken / Skip / Undo), the
+/// today's medicine reminders (tap a due dose to mark it taken, or Undo), the
 /// next appointment, then reminders due today, repeat tests due soon and
 /// the last 7 days, for one family member or everyone.
 class TodayScreen extends StatefulWidget {
@@ -144,7 +144,7 @@ class _TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver, 
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    // Taken / Skip tapped on a notification while the app was away.
+    // Taken tapped on a notification while the app was away.
     if (state == AppLifecycleState.resumed) _refresh();
   }
 
@@ -662,7 +662,10 @@ class TodayReminderRow extends StatelessWidget {
   }
 }
 
-/// One planned dose with big Taken / Skip buttons, or Undo once marked.
+/// One planned dose. While it is due (before its 2-hour grace window ends):
+/// a big "Mark as taken" button. Once taken: a Taken status chip (and Undo
+/// on the day). After the grace window without a Taken mark: a Missed
+/// status chip and no action. The chips are statuses, not buttons.
 class DoseCard extends StatefulWidget {
   const DoseCard({super.key, required this.dose, required this.now, this.onChanged});
 
@@ -725,7 +728,8 @@ class _DoseCardState extends State<DoseCard> {
     final name = readablePlanName(dose.plan);
     final time = formatTimeOf(context, dose.scheduledAt);
     final amount = dose.plan.dosage?.trim();
-    final marked = state == DoseState.taken || state == DoseState.skipped;
+    final marked = state == DoseState.taken;
+    final due = state == DoseState.due;
     // Undo only on the day of the dose.
     final canUndo = marked && dateOnly(dose.scheduledAt) == dateOnly(widget.now);
     const buttonSize = Size(128, 56);
@@ -757,44 +761,37 @@ class _DoseCardState extends State<DoseCard> {
                 StatusSwitcher(
                   child: KeyedSubtree(
                     key: ValueKey(state),
-                    child: DoseStateLine(dose: dose, state: state, now: widget.now),
+                    // Due: when it is due, in words. Taken / Missed: a
+                    // status chip (not a button).
+                    child: due
+                        ? DoseStateLine(dose: dose, state: state, now: widget.now)
+                        : Align(alignment: AlignmentDirectional.centerStart, child: DoseStatusPill(state: state)),
                   ),
                 ),
               ],
             ),
           ),
-          if (!marked || canUndo) const SizedBox(height: 12),
-          // Taken / Skip and Undo swap with a short fade + slide.
+          if (due || canUndo) const SizedBox(height: 12),
+          // Mark as taken and Undo swap with a short fade + slide.
           StatusSwitcher(
             child: Wrap(
-            key: ValueKey((marked, canUndo)),
+            key: ValueKey((due, canUndo)),
             spacing: 12,
             runSpacing: 8,
             children: [
-              if (!marked) ...[
+              if (due)
                 Semantics(
                   button: true,
                   label: l.todayMarkTaken(name, time),
                   excludeSemantics: true,
                   child: FilledButton.icon(
+                    key: const ValueKey('doseMarkTaken'),
                     style: FilledButton.styleFrom(minimumSize: buttonSize),
                     onPressed: _busy ? null : () => _mark(DoseStatus.taken),
                     icon: const Icon(AppIcons.check),
-                    label: Text(l.todayTakenButton),
+                    label: Text(l.todayMarkTakenButton),
                   ),
                 ),
-                Semantics(
-                  button: true,
-                  label: l.todayMarkSkipped(name, time),
-                  excludeSemantics: true,
-                  child: OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(minimumSize: buttonSize),
-                    onPressed: _busy ? null : () => _mark(DoseStatus.skipped),
-                    icon: const Icon(AppIcons.redo),
-                    label: Text(l.todaySkipButton),
-                  ),
-                ),
-              ],
               if (canUndo)
                 Semantics(
                   button: true,
@@ -1212,8 +1209,9 @@ class _FamilyChip extends StatelessWidget {
 }
 
 /// One of today's doses: medicine and strength, amount and instructions,
-/// the time and a status pill (Taken / Pending / Missed / Skipped).
-/// Tapping it opens [showDoseActions] (Taken / Skip / Undo).
+/// the time and a status pill (Taken / Pending / Missed). When there is
+/// something to do (a due dose, or Undo on a taken one), tapping it opens
+/// [showDoseActions]; a missed dose is a plain status row.
 class TodayDoseRow extends StatelessWidget {
   const TodayDoseRow({super.key, required this.dose, required this.now});
 
@@ -1236,14 +1234,18 @@ class TodayDoseRow extends StatelessWidget {
       time,
       style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w700, color: AppColors.navy, fontFeatures: appNumberFeatures),
     );
+    // Only a due dose (Mark as taken) or today's taken one (Undo) has an
+    // action; a missed dose is a status, not a button.
+    final actionable = state == DoseState.due || (state == DoseState.taken && dateOnly(dose.scheduledAt) == dateOnly(now));
+    void open() => showDoseActions(context, dose: dose, now: now);
     return Semantics(
-      button: true,
+      button: actionable,
       label: [name, if (details.isNotEmpty) details, time, doseStatusLabel(state, l)].join(', '),
-      onTap: () => showDoseActions(context, dose: dose, now: now),
+      onTap: actionable ? open : null,
       excludeSemantics: true,
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
-        onTap: () => showDoseActions(context, dose: dose, now: now),
+        onTap: actionable ? open : null,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 56),
           child: Padding(
@@ -1296,16 +1298,16 @@ class TodayDoseRow extends StatelessWidget {
   }
 }
 
-/// "Taken", "Pending", "Missed", "Skipped" for a dose's status pill.
+/// "Taken", "Pending", "Missed" for a dose's status pill.
 String doseStatusLabel(DoseState state, AppLocalizations l) => switch (state) {
       DoseState.taken => l.medDoseStatusTaken,
-      DoseState.skipped => l.medDoseStatusSkipped,
       DoseState.missed => l.medDoseStatusMissed,
       DoseState.due => l.todayDosePending,
     };
 
 /// A tinted pill with an icon and the status in words: Taken green,
-/// Pending amber, Missed coral, Skipped grey.
+/// Pending amber, Missed coral. A status, never a button: no ink, no tap,
+/// read by screen readers as its word.
 class DoseStatusPill extends StatelessWidget {
   const DoseStatusPill({super.key, required this.state});
 
@@ -1317,9 +1319,14 @@ class DoseStatusPill extends StatelessWidget {
       DoseState.taken => (AppColors.successSoft, AppColors.success, AppIcons.checkCircle),
       DoseState.due => (AppColors.amberSoft, AppColors.amber, AppIcons.schedule),
       DoseState.missed => (AppColors.coralSoft, AppColors.coral, AppIcons.schedule),
-      DoseState.skipped => (AppColors.hairline, AppColors.textSecondary, AppIcons.skipCircle),
     };
-    return Container(
+    // A status, not a button: plain text for screen readers, no tap.
+    return Semantics(
+      key: ValueKey('doseStatusChip-${state.name}'),
+      container: true,
+      label: doseStatusLabel(state, context.l10n),
+      excludeSemantics: true,
+      child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: ShapeDecoration(color: soft, shape: const StadiumBorder()),
       child: Row(
@@ -1335,11 +1342,12 @@ class DoseStatusPill extends StatelessWidget {
           ),
         ],
       ),
+      ),
     );
   }
 }
 
-/// The dose's Taken / Skip / Undo actions ([DoseCard]) in a bottom sheet,
+/// The dose's Mark as taken / Undo actions ([DoseCard]) in a bottom sheet,
 /// closed once the change is saved.
 Future<void> showDoseActions(BuildContext context, {required PlannedDose dose, required DateTime now}) {
   return showModalBottomSheet<void>(

@@ -253,7 +253,7 @@ void main() {
     await doses.record(
       planId: plan.id,
       scheduledAt: DateTime(2026, 10, 1, 21),
-      status: DoseStatus.skipped,
+      status: DoseStatus.missed,
       actedAt: DateTime(2026, 10, 1, 21, 30),
     );
 
@@ -272,7 +272,7 @@ void main() {
     final restored = await doses.watchBetween(DateTime(2026, 9, 1), DateTime(2026, 11, 1)).first;
     expect(restored.map((e) => (e.scheduledAt, e.status, e.actedAt, e.personId)), [
       (DateTime(2026, 10, 1, 8), DoseStatus.taken, DateTime(2026, 10, 1, 8, 5), asha.id),
-      (DateTime(2026, 10, 1, 21), DoseStatus.skipped, DateTime(2026, 10, 1, 21, 30), asha.id),
+      (DateTime(2026, 10, 1, 21), DoseStatus.missed, DateTime(2026, 10, 1, 21, 30), asha.id),
     ]);
     final restoredPlan = (await medicines.watchPlans().first).single;
     expect(restoredPlan.doseLogFrom, plan.doseLogFrom);

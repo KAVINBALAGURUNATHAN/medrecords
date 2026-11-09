@@ -418,6 +418,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get peopleAddFailed => 'Unable to add this person. Please try again.';
 
   @override
+  String get peopleDuplicateName =>
+      'This person already exists. Please select the existing family member instead.';
+
+  @override
+  String get peopleDuplicatesTitle => 'Family members with the same name';
+
+  @override
+  String peopleDuplicatesGroup(String names) {
+    return 'Same name: $names';
+  }
+
+  @override
+  String get peopleDuplicatesHint =>
+      'Rename or remove one of them. Their records are kept.';
+
+  @override
   String get peopleFamilyMembers => 'Family members';
 
   @override
@@ -2569,7 +2585,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fndBannerBody =>
-      'Medicines and follow-ups read by AI from your documents. Nothing is set up until you check and confirm.';
+      'Medicines and follow-ups read by AI from your documents.';
+
+  @override
+  String get fndSectionToReview => 'Items to review';
 
   @override
   String get fndScreenTitle => 'To review';
@@ -2871,9 +2890,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navReminders => 'Reminders';
 
   @override
-  String get navHealth => 'Health';
-
-  @override
   String get navMore => 'More';
 
   @override
@@ -3107,9 +3123,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get medDoseStatusTaken => 'Taken';
 
   @override
-  String get medDoseStatusSkipped => 'Skipped';
-
-  @override
   String get medDoseStatusMissed => 'Missed';
 
   @override
@@ -3149,9 +3162,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get medDayStatusAllTaken => 'All taken';
 
   @override
-  String get medDayStatusNoneMissed => 'None missed';
-
-  @override
   String get medDayStatusSomeMissed => 'Some missed';
 
   @override
@@ -3166,11 +3176,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String medCountTaken(int count) {
     return '$count taken';
-  }
-
-  @override
-  String medCountSkipped(int count) {
-    return '$count skipped';
   }
 
   @override
@@ -3217,8 +3222,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String medDoseChartSummary(int days, int taken, int missed, int skipped) {
-    return 'Last $days days: $taken taken, $missed missed, $skipped skipped';
+  String medDoseChartSummary(int days, int taken, int missed) {
+    return 'Last $days days: $taken taken, $missed missed';
   }
 
   @override
@@ -3368,9 +3373,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get medNotifActionTaken => 'Taken';
-
-  @override
-  String get medNotifActionSkip => 'Skip';
 
   @override
   String get medNotifChannelReminders => 'Reminders';
@@ -3624,6 +3626,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get medDoseHistory => 'Dose history';
+
+  @override
+  String medNoDosesDueLastDays(int days) {
+    return 'No doses due in the last $days days';
+  }
+
+  @override
+  String get medDoseTrackingError => 'Couldn\'t load dose tracking';
+
+  @override
+  String get medDoseTrackingLoading => 'Loading…';
+
+  @override
+  String get medDoseHistoryHint => 'Taken and skipped doses for each medicine';
+
+  @override
+  String medStartedOn(String date) {
+    return 'Started $date';
+  }
+
+  @override
+  String medEndsOn(String date) {
+    return 'until $date';
+  }
+
+  @override
+  String get medStatusActive => 'Active';
+
+  @override
+  String get medStatusPaused => 'Paused';
+
+  @override
+  String get medViewPdf => 'View PDF';
+
+  @override
+  String medSourcePage(int page) {
+    return 'Page $page';
+  }
+
+  @override
+  String get medDoseTrackingSection => 'Dose tracking';
 
   @override
   String medOptionsFor(String name) {
@@ -3969,9 +4012,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get medByMedicine => 'By medicine';
 
   @override
-  String get medMissedAndSkipped => 'Missed and skipped';
-
-  @override
   String get medMissedListEmpty =>
       'Doses that were missed or skipped will be listed here by day.';
 
@@ -4069,15 +4109,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get medStatMissed => 'Missed';
 
   @override
-  String get medStatSkipped => 'Skipped';
-
-  @override
   String medPercentTaken(int percent) {
     return '$percent% of doses taken';
   }
-
-  @override
-  String get medSkippedMeaning => 'Skipped: you chose Skip.';
 
   @override
   String medMissedMeaning(int hours) {
@@ -4106,9 +4140,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get medShowFewer => 'Show fewer';
-
-  @override
-  String get medTapBarHint => 'Tap a day to see its doses.';
 
   @override
   String get medDayDetailsHint => 'Show this day\'s doses';
@@ -4301,6 +4332,55 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String medUntimedAlertSetTo(String time) {
     return '$time on the due date.';
+  }
+
+  @override
+  String get medMissedByDay => 'Missed, by day';
+
+  @override
+  String dhSubtitle(int days) {
+    return 'Your medication activity · Last $days days';
+  }
+
+  @override
+  String get dhViewByMedicine => 'View by medicine';
+
+  @override
+  String get dhLegendTaken => 'Taken (dose completed)';
+
+  @override
+  String get dhLegendMissed => 'Missed (dose not taken)';
+
+  @override
+  String dhScheduledDoses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count scheduled doses',
+      one: '1 scheduled dose',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dhDayCounts(int taken, int missed) {
+    return '$taken Taken · $missed Missed';
+  }
+
+  @override
+  String get dhNothingWasDue => 'Nothing was due on this day.';
+
+  @override
+  String dhLastDaysParen(int days) {
+    return '(Last $days days)';
+  }
+
+  @override
+  String get dhNoDosesDue => 'No doses due';
+
+  @override
+  String dhTakenOfTotal(int taken, int total, int percent) {
+    return '$taken of $total doses taken ($percent%)';
   }
 
   @override
@@ -7296,17 +7376,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get todayTakenButton => 'Taken';
-
-  @override
-  String todayMarkSkipped(String name, String time) {
-    return 'Mark $name at $time as skipped';
-  }
-
-  @override
-  String get todaySkipButton => 'Skip';
-
-  @override
   String todayUndoDose(String name, String time) {
     return 'Undo $name at $time';
   }
@@ -7387,6 +7456,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get todayViewAllMedicinesSemantics => 'View all medicine reminders';
+
+  @override
+  String get todayMarkTakenButton => 'Mark as taken';
 
   @override
   String get trShowInTamil => 'Show in Tamil';
@@ -7582,6 +7654,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get trendsNoDosesMessage =>
       'Each medicine with reminder times shows here, with how many doses were taken each week.';
+
+  @override
+  String get trendsNoDosesDueTitle => 'No doses due yet';
+
+  @override
+  String get trendsNoDosesDueMessage =>
+      'Your medicines appear here after their first dose is due. See your reminders under Reminders.';
+
+  @override
+  String get trendsSeeReminders => 'See reminders';
 
   @override
   String get trendsDosesEachWeek => 'Doses taken each week (Monday to Sunday)';

@@ -57,8 +57,25 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, PersonRow> {
     requiredDuringInsert: false,
     defaultValue: currentDateAndTime,
   );
+  static const VerificationMeta _nameKeyMeta = const VerificationMeta(
+    'nameKey',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, name, relation, createdAt];
+  late final GeneratedColumn<String> nameKey = GeneratedColumn<String>(
+    'name_key',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    relation,
+    createdAt,
+    nameKey,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -94,6 +111,12 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, PersonRow> {
         createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
       );
     }
+    if (data.containsKey('name_key')) {
+      context.handle(
+        _nameKeyMeta,
+        nameKey.isAcceptableOrUnknown(data['name_key']!, _nameKeyMeta),
+      );
+    }
     return context;
   }
 
@@ -119,6 +142,10 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, PersonRow> {
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
       )!,
+      nameKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name_key'],
+      ),
     );
   }
 
@@ -133,11 +160,13 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
   final String name;
   final String? relation;
   final DateTime createdAt;
+  final String? nameKey;
   const PersonRow({
     required this.id,
     required this.name,
     this.relation,
     required this.createdAt,
+    this.nameKey,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -148,6 +177,9 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
       map['relation'] = Variable<String>(relation);
     }
     map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || nameKey != null) {
+      map['name_key'] = Variable<String>(nameKey);
+    }
     return map;
   }
 
@@ -159,6 +191,9 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
           ? const Value.absent()
           : Value(relation),
       createdAt: Value(createdAt),
+      nameKey: nameKey == null && nullToAbsent
+          ? const Value.absent()
+          : Value(nameKey),
     );
   }
 
@@ -172,6 +207,7 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
       name: serializer.fromJson<String>(json['name']),
       relation: serializer.fromJson<String?>(json['relation']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      nameKey: serializer.fromJson<String?>(json['nameKey']),
     );
   }
   @override
@@ -182,6 +218,7 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
       'name': serializer.toJson<String>(name),
       'relation': serializer.toJson<String?>(relation),
       'createdAt': serializer.toJson<DateTime>(createdAt),
+      'nameKey': serializer.toJson<String?>(nameKey),
     };
   }
 
@@ -190,11 +227,13 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
     String? name,
     Value<String?> relation = const Value.absent(),
     DateTime? createdAt,
+    Value<String?> nameKey = const Value.absent(),
   }) => PersonRow(
     id: id ?? this.id,
     name: name ?? this.name,
     relation: relation.present ? relation.value : this.relation,
     createdAt: createdAt ?? this.createdAt,
+    nameKey: nameKey.present ? nameKey.value : this.nameKey,
   );
   PersonRow copyWithCompanion(PeopleCompanion data) {
     return PersonRow(
@@ -202,6 +241,7 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
       name: data.name.present ? data.name.value : this.name,
       relation: data.relation.present ? data.relation.value : this.relation,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      nameKey: data.nameKey.present ? data.nameKey.value : this.nameKey,
     );
   }
 
@@ -211,13 +251,14 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('relation: $relation, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('nameKey: $nameKey')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, name, relation, createdAt);
+  int get hashCode => Object.hash(id, name, relation, createdAt, nameKey);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -225,7 +266,8 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
           other.id == this.id &&
           other.name == this.name &&
           other.relation == this.relation &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.nameKey == this.nameKey);
 }
 
 class PeopleCompanion extends UpdateCompanion<PersonRow> {
@@ -233,29 +275,34 @@ class PeopleCompanion extends UpdateCompanion<PersonRow> {
   final Value<String> name;
   final Value<String?> relation;
   final Value<DateTime> createdAt;
+  final Value<String?> nameKey;
   const PeopleCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.relation = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.nameKey = const Value.absent(),
   });
   PeopleCompanion.insert({
     this.id = const Value.absent(),
     required String name,
     this.relation = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.nameKey = const Value.absent(),
   }) : name = Value(name);
   static Insertable<PersonRow> custom({
     Expression<int>? id,
     Expression<String>? name,
     Expression<String>? relation,
     Expression<DateTime>? createdAt,
+    Expression<String>? nameKey,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (name != null) 'name': name,
       if (relation != null) 'relation': relation,
       if (createdAt != null) 'created_at': createdAt,
+      if (nameKey != null) 'name_key': nameKey,
     });
   }
 
@@ -264,12 +311,14 @@ class PeopleCompanion extends UpdateCompanion<PersonRow> {
     Value<String>? name,
     Value<String?>? relation,
     Value<DateTime>? createdAt,
+    Value<String?>? nameKey,
   }) {
     return PeopleCompanion(
       id: id ?? this.id,
       name: name ?? this.name,
       relation: relation ?? this.relation,
       createdAt: createdAt ?? this.createdAt,
+      nameKey: nameKey ?? this.nameKey,
     );
   }
 
@@ -288,6 +337,9 @@ class PeopleCompanion extends UpdateCompanion<PersonRow> {
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
+    if (nameKey.present) {
+      map['name_key'] = Variable<String>(nameKey.value);
+    }
     return map;
   }
 
@@ -297,7 +349,8 @@ class PeopleCompanion extends UpdateCompanion<PersonRow> {
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('relation: $relation, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('nameKey: $nameKey')
           ..write(')'))
         .toString();
   }
@@ -13411,7 +13464,9 @@ class DoseLogRow extends DataClass implements Insertable<DoseLogRow> {
   /// The planned date and time of the dose (local wall-clock time).
   final DateTime scheduledAt;
 
-  /// 'taken' | 'skipped' | 'missed'.
+  /// 'taken' | 'missed'. 'skipped' is still allowed by the column check
+  /// (rows saved by older versions; no migration) but is never written
+  /// again and is read as missed (see DoseStatus.fromDb).
   final String status;
 
   /// When the user marked it.
@@ -18430,6 +18485,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $DebugFieldProvenanceTable(this);
   late final $DocumentReadingRunsTable documentReadingRuns =
       $DocumentReadingRunsTable(this);
+  late final Index peopleNameKeyIdx = Index(
+    'people_name_key_idx',
+    'CREATE UNIQUE INDEX people_name_key_idx ON people (name_key)',
+  );
   late final Index hospitalVisitsPersonIdIdx = Index(
     'hospital_visits_person_id_idx',
     'CREATE INDEX hospital_visits_person_id_idx ON hospital_visits (person_id)',
@@ -18591,6 +18650,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     debugRuns,
     debugFieldProvenance,
     documentReadingRuns,
+    peopleNameKeyIdx,
     hospitalVisitsPersonIdIdx,
     hospitalVisitsHospitalIdIdx,
     hospitalVisitsPersonDateIdx,
@@ -18887,12 +18947,14 @@ typedef $$PeopleTableCreateCompanionBuilder = PeopleCompanion Function({
   required String name,
   Value<String?> relation,
   Value<DateTime> createdAt,
+  Value<String?> nameKey,
 });
 typedef $$PeopleTableUpdateCompanionBuilder = PeopleCompanion Function({
   Value<int> id,
   Value<String> name,
   Value<String?> relation,
   Value<DateTime> createdAt,
+  Value<String?> nameKey,
 });
 
 final class $$PeopleTableReferences
@@ -19055,6 +19117,11 @@ class $$PeopleTableFilterComposer
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nameKey => $composableBuilder(
+    column: $table.nameKey,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -19262,6 +19329,11 @@ class $$PeopleTableOrderingComposer
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get nameKey => $composableBuilder(
+    column: $table.nameKey,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$PeopleTableAnnotationComposer
@@ -19284,6 +19356,9 @@ class $$PeopleTableAnnotationComposer
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get nameKey =>
+      $composableBuilder(column: $table.nameKey, builder: (column) => column);
 
   Expression<T> hospitalVisitsRefs<T extends Object>(
     Expression<T> Function($$HospitalVisitsTableAnnotationComposer a) f,
@@ -19501,11 +19576,13 @@ class $$PeopleTableTableManager
                 Value<String> name = const Value.absent(),
                 Value<String?> relation = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<String?> nameKey = const Value.absent(),
               }) => PeopleCompanion(
                 id: id,
                 name: name,
                 relation: relation,
                 createdAt: createdAt,
+                nameKey: nameKey,
               ),
           createCompanionCallback:
               ({
@@ -19513,11 +19590,13 @@ class $$PeopleTableTableManager
                 required String name,
                 Value<String?> relation = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<String?> nameKey = const Value.absent(),
               }) => PeopleCompanion.insert(
                 id: id,
                 name: name,
                 relation: relation,
                 createdAt: createdAt,
+                nameKey: nameKey,
               ),
           withReferenceMapper: (p0) => p0
               .map(

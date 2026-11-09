@@ -29,10 +29,10 @@ class PlannedNotification {
   final String body;
 
   /// For a medicine dose: which plan and time (see [DosePayload]); the
-  /// notification then has "Taken" and "Skip" buttons. Null otherwise.
+  /// notification then has a "Taken" button. Null otherwise.
   final String? payload;
 
-  /// A medicine dose (gets the Taken / Skip buttons and, when on, alarm mode).
+  /// A medicine dose (gets the Taken button and, when on, alarm mode).
   bool get isDose => payload != null && DosePayload.tryParse(payload!) != null;
 
   /// A one-off reminder (gets the "Snooze 1 hour" button).
@@ -227,7 +227,7 @@ abstract final class NotificationText {
 ///   ahead; the window moves forward each time the app opens. This way no
 ///   reminder can ever fire after the course has ended.
 /// - Plans without an end date repeat daily (the user ends them).
-/// - A dose already marked taken or skipped (in [markedDoses]) is not
+/// - A dose already marked taken (in [markedDoses]) is not
 ///   notified again.
 /// - One-off reminders with notify on, not done and whose alert time
 ///   ([Reminder.alertAt] with [untimedAlertTime]) is still in the future.
@@ -269,7 +269,7 @@ abstract final class NotificationPlanner {
       if (p.endDate == null) {
         for (final (slot, t) in times.indexed) {
           var at = DateTime(start.year, start.month, start.day, t.hour, t.minute);
-          // Already marked taken / skipped (e.g. a little early): the daily
+          // Already marked taken (e.g. a little early): the daily
           // repeat starts the next day.
           while (!at.isAfter(now) || markedDoses.contains((p.id, at))) {
             at = DateTime(at.year, at.month, at.day + 1, t.hour, t.minute);

@@ -23,13 +23,13 @@ import '../../../l10n/l10n.dart';
 /// The longest range the screen shows.
 const missedDosesMaxDays = 30;
 
-/// A day with more missed / skipped doses than this shows the first
+/// A day with more missed doses than this shows the first
 /// [missedDayPreview] and a "Show N more" button.
 const missedDayCollapseOver = 6;
 const missedDayPreview = 4;
 
-/// Missed and skipped doses: counts for the range, a chart of each day,
-/// counts per medicine and the doses themselves by day. Facts only.
+/// Missed doses: counts for the range, counts per medicine and the doses
+/// themselves by day. Facts only (no chart: removed 2026-11-09).
 class MissedDosesScreen extends StatefulWidget {
   const MissedDosesScreen({super.key, this.initialPerson, this.planId, this.initialDays = 7});
 
@@ -177,7 +177,12 @@ class _MissedDosesScreenState extends State<MissedDosesScreen> with ActivePerson
         if (total.isEmpty)
           _InlineEmpty(icon: AppIcons.insertChart, text: l.medAdherenceNoneYet(_days))
         else ...[
-          DoseStatTiles(counts: total),
+          // The totals in one sentence for screen readers (was the chart's label).
+          Semantics(
+            container: true,
+            label: '${doseChartSummary(total, days: _days, l10n: l)}.',
+            child: DoseStatTiles(counts: total),
+          ),
           const SizedBox(height: AppSpacing.md),
           if (takenPercent(total) case final percent?)
             Text(
@@ -186,20 +191,6 @@ class _MissedDosesScreenState extends State<MissedDosesScreen> with ActivePerson
             ),
           const SizedBox(height: AppSpacing.sm),
           const DoseMeaningNote(),
-          const SizedBox(height: AppSpacing.lg),
-          _Surface(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.lg, AppSpacing.md, AppSpacing.md),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                DoseBarChart(key: ValueKey(_days), days: days, now: now),
-                const SizedBox(height: AppSpacing.md),
-                DoseLegend(showNothingDue: days.any((d) => d.counts.isEmpty && d.due == 0)),
-                const SizedBox(height: AppSpacing.sm),
-                Text(l.medTapBarHint, style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textSecondary)),
-              ],
-            ),
-          ),
         ],
         if (perPlan.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.xl),
@@ -216,7 +207,7 @@ class _MissedDosesScreenState extends State<MissedDosesScreen> with ActivePerson
           ),
         ],
         const SizedBox(height: AppSpacing.xl),
-        SectionHeader(l.medMissedAndSkipped),
+        SectionHeader(l.medMissedByDay),
         if (notTaken.isEmpty)
           _InlineEmpty(icon: AppIcons.taskAlt, text: noMissedLine(_days, l10n: l))
         else
@@ -299,9 +290,9 @@ class _InlineEmpty extends StatelessWidget {
       );
 }
 
-/// Taken / Missed / Skipped counts as three tiles: the number large, the
-/// word under it and an icon. When a word would not fit a third of the
-/// width (large text, Tamil), the tiles stack as full-width rows instead.
+/// Taken / Missed counts as two tiles: the number large, the word under it
+/// and an icon. When a word would not fit half the width (large text,
+/// Tamil), the tiles stack as full-width rows instead.
 class DoseStatTiles extends StatelessWidget {
   const DoseStatTiles({super.key, required this.counts});
 
@@ -313,7 +304,6 @@ class DoseStatTiles extends StatelessWidget {
   static String _label(DoseKind k, AppLocalizations l) => switch (k) {
         DoseKind.taken => l.medStatTaken,
         DoseKind.missed => l.medStatMissed,
-        DoseKind.skipped => l.medStatSkipped,
       };
 
   @override
@@ -326,7 +316,7 @@ class DoseStatTiles extends StatelessWidget {
           height: 1.25,
         );
     return LayoutBuilder(builder: (context, constraints) {
-      final inner = (constraints.maxWidth - 2 * _gap) / 3 - 2 * _pad;
+      final inner = (constraints.maxWidth - _gap) / 2 - 2 * _pad;
       bool fits(String label) {
         for (final word in label.split(' ')) {
           final t = TextPainter(
@@ -411,7 +401,7 @@ class _StatTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = kind == DoseKind.skipped ? AppColors.textSecondary : doseKindColor(kind);
+    final color = doseKindColor(kind);
     final icon = ExcludeSemantics(child: Icon(doseKindIcon(kind), color: color, size: 22));
     final number = Text('$count', style: DoseStatTiles._numberStyle);
     return Semantics(
@@ -450,7 +440,7 @@ class _StatTile extends StatelessWidget {
   }
 }
 
-/// What "Skipped" and "Missed" mean, in two short lines.
+/// What "Missed" means, in one short line.
 class DoseMeaningNote extends StatelessWidget {
   const DoseMeaningNote({super.key});
 
@@ -471,8 +461,6 @@ class DoseMeaningNote extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(l.medSkippedMeaning, style: style),
-                  const SizedBox(height: 2),
                   Text(l.medMissedMeaning(DoseSchedule.graceWindow.inHours), style: style),
                 ],
               ),
@@ -555,14 +543,14 @@ class _RowLayout {
     for (final d in doses) {
       time = math.max(time, measure(formatTimeOf(context, d.scheduledAt), style));
     }
-    final chipStyle = _StatusChip.textStyle(context);
-    final chip = math.max(measure(l.medDoseStatusMissed, chipStyle), measure(l.medDoseStatusSkipped, chipStyle)) + 36;
+    final chipStyle = _MissedChip.textStyle(context);
+    final chip = measure(l.medDoseStatusMissed, chipStyle) + 36;
     final inner = width - 2 * 14;
     return _RowLayout(timeWidth: time.ceilToDouble() + 2, stacked: time + chip + 2 * 10 + 96 > inner);
   }
 }
 
-/// One day of the missed / skipped list: a header ("Yesterday", "Tue,
+/// One day of the missed list: a header ("Yesterday", "Tue,
 /// 29 Sep") with the day's counts, then its doses on one surface.
 class _DayGroup extends StatelessWidget {
   const _DayGroup({
@@ -592,7 +580,6 @@ class _DayGroup extends StatelessWidget {
     final shortDate = DateFormat('EEE, d MMM', l.localeName).format(day);
     final longDate = '${DateFormat('EEEE', l.localeName).format(day)}, ${formatLongDate(day, locale: l.localeName)}';
     final missed = doses.where((d) => d.stateAt(now) == DoseState.missed).length;
-    final skipped = doses.length - missed;
     final collapsible = doses.length > missedDayCollapseOver;
     final shown = collapsible && !expanded ? doses.take(missedDayPreview).toList() : doses;
     return Padding(
@@ -618,7 +605,7 @@ class _DayGroup extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  [if (missed > 0) keepTogether(l.medCountMissed(missed)), if (skipped > 0) keepTogether(l.medCountSkipped(skipped))].join(' · '),
+                  missed > 0 ? keepTogether(l.medCountMissed(missed)) : '',
                   style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
                 ),
               ],
@@ -668,7 +655,7 @@ class _NotTakenRow extends StatelessWidget {
       readablePlanName(dose.plan),
       style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.text, fontWeight: FontWeight.w500),
     );
-    final chip = _StatusChip(missed: dose.stateAt(now) == DoseState.missed);
+    const chip = _MissedChip();
     return MergeSemantics(
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 52),
@@ -703,33 +690,26 @@ class _NotTakenRow extends StatelessWidget {
   }
 }
 
-/// "Missed" (coral) or "Skipped" (grey), with its own icon.
-class _StatusChip extends StatelessWidget {
-  const _StatusChip({required this.missed});
-
-  final bool missed;
+/// The non-interactive "Missed" status chip (coral, with its own icon).
+/// A status, not a button: no ink, no tap, read as plain text.
+class _MissedChip extends StatelessWidget {
+  const _MissedChip();
 
   static TextStyle textStyle(BuildContext context) =>
       Theme.of(context).textTheme.labelMedium!.copyWith(fontWeight: FontWeight.w600, height: 1.2);
 
   @override
   Widget build(BuildContext context) {
-    final l = context.l10n;
-    final fg = missed ? DoseColors.missedText : AppColors.textSecondary;
+    const fg = DoseColors.missedText;
     return Container(
       padding: const EdgeInsets.fromLTRB(6, 3, 9, 3),
-      decoration: BoxDecoration(
-        color: missed ? DoseColors.missedChip : DoseColors.skippedChip,
-        borderRadius: BorderRadius.circular(999),
-      ),
+      decoration: BoxDecoration(color: DoseColors.missedChip, borderRadius: BorderRadius.circular(999)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(missed ? AppIcons.error : AppIcons.skipCircle, size: 16, color: fg),
+          const Icon(AppIcons.error, size: 16, color: fg),
           const SizedBox(width: 4),
-          Flexible(
-            child: Text(missed ? l.medDoseStatusMissed : l.medDoseStatusSkipped, style: textStyle(context).copyWith(color: fg)),
-          ),
+          Flexible(child: Text(context.l10n.medDoseStatusMissed, style: textStyle(context).copyWith(color: fg))),
         ],
       ),
     );

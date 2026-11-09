@@ -153,8 +153,8 @@ void main() {
     );
     final bar = find.byType(AppNavigationBar);
     expect([for (final d in tester.widget<AppNavigationBar>(bar).destinations) d.label],
-        ['Records', 'Reminders', 'Health', 'More'],
-        reason: 'no Today without a dose log; no separate Medicines tab');
+        ['Records', 'Reminders', 'More'],
+        reason: 'no Today without a dose log; no separate Medicines tab; no Health tab');
     await _tap(tester, find.descendant(of: bar, matching: find.text('Reminders')));
     expect(find.byType(MedicinesScreen), findsOneWidget);
     expect(find.byType(BackButton), findsNothing, reason: 'a tab root');

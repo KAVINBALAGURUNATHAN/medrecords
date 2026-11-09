@@ -50,7 +50,7 @@ abstract interface class NotificationGateway {
   Future<Set<int>> pendingIds();
   Future<void> cancel(int id);
   /// [alarm]: a dose notification in alarm mode (full-screen, alarm
-  /// sound repeating until Taken / Skip).
+  /// sound repeating until Taken).
   Future<void> schedule(PlannedNotification n, {bool alarm = false});
 
   /// Shows [n] now (a late alert).

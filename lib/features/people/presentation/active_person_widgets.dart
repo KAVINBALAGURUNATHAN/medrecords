@@ -205,7 +205,11 @@ class ActivePersonBar extends StatelessWidget {
     required this.onSelected,
     this.trailing,
     this.padding = const EdgeInsets.fromLTRB(AppSpacing.screen, 4, AppSpacing.screen, 4),
+    this.compact = false,
   });
+
+  /// A smaller pill (smaller avatar and text, 48dp tap target) for a title row.
+  final bool compact;
 
   final List<Person> people;
   final PersonFilter selected;
@@ -239,20 +243,22 @@ class ActivePersonBar extends StatelessWidget {
             key: const ValueKey('activePersonPill'),
             onTap: () => _open(context),
             child: ConstrainedBox(
+              // 48dp either way: the tap target stays accessible.
               constraints: const BoxConstraints(minHeight: 48),
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(6, 6, 12, 6),
+                padding: compact ? const EdgeInsets.fromLTRB(4, 4, 8, 4) : const EdgeInsets.fromLTRB(6, 6, 12, 6),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    _FilterAvatar(selected, people, size: 32),
+                    _FilterAvatar(selected, people, size: compact ? 28 : 32),
                     const SizedBox(width: 8),
                     Flexible(
                       child: Text(
                         l.peopleViewing(name),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodyLarge?.copyWith(color: AppColors.navy, fontWeight: FontWeight.w600),
+                        style: (compact ? theme.textTheme.bodyMedium : theme.textTheme.bodyLarge)
+                            ?.copyWith(color: AppColors.navy, fontWeight: FontWeight.w600),
                       ),
                     ),
                     const SizedBox(width: 4),

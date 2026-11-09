@@ -146,7 +146,7 @@ void main() {
   });
 
   for (final scale in [1.0, 1.6]) {
-    testWidgets('five Tamil tabs fit at 360 dp, text ${scale}x', (tester) async {
+    testWidgets('four Tamil tabs (no Health) fit at 360 dp, text ${scale}x', (tester) async {
       tester.view.physicalSize = const Size(360, 780) * 3;
       tester.view.devicePixelRatio = 3;
       tester.platformDispatcher.textScaleFactorTestValue = scale;
@@ -155,15 +155,15 @@ void main() {
       final store = MemorySecretStore()..values[LanguageSettings.key] = 'ta';
       await pumpApp(tester, store: store, allTabs: true);
       await settle(tester);
-      for (final label in ['இன்று', 'பதிவுகள்', 'நினைவூட்டல்', 'உடல்நலம்', 'மேலும்']) {
+      for (final label in ['இன்று', 'பதிவுகள்', 'நினைவூட்டல்', 'மேலும்']) {
         expect(find.text(label), findsWidgets, reason: label);
       }
       expect(tester.takeException(), isNull);
       // Each label fits its tab (no clipping into the neighbour).
       final bar = tester.getRect(find.byType(AppNavigationBar));
-      for (final label in ['இன்று', 'பதிவுகள்', 'நினைவூட்டல்', 'உடல்நலம்', 'மேலும்']) {
+      for (final label in ['இன்று', 'பதிவுகள்', 'நினைவூட்டல்', 'மேலும்']) {
         final r = tester.getRect(find.descendant(of: find.byType(AppNavigationBar), matching: find.text(label)).first);
-        expect(r.width, lessThanOrEqualTo(bar.width / 5 + 0.5), reason: label);
+        expect(r.width, lessThanOrEqualTo(bar.width / 4 + 0.5), reason: label);
         expect(r.left, greaterThanOrEqualTo(bar.left - 0.5), reason: label);
         expect(r.right, lessThanOrEqualTo(bar.right + 0.5), reason: label);
       }

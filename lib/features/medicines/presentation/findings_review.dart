@@ -20,6 +20,7 @@ import '../../processing/domain/full_reading_records.dart';
 import '../../processing/domain/instruction_reading.dart';
 import '../domain/medication_plan.dart';
 import '../domain/medicine_check.dart';
+import 'medicines_tab.dart' show CompactNavCard;
 import 'plan_setup_sheet.dart';
 
 /// The family review workflow (v25) for what the background reading found
@@ -160,18 +161,31 @@ class _FindingsReviewBannerState extends State<FindingsReviewBanner> {
         if (count == 0) return const SizedBox.shrink();
         final l = context.l10n;
         final theme = Theme.of(context);
+        // Its own section, before "Current medicines": one compact card.
         return Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-          child: Card(
-            key: const ValueKey('findingsReviewBanner'),
-            child: ListTile(
-              leading: const Icon(AppIcons.factCheck, color: AppColors.primary),
-              title: Text(l.fndBannerTitle(count), style: theme.textTheme.titleMedium),
-              subtitle: Text(l.fndBannerBody),
-              trailing: const Icon(AppIcons.chevronRight, color: AppColors.primary),
-              onTap: () => Navigator.of(context)
-                  .push(MaterialPageRoute<void>(builder: (_) => FindingsReviewScreen(person: widget.person))),
-            ),
+          padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                child: Semantics(
+                  header: true,
+                  child: Text(l.fndSectionToReview, style: theme.textTheme.titleMedium?.copyWith(color: AppColors.navy)),
+                ),
+              ),
+              CompactNavCard(
+                key: const ValueKey('findingsReviewBanner'),
+                icon: AppIcons.factCheck,
+                title: l.fndBannerTitle(count),
+                subtitle: l.fndBannerBody,
+                fill: AppColors.lightBlue,
+                iconFill: AppColors.card,
+                titleColor: AppColors.primary,
+                onTap: () => Navigator.of(context)
+                    .push(MaterialPageRoute<void>(builder: (_) => FindingsReviewScreen(person: widget.person))),
+              ),
+            ],
           ),
         );
       },

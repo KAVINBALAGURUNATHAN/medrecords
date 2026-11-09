@@ -5,10 +5,6 @@
   },
   "navRecords": "Records",
   "navReminders": "Reminders",
-  "navHealth": "Health",
-  "@navHealth": {
-    "description": "Bottom tab: test-result trends and medicines taken. Keep very short."
-  },
   "navMore": "More",
   "moreTitle": "More",
   "moreTrends": "Health",

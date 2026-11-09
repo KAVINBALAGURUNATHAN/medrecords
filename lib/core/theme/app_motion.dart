@@ -22,7 +22,7 @@ abstract final class AppMotion {
   /// Press feedback (scale down / back up).
   static const press = Duration(milliseconds: 120);
 
-  /// Small state changes (Taken / Skipped, chips, expanding rows).
+  /// Small state changes (Taken / Undo, chips, expanding rows).
   static const small = Duration(milliseconds: 200);
 
   /// Pages and sheets.

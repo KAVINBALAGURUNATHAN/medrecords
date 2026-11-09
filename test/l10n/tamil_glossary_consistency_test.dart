@@ -24,7 +24,6 @@ void main() {
       'navToday': 'இன்று',
       'navRecords': 'பதிவுகள்',
       'navReminders': 'நினைவூட்டல்',
-      'navHealth': 'உடல்நலம்',
       // The Health screen is called Health wherever it is opened.
       'trendsTitle': 'உடல்நலம்',
       'moreTrends': 'உடல்நலம்',
@@ -36,13 +35,10 @@ void main() {
       'cancel': 'ரத்து செய்',
       'emergShare': 'பகிர்',
       'skip': 'தவிர்',
-      'todayTakenButton': 'எடுத்தேன்',
       'medNotifActionTaken': 'எடுத்தேன்',
-      'medNotifActionSkip': 'தவிர்',
       'tryAgain': 'மீண்டும் முயற்சி செய்',
-      // Dose status: one tense for all three.
+      // Dose status: one tense for both.
       'medDoseStatusTaken': 'எடுக்கப்பட்டது',
-      'medDoseStatusSkipped': 'தவிர்க்கப்பட்டது',
       'medDoseStatusMissed': 'தவறியது',
       // Documents.
       'docTypePrescription': 'மருந்துச் சீட்டு',
@@ -142,7 +138,6 @@ void main() {
       'Medicines': 'short bottom-tab label (மருந்து) vs screen titles (மருந்துகள்)',
       'Reminders': 'short bottom-tab label (நினைவூட்டல்) vs screen titles and headers (நினைவூட்டல்கள்)',
       'Medical Records': 'app name (மருத்துவப் பதிவுகள்) vs short Records screen title (பதிவுகள்)',
-      'Skipped': 'dose status (தவிர்க்கப்பட்டது) vs summary-tile count label (தவிர்த்தவை)',
       'Missed': 'dose status (தவறியது) vs summary-tile count label (தவறியவை)',
     };
     final byEnglish = <String, Set<String>>{};

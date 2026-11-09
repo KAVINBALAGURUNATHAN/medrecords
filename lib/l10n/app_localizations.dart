@@ -830,6 +830,30 @@ abstract class AppLocalizations {
   /// **'Unable to add this person. Please try again.'**
   String get peopleAddFailed;
 
+  /// No description provided for @peopleDuplicateName.
+  ///
+  /// In en, this message translates to:
+  /// **'This person already exists. Please select the existing family member instead.'**
+  String get peopleDuplicateName;
+
+  /// No description provided for @peopleDuplicatesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Family members with the same name'**
+  String get peopleDuplicatesTitle;
+
+  /// No description provided for @peopleDuplicatesGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Same name: {names}'**
+  String peopleDuplicatesGroup(String names);
+
+  /// No description provided for @peopleDuplicatesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename or remove one of them. Their records are kept.'**
+  String get peopleDuplicatesHint;
+
   /// No description provided for @peopleFamilyMembers.
   ///
   /// In en, this message translates to:
@@ -4337,8 +4361,14 @@ abstract class AppLocalizations {
   /// No description provided for @fndBannerBody.
   ///
   /// In en, this message translates to:
-  /// **'Medicines and follow-ups read by AI from your documents. Nothing is set up until you check and confirm.'**
+  /// **'Medicines and follow-ups read by AI from your documents.'**
   String get fndBannerBody;
+
+  /// No description provided for @fndSectionToReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Items to review'**
+  String get fndSectionToReview;
 
   /// No description provided for @fndScreenTitle.
   ///
@@ -4862,12 +4892,6 @@ abstract class AppLocalizations {
   /// **'Reminders'**
   String get navReminders;
 
-  /// Bottom tab: test-result trends and medicines taken. Keep very short.
-  ///
-  /// In en, this message translates to:
-  /// **'Health'**
-  String get navHealth;
-
   /// No description provided for @navMore.
   ///
   /// In en, this message translates to:
@@ -5216,12 +5240,6 @@ abstract class AppLocalizations {
   /// **'Taken'**
   String get medDoseStatusTaken;
 
-  /// No description provided for @medDoseStatusSkipped.
-  ///
-  /// In en, this message translates to:
-  /// **'Skipped'**
-  String get medDoseStatusSkipped;
-
   /// No description provided for @medDoseStatusMissed.
   ///
   /// In en, this message translates to:
@@ -5276,12 +5294,6 @@ abstract class AppLocalizations {
   /// **'All taken'**
   String get medDayStatusAllTaken;
 
-  /// No description provided for @medDayStatusNoneMissed.
-  ///
-  /// In en, this message translates to:
-  /// **'None missed'**
-  String get medDayStatusNoneMissed;
-
   /// No description provided for @medDayStatusSomeMissed.
   ///
   /// In en, this message translates to:
@@ -5311,12 +5323,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} taken'**
   String medCountTaken(int count);
-
-  /// No description provided for @medCountSkipped.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} skipped'**
-  String medCountSkipped(int count);
 
   /// No description provided for @medCountMissed.
   ///
@@ -5357,8 +5363,8 @@ abstract class AppLocalizations {
   /// No description provided for @medDoseChartSummary.
   ///
   /// In en, this message translates to:
-  /// **'Last {days} days: {taken} taken, {missed} missed, {skipped} skipped'**
-  String medDoseChartSummary(int days, int taken, int missed, int skipped);
+  /// **'Last {days} days: {taken} taken, {missed} missed'**
+  String medDoseChartSummary(int days, int taken, int missed);
 
   /// No description provided for @medTakenOfTotal.
   ///
@@ -5533,12 +5539,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Taken'**
   String get medNotifActionTaken;
-
-  /// No description provided for @medNotifActionSkip.
-  ///
-  /// In en, this message translates to:
-  /// **'Skip'**
-  String get medNotifActionSkip;
 
   /// No description provided for @medNotifChannelReminders.
   ///
@@ -5923,6 +5923,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dose history'**
   String get medDoseHistory;
+
+  /// No description provided for @medNoDosesDueLastDays.
+  ///
+  /// In en, this message translates to:
+  /// **'No doses due in the last {days} days'**
+  String medNoDosesDueLastDays(int days);
+
+  /// No description provided for @medDoseTrackingError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load dose tracking'**
+  String get medDoseTrackingError;
+
+  /// No description provided for @medDoseTrackingLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading…'**
+  String get medDoseTrackingLoading;
+
+  /// No description provided for @medDoseHistoryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken and skipped doses for each medicine'**
+  String get medDoseHistoryHint;
+
+  /// No description provided for @medStartedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Started {date}'**
+  String medStartedOn(String date);
+
+  /// No description provided for @medEndsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'until {date}'**
+  String medEndsOn(String date);
+
+  /// No description provided for @medStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get medStatusActive;
+
+  /// No description provided for @medStatusPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get medStatusPaused;
+
+  /// No description provided for @medViewPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'View PDF'**
+  String get medViewPdf;
+
+  /// No description provided for @medSourcePage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page}'**
+  String medSourcePage(int page);
+
+  /// No description provided for @medDoseTrackingSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Dose tracking'**
+  String get medDoseTrackingSection;
 
   /// No description provided for @medOptionsFor.
   ///
@@ -6458,12 +6524,6 @@ abstract class AppLocalizations {
   /// **'By medicine'**
   String get medByMedicine;
 
-  /// No description provided for @medMissedAndSkipped.
-  ///
-  /// In en, this message translates to:
-  /// **'Missed and skipped'**
-  String get medMissedAndSkipped;
-
   /// No description provided for @medMissedListEmpty.
   ///
   /// In en, this message translates to:
@@ -6578,23 +6638,11 @@ abstract class AppLocalizations {
   /// **'Missed'**
   String get medStatMissed;
 
-  /// No description provided for @medStatSkipped.
-  ///
-  /// In en, this message translates to:
-  /// **'Skipped'**
-  String get medStatSkipped;
-
   /// No description provided for @medPercentTaken.
   ///
   /// In en, this message translates to:
   /// **'{percent}% of doses taken'**
   String medPercentTaken(int percent);
-
-  /// No description provided for @medSkippedMeaning.
-  ///
-  /// In en, this message translates to:
-  /// **'Skipped: you chose Skip.'**
-  String get medSkippedMeaning;
 
   /// No description provided for @medMissedMeaning.
   ///
@@ -6619,12 +6667,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show fewer'**
   String get medShowFewer;
-
-  /// No description provided for @medTapBarHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap a day to see its doses.'**
-  String get medTapBarHint;
 
   /// No description provided for @medDayDetailsHint.
   ///
@@ -6949,6 +6991,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{time} on the due date.'**
   String medUntimedAlertSetTo(String time);
+
+  /// No description provided for @medMissedByDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed, by day'**
+  String get medMissedByDay;
+
+  /// No description provided for @dhSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your medication activity · Last {days} days'**
+  String dhSubtitle(int days);
+
+  /// No description provided for @dhViewByMedicine.
+  ///
+  /// In en, this message translates to:
+  /// **'View by medicine'**
+  String get dhViewByMedicine;
+
+  /// No description provided for @dhLegendTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken (dose completed)'**
+  String get dhLegendTaken;
+
+  /// No description provided for @dhLegendMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed (dose not taken)'**
+  String get dhLegendMissed;
+
+  /// No description provided for @dhScheduledDoses.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 scheduled dose} other{{count} scheduled doses}}'**
+  String dhScheduledDoses(int count);
+
+  /// No description provided for @dhDayCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'{taken} Taken · {missed} Missed'**
+  String dhDayCounts(int taken, int missed);
+
+  /// No description provided for @dhNothingWasDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was due on this day.'**
+  String get dhNothingWasDue;
+
+  /// No description provided for @dhLastDaysParen.
+  ///
+  /// In en, this message translates to:
+  /// **'(Last {days} days)'**
+  String dhLastDaysParen(int days);
+
+  /// No description provided for @dhNoDosesDue.
+  ///
+  /// In en, this message translates to:
+  /// **'No doses due'**
+  String get dhNoDosesDue;
+
+  /// No description provided for @dhTakenOfTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{taken} of {total} doses taken ({percent}%)'**
+  String dhTakenOfTotal(int taken, int total, int percent);
 
   /// No description provided for @sumIntro.
   ///
@@ -11714,24 +11822,6 @@ abstract class AppLocalizations {
   /// **'Mark {name} at {time} as taken'**
   String todayMarkTaken(String name, String time);
 
-  /// No description provided for @todayTakenButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Taken'**
-  String get todayTakenButton;
-
-  /// No description provided for @todayMarkSkipped.
-  ///
-  /// In en, this message translates to:
-  /// **'Mark {name} at {time} as skipped'**
-  String todayMarkSkipped(String name, String time);
-
-  /// No description provided for @todaySkipButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Skip'**
-  String get todaySkipButton;
-
   /// No description provided for @todayUndoDose.
   ///
   /// In en, this message translates to:
@@ -11875,6 +11965,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'View all medicine reminders'**
   String get todayViewAllMedicinesSemantics;
+
+  /// No description provided for @todayMarkTakenButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as taken'**
+  String get todayMarkTakenButton;
 
   /// Button under free text from a document (Tamil mode only).
   ///
@@ -12181,6 +12277,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Each medicine with reminder times shows here, with how many doses were taken each week.'**
   String get trendsNoDosesMessage;
+
+  /// No description provided for @trendsNoDosesDueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No doses due yet'**
+  String get trendsNoDosesDueTitle;
+
+  /// No description provided for @trendsNoDosesDueMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your medicines appear here after their first dose is due. See your reminders under Reminders.'**
+  String get trendsNoDosesDueMessage;
+
+  /// No description provided for @trendsSeeReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'See reminders'**
+  String get trendsSeeReminders;
 
   /// No description provided for @trendsDosesEachWeek.
   ///

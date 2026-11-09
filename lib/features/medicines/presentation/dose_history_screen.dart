@@ -13,7 +13,7 @@ import '../../../l10n/l10n.dart';
 /// Days shown in a medicine's dose history.
 const doseHistoryDays = 30;
 
-/// The last 30 days of one medicine: how many doses were taken, skipped
+/// The last 30 days of one medicine: how many doses were taken
 /// or missed, and every dose by day (newest first). Facts only.
 class DoseHistoryScreen extends StatefulWidget {
   const DoseHistoryScreen({super.key, required this.plan});
@@ -85,7 +85,6 @@ class _HistoryList extends StatelessWidget {
           runSpacing: 8,
           children: [
             _CountChip(state: DoseState.taken, label: l.medDoseStatusTaken, count: counts.taken),
-            _CountChip(state: DoseState.skipped, label: l.medDoseStatusSkipped, count: counts.skipped),
             _CountChip(state: DoseState.missed, label: l.medDoseStatusMissed, count: counts.missed),
           ],
         ),

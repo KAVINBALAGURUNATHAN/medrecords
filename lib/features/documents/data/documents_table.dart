@@ -4,12 +4,20 @@ import '../../records/data/hospitals_table.dart';
 
 /// A family member whose records are kept in the app (v6). Only what the
 /// user typed: a name and an optional relation ("Me", "Mother").
+///
+/// [nameKey] (v26) is `personNameKey(name)` and UNIQUE, so two people can
+/// never share a name, even when saved at the same moment. People who
+/// already shared a name before v26 keep their rows unchanged: the oldest
+/// holds the key, the later ones have NULL (SQLite allows several NULLs in
+/// a unique index) and are listed for the user to resolve.
 @DataClassName('PersonRow')
+@TableIndex(name: 'people_name_key_idx', columns: {#nameKey}, unique: true)
 class People extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get name => text().withLength(min: 1, max: 100)();
   TextColumn get relation => text().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  TextColumn get nameKey => text().nullable()();
 }
 
 /// Schema v10 (v9 + indexes). Any change here needs a

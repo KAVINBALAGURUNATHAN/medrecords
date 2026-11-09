@@ -3,26 +3,31 @@ import 'dose_time.dart';
 import 'medication_plan.dart';
 
 /// What the user recorded for a planned dose. Persisted by [dbValue].
-/// [missed] is never written by this version (see [DoseSchedule]); it is
-/// read back if a row has it.
+/// Only two statuses: [taken] (marked by the user) and [missed]. [missed]
+/// is never written by this version (see [DoseSchedule]); it is read back if
+/// a row has it.
+///
+/// "Skipped" was removed (2026-11): it is never written again. Rows saved
+/// by older versions keep 'skipped' in the database (no migration, nothing
+/// deleted) and are READ as [missed]: a skipped dose was not taken. Any
+/// other unknown value also reads as [missed], so old rows never crash.
 enum DoseStatus {
   taken('taken'),
-  skipped('skipped'),
   missed('missed');
 
   const DoseStatus(this.dbValue);
 
   final String dbValue;
 
-  /// "Taken" / "Skipped" / "Missed" in the app's language.
+  /// "Taken" / "Missed" in the app's language.
   String get label => labelIn(currentL10n);
 
   String labelIn(AppLocalizations l) => switch (this) {
         taken => l.medDoseStatusTaken,
-        skipped => l.medDoseStatusSkipped,
         missed => l.medDoseStatusMissed,
       };
 
+  /// The legacy 'skipped' (and anything unknown) reads as [missed].
   static DoseStatus fromDb(String value) =>
       values.firstWhere((s) => s.dbValue == value, orElse: () => DoseStatus.missed);
 }
@@ -55,10 +60,7 @@ enum DoseState {
   /// Marked taken.
   taken,
 
-  /// Marked skipped.
-  skipped,
-
-  /// Not marked, and its grace window has passed.
+  /// Not marked within its grace window (or an old "skipped" row).
   missed,
 
   /// Not marked yet; its time has not come, or it is within the grace window.
@@ -77,8 +79,6 @@ class PlannedDose {
     switch (entry?.status) {
       case DoseStatus.taken:
         return DoseState.taken;
-      case DoseStatus.skipped:
-        return DoseState.skipped;
       case DoseStatus.missed:
         return DoseState.missed;
       case null:
@@ -119,14 +119,13 @@ enum DayPart {
 
 /// "Taken 12 of 14" style counts.
 class DoseCounts {
-  const DoseCounts({this.taken = 0, this.skipped = 0, this.missed = 0});
+  const DoseCounts({this.taken = 0, this.missed = 0});
 
   final int taken;
-  final int skipped;
   final int missed;
 
-  /// Doses whose outcome is known (taken, skipped or missed).
-  int get total => taken + skipped + missed;
+  /// Doses whose outcome is known (taken or missed).
+  int get total => taken + missed;
 
   bool get isEmpty => total == 0;
 }
@@ -239,23 +238,21 @@ abstract final class DoseSchedule {
     return out;
   }
 
-  /// Taken / skipped / missed among [doses] at [now]. Doses still due are
-  /// not counted.
+  /// Taken / missed among [doses] at [now]. Doses still due are not
+  /// counted.
   static DoseCounts countsOf(Iterable<PlannedDose> doses, DateTime now) {
-    var taken = 0, skipped = 0, missed = 0;
+    var taken = 0, missed = 0;
     for (final d in doses) {
       switch (d.stateAt(now)) {
         case DoseState.taken:
           taken++;
-        case DoseState.skipped:
-          skipped++;
         case DoseState.missed:
           missed++;
         case DoseState.due:
           break;
       }
     }
-    return DoseCounts(taken: taken, skipped: skipped, missed: missed);
+    return DoseCounts(taken: taken, missed: missed);
   }
 
   static Map<(int, DateTime), DoseEntry> index(List<DoseEntry> entries) =>

@@ -152,7 +152,7 @@ class _StaggerItemState extends State<StaggerItem> with SingleTickerProviderStat
   }
 }
 
-/// Cross-fades a status change (Taken / Skipped / Undo) with a 4px slide,
+/// Cross-fades a status change (Mark as taken / Undo) with a 4px slide,
 /// 180ms. With reduced motion: a short fade only.
 class StatusSwitcher extends StatelessWidget {
   const StatusSwitcher({super.key, required this.child});

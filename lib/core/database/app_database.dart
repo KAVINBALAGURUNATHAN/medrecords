@@ -17,6 +17,7 @@ import '../../features/medicines/data/medicines_tables.dart';
 import '../../features/records/data/hospitals_table.dart';
 import '../../features/records/domain/hospital_name.dart';
 import '../../features/documents/domain/hospital_identifiers.dart';
+import '../../features/people/domain/person_name_key.dart';
 import '../../features/processing/data/debug_tables.dart';
 import 'app_database.steps.dart';
 
@@ -65,7 +66,7 @@ class AppDatabase extends _$AppDatabase {
   /// Bump this and add a step in [migration] for every schema change.
   /// Then run: dart run drift_dev make-migrations
   @override
-  int get schemaVersion => 25;
+  int get schemaVersion => 26;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -318,6 +319,23 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(schema.reminders, schema.reminders.sourcePage);
             await m.addColumn(schema.appointments, schema.appointments.sourceFindingId);
             await m.addColumn(schema.appointments, schema.appointments.sourcePage);
+          },
+          from25To26: (m, schema) async {
+            // Unique family-member names (v26): a new nullable name_key with
+            // a UNIQUE index. No name, id or link changes. For each key the
+            // OLDEST person gets it; people who already shared a name keep
+            // NULL (allowed several times by SQLite's unique index) and are
+            // listed for the user to resolve, never merged or deleted.
+            await m.addColumn(schema.people, schema.people.nameKey);
+            final rows = await customSelect('SELECT id, name FROM people ORDER BY id').get();
+            final taken = <String>{};
+            for (final r in rows) {
+              final key = personNameKey(r.read<String>('name'));
+              if (key.isEmpty || !taken.add(key)) continue;
+              await customUpdate('UPDATE people SET name_key = ? WHERE id = ?',
+                  variables: [Variable.withString(key), Variable.withInt(r.read<int>('id'))]);
+            }
+            await m.createIndex(schema.peopleNameKeyIdx);
           },
         ),
         beforeOpen: (details) async {

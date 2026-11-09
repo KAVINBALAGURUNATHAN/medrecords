@@ -107,9 +107,9 @@ class Reminders extends Table {
   IntColumn get sourcePage => integer().nullable()();
 }
 
-/// What happened to one planned dose (v13): the user marked it taken or
-/// skipped, in the app or from the notification. One row per plan and
-/// planned time. "Missed" is not written by the app: a dose without a row
+/// What happened to one planned dose (v13): the user marked it taken (or,
+/// in older versions, skipped), in the app or from the notification. One
+/// row per plan and planned time. "Missed" is not written by the app: a dose without a row
 /// is shown as missed once its grace window has passed (worked out when
 /// read, see DoseSchedule). The column also accepts 'missed' so a later
 /// version could store it explicitly.
@@ -133,7 +133,9 @@ class DoseLog extends Table {
   /// The planned date and time of the dose (local wall-clock time).
   DateTimeColumn get scheduledAt => dateTime()();
 
-  /// 'taken' | 'skipped' | 'missed'.
+  /// 'taken' | 'missed'. 'skipped' is still allowed by the column check
+  /// (rows saved by older versions; no migration) but is never written
+  /// again and is read as missed (see DoseStatus.fromDb).
   // ignore: recursive_getters
   TextColumn get status => text().check(status.isIn(const ['taken', 'skipped', 'missed']))();
 

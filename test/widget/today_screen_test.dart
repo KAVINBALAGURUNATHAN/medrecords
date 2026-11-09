@@ -123,7 +123,7 @@ Finder _doseRow(int planId, int hour, [int minute = 0]) => find.byKey(ValueKey('
 Finder _inRow(int planId, int hour, String text, [int minute = 0]) =>
     find.descendant(of: _doseRow(planId, hour, minute), matching: find.text(text));
 
-/// Taps a dose row: opens its Taken / Skip / Undo sheet.
+/// Taps a dose row: opens its Mark as taken / Undo sheet.
 Future<void> _openDose(WidgetTester tester, int planId, int hour, [int minute = 0]) async {
   final row = _doseRow(planId, hour, minute);
   await tester.ensureVisible(row);
@@ -290,7 +290,7 @@ void main() {
           id: 1,
           planId: 1,
           scheduledAt: DateTime(2026, 10, 1, 21),
-          status: DoseStatus.skipped,
+          status: DoseStatus.fromDb('skipped'),
           actedAt: DateTime(2026, 10, 1, 21, 5),
         ),
         DoseEntry(
@@ -334,7 +334,7 @@ void main() {
     expect(find.descendant(of: _doseRow(1, 21), matching: find.byIcon(AppIcons.schedule)), findsOneWidget);
     // Amount and instructions from the plan.
     expect(find.text('1 tablet • After food'), findsNWidgets(2));
-    expect(find.text('Skipped'), findsNothing, reason: "yesterday's dose is not today's");
+    expect(find.text('Skipped'), findsNothing, reason: 'no Skipped status any more');
     expect(find.text('No medicine reminders scheduled for today.'), findsNothing);
     expect(find.bySemanticsLabel(RegExp(r'^Synthetol.*, 1 tablet • After food, 9:00 PM, Pending$')), findsOneWidget);
     // The next appointment is the future one, not the past one.
@@ -431,16 +431,18 @@ void main() {
     }
   });
 
-  testWidgets('tapping a dose opens Taken / Skip / Undo; marking it persists and updates the pill', (tester) async {
+  testWidgets('a due dose: Mark as taken (no Skip); taken shows a Taken chip with Undo; Undo makes it pending',
+      (tester) async {
     final env = await _pump(tester, docs: sample, plans: [
       _plan(1, 'Synthetol 500 mg', const [DoseTime(8, 0), DoseTime(21, 0)], personId: 1),
     ]);
-    expect(find.widgetWithText(FilledButton, 'Taken'), findsNothing, reason: 'actions are in the sheet');
+    expect(find.widgetWithText(FilledButton, 'Mark as taken'), findsNothing, reason: 'actions are in the sheet');
     await _openDose(tester, 1, 8);
-    final taken = find.descendant(of: _sheet, matching: find.widgetWithText(FilledButton, 'Taken'));
+    final taken = find.descendant(of: _sheet, matching: find.widgetWithText(FilledButton, 'Mark as taken'));
     expect(taken, findsOneWidget);
     expect(tester.getSize(taken).height, greaterThanOrEqualTo(56));
-    expect(tester.getSize(find.widgetWithText(OutlinedButton, 'Skip')).height, greaterThanOrEqualTo(56));
+    expect(find.text('Skip'), findsNothing);
+    expect(find.textContaining('kip'), findsNothing, reason: 'no Skip anywhere in the dose sheet');
     expect(find.bySemanticsLabel(RegExp(r'^Mark .*Synthetol.* at 8:00 AM as taken$')), findsOneWidget);
 
     await tester.tap(taken);
@@ -450,37 +452,41 @@ void main() {
     expect(env.doses.entries.single.scheduledAt, DateTime(2026, 10, 2, 8));
     expect(_inRow(1, 8, 'Taken'), findsOneWidget);
 
+    // Taken: a status chip (not a button) and Undo on the day.
     await _openDose(tester, 1, 8);
-    expect(find.descendant(of: _sheet, matching: find.text('Taken 9:00 AM')), findsOneWidget);
+    final chip = find.descendant(of: _sheet, matching: find.byKey(const ValueKey('doseStatusChip-taken')));
+    expect(chip, findsOneWidget);
+    expect(find.descendant(of: chip, matching: find.byType(InkWell)), findsNothing);
+    expect(find.descendant(of: _sheet, matching: find.widgetWithText(FilledButton, 'Mark as taken')), findsNothing);
     await tester.tap(find.widgetWithText(OutlinedButton, 'Undo'));
     await tester.pumpAndSettle();
     expect(env.doses.entries, isEmpty);
     expect(_inRow(1, 8, 'Pending'), findsOneWidget);
-
-    await _openDose(tester, 1, 21);
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Skip'));
-    await tester.pumpAndSettle();
-    expect(env.doses.entries.single.status, DoseStatus.skipped);
-    expect(env.doses.entries.single.scheduledAt, DateTime(2026, 10, 2, 21));
-    expect(_inRow(1, 21, 'Skipped'), findsOneWidget);
-    expect(find.descendant(of: _doseRow(1, 21), matching: find.byIcon(AppIcons.skipCircle)), findsOneWidget);
   });
 
-  testWidgets('a dose not marked within 2 hours shows a Missed pill (words + icon)', (tester) async {
+  testWidgets('not marked within 2 hours: a Missed chip, and nothing to tap (no late Taken, no Skip)', (tester) async {
     setTestToday(DateTime(2026, 10, 2, 10, 30));
-    await _pump(tester, docs: sample, plans: [_plan(1, 'Synthetol 500 mg', const [DoseTime(8, 0)], personId: 1)]);
+    final env = await _pump(tester, docs: sample, plans: [_plan(1, 'Synthetol 500 mg', const [DoseTime(8, 0)], personId: 1)]);
     expect(_inRow(1, 8, 'Missed'), findsOneWidget);
     expect(find.descendant(of: _doseRow(1, 8), matching: find.byIcon(AppIcons.schedule)), findsOneWidget);
-    // It can still be marked.
+    // A status, not a button: tapping the row opens nothing.
     await _openDose(tester, 1, 8);
-    expect(find.descendant(of: _sheet, matching: find.widgetWithText(FilledButton, 'Taken')), findsOneWidget);
+    expect(_sheet, findsNothing);
+    expect(find.widgetWithText(FilledButton, 'Mark as taken'), findsNothing);
+    expect(env.doses.entries, isEmpty, reason: 'missed is derived, never written');
+    expect(
+      tester.getSemantics(_doseRow(1, 8)),
+      isSemantics(isButton: false),
+      reason: 'screen readers do not announce it as a button',
+    );
   });
 
   testWidgets('adherence line for the last 7 days, in plain words', (tester) async {
     final entries = [
       for (var day = 26; day <= 30; day++)
         DoseEntry(id: day, planId: 1, scheduledAt: DateTime(2026, 9, day, 8), status: DoseStatus.taken),
-      DoseEntry(id: 40, planId: 1, scheduledAt: DateTime(2026, 10, 1, 8), status: DoseStatus.skipped),
+      // Saved as 'skipped' by an older version: counted as not taken.
+      DoseEntry(id: 40, planId: 1, scheduledAt: DateTime(2026, 10, 1, 8), status: DoseStatus.fromDb('skipped')),
     ];
     await _pump(tester, docs: sample, plans: [_plan(1, 'Synthetol 500 mg', const [DoseTime(8, 0)], personId: 1)], entries: entries);
     expect(find.text('5 of 6 doses taken in the last 7 days'), findsOneWidget);
@@ -823,7 +829,7 @@ void main() {
         expect(tester.takeException(), isNull);
         await _openDose(tester, 1, 8);
         expect(tester.takeException(), isNull);
-        expect(find.descendant(of: _sheet, matching: find.widgetWithText(FilledButton, l.todayTakenButton)),
+        expect(find.descendant(of: _sheet, matching: find.widgetWithText(FilledButton, l.todayMarkTakenButton)),
             findsOneWidget);
       });
     }
@@ -855,8 +861,7 @@ void main() {
     expect(find.text('Today’s Medicine Reminders'), findsOneWidget);
     await _openDose(tester, 1, 20);
     expect(tester.takeException(), isNull);
-    expect(tester.getSize(find.widgetWithText(FilledButton, 'Taken')).height, greaterThanOrEqualTo(56));
-    expect(tester.getSize(find.widgetWithText(OutlinedButton, 'Skip')).height, greaterThanOrEqualTo(56));
+    expect(tester.getSize(find.widgetWithText(FilledButton, 'Mark as taken')).height, greaterThanOrEqualTo(56));
     await tester.tapAt(const Offset(10, 10));
     await tester.pumpAndSettle();
     await switchPerson(tester, 'Amma');
@@ -864,13 +869,37 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  for (final width in const [360.0, 411.0]) {
+    testWidgets('${width.toInt()}dp: four tabs spread evenly (no Health) and each one opens', (tester) async {
+      await _pump(tester, home: const HomeShell(), docs: sample, size: Size(width, 900));
+      final bar = find.byType(AppNavigationBar);
+      final tabs = find.descendant(of: bar, matching: find.byType(InkResponse));
+      expect(tabs, findsNWidgets(4));
+      final widths = [for (var i = 0; i < 4; i++) tester.getSize(tabs.at(i)).width];
+      for (final w in widths) {
+        expect(w, moreOrLessEquals(widths.first, epsilon: 0.5), reason: 'equal widths: $widths');
+      }
+      final barRect = tester.getRect(bar);
+      expect(tester.getRect(tabs.first).left - barRect.left,
+          moreOrLessEquals(barRect.right - tester.getRect(tabs.last).right, epsilon: 0.5),
+          reason: 'centred: same margin on both sides');
+      for (var i = 0; i < 4; i++) {
+        await tester.tap(tabs.at(i));
+        await tester.pumpAndSettle();
+        expect(tester.widget<AppNavigationBar>(bar).selectedIndex, i);
+        expect(tester.takeException(), isNull, reason: 'tab $i');
+      }
+    });
+  }
+
   testWidgets('Today is the first tab; a notification tap switches back to it', (tester) async {
     final actions = DoseActionHandler(log: FakeDoseLogRepository(), pending: PendingDoseActionStore(MemorySecretStore()));
     addTearDown(actions.dispose);
     await _pump(tester, home: const HomeShell(), docs: sample, actions: actions);
     final bar = find.byType(AppNavigationBar);
     final labels = [for (final d in tester.widget<AppNavigationBar>(bar).destinations) d.label];
-    expect(labels, ['Today', 'Records', 'Reminders', 'Health', 'More']);
+    expect(labels, ['Today', 'Records', 'Reminders', 'More']);
+    expect(labels, isNot(contains('Health')));
     expect(find.byType(TodayScreen), findsOneWidget);
 
     await tester.tap(find.descendant(of: bar, matching: find.text('Records')));
@@ -897,13 +926,14 @@ void main() {
       entries: [
         DoseEntry(id: 1, planId: 1, scheduledAt: DateTime(2026, 9, 29, 8), status: DoseStatus.taken,
             actedAt: DateTime(2026, 9, 29, 8, 10)),
-        DoseEntry(id: 2, planId: 1, scheduledAt: DateTime(2026, 9, 30, 8), status: DoseStatus.skipped),
+        // Saved as 'skipped' by an older version: read as missed.
+        DoseEntry(id: 2, planId: 1, scheduledAt: DateTime(2026, 9, 30, 8), status: DoseStatus.fromDb('skipped')),
         // 1 Oct: not marked -> missed. 2 Oct 08:00: still due (not listed).
       ],
     );
     expect(find.text('Taken: 1'), findsOneWidget);
-    expect(find.text('Skipped: 1'), findsOneWidget);
-    expect(find.text('Missed: 1'), findsOneWidget);
+    expect(find.textContaining('Skipped'), findsNothing);
+    expect(find.text('Missed: 2'), findsOneWidget);
     expect(find.text('1 of 3 doses taken in the last 30 days'), findsOneWidget);
     expect(find.text('Taken 8:10 AM'), findsOneWidget);
     expect(find.text('Yesterday, 1 October 2026'), findsOneWidget);

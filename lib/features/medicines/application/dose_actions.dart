@@ -14,18 +14,18 @@ import '../domain/dose_log_repository.dart';
 import '../domain/medicines_repository.dart';
 import '../domain/notification_plan.dart';
 
-/// Action button ids on dose notifications.
+/// Action button ids on dose notifications. Only "Taken": a dose not marked
+/// taken within the grace window counts as missed (no Skip any more). A
+/// "dose_skip" tap from a notification shown by an older version is
+/// ignored: nothing is written, and the dose becomes missed on its own.
 abstract final class DoseNotificationActions {
   static const taken = 'dose_taken';
-  static const skip = 'dose_skip';
 
-  /// Button texts in the app's language when the notifications are set up.
+  /// Button text in the app's language when the notifications are set up.
   static String get takenLabel => currentL10n.medNotifActionTaken;
-  static String get skipLabel => currentL10n.medNotifActionSkip;
 
   static DoseStatus? statusFor(String? actionId) => switch (actionId) {
         taken => DoseStatus.taken,
-        skip => DoseStatus.skipped,
         _ => null,
       };
 }
@@ -41,7 +41,7 @@ abstract final class ReminderNotificationActions {
   static String get snoozeLabel => currentL10n.medNotifActionSnooze;
 }
 
-/// A Taken / Skip tap (or a reminder's "Snooze 1 hour") that could not be
+/// A Taken tap (or a reminder's "Snooze 1 hour") that could not be
 /// written to the database yet.
 class PendingDoseAction {
   const PendingDoseAction({required this.payload, required DoseStatus this.status, required this.actedAt});
@@ -53,7 +53,7 @@ class PendingDoseAction {
 
   final String payload;
 
-  /// Taken / Skipped; null for a reminder snooze.
+  /// Taken; null for a reminder snooze.
   final DoseStatus? status;
   final DateTime actedAt;
 
@@ -71,11 +71,15 @@ class PendingDoseAction {
     if (p is! String || s is! String || a is! int) return null;
     final at = DateTime.fromMillisecondsSinceEpoch(a);
     if (s == _snoozeValue) return PendingDoseAction.snooze(payload: p, actedAt: at);
-    return PendingDoseAction(payload: p, status: DoseStatus.fromDb(s), actedAt: at);
+    // Only a stored Taken tap is applied. A Skip tap kept by an older
+    // version (or anything unknown) is dropped: nothing is written, and the
+    // dose is counted as missed once its grace window has passed.
+    if (s != DoseStatus.taken.dbValue) return null;
+    return PendingDoseAction(payload: p, status: DoseStatus.taken, actedAt: at);
   }
 }
 
-/// Taken / Skip taps from notifications received while the app was not
+/// Taken taps from notifications received while the app was not
 /// running, kept until the app next opens.
 ///
 /// Why not write to the database from the background: the database is
@@ -85,7 +89,7 @@ class PendingDoseAction {
 /// library and careful locking against the running app. Instead the tap is
 /// stored here, in the OS secure store (Android Keystore / iOS Keychain,
 /// readable after first unlock), and applied when the app opens or comes
-/// back to the foreground. Only the plan id, the dose time, Taken/Skip and
+/// back to the foreground. Only the plan id, the dose time, Taken and
 /// when it was tapped are stored; no names.
 class PendingDoseActionStore {
   PendingDoseActionStore(this._store);
@@ -140,7 +144,7 @@ class PendingDoseActionStore {
 /// background handler ([IsolateNameServer]; same process, other isolate).
 const doseActionsPortName = 'medrecords.dose_actions';
 
-/// Taken / Skip tapped on a dose notification, handled in the plugin's
+/// Taken tapped on a dose notification, handled in the plugin's
 /// background isolate (also used while the app is open: buttons that do
 /// not open the app always go to the background isolate). Stores the tap
 /// in [store], then asks the running app, if any, to apply it now
@@ -202,7 +206,7 @@ Future<bool> recordDoseFromNotification(
 }
 
 /// Handles taps on notifications in the running app:
-/// - Taken / Skip: written to the dose log straight away.
+/// - Taken: written to the dose log straight away.
 /// - Tapping the notification itself: asks the home screen to show Today
 ///   ([openTodayRequests]).
 /// - Taps stored by the background handler: applied by [replayPending]
@@ -249,7 +253,7 @@ class DoseActionHandler {
     }
   }
 
-  /// Applies Taken / Skip taps made while the app was closed. Safe to call
+  /// Applies Taken taps made while the app was closed. Safe to call
   /// often; calls never overlap.
   ///
   /// A call made while a replay is running runs it once more afterwards, so

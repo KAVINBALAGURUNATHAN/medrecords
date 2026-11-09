@@ -175,8 +175,8 @@ Future<void> main() async {
   // them itself after a reboot (boot receiver in AndroidManifest.xml).
   final medicines = DriftMedicinesRepository(database);
   final appointments = DriftAppointmentRepository(database);
-  // Taken / Skipped doses (Today screen, notification buttons). Taps on
-  // Taken / Skip made while the app was closed are kept in the OS secure
+  // Taken doses (Today screen, notification button). Taps on
+  // Taken taps made while the app was closed are kept in the OS secure
   // store and applied when the app opens (see PendingDoseActionStore).
   final doseLog = DriftDoseLogRepository(database);
   final doseActions = DoseActionHandler(
@@ -185,7 +185,7 @@ Future<void> main() async {
     // "Snooze 1 hour" on reminder notifications.
     reminders: medicines,
   );
-  // Taken / Skip tapped in the notification shade while the app is running
+  // Taken tapped in the notification shade while the app is running
   // is applied straight away (the tap is handled in another isolate).
   if (Platform.isAndroid || Platform.isIOS) doseActions.listenForBackgroundTaps();
   final notificationsAvailable = Platform.isAndroid || Platform.isIOS;
@@ -222,7 +222,7 @@ Future<void> main() async {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       sync.start();
       // Started by tapping a notification: Today is already the first tab;
-      // a Taken / Skip that opened the app is recorded.
+      // a Taken tap that opened the app is recorded.
       unawaited(
         gateway!.launchResponse().then((r) {
           if (r != null && r.actionId != null) return doseActions.handle(actionId: r.actionId, payload: r.payload);

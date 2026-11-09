@@ -8,6 +8,7 @@ import 'package:medrecords/core/storage/local_document_file_store.dart';
 import 'package:medrecords/features/documents/data/drift_document_repository.dart';
 import 'package:medrecords/features/documents/domain/document_type.dart';
 import 'package:medrecords/features/documents/domain/medical_document.dart';
+import 'package:medrecords/features/people/domain/person_name_key.dart';
 import 'package:medrecords/features/people/application/owner_backfill.dart';
 import 'package:medrecords/features/people/data/drift_person_repository.dart';
 import 'package:medrecords/features/people/domain/patient_identity.dart';
@@ -175,8 +176,9 @@ void main() {
       final kavinDocs = await documents.watchSummaries(person: PersonFilter.person(kavin.id)).first;
       expect(kavinDocs.map((d) => d.personId).toSet(), {kavin.id});
 
-      // A second member with the same name later: nothing is moved again.
-      await people.add(name: 'Testa');
+      // A second member with the same name is refused (v26: names are
+      // unique), and nothing is moved again.
+      await expectLater(people.add(name: 'Testa'), throwsA(isA<DuplicatePersonNameException>()));
       await pumpEventQueue();
       await backfill.idle;
       expect(await owner(early.id), testa.id);

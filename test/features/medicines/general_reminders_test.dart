@@ -325,7 +325,7 @@ void main() {
       expect(log.entries.single.scheduledAt, DateTime(2026, 10, 20, 8));
     });
 
-    test('a stored snooze survives JSON and Taken / Skip entries keep their status', () {
+    test('a stored snooze survives JSON and Taken entries keep their status', () {
       final snooze = PendingDoseAction.fromJson(
         PendingDoseAction.snooze(payload: 'reminder:2', actedAt: now).toJson(),
       )!;

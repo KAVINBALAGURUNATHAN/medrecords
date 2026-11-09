@@ -10,11 +10,11 @@ import '../../people/presentation/active_person_widgets.dart';
 import '../domain/dose_log.dart';
 import '../domain/medication_plan.dart';
 import '../domain/reminder.dart';
-import 'findings_review.dart';
 import 'medicines_tab.dart';
+import 'reminder_flows.dart' show addMedicineByHand;
 import 'reminders_tab.dart';
 import '../../../l10n/l10n.dart';
-import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/app_theme.dart';
 
 /// True when a plan / reminder owned by [personId] is shown for [filter].
 bool personFilterMatches(PersonFilter filter, int? personId) {
@@ -92,18 +92,55 @@ class _MedicinesScreenState extends State<MedicinesScreen> with ActivePersonStat
     return DefaultTabController(
       length: 2,
       initialIndex: widget.initialTab,
-      child: Scaffold(
+      child: Builder(builder: _buildScaffold),
+    );
+  }
+
+  Widget _buildScaffold(BuildContext context) {
+    final l = context.l10n;
+    final tabs = DefaultTabController.of(context);
+    return StreamBuilder<List<Person>>(
+      stream: _people,
+      builder: (context, titlePeopleSnap) => Scaffold(
+        // "Reminders" with whose reminders on the same row.
         appBar: AppBar(
-          title: Text(context.l10n.medRemindersTab),
-          bottom: TabBar(
-            tabs: [
-              Tab(icon: const Icon(AppIcons.medication), text: context.l10n.medMedicinesTitle, iconMargin: const EdgeInsets.only(bottom: 2)),
-              Tab(icon: const Icon(AppIcons.alarm), text: context.l10n.medRemindersViewGeneral, iconMargin: const EdgeInsets.only(bottom: 2)),
+          titleSpacing: AppSpacing.lg,
+          title: Row(
+            children: [
+              Expanded(child: Text(l.medRemindersTab, maxLines: 1, overflow: TextOverflow.ellipsis)),
+              if (_people != null && titlePeopleSnap.hasData)
+                Flexible(
+                  flex: 2,
+                  child: ActivePersonBar(
+                    key: const ValueKey('remindersPersonChip'),
+                    compact: true,
+                    // The app bar leaves 16dp; the pill lines up with the
+                    // other tabs' 20dp screen edge.
+                    padding: const EdgeInsetsDirectional.only(end: AppSpacing.screen - AppSpacing.lg),
+                    people: titlePeopleSnap.data!,
+                    selected: _person,
+                    onSelected: (p) => _person = p,
+                  ),
+                ),
             ],
           ),
         ),
-        body: StreamBuilder<List<Person>>(
-          stream: _people,
+        // "Add a medicine" on the Medicines tab only (the General tab has
+        // its own add action).
+        floatingActionButton: AnimatedBuilder(
+          animation: tabs,
+          builder: (context, _) => tabs.index == 0
+              ? FloatingActionButton.extended(
+                  key: const ValueKey('addMedicineFab'),
+                  onPressed: () => addMedicineByHand(context, personId: _person.personId),
+                  icon: const Icon(AppIcons.add),
+                  label: Text(l.medAddMedicine),
+                )
+              : const SizedBox.shrink(),
+        ),
+        // One subscription to the family list (above); the body reuses it.
+        body: _WithSnapshot<List<Person>>(
+          snapshot: titlePeopleSnap,
           builder: (context, peopleSnap) => StreamBuilder<List<MedicalDocument>>(
             stream: _documentsOf(_person),
             builder: (context, docsSnap) => StreamBuilder<List<MedicationPlan>>(
@@ -127,14 +164,7 @@ class _MedicinesScreenState extends State<MedicinesScreen> with ActivePersonStat
                     builder: (context, dosesSnap) => Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        if (people != null)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 8),
-                            child: ActivePersonBar(people: people, selected: _person, onSelected: (p) => _person = p),
-                          ),
-                        // What the reading found in documents, to check
-                        // before anything is set up (never automatic).
-                        FindingsReviewBanner(person: _person),
+                        const _SectionTabs(),
                         Expanded(
                           child: TabBarView(
                             children: [
@@ -144,6 +174,8 @@ class _MedicinesScreenState extends State<MedicinesScreen> with ActivePersonStat
                                 plans: plans.where((p) => personFilterMatches(_person, p.personId)).toList(),
                                 allPlans: plans,
                                 doses: dosesSnap.data,
+                                dosesFailed: dosesSnap.hasError,
+                                people: people ?? const [],
                               ),
                               RemindersTab(
                                 person: _person,
@@ -164,4 +196,69 @@ class _MedicinesScreenState extends State<MedicinesScreen> with ActivePersonStat
       ),
     );
   }
+}
+
+/// Medicines / General: a segmented control with the selected tab filled
+/// in the app's blue, so which one is open is always clear.
+class _SectionTabs extends StatelessWidget {
+  const _SectionTabs();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xs, AppSpacing.lg, 0),
+      child: Container(
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(
+          color: AppColors.lightBlue,
+          borderRadius: BorderRadius.circular(AppTheme.radius),
+        ),
+        child: TabBar(
+          indicatorSize: TabBarIndicatorSize.tab,
+          dividerColor: Colors.transparent,
+          indicator: BoxDecoration(
+            color: AppColors.primary,
+            borderRadius: BorderRadius.circular(AppTheme.radius - 4),
+          ),
+          labelColor: Colors.white,
+          unselectedLabelColor: AppColors.primary,
+          labelStyle: Theme.of(context).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
+          tabs: [
+            Tab(height: 44, child: _TabLabel(icon: AppIcons.medication, text: l.medMedicinesTitle)),
+            Tab(height: 44, child: _TabLabel(icon: AppIcons.alarm, text: l.medRemindersViewGeneral)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TabLabel extends StatelessWidget {
+  const _TabLabel({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, size: 20),
+          const SizedBox(width: 6),
+          Flexible(child: Text(text, overflow: TextOverflow.ellipsis)),
+        ],
+      );
+}
+
+/// Hands an already-listened [snapshot] to [builder] (a stream can only be
+/// listened to once; the title row and the body share the family list).
+class _WithSnapshot<T> extends StatelessWidget {
+  const _WithSnapshot({required this.snapshot, required this.builder});
+
+  final AsyncSnapshot<T> snapshot;
+  final Widget Function(BuildContext context, AsyncSnapshot<T> snapshot) builder;
+
+  @override
+  Widget build(BuildContext context) => builder(context, snapshot);
 }

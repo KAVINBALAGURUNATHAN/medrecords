@@ -55,6 +55,9 @@
   "trendsDoseHistoryLoadError": "Unable to load the dose history.",
   "trendsNoDosesTitle": "No doses to show yet",
   "trendsNoDosesMessage": "Each medicine with reminder times shows here, with how many doses were taken each week.",
+  "trendsNoDosesDueTitle": "No doses due yet",
+  "trendsNoDosesDueMessage": "Your medicines appear here after their first dose is due. See your reminders under Reminders.",
+  "trendsSeeReminders": "See reminders",
   "trendsDosesEachWeek": "Doses taken each week (Monday to Sunday)",
   "trendsWeeksFootnote": "Weeks with no doses due are left out. A dose not marked within {hours} hours of its time counts as missed.",
   "@trendsWeeksFootnote": {

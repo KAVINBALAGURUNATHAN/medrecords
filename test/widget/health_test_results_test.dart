@@ -10,6 +10,7 @@ import 'package:medrecords/features/documents/presentation/document_details_scre
 import 'package:medrecords/features/medicines/domain/dose_log.dart';
 import 'package:medrecords/features/medicines/domain/dose_time.dart';
 import 'package:medrecords/features/medicines/domain/medication_plan.dart';
+import 'package:medrecords/features/medicines/presentation/medicines_screen.dart';
 import 'package:medrecords/features/people/domain/person.dart';
 import 'package:medrecords/features/records/domain/hospital.dart';
 import 'package:medrecords/features/trends/presentation/health_insights_widgets.dart';
@@ -219,7 +220,7 @@ void main() {
   testWidgets('Latest results: one compact row per test: name, latest value and date, count', (tester) async {
     await _pump(tester);
     expect(find.descendant(of: find.byType(AppBar), matching: find.text('Health')), findsOneWidget,
-        reason: 'the screen is called Health, like its tab');
+        reason: 'the screen is called Health (opened from records; no longer a tab)');
     expect(find.text('Health Insights'), findsOneWidget, reason: 'tab renamed');
     // No per-report cards any more: Records shows whole reports.
     expect(find.text('All test results'), findsNothing);
@@ -564,6 +565,27 @@ void main() {
     await _tap(tester, find.text('Medicines taken'));
     expect(find.text('No doses to show yet'), findsOneWidget);
     expect(find.text('Hemoglobin'), findsNothing);
+  });
+
+  testWidgets('Medicines taken: a reminder whose first dose is not due yet says so and links to Reminders', (tester) async {
+    setTestToday(DateTime(2026, 10, 2, 9));
+    final plans = [
+      MedicationPlan(
+        id: 1,
+        personId: 1,
+        medicineName: 'Test tablet',
+        startDate: DateTime(2026, 10, 2),
+        times: const [DoseTime(21, 0)],
+        createdAt: DateTime(2026, 10, 2),
+      ),
+    ];
+    await _pump(tester, plans: plans);
+    await _tap(tester, find.text('Medicines taken'));
+    expect(find.text('No doses to show yet'), findsNothing);
+    expect(find.text('No doses due yet'), findsOneWidget);
+    expect(find.textContaining('Your medicines appear here after their first dose is due'), findsOneWidget);
+    await _tap(tester, find.byKey(const ValueKey('trendsSeeReminders')));
+    expect(find.byType(MedicinesScreen), findsOneWidget);
   });
 
   testWidgets('Medicines taken: instructions as saved and a link to the source record; never "currently taking"',

@@ -10,7 +10,8 @@ import '../../medicines/domain/dose_trends.dart';
 import '../../medicines/domain/medication_plan.dart';
 import '../../medicines/presentation/dose_trend_widgets.dart';
 import '../../medicines/presentation/dose_widgets.dart';
-import '../../medicines/presentation/medicines_screen.dart' show personFilterMatches;
+import '../../../core/widgets/buttons.dart';
+import '../../medicines/presentation/medicines_screen.dart' show MedicinesScreen, personFilterMatches;
 import '../../people/domain/person.dart';
 import '../../people/presentation/active_person_widgets.dart';
 import '../../../l10n/l10n.dart';
@@ -81,6 +82,10 @@ class _MedicinesTakenViewState extends State<MedicinesTakenView> with ActivePers
                   if (DoseTrends.weeks([p], entries, now, weeks: medicineTrendWeeks) case final w when w.isNotEmpty)
                     (p, w),
             ];
+            // Reminders already set up whose first dose isn't due yet (or
+            // only-when-needed ones, which have no doses to count): say so,
+            // and point to where the reminders are.
+            final hasReminders = plans.any((p) => p.active && personFilterMatches(_person, p.personId));
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -92,9 +97,19 @@ class _MedicinesTakenViewState extends State<MedicinesTakenView> with ActivePers
                 Expanded(
                   child: rows.isEmpty
                       ? EmptyState(
+                          key: ValueKey(hasReminders ? 'trendsNoDosesYet' : 'trendsNoDoses'),
                           icon: AppIcons.medication,
-                          title: context.l10n.trendsNoDosesTitle,
-                          message: context.l10n.trendsNoDosesMessage,
+                          title: hasReminders ? context.l10n.trendsNoDosesDueTitle : context.l10n.trendsNoDosesTitle,
+                          message: hasReminders ? context.l10n.trendsNoDosesDueMessage : context.l10n.trendsNoDosesMessage,
+                          action: hasReminders
+                              ? SecondaryButton(
+                                  key: const ValueKey('trendsSeeReminders'),
+                                  label: context.l10n.trendsSeeReminders,
+                                  icon: AppIcons.alarm,
+                                  onPressed: () => Navigator.of(context)
+                                      .push(MaterialPageRoute<void>(builder: (_) => const MedicinesScreen())),
+                                )
+                              : null,
                         )
                       : ListView(
                           padding: const EdgeInsets.fromLTRB(AppSpacing.screen, 8, AppSpacing.screen, AppSpacing.xxl),

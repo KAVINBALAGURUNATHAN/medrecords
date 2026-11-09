@@ -489,30 +489,26 @@ void main() {
     expect(find.text('Scheduled visit'), findsNothing);
   });
 
-  testWidgets('bottom navigation: Records, Medicines, Health, More; Appointments in More', (tester) async {
+  testWidgets('bottom navigation: Records, Reminders, More (no Health); Appointments in More', (tester) async {
     final doc = _rx();
     await _pump(tester, const HomeShell(), docs: [doc], appointments: [_appt(date: DateTime(2026, 8, 1), doctor: 'Dr Past Synthetic')]);
     final bar = find.byType(AppNavigationBar);
     expect([for (final d in tester.widget<AppNavigationBar>(bar).destinations) d.label],
-        ['Records', 'Reminders', 'Health', 'More']);
+        ['Records', 'Reminders', 'More']);
+    expect(find.descendant(of: bar, matching: find.text('Health')), findsNothing);
     expect(find.descendant(of: bar, matching: find.text('Visits')), findsNothing);
     expect(find.byType(TimelineScreen), findsOneWidget);
     expect(tester.getSize(find.descendant(of: bar, matching: find.byType(InkResponse)).first).height, greaterThanOrEqualTo(48));
 
     await _tap(tester, find.descendant(of: bar, matching: find.text('Reminders')));
     expect(find.byType(MedicinesScreen), findsOneWidget);
-    await _tap(tester, find.descendant(of: bar, matching: find.text('Health')));
-    expect(find.byType(TrendsScreen), findsOneWidget);
-    expect(find.descendant(of: find.byType(AppBar), matching: find.text('Health')), findsOneWidget,
-        reason: 'the screen is titled like its tab');
-    expect(find.text('Trends'), findsNothing);
-    // A tab root: no back button.
-    expect(find.byType(BackButton), findsNothing);
+    expect(find.byType(TrendsScreen), findsNothing);
     await _tap(tester, find.descendant(of: bar, matching: find.text('More')));
     for (final item in ['Visit Schedule', 'Share with doctor', 'Settings']) {
       expect(find.text(item), findsOneWidget);
     }
-    expect(find.text('Trends'), findsNothing, reason: 'the Health screen is a tab, not a More item');
+    expect(find.text('Trends'), findsNothing);
+    expect(find.text('Health'), findsNothing, reason: 'no Health tab and no Health item in More');
 
     // Appointments open as a pushed screen with a back button and Add.
     await _tap(tester, find.text('Visit Schedule'));

@@ -18,7 +18,6 @@ import 'package:medrecords/features/medicines/presentation/missed_doses_screen.d
 import 'package:medrecords/features/people/domain/person.dart';
 import 'package:medrecords/features/settings/presentation/settings_screen.dart';
 import 'package:medrecords/features/today/presentation/today_screen.dart';
-import 'package:medrecords/features/trends/presentation/trends_screen.dart';
 import 'package:medrecords/l10n/l10n.dart';
 
 import '../helpers/fake_appointments.dart';
@@ -51,7 +50,7 @@ final _plans = [
 
 final _entries = [
   DoseEntry(id: 1, planId: 1, scheduledAt: DateTime(2026, 9, 30, 8), status: DoseStatus.taken, actedAt: DateTime(2026, 9, 30, 8)),
-  DoseEntry(id: 2, planId: 1, scheduledAt: DateTime(2026, 10, 1, 20), status: DoseStatus.skipped, actedAt: DateTime(2026, 10, 1, 20)),
+  DoseEntry(id: 2, planId: 1, scheduledAt: DateTime(2026, 10, 1, 20), status: DoseStatus.fromDb('skipped'), actedAt: DateTime(2026, 10, 1, 20)),
   DoseEntry(id: 3, planId: 1, scheduledAt: DateTime(2026, 10, 2, 8), status: DoseStatus.taken, actedAt: DateTime(2026, 10, 2, 8)),
 ];
 
@@ -123,8 +122,8 @@ void main() {
         expect(tester.takeException(), isNull);
         final bar = find.byType(AppNavigationBar);
         final tabs = find.descendant(of: bar, matching: find.byType(InkResponse));
-        expect(tabs, findsNWidgets(5));
-        for (var i = 0; i < 5; i++) {
+        expect(tabs, findsNWidgets(4));
+        for (var i = 0; i < 4; i++) {
           await tester.tap(tabs.at(i));
           for (var f = 0; f < 4; f++) {
             await tester.pump(const Duration(milliseconds: 300));
@@ -132,7 +131,7 @@ void main() {
           expect(tester.takeException(), isNull, reason: 'tab $i');
           // Selected tab: a filled icon (shape, not only colour).
           final icons = tester.widgetList<Icon>(find.descendant(of: bar, matching: find.byType(Icon))).toList();
-          expect([for (final ic in icons) ic.fill], [for (var j = 0; j < 5; j++) j == i ? 1.0 : 0.0]);
+          expect([for (final ic in icons) ic.fill], [for (var j = 0; j < 4; j++) j == i ? 1.0 : 0.0]);
         }
         final barRect = tester.getRect(bar);
         for (final label in tester.widget<AppNavigationBar>(bar).destinations.map((d) => d.label)) {
@@ -141,38 +140,34 @@ void main() {
           // Laid out as exactly one line (a long word shrinks, never breaks).
           expect(paragraph.size.height, closeTo(paragraph.getMinIntrinsicHeight(double.infinity), 0.5), reason: label);
           final r = tester.getRect(text);
-          expect(r.width, lessThanOrEqualTo(barRect.width / 5 + 0.5), reason: label);
+          expect(r.width, lessThanOrEqualTo(barRect.width / 4 + 0.5), reason: label);
         }
       });
 
-      testWidgets('tabs Today, Records, Reminders, Health, More; Health opens trends; More lists Appointments',
+      testWidgets('tabs Today, Records, Reminders, More (no Health tab); More lists Appointments',
           (tester) async {
         await _pump(tester, const HomeShell(), tamil: tamil);
         final l = tamil ? lookupAppLocalizations(AppLanguages.tamil) : englishL10n;
         final bar = find.byType(AppNavigationBar);
         expect([for (final d in tester.widget<AppNavigationBar>(bar).destinations) d.label],
-            [l.navToday, l.navRecords, l.navReminders, l.navHealth, l.navMore]);
+            [l.navToday, l.navRecords, l.navReminders, l.navMore]);
         if (tamil) {
           expect([for (final d in tester.widget<AppNavigationBar>(bar).destinations) d.label],
-              ['இன்று', 'பதிவுகள்', 'நினைவூட்டல்', 'உடல்நலம்', 'மேலும்']);
+              ['இன்று', 'பதிவுகள்', 'நினைவூட்டல்', 'மேலும்']);
         }
+        // No Health destination in the bar.
+        expect(find.descendant(of: bar, matching: find.text(l.moreTrends)), findsNothing);
         Future<void> settle() async {
           for (var f = 0; f < 4; f++) {
             await tester.pump(const Duration(milliseconds: 300));
           }
         }
 
-        await tester.tap(find.descendant(of: bar, matching: find.text(l.navHealth)));
-        await settle();
-        expect(find.byType(TrendsScreen), findsOneWidget);
-        expect(tester.takeException(), isNull);
-
         await tester.tap(find.descendant(of: bar, matching: find.text(l.navMore)));
         await settle();
         expect(find.text(l.moreAppointments), findsOneWidget);
-        // The Health screen is a tab, not a More item: its name shows only in the bar.
-        expect(find.text(l.moreTrends), findsOneWidget);
-        expect(find.descendant(of: bar, matching: find.text(l.moreTrends)), findsOneWidget);
+        // No Health tab and no Health item in More.
+        expect(find.text(l.moreTrends), findsNothing);
         await tester.tap(find.text(l.moreAppointments));
         await settle();
         expect(find.byType(AppointmentsScreen), findsOneWidget);

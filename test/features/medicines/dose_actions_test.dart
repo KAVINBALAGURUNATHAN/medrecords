@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
@@ -36,7 +37,7 @@ void main() {
     });
     tearDown(() => db.close());
 
-    test('Taken, then Skip replaces it, Undo removes it; the person is copied from the plan', () async {
+    test('Taken, then a second mark replaces it, Undo removes it; the person is copied from the plan', () async {
       final asha = await DriftPersonRepository(db).add(name: 'Synthetic Asha');
       final plan = await medicines.addPlan(MedicationPlanDraft(
         medicineName: 'Synthetic tablet',
@@ -54,9 +55,9 @@ void main() {
       expect(rows.single.actedAt, DateTime(2026, 10, 2, 8, 5));
       expect(rows.single.personId, asha.id);
 
-      await log.record(planId: plan.id, scheduledAt: at, status: DoseStatus.skipped, actedAt: DateTime(2026, 10, 2, 9));
+      await log.record(planId: plan.id, scheduledAt: at, status: DoseStatus.taken, actedAt: DateTime(2026, 10, 2, 9));
       rows = await log.watchBetween(DateTime(2026, 10, 2), DateTime(2026, 10, 3)).first;
-      expect(rows.single.status, DoseStatus.skipped, reason: 'one row per plan and time');
+      expect(rows.single.actedAt, DateTime(2026, 10, 2, 9), reason: 'one row per plan and time');
 
       await log.undo(planId: plan.id, scheduledAt: at);
       expect(await log.watchBetween(DateTime(2026, 10, 2), DateTime(2026, 10, 3)).first, isEmpty);
@@ -93,7 +94,7 @@ void main() {
   });
 
   group('notification actions', () {
-    test('foreground Taken / Skip are recorded at once; tapping the notification opens Today', () async {
+    test('foreground Taken is recorded at once; an old Skip tap is ignored; tapping the notification opens Today', () async {
       final log = FakeDoseLogRepository();
       final handler = DoseActionHandler(
         log: log,
@@ -106,19 +107,20 @@ void main() {
       expect(log.entries.single.status, DoseStatus.taken);
       expect(log.entries.single.actedAt, DateTime(2026, 10, 2, 8, 10));
 
-      await handler.handle(actionId: DoseNotificationActions.skip, payload: 'dose:7:21:00:2026-10-01');
-      expect(log.entries.last.scheduledAt, DateTime(2026, 10, 1, 21));
-      expect(log.entries.last.status, DoseStatus.skipped);
+      // "dose_skip" from a notification shown by an older version: nothing
+      // is written; the dose becomes missed on its own after the grace window.
+      await handler.handle(actionId: 'dose_skip', payload: 'dose:7:21:00:2026-10-01');
+      expect(log.entries, hasLength(1));
 
       var opened = 0;
       handler.openTodayRequests.addListener(() => opened++);
       await handler.handle(payload: 'dose:7:08:00');
       await handler.handle(actionId: null, payload: null);
       expect(opened, 2);
-      expect(log.entries, hasLength(2), reason: 'a tap on the notification body records nothing');
+      expect(log.entries, hasLength(1), reason: 'a tap on the notification body records nothing');
 
       await handler.handle(actionId: DoseNotificationActions.taken, payload: 'not a dose');
-      expect(log.entries, hasLength(2));
+      expect(log.entries, hasLength(1));
     });
 
     test('background taps are stored without names and replayed once when the app opens', () async {
@@ -131,7 +133,7 @@ void main() {
       ));
       await store.add(PendingDoseAction(
         payload: 'dose:3:21:00',
-        status: DoseStatus.skipped,
+        status: DoseStatus.taken,
         actedAt: DateTime(2026, 10, 3, 0, 15), // after midnight: yesterday's 21:00
       ));
       expect(secrets.values[PendingDoseActionStore.key], isNot(contains('Synthetic')));
@@ -141,7 +143,7 @@ void main() {
       await Future.wait([handler.replayPending(), handler.replayPending()]);
       expect(log.entries.map((e) => (e.planId, e.scheduledAt, e.status)), [
         (3, DateTime(2026, 10, 2, 8), DoseStatus.taken),
-        (3, DateTime(2026, 10, 2, 21), DoseStatus.skipped),
+        (3, DateTime(2026, 10, 2, 21), DoseStatus.taken),
       ]);
       expect(secrets.values.containsKey(PendingDoseActionStore.key), isFalse);
       await handler.replayPending();
@@ -160,21 +162,31 @@ void main() {
           );
 
       expect(await tap(DoseNotificationActions.taken, 'dose:5:09:20:2026-10-02'), isTrue);
-      expect(await tap(DoseNotificationActions.skip, 'dose:6:08:00'), isTrue);
+      expect(await tap('dose_skip', 'dose:6:08:00'), isFalse, reason: 'Skip no longer exists');
       expect(await tap(null, 'dose:5:09:20'), isFalse, reason: 'body tap opens the app instead');
       expect(await tap('other', 'dose:5:09:20'), isFalse);
       expect(await tap(DoseNotificationActions.taken, null), isFalse);
       expect(await tap(DoseNotificationActions.taken, 'reminder:3'), isFalse, reason: 'not a dose payload');
-      expect(woken, 2);
+      expect(woken, 1);
       expect(secrets.values.keys, [PendingDoseActionStore.key]);
 
       final log = FakeDoseLogRepository();
       await DoseActionHandler(log: log, pending: PendingDoseActionStore(secrets)).replayPending();
       expect(log.entries.map((e) => (e.planId, e.scheduledAt, e.status, e.actedAt)), [
         (5, DateTime(2026, 10, 2, 9, 20), DoseStatus.taken, DateTime(2026, 10, 2, 9, 21)),
-        (6, DateTime(2026, 10, 2, 8), DoseStatus.skipped, DateTime(2026, 10, 2, 9, 21)),
       ]);
       expect(secrets.values, isEmpty);
+    });
+
+    test('a Skip tap stored by an older version is dropped on replay, never written', () async {
+      final secrets = MemorySecretStore();
+      secrets.values[PendingDoseActionStore.key] = jsonEncode([
+        {'p': 'dose:4:08:00', 's': 'skipped', 'a': DateTime(2026, 10, 2, 8, 1).millisecondsSinceEpoch},
+        {'p': 'dose:4:20:00', 's': 'taken', 'a': DateTime(2026, 10, 2, 20, 1).millisecondsSinceEpoch},
+      ]);
+      final log = FakeDoseLogRepository();
+      await DoseActionHandler(log: log, pending: PendingDoseActionStore(secrets)).replayPending();
+      expect(log.entries.map((e) => (e.scheduledAt, e.status)), [(DateTime(2026, 10, 2, 20), DoseStatus.taken)]);
     });
 
     test('a running app applies a background tap as soon as it is stored', () async {
@@ -205,17 +217,17 @@ void main() {
       final handler = DoseActionHandler(log: log, pending: store);
       log.onRecord = () async {
         log.onRecord = null;
-        await store.add(PendingDoseAction(payload: 'dose:2:08:00', status: DoseStatus.skipped, actedAt: DateTime(2026, 10, 2, 8)));
+        await store.add(PendingDoseAction(payload: 'dose:2:08:00', status: DoseStatus.taken, actedAt: DateTime(2026, 10, 2, 8)));
         unawaited(handler.replayPending()); // what the wake-up message does
       };
       await handler.replayPending();
       expect(log.entries.map((e) => e.planId), [1, 2]);
     });
 
-    test('Taken / Skip buttons remove the notification and do not open the app', () {
+    test('the only dose button is Taken (no Skip); it removes the notification and does not open the app', () {
       final actions = LocalNotificationsGateway.doseActions;
-      expect(actions.map((a) => a.id), [DoseNotificationActions.taken, DoseNotificationActions.skip]);
-      expect(actions.map((a) => a.title), ['Taken', 'Skip']);
+      expect(actions.map((a) => a.id), [DoseNotificationActions.taken]);
+      expect(actions.map((a) => a.title), ['Taken']);
       for (final a in actions) {
         expect(a.cancelNotification, isTrue);
         expect(a.showsUserInterface, isFalse);

@@ -47,7 +47,8 @@ final _entries = [
   _e(2, DateTime(2026, 9, 26, 20), DoseStatus.taken),
   _e(3, DateTime(2026, 9, 27, 8), DoseStatus.taken),
   _e(4, DateTime(2026, 9, 29, 8), DoseStatus.taken),
-  _e(5, DateTime(2026, 9, 29, 20), DoseStatus.skipped),
+  // Saved as 'skipped' by an older version: read as missed.
+  _e(5, DateTime(2026, 9, 29, 20), DoseStatus.fromDb('skipped')),
   _e(6, DateTime(2026, 9, 30, 8), DoseStatus.taken),
   _e(7, DateTime(2026, 9, 30, 20), DoseStatus.taken),
   _e(8, DateTime(2026, 10, 1, 8), DoseStatus.taken),
@@ -98,20 +99,20 @@ void main() {
         expect(find.text('இன்றைய மருந்து நினைவூட்டல்கள்'), findsOneWidget);
         expect(find.text('குடும்பம்'), findsOneWidget);
         expect(find.text('இந்த வாரம்'), findsOneWidget);
-        expect(find.text('இந்த வாரம் 3 டோஸ் தவறின'), findsOneWidget);
+        expect(find.text('இந்த வாரம் 4 டோஸ் தவறின'), findsOneWidget);
         expect(find.text('எடுக்க வேண்டியது'), findsNWidgets(2));
         // Data is not translated.
         expect(find.textContaining('Synthetol 500 mg'), findsWidgets);
         for (final english in ['Today’s Medicine Reminders', 'Family', 'This week', 'Pending', 'Due soon']) {
           expect(find.text(english), findsNothing, reason: english);
         }
-        // Taken / Skip in the dose's sheet.
+        // Mark as taken (no Skip) in the dose's sheet.
         await tester.tap(find.byType(TodayDoseRow).first);
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
-        expect(find.text('எடுத்தேன்'), findsOneWidget);
-        expect(find.text('தவிர்'), findsOneWidget);
-        for (final english in ['Taken', 'Skip']) {
+        expect(find.text('எடுத்ததாகக் குறி'), findsOneWidget);
+        expect(find.text('தவிர்'), findsNothing);
+        for (final english in ['Mark as taken', 'Skip']) {
           expect(find.text(english), findsNothing, reason: english);
         }
       });
@@ -123,8 +124,9 @@ void main() {
         expect(find.text('நினைவூட்டல்கள்'), findsOneWidget);
         expect(find.text('இப்போதைய மருந்துகள்'), findsOneWidget);
         expect(find.textContaining('தினமும் 2 முறை'), findsOneWidget);
-        expect(find.textContaining('1 செப்டம்பர் 2026 முதல்'), findsOneWidget);
-        expect(find.text('காலை'), findsOneWidget);
+        // "Started <short date>" (the card shows one start line, no part-of-day labels).
+        expect(find.textContaining('2026 முதல்'), findsOneWidget);
+        expect(find.text('செயலில்'), findsOneWidget, reason: 'Active');
         expect(find.text('Synthetol 500 mg'), findsOneWidget);
         for (final english in ['Current medicines', 'Morning', 'Add a medicine', 'Dose history']) {
           expect(find.text(english), findsNothing, reason: english);
@@ -138,19 +140,19 @@ void main() {
         expect(find.text('7 நாட்கள்'), findsOneWidget);
         expect(find.text('எடுத்தவை, தவறியவை — கடந்த 7 நாட்கள்'), findsOneWidget);
         expect(find.text('மருந்து வாரியாக'), findsOneWidget);
-        expect(find.text('எடுக்கப்பட்டது'), findsOneWidget, reason: 'chart legend');
+        // No chart and no chart legend any more.
+        expect(find.text('எடுக்கப்பட்டது'), findsNothing, reason: 'no chart legend');
         expect(find.text('Taken'), findsNothing);
         // Stat tiles (wrap or stack, never overflow), percentage and the
-        // meaning of Skipped / Missed.
+        // meaning of Missed (no Skipped).
         expect(find.bySemanticsLabel('எடுத்தவை: 8'), findsOneWidget);
-        expect(find.bySemanticsLabel('தவறியவை: 3'), findsOneWidget);
-        expect(find.bySemanticsLabel('தவிர்த்தவை: 1'), findsOneWidget);
+        expect(find.bySemanticsLabel('தவறியவை: 4'), findsOneWidget);
+        expect(find.bySemanticsLabel(RegExp('^தவிர்')), findsNothing);
         expect(find.text('67% டோஸ் எடுக்கப்பட்டது'), findsOneWidget);
-        expect(find.text('தவிர்த்தவை: நீங்கள் “தவிர்” என்று தட்டியவை.'), findsOneWidget);
         expect(find.text('தவறியவை: நேரத்திலிருந்து 2 மணி நேரத்துக்குள் குறிக்கப்படாதவை.'), findsOneWidget);
         expect(find.text('Skipped: you chose Skip.'), findsNothing);
         // List chips in Tamil.
-        expect(find.text('தவறியது'), findsNWidgets(1 + 3), reason: 'legend + 3 missed doses');
+        expect(find.text('தவறியது'), findsNWidgets(4), reason: '4 missed doses (no chart legend)');
         expect(find.text('நேற்று · வியா., 1 அக்.'), findsNothing, reason: 'nothing missed yesterday');
       });
 
@@ -185,7 +187,6 @@ void main() {
       expect(hidden.body, 'மருந்து எடுக்கும் நேரம். எந்த மருந்து என்று பார்க்க ஆப்பைத் திறங்கள்.');
       expect(plan(showNames: true).first.body, 'நினைவூட்டல்: Synthetol 500 mg, 1 tablet');
       expect(DoseNotificationActions.takenLabel, 'எடுத்தேன்');
-      expect(DoseNotificationActions.skipLabel, 'தவிர்');
       expect(
         NotificationText.missedBody(['Synthetol 500 mg', 'Placebin'], showNames: true),
         'இன்று 2 டோஸ் எடுத்ததாகக் குறிக்கப்படவில்லை: Synthetol 500 mg, Placebin.',

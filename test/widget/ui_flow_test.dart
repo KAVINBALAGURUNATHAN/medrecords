@@ -16,6 +16,7 @@ import 'package:medrecords/features/documents/domain/medical_document.dart';
 import 'package:medrecords/features/people/domain/patient_identity.dart';
 import 'package:medrecords/features/people/domain/person.dart';
 import 'package:medrecords/features/people/domain/person_repository.dart';
+import 'package:medrecords/features/people/domain/person_name_key.dart';
 import 'package:medrecords/features/timeline/presentation/timeline_screen.dart';
 import '../helpers/field_finders.dart';
 
@@ -152,8 +153,15 @@ class FakePersonRepository implements PersonRepository {
     }
   }
 
+  /// The same rule as the real repository (the shared [personNameKey]).
+  int? _holderOf(String name, {int? exceptId}) {
+    final key = personNameKey(name);
+    return people.where((p) => p.id != exceptId && personNameKey(p.name) == key).firstOrNull?.id;
+  }
+
   @override
   Future<Person> add({required String name, String? relation}) async {
+    if (_holderOf(name) case final holder?) throw DuplicatePersonNameException(holder);
     final p = Person(
       id: people.fold(0, (m, p) => p.id > m ? p.id : m) + 1,
       name: name,
@@ -168,6 +176,9 @@ class FakePersonRepository implements PersonRepository {
   @override
   Future<void> rename(int id, {required String name, String? relation}) async {
     final i = people.indexWhere((p) => p.id == id);
+    final sameName = personNameKey(people[i].name) == personNameKey(name);
+    final holder = sameName ? null : _holderOf(name, exceptId: id);
+    if (holder != null) throw DuplicatePersonNameException(holder);
     people[i] = Person(id: id, name: name, relation: relation, createdAt: people[i].createdAt);
     _changes.add(null);
   }
@@ -176,6 +187,18 @@ class FakePersonRepository implements PersonRepository {
   Future<void> delete(int id) async {
     people.removeWhere((p) => p.id == id);
     _changes.add(null);
+  }
+
+  @override
+  Future<List<DuplicateNameGroup>> findDuplicateGroups() async {
+    final byKey = <String, List<int>>{};
+    for (final p in people) {
+      byKey.putIfAbsent(personNameKey(p.name), () => []).add(p.id);
+    }
+    return [
+      for (final MapEntry(:key, :value) in byKey.entries)
+        if (value.length > 1) DuplicateNameGroup(key, value),
+    ];
   }
 }
 

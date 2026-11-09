@@ -8,6 +8,7 @@ import '../../../core/widgets/label_above.dart';
 import '../../../core/widgets/option_chip.dart';
 import '../domain/patient_identity.dart';
 import '../domain/person.dart';
+import '../domain/person_name_key.dart';
 import '../domain/person_repository.dart';
 import '../../../l10n/l10n.dart';
 import '../../../core/widgets/motion.dart';
@@ -104,18 +105,38 @@ List<String> _relationSuggestions(AppLocalizations l) => [
       l.relationSpouse, l.relationSon, l.relationDaughter, l.relationBrother, l.relationSister,
     ];
 
+/// Saves what the person dialog collected. Throws
+/// [DuplicatePersonNameException] when the name is taken: the dialog then
+/// stays open and says so under the name.
+typedef PersonSave = Future<void> Function(String name, String? relation);
+
 /// Asks for a name and optional relation. Returns null when cancelled.
-Future<({String name, String? relation})?> showPersonDialog(BuildContext context, {Person? existing}) {
+/// [otherNames] are the other family members' names: a name with the same
+/// [personNameKey] is refused at once ("This person already exists").
+/// With [save], the dialog saves before closing, so a duplicate refused by
+/// the repository (the real guard) is shown inline too.
+Future<({String name, String? relation})?> showPersonDialog(
+  BuildContext context, {
+  Person? existing,
+  Iterable<String> otherNames = const [],
+  PersonSave? save,
+}) {
   return showAppDialog<({String name, String? relation})>(
     context: context,
-    builder: (_) => _PersonDialog(existing: existing),
+    builder: (_) => _PersonDialog(
+      existing: existing,
+      takenKeys: {for (final n in otherNames) personNameKey(n)},
+      save: save,
+    ),
   );
 }
 
 class _PersonDialog extends StatefulWidget {
-  const _PersonDialog({this.existing});
+  const _PersonDialog({this.existing, this.takenKeys = const {}, this.save});
 
   final Person? existing;
+  final Set<String> takenKeys;
+  final PersonSave? save;
 
   @override
   State<_PersonDialog> createState() => _PersonDialogState();
@@ -125,6 +146,8 @@ class _PersonDialogState extends State<_PersonDialog> {
   late final _name = TextEditingController(text: widget.existing?.name);
   late final _relation = TextEditingController(text: widget.existing?.relation);
   bool _showError = false;
+  bool _duplicate = false;
+  bool _saving = false;
 
   @override
   void dispose() {
@@ -133,14 +156,32 @@ class _PersonDialogState extends State<_PersonDialog> {
     super.dispose();
   }
 
-  void _submit() {
+  Future<void> _submit() async {
+    if (_saving) return;
     final name = _name.text.trim();
     if (name.isEmpty) {
       setState(() => _showError = true);
       return;
     }
+    // Instant check; the repository and the database are the real guard.
+    if (widget.takenKeys.contains(personNameKey(name))) {
+      setState(() => _duplicate = true);
+      return;
+    }
     final relation = _relation.text.trim();
-    Navigator.pop(context, (name: name, relation: relation.isEmpty ? null : relation));
+    final result = (name: name, relation: relation.isEmpty ? null : relation);
+    if (widget.save case final save?) {
+      setState(() => _saving = true);
+      try {
+        await save(result.name, result.relation);
+      } on DuplicatePersonNameException {
+        if (mounted) setState(() => _duplicate = true);
+        return;
+      } finally {
+        if (mounted) setState(() => _saving = false);
+      }
+    }
+    if (mounted) Navigator.pop(context, result);
   }
 
   @override
@@ -162,9 +203,17 @@ class _PersonDialogState extends State<_PersonDialog> {
                 autofocus: true,
                 maxLength: 100,
                 textCapitalization: TextCapitalization.words,
-                decoration: InputDecoration(errorText: _showError ? l.peopleEnterName : null),
+                decoration: InputDecoration(
+                  errorText: _showError ? l.peopleEnterName : (_duplicate ? l.peopleDuplicateName : null),
+                  errorMaxLines: 3,
+                ),
                 onChanged: (_) {
-                  if (_showError) setState(() => _showError = false);
+                  if (_showError || _duplicate) {
+                    setState(() {
+                      _showError = false;
+                      _duplicate = false;
+                    });
+                  }
                 },
               ),
             ),
@@ -200,8 +249,9 @@ class _PersonDialogState extends State<_PersonDialog> {
           child: Text(l.cancel),
         ),
         FilledButton(
+          key: const ValueKey('personSave'),
           style: FilledButton.styleFrom(minimumSize: const Size(64, 48)),
-          onPressed: _submit,
+          onPressed: _saving ? null : _submit,
           child: Text(l.save),
         ),
       ],
@@ -211,18 +261,32 @@ class _PersonDialogState extends State<_PersonDialog> {
 
 /// Adds a person through [repository]; returns them, or null if cancelled
 /// or saving failed (the user sees a message).
+/// A name that is already taken is refused in the dialog ("This person
+/// already exists..."): nothing is created.
 Future<Person?> addPersonFlow(BuildContext context, PersonRepository repository) async {
   final messenger = ScaffoldMessenger.of(context);
   final failed = context.l10n.peopleAddFailed;
-  final input = await showPersonDialog(context);
+  final others = [for (final p in await repository.watchAll().first) p.name];
+  if (!context.mounted) return null;
+  Person? added;
+  var error = false;
+  final input = await showPersonDialog(
+    context,
+    otherNames: others,
+    save: (name, relation) async {
+      try {
+        added = await repository.add(name: name, relation: relation);
+      } on DuplicatePersonNameException {
+        rethrow;
+      } catch (e) {
+        AppLogger.error('person_add', e);
+        error = true;
+      }
+    },
+  );
   if (input == null) return null;
-  try {
-    return await repository.add(name: input.name, relation: input.relation);
-  } catch (e) {
-    AppLogger.error('person_add', e);
-    messenger.showSnackBar(SnackBar(content: Text(failed)));
-    return null;
-  }
+  if (error) messenger.showSnackBar(SnackBar(content: Text(failed)));
+  return added;
 }
 
 /// Lists people with Rename / Remove buttons.
@@ -248,6 +312,7 @@ Future<void> showManagePeopleSheet(BuildContext context, {required PersonReposit
                 style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
               ),
               const SizedBox(height: 8),
+              _DuplicateNamesNotice(people: people, repository: repository),
               for (final p in people)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4),
@@ -261,9 +326,14 @@ Future<void> showManagePeopleSheet(BuildContext context, {required PersonReposit
                         color: AppColors.primary,
                         icon: const Icon(AppIcons.edit),
                         onPressed: () async {
-                          final input = await showPersonDialog(context, existing: p);
-                          if (input == null) return;
-                          await repository.rename(p.id, name: input.name, relation: input.relation);
+                          // Another member's name is refused in the dialog;
+                          // keeping one's own name is allowed.
+                          await showPersonDialog(
+                            context,
+                            existing: p,
+                            otherNames: [for (final o in people) if (o.id != p.id) o.name],
+                            save: (name, relation) => repository.rename(p.id, name: name, relation: relation),
+                          );
                         },
                       ),
                       IconButton(
@@ -380,4 +450,50 @@ Future<PersonFilter?> showPersonPicker(
       },
     ),
   );
+}
+
+
+/// Read-only: family members who already shared a name before names had to
+/// be unique. Nothing is merged or changed; the user renames or removes one
+/// (their records are kept).
+class _DuplicateNamesNotice extends StatelessWidget {
+  const _DuplicateNamesNotice({required this.people, required this.repository});
+
+  final List<Person> people;
+  final PersonRepository repository;
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<List<DuplicateNameGroup>>(
+        // Checked again whenever the list changes.
+        key: ValueKey(people.map((p) => '${p.id}:${p.name}').join('|')),
+        future: repository.findDuplicateGroups(),
+        builder: (context, snapshot) {
+          final groups = snapshot.data ?? const <DuplicateNameGroup>[];
+          if (groups.isEmpty) return const SizedBox.shrink();
+          final l = context.l10n;
+          final theme = Theme.of(context);
+          final byId = {for (final p in people) p.id: p};
+          return Container(
+            key: const ValueKey('peopleDuplicatesNotice'),
+            margin: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(color: AppColors.lightBlue, borderRadius: BorderRadius.circular(AppTheme.radius)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l.peopleDuplicatesTitle, style: theme.textTheme.titleSmall),
+                const SizedBox(height: 4),
+                for (final g in groups)
+                  Text(
+                    l.peopleDuplicatesGroup(
+                        [for (final id in g.personIds) byId[id]?.displayName ?? ''].where((n) => n.isNotEmpty).join(', ')),
+                    style: theme.textTheme.bodyMedium,
+                  ),
+                const SizedBox(height: 4),
+                Text(l.peopleDuplicatesHint, style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textSecondary)),
+              ],
+            ),
+          );
+        },
+      );
 }

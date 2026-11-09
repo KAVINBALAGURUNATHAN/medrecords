@@ -1,7 +1,8 @@
 {
   "fndBannerTitle": "{count, plural, =1{1 item to review} other{{count} items to review}}",
   "@fndBannerTitle": {"placeholders": {"count": {"type": "int"}}},
-  "fndBannerBody": "Medicines and follow-ups read by AI from your documents. Nothing is set up until you check and confirm.",
+  "fndBannerBody": "Medicines and follow-ups read by AI from your documents.",
+  "fndSectionToReview": "Items to review",
   "fndScreenTitle": "To review",
   "fndScreenIntro": "Read by AI from the original documents. Check each one against the original before you set anything up. Nothing is created until you confirm.",
   "fndEmptyTitle": "Nothing to review",

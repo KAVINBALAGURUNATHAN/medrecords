@@ -26,8 +26,7 @@ String readablePlanName(MedicationPlan plan) {
 /// "8:05 AM" for a [DateTime], following the phone's 12/24-hour setting.
 String formatTimeOf(BuildContext context, DateTime d) => formatDoseTime(context, DoseTime(d.hour, d.minute));
 
-/// What happened to a dose, in words: "Taken 8:05 AM", "Skipped",
-/// "Missed"; a dose not yet marked: "Due at 9:00 PM" before its time,
+/// What happened to a dose, in words: "Taken 8:05 AM", "Missed"; a dose not yet marked: "Due at 9:00 PM" before its time,
 /// "Due now (9:00 PM)" for [dueNowFor] after it, then "Overdue since
 /// 9:00 PM" until it counts as missed.
 String doseStateText(BuildContext context, PlannedDose dose, DoseState state, {DateTime? now}) {
@@ -37,8 +36,6 @@ String doseStateText(BuildContext context, PlannedDose dose, DoseState state, {D
       return dose.entry?.actedAt == null
           ? l.medDoseStatusTaken
           : l.medTakenAt(formatTimeOf(context, dose.entry!.actedAt!));
-    case DoseState.skipped:
-      return l.medDoseStatusSkipped;
     case DoseState.missed:
       return l.medDoseStatusMissed;
     case DoseState.due:
@@ -56,14 +53,12 @@ const dueNowFor = Duration(minutes: 15);
 
 IconData doseStateIcon(DoseState state) => switch (state) {
       DoseState.taken => AppIcons.checkCircle,
-      DoseState.skipped => AppIcons.skipCircle,
       DoseState.missed => AppIcons.error,
       DoseState.due => AppIcons.schedule,
     };
 
 Color doseStateColor(DoseState state) => switch (state) {
       DoseState.taken => AppColors.success,
-      DoseState.skipped => AppColors.textSecondary,
       DoseState.missed => AppColors.coral,
       DoseState.due => AppColors.navy,
     };

@@ -81,7 +81,7 @@ void main() {
   });
 
   group('dose state', () {
-    test('taken / skipped as recorded; due until the 2-hour grace window has passed, then missed', () {
+    test('taken as recorded (an old skipped row as missed); due until the 2-hour grace window has passed, then missed', () {
       setTestToday(DateTime(2026, 10, 2, 9, 59));
       final p = plan(times: const [DoseTime(8, 0)]);
       var dose = DoseSchedule.today([p], const [], appNow()).single;
@@ -90,8 +90,9 @@ void main() {
 
       dose = DoseSchedule.today([p], [entry(1, DateTime(2026, 10, 2, 8), DoseStatus.taken)], appNow()).single;
       expect(dose.stateAt(DateTime(2026, 10, 2, 23)), DoseState.taken);
-      dose = DoseSchedule.today([p], [entry(1, DateTime(2026, 10, 2, 8), DoseStatus.skipped)], appNow()).single;
-      expect(dose.stateAt(DateTime(2026, 10, 2, 23)), DoseState.skipped);
+      // A row saved as 'skipped' by an older version reads as missed.
+      dose = DoseSchedule.today([p], [entry(1, DateTime(2026, 10, 2, 8), DoseStatus.fromDb('skipped'))], appNow()).single;
+      expect(dose.stateAt(DateTime(2026, 10, 2, 9)), DoseState.missed, reason: 'even within the grace window');
     });
 
     test('missed after the grace window with the pinned clock moved on', () {
@@ -103,26 +104,36 @@ void main() {
     });
   });
 
+  group('legacy "skipped"', () {
+    test('a stored "skipped" (or unknown) value reads as missed and never crashes', () {
+      expect(DoseStatus.fromDb('skipped'), DoseStatus.missed);
+      expect(DoseStatus.fromDb('something-else'), DoseStatus.missed);
+      expect(DoseStatus.fromDb('taken'), DoseStatus.taken);
+      expect(DoseStatus.values.map((s) => s.dbValue), ['taken', 'missed'], reason: 'skipped is never written');
+      expect(DoseState.values, [DoseState.taken, DoseState.missed, DoseState.due]);
+    });
+  });
+
   group('adherence counts', () {
-    test('last 7 days: taken, skipped and missed are counted; doses still due are not', () {
+    test('last 7 days: taken and missed are counted (an old skipped row as missed); doses still due are not', () {
       final now = appNow(); // 2 Oct 09:00
       final p = plan(createdAt: DateTime(2026, 9, 26, 7)); // from 26 Sep: 7 days incl. today
       final entries = [
         for (var day = 26; day <= 30; day++) entry(1, DateTime(2026, 9, day, 8), DoseStatus.taken),
         for (var day = 26; day <= 30; day++) entry(1, DateTime(2026, 9, day, 21), DoseStatus.taken),
         entry(1, DateTime(2026, 10, 1, 8), DoseStatus.taken),
-        entry(1, DateTime(2026, 10, 1, 21), DoseStatus.skipped),
+        entry(1, DateTime(2026, 10, 1, 21), DoseStatus.fromDb('skipped')),
         // 2 Oct 08:00 not marked, still within the grace window.
       ];
       final history = DoseSchedule.history([p], entries, now, days: 7);
       expect(history.length, 13, reason: '6 full days and today\'s 8:00 (21:00 is later)');
       final c = DoseSchedule.countsOf(history, now);
-      expect((c.taken, c.skipped, c.missed, c.total), (11, 1, 0, 12));
+      expect((c.taken, c.missed, c.total), (11, 1, 12));
       expect(adherenceLine(c, days: 7), '11 of 12 doses taken in the last 7 days');
 
       final later = DateTime(2026, 10, 2, 10, 30);
       final c2 = DoseSchedule.countsOf(DoseSchedule.history([p], entries, later, days: 7), later);
-      expect((c2.taken, c2.missed, c2.total), (11, 1, 13));
+      expect((c2.taken, c2.missed, c2.total), (11, 2, 13));
     });
 
     test('days before the plan or the dose log existed, and paused plans, are never missed', () {
@@ -133,7 +144,7 @@ void main() {
       final h = DoseSchedule.history([upgraded, paused], [entry(2, DateTime(2026, 9, 30, 8), DoseStatus.taken)], now);
       final c = DoseSchedule.countsOf(h, now);
       // 1 Oct 21:00 missed (plan 1); 2 Oct 08:00 due; paused plan: only its marked dose.
-      expect((c.taken, c.skipped, c.missed), (1, 0, 1));
+      expect((c.taken, c.missed), (1, 1));
     });
 
     test('"Course finished" today: the rest of the last day is not counted', () {
@@ -146,7 +157,7 @@ void main() {
     test('wording: no doses, one dose, doctor summary line', () {
       expect(adherenceLine(const DoseCounts(), days: 7), 'No doses to count in the last 7 days yet.');
       expect(adherenceLine(const DoseCounts(taken: 1), days: 7), '1 of 1 dose taken in the last 7 days');
-      expect(summaryDoseLine(const DoseCounts(taken: 52, skipped: 1, missed: 3)),
+      expect(summaryDoseLine(const DoseCounts(taken: 52, missed: 4)),
           'Doses taken in the last 30 days: 52 of 56');
     });
   });

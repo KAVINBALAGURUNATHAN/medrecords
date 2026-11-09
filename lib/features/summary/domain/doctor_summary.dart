@@ -85,7 +85,7 @@ class SummaryMissedDoses {
   final String name;
   final int missed;
 
-  /// Doses counted (taken, skipped or missed).
+  /// Doses counted (taken or missed).
   final int total;
 }
 

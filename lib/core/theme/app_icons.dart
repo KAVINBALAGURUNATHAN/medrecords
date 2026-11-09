@@ -14,6 +14,7 @@ abstract final class AppIcons {
   static const alarmOff = Symbols.alarm_off_rounded;
   static const alarmOn = Symbols.alarm_on_rounded;
   static const arrowBack = Symbols.arrow_back_rounded;
+  static const arrowForward = Symbols.arrow_forward_rounded;
   static const arrowDownward = Symbols.arrow_downward_rounded;
   static const arrowUpward = Symbols.arrow_upward_rounded;
   static const autoMode = Symbols.auto_mode_rounded;
@@ -87,6 +88,8 @@ abstract final class AppIcons {
   static const notes = Symbols.notes_rounded;
   static const notificationsActive = Symbols.notifications_active_rounded;
   static const openInNew = Symbols.open_in_new_rounded;
+  static const pause = Symbols.pause_circle_rounded;
+  static const play = Symbols.play_circle_rounded;
   static const person = Symbols.person_rounded;
   static const personAdd = Symbols.person_add_rounded;
   static const personSearch = Symbols.person_search_rounded;

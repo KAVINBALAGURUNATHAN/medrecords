@@ -437,8 +437,8 @@ void main() {
       child: MaterialApp(theme: AppTheme.light(), home: const MedicinesScreen()),
     ));
     await tester.pumpAndSettle();
-    expect(find.text('8:00 AM'), findsWidgets);
-    expect(find.text('9:00 PM'), findsWidgets);
+    // One schedule line: the exact times (never split across lines) and how often.
+    expect(find.textContaining('8:00 AM, 9:00 PM · 2 times a day'), findsOneWidget);
     expect(find.text('After food'), findsOneWidget);
   });
 

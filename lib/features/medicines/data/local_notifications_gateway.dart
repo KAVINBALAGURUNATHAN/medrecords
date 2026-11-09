@@ -23,7 +23,7 @@ import '../domain/notification_plan.dart';
 ///   there is a notification unless the phone is set to show all content.
 /// - Tapping a notification opens the app (the app lock, if on, is shown
 ///   first) on the Today screen.
-/// - Medicine doses have "Taken" and "Skip" buttons. They do not open the
+/// - Medicine doses have a "Taken" button. They do not open the
 ///   app: the tap is handled by [onBackgroundNotificationResponse] in a
 ///   background isolate, which stores it ([PendingDoseActionStore]) and
 ///   removes the notification; a running app applies it at once, otherwise
@@ -34,8 +34,8 @@ import '../domain/notification_plan.dart';
 ///   reminder id.
 /// - Alarm mode (off by default): doses use a separate channel with the
 ///   alarm sound, maximum importance, a full-screen intent, category
-///   "alarm" and the insistent flag, so the sound repeats until Taken /
-///   Skip or the notification is dismissed. Still inexact timing (no exact
+///   "alarm" and the insistent flag, so the sound repeats until Taken is
+///   tapped or the notification is dismissed. Still inexact timing (no exact
 ///   alarm permission), and the app's screen is not shown over the lock
 ///   screen (no showWhenLocked), so nothing medical appears before unlocking.
 class LocalNotificationsGateway implements NotificationGateway {
@@ -68,7 +68,7 @@ class LocalNotificationsGateway implements NotificationGateway {
     iOS: const DarwinNotificationDetails(),
   );
 
-  /// Taken / Skip: handled without opening the app
+  /// Taken: handled without opening the app
   /// ([onBackgroundNotificationResponse]) and the notification is removed.
   /// Needs the plugin's ActionBroadcastReceiver in AndroidManifest.xml;
   /// without it Android drops the button tap silently.
@@ -77,12 +77,6 @@ class LocalNotificationsGateway implements NotificationGateway {
     AndroidNotificationAction(
       DoseNotificationActions.taken,
       DoseNotificationActions.takenLabel,
-      showsUserInterface: false,
-      cancelNotification: true,
-    ),
-    AndroidNotificationAction(
-      DoseNotificationActions.skip,
-      DoseNotificationActions.skipLabel,
       showsUserInterface: false,
       cancelNotification: true,
     ),
@@ -102,7 +96,7 @@ class LocalNotificationsGateway implements NotificationGateway {
     iOS: const DarwinNotificationDetails(categoryIdentifier: _doseCategory),
   );
 
-  /// "Snooze 1 hour" on one-off reminders: handled like Taken / Skip,
+  /// "Snooze 1 hour" on one-off reminders: handled like Taken,
   /// without opening the app, and the notification is removed.
   @visibleForTesting
   static List<AndroidNotificationAction> get reminderActions => [
@@ -163,7 +157,6 @@ class LocalNotificationsGateway implements NotificationGateway {
           notificationCategories: [
             DarwinNotificationCategory(_doseCategory, actions: [
               DarwinNotificationAction.plain(DoseNotificationActions.taken, DoseNotificationActions.takenLabel),
-              DarwinNotificationAction.plain(DoseNotificationActions.skip, DoseNotificationActions.skipLabel),
             ]),
             DarwinNotificationCategory(_reminderCategory, actions: [
               DarwinNotificationAction.plain(
@@ -264,7 +257,7 @@ class LocalNotificationsGateway implements NotificationGateway {
   }
 }
 
-/// Taken / Skip tapped on a dose notification (runs in a background
+/// Taken tapped on a dose notification (runs in a background
 /// isolate started by the plugin's ActionBroadcastReceiver, also while the
 /// app is open; the app's UI is not opened). Stores the tap and wakes the
 /// running app, if any; see [PendingDoseActionStore] for why the encrypted

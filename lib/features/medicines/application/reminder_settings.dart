@@ -38,7 +38,7 @@ class ReminderSettings extends ChangeNotifier {
   bool get showNames => _showNames;
 
   /// Medicine doses ring like an alarm (full screen, repeating sound until
-  /// Taken or Skip). Off by default; applies to every medicine.
+  /// Taken). Off by default; applies to every medicine.
   bool get alarmMode => _alarmMode;
 
   /// A "Missed doses today" notification at 9 PM when a dose of the day

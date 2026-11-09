@@ -101,11 +101,11 @@ class AppScope extends InheritedWidget {
   /// "Schedule appointment" buttons.
   final AppointmentRepository? appointments;
 
-  /// Taken / skipped doses. Together with [medicines] it shows the Today
+  /// Taken doses (missed ones are worked out). Together with [medicines] it shows the Today
   /// screen (first tab) and dose history; null hides them.
   final DoseLogRepository? doseLog;
 
-  /// Notification taps (Taken / Skip, open Today). Null in tests/desktop.
+  /// Notification taps (Taken, open Today). Null in tests/desktop.
   final DoseActionHandler? doseActions;
 
   /// English / Tamil. Null (tests) keeps English and hides the language rows.

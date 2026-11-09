@@ -5,7 +5,6 @@ import '../../medicines/presentation/medicines_screen.dart';
 import '../../medicines/application/dose_actions.dart';
 import '../../records/presentation/records_browse_screens.dart';
 import '../../today/presentation/today_screen.dart';
-import '../../trends/presentation/trends_screen.dart';
 import 'app_navigation_bar.dart';
 import 'home_tabs.dart';
 import 'more_screen.dart';
@@ -94,8 +93,9 @@ class _HomeShellState extends State<HomeShell> {
         // Reminders: "Medicines" (full medicine management) and "General".
         if (scope.medicines != null)
           _Section('reminders', l.navReminders, AppIcons.alarm, AppIcons.alarm, (_) => const MedicinesScreen()),
-        // Trends need only the records, which are always there.
-        _Section('health', l.navHealth, AppIcons.monitorHeart, AppIcons.monitorHeart, (_) => const TrendsScreen()),
+        // No Health tab (removed 2026-11-09): dose tracking lives under
+        // Reminders; the trends screen itself stays (opened from records in
+        // the details mode) and no health data is touched.
         _Section('more', l.navMore, AppIcons.menu, AppIcons.menu, (_) => const MoreScreen()),
       ];
 
