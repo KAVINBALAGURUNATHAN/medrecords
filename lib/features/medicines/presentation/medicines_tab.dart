@@ -16,7 +16,6 @@ import '../domain/dose_trends.dart';
 import '../domain/medication_plan.dart';
 import '../domain/prescription_prefill.dart';
 import 'dose_history_screen.dart';
-import 'person_dose_history_screen.dart';
 import 'missed_doses_screen.dart';
 import 'findings_review.dart';
 import 'reminder_flows.dart';
@@ -106,8 +105,8 @@ class MedicinesTab extends StatelessWidget {
                   key: const ValueKey('doseHistoryAction'),
                   icon: const Icon(AppIcons.history, size: 20),
                   label: Text(l.medDoseHistory, maxLines: 1, overflow: TextOverflow.ellipsis),
-                  // The person's dose history (every medicine, last 7 days).
-                  onPressed: () => openPersonDoseHistory(context, person: person),
+                  // The person's Dose history (every medicine, 7 or 30 days).
+                  onPressed: () => openMissedDoses(context, person: person),
                 )
               : null,
         ),
@@ -616,34 +615,44 @@ class _PlanSourceRowState extends State<_PlanSourceRow> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Divider(height: AppSpacing.lg),
-              Row(
-                children: [
-                  const Icon(AppIcons.description, size: 16, color: AppColors.textSecondary),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: Text(
-                      parts.join(' · '),
-                      key: ValueKey('planSourceLine-${widget.planId}'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+              // With large text the button goes under the source line, so
+              // "View original" never squeezes or overflows the row.
+              Builder(builder: (context) {
+                final line = Text(
+                  parts.join(' · '),
+                  key: ValueKey('planSourceLine-${widget.planId}'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+                );
+                final button = TextButton(
+                  key: ValueKey('planViewSource-${widget.planId}'),
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(48, 40),
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                  ),
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => DocumentViewerScreen(document: doc, page: page),
                     ),
                   ),
-                  TextButton(
-                    key: ValueKey('planViewSource-${widget.planId}'),
-                    style: TextButton.styleFrom(
-                      minimumSize: const Size(48, 40),
-                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-                    ),
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => DocumentViewerScreen(document: doc, page: page),
-                      ),
-                    ),
-                    child: Text(l.medViewPdf),
-                  ),
-                ],
-              ),
+                  child: Text(l.medViewPdf),
+                );
+                final source = Row(
+                  children: [
+                    const Icon(AppIcons.description, size: 16, color: AppColors.textSecondary),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(child: line),
+                  ],
+                );
+                if (MediaQuery.textScalerOf(context).scale(1) > 1.3) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [source, Align(alignment: Alignment.centerRight, child: button)],
+                  );
+                }
+                return Row(children: [Expanded(child: source), button]);
+              }),
             ],
           ),
         );

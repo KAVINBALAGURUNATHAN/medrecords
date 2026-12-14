@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 
 import '../../../core/security/app_logger.dart';
+import '../../medicines/domain/medicine_name_check.dart';
 import '../domain/cloud_document_reader.dart';
 import '../domain/llm_client.dart';
 import '../domain/verification/field_verification.dart';
@@ -26,7 +27,14 @@ import '../../../l10n/l10n.dart';
 ///
 /// Error messages are fixed, safe strings: response bodies, document text,
 /// images, replies and the token are never logged or shown.
-class BackendCloudDocumentReader implements CloudDocumentReader, FieldVerifier, TranscriptReader, TypeDateReader, InstructionReader {
+class BackendCloudDocumentReader
+    implements
+        CloudDocumentReader,
+        FieldVerifier,
+        TranscriptReader,
+        TypeDateReader,
+        InstructionReader,
+        MedicineNameVerifier {
   BackendCloudDocumentReader({
     required String baseUrl,
     required String appToken,
@@ -39,8 +47,12 @@ class BackendCloudDocumentReader implements CloudDocumentReader, FieldVerifier, 
         _transcribe = Uri.parse('${baseUrl.trim().replaceFirst(RegExp(r'/+$'), '')}/v1/transcribe'),
         _classify = Uri.parse('${baseUrl.trim().replaceFirst(RegExp(r'/+$'), '')}/v1/classify'),
         _instructions = Uri.parse('${baseUrl.trim().replaceFirst(RegExp(r'/+$'), '')}/v1/instructions'),
+        _medicineNames = Uri.parse('${baseUrl.trim().replaceFirst(RegExp(r'/+$'), '')}/v1/verify-medicine-names'),
         _token = appToken,
         _http = httpClient ?? http.Client();
+
+  /// A name look-up is shown while someone waits on the screen.
+  static const nameCheckTimeout = Duration(seconds: 30);
 
   /// Photos larger than this are not sent.
   static const maxImageBytes = 8 * 1024 * 1024;
@@ -56,6 +68,7 @@ class BackendCloudDocumentReader implements CloudDocumentReader, FieldVerifier, 
   final Uri _transcribe;
   final Uri _classify;
   final Uri _instructions;
+  final Uri _medicineNames;
   final String _token;
   final http.Client _http;
   final Duration timeout;
@@ -198,6 +211,50 @@ class BackendCloudDocumentReader implements CloudDocumentReader, FieldVerifier, 
     } on FormatException {
       throw LlmException(currentL10n.rvCloudUnexpectedReply);
     }
+  }
+
+  /// Looks medicine names up online (POST /v1/verify-medicine-names). Only
+  /// the name strings are sent. One result per name, in order; a reply
+  /// that does not match reads as unclear. Names are never logged.
+  @override
+  Future<List<NameCheckResult>> verifyMedicineNames(List<String> names) async {
+    if (names.isEmpty) return const [];
+    final http.Response response;
+    try {
+      response = await _http
+          .post(
+            _medicineNames,
+            headers: {
+              'content-type': 'application/json',
+              if (_token.isNotEmpty) 'authorization': 'Bearer $_token',
+            },
+            body: jsonEncode({'names': names}),
+          )
+          .timeout(nameCheckTimeout);
+    } on TimeoutException {
+      throw const LlmException('Cloud AI took too long to answer. Please try again later');
+    } catch (e) {
+      AppLogger.error('cloud_reader.medicine_names', e);
+      throw LlmException(currentL10n.rvCloudUnreachable);
+    }
+    if (response.statusCode != 200) {
+      final code = _errorCode(response.body);
+      AppLogger.event('cloud_reader.medicine_names_failed status=${response.statusCode} error=${code ?? '-'}');
+      throw _errorFor(response.statusCode, code);
+    }
+    final Object? decoded;
+    try {
+      decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    } on FormatException {
+      throw LlmException(currentL10n.rvCloudUnexpectedReply);
+    }
+    // {"results": [...]}; also accepted inside the usual {"reply": {...}}.
+    final body = decoded is Map && decoded['reply'] is Map && decoded['results'] == null ? decoded['reply'] : decoded;
+    final results = body is Map ? body['results'] : null;
+    if (results is! List) throw LlmException(currentL10n.rvCloudUnexpectedReply);
+    return [
+      for (var i = 0; i < names.length; i++) i < results.length ? NameCheckResult.parse(results[i]) : NameCheckResult.unknown,
+    ];
   }
 
   Future<CloudReadResult> _send(Map<String, Object?> input, {Uri? endpoint, Duration? timeout}) async {

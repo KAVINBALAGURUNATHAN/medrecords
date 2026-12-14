@@ -2859,6 +2859,72 @@ class AppLocalizationsTa extends AppLocalizations {
       'சேமிக்க முடியவில்லை. மீண்டும் முயற்சி செய்யுங்கள்.';
 
   @override
+  String get fndAiExtracted => 'AI எடுத்தது · சரிபார்க்கப்படவில்லை';
+
+  @override
+  String get fndNotExtracted => 'எடுக்கப்படவில்லை';
+
+  @override
+  String fndNotExtractedFields(String fields) {
+    return 'எடுக்கப்படவில்லை: $fields';
+  }
+
+  @override
+  String get fndNoDetailsExtracted => 'விவரங்கள் எடுக்கப்படவில்லை';
+
+  @override
+  String get fndStatusVerified => 'சரிபார்க்கப்பட்டது';
+
+  @override
+  String get fndStatusNeedsReview => 'சரிபார்க்க வேண்டும்';
+
+  @override
+  String get fndStatusMismatch => 'பொருந்தவில்லை';
+
+  @override
+  String get fndOpensCheck => 'மருந்தைச் சரிபார்க்கும் திரையைத் திறக்கும்';
+
+  @override
+  String get fndNameCheck => 'பெயர் சரிபார்ப்பு';
+
+  @override
+  String get fndNameChecking => 'பெயரை ஆன்லைனில் சரிபார்க்கிறது…';
+
+  @override
+  String fndNameFound(String name) {
+    return 'ஆன்லைனில் கிடைத்தது: $name';
+  }
+
+  @override
+  String fndNameFoundGeneric(String name, String generic) {
+    return 'ஆன்லைனில் கிடைத்தது: $name ($generic)';
+  }
+
+  @override
+  String fndNameDidYouMean(String name) {
+    return '$name என்பதா?';
+  }
+
+  @override
+  String get fndNameUseSuggestion => 'இந்தப் பெயரைப் பயன்படுத்து';
+
+  @override
+  String get fndNameNotFound =>
+      'ஆன்லைனில் கிடைக்கவில்லை — மூல ஆவணத்துடன் எழுத்துக்கூட்டலைச் சரிபார்க்கவும்';
+
+  @override
+  String get fndNameUnclear => 'பெயரை ஆன்லைனில் சரிபார்க்க முடியவில்லை';
+
+  @override
+  String get fndNameHintOnly =>
+      'இது ஒரு குறிப்பு மட்டுமே. மூல ஆவணத்தைச் சரிபார்த்து கீழே உள்ள பெட்டியைக் குறிக்கவும்.';
+
+  @override
+  String fndNameOpenSource(String site) {
+    return '$site தளத்தைத் திற';
+  }
+
+  @override
   String dsPrompt(String date) {
     return 'தேதி உறுதிசெய்யப்படவில்லை — $date தானா?';
   }
@@ -3651,6 +3717,32 @@ class AppLocalizationsTa extends AppLocalizations {
   String get medDoseHistory => 'டோஸ் வரலாறு';
 
   @override
+  String get medDoseAdherence => 'டோஸ் எடுத்த விகிதம்';
+
+  @override
+  String medMissedRule(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other:
+          'குறித்த நேரத்திலிருந்து $hours மணி நேரத்துக்குள் உறுதிசெய்யப்படாத டோஸ் தவறியதாகக் குறிக்கப்படும்.',
+      one: 'குறித்த நேரத்திலிருந்து 1 மணி நேரத்துக்குள் உறுதிசெய்யப்படாத டோஸ் தவறியதாகக் குறிக்கப்படும்.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String medDoseCountPill(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count டோஸ்கள்',
+      one: '1 டோஸ்',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String medNoDosesDueLastDays(int days) {
     return 'கடந்த $days நாட்களில் எந்த டோஸும் வரவில்லை';
   }
@@ -3682,7 +3774,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get medStatusPaused => 'நிறுத்திவைக்கப்பட்டது';
 
   @override
-  String get medViewPdf => 'PDF-ஐப் பார்';
+  String get medViewPdf => 'அசலைப் பார்';
 
   @override
   String medSourcePage(int page) {
@@ -4137,23 +4229,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get medStatMissed => 'தவறியவை';
 
   @override
-  String medPercentTaken(int percent) {
-    return '$percent% டோஸ் எடுக்கப்பட்டது';
-  }
-
-  @override
-  String medMissedMeaning(int hours) {
-    String _temp0 = intl.Intl.pluralLogic(
-      hours,
-      locale: localeName,
-      other:
-          'தவறியவை: நேரத்திலிருந்து $hours மணி நேரத்துக்குள் குறிக்கப்படாதவை.',
-      one: 'தவறியவை: நேரத்திலிருந்து 1 மணி நேரத்துக்குள் குறிக்கப்படாதவை.',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get medStillDue => 'இன்னும் எடுக்க வேண்டியவை';
 
   @override
@@ -4367,52 +4442,8 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get medMissedByDay => 'தவறியவை, நாள் வாரியாக';
-
-  @override
-  String dhSubtitle(int days) {
-    return 'உங்கள் மருந்து பதிவு · கடந்த $days நாட்கள்';
-  }
-
-  @override
-  String get dhViewByMedicine => 'மருந்து வாரியாகப் பார்';
-
-  @override
-  String get dhLegendTaken => 'எடுத்தது (டோஸ் எடுக்கப்பட்டது)';
-
-  @override
-  String get dhLegendMissed => 'தவறியது (டோஸ் எடுக்கப்படவில்லை)';
-
-  @override
-  String dhScheduledDoses(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count திட்டமிட்ட டோஸ்கள்',
-      one: '1 திட்டமிட்ட டோஸ்',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String dhDayCounts(int taken, int missed) {
     return '$taken எடுத்தது · $missed தவறியது';
-  }
-
-  @override
-  String get dhNothingWasDue => 'இந்த நாளில் எந்த டோஸும் இல்லை.';
-
-  @override
-  String dhLastDaysParen(int days) {
-    return '(கடந்த $days நாட்கள்)';
-  }
-
-  @override
-  String get dhNoDosesDue => 'டோஸ் எதுவும் இல்லை';
-
-  @override
-  String dhTakenOfTotal(int taken, int total, int percent) {
-    return '$total டோஸ்களில் $taken எடுக்கப்பட்டது ($percent%)';
   }
 
   @override

@@ -133,27 +133,30 @@ void main() {
         }
       });
 
-      testWidgets('Missed doses', (tester) async {
+      testWidgets('Dose history', (tester) async {
         await _pumpTamil(tester, const MissedDosesScreen(initialPerson: PersonFilter.person(1)), textScale: scale);
         expect(tester.takeException(), isNull);
-        expect(find.text('தவறிய டோஸ்'), findsOneWidget);
+        expect(find.text('டோஸ் வரலாறு'), findsOneWidget, reason: 'title');
+        expect(find.text('தவறிய டோஸ்'), findsOneWidget, reason: 'missed doses section');
         expect(find.text('7 நாட்கள்'), findsOneWidget);
         expect(find.text('எடுத்தவை, தவறியவை — கடந்த 7 நாட்கள்'), findsOneWidget);
-        expect(find.text('மருந்து வாரியாக'), findsOneWidget);
-        // No chart and no chart legend any more.
-        expect(find.text('எடுக்கப்பட்டது'), findsNothing, reason: 'no chart legend');
+        expect(find.text('டோஸ் எடுத்த விகிதம்'), findsOneWidget, reason: 'adherence');
+        expect(tester.widget<Text>(find.byKey(const ValueKey('adherencePercent'))).data, '67%');
+        expect(
+          find.text('குறித்த நேரத்திலிருந்து 2 மணி நேரத்துக்குள் உறுதிசெய்யப்படாத டோஸ் தவறியதாகக் குறிக்கப்படும்.'),
+          findsOneWidget,
+        );
         expect(find.text('Taken'), findsNothing);
-        // Stat tiles (wrap or stack, never overflow), percentage and the
-        // meaning of Missed (no Skipped).
-        expect(find.bySemanticsLabel('எடுத்தவை: 8'), findsOneWidget);
-        expect(find.bySemanticsLabel('தவறியவை: 4'), findsOneWidget);
         expect(find.bySemanticsLabel(RegExp('^தவிர்')), findsNothing);
-        expect(find.text('67% டோஸ் எடுக்கப்பட்டது'), findsOneWidget);
-        expect(find.text('தவறியவை: நேரத்திலிருந்து 2 மணி நேரத்துக்குள் குறிக்கப்படாதவை.'), findsOneWidget);
         expect(find.text('Skipped: you chose Skip.'), findsNothing);
-        // List chips in Tamil.
-        expect(find.text('தவறியது'), findsNWidgets(4), reason: '4 missed doses (no chart legend)');
-        expect(find.text('நேற்று · வியா., 1 அக்.'), findsNothing, reason: 'nothing missed yesterday');
+        // Missed status chips in Tamil, one per missed dose.
+        expect(find.byType(MissedStatusChip), findsWidgets, reason: 'the list is lazy at large text');
+        expect(find.descendant(of: find.byType(MissedStatusChip).first, matching: find.text('தவறியது')), findsOneWidget);
+        // By medicine, further down at large text.
+        await tester.scrollUntilVisible(find.text('மருந்து வாரியாக'), 300,
+            scrollable: find.descendant(of: find.byKey(const ValueKey('doseHistoryList')), matching: find.byType(Scrollable)));
+        expect(find.text('மருந்து வாரியாக'), findsOneWidget);
+        expect(tester.takeException(), isNull);
       });
 
       testWidgets('Trends: medicines taken', (tester) async {

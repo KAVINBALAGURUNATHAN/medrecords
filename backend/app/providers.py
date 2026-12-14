@@ -107,6 +107,20 @@ class Provider:
         checked by app/instructions.py."""
         raise NotImplementedError
 
+    def search_grounded(self, system: str, user_text: str) -> "GroundedReply":
+        """Text-only call with web search grounding (/v1/verify-medicine-names);
+        checked by app/medicine_names.py. Providers without search grounding
+        leave this unimplemented (the endpoint then answers "unclear")."""
+        raise NotImplementedError
+
+
+@dataclass(frozen=True)
+class GroundedReply:
+    """Raw model text plus the search grounding metadata that backs it."""
+    text: str
+    chunks: list  # [{"title": str, "uri": str}], indexed like groundingChunks
+    supports: list  # [{"start": int|None, "end": int|None, "text": str, "chunks": [int]}]
+
 
 def parse_object(text: str) -> dict:
     """json.loads + must-be-object (verification replies). Any failure ->
@@ -277,6 +291,86 @@ class GeminiProvider(Provider):
         parts = (cand.get("content") or {}).get("parts") or []
         text = "".join(p.get("text", "") for p in parts if isinstance(p, dict) and not p.get("thought"))
         return parse(text)
+
+    # -- search grounding (/v1/verify-medicine-names)
+    retry_sleep_s = 2.0
+
+    def search_grounded(self, system: str, user_text: str) -> GroundedReply:
+        """One text-only call with the google_search tool. JSON mode is asked
+        for first; if the API rejects tools + JSON mode (HTTP 400) the call is
+        repeated once without it and the caller parses JSON from free text.
+        429/5xx: one short retry, then RateLimited/ModelUnavailable."""
+        import time as _time
+
+        json_mode = True
+        retried = False
+        while True:
+            gen: dict[str, Any] = {"temperature": 0, "maxOutputTokens": self.max_output_tokens}
+            if json_mode:
+                gen["responseMimeType"] = "application/json"
+            body = {
+                "systemInstruction": {"parts": [{"text": system}]},
+                "contents": [{"role": "user", "parts": [{"text": user_text}]}],
+                "tools": [{"google_search": {}}],
+                "generationConfig": gen,
+            }
+            resp = self._post(body)
+            status = resp.status_code
+            if status == 200:
+                break
+            if status == 429 or status >= 500:
+                if not retried:
+                    retried = True
+                    _time.sleep(self.retry_sleep_s)
+                    continue
+                if status == 429:
+                    raise RateLimited("http 429")
+                raise ModelUnavailable(f"http {status}")
+            if status == 400 and json_mode:
+                log.warning("gemini rejected google_search + JSON mode (http 400); retrying as plain text")
+                json_mode = False
+                continue
+            raise ModelError(f"http {status}")
+
+        try:
+            data = resp.json()
+            cand = data["candidates"][0]
+        except (ValueError, KeyError, IndexError, TypeError):
+            raise ModelError("no candidate") from None
+        if cand.get("finishReason") != "STOP":
+            raise ModelError("finishReason " + str(cand.get("finishReason"))[:32])
+        parts = (cand.get("content") or {}).get("parts") or []
+        text = "".join(p.get("text", "") for p in parts if isinstance(p, dict) and not p.get("thought"))
+        meta = cand.get("groundingMetadata") or {}
+        chunks = []
+        for c in meta.get("groundingChunks") or []:
+            web = (c or {}).get("web") if isinstance(c, dict) else None
+            web = web if isinstance(web, dict) else {}
+            chunks.append({"title": str(web.get("title") or ""), "uri": str(web.get("uri") or "")})
+        supports = []
+        for s in meta.get("groundingSupports") or []:
+            if not isinstance(s, dict):
+                continue
+            seg = s.get("segment") if isinstance(s.get("segment"), dict) else {}
+            idx = [i for i in (s.get("groundingChunkIndices") or []) if type(i) is int]
+            supports.append({
+                "start": seg.get("startIndex") if type(seg.get("startIndex")) is int else None,
+                "end": seg.get("endIndex") if type(seg.get("endIndex")) is int else None,
+                "text": str(seg.get("text") or ""),
+                "chunks": idx,
+            })
+        return GroundedReply(text=text, chunks=chunks, supports=supports)
+
+    def resolve_redirect(self, uri: str, timeout: float = 5.0) -> Optional[str]:
+        """The Location of one grounding redirect URL (no body fetched), or None."""
+        import requests
+
+        try:
+            r = self._session.head(uri, allow_redirects=False, timeout=timeout)
+        except requests.RequestException:
+            return None
+        loc = r.headers.get("location") if 300 <= r.status_code < 400 else None
+        return loc if isinstance(loc, str) else None
 
 
 # --------------------------------------------------------------------------- claude

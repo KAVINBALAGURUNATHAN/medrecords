@@ -206,7 +206,12 @@ class ActivePersonBar extends StatelessWidget {
     this.trailing,
     this.padding = const EdgeInsets.fromLTRB(AppSpacing.screen, 4, AppSpacing.screen, 4),
     this.compact = false,
+    this.nameOnly = false,
   });
+
+  /// Shows just the name ("Lalitha") instead of "Viewing: Lalitha", for a
+  /// crowded title row; screen readers still hear "Viewing: …".
+  final bool nameOnly;
 
   /// A smaller pill (smaller avatar and text, 48dp tap target) for a title row.
   final bool compact;
@@ -254,7 +259,7 @@ class ActivePersonBar extends StatelessWidget {
                     const SizedBox(width: 8),
                     Flexible(
                       child: Text(
-                        l.peopleViewing(name),
+                        nameOnly ? name : l.peopleViewing(name),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: (compact ? theme.textTheme.bodyMedium : theme.textTheme.bodyLarge)

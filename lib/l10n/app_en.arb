@@ -1954,6 +1954,62 @@
   "fndScheduleVisit": "Schedule appointment",
   "fndScheduled": "Appointment scheduled",
   "fndSaveFailed": "Couldn't save. Please try again.",
+  "fndAiExtracted": "AI extracted · Not verified",
+  "fndNotExtracted": "Not extracted",
+  "fndNotExtractedFields": "Not extracted: {fields}",
+  "@fndNotExtractedFields": {
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
+  "fndNoDetailsExtracted": "Details not extracted",
+  "fndStatusVerified": "Verified",
+  "fndStatusNeedsReview": "Needs review",
+  "fndStatusMismatch": "Mismatch",
+  "fndOpensCheck": "Opens Check medicine",
+  "fndNameCheck": "Name check",
+  "fndNameChecking": "Checking the name online…",
+  "fndNameFound": "Found online: {name}",
+  "@fndNameFound": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fndNameFoundGeneric": "Found online: {name} ({generic})",
+  "@fndNameFoundGeneric": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "generic": {
+        "type": "String"
+      }
+    }
+  },
+  "fndNameDidYouMean": "Did you mean {name}?",
+  "@fndNameDidYouMean": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fndNameUseSuggestion": "Use this name",
+  "fndNameNotFound": "Not found online — check the spelling against the original",
+  "fndNameUnclear": "Couldn't check the name online",
+  "fndNameHintOnly": "Only a hint. Still check the original and tick the box below.",
+  "fndNameOpenSource": "Open {site}",
+  "@fndNameOpenSource": {
+    "placeholders": {
+      "site": {
+        "type": "String"
+      }
+    }
+  },
   "dsPrompt": "Date not confirmed — is it {date}?",
   "@dsPrompt": {
     "placeholders": {
@@ -2735,6 +2791,23 @@
     }
   },
   "medDoseHistory": "Dose history",
+  "medDoseAdherence": "Dose adherence",
+  "medMissedRule": "{hours, plural, =1{A dose is marked missed if it isn't confirmed within 1 hour of its scheduled time.} other{A dose is marked missed if it isn't confirmed within {hours} hours of its scheduled time.}}",
+  "medDoseCountPill": "{count, plural, =1{1 dose} other{{count} doses}}",
+  "@medDoseCountPill": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@medMissedRule": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "medNoDosesDueLastDays": "No doses due in the last {days} days",
   "medDoseTrackingError": "Couldn't load dose tracking",
   "medDoseTrackingLoading": "Loading…",
@@ -2750,7 +2823,7 @@
   },
   "medStatusActive": "Active",
   "medStatusPaused": "Paused",
-  "medViewPdf": "View PDF",
+  "medViewPdf": "View original",
   "medSourcePage": "Page {page}",
   "medDoseTrackingSection": "Dose tracking",
   "@medSourcePage": {
@@ -3095,22 +3168,6 @@
   "medSetTimes": "Set times",
   "medStatTaken": "Taken",
   "medStatMissed": "Missed",
-  "medPercentTaken": "{percent}% of doses taken",
-  "@medPercentTaken": {
-    "placeholders": {
-      "percent": {
-        "type": "int"
-      }
-    }
-  },
-  "medMissedMeaning": "{hours, plural, =1{Missed: not marked within 1 hour of the time.} other{Missed: not marked within {hours} hours of the time.}}",
-  "@medMissedMeaning": {
-    "placeholders": {
-      "hours": {
-        "type": "int"
-      }
-    }
-  },
   "medStillDue": "Still due",
   "medShowMoreCount": "{count, plural, =1{Show 1 more} other{Show {count} more}}",
   "@medShowMoreCount": {
@@ -3284,26 +3341,6 @@
       }
     }
   },
-  "medMissedByDay": "Missed, by day",
-  "dhSubtitle": "Your medication activity · Last {days} days",
-  "@dhSubtitle": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "dhViewByMedicine": "View by medicine",
-  "dhLegendTaken": "Taken (dose completed)",
-  "dhLegendMissed": "Missed (dose not taken)",
-  "dhScheduledDoses": "{count, plural, =1{1 scheduled dose} other{{count} scheduled doses}}",
-  "@dhScheduledDoses": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "dhDayCounts": "{taken} Taken · {missed} Missed",
   "@dhDayCounts": {
     "placeholders": {
@@ -3311,30 +3348,6 @@
         "type": "int"
       },
       "missed": {
-        "type": "int"
-      }
-    }
-  },
-  "dhNothingWasDue": "Nothing was due on this day.",
-  "dhLastDaysParen": "(Last {days} days)",
-  "@dhLastDaysParen": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "dhNoDosesDue": "No doses due",
-  "dhTakenOfTotal": "{taken} of {total} doses taken ({percent}%)",
-  "@dhTakenOfTotal": {
-    "placeholders": {
-      "taken": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      },
-      "percent": {
         "type": "int"
       }
     }

@@ -7,11 +7,9 @@ import 'package:medrecords/features/medicines/application/reminder_settings.dart
 import 'package:medrecords/features/medicines/domain/dose_log.dart';
 import 'package:medrecords/features/medicines/domain/dose_time.dart';
 import 'package:medrecords/features/medicines/domain/medication_plan.dart';
-import 'package:medrecords/features/medicines/presentation/dose_trend_widgets.dart';
 import 'package:medrecords/features/medicines/presentation/medicines_screen.dart';
 import 'package:medrecords/features/medicines/presentation/dose_history_screen.dart';
 import 'package:medrecords/features/medicines/presentation/missed_doses_screen.dart';
-import 'package:medrecords/features/medicines/presentation/person_dose_history_screen.dart';
 import 'package:medrecords/features/people/domain/person.dart';
 import 'package:medrecords/features/settings/presentation/settings_screen.dart';
 import 'package:medrecords/features/summary/domain/doctor_summary.dart';
@@ -164,84 +162,119 @@ void main() {
     });
   });
 
-  group('Missed doses screen', () {
-    testWidgets('summary, per medicine, grouped list newest first, 7 / 30 days', (tester) async {
+  group('Dose history screen', () {
+    Finder inCard(String key, String text) => find.descendant(of: find.byKey(ValueKey(key)), matching: find.text(text));
+    String percent(WidgetTester tester) => tester.widget<Text>(find.byKey(const ValueKey('adherencePercent'))).data!;
+
+    testWidgets('one range for every section: totals, adherence, missed by day, by medicine; 7 / 30 days', (tester) async {
       await _pump(tester, const MissedDosesScreen(initialPerson: PersonFilter.person(1)),
           plans: [_amma, _appa], entries: _ammaEntries);
-      expect(find.text('Missed doses'), findsOneWidget);
+      expect(find.text('Dose history'), findsOneWidget, reason: 'title');
+      expect(find.text('Taken and missed, last 7 days'), findsOneWidget);
+      // Old 'skipped' (29 Sep 20:00) counts as missed; today's 20:00 isn't due yet.
       expect(find.bySemanticsLabel('Last 7 days: 9 taken, 4 missed.'), findsOneWidget);
-      // Stat tiles and list chips in words (no chart, no legend).
-      expect(find.text('Taken'), findsOneWidget, reason: 'tile');
-      expect(find.text(planCountsDotText(const DoseCounts(taken: 9, missed: 4))), findsOneWidget);
-      expect(find.text('Missed'), findsNWidgets(5), reason: 'tile + 4 missed doses');
-      expect(find.byWidgetPredicate((w) => w.runtimeType.toString().contains('Chart')), findsNothing, reason: 'no chart');
-      expect(find.text('Skipped'), findsNothing, reason: 'only Taken and Missed');
-      // Day groups, newest first; short visible date, full date for screen readers.
-      final d29 = find.text('Tue, 29 Sep');
-      final d28 = find.text('Mon, 28 Sep');
-      final d27 = find.text('Sun, 27 Sep');
+      expect(percent(tester), '69%');
+      expect(inCard('missedCountPill', '4 doses'), findsOneWidget);
+      // Grouped by date, newest first; "2 missed" on a day with more than one.
+      final d29 = find.byKey(const ValueKey('missedDay-2026-9-29'));
+      final d28 = find.byKey(const ValueKey('missedDay-2026-9-28'));
+      final d27 = find.byKey(const ValueKey('missedDay-2026-9-27'));
+      expect(tester.widget<Text>(d28).data, 'Monday, 28 September');
       expect(tester.getTopLeft(d29).dy, lessThan(tester.getTopLeft(d28).dy));
       expect(tester.getTopLeft(d28).dy, lessThan(tester.getTopLeft(d27).dy));
-      expect(find.bySemanticsLabel('Monday, 28 September 2026'), findsOneWidget);
-      expect(find.text('Wed, 30 Sep'), findsNothing, reason: 'nothing missed that day');
-      expect(find.text(keepTogether('2 missed')), findsOneWidget, reason: '28 Sep header count');
+      expect(find.text('2 missed'), findsOneWidget);
+      expect(find.byKey(const ValueKey('missedDay-2026-9-30')), findsNothing, reason: 'nothing missed that day');
+      expect(find.byType(MissedStatusChip), findsNWidgets(4));
+      // By medicine: Amma's only (Appa's medicine is someone else's).
+      expect(inCard('doseByMedicine-1', '9 Taken · 4 Missed'), findsOneWidget);
+      expect(find.byKey(const ValueKey('doseByMedicine-2')), findsNothing);
+      expect(find.text('Skipped'), findsNothing);
+      expect(find.byWidgetPredicate((w) => w.runtimeType.toString().contains('Chart')), findsNothing, reason: 'no chart');
 
       await _tap(tester, find.text('30 days'));
       expect(find.text('Taken and missed, last 30 days'), findsOneWidget);
-      // 3 to 25 September: 46 doses not marked.
       expect(find.bySemanticsLabel('Last 30 days: 9 taken, 50 missed.'), findsOneWidget);
-
-      // Person chips.
-      await switchPerson(tester, 'Appa');
-      expect(find.bySemanticsLabel('Last 30 days: 0 taken, 29 missed.'), findsOneWidget);
+      expect(inCard('missedCountPill', '50 doses'), findsOneWidget);
+      expect(percent(tester), '15%', reason: '9 of 59');
+      // The by-medicine section is below the longer 30-day list.
+      await tester.scrollUntilVisible(find.byKey(const ValueKey('doseByMedicine-1')), 400,
+          scrollable: find.descendant(of: find.byKey(const ValueKey('doseHistoryList')), matching: find.byType(Scrollable)));
+      expect(find.text('Last 30 days'), findsOneWidget, reason: 'by-medicine range');
+      expect(inCard('doseByMedicine-1', '9 Taken · 50 Missed'), findsOneWidget);
     });
 
-    testWidgets('empty state when nothing was missed', (tester) async {
+    testWidgets('switching person never mixes records', (tester) async {
+      await _pump(tester, const MissedDosesScreen(initialPerson: PersonFilter.person(1)),
+          plans: [_amma, _appa], entries: _ammaEntries);
+      await switchPerson(tester, 'Appa');
+      // Appa: 26 Sep to 1 Oct missed; today's 08:00 is still within 2 hours.
+      expect(find.bySemanticsLabel('Last 7 days: 0 taken, 6 missed.'), findsOneWidget);
+      expect(percent(tester), '0%');
+      expect(find.textContaining('Synthetol'), findsNothing);
+      expect(find.byKey(const ValueKey('doseByMedicine-2')), findsOneWidget);
+      expect(find.byKey(const ValueKey('doseByMedicine-1')), findsNothing);
+    });
+
+    testWidgets('several medicines and several reminders a day', (tester) async {
+      final second = _plan(4, 'Calcitab 250 mg', const [DoseTime(13, 0)], personId: 1, createdAt: DateTime(2026, 9, 30));
+      await _pump(tester, const MissedDosesScreen(initialPerson: PersonFilter.person(1)),
+          plans: [_amma, second], entries: _ammaEntries);
+      // 30 Sep and 1 Oct: Calcitab not marked; Amma's own two doses those days were taken.
+      expect(find.byKey(const ValueKey('missedDay-2026-10-1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('missedDay-2026-9-30')), findsOneWidget);
+      expect(find.bySemanticsLabel('Last 7 days: 9 taken, 6 missed.'), findsOneWidget);
+      expect(find.byKey(const ValueKey('doseByMedicine-1')), findsOneWidget);
+      expect(inCard('doseByMedicine-4', '0 Taken · 2 Missed'), findsOneWidget);
+    });
+
+    testWidgets('nothing missed: friendly empty state and 100%', (tester) async {
       final fresh = _plan(3, 'Testamine 10 mg', const [DoseTime(8, 0)], personId: 1, createdAt: DateTime(2026, 10, 2, 7));
       await _pump(tester, const MissedDosesScreen(), plans: [fresh], entries: [
         DoseEntry(id: 1, planId: 3, scheduledAt: DateTime(2026, 10, 2, 8), status: DoseStatus.taken),
       ]);
+      expect(find.byKey(const ValueKey('noMissedDoses')), findsOneWidget);
       expect(find.text('No missed doses in the last 7 days.'), findsOneWidget);
-      expect(find.bySemanticsLabel('Last 7 days: 1 taken, 0 missed.'), findsOneWidget);
+      expect(find.byKey(const ValueKey('missedCountPill')), findsNothing);
+      expect(percent(tester), '100%');
     });
 
-    testWidgets('1.6x text, 30 days: no overflow', (tester) async {
-      await _pump(tester, const MissedDosesScreen(),
-          plans: [_amma, _appa], entries: _ammaEntries, textScale: 1.6, size: const Size(360, 2400));
-      await _tap(tester, find.text('30 days'));
+    testWidgets('nothing due yet: "–", no crash; a dose within its 2 hours is not missed', (tester) async {
+      // Created today; its 08:00 dose is still within the 2-hour window at 09:00.
+      final fresh = _plan(3, 'Testamine 10 mg', const [DoseTime(8, 0)], createdAt: DateTime(2026, 10, 2, 7));
+      await _pump(tester, const MissedDosesScreen(), plans: [fresh]);
       expect(tester.takeException(), isNull);
+      expect(percent(tester), '–');
+      expect(find.bySemanticsLabel('Last 7 days: 0 taken, 0 missed.'), findsOneWidget);
+      expect(find.byKey(const ValueKey('noMissedDoses')), findsOneWidget);
+      expect(find.byType(MissedStatusChip), findsNothing);
     });
 
-    testWidgets('stat tiles: taken / missed numbers (no skipped) and the taken percentage', (tester) async {
-      await _pump(tester, const MissedDosesScreen(initialPerson: PersonFilter.person(1)),
-          plans: [_amma, _appa], entries: _ammaEntries);
-      expect(find.bySemanticsLabel('Taken: 9'), findsOneWidget);
-      expect(find.bySemanticsLabel('Missed: 4'), findsOneWidget);
-      expect(find.bySemanticsLabel(RegExp('^Skipped')), findsNothing);
-      // 9 of 13 counted doses; today's 20:00 (still due) is not counted.
-      expect(find.text('69% of doses taken'), findsOneWidget);
-      // The numbers are the dominant text of each tile.
-      final number = tester.widget<Text>(find.descendant(of: find.byType(DoseStatTiles), matching: find.text('9')));
-      expect(number.style!.fontSize, greaterThanOrEqualTo(28));
-
-      await switchPerson(tester, 'Appa');
-      expect(find.bySemanticsLabel('Taken: 0'), findsOneWidget);
-      expect(find.bySemanticsLabel('Missed: 6'), findsOneWidget);
-      expect(find.text('0% of doses taken'), findsOneWidget);
-    });
-
-    testWidgets('what Missed means, under the tiles, using the grace window (no Skipped)', (tester) async {
+    testWidgets('the missed rule: a caption under adherence and the info tooltip; no large note', (tester) async {
       await _pump(tester, const MissedDosesScreen(), plans: [_amma], entries: _ammaEntries);
+      final rule = find.text('A dose is marked missed if it isn’t confirmed within 2 hours of its scheduled time.'.replaceAll('’', "'"));
+      expect(rule, findsOneWidget);
+      await _tap(tester, find.byKey(const ValueKey('adherenceInfo')));
+      expect(rule, findsNWidgets(2), reason: 'caption + tooltip');
       expect(find.textContaining('Skip'), findsNothing);
-      expect(find.text('Missed: not marked within ${DoseSchedule.graceWindow.inHours} hours of the time.'), findsOneWidget);
-      expect(find.text('Missed: not marked within 2 hours of the time.'), findsOneWidget);
-      expect(
-        tester.getTopLeft(find.text('Missed: not marked within 2 hours of the time.')).dy,
-        greaterThan(tester.getBottomLeft(find.byType(DoseStatTiles)).dy),
-      );
     });
 
-    testWidgets('a day with many doses shows 4 and "Show N more"; groups say Today / Yesterday', (tester) async {
+    testWidgets('status chips are labels, not buttons', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await _pump(tester, const MissedDosesScreen(initialPerson: PersonFilter.person(1)), plans: [_amma], entries: _ammaEntries);
+      final chip = find.byType(MissedStatusChip).first;
+      expect(find.ancestor(of: chip, matching: find.byType(InkWell)), findsNothing);
+      expect(find.descendant(of: chip, matching: find.byType(InkWell)), findsNothing);
+      expect(tester.getSemantics(chip), isSemantics(isButton: false, hasTapAction: false));
+      semantics.dispose();
+    });
+
+    testWidgets('a medicine row opens its own dose history', (tester) async {
+      await _pump(tester, const MissedDosesScreen(initialPerson: PersonFilter.person(1)), plans: [_amma], entries: _ammaEntries);
+      await _tap(tester, find.byKey(const ValueKey('doseByMedicine-1')));
+      expect(tester.widget<DoseHistoryScreen>(find.byType(DoseHistoryScreen)).plan.id, 1);
+    });
+
+    testWidgets('a day with many missed doses shows 4 and "Show N more"; Yesterday in the header', (tester) async {
       final many = _plan(
         5,
         'Multidose 1 mg',
@@ -250,120 +283,22 @@ void main() {
         createdAt: DateTime(2026, 10, 1),
       );
       await _pump(tester, const MissedDosesScreen(initialPerson: PersonFilter.person(2)), plans: [many]);
-      expect(find.text('Yesterday · Thu, 1 Oct'), findsOneWidget);
-      expect(find.bySemanticsLabel('Yesterday, Thursday, 1 October 2026'), findsOneWidget);
-      final rows = find.textContaining('Multidose');
-      expect(rows, findsNWidgets(1 + 4), reason: 'by medicine + 4 rows');
+      expect(find.text('Yesterday · Thursday, 1 October'), findsOneWidget);
+      final rows = find.byType(MissedStatusChip);
+      expect(rows, findsNWidgets(4));
       expect(find.text('Show 4 more'), findsOneWidget);
-
       await _tap(tester, find.text('Show 4 more'));
-      expect(rows, findsNWidgets(1 + 8));
-      expect(find.text('Show fewer'), findsOneWidget);
+      expect(rows, findsNWidgets(8));
       await _tap(tester, find.text('Show fewer'));
-      expect(rows, findsNWidgets(1 + 4));
-    });
-
-    testWidgets('empty states: nothing counted yet', (tester) async {
-      final fresh = _plan(3, 'Testamine 10 mg', const [DoseTime(20, 0)], createdAt: DateTime(2026, 10, 2, 7));
-      await _pump(tester, const MissedDosesScreen(), plans: [fresh]);
-      expect(find.text('No doses to count in the last 7 days yet.'), findsOneWidget);
-      expect(find.text('No missed doses in the last 7 days.'), findsOneWidget);
-      expect(find.byType(DoseStatTiles), findsNothing);
-    });
-  });
-
-  group('Dose history (person)', () {
-    Finder inTile(String key, String text) => find.descendant(of: find.byKey(ValueKey(key)), matching: find.text(text));
-    Finder dayCard(String text) => find.descendant(of: find.byKey(const ValueKey('dhDayCard')), matching: find.text(text));
-    final noChart = find.byWidgetPredicate((w) => w.runtimeType.toString().contains('Chart'));
-
-    testWidgets('Taken / Missed totals for 7 days (an old Skipped dose counts as Missed); no chart', (tester) async {
-      await _pump(tester, const PersonDoseHistoryScreen(initialPerson: PersonFilter.person(1)),
-          plans: [_amma, _appa], entries: _ammaEntries);
-      expect(find.text('Dose history'), findsOneWidget);
-      expect(find.text('Your medication activity · Last 7 days'), findsOneWidget);
-      expect(inTile('dhTakenTile', '9'), findsOneWidget);
-      expect(inTile('dhMissedTile', '4'), findsOneWidget);
-      expect(find.text('Skipped'), findsNothing);
-      expect(noChart, findsNothing);
-      expect(find.text('Taken (dose completed)'), findsOneWidget);
-      expect(find.text('Missed (dose not taken)'), findsOneWidget);
-    });
-
-    testWidgets('7-day strip: counts per day, today selected; tapping a day lists its doses', (tester) async {
-      await _pump(tester, const PersonDoseHistoryScreen(initialPerson: PersonFilter.person(1)),
-          plans: [_amma], entries: _ammaEntries);
-      for (var i = 0; i < 7; i++) {
-        expect(find.byKey(ValueKey('dhDay-$i')), findsOneWidget);
-      }
-      // Monday 28 September: both missed.
-      Finder cell(int i, String t) => find.descendant(of: find.byKey(ValueKey('dhDay-$i')), matching: find.text(t));
-      expect(cell(2, '0✓'), findsOneWidget);
-      expect(cell(2, '2!'), findsOneWidget);
-      // Today (selected): 1 taken, 20:00 still to come, never Missed.
-      expect(dayCard('Friday, 2 October'), findsOneWidget);
-      expect(dayCard('2 scheduled doses'), findsOneWidget);
-      expect(dayCard('1 Taken · 0 Missed'), findsOneWidget);
-      expect(dayCard('✓ Taken'), findsOneWidget);
-      expect(dayCard('Due at 8:00 PM'), findsOneWidget);
-      expect(dayCard('✕ Missed'), findsNothing);
-
-      await _tap(tester, find.byKey(const ValueKey('dhDay-2')));
-      expect(dayCard('Monday, 28 September'), findsOneWidget);
-      expect(dayCard('0 Taken · 2 Missed'), findsOneWidget);
-      expect(dayCard('✕ Missed'), findsNWidgets(2));
-    });
-
-    testWidgets('a dose within its 2-hour grace window is Pending, not Missed', (tester) async {
-      await _pump(tester, const PersonDoseHistoryScreen(initialPerson: PersonFilter.person(2)), plans: [_appa]);
-      // 08:00 today, unmarked, at 09:00.
-      expect(dayCard('Pending'), findsOneWidget);
-      expect(dayCard('✕ Missed'), findsNothing);
-      expect(find.byKey(const ValueKey('dhDayPill')), findsNothing, reason: 'nothing counted yet');
-    });
-
-    testWidgets('status chips are labels, not buttons', (tester) async {
-      final semantics = tester.ensureSemantics();
-      await _pump(tester, const PersonDoseHistoryScreen(initialPerson: PersonFilter.person(1)),
-          plans: [_amma], entries: _ammaEntries);
-      await _tap(tester, find.byKey(const ValueKey('dhDay-2')));
-      final chipText = dayCard('✕ Missed').first;
-      expect(tester.getSemantics(chipText), isSemantics(isButton: false));
-      expect(find.ancestor(of: chipText, matching: find.byType(InkWell)), findsNothing);
-      expect(find.ancestor(of: chipText, matching: find.byType(GestureDetector)), findsNothing);
-      semantics.dispose();
-    });
-
-    testWidgets('by medicine: taken out of counted doses with a bar; tap opens that medicine', (tester) async {
-      await _pump(tester, const PersonDoseHistoryScreen(initialPerson: PersonFilter.person(1)),
-          plans: [_amma], entries: _ammaEntries);
-      expect(find.text('9 of 13 doses taken (69%)'), findsOneWidget);
-      expect(
-        tester.widget<LinearProgressIndicator>(find.byKey(const ValueKey('dhBar-1'))).value,
-        closeTo(9 / 13, 0.001),
-      );
-      await _tap(tester, find.byKey(const ValueKey('dhMedicine-1')));
-      expect(tester.widget<DoseHistoryScreen>(find.byType(DoseHistoryScreen)).plan.id, 1);
-    });
-
-    testWidgets('"View by medicine" scrolls to the medicines', (tester) async {
-      await _pump(tester, const PersonDoseHistoryScreen(initialPerson: PersonFilter.person(1)),
-          plans: [_amma], entries: _ammaEntries, size: const Size(360, 640));
-      final row = find.byKey(const ValueKey('dhMedicine-1'));
-      final before = tester.getTopLeft(row).dy;
-      expect(before, greaterThan(640), reason: 'below the screen at first');
-      await tester.tap(find.byKey(const ValueKey('dhViewByMedicine')));
-      await tester.pumpAndSettle();
-      expect(tester.getTopLeft(row).dy, lessThan(640));
+      expect(rows, findsNWidgets(4));
     });
 
     for (final scale in const [1.0, 1.6]) {
-      testWidgets('360dp at ${scale}x text: no overflow', (tester) async {
-        await _pump(tester, const PersonDoseHistoryScreen(initialPerson: PersonFilter.person(1)),
-            plans: [_amma, _appa], entries: _ammaEntries, size: const Size(360, 800), textScale: scale);
+      testWidgets('360dp at ${scale}x text, 7 and 30 days: no overflow', (tester) async {
+        await _pump(tester, const MissedDosesScreen(initialPerson: PersonFilter.person(1)),
+            plans: [_amma, _appa], entries: _ammaEntries, textScale: scale, size: const Size(360, 3000));
         expect(tester.takeException(), isNull);
-        await tester.drag(find.byKey(const ValueKey('personDoseHistoryList')), const Offset(0, -3000));
-        await tester.pumpAndSettle();
+        await _tap(tester, find.text('30 days'));
         expect(tester.takeException(), isNull);
       });
     }
@@ -381,8 +316,17 @@ void main() {
       await _tap(tester, find.text('4 missed in the last 7 days'));
       expect(find.byType(MissedDosesScreen), findsOneWidget);
       expect(find.textContaining('Only '), findsOneWidget);
-      expect(find.text(planCountsDotText(const DoseCounts(taken: 9, missed: 4))), findsOneWidget);
+      expect(find.text('9 Taken · 4 Missed'), findsOneWidget);
       expect(find.textContaining('Placebin'), findsNothing);
+    });
+
+    testWidgets('"Dose history" in the Current medicines header opens the same screen for the person',
+        (tester) async {
+      await _pump(tester, const MedicinesScreen(), plans: [_amma, _appa], entries: _ammaEntries);
+      await _tap(tester, find.byKey(const ValueKey('doseHistoryAction')));
+      expect(find.byType(MissedDosesScreen), findsOneWidget);
+      expect(find.textContaining('Only '), findsNothing, reason: 'every medicine of the person');
+      expect(find.bySemanticsLabel('Last 7 days: 9 taken, 4 missed.'), findsOneWidget);
     });
 
     testWidgets('1.6x text on a small phone: no overflow', (tester) async {

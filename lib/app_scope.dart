@@ -6,6 +6,7 @@ import 'features/documents/domain/document_repository.dart';
 import 'features/documents/domain/document_search.dart';
 import 'features/emergency/domain/emergency_repository.dart';
 import 'features/medicines/application/dose_actions.dart';
+import 'features/medicines/application/medicine_name_checks.dart';
 import 'features/medicines/application/reminder_scheduler.dart';
 import 'features/medicines/application/reminder_settings.dart';
 import 'features/medicines/domain/dose_log_repository.dart';
@@ -61,6 +62,7 @@ class AppScope extends InheritedWidget {
     this.cloudCheckJob,
     this.documentReading,
     this.debugRuns,
+    this.nameChecks,
     this.picker = const DocumentPicker(),
     this._activePerson,
     this._recordsView,
@@ -155,6 +157,10 @@ class AppScope extends InheritedWidget {
   /// tests and when there is no database.
   final DebugRunStore? debugRuns;
 
+  /// Online look-up of medicine names read by AI (hints on the review
+  /// screens). Null when cloud AI is not in this build (and in tests).
+  final MedicineNameChecks? nameChecks;
+
   final ActivePerson? _activePerson;
   final RecordsViewMode? _recordsView;
 
@@ -199,6 +205,7 @@ class AppScope extends InheritedWidget {
       cloudCheckJob != oldWidget.cloudCheckJob ||
       documentReading != oldWidget.documentReading ||
       debugRuns != oldWidget.debugRuns ||
+      nameChecks != oldWidget.nameChecks ||
       processing != oldWidget.processing ||
       shares != oldWidget.shares ||
       medicines != oldWidget.medicines ||

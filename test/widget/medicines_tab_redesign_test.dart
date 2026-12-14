@@ -15,10 +15,9 @@ import 'package:medrecords/features/medicines/domain/dose_time.dart';
 import 'package:medrecords/features/medicines/domain/medication_plan.dart';
 import 'package:medrecords/features/medicines/domain/medicine_check.dart';
 import 'package:medrecords/features/medicines/presentation/dose_history_screen.dart';
-import 'package:medrecords/features/medicines/presentation/person_dose_history_screen.dart';
+import 'package:medrecords/features/medicines/presentation/missed_doses_screen.dart';
 import 'package:medrecords/features/medicines/presentation/findings_review.dart';
 import 'package:medrecords/features/medicines/presentation/medicines_screen.dart';
-import 'package:medrecords/features/medicines/presentation/missed_doses_screen.dart';
 import 'package:medrecords/features/people/domain/person.dart';
 import 'package:medrecords/features/processing/domain/full_reading_records.dart';
 import 'package:medrecords/features/processing/domain/instruction_reading.dart';
@@ -312,7 +311,7 @@ void main() {
     await _tap(tester, find.byKey(const ValueKey('doseHistoryAction')));
     // One screen for every medicine of the person: no chooser.
     expect(find.text('Dose history: choose a medicine'), findsNothing);
-    expect(find.byType(PersonDoseHistoryScreen), findsOneWidget);
+    expect(find.byType(MissedDosesScreen), findsOneWidget);
     expect(find.byType(DoseHistoryScreen), findsNothing);
   });
 

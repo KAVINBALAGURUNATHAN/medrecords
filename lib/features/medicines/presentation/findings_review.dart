@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app_scope.dart';
 import '../../../core/security/app_logger.dart';
@@ -18,8 +19,11 @@ import '../../people/domain/person.dart';
 import '../../people/presentation/assign_records_screen.dart';
 import '../../processing/domain/full_reading_records.dart';
 import '../../processing/domain/instruction_reading.dart';
+import '../application/medicine_name_checks.dart';
+import '../domain/dose_log.dart';
 import '../domain/medication_plan.dart';
 import '../domain/medicine_check.dart';
+import '../domain/medicine_name_check.dart';
 import 'medicines_tab.dart' show CompactNavCard;
 import 'plan_setup_sheet.dart';
 
@@ -193,7 +197,9 @@ class _FindingsReviewBannerState extends State<FindingsReviewBanner> {
   }
 }
 
-/// Pending findings, grouped by family member and document.
+/// Pending findings: a compact header per source document (whose record,
+/// its date, when it was uploaded, "View original") and a compact card per
+/// finding with its status badge. Grouped by family member, then document.
 class FindingsReviewScreen extends StatefulWidget {
   const FindingsReviewScreen({super.key, this.person = PersonFilter.all});
 
@@ -217,6 +223,7 @@ class _FindingsReviewScreenState extends State<FindingsReviewScreen> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final nameChecks = AppScope.of(context).nameChecks;
     return Scaffold(
       appBar: AppBar(title: Text(l.fndScreenTitle)),
       body: StreamBuilder<List<Person>>(
@@ -229,32 +236,327 @@ class _FindingsReviewScreenState extends State<FindingsReviewScreen> {
             final items = (snap.data ?? const <FindingForReview>[])
                 .where((f) => widget.person.matchesPersonId(f.document.personId))
                 .toList();
+            // Only the names of medicines still to be checked are looked up.
+            nameChecks?.request([
+              for (final f in items)
+                if (f.finding.kind == FindingKind.medicine && f.finding.reviewStatus == FindingReviewStatus.pending)
+                  f.finding.name,
+            ]);
             final names = {for (final p in peopleSnap.data ?? const <Person>[]) p.id: p.displayName};
             // Family member -> document -> findings, keeping the stored order.
             final groups = <int?, Map<int, List<FindingForReview>>>{};
             for (final f in items) {
               groups.putIfAbsent(f.document.personId, () => {}).putIfAbsent(f.document.id, () => []).add(f);
             }
-            return ListView(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
-              children: [
-                Text(l.fndScreenIntro, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary)),
-                const SizedBox(height: 12),
-                if (items.isEmpty) EmptyNote(icon: AppIcons.taskAlt, title: l.fndEmptyTitle, message: l.fndEmptyMessage),
-                for (final MapEntry(key: personId, value: docs) in groups.entries) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    personId == null ? l.fndUnassignedGroup : (names[personId] ?? l.fndUnassignedGroup),
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-                  ),
-                  for (final findings in docs.values) ...[
-                    FindingSourceLink(document: findings.first.document),
-                    for (final f in findings) _FindingTile(item: f),
+            Widget list() => ListView(
+                  padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.xxl),
+                  children: [
+                    Text(l.fndScreenIntro,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary)),
+                    if (items.isEmpty) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      EmptyNote(icon: AppIcons.taskAlt, title: l.fndEmptyTitle, message: l.fndEmptyMessage),
+                    ],
+                    for (final MapEntry(key: personId, value: docs) in groups.entries)
+                      for (final findings in docs.values) ...[
+                        const SizedBox(height: AppSpacing.lg),
+                        _DocumentHeader(
+                          document: findings.first.document,
+                          owner: personId == null ? l.fndUnassignedGroup : (names[personId] ?? l.fndUnassignedGroup),
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        for (final f in findings) _FindingCard(item: f),
+                      ],
                   ],
-                ],
-              ],
-            );
+                );
+            return nameChecks == null ? list() : ListenableBuilder(listenable: nameChecks, builder: (context, child) => list());
           },
+        ),
+      ),
+    );
+  }
+}
+
+/// The record a group of findings came from, kept compact: whose record,
+/// the type and date written on it, when it was uploaded, and "View
+/// original". Tapping the text opens the record itself.
+class _DocumentHeader extends StatelessWidget {
+  const _DocumentHeader({required this.document, required this.owner});
+
+  final MedicalDocument document;
+  final String owner;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    final doc = document;
+    final muted = theme.textTheme.bodySmall?.copyWith(color: AppColors.textSecondary);
+    return Container(
+      key: ValueKey('findingDocHeader-${doc.id}'),
+      decoration: BoxDecoration(
+        color: AppColors.lightBlue,
+        borderRadius: BorderRadius.circular(AppTheme.radius),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          InkWell(
+            key: ValueKey('findingRecord-${doc.id}'),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(AppTheme.radius)),
+            onTap: () => Navigator.of(context)
+                .push(MaterialPageRoute<void>(builder: (_) => DocumentDetailsScreen(document: doc))),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.xs),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Padding(
+                    padding: EdgeInsets.only(top: 2),
+                    child: Icon(AppIcons.description, size: 20, color: AppColors.primary),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(owner, style: theme.textTheme.titleSmall?.copyWith(color: AppColors.navy)),
+                        Text(l.fndSourceTitle(doc.type.displayLabel, _docDate(doc, l)),
+                            style: theme.textTheme.bodySmall?.copyWith(color: AppColors.text)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(AppSpacing.md + 20 + AppSpacing.sm, 0, AppSpacing.xs, AppSpacing.xs),
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: AppSpacing.sm,
+              children: [
+                Text(l.recAddedOn(formatShortDate(doc.createdAt)), style: muted),
+                TextButton.icon(
+                  key: ValueKey('findingViewPage-${doc.id}-0'),
+                  style: TextButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                  ),
+                  icon: const Icon(AppIcons.openInNew, size: 18),
+                  label: Text(l.fndViewOriginal),
+                  onPressed: () => Navigator.of(context)
+                      .push(MaterialPageRoute<void>(builder: (_) => DocumentViewerScreen(document: doc))),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The status badge of one finding on the review list.
+enum FindingBadge { verified, needsReview, mismatch }
+
+/// Verified only when the user confirmed it; Mismatch when the online name
+/// check found nothing or another spelling; otherwise Needs review (also
+/// while checking, offline, or when the check could not tell).
+FindingBadge findingBadgeOf(DocumentFinding f, NameCheckState? nameCheck) {
+  if (f.reviewStatus == FindingReviewStatus.confirmed) return FindingBadge.verified;
+  if (f.kind == FindingKind.medicine &&
+      f.reviewStatus == FindingReviewStatus.pending &&
+      nameCheck?.result?.isMismatch == true) {
+    return FindingBadge.mismatch;
+  }
+  return FindingBadge.needsReview;
+}
+
+String _badgeLabel(FindingBadge b, AppLocalizations l) => switch (b) {
+      FindingBadge.verified => l.fndStatusVerified,
+      FindingBadge.needsReview => l.fndStatusNeedsReview,
+      FindingBadge.mismatch => l.fndStatusMismatch,
+    };
+
+/// A small tinted status pill (a status, not a button).
+class FindingStatusBadge extends StatelessWidget {
+  const FindingStatusBadge({super.key, required this.badge});
+
+  final FindingBadge badge;
+
+  @override
+  Widget build(BuildContext context) {
+    final (soft, strong, icon) = switch (badge) {
+      FindingBadge.verified => (AppColors.successSoft, AppColors.success, AppIcons.checkCircle),
+      FindingBadge.needsReview => (AppColors.amberSoft, AppColors.amber, AppIcons.factCheck),
+      FindingBadge.mismatch => (AppColors.coralSoft, AppColors.coral, AppIcons.warning),
+    };
+    final label = _badgeLabel(badge, context.l10n);
+    return Container(
+      key: ValueKey('findingBadge-${badge.name}'),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 2),
+      decoration: ShapeDecoration(color: soft, shape: const StadiumBorder()),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ExcludeSemantics(child: Icon(icon, size: 14, color: strong)),
+          const SizedBox(width: AppSpacing.xs),
+          Flexible(
+            child: Text(
+              label,
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(color: strong, fontWeight: FontWeight.w700),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// "1-0-1" style patterns as parts of the day: three numbers are morning,
+/// afternoon, night; four add evening. Null for anything else (shown as
+/// written instead).
+List<DayPart>? dayPartsOfPattern(String? frequency) {
+  if (frequency == null) return null;
+  final parts = frequency.trim().split(RegExp(r'\s*-\s*'));
+  final amount = RegExp(r'^(\d+(\.\d+)?|½|¼|\d+/\d+)$');
+  if (parts.length < 3 || parts.length > 4 || !parts.every(amount.hasMatch)) return null;
+  final slots = parts.length == 3
+      ? const [DayPart.morning, DayPart.afternoon, DayPart.night]
+      : const [DayPart.morning, DayPart.afternoon, DayPart.evening, DayPart.night];
+  final taken = [
+    for (var i = 0; i < parts.length; i++)
+      if (double.tryParse(parts[i]) != 0) slots[i],
+  ];
+  return taken.isEmpty ? null : taken;
+}
+
+/// One finding on the review list: the medicine name (or "Follow-up"), a
+/// short "AI extracted · Not verified" line, what was read (never filled
+/// in: missing details are named as not extracted), any warnings, and the
+/// status badge. The whole card opens the check screen.
+class _FindingCard extends StatelessWidget {
+  const _FindingCard({required this.item});
+
+  final FindingForReview item;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    final f = item.finding;
+    final medicine = f.kind == FindingKind.medicine;
+    final badge = findingBadgeOf(f, medicine ? AppScope.of(context).nameChecks?.stateOf(f.name) : null);
+    final muted = theme.textTheme.bodySmall?.copyWith(color: AppColors.textSecondary);
+    final flags = _flags(f, l);
+    final title = medicine ? (f.name ?? l.fndNotExtracted) : l.fndFollowUpLabel;
+
+    final facts = <(String, String)>[];
+    final missing = <String>[];
+    if (medicine) {
+      void fact(String label, String? value) =>
+          value == null || value.trim().isEmpty ? missing.add(label) : facts.add((label, value.trim()));
+      fact(l.fndFieldStrength, f.strength);
+      fact(l.fndFieldDose, f.dose);
+      final parts = dayPartsOfPattern(f.frequency);
+      fact(
+        l.fndFieldFrequency,
+        parts == null ? f.frequency : '${parts.map((p) => p.labelIn(l)).join(' · ')} (${f.frequency!.trim()})',
+      );
+      fact(l.fndFieldDurationShort, f.duration);
+    }
+
+    return Card(
+      key: ValueKey('finding-${f.id}'),
+      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+      clipBehavior: Clip.antiAlias,
+      child: Semantics(
+        button: true,
+        hint: medicine ? l.fndOpensCheck : null,
+        child: InkWell(
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => medicine ? MedicineVerifyScreen(item: item) : FollowUpReviewScreen(item: item),
+          )),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.xs, AppSpacing.md),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Icon(medicine ? AppIcons.medication : AppIcons.event, size: 20, color: AppColors.primary),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // The badge keeps its natural width (one line) up to
+                      // half the row; the name takes the rest and wraps.
+                      LayoutBuilder(
+                        builder: (context, constraints) => Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(child: Text(title, style: theme.textTheme.titleMedium)),
+                            const SizedBox(width: AppSpacing.sm),
+                            ConstrainedBox(
+                              constraints: BoxConstraints(maxWidth: constraints.maxWidth * 0.5),
+                              child: FindingStatusBadge(badge: badge),
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (badge != FindingBadge.verified)
+                        Text(l.fndAiExtracted, key: ValueKey('findingAiLine-${f.id}'), style: muted),
+                      if (!medicine)
+                        Padding(
+                          padding: const EdgeInsets.only(top: AppSpacing.xs),
+                          child: Text(_followUpLine(f, l), style: theme.textTheme.bodyMedium),
+                        ),
+                      if (medicine && facts.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: AppSpacing.xs),
+                          child: Text(l.fndNoDetailsExtracted, key: ValueKey('findingFacts-${f.id}'), style: muted),
+                        )
+                      else if (medicine) ...[
+                        const SizedBox(height: AppSpacing.xs),
+                        Wrap(
+                          key: ValueKey('findingFacts-${f.id}'),
+                          spacing: AppSpacing.md,
+                          runSpacing: 2,
+                          children: [
+                            for (final (label, value) in facts)
+                              Text.rich(
+                                TextSpan(children: [
+                                  TextSpan(text: '$label ', style: muted),
+                                  TextSpan(text: value, style: theme.textTheme.bodySmall?.copyWith(
+                                    color: AppColors.text,
+                                    fontWeight: FontWeight.w600,
+                                  )),
+                                ]),
+                              ),
+                          ],
+                        ),
+                        if (missing.isNotEmpty)
+                          Text(l.fndNotExtractedFields(missing.join(', ')), style: muted),
+                      ],
+                      if (flags.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: AppSpacing.xs),
+                          child: Text(flags.join(' · '), style: theme.textTheme.bodySmall?.copyWith(color: AppColors.coral)),
+                        ),
+                    ],
+                  ),
+                ),
+                const Padding(
+                  padding: EdgeInsets.only(top: 2),
+                  child: Icon(AppIcons.chevronRight, size: 20, color: AppColors.textSecondary),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -274,37 +576,6 @@ String _followUpLine(DocumentFinding f, AppLocalizations l) => switch (f.followU
       FollowUpDateKind.none => l.fndFollowUpNoDate,
       _ => l.fndFollowUpUnclear,
     };
-
-class _FindingTile extends StatelessWidget {
-  const _FindingTile({required this.item});
-
-  final FindingForReview item;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final f = item.finding;
-    final medicine = f.kind == FindingKind.medicine;
-    final flags = _flags(f, l);
-    return Card(
-      key: ValueKey('finding-${f.id}'),
-      child: ListTile(
-        leading: Icon(medicine ? AppIcons.medication : AppIcons.event, color: AppColors.primary),
-        title: Text(medicine ? (f.name ?? '') : l.fndFollowUpLabel),
-        subtitle: Text([
-          l.fndAiLabel,
-          if (!medicine) _followUpLine(f, l),
-          ...flags,
-        ].join('\n')),
-        isThreeLine: true,
-        trailing: const Icon(AppIcons.chevronRight, color: AppColors.primary),
-        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-              builder: (_) => medicine ? MedicineVerifyScreen(item: item) : FollowUpReviewScreen(item: item),
-            )),
-      ),
-    );
-  }
-}
 
 /// Shared top part: AI label, flags, the source link, and (for an
 /// unassigned record) the person confirmation that must come first.
@@ -499,6 +770,13 @@ class _MedicineVerifyScreenState extends State<MedicineVerifyScreen> {
     }
   }
 
+  /// "Use this name" from the online name check: only fills the name field.
+  /// The details have changed, so the box must be ticked (again) by hand.
+  void _useName(String name) => setState(() {
+        _name.text = name;
+        _verified = false;
+      });
+
   /// One input style for every reminder detail: same height, label above.
   Widget _field(String key, String label, TextEditingController c, {String? hint}) {
     final l = context.l10n;
@@ -578,7 +856,7 @@ class _MedicineVerifyScreenState extends State<MedicineVerifyScreen> {
           ),
           // B. What the AI read: shown apart from the editable details.
           _SectionLabel(l.fndSectionRead),
-          _ReadByAiCard(finding: f),
+          _ReadByAiCard(finding: f, nameCheck: _NameCheckLine(name: f.name, onUseName: _useName)),
           if (_past)
             Padding(
               padding: const EdgeInsets.only(top: AppSpacing.md),
@@ -812,9 +1090,12 @@ class _SourceCardState extends State<_SourceCard> {
 /// B. What the AI read, kept apart from the editable details: the name as
 /// read, the exact text it came from, and why it needs checking.
 class _ReadByAiCard extends StatelessWidget {
-  const _ReadByAiCard({required this.finding});
+  const _ReadByAiCard({required this.finding, this.nameCheck});
 
   final DocumentFinding finding;
+
+  /// The online name check line (shows nothing when not available).
+  final Widget? nameCheck;
 
   @override
   Widget build(BuildContext context) {
@@ -840,6 +1121,7 @@ class _ReadByAiCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(f.name ?? l.fndNotWritten, style: theme.textTheme.titleMedium),
+          ?nameCheck,
           if (f.evidenceText case final e?) ...[
             const SizedBox(height: AppSpacing.sm),
             Text(l.fndWrittenOnPrescription, style: theme.textTheme.labelSmall?.copyWith(color: AppColors.textSecondary)),
@@ -876,6 +1158,155 @@ class _ReadByAiCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Opens a name-check source in the browser. Replaceable in tests.
+@visibleForTesting
+Future<bool> Function(Uri url) openNameCheckSource =
+    (url) => launchUrl(url, mode: LaunchMode.externalApplication);
+
+/// "Name check" inside "Read by AI": what the online look-up of the name as
+/// read found. Only a hint: it never ticks the box or sets anything up;
+/// "Use this name" only fills the name field. Nothing when cloud AI is off.
+class _NameCheckLine extends StatefulWidget {
+  const _NameCheckLine({required this.name, required this.onUseName});
+
+  final String? name;
+  final ValueChanged<String> onUseName;
+
+  @override
+  State<_NameCheckLine> createState() => _NameCheckLineState();
+}
+
+class _NameCheckLineState extends State<_NameCheckLine> {
+  MedicineNameChecks? _checks;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final checks = AppScope.of(context).nameChecks;
+    if (checks != _checks) {
+      _checks = checks;
+      checks?.request([widget.name]);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final checks = _checks;
+    if (checks == null) return const SizedBox.shrink();
+    return ListenableBuilder(listenable: checks, builder: (context, _) => _line(context, checks.stateOf(widget.name)));
+  }
+
+  Widget _line(BuildContext context, NameCheckState? state) {
+    if (state == null) return const SizedBox.shrink();
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    final r = state.result;
+    final asRead = widget.name?.trim() ?? '';
+    final (IconData icon, Color color, String text) = switch (r?.status) {
+      null => (AppIcons.search, AppColors.textSecondary, l.fndNameChecking),
+      NameCheckStatus.found => (
+          AppIcons.checkCircle,
+          AppColors.success,
+          r!.generic != null && r.generic!.toLowerCase() != (r.matchedName ?? asRead).toLowerCase()
+              ? l.fndNameFoundGeneric(r.matchedName ?? asRead, r.generic!)
+              : l.fndNameFound(r.matchedName ?? asRead),
+        ),
+      NameCheckStatus.differentSpelling => (AppIcons.spellcheck, AppColors.coral, l.fndNameDidYouMean(r!.matchedName!)),
+      NameCheckStatus.notFound => (AppIcons.warning, AppColors.coral, l.fndNameNotFound),
+      NameCheckStatus.unclear => (AppIcons.cloudOff, AppColors.textSecondary, l.fndNameUnclear),
+    };
+    final sources = r?.status == NameCheckStatus.found ? r!.sources.take(3).toList() : const <NameCheckSource>[];
+    return Container(
+      key: const ValueKey('fndNameCheck'),
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: AppSpacing.sm),
+      padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.sm),
+      decoration: BoxDecoration(
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l.fndNameCheck, style: theme.textTheme.labelSmall?.copyWith(color: AppColors.textSecondary)),
+          const SizedBox(height: 2),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 3),
+                child: ExcludeSemantics(child: Icon(icon, size: 16, color: color)),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Semantics(
+                  liveRegion: true,
+                  child: Text(text, key: const ValueKey('fndNameCheckText'), style: theme.textTheme.bodyMedium),
+                ),
+              ),
+            ],
+          ),
+          if (sources.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(left: 16 + AppSpacing.sm),
+              child: Wrap(
+                spacing: AppSpacing.md,
+                children: [
+                  for (final (i, s) in sources.indexed)
+                    Semantics(
+                      link: true,
+                      label: l.fndNameOpenSource(_site(s.url)),
+                      excludeSemantics: true,
+                      child: InkWell(
+                        key: ValueKey('fndNameSource-$i'),
+                        onTap: () async {
+                          try {
+                            await openNameCheckSource(s.url);
+                          } catch (e) {
+                            AppLogger.error('name_check_open_source', e);
+                          }
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                          child: Text(
+                            _site(s.url),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: AppColors.primary,
+                              decoration: TextDecoration.underline,
+                              decorationColor: AppColors.primary,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          if (r?.status == NameCheckStatus.differentSpelling)
+            Padding(
+              padding: const EdgeInsets.only(left: 16),
+              child: TextButton.icon(
+                key: const ValueKey('fndUseSuggestedName'),
+                style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
+                icon: const Icon(AppIcons.edit, size: 18),
+                label: Text(l.fndNameUseSuggestion),
+                onPressed: () => widget.onUseName(r!.matchedName!),
+              ),
+            ),
+          if (r != null && r.status != NameCheckStatus.unclear)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(l.fndNameHintOnly, style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textSecondary)),
+            ),
+        ],
+      ),
+    );
+  }
+
+  static String _site(Uri url) => url.host.startsWith('www.') ? url.host.substring(4) : url.host;
 }
 
 /// Check a written follow-up. "Schedule appointment" opens the usual

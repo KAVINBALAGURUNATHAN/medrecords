@@ -24,6 +24,7 @@ import 'features/documents/data/local_document_search.dart';
 import 'features/emergency/data/drift_emergency_repository.dart';
 import 'features/medicines/application/caught_up_alert_store.dart';
 import 'features/medicines/application/dose_actions.dart';
+import 'features/medicines/application/medicine_name_checks.dart';
 import 'features/medicines/application/reminder_scheduler.dart';
 import 'features/medicines/application/reminder_settings.dart';
 import 'features/medicines/application/reminder_sync.dart';
@@ -282,6 +283,12 @@ Future<void> main() async {
     instructionReader: backgroundReader,
     fullPages: AppFeatures.cloudReadingAvailable ? const PlainPageSource(maxPages: DocumentReadingJob.maxFullPages) : null,
   );
+  // Medicine names read by AI looked up online (only the names are sent),
+  // as hints on the review screens; same build flag and agreement as the
+  // reading above. Kept in memory only.
+  final nameChecks = backgroundReader == null
+      ? null
+      : MedicineNameChecks(verifier: backgroundReader, isEnabled: () => readingConsent.agreed);
   void runDocumentReading() {
     if (!AppFeatures.fileOnlyRecords) return;
     unawaited(documentReading.run().catchError((Object e) {
@@ -332,6 +339,7 @@ Future<void> main() async {
     cloudCheckJob: cloudCheckJob,
     documentReading: documentReading,
     debugRuns: debugRuns,
+    nameChecks: nameChecks,
     doseLog: doseLog,
     doseActions: doseActions,
     language: language,

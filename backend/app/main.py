@@ -2,6 +2,7 @@
 
 POST /v1/extract  -> one document (text, a photo or its page images) in, structured fields out.
 POST /v1/verify   -> page images + the phone's OCR rows and fields in, what each page image shows out.
+POST /v1/verify-medicine-names -> medicine names in, web-search-checked hints out.
 GET  /healthz     -> {"ok": true, "provider": ..., "model": ...}
 
 Privacy: request bodies are held in memory only for the duration of the request,
@@ -26,7 +27,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
 
-from . import classify, field_verify, instructions, prompt, verify
+from . import classify, field_verify, instructions, medicine_names, prompt, verify
 from .providers import ImageInput, Provider, ProviderError, build_provider, configured
 from .schema import sanitize_boxes
 
@@ -539,5 +540,89 @@ async def read_instructions(request: Request) -> JSONResponse:
         return JSONResponse({"provider": provider.name, "model": provider.model, "reply": reply})
     except ApiError as e:
         return _err(e.status, e.code)
+
+
+MAX_NAMES_BODY_BYTES = 64 * 1024
+
+
+@app.post("/v1/verify-medicine-names")
+async def verify_medicine_names(request: Request) -> JSONResponse:
+    """Whether medicine NAMES read from prescriptions are medicines sold in
+    India, checked with web search grounding. Only the name strings go to the
+    model; a hint only (no doses, no advice). Rate limits and model failures
+    answer "unclear" with HTTP 200. Logs carry counts only."""
+    if not _authorized(request):
+        return _err(401, "unauthorized")
+    try:
+        raw = await _read_body(request)
+    except ApiError as e:
+        return _err(e.status, e.code)
+    if len(raw) > MAX_NAMES_BODY_BYTES:
+        return _err(413, "too_large")
+    try:
+        names = medicine_names.parse_request(json.loads(raw))
+    except (ValueError, medicine_names.BadNamesRequest):
+        return _err(422, "bad_request")
+    del raw
+    request.state.input_type = f"names{len(names)}"
+
+    queries = [medicine_names.strip_prefix(n) for n in names]
+    keys = [q.lower() for q in queries]
+    found: dict[str, dict] = {}
+    pending: list[str] = []  # unique keys to ask the model about
+    for q, k in zip(queries, keys):
+        if not q or k in found or k in pending:
+            continue
+        hit = medicine_names.CACHE.get(k)
+        if hit is not None:
+            found[k] = hit
+        else:
+            pending.append(k)
+    cached = len(found)
+
+    outcome = "ok"
+    if pending:
+        pending_queries = [queries[keys.index(k)] for k in pending]
+        try:
+            provider = get_provider()
+            request.state.provider = provider.name
+            request.state.model = provider.model
+            reply = await run_in_threadpool(
+                provider.search_grounded, medicine_names.SYSTEM_PROMPT, medicine_names.user_message(pending_queries)
+            )
+            checked = medicine_names.build_results(pending_queries, reply)
+            resolver = getattr(provider, "resolve_redirect", None)
+            await run_in_threadpool(medicine_names.resolve_sources, checked, resolver)
+            for k, entry in zip(pending, checked):
+                entry = {f: entry[f] for f in ("status", "matched_name", "generic", "form", "sources")}
+                found[k] = entry
+                if entry["status"] != "unclear":
+                    medicine_names.CACHE.put(k, entry)
+        except NotImplementedError:
+            outcome = "no_grounding"
+        except ProviderError as e:
+            outcome = e.code
+        except Exception as e:  # noqa: BLE001 - unknown failure; log the class name only
+            outcome = "error_" + type(e).__name__
+
+    results = []
+    for name, k in zip(names, keys):
+        entry = found.get(k) if k else None
+        if entry is None:
+            results.append(medicine_names.unclear(name))
+        else:
+            results.append({"input": name, **{f: entry[f] for f in ("status", "matched_name", "generic", "form")},
+                            "sources": [dict(s) for s in entry["sources"]]})
+    counts = {s: 0 for s in medicine_names.STATUSES}
+    for r in results:
+        counts[r["status"]] += 1
+    log.info(
+        "verify-medicine-names names=%d cached=%d asked=%d outcome=%s found=%d different_spelling=%d "
+        "not_found=%d unclear=%d",
+        len(names), cached, len(pending), outcome, counts["found"], counts["different_spelling"],
+        counts["not_found"], counts["unclear"],
+    )
+    return JSONResponse({"results": results})
+
 
 __all__ = ["app", "get_provider"]

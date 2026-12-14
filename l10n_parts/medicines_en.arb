@@ -7,158 +7,38 @@
   "medDayPartEvening": "Evening",
   "medDayPartNight": "Night",
   "medAdherenceNoneYet": "No doses to count in the last {days} days yet.",
-  "@medAdherenceNoneYet": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
+  "@medAdherenceNoneYet": {"placeholders": {"days": {"type": "int"}}},
   "medAdherenceLine": "{total, plural, =1{{taken} of {total} dose taken in the last {days} days} other{{taken} of {total} doses taken in the last {days} days}}",
-  "@medAdherenceLine": {
-    "placeholders": {
-      "taken": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      },
-      "days": {
-        "type": "int"
-      }
-    }
-  },
+  "@medAdherenceLine": {"placeholders": {"taken": {"type": "int"}, "total": {"type": "int"}, "days": {"type": "int"}}},
   "medSummaryDoseLine": "Doses taken in the last {days} days: {taken} of {total}",
-  "@medSummaryDoseLine": {
-    "placeholders": {
-      "taken": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      },
-      "days": {
-        "type": "int"
-      }
-    }
-  },
+  "@medSummaryDoseLine": {"placeholders": {"taken": {"type": "int"}, "total": {"type": "int"}, "days": {"type": "int"}}},
   "medDayStatusAllTaken": "All taken",
   "medDayStatusSomeMissed": "Some missed",
   "medDayStatusAllMissed": "All missed",
   "medDayStatusNothingDue": "Nothing due",
   "medDayStatusInProgress": "In progress",
   "medCountTaken": "{count} taken",
-  "@medCountTaken": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
+  "@medCountTaken": {"placeholders": {"count": {"type": "int"}}},
   "medCountMissed": "{count} missed",
-  "@medCountMissed": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
+  "@medCountMissed": {"placeholders": {"count": {"type": "int"}}},
   "medCountStillDue": "{count} still due",
-  "@medCountStillDue": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
+  "@medCountStillDue": {"placeholders": {"count": {"type": "int"}}},
   "medLabelWithDetails": "{label}: {details}",
-  "@medLabelWithDetails": {
-    "placeholders": {
-      "label": {
-        "type": "String"
-      },
-      "details": {
-        "type": "String"
-      }
-    }
-  },
+  "@medLabelWithDetails": {"placeholders": {"label": {"type": "String"}, "details": {"type": "String"}}},
   "medWithBrackets": "{text} ({details})",
-  "@medWithBrackets": {
-    "placeholders": {
-      "text": {
-        "type": "String"
-      },
-      "details": {
-        "type": "String"
-      }
-    }
-  },
+  "@medWithBrackets": {"placeholders": {"text": {"type": "String"}, "details": {"type": "String"}}},
   "medMissedThisWeek": "{count, plural, =0{No doses missed this week} =1{1 dose missed this week} other{{count} doses missed this week}}",
-  "@medMissedThisWeek": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
+  "@medMissedThisWeek": {"placeholders": {"count": {"type": "int"}}},
   "medMissedInLastDays": "{count, plural, =0{None missed in the last {days} days} other{{count} missed in the last {days} days}}",
-  "@medMissedInLastDays": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "days": {
-        "type": "int"
-      }
-    }
-  },
+  "@medMissedInLastDays": {"placeholders": {"count": {"type": "int"}, "days": {"type": "int"}}},
   "medDoseChartSummary": "Last {days} days: {taken} taken, {missed} missed",
-  "@medDoseChartSummary": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      },
-      "taken": {
-        "type": "int"
-      },
-      "missed": {
-        "type": "int"
-      }
-    }
-  },
+  "@medDoseChartSummary": {"placeholders": {"days": {"type": "int"}, "taken": {"type": "int"}, "missed": {"type": "int"}}},
   "medTakenOfTotal": "{taken} of {total} taken",
-  "@medTakenOfTotal": {
-    "placeholders": {
-      "taken": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
+  "@medTakenOfTotal": {"placeholders": {"taken": {"type": "int"}, "total": {"type": "int"}}},
   "medWeekCountsLine": "Week of {week}: {taken} of {total}",
-  "@medWeekCountsLine": {
-    "placeholders": {
-      "week": {
-        "type": "String"
-      },
-      "taken": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
+  "@medWeekCountsLine": {"placeholders": {"week": {"type": "String"}, "taken": {"type": "int"}, "total": {"type": "int"}}},
   "medNoMissedInLastDays": "No missed doses in the last {days} days.",
-  "@medNoMissedInLastDays": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
+  "@medNoMissedInLastDays": {"placeholders": {"days": {"type": "int"}}},
   "medReminderKindFollowUp": "Appointment",
   "medReminderKindRepeatTest": "Lab test",
   "medReminderKindCustom": "Other",
@@ -169,168 +49,48 @@
   "medNotifAppointmentTitle": "Appointment reminder",
   "medNotifMissedTitle": "Missed doses today",
   "medNotifMissedBodyHidden": "{count, plural, =1{1 dose today was not marked as taken. Open the app to see which.} other{{count} doses today were not marked as taken. Open the app to see which.}}",
-  "@medNotifMissedBodyHidden": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
+  "@medNotifMissedBodyHidden": {"placeholders": {"count": {"type": "int"}}},
   "medNotifMissedBodyNames": "{count, plural, =1{1 dose today was not marked as taken: {names}.} other{{count} doses today were not marked as taken: {names}.}}",
-  "@medNotifMissedBodyNames": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "names": {
-        "type": "String"
-      }
-    }
-  },
+  "@medNotifMissedBodyNames": {"placeholders": {"count": {"type": "int"}, "names": {"type": "String"}}},
   "medNotifPrescribedByOn": "as prescribed by {doctor} on {date}",
-  "@medNotifPrescribedByOn": {
-    "placeholders": {
-      "doctor": {
-        "type": "String"
-      },
-      "date": {
-        "type": "String"
-      }
-    }
-  },
+  "@medNotifPrescribedByOn": {"placeholders": {"doctor": {"type": "String"}, "date": {"type": "String"}}},
   "medNotifPrescribedBy": "as prescribed by {doctor}",
-  "@medNotifPrescribedBy": {
-    "placeholders": {
-      "doctor": {
-        "type": "String"
-      }
-    }
-  },
+  "@medNotifPrescribedBy": {"placeholders": {"doctor": {"type": "String"}}},
   "medNotifPrescribedOn": "as prescribed on {date}",
-  "@medNotifPrescribedOn": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
+  "@medNotifPrescribedOn": {"placeholders": {"date": {"type": "String"}}},
   "medNotifMedicineBody": "Reminder: {medicine}",
-  "@medNotifMedicineBody": {
-    "placeholders": {
-      "medicine": {
-        "type": "String"
-      }
-    }
-  },
+  "@medNotifMedicineBody": {"placeholders": {"medicine": {"type": "String"}}},
   "medNotifMedicineBodyWithOrigin": "Reminder: {medicine} ({origin})",
-  "@medNotifMedicineBodyWithOrigin": {
-    "placeholders": {
-      "medicine": {
-        "type": "String"
-      },
-      "origin": {
-        "type": "String"
-      }
-    }
-  },
+  "@medNotifMedicineBodyWithOrigin": {"placeholders": {"medicine": {"type": "String"}, "origin": {"type": "String"}}},
   "medVisitInMinutes": "{minutes, plural, =1{in 1 minute} other{in {minutes} minutes}}",
-  "@medVisitInMinutes": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
+  "@medVisitInMinutes": {"placeholders": {"minutes": {"type": "int"}}},
   "medVisitInHours": "{hours, plural, =1{in 1 hour} other{in {hours} hours}}",
-  "@medVisitInHours": {
-    "placeholders": {
-      "hours": {
-        "type": "int"
-      }
-    }
-  },
+  "@medVisitInHours": {"placeholders": {"hours": {"type": "int"}}},
   "medVisitTodayAt": "today at {time}",
-  "@medVisitTodayAt": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
+  "@medVisitTodayAt": {"placeholders": {"time": {"type": "String"}}},
   "medVisitToday": "today",
   "medVisitTomorrowAt": "tomorrow at {time}",
-  "@medVisitTomorrowAt": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
+  "@medVisitTomorrowAt": {"placeholders": {"time": {"type": "String"}}},
   "medVisitTomorrow": "tomorrow",
   "medVisitOnDateAt": "on {date} at {time}",
-  "@medVisitOnDateAt": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
+  "@medVisitOnDateAt": {"placeholders": {"date": {"type": "String"}, "time": {"type": "String"}}},
   "medVisitOnDate": "on {date}",
-  "@medVisitOnDate": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
+  "@medVisitOnDate": {"placeholders": {"date": {"type": "String"}}},
   "medNotifVisitBody": "Doctor visit {when}",
-  "@medNotifVisitBody": {
-    "placeholders": {
-      "when": {
-        "type": "String"
-      }
-    }
-  },
+  "@medNotifVisitBody": {"placeholders": {"when": {"type": "String"}}},
   "medNotifActionTaken": "Taken",
   "medNotifChannelReminders": "Reminders",
   "medNotifChannelRemindersDescription": "Medicine, follow-up and repeat-test reminders you set up",
   "medNotifChannelAlarms": "Medicine alarms",
   "medNotifChannelAlarmsDescription": "Medicine reminders in alarm mode: they ring until you tap Taken or Skip",
   "medTakenAt": "Taken {time}",
-  "@medTakenAt": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
+  "@medTakenAt": {"placeholders": {"time": {"type": "String"}}},
   "medDueAt": "Due at {time}",
-  "@medDueAt": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
+  "@medDueAt": {"placeholders": {"time": {"type": "String"}}},
   "medDueNow": "Due now ({time})",
-  "@medDueNow": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
+  "@medDueNow": {"placeholders": {"time": {"type": "String"}}},
   "medOverdueSince": "Overdue since {time}",
-  "@medOverdueSince": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
+  "@medOverdueSince": {"placeholders": {"time": {"type": "String"}}},
   "medAlarmDialogTitle": "Turn on alarm mode?",
   "medAlarmDialogBody": "Medicine reminders will ring with the alarm sound and show on the full screen, and keep ringing until you tap Taken or Skip.\n\nThe phone may ask you to allow notifications and full-screen alerts for this app. Reminders can still arrive a few minutes late when the phone is saving battery.",
   "medTurnOn": "Turn on",
@@ -338,13 +98,7 @@
   "medShowNamesTitle": "Show medicine names in notifications",
   "medShowNamesOn": "Notifications name the medicine or reminder. Anyone who can see your lock screen may read them.",
   "medShowNamesOff": "Off: notifications only say “{text}”",
-  "@medShowNamesOff": {
-    "placeholders": {
-      "text": {
-        "type": "String"
-      }
-    }
-  },
+  "@medShowNamesOff": {"placeholders": {"text": {"type": "String"}}},
   "medAutoRemindersTitle": "Set reminders automatically from new documents",
   "medAutoRemindersOn": "On: after you save a record, its medicine times and visit reminders are turned on. You can review or undo them right away. Suggested dates are never set automatically.",
   "medAutoRemindersOff": "Off: after you save a record, you are asked which reminders to turn on.",
@@ -360,47 +114,17 @@
   "medNotificationsAllowed": "Notifications are allowed.",
   "medNotificationsOff": "Notifications are off. You can allow them in the phone’s settings for this app.",
   "medDateRowSemantics": "{label}: {value}. Change",
-  "@medDateRowSemantics": {
-    "placeholders": {
-      "label": {
-        "type": "String"
-      },
-      "value": {
-        "type": "String"
-      }
-    }
-  },
+  "@medDateRowSemantics": {"placeholders": {"label": {"type": "String"}, "value": {"type": "String"}}},
   "medClear": "Clear",
   "medMedicinesTitle": "Medicines",
   "medRemindersTab": "Reminders",
   "medLoadError": "Unable to load your medicines.",
   "medAsPrescribedByOn": "As prescribed by {doctor} on {date}",
-  "@medAsPrescribedByOn": {
-    "placeholders": {
-      "doctor": {
-        "type": "String"
-      },
-      "date": {
-        "type": "String"
-      }
-    }
-  },
+  "@medAsPrescribedByOn": {"placeholders": {"doctor": {"type": "String"}, "date": {"type": "String"}}},
   "medAsPrescribedBy": "As prescribed by {doctor}",
-  "@medAsPrescribedBy": {
-    "placeholders": {
-      "doctor": {
-        "type": "String"
-      }
-    }
-  },
+  "@medAsPrescribedBy": {"placeholders": {"doctor": {"type": "String"}}},
   "medAsPrescribedOn": "As prescribed on {date}",
-  "@medAsPrescribedOn": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
+  "@medAsPrescribedOn": {"placeholders": {"date": {"type": "String"}}},
   "medFromPrescription": "From a prescription",
   "medTabIntro": "Reminders repeat what is written on the prescription and what you confirm. They are not medical advice.",
   "medCurrentMedicines": "Current medicines",
@@ -412,148 +136,57 @@
   "medRecentlyPrescribed": "Recently prescribed",
   "medFinished": "Finished",
   "medRemindersPausedFor": "Reminders paused for {name}.",
-  "@medRemindersPausedFor": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
+  "@medRemindersPausedFor": {"placeholders": {"name": {"type": "String"}}},
   "medRemindersResumedFor": "Reminders resumed for {name}.",
-  "@medRemindersResumedFor": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
+  "@medRemindersResumedFor": {"placeholders": {"name": {"type": "String"}}},
   "medCourseFinishedQuestion": "Course finished?",
   "medCourseFinishedMessage": "Reminders for {name} stop. It moves to Finished.",
-  "@medCourseFinishedMessage": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
+  "@medCourseFinishedMessage": {"placeholders": {"name": {"type": "String"}}},
   "medCourseFinished": "Course finished",
   "medDeletePlanTitle": "Delete {name}?",
-  "@medDeletePlanTitle": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
+  "@medDeletePlanTitle": {"placeholders": {"name": {"type": "String"}}},
   "medDeletePlanMessage": "Its reminders are removed. Your records are not changed.",
   "medChangeError": "Unable to change this medicine. Please try again.",
   "medAsNeededNoReminders": "As needed — no reminders",
   "medNoReminderTimes": "No reminder times",
   "medPlanTimesADay": "{count, plural, =1{Once a day} other{{count} times a day}}",
-  "@medPlanTimesADay": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
+  "@medPlanTimesADay": {"placeholders": {"count": {"type": "int"}}},
   "medSinceDate": "Since {date}",
-  "@medSinceDate": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
+  "@medSinceDate": {"placeholders": {"date": {"type": "String"}}},
   "medDateRange": "{start} to {end}",
-  "@medDateRange": {
-    "placeholders": {
-      "start": {
-        "type": "String"
-      },
-      "end": {
-        "type": "String"
-      }
-    }
-  },
+  "@medDateRange": {"placeholders": {"start": {"type": "String"}, "end": {"type": "String"}}},
   "medPausedNoReminders": "Paused — no reminders",
   "medPlanMissedSemantics": "{name}: {missed}. Open missed doses",
-  "@medPlanMissedSemantics": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "missed": {
-        "type": "String"
-      }
-    }
-  },
+  "@medPlanMissedSemantics": {"placeholders": {"name": {"type": "String"}, "missed": {"type": "String"}}},
   "medDoseHistoryFor": "Dose history for {name}, last 30 days",
-  "@medDoseHistoryFor": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
+  "@medDoseHistoryFor": {"placeholders": {"name": {"type": "String"}}},
   "medDoseHistory": "Dose history",
+  "medDoseAdherence": "Dose adherence",
+  "medMissedRule": "{hours, plural, =1{A dose is marked missed if it isn't confirmed within 1 hour of its scheduled time.} other{A dose is marked missed if it isn't confirmed within {hours} hours of its scheduled time.}}",
+  "medDoseCountPill": "{count, plural, =1{1 dose} other{{count} doses}}",
+  "@medDoseCountPill": {"placeholders": {"count": {"type": "int"}}},
+  "@medMissedRule": {"placeholders": {"hours": {"type": "int"}}},
   "medNoDosesDueLastDays": "No doses due in the last {days} days",
   "medDoseTrackingError": "Couldn't load dose tracking",
   "medDoseTrackingLoading": "Loading…",
   "medDoseHistoryHint": "Taken and skipped doses for each medicine",
   "medStartedOn": "Started {date}",
   "medEndsOn": "until {date}",
-  "@medEndsOn": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
+  "@medEndsOn": {"placeholders": {"date": {"type": "String"}}},
   "medStatusActive": "Active",
   "medStatusPaused": "Paused",
-  "medViewPdf": "View PDF",
+  "medViewPdf": "View original",
   "medSourcePage": "Page {page}",
   "medDoseTrackingSection": "Dose tracking",
-  "@medSourcePage": {
-    "placeholders": {
-      "page": {
-        "type": "int"
-      }
-    }
-  },
-  "@medStartedOn": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "@medNoDosesDueLastDays": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
+  "@medSourcePage": {"placeholders": {"page": {"type": "int"}}},
+  "@medStartedOn": {"placeholders": {"date": {"type": "String"}}},
+  "@medNoDosesDueLastDays": {"placeholders": {"days": {"type": "int"}}},
   "medOptionsFor": "Options for {name}",
-  "@medOptionsFor": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
+  "@medOptionsFor": {"placeholders": {"name": {"type": "String"}}},
   "medPauseReminders": "Pause reminders",
   "medResumeReminders": "Resume reminders",
   "medSetUpRemindersFor": "Set up reminders for {name}",
-  "@medSetUpRemindersFor": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
+  "@medSetUpRemindersFor": {"placeholders": {"name": {"type": "String"}}},
   "medSetUpReminders": "Set up reminders",
   "medUpcoming": "Upcoming",
   "medNoRemindersTitle": "No reminders yet",
@@ -563,61 +196,25 @@
   "medReminderChangeError": "Unable to change this reminder. Please try again.",
   "medNoNotification": "no notification",
   "medMarkNotDone": "Mark {title} as not done",
-  "@medMarkNotDone": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
+  "@medMarkNotDone": {"placeholders": {"title": {"type": "String"}}},
   "medMarkDone": "Mark {title} as done",
-  "@medMarkDone": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
+  "@medMarkDone": {"placeholders": {"title": {"type": "String"}}},
   "medDatePassed": "Date passed",
   "medDeleteReminderTooltip": "Delete reminder {title}",
-  "@medDeleteReminderTooltip": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
+  "@medDeleteReminderTooltip": {"placeholders": {"title": {"type": "String"}}},
   "medDeleteReminderTitle": "Delete this reminder?",
   "medSavedNotificationsOff": "{message} Notifications are off for this app, so it is only listed here. You can allow notifications in the phone’s settings.",
-  "@medSavedNotificationsOff": {
-    "placeholders": {
-      "message": {
-        "type": "String"
-      }
-    }
-  },
+  "@medSavedNotificationsOff": {"placeholders": {"message": {"type": "String"}}},
   "medSaveError": "Unable to save. Please try again.",
   "medRemindersSaved": "Reminders saved.",
   "medMedicineSaved": "Medicine saved.",
   "medChangesSaved": "Changes saved.",
   "medReminderSaved": "Reminder saved.",
   "medInMonths": "{months, plural, =1{In 1 month} other{In {months} months}}",
-  "@medInMonths": {
-    "placeholders": {
-      "months": {
-        "type": "int"
-      }
-    }
-  },
+  "@medInMonths": {"placeholders": {"months": {"type": "int"}}},
   "medRepeatTestNote": "Choose when to be reminded. Ask your doctor when this test should be repeated.",
   "medRepeatTitle": "Repeat: {title}",
-  "@medRepeatTitle": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
+  "@medRepeatTitle": {"placeholders": {"title": {"type": "String"}}},
   "medReminderDate": "Reminder date",
   "medReminderTime": "Reminder time",
   "medReminderTitleMissing": "Enter what the reminder is for.",
@@ -638,13 +235,7 @@
   "medEditReminders": "Edit reminders",
   "medSuggestedFromPrescription": "Suggested from the prescription — check with the prescription/doctor.",
   "medWrittenOnPrescription": " Written: “{text}”.",
-  "@medWrittenOnPrescription": {
-    "placeholders": {
-      "text": {
-        "type": "String"
-      }
-    }
-  },
+  "@medWrittenOnPrescription": {"placeholders": {"text": {"type": "String"}}},
   "medMedicineField": "Medicine",
   "medMedicineNameMissing": "Enter the medicine name",
   "medDoseOptional": "Dose (optional)",
@@ -657,21 +248,9 @@
   "medReminderTimes": "Reminder times",
   "medNoTimesYet": "No times yet. Add the times you take this medicine to get reminders.",
   "medChangeTimeTooltip": "Change {time}",
-  "@medChangeTimeTooltip": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
+  "@medChangeTimeTooltip": {"placeholders": {"time": {"type": "String"}}},
   "medRemoveTimeTooltip": "Remove {time}",
-  "@medRemoveTimeTooltip": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
+  "@medRemoveTimeTooltip": {"placeholders": {"time": {"type": "String"}}},
   "medAddTime": "Add time",
   "medLastDaySuggested": "Last day (suggested)",
   "medLastDay": "Last day",
@@ -680,252 +259,80 @@
   "medLastDayPassed": "This last day has passed, so no reminders will be shown.",
   "medSetupDisclaimer": "Reminders repeat what you enter here. They are not medical advice; follow your doctor’s instructions.",
   "medDoseHistoryTitle": "Dose history — {name}",
-  "@medDoseHistoryTitle": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
+  "@medDoseHistoryTitle": {"placeholders": {"name": {"type": "String"}}},
   "medDoseHistoryLoadError": "Unable to load the dose history.",
   "medLastDays": "Last {days} days",
-  "@medLastDays": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
+  "@medLastDays": {"placeholders": {"days": {"type": "int"}}},
   "medMissedExplanation": "Missed means the dose was not marked within {hours} hours of its time. Days before reminders were set up or while they were paused are not counted.",
-  "@medMissedExplanation": {
-    "placeholders": {
-      "hours": {
-        "type": "int"
-      }
-    }
-  },
+  "@medMissedExplanation": {"placeholders": {"hours": {"type": "int"}}},
   "medNoDosesYet": "No doses yet",
   "medNoDosesYetMessage": "Doses appear here once their time has passed.",
   "medRemindersPaused": "Reminders paused",
   "medListedAsNeeded": "Listed as needed — no reminders",
   "medRemindersAt": "Reminders: {times}",
-  "@medRemindersAt": {
-    "placeholders": {
-      "times": {
-        "type": "String"
-      }
-    }
-  },
+  "@medRemindersAt": {"placeholders": {"times": {"type": "String"}}},
   "medEditRemindersFor": "Edit reminders for {name}",
-  "@medEditRemindersFor": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
+  "@medEditRemindersFor": {"placeholders": {"name": {"type": "String"}}},
   "medRepeatTestSetFor": "Repeat-test reminder set for {when}",
-  "@medRepeatTestSetFor": {
-    "placeholders": {
-      "when": {
-        "type": "String"
-      }
-    }
-  },
+  "@medRepeatTestSetFor": {"placeholders": {"when": {"type": "String"}}},
   "medRepeatTestHint": "{count, plural, =1{One reminder to get this test done again, for example in 3 months.} other{One reminder to get all {count} tests in this report done again, for example in 3 months.}}",
-  "@medRepeatTestHint": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
+  "@medRepeatTestHint": {"placeholders": {"count": {"type": "int"}}},
   "medRemindRepeatReport": "Remind me to repeat this report",
   "medTodayPrefix": "Today, {date}",
-  "@medTodayPrefix": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
+  "@medTodayPrefix": {"placeholders": {"date": {"type": "String"}}},
   "medWeekTakenSemantics": "{line} taken",
-  "@medWeekTakenSemantics": {
-    "placeholders": {
-      "line": {
-        "type": "String"
-      }
-    }
-  },
+  "@medWeekTakenSemantics": {"placeholders": {"line": {"type": "String"}}},
   "medWeekOf": "Week of {week}: ",
-  "@medWeekOf": {
-    "placeholders": {
-      "week": {
-        "type": "String"
-      }
-    }
-  },
+  "@medWeekOf": {"placeholders": {"week": {"type": "String"}}},
   "medCountOfTotal": "{count} of {total}",
-  "@medCountOfTotal": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
+  "@medCountOfTotal": {"placeholders": {"count": {"type": "int"}, "total": {"type": "int"}}},
   "medNoDoseHistory": "No dose history",
   "medNoDoseHistoryMessage": "Doses marked in medicine reminders appear here.",
   "medOnlyPlan": "Only {name}",
-  "@medOnlyPlan": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
+  "@medOnlyPlan": {"placeholders": {"name": {"type": "String"}}},
   "medDaysCount": "{days} days",
-  "@medDaysCount": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
+  "@medDaysCount": {"placeholders": {"days": {"type": "int"}}},
   "medTakenAndMissedLastDays": "Taken and missed, last {days} days",
-  "@medTakenAndMissedLastDays": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
+  "@medTakenAndMissedLastDays": {"placeholders": {"days": {"type": "int"}}},
   "medByMedicine": "By medicine",
   "medMissedListEmpty": "Doses that were missed or skipped will be listed here by day.",
   "medSetRemindersError": "Unable to set reminders. Please try again.",
   "medNotificationsOffListed": " Notifications are off for this app, so they are only listed.",
   "medTurnedOnReminders": "{count, plural, =1{Turned on 1 reminder.} other{Turned on {count} reminders.}}",
-  "@medTurnedOnReminders": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
+  "@medTurnedOnReminders": {"placeholders": {"count": {"type": "int"}}},
   "medRemindersSetFromDocument": "{count, plural, =1{1 reminder set from this document.} other{{count} reminders set from this document.}}",
-  "@medRemindersSetFromDocument": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
+  "@medRemindersSetFromDocument": {"placeholders": {"count": {"type": "int"}}},
   "medReview": "Review",
   "medUndo": "Undo",
   "medRemindersRemoved": "{count, plural, =1{Reminder removed.} other{Reminders removed.}}",
-  "@medRemindersRemoved": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
+  "@medRemindersRemoved": {"placeholders": {"count": {"type": "int"}}},
   "medPlanUntilDate": "until {date}",
-  "@medPlanUntilDate": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
+  "@medPlanUntilDate": {"placeholders": {"date": {"type": "String"}}},
   "medTimesNotClear": "Times are not clear from the prescription. Tap “Set times”.",
   "medFollowUp": "Follow-up",
   "medSetRemindersTitle": "Set reminders",
   "medFoundInRecordReminders": "Found in this record. Untick anything you do not want; tap an item to change it.",
   "medFoundInRecordFollowUp": "Found in this record. You can schedule a visit for it.",
   "medTurnOnReminders": "{count, plural, =1{Turn on 1 reminder} other{Turn on {count} reminders}}",
-  "@medTurnOnReminders": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
+  "@medTurnOnReminders": {"placeholders": {"count": {"type": "int"}}},
   "medScheduleAppointment": "Schedule a visit",
   "medSetTimes": "Set times",
   "medStatTaken": "Taken",
   "medStatMissed": "Missed",
-  "medPercentTaken": "{percent}% of doses taken",
-  "@medPercentTaken": {
-    "placeholders": {
-      "percent": {
-        "type": "int"
-      }
-    }
-  },
-  "medMissedMeaning": "{hours, plural, =1{Missed: not marked within 1 hour of the time.} other{Missed: not marked within {hours} hours of the time.}}",
-  "@medMissedMeaning": {
-    "placeholders": {
-      "hours": {
-        "type": "int"
-      }
-    }
-  },
   "medStillDue": "Still due",
   "medShowMoreCount": "{count, plural, =1{Show 1 more} other{Show {count} more}}",
-  "@medShowMoreCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
+  "@medShowMoreCount": {"placeholders": {"count": {"type": "int"}}},
   "medShowFewer": "Show fewer",
   "medDayDetailsHint": "Show this day's doses",
   "medWhenTakeIt": "When do you take it?",
   "medSlotTileSemantics": "{part}, {time}",
-  "@medSlotTileSemantics": {
-    "placeholders": {
-      "part": {
-        "type": "String"
-      },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
+  "@medSlotTileSemantics": {"placeholders": {"part": {"type": "String"}, "time": {"type": "String"}}},
   "medChangeSlotTime": "Change {part} time, {time}",
-  "@medChangeSlotTime": {
-    "placeholders": {
-      "part": {
-        "type": "String"
-      },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
+  "@medChangeSlotTime": {"placeholders": {"part": {"type": "String"}, "time": {"type": "String"}}},
   "medTimesSummary": "Reminders at {times}",
-  "@medTimesSummary": {
-    "placeholders": {
-      "times": {
-        "type": "String"
-      }
-    }
-  },
+  "@medTimesSummary": {"placeholders": {"times": {"type": "String"}}},
   "medTimesSummaryDetails": "Reminders at {times} ({details})",
-  "@medTimesSummaryDetails": {
-    "placeholders": {
-      "times": {
-        "type": "String"
-      },
-      "details": {
-        "type": "String"
-      }
-    }
-  },
+  "@medTimesSummaryDetails": {"placeholders": {"times": {"type": "String"}, "details": {"type": "String"}}},
   "medNoTimesChosenHint": "Choose at least one time, or turn on “Only when needed (SOS)”.",
   "medOtherTime": "Other time…",
   "medOtherTimesLabel": "Other times",
@@ -935,68 +342,23 @@
   "medUsualTimesTitle": "Usual times",
   "medUsualTimesSubtitle": "Used when you set up a new medicine. Medicines already saved keep their times.",
   "medUsualTimeOutOfRange": "{part} times are between {from} and {to}.",
-  "@medUsualTimeOutOfRange": {
-    "placeholders": {
-      "part": {
-        "type": "String"
-      },
-      "from": {
-        "type": "String"
-      },
-      "to": {
-        "type": "String"
-      }
-    }
-  },
+  "@medUsualTimeOutOfRange": {"placeholders": {"part": {"type": "String"}, "from": {"type": "String"}, "to": {"type": "String"}}},
   "medUsualTimeSaved": "{part}: {time}. New medicines will use this time.",
-  "@medUsualTimeSaved": {
-    "placeholders": {
-      "part": {
-        "type": "String"
-      },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
+  "@medUsualTimeSaved": {"placeholders": {"part": {"type": "String"}, "time": {"type": "String"}}},
   "medNotifMedicineTitleAt": "Medicine reminder · {time}",
-  "@medNotifMedicineTitleAt": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
+  "@medNotifMedicineTitleAt": {"placeholders": {"time": {"type": "String"}}},
   "medChooseTimeFor": "Choose the time for {part}",
-  "@medChooseTimeFor": {
-    "placeholders": {
-      "part": {
-        "type": "String"
-      }
-    }
-  },
+  "@medChooseTimeFor": {"placeholders": {"part": {"type": "String"}}},
   "medTapToChooseTime": "Tap to choose a time",
   "medTimeNeeded": "Choose a time",
   "medPendingTimesHint": "The prescription says {parts}. Tap each one to choose the exact time.",
-  "@medPendingTimesHint": {
-    "placeholders": {
-      "parts": {
-        "type": "String"
-      }
-    }
-  },
+  "@medPendingTimesHint": {"placeholders": {"parts": {"type": "String"}}},
   "medReminderKindDocument": "Document",
   "medNotifActionSnooze": "Snooze 1 hour",
   "medReminderDateMissing": "Choose a due date.",
   "medReminderPastDateError": "Choose today or a later date.",
   "medReminderTooLong": "Keep it to {max} characters or fewer.",
-  "@medReminderTooLong": {
-    "placeholders": {
-      "max": {
-        "type": "int"
-      }
-    }
-  },
+  "@medReminderTooLong": {"placeholders": {"max": {"type": "int"}}},
   "medRemindersViewGeneral": "General",
   "medNewReminder": "New reminder",
   "medEditReminder": "Edit reminder",
@@ -1010,13 +372,7 @@
   "medSetTime": "Set time",
   "medUntimedNoAlertHint": "Without a time there is no notification until you choose an alert time for reminders without a time in Settings.",
   "medUntimedAlertHint": "Without a time the notification comes at {time} on the due date.",
-  "@medUntimedAlertHint": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
+  "@medUntimedAlertHint": {"placeholders": {"time": {"type": "String"}}},
   "medReminderFor": "For",
   "medReminderHospital": "Hospital or clinic (optional)",
   "medNotChosen": "Not chosen",
@@ -1028,38 +384,12 @@
   "medSnoozePick": "Pick a time",
   "medSnoozeNeedsSetting": "Choose an alert time for reminders without a time in Settings first.",
   "medSnoozedUntil": "Snoozed until {when}",
-  "@medSnoozedUntil": {
-    "placeholders": {
-      "when": {
-        "type": "String"
-      }
-    }
-  },
+  "@medSnoozedUntil": {"placeholders": {"when": {"type": "String"}}},
   "medSnoozePastError": "Choose a time in the future.",
   "medUntimedAlertTitle": "Alert time for reminders without a time",
   "medUntimedAlertNotSet": "Not set: reminders without a time give no notification.",
   "medUntimedAlertSetTo": "{time} on the due date.",
-  "@medUntimedAlertSetTo": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "medMissedByDay": "Missed, by day",
-  "dhSubtitle": "Your medication activity · Last {days} days",
-  "@dhSubtitle": {"placeholders": {"days": {"type": "int"}}},
-  "dhViewByMedicine": "View by medicine",
-  "dhLegendTaken": "Taken (dose completed)",
-  "dhLegendMissed": "Missed (dose not taken)",
-  "dhScheduledDoses": "{count, plural, =1{1 scheduled dose} other{{count} scheduled doses}}",
-  "@dhScheduledDoses": {"placeholders": {"count": {"type": "int"}}},
+  "@medUntimedAlertSetTo": {"placeholders": {"time": {"type": "String"}}},
   "dhDayCounts": "{taken} Taken · {missed} Missed",
-  "@dhDayCounts": {"placeholders": {"taken": {"type": "int"}, "missed": {"type": "int"}}},
-  "dhNothingWasDue": "Nothing was due on this day.",
-  "dhLastDaysParen": "(Last {days} days)",
-  "@dhLastDaysParen": {"placeholders": {"days": {"type": "int"}}},
-  "dhNoDosesDue": "No doses due",
-  "dhTakenOfTotal": "{taken} of {total} doses taken ({percent}%)",
-  "@dhTakenOfTotal": {"placeholders": {"taken": {"type": "int"}, "total": {"type": "int"}, "percent": {"type": "int"}}}
+  "@dhDayCounts": {"placeholders": {"taken": {"type": "int"}, "missed": {"type": "int"}}}
 }

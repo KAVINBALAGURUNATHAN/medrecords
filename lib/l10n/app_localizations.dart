@@ -4808,6 +4808,114 @@ abstract class AppLocalizations {
   /// **'Couldn\'t save. Please try again.'**
   String get fndSaveFailed;
 
+  /// No description provided for @fndAiExtracted.
+  ///
+  /// In en, this message translates to:
+  /// **'AI extracted · Not verified'**
+  String get fndAiExtracted;
+
+  /// No description provided for @fndNotExtracted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not extracted'**
+  String get fndNotExtracted;
+
+  /// No description provided for @fndNotExtractedFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Not extracted: {fields}'**
+  String fndNotExtractedFields(String fields);
+
+  /// No description provided for @fndNoDetailsExtracted.
+  ///
+  /// In en, this message translates to:
+  /// **'Details not extracted'**
+  String get fndNoDetailsExtracted;
+
+  /// No description provided for @fndStatusVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get fndStatusVerified;
+
+  /// No description provided for @fndStatusNeedsReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs review'**
+  String get fndStatusNeedsReview;
+
+  /// No description provided for @fndStatusMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Mismatch'**
+  String get fndStatusMismatch;
+
+  /// No description provided for @fndOpensCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens Check medicine'**
+  String get fndOpensCheck;
+
+  /// No description provided for @fndNameCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Name check'**
+  String get fndNameCheck;
+
+  /// No description provided for @fndNameChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the name online…'**
+  String get fndNameChecking;
+
+  /// No description provided for @fndNameFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Found online: {name}'**
+  String fndNameFound(String name);
+
+  /// No description provided for @fndNameFoundGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Found online: {name} ({generic})'**
+  String fndNameFoundGeneric(String name, String generic);
+
+  /// No description provided for @fndNameDidYouMean.
+  ///
+  /// In en, this message translates to:
+  /// **'Did you mean {name}?'**
+  String fndNameDidYouMean(String name);
+
+  /// No description provided for @fndNameUseSuggestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this name'**
+  String get fndNameUseSuggestion;
+
+  /// No description provided for @fndNameNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Not found online — check the spelling against the original'**
+  String get fndNameNotFound;
+
+  /// No description provided for @fndNameUnclear.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t check the name online'**
+  String get fndNameUnclear;
+
+  /// No description provided for @fndNameHintOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only a hint. Still check the original and tick the box below.'**
+  String get fndNameHintOnly;
+
+  /// No description provided for @fndNameOpenSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Open {site}'**
+  String fndNameOpenSource(String site);
+
   /// No description provided for @dsPrompt.
   ///
   /// In en, this message translates to:
@@ -5924,6 +6032,24 @@ abstract class AppLocalizations {
   /// **'Dose history'**
   String get medDoseHistory;
 
+  /// No description provided for @medDoseAdherence.
+  ///
+  /// In en, this message translates to:
+  /// **'Dose adherence'**
+  String get medDoseAdherence;
+
+  /// No description provided for @medMissedRule.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours, plural, =1{A dose is marked missed if it isn\'t confirmed within 1 hour of its scheduled time.} other{A dose is marked missed if it isn\'t confirmed within {hours} hours of its scheduled time.}}'**
+  String medMissedRule(int hours);
+
+  /// No description provided for @medDoseCountPill.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 dose} other{{count} doses}}'**
+  String medDoseCountPill(int count);
+
   /// No description provided for @medNoDosesDueLastDays.
   ///
   /// In en, this message translates to:
@@ -5975,7 +6101,7 @@ abstract class AppLocalizations {
   /// No description provided for @medViewPdf.
   ///
   /// In en, this message translates to:
-  /// **'View PDF'**
+  /// **'View original'**
   String get medViewPdf;
 
   /// No description provided for @medSourcePage.
@@ -6638,18 +6764,6 @@ abstract class AppLocalizations {
   /// **'Missed'**
   String get medStatMissed;
 
-  /// No description provided for @medPercentTaken.
-  ///
-  /// In en, this message translates to:
-  /// **'{percent}% of doses taken'**
-  String medPercentTaken(int percent);
-
-  /// No description provided for @medMissedMeaning.
-  ///
-  /// In en, this message translates to:
-  /// **'{hours, plural, =1{Missed: not marked within 1 hour of the time.} other{Missed: not marked within {hours} hours of the time.}}'**
-  String medMissedMeaning(int hours);
-
   /// No description provided for @medStillDue.
   ///
   /// In en, this message translates to:
@@ -6992,71 +7106,11 @@ abstract class AppLocalizations {
   /// **'{time} on the due date.'**
   String medUntimedAlertSetTo(String time);
 
-  /// No description provided for @medMissedByDay.
-  ///
-  /// In en, this message translates to:
-  /// **'Missed, by day'**
-  String get medMissedByDay;
-
-  /// No description provided for @dhSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Your medication activity · Last {days} days'**
-  String dhSubtitle(int days);
-
-  /// No description provided for @dhViewByMedicine.
-  ///
-  /// In en, this message translates to:
-  /// **'View by medicine'**
-  String get dhViewByMedicine;
-
-  /// No description provided for @dhLegendTaken.
-  ///
-  /// In en, this message translates to:
-  /// **'Taken (dose completed)'**
-  String get dhLegendTaken;
-
-  /// No description provided for @dhLegendMissed.
-  ///
-  /// In en, this message translates to:
-  /// **'Missed (dose not taken)'**
-  String get dhLegendMissed;
-
-  /// No description provided for @dhScheduledDoses.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 scheduled dose} other{{count} scheduled doses}}'**
-  String dhScheduledDoses(int count);
-
   /// No description provided for @dhDayCounts.
   ///
   /// In en, this message translates to:
   /// **'{taken} Taken · {missed} Missed'**
   String dhDayCounts(int taken, int missed);
-
-  /// No description provided for @dhNothingWasDue.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing was due on this day.'**
-  String get dhNothingWasDue;
-
-  /// No description provided for @dhLastDaysParen.
-  ///
-  /// In en, this message translates to:
-  /// **'(Last {days} days)'**
-  String dhLastDaysParen(int days);
-
-  /// No description provided for @dhNoDosesDue.
-  ///
-  /// In en, this message translates to:
-  /// **'No doses due'**
-  String get dhNoDosesDue;
-
-  /// No description provided for @dhTakenOfTotal.
-  ///
-  /// In en, this message translates to:
-  /// **'{taken} of {total} doses taken ({percent}%)'**
-  String dhTakenOfTotal(int taken, int total, int percent);
 
   /// No description provided for @sumIntro.
   ///

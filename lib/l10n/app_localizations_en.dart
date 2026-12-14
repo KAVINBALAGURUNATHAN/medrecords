@@ -2840,6 +2840,72 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fndSaveFailed => 'Couldn\'t save. Please try again.';
 
   @override
+  String get fndAiExtracted => 'AI extracted · Not verified';
+
+  @override
+  String get fndNotExtracted => 'Not extracted';
+
+  @override
+  String fndNotExtractedFields(String fields) {
+    return 'Not extracted: $fields';
+  }
+
+  @override
+  String get fndNoDetailsExtracted => 'Details not extracted';
+
+  @override
+  String get fndStatusVerified => 'Verified';
+
+  @override
+  String get fndStatusNeedsReview => 'Needs review';
+
+  @override
+  String get fndStatusMismatch => 'Mismatch';
+
+  @override
+  String get fndOpensCheck => 'Opens Check medicine';
+
+  @override
+  String get fndNameCheck => 'Name check';
+
+  @override
+  String get fndNameChecking => 'Checking the name online…';
+
+  @override
+  String fndNameFound(String name) {
+    return 'Found online: $name';
+  }
+
+  @override
+  String fndNameFoundGeneric(String name, String generic) {
+    return 'Found online: $name ($generic)';
+  }
+
+  @override
+  String fndNameDidYouMean(String name) {
+    return 'Did you mean $name?';
+  }
+
+  @override
+  String get fndNameUseSuggestion => 'Use this name';
+
+  @override
+  String get fndNameNotFound =>
+      'Not found online — check the spelling against the original';
+
+  @override
+  String get fndNameUnclear => 'Couldn\'t check the name online';
+
+  @override
+  String get fndNameHintOnly =>
+      'Only a hint. Still check the original and tick the box below.';
+
+  @override
+  String fndNameOpenSource(String site) {
+    return 'Open $site';
+  }
+
+  @override
   String dsPrompt(String date) {
     return 'Date not confirmed — is it $date?';
   }
@@ -3628,6 +3694,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get medDoseHistory => 'Dose history';
 
   @override
+  String get medDoseAdherence => 'Dose adherence';
+
+  @override
+  String medMissedRule(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other:
+          'A dose is marked missed if it isn\'t confirmed within $hours hours of its scheduled time.',
+      one: 'A dose is marked missed if it isn\'t confirmed within 1 hour of its scheduled time.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String medDoseCountPill(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count doses',
+      one: '1 dose',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String medNoDosesDueLastDays(int days) {
     return 'No doses due in the last $days days';
   }
@@ -3658,7 +3750,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get medStatusPaused => 'Paused';
 
   @override
-  String get medViewPdf => 'View PDF';
+  String get medViewPdf => 'View original';
 
   @override
   String medSourcePage(int page) {
@@ -4109,22 +4201,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get medStatMissed => 'Missed';
 
   @override
-  String medPercentTaken(int percent) {
-    return '$percent% of doses taken';
-  }
-
-  @override
-  String medMissedMeaning(int hours) {
-    String _temp0 = intl.Intl.pluralLogic(
-      hours,
-      locale: localeName,
-      other: 'Missed: not marked within $hours hours of the time.',
-      one: 'Missed: not marked within 1 hour of the time.',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get medStillDue => 'Still due';
 
   @override
@@ -4335,52 +4411,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get medMissedByDay => 'Missed, by day';
-
-  @override
-  String dhSubtitle(int days) {
-    return 'Your medication activity · Last $days days';
-  }
-
-  @override
-  String get dhViewByMedicine => 'View by medicine';
-
-  @override
-  String get dhLegendTaken => 'Taken (dose completed)';
-
-  @override
-  String get dhLegendMissed => 'Missed (dose not taken)';
-
-  @override
-  String dhScheduledDoses(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count scheduled doses',
-      one: '1 scheduled dose',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String dhDayCounts(int taken, int missed) {
     return '$taken Taken · $missed Missed';
-  }
-
-  @override
-  String get dhNothingWasDue => 'Nothing was due on this day.';
-
-  @override
-  String dhLastDaysParen(int days) {
-    return '(Last $days days)';
-  }
-
-  @override
-  String get dhNoDosesDue => 'No doses due';
-
-  @override
-  String dhTakenOfTotal(int taken, int total, int percent) {
-    return '$taken of $total doses taken ($percent%)';
   }
 
   @override

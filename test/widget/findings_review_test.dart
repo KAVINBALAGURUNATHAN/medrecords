@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:medrecords/app_scope.dart';
+import 'package:medrecords/features/medicines/application/medicine_name_checks.dart';
 import 'package:medrecords/features/medicines/domain/medicine_check.dart';
+import 'package:medrecords/features/medicines/domain/medicine_name_check.dart';
 import 'package:medrecords/core/utils/app_clock.dart';
 import 'package:medrecords/core/theme/app_theme.dart';
 import 'package:medrecords/features/documents/data/local_document_search.dart';
@@ -142,15 +144,39 @@ class _Meds extends FakeMedicinesRepository {
   }
 }
 
-Future<void> _pump(WidgetTester tester, _Docs docs, Widget home, {_Meds? meds}) async {
+final _exampleUrl = Uri.parse('https://www.example.org/synthocillin');
+
+/// The online name check, answering from a table ("Failmed" fails); or
+/// held open by [pending].
+class _FakeNames implements MedicineNameVerifier {
+  _FakeNames(this.answers, {this.pending});
+
+  final Map<String, NameCheckResult> answers;
+  final Completer<List<NameCheckResult>>? pending;
+  final sent = <List<String>>[];
+
+  @override
+  Future<List<NameCheckResult>> verifyMedicineNames(List<String> names) async {
+    sent.add(names);
+    if (pending case final p?) return p.future;
+    if (names.contains('Failmed')) throw StateError('offline');
+    return [for (final n in names) answers[n] ?? NameCheckResult.unknown];
+  }
+}
+
+Future<void> _pump(WidgetTester tester, _Docs docs, Widget home,
+    {_Meds? meds, MedicineNameChecks? nameChecks, double textScale = 1.0}) async {
   tester.view.physicalSize = const Size(1080, 2400);
-  tester.view.devicePixelRatio = 2.6;
+  tester.view.devicePixelRatio = textScale == 1.0 ? 2.6 : 3.0; // 360 dp wide for large text
   addTearDown(tester.view.reset);
+  tester.platformDispatcher.textScaleFactorTestValue = textScale;
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   await tester.pumpWidget(AppScope(
     documents: docs,
     search: LocalDocumentSearch(docs),
     people: FakePersonRepository([_asha]),
     medicines: meds ?? _Meds(),
+    nameChecks: nameChecks,
     child: MaterialApp(
       theme: AppTheme.light(),
       localizationsDelegates: appLocalizationsDelegates,
@@ -210,11 +236,33 @@ void main() {
   testWidgets('the review list groups by person and document, labels AI and links the source page', (tester) async {
     final docs = _Docs([_doc(1, personId: 1, date: DateTime(2026, 11, 1))], [_med(10, 1), _followUp(11, 1)]);
     await _pump(tester, docs, const FindingsReviewScreen());
+    // A compact document header: whose record, type and date, uploaded on, View original.
+    expect(find.byKey(const ValueKey('findingDocHeader-1')), findsOneWidget);
     expect(find.text('Asha Kumar (Mother)'), findsOneWidget);
+    expect(find.text('Prescription · 1 November 2026'), findsOneWidget);
+    expect(find.textContaining('Uploaded on'), findsOneWidget);
+    expect(find.text('View original'), findsOneWidget);
     expect(find.text('Synthocillin'), findsOneWidget);
     expect(find.text('Follow-up'), findsOneWidget);
-    expect(find.textContaining('Read by AI — check against the original'), findsNWidgets(2));
+    // The long AI warning is not repeated on every card: one short line each.
+    expect(find.textContaining('Read by AI — check against the original'), findsNothing);
+    expect(find.text('AI extracted · Not verified'), findsNWidgets(2));
+    expect(find.byKey(const ValueKey('findingBadge-needsReview')), findsNWidgets(2));
     expect(find.textContaining('Timing written: after 7 days'), findsOneWidget);
+    // What was read, never filled in: missing details are named.
+    expect(find.textContaining('500 mg'), findsOneWidget);
+    expect(find.textContaining('Morning · Night (1-0-1)'), findsOneWidget);
+    expect(find.text('Not extracted: Dose, Duration'), findsOneWidget);
+
+    // "View original" in the header opens the original; the header text opens the record.
+    await _tapKey(tester, 'findingViewPage-1-0');
+    expect(tester.widget<DocumentViewerScreen>(find.byType(DocumentViewerScreen)).document.id, 1);
+    tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+    await tester.pumpAndSettle();
+    await _tapKey(tester, 'findingRecord-1');
+    expect(tester.widget<DocumentDetailsScreen>(find.byType(DocumentDetailsScreen)).document.id, 1);
+    tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+    await tester.pumpAndSettle();
 
     await _tapText(tester, 'Synthocillin');
     // A. Source document: type and date, whose record and the page.
@@ -399,6 +447,222 @@ void main() {
     await docs.setFindingReviewStatus(11, FindingReviewStatus.dismissed);
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('findingsReviewBanner')), findsNothing);
+  });
+
+  group('review list layout', () {
+    for (final n in [1, 3, 12]) {
+      testWidgets('$n medicine(s): one compact card each under one document header', (tester) async {
+        final docs = _Docs(
+          [_doc(1, personId: 1, date: DateTime(2026, 11, 1))],
+          [for (var i = 0; i < n; i++) _med(100 + i, 1, name: 'Synthomed $i')],
+        );
+        await _pump(tester, docs, const FindingsReviewScreen());
+        expect(find.byKey(const ValueKey('findingDocHeader-1')), findsOneWidget);
+        for (var i = 0; i < n; i++) {
+          await _reveal(tester, find.text('Synthomed $i'));
+          expect(find.text('Synthomed $i'), findsOneWidget);
+          expect(
+            find.descendant(
+              of: find.byKey(ValueKey('finding-${100 + i}')),
+              matching: find.byKey(const ValueKey('findingBadge-needsReview')),
+            ),
+            findsOneWidget,
+          );
+        }
+        // The whole card opens the check screen.
+        await tester.tap(find.text('Synthomed ${n - 1}'));
+        await tester.pumpAndSettle();
+        expect(find.byType(MedicineVerifyScreen), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('a medicine with nothing but a name says the details were not extracted', (tester) async {
+      final bare = DocumentFinding(id: 20, documentId: 1, kind: FindingKind.medicine, state: FindingState.found, name: 'Barename');
+      final docs = _Docs([_doc(1, personId: 1)], [bare]);
+      await _pump(tester, docs, const FindingsReviewScreen());
+      expect(find.text('Details not extracted'), findsOneWidget);
+      expect(find.textContaining('Not extracted:'), findsNothing);
+      expect(find.textContaining('Strength'), findsNothing);
+    });
+
+    testWidgets('at 1.6x text the list and the check screen fit a 360 dp phone', (tester) async {
+      final checks = MedicineNameChecks(
+        verifier: _FakeNames({'Zyntocilin': const NameCheckResult(status: NameCheckStatus.differentSpelling, matchedName: 'Synthocillin')}),
+        isEnabled: () => true,
+      );
+      final docs = _Docs(
+        [_doc(1, personId: 1, date: DateTime(2026, 11, 1)), _doc(2, date: DateTime(2026, 10, 2))],
+        [
+          _med(10, 1, name: 'Synthocillin Extended Release Paediatric Suspension'),
+          _med(11, 1, name: 'Zyntocilin', handwritten: true),
+          _med(12, 2, name: 'Oldamine', context: MedicineContext.discontinued),
+          _followUp(13, 2),
+        ],
+      );
+      await _pump(tester, docs, const FindingsReviewScreen(), nameChecks: checks, textScale: 1.6);
+      expect(tester.takeException(), isNull);
+      for (final id in [10, 11, 12, 13]) {
+        await _reveal(tester, find.byKey(ValueKey('finding-$id')));
+        expect(tester.takeException(), isNull);
+      }
+      await _reveal(tester, find.byKey(const ValueKey('findingBadge-mismatch')));
+      expect(find.byKey(const ValueKey('findingBadge-mismatch')), findsOneWidget);
+      await _tapText(tester, 'Zyntocilin');
+      await _reveal(tester, find.text('Did you mean Synthocillin?'));
+      expect(find.text('Did you mean Synthocillin?'), findsOneWidget);
+      await _reveal(tester, find.byKey(const ValueKey('fndUseSuggestedName')));
+      expect(tester.takeException(), isNull);
+      await _reveal(tester, find.byKey(const ValueKey('fndVerifiedAll')));
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('badges and the online name check', () {
+    Map<String, NameCheckResult> answers() => {
+          'Synthocillin': NameCheckResult(
+            status: NameCheckStatus.found,
+            matchedName: 'Synthocillin',
+            generic: 'synthocillinum',
+            sources: [NameCheckSource(title: 'Example', url: _exampleUrl)],
+          ),
+          'Zyntocilin': const NameCheckResult(status: NameCheckStatus.differentSpelling, matchedName: 'Synthocillin'),
+          'Qwertamine': const NameCheckResult(status: NameCheckStatus.notFound),
+          'Hazymed': const NameCheckResult(status: NameCheckStatus.unclear),
+        };
+
+    testWidgets('Mismatch only for not found or another spelling; otherwise Needs review', (tester) async {
+      final names = _FakeNames(answers());
+      final checks = MedicineNameChecks(verifier: names, isEnabled: () => true);
+      final docs = _Docs([_doc(1, personId: 1)], [
+        _med(10, 1, name: 'Synthocillin'),
+        _med(11, 1, name: 'Zyntocilin'),
+        _med(12, 1, name: 'Qwertamine'),
+        _med(13, 1, name: 'Hazymed'),
+        _followUp(15, 1),
+      ]);
+      await _pump(tester, docs, const FindingsReviewScreen(), nameChecks: checks);
+      Finder badgeOf(int id, String badge) =>
+          find.descendant(of: find.byKey(ValueKey('finding-$id')), matching: find.byKey(ValueKey('findingBadge-$badge')));
+      for (final (id, badge) in [
+        (10, 'needsReview'),
+        (11, 'mismatch'),
+        (12, 'mismatch'),
+        (13, 'needsReview'),
+        (15, 'needsReview'),
+      ]) {
+        await _reveal(tester, find.byKey(ValueKey('finding-$id')));
+        expect(badgeOf(id, badge), findsOneWidget, reason: 'finding $id');
+      }
+      // Only medicine names were sent; nothing is ever marked verified.
+      expect(names.sent.expand((n) => n).toSet(), {'Synthocillin', 'Zyntocilin', 'Qwertamine', 'Hazymed'});
+      expect(find.byKey(const ValueKey('findingBadge-verified')), findsNothing);
+      expect(docs.statuses, isEmpty);
+    });
+
+    testWidgets('offline or an error leaves Needs review', (tester) async {
+      final checks = MedicineNameChecks(verifier: _FakeNames(const {}), isEnabled: () => true);
+      final docs = _Docs([_doc(1, personId: 1)], [_med(10, 1, name: 'Failmed'), _med(11, 1, name: 'Qwertamine')]);
+      await _pump(tester, docs, const FindingsReviewScreen(), nameChecks: checks);
+      expect(find.byKey(const ValueKey('findingBadge-needsReview')), findsNWidgets(2));
+      expect(find.byKey(const ValueKey('findingBadge-mismatch')), findsNothing);
+    });
+
+    testWidgets('while checking the badge stays Needs review', (tester) async {
+      final pending = Completer<List<NameCheckResult>>();
+      final checks = MedicineNameChecks(verifier: _FakeNames(const {}, pending: pending), isEnabled: () => true);
+      final docs = _Docs([_doc(1, personId: 1)], [_med(10, 1, name: 'Qwertamine')]);
+      await _pump(tester, docs, const FindingsReviewScreen(), nameChecks: checks);
+      expect(find.byKey(const ValueKey('findingBadge-needsReview')), findsOneWidget);
+      pending.complete([const NameCheckResult(status: NameCheckStatus.notFound)]);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('findingBadge-mismatch')), findsOneWidget);
+    });
+
+    test('Verified only for a finding the user confirmed', () {
+      const notFound = NameCheckState.done(NameCheckResult(status: NameCheckStatus.notFound));
+      final confirmed = DocumentFinding(
+        id: 1,
+        documentId: 1,
+        kind: FindingKind.medicine,
+        state: FindingState.found,
+        name: 'Synthocillin',
+        reviewStatus: FindingReviewStatus.confirmed,
+      );
+      expect(findingBadgeOf(confirmed, notFound), FindingBadge.verified);
+      expect(findingBadgeOf(_med(2, 1), const NameCheckState.done(NameCheckResult(status: NameCheckStatus.found))),
+          FindingBadge.needsReview, reason: 'a name found online never verifies a medicine');
+      expect(findingBadgeOf(_med(3, 1), notFound), FindingBadge.mismatch);
+      expect(findingBadgeOf(_med(4, 1), null), FindingBadge.needsReview);
+    });
+
+    Future<void> openCheck(WidgetTester tester, String name, {bool enabled = true, _FakeNames? names}) async {
+      final checks = MedicineNameChecks(verifier: names ?? _FakeNames(answers()), isEnabled: () => enabled);
+      final docs = _Docs([_doc(1, personId: 1, date: DateTime.now())], [_med(10, 1, name: name)]);
+      await _pump(tester, docs, MedicineVerifyScreen(item: FindingForReview(docs.findings.first, docs.docs.first)),
+          nameChecks: checks);
+    }
+
+    String nameCheckText(WidgetTester tester) =>
+        tester.widget<Text>(find.byKey(const ValueKey('fndNameCheckText'))).data!;
+
+    testWidgets('found: the matched name, its generic and tappable sources', (tester) async {
+      final opened = <Uri>[];
+      final previous = openNameCheckSource;
+      openNameCheckSource = (url) async {
+        opened.add(url);
+        return true;
+      };
+      addTearDown(() => openNameCheckSource = previous);
+      await openCheck(tester, 'Synthocillin');
+      expect(nameCheckText(tester), 'Found online: Synthocillin (synthocillinum)');
+      expect(find.text('example.org'), findsOneWidget);
+      await _tapKey(tester, 'fndNameSource-0');
+      expect(opened, [_exampleUrl]);
+      // A hint only: the box stays unticked.
+      await _reveal(tester, find.byKey(const ValueKey('fndVerifiedAll')));
+      expect(tester.widget<CheckboxListTile>(find.byKey(const ValueKey('fndVerifiedAll'))).value, isFalse);
+    });
+
+    testWidgets('another spelling: "Use this name" fills the name but the box must still be ticked', (tester) async {
+      await openCheck(tester, 'Zyntocilin');
+      expect(nameCheckText(tester), 'Did you mean Synthocillin?');
+      await _fillRequired(tester);
+      await _tickVerified(tester);
+      expect(await _enabled(tester, 'fndActivate'), isTrue);
+      await _tapKey(tester, 'fndUseSuggestedName');
+      expect(tester.widget<TextField>(find.byKey(const ValueKey('fndField-name'))).controller!.text, 'Synthocillin');
+      expect(tester.widget<CheckboxListTile>(find.byKey(const ValueKey('fndVerifiedAll'))).value, isFalse);
+      expect(await _enabled(tester, 'fndActivate'), isFalse, reason: 'the existing check rule still applies');
+      await _tickVerified(tester);
+      expect(await _enabled(tester, 'fndActivate'), isTrue);
+    });
+
+    testWidgets('not found, unclear and error each say so', (tester) async {
+      await openCheck(tester, 'Qwertamine');
+      expect(nameCheckText(tester), 'Not found online — check the spelling against the original');
+      await tester.pumpWidget(const SizedBox());
+      await openCheck(tester, 'Hazymed');
+      expect(nameCheckText(tester), "Couldn't check the name online");
+      await tester.pumpWidget(const SizedBox());
+      await openCheck(tester, 'Failmed');
+      expect(nameCheckText(tester), "Couldn't check the name online");
+    });
+
+    testWidgets('checking shows a short note; with cloud AI off nothing is shown or sent', (tester) async {
+      final pending = Completer<List<NameCheckResult>>();
+      await openCheck(tester, 'Synthocillin', names: _FakeNames(const {}, pending: pending));
+      expect(nameCheckText(tester), 'Checking the name online…');
+      pending.complete([const NameCheckResult(status: NameCheckStatus.notFound)]);
+      await tester.pumpAndSettle();
+      expect(nameCheckText(tester), 'Not found online — check the spelling against the original');
+
+      await tester.pumpWidget(const SizedBox());
+      final names = _FakeNames(answers());
+      await openCheck(tester, 'Synthocillin', enabled: false, names: names);
+      expect(find.byKey(const ValueKey('fndNameCheck')), findsNothing);
+      expect(names.sent, isEmpty);
+    });
   });
 
   testWidgets('the document details screen never shows findings', (tester) async {
